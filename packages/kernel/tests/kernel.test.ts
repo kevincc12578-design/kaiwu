@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { computeLockedDigest, createKernel } from '../src/index.js';
 import { createNodeRevisionStore } from '../src/node-store.js';
 import type { NodeRevisionStore } from '../src/node-store.js';
-import { ARTIFACT, COMPONENT, TIME, assumption, change, componentManifest, contract, node, observed } from './fixtures.js';
+import { ARTIFACT, COMPONENT, TIME, assumption, change, componentManifest, contract, node, observed, signedObservation, signingFixture } from './fixtures.js';
 
 function allPacks() {
   return [createUiuxDomainPack(), createWebDomainPack(), create3dDomainPack(), createKitDomainPack()];
@@ -19,7 +19,7 @@ function allPacks() {
 
 const kernel = createKernel(allPacks());
 const verify = (graph: EUContractGraph, observation: RuntimeObservation | null = observed(graph)) =>
-  kernel.admit({ contract: graph, observation, artifactHash: ARTIFACT });
+  kernel.admit({ contract: graph, observation: observation && signedObservation(graph, observation), artifactHash: ARTIFACT, ...signingFixture });
 const verdict = (graph: EUContractGraph, observation: RuntimeObservation | null, id: string) =>
   verify(graph, observation).ruleResults.find((item) => item.ruleId === id)?.verdict;
 
@@ -33,12 +33,14 @@ async function withStore(run: (store: NodeRevisionStore, root: string) => Promis
 }
 
 describe('kernel startup', () => {
-  it('checks all four core rule implementations without a domain pack', () => {
-    expect(createKernel().assertIntegrity()).toEqual({ ok: true, totalRules: 4, totalThresholds: 1 });
+  it('checks all five core rule implementations without a domain pack', () => {
+    expect(createKernel().assertIntegrity()).toEqual({ ok: true, totalRules: 5, totalThresholds: 4 });
   });
 
-  it('registers all 16 rules and checks every configured threshold', () => {
-    expect(kernel.assertIntegrity()).toEqual({ ok: true, totalRules: 16, totalThresholds: 22 });
+  it('registers all 17 rules and checks every configured threshold', () => {
+    const declaredDomainThresholds = allPacks().flatMap(({ rules }) => rules)
+      .reduce((sum, rule) => sum + rule.declaredThresholdKeys.length, 0);
+    expect(kernel.assertIntegrity()).toEqual({ ok: true, totalRules: 17, totalThresholds: 4 + declaredDomainThresholds });
     expect(kernel.getRegisteredDomains().every((pack) => pack.falsifiers.length === 1 &&
       pack.rules.some((rule) => rule.ruleId === pack.falsifiers[0]!.targetRuleId))).toBe(true);
   });
@@ -76,7 +78,7 @@ describe('kernel startup', () => {
     expect(() => target.registerDomainPack(empty)).toThrow(/Invalid rule implementation KT-02/);
     expect(target.getRegisteredDomains()).toEqual([]);
     target.registerDomainPack(createWebDomainPack());
-    expect(target.assertIntegrity().totalRules).toBe(6);
+    expect(target.assertIntegrity().totalRules).toBe(7);
   });
 
   it('rejects a runtime evaluator that reports PASS without evidence', () => {
@@ -89,13 +91,12 @@ describe('kernel startup', () => {
 type Mutation = (graph: EUContractGraph, observation: RuntimeObservation) => void;
 const counterexamples: Array<[ruleId: string, mutate: Mutation]> = [
   ['GN-01', (graph) => {
-    const extras = ['a', 'b', 'c', 'd', 'e'].map((id) => node(id, { rendered: false }));
-    graph.nodes.push(...extras);
-    graph.nodes[0]!.childrenIds.push(...extras.map((item) => item.id));
+    graph.nodes[0]!.childrenIds.push('nav');
   }],
   ['GN-02', (graph) => { graph.primaryBranch = 'WIDGET_ASSET'; graph.activeDomains = ['uiux', 'web', '3d']; }],
-  ['GN-03', (graph) => { graph.atoms.evidence['stage-evidence']!.usedBy = []; }],
+  ['GN-03', (graph) => { graph.nodes[1]!.epistemic.validation = 'falsified'; }],
   ['GN-04', (graph) => { graph.unresolvedRegions.push({ regionId: 'hole', sourceRef: 'source#hole', reason: 'missing', blocksRelease: true }); }],
+  ['GN-05', (_, observation) => { observation.externalRequestsBlocked.push('fixture request'); }],
   ['UI-01', (_, observation) => { observation.viewports[2]!.scrollWidth += 3; }],
   ['UI-02', (_, observation) => { observation.viewports[2]!.computedTokens['--kw-space']!.referenced = false; }],
   ['UI-03', (_, observation) => { observation.interactions[0]!.passed = false; }],
@@ -167,9 +168,9 @@ describe('four-value admission', () => {
     const graph = contract();
     graph.nodes[2]!.assertions.push({ ruleId: 'UI-FUTURE', params: {} });
     const witness = createKernel([createUiuxDomainPack()]).admit({
-      contract: graph, observation: observed(graph), artifactHash: ARTIFACT,
+      contract: graph, observation: signedObservation(graph), artifactHash: ARTIFACT, ...signingFixture,
     });
-    expect(witness.admission).toBe('BLOCKED');
+    expect(witness).toMatchObject({ engineering: 'UNKNOWN', admission: 'BLOCKED', permissions: { productionExport: false } });
     for (const id of ['UI-FUTURE', 'WB-01', 'S3D-01', 'KT-01']) {
       expect(witness.ruleResults.find((rule) => rule.ruleId === id)).toMatchObject({
         verdict: 'UNKNOWN', falsificationTarget: 'evaluator_behavior',
@@ -232,7 +233,7 @@ describe('four-value admission', () => {
     const ready = verify(graph);
     expect(ScopedProofWitnessSchema.parse(ready)).toEqual(ready);
     expect(verify(structuredClone(graph))).toEqual(ready);
-    expect(ready.summary).toEqual({ totalActive: 16, passed: 16, failed: 0, unknown: 0, notApplicable: 0 });
+    expect(ready.summary).toEqual({ totalActive: 17, passed: 17, failed: 0, unknown: 0, notApplicable: 0 });
     expect(ready.admission).toBe('RELEASE_READY');
     graph.assumptions = [assumption('stage', { status: 'confirmed', confirmedAt: TIME, boundSnapshotRev: 'stale' })];
     expect(verify(graph).admission).toBe('PROVISIONAL');
@@ -248,8 +249,64 @@ describe('four-value admission', () => {
     graph.nodes[2]!.epistemic.origin = 'unknown';
     graph.nodes[3]!.nodeKind = 'transition.fake';
     graph.nodes[0]!.childrenIds = ['nav', 'stage'];
-    const witness = kernel.admit({ contract: graph, observation: observed(graph), artifactHash: ARTIFACT, expectedBaseLockedDigest: locked });
+    const witness = kernel.admit({
+      contract: graph, observation: signedObservation(graph), artifactHash: ARTIFACT, expectedBaseLockedDigest: locked, ...signingFixture,
+    });
     expect(witness.ruleResults.slice(0, 4).map((rule) => rule.verdict)).toEqual(['FAIL', 'FAIL', 'FAIL', 'FAIL']);
+  });
+
+  it('blocks a rendered inferred EU without an assumption record', () => {
+    const graph = contract();
+    graph.nodes[1]!.epistemic.origin = 'inferred';
+    expect(verify(graph).ruleResults.find(({ ruleId }) => ruleId === 'GN-03')).toMatchObject({
+      verdict: 'FAIL', falsificationTarget: 'input_assumption', violatedNodeIds: ['nav'],
+    });
+  });
+
+  it('blocks a rendered EU that references an untracked hypothesis atom', () => {
+    const graph = contract();
+    graph.atoms.layout.gap!.epistemic = { ...graph.atoms.layout.gap!.epistemic, origin: 'hypothesis', validation: 'pending' };
+    expect(verify(graph).ruleResults.find(({ ruleId }) => ruleId === 'GN-03')).toMatchObject({
+      verdict: 'FAIL', falsificationTarget: 'input_assumption', violatedNodeIds: ['stage'],
+    });
+  });
+
+  it('blocks signed observations with a forbidden AST pattern', () => {
+    const graph = contract();
+    const observation = observed(graph);
+    observation.astAudit.forbiddenPatternsFound = ['fixture-forbidden-pattern'];
+    expect(verify(graph, observation)).toMatchObject({
+      admission: 'BLOCKED',
+      ruleResults: expect.arrayContaining([expect.objectContaining({ ruleId: 'GN-05', verdict: 'FAIL' })]),
+    });
+  });
+
+  it('checks a required slot in a secondary active domain and accepts its role binding', () => {
+    const pack = createWebDomainPack();
+    pack.slotSchemas = [{ slotId: 'narrative-stage', level: 'L1', required: true, description: 'Narrative stage' }];
+    const engine = createKernel([createUiuxDomainPack(), pack]);
+    const graph = contract();
+    graph.activeDomains = ['uiux', 'web'];
+    const slotVerdict = () => engine.admit({
+      contract: graph, observation: signedObservation(graph), artifactHash: ARTIFACT, ...signingFixture,
+    }).ruleResults.find(({ ruleId }) => ruleId === 'GN-02')?.verdict;
+    expect(slotVerdict()).toBe('FAIL');
+    graph.nodes[2]!.role = 'narrative-stage';
+    expect(slotVerdict()).toBe('PASS');
+  });
+
+  it('applies the strict policy to the measured 3D frame budget', () => {
+    const graph = contract();
+    const observation = signedObservation(graph);
+    const input = { contract: graph, observation, artifactHash: ARTIFACT, ...signingFixture };
+    const standard = kernel.admit(input);
+    const strict = kernel.admit({ ...input, policyId: 'flagship_strict_v36' });
+    expect(standard.ruleResults.find(({ ruleId }) => ruleId === 'S3D-02')?.verdict).toBe('PASS');
+    expect(strict.ruleResults.find(({ ruleId }) => ruleId === 'S3D-02')).toMatchObject({
+      verdict: 'FAIL', metric: expect.stringContaining('draw_calls=60/4'),
+    });
+    expect(strict.ruleSetRev).not.toBe(standard.ruleSetRev);
+    expect(strict.permissions.productionExport).toBe(false);
   });
 });
 
@@ -295,8 +352,8 @@ describe('Lift and Lens', () => {
     expect(lifted.obligationsMissing).toEqual(['check-missing-slot']);
     expect(graph.nodes[2]!.assertions).toEqual([]);
     expect(kernel.lift({ draftContract: lifted.contract, manifest })).toEqual(lifted);
-    const witness = kernel.admit({ contract: lifted.contract, observation: observed(lifted.contract),
-      artifactHash: ARTIFACT, coverage: lifted.coverage });
+    const witness = kernel.admit({ contract: lifted.contract, observation: signedObservation(lifted.contract),
+      artifactHash: ARTIFACT, coverage: lifted.coverage, ...signingFixture });
     expect(witness.coverage).toEqual({ totalObligations: 2, measuredObligations: 1, uncoveredObligations: ['check-missing-slot'] });
     expect(witness.summary.failed + witness.summary.unknown).toBe(0);
     expect(witness.admission).toBe('BLOCKED');
@@ -324,6 +381,38 @@ describe('Lift and Lens', () => {
 });
 
 describe('local Patch', () => {
+  it('rejects structural edits to a SLOT_ONLY EU', () => {
+    const graph = contract();
+    graph.nodes[2]!.mutable = 'SLOT_ONLY';
+    expect(kernel.patch({ baseContract: graph, change: change(graph) })).toMatchObject({ ok: false, violatedIds: ['stage'] });
+  });
+
+  it('allows SLOT_ONLY parameter overrides while preserving component identity', () => {
+    const graph = contract();
+    const stage = graph.nodes[2]!;
+    stage.mutable = 'SLOT_ONLY';
+    const patchComponent = (componentRef: typeof stage.componentRef) => kernel.patch({
+      baseContract: graph, change: change(graph, { nodePatches: [{ op: 'update', nodeId: 'stage', partial: { componentRef } }] }),
+    });
+    expect(patchComponent({ ...stage.componentRef!, variant: 'changed' })).toMatchObject({ ok: false, violatedIds: ['stage'] });
+    const updated = patchComponent({ ...stage.componentRef!, paramOverrides: { gap: 14 } });
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+    expect(updated.nextContract.nodes[2]).toMatchObject({
+      componentRef: { registryId: COMPONENT, variant: 'default', paramOverrides: { gap: 14 } },
+      epistemic: { validation: 'pending' },
+    });
+  });
+
+  it('downgrades a rewritten atom while retaining its provenance', () => {
+    const graph = contract();
+    const result = kernel.patch({ baseContract: graph, change: change(graph, {
+      writeSet: ['gap'], nodePatches: [], atomPatches: [{ section: 'layout', atomId: 'gap', value: 99 }],
+    }) });
+    expect(result).toMatchObject({ ok: true, nextContract: { atoms: {
+      layout: { gap: { value: 99, epistemic: { origin: 'inferred', validation: 'pending' } } },
+    } } });
+  });
   it('rejects locked, opaque, stale, and out-of-scope writes without changing the base', () => {
     const graph = contract();
     const before = hashCanonical(graph);
@@ -362,7 +451,7 @@ describe('local Patch', () => {
       { status: 'open', confirmedAt: null, boundSnapshotRev: result.nextContract.revision },
       { status: 'confirmed', confirmedAt: TIME, boundSnapshotRev: result.nextContract.revision },
     ]);
-    expect(result.nextContract.nodes[2]!.epistemic).toMatchObject({ origin: 'inferred', validation: 'verified' });
+    expect(result.nextContract.nodes[2]!.epistemic).toMatchObject({ origin: 'inferred', validation: 'pending' });
     expect(result.deltaLedger).toMatchObject({ changedIds: ['stage'], unresolvedIds: ['nav'], preservedLockedIds: [], opaquePreservedRefs: ['source#opaque'] });
     expect(graph.assumptions[0]!.status).toBe('confirmed');
   });
@@ -386,7 +475,7 @@ describe('NodeRevisionStore', () => {
       const graph = { ...contract(), projectId };
       await expect(store.getLatest(projectId)).rejects.toMatchObject({ code: 'INVALID_PROJECT_ID' });
       await expect(store.saveContractAtomic(graph, null)).rejects.toMatchObject({ code: 'INVALID_PROJECT_ID' });
-      await expect(store.saveWitnessAtomic(verify(graph))).rejects.toMatchObject({ code: 'INVALID_PROJECT_ID' });
+      await expect(store.saveWitnessAtomic({ ...verify(contract()), projectId })).rejects.toMatchObject({ code: 'INVALID_PROJECT_ID' });
       await expect(store.updateAssumptionsAtomic({ projectId, expectedRevision: graph.revision, action: 'confirm_all' }))
         .rejects.toMatchObject({ code: 'INVALID_PROJECT_ID' });
     }

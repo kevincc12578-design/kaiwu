@@ -10,12 +10,14 @@ export interface FalsificationInput {
   observation: RuntimeObservation | null;
 }
 
-export function classifyFalsification({ ruleResult, contract, observation }: FalsificationInput, rule?: RegisteredRule) {
+export function classifyFalsification(
+  { ruleResult, contract, observation }: FalsificationInput, rule?: RegisteredRule, observationAlreadyScoped = false,
+) {
   const classification = (target: FalsificationTarget, rationale: string, recommendedAction: string) =>
     ({ target, rationale, recommendedAction });
   const indicated = ruleResult.falsificationTarget;
   const missingRuntime = rule?.requiresRuntimeObservation &&
-    (!observation || observation.contractHash !== hashCanonical(contract) ||
+    (!observation || (!observationAlreadyScoped && observation.contractHash !== hashCanonical(contract)) ||
       rule.requiredProbes.some((probe) => !hasProbe(observation, probe)));
 
   if (indicated === 'evaluator_behavior' || (missingRuntime && ruleResult.verdict !== 'NOT_APPLICABLE')) {

@@ -1,31 +1,29 @@
 import { randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readFile, readdir, rename, rmdir, unlink } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { lstat, mkdir, mkdtemp, open, readFile, readdir, rename, rmdir, unlink, utimes, writeFile } from 'node:fs/promises';
+import { basename, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
-  AdmissionStatusSchema, BranchIdSchema, DomainIdSchema, EUContractGraphSchema, hashCanonical, ScopedProofWitnessSchema, sha256Hex,
+  AdmissionStatusSchema, BranchIdSchema, computeObservationCoreHash, computeVisualContractHash, DomainIdSchema,
+  EngineeringVerdictSchema, EUContractGraphSchema, hashCanonical, PermissionsSchema, PolicyIdSchema, ProjectIdSchema,
+  RuntimeObservationSchema, ScopedProofWitnessSchema, Sha256DigestSchema, sha256Hex, VisualReviewStatusSchema,
 } from '@kaiwu/core-contracts';
-import type { AdmissionStatus, DomainId, EUContractGraph, ScopedProofWitness } from '@kaiwu/core-contracts';
+import type { AdjudicatedWitness, EUContractGraph, RuntimeObservation, ScopedProofWitness } from '@kaiwu/core-contracts';
 import { z } from 'zod';
 import { confirmedAtRevision } from './model.js';
 
-export interface ProjectSummary {
-  projectId: string;
-  title: string;
-  revision: string;
-  primaryBranch: EUContractGraph['primaryBranch'];
-  activeDomains: DomainId[];
-  admission: AdmissionStatus;
-  openAssumptions: number;
-  updatedAt: string;
-}
+export { createNodeSigningHooks } from './node-signing-bridge.js';
 
-type Latest = { contract: EUContractGraph; witness: ScopedProofWitness | null };
-interface AssumptionUpdate {
+type Latest = { contract: EUContractGraph; witness: AdjudicatedWitness | null };
+export type ReAdjudicate = (
+  nextContract: EUContractGraph, cachedObservation: RuntimeObservation | null, prevWitness: ScopedProofWitness | null,
+) => Promise<ScopedProofWitness | null>;
+
+export interface AssumptionUpdate {
   projectId: string;
   expectedRevision: string;
   action: 'confirm' | 'confirm_all' | 'reset';
   assumptionId?: string;
+  reAdjudicate?: ReAdjudicate;
 }
 
 export interface NodeRevisionStore {
@@ -33,16 +31,32 @@ export interface NodeRevisionStore {
   getLatest(projectId: string): Promise<Latest | null>;
   saveContractAtomic(contract: EUContractGraph, expectedBaseRev: string | null): Promise<{ revision: string }>;
   saveWitnessAtomic(witness: ScopedProofWitness): Promise<void>;
-  updateAssumptionsAtomic(input: AssumptionUpdate): Promise<Latest>;
+  saveObservationAtomic(projectId: string, observation: RuntimeObservation): Promise<{ observationHash: string; path: string }>;
+  readObservationByHash(projectId: string, observationHash: string): Promise<RuntimeObservation | null>;
+  saveContentDigest(projectId: string, digest: string): Promise<void>;
+  invalidateWitnessAtomic(projectId: string, reason: string): Promise<void>;
+  updateAssumptionsAtomic(input: AssumptionUpdate, reAdjudicate?: ReAdjudicate): Promise<Latest>;
 }
 
-const PROJECT_ID = /^[a-z0-9][a-z0-9_-]{1,47}$/;
-const DIGEST = /^sha256:[a-f0-9]{64}$/;
-const IndexSchema = z.object({
-  projectId: z.string().regex(PROJECT_ID), title: z.string().min(1), revision: z.string().min(1),
+const staleLockMs = 30_000;
+const noPermissions = Object.freeze({ preview: false, stagingShare: false, productionExport: false });
+const noWitness = {
+  witnessHash: null, admission: 'BLOCKED', engineering: 'UNKNOWN', visual: 'PENDING', permissions: noPermissions,
+} as const;
+const SummarySchema = z.object({
+  projectId: ProjectIdSchema, title: z.string().min(1), revision: z.string().min(1),
   primaryBranch: BranchIdSchema, activeDomains: z.array(DomainIdSchema), admission: AdmissionStatusSchema,
   openAssumptions: z.number().int().nonnegative(), updatedAt: z.string().min(1),
-  contractHash: z.string().regex(DIGEST), witnessHash: z.string().regex(DIGEST).nullable(),
+  contentDigest: Sha256DigestSchema.optional(),
+  engineering: EngineeringVerdictSchema.default('UNKNOWN'),
+  visual: VisualReviewStatusSchema.default('PENDING'),
+  permissions: PermissionsSchema.default(noPermissions),
+  policyId: PolicyIdSchema.default('standard_v36'),
+});
+export type ProjectSummary = z.output<typeof SummarySchema>;
+const IndexSchema = SummarySchema.extend({
+  contractHash: Sha256DigestSchema, witnessHash: Sha256DigestSchema.nullable(),
+  witnessInvalidationReason: z.string().optional(),
 });
 type Index = z.infer<typeof IndexSchema>;
 const SnapshotSchema = z.object({ contract: EUContractGraphSchema, baseRevision: z.string().min(1).nullable() });
@@ -56,17 +70,22 @@ function storeError(code: string, message: string): Error {
 }
 
 function validProjectId(id: string): boolean {
-  return typeof id === 'string' && PROJECT_ID.exec(id)?.[0] === id;
+  return ProjectIdSchema.safeParse(id).success;
+}
+
+async function statIfExists(path: string) {
+  try {
+    return await lstat(path);
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') return null;
+    throw error;
+  }
 }
 
 async function isDirectory(path: string): Promise<boolean> {
-  try {
-    if (!(await lstat(path)).isDirectory()) throw storeError('INVALID_STORE_PATH', `Expected a real directory at ${path}.`);
-    return true;
-  } catch (error) {
-    if (errorCode(error) === 'ENOENT') return false;
-    throw error;
-  }
+  const stat = await statIfExists(path);
+  if (stat && !stat.isDirectory()) throw storeError('INVALID_STORE_PATH', `Expected a real directory at ${path}.`);
+  return stat !== null;
 }
 
 async function readJson(path: string): Promise<unknown | undefined> {
@@ -89,7 +108,15 @@ async function writeJsonAtomic(path: string, value: unknown): Promise<void> {
     } finally {
       await file.close();
     }
-    await rename(temp, path);
+    for (let retries = 0; ; retries++) {
+      try {
+        await rename(temp, path);
+        break;
+      } catch (error) {
+        if (process.platform !== 'win32' || retries >= 5 || !['EPERM', 'EBUSY'].includes(errorCode(error) ?? '')) throw error;
+        await delay(5 * 2 ** retries);
+      }
+    }
   } finally {
     await unlink(temp).catch((error: unknown) => {
       if (errorCode(error) !== 'ENOENT') throw error;
@@ -97,25 +124,77 @@ async function writeJsonAtomic(path: string, value: unknown): Promise<void> {
   }
 }
 
+async function removeEmptyLock(lock: string) {
+  await rmdir(lock).catch((error: unknown) => {
+    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(errorCode(error) ?? '')) throw error;
+  });
+}
+
+async function releaseWriter(lock: string, owner: string) {
+  try {
+    await unlink(join(lock, owner));
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') return;
+    throw error;
+  }
+  await removeEmptyLock(lock);
+}
+
+async function clearStaleLock(lock: string) {
+  const stat = await statIfExists(lock);
+  if (!stat || Date.now() - stat.mtimeMs <= staleLockMs) return;
+  const entries = await readdir(lock).catch((error: unknown) => {
+    if (errorCode(error) === 'ENOENT') return [];
+    throw error;
+  });
+  if (entries.length === 0) {
+    await removeEmptyLock(lock);
+    return;
+  }
+  const [owner] = entries;
+  if (entries.length !== 1 || !owner || !/^\.write-lock-[\w-]+\.owner$/.test(owner)) return;
+  const ownerStat = await statIfExists(join(lock, owner));
+  if (ownerStat && Date.now() - ownerStat.mtimeMs > staleLockMs) await releaseWriter(lock, owner);
+}
+
 async function withWriter<T>(project: string, operation: () => Promise<T>): Promise<T> {
   await mkdir(project, { recursive: true });
   await isDirectory(project);
   const lock = join(project, '.write-lock');
+  const pending = await mkdtemp(join(project, '.write-lock-'));
+  const owner = basename(pending) + '.owner';
   const deadline = Date.now() + 5_000;
-  for (;;) {
-    try {
-      await mkdir(lock);
-      break;
-    } catch (error) {
-      if (errorCode(error) !== 'EEXIST') throw error;
+  let acquired = false;
+  try {
+    await writeFile(join(pending, owner), '', { flag: 'wx', mode: 0o600 });
+    while (!acquired) {
+      if (await isDirectory(lock)) {
+        await clearStaleLock(lock);
+      } else {
+        try {
+          // Each writer publishes a nonempty directory, so competitors cannot replace its lock.
+          await rename(pending, lock);
+          acquired = true;
+          break;
+        } catch (error) {
+          if (!['EEXIST', 'ENOTEMPTY', 'EPERM', 'EACCES', 'EBUSY'].includes(errorCode(error) ?? '')) throw error;
+        }
+      }
       if (Date.now() >= deadline) throw storeError('WRITE_LOCK_TIMEOUT', 'Project revision storage is locked by another writer.');
       await delay(15);
     }
-  }
-  try {
-    return await operation();
+    const heartbeat = setInterval(() => {
+      const now = new Date();
+      void utimes(join(lock, owner), now, now).catch(() => {});
+    }, staleLockMs / 3).unref();
+    try {
+      return await operation();
+    } finally {
+      clearInterval(heartbeat);
+    }
   } finally {
-    await rmdir(lock);
+    await releaseWriter(acquired ? lock : pending, owner);
+    if (!acquired) await removeEmptyLock(pending);
   }
 }
 
@@ -127,6 +206,22 @@ function witnessPath(project: string, witnessHash: string): string {
   return join(project, 'revisions', `witness-${sha256Hex(witnessHash)}.json`);
 }
 
+function observationPath(project: string, observationHash: string): string {
+  return join(project, 'observations', `obs-${observationHash.slice('sha256:'.length)}.json`);
+}
+
+async function readObservation(project: string, observationHash: string): Promise<RuntimeObservation | null> {
+  if (!await isDirectory(join(project, 'observations'))) return null;
+  const raw = await readJson(observationPath(project, observationHash));
+  if (raw === undefined) return null;
+  const parsed = RuntimeObservationSchema.safeParse(raw);
+  if (!parsed.success || parsed.data.observationHash !== observationHash ||
+      computeObservationCoreHash(parsed.data) !== observationHash) {
+    throw storeError('CORRUPT_OBSERVATION', 'Stored observation does not match its content address.');
+  }
+  return parsed.data;
+}
+
 async function readIndex(project: string, projectId: string): Promise<Index | null> {
   if (!await isDirectory(project)) return null;
   const raw = await readJson(join(project, 'index.json'));
@@ -136,9 +231,10 @@ async function readIndex(project: string, projectId: string): Promise<Index | nu
   return index;
 }
 
-function boundWitness(witness: ScopedProofWitness, contract: EUContractGraph): boolean {
+function boundWitness(witness: AdjudicatedWitness, contract: EUContractGraph): boolean {
   return witness.projectId === contract.projectId && witness.snapshotRevision === contract.revision &&
-    witness.contractHash === hashCanonical(contract) && witness.assumptionRev === hashCanonical(contract.assumptions);
+    witness.contractHash === hashCanonical(contract) && witness.assumptionRev === hashCanonical(contract.assumptions) &&
+    (witness.schemaVersion === '3.5.0' || witness.visualContractHash === computeVisualContractHash(contract));
 }
 
 async function readContract(project: string, index: Index): Promise<EUContractGraph> {
@@ -153,43 +249,76 @@ async function readContract(project: string, index: Index): Promise<EUContractGr
 async function readLatest(project: string, index: Index): Promise<Latest> {
   const contract = await readContract(project, index);
   if (!index.witnessHash) return { contract, witness: null };
-  const witness = ScopedProofWitnessSchema.parse(await readJson(witnessPath(project, index.witnessHash)));
-  if (hashCanonical(witness) !== index.witnessHash || !boundWitness(witness, contract)) {
+  const raw = await readJson(witnessPath(project, index.witnessHash));
+  const parsed = ScopedProofWitnessSchema.safeParse(raw);
+  if (!parsed.success || hashCanonical(raw) !== index.witnessHash || !boundWitness(parsed.data, contract)) {
     throw storeError('CORRUPT_WITNESS', `Witness is not bound to ${index.projectId} at ${index.revision}.`);
   }
-  return { contract, witness };
+  return { contract, witness: parsed.data };
 }
 
 function openCount(contract: EUContractGraph): number {
   return contract.assumptions.filter((assumption) => !confirmedAtRevision(assumption, contract.revision)).length;
 }
 
-async function publishContract(project: string, contract: EUContractGraph, baseRevision: string | null, updatedAt: string): Promise<void> {
+async function writeWitness(project: string, witness: AdjudicatedWitness) {
+  const witnessHash = hashCanonical(witness);
+  await writeJsonAtomic(witnessPath(project, witnessHash), witness);
+  const { engineering, visual, permissions, admission, policyId } = witness;
+  return { engineering, visual, permissions, admission, policyId, witnessHash, witnessInvalidationReason: undefined };
+}
+
+async function publishContract(
+  project: string, contract: EUContractGraph, previous: Index | null, updatedAt: string, witness: AdjudicatedWitness | null = null,
+): Promise<void> {
   const revisions = join(project, 'revisions');
   await mkdir(revisions, { recursive: true });
   await isDirectory(revisions);
   const target = revisionPath(project, contract.revision);
   const stored = await readJson(target);
   const contractHash = hashCanonical(contract);
-  const snapshot = { contract, baseRevision };
+  const snapshot = { contract, baseRevision: previous?.revision ?? null };
   if (stored === undefined) {
     await writeJsonAtomic(target, snapshot);
   } else if (hashCanonical(stored) !== hashCanonical(snapshot)) {
     throw storeError('REVISION_CONFLICT', `Revision ${contract.revision} already identifies another snapshot.`);
   }
+  const witnessFields = witness ? await writeWitness(project, witness) : noWitness;
   const index: Index = {
+    contentDigest: previous?.contentDigest, policyId: previous?.policyId ?? 'standard_v36', ...witnessFields,
     projectId: contract.projectId, title: contract.title, revision: contract.revision,
     primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
-    openAssumptions: openCount(contract), admission: 'BLOCKED', updatedAt, contractHash, witnessHash: null,
+    openAssumptions: openCount(contract), updatedAt, contractHash,
   };
   // Publishing this lightweight pointer makes the complete immutable snapshot visible to readers.
   await writeJsonAtomic(join(project, 'index.json'), index);
 }
 
+async function reuseWitness(
+  next: EUContractGraph, cached: RuntimeObservation | null, previous: AdjudicatedWitness | null, reAdjudicate: ReAdjudicate,
+): Promise<AdjudicatedWitness | null> {
+  const result = await reAdjudicate(structuredClone(next), structuredClone(cached), structuredClone(previous));
+  if (!result || !previous?.witnessAttestation || !cached?.collectorAttestation) return null;
+  const witness = ScopedProofWitnessSchema.parse(result);
+  if (!boundWitness(witness, next) || witness.adjudicationTier !== 'tier0_readjudicate' ||
+      witness.baseObservationTier !== 'tier2_full' || !witness.witnessAttestation ||
+      witness.observationHash !== previous.observationHash || witness.observationHash !== cached.observationHash ||
+      witness.artifactHash !== previous.artifactHash || witness.artifactHash !== cached.artifactHash ||
+      witness.visualContractHash !== previous.visualContractHash || witness.ruleSetRev !== previous.ruleSetRev ||
+      witness.engineering !== previous.engineering || hashCanonical(witness.coverage) !== hashCanonical(previous.coverage) ||
+      hashCanonical(witness.collectorAttestation) !== hashCanonical(cached.collectorAttestation) ||
+      !witness.reusedObservationFromRev ||
+      ![previous.snapshotRevision, previous.reusedObservationFromRev].includes(witness.reusedObservationFromRev)) {
+    return null;
+  }
+  return witness;
+}
+
 function corruptSummary(projectId: string): ProjectSummary {
   return {
     projectId, title: '项目索引损坏', revision: 'unavailable', primaryBranch: 'APP_WORKBENCH',
-    activeDomains: [], admission: 'BLOCKED', openAssumptions: 0, updatedAt: '1970-01-01T00:00:00.000Z',
+    activeDomains: [], admission: 'BLOCKED', engineering: 'UNKNOWN', visual: 'PENDING', permissions: noPermissions,
+    policyId: 'standard_v36', openAssumptions: 0, updatedAt: '1970-01-01T00:00:00.000Z',
   };
 }
 
@@ -211,7 +340,7 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         try {
           const index = await readIndex(projectPath(id), id);
           if (!index) return null;
-          const { contractHash, witnessHash, ...summary } = index;
+          const { contractHash, witnessHash, witnessInvalidationReason, ...summary } = index;
           return summary;
         } catch {
           return corruptSummary(id);
@@ -237,7 +366,7 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         if (current?.revision === contract.revision && current.contractHash === hashCanonical(contract)) {
           return { revision: contract.revision };
         }
-        await publishContract(project, contract, expectedBaseRev, new Date().toISOString());
+        await publishContract(project, contract, current, new Date().toISOString());
         return { revision: contract.revision };
       });
     },
@@ -252,15 +381,64 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         }
         const contract = await readContract(project, index);
         if (!boundWitness(witness, contract)) throw storeError('REVISION_CONFLICT', 'Witness assumption revision is stale.');
-        const witnessHash = hashCanonical(witness);
-        await writeJsonAtomic(witnessPath(project, witnessHash), witness);
         await writeJsonAtomic(join(project, 'index.json'), {
-          ...index, witnessHash, admission: witness.admission, updatedAt: new Date().toISOString(),
+          ...index, ...await writeWitness(project, witness), updatedAt: new Date().toISOString(),
         });
       });
     },
 
-    async updateAssumptionsAtomic(input) {
+    async saveObservationAtomic(projectId, input) {
+      const project = projectPath(projectId);
+      const observation = RuntimeObservationSchema.parse(input);
+      const observationHash = computeObservationCoreHash(observation);
+      if (observation.observationHash !== undefined && observation.observationHash !== observationHash) {
+        throw storeError('OBSERVATION_HASH_MISMATCH', 'The supplied observation hash does not match its measurements.');
+      }
+      const snapshot = { ...observation, observationHash };
+      const path = observationPath(project, observationHash);
+      return withWriter(project, async () => {
+        await mkdir(join(project, 'observations'), { recursive: true });
+        const saved = await readObservation(project, observationHash);
+        if (saved === null) await writeJsonAtomic(path, snapshot);
+        else if (hashCanonical(saved) !== hashCanonical(snapshot)) {
+          throw storeError('OBSERVATION_CONFLICT', 'The observation address already contains a different attestation.');
+        }
+        return { observationHash, path };
+      });
+    },
+
+    async readObservationByHash(projectId, observationHash) {
+      const project = projectPath(projectId);
+      if (!Sha256DigestSchema.safeParse(observationHash).success) {
+        throw storeError('INVALID_OBSERVATION_HASH', 'Expected an observation SHA-256 digest.');
+      }
+      if (!await isDirectory(project)) return null;
+      return readObservation(project, observationHash);
+    },
+
+    async saveContentDigest(projectId, digest) {
+      const project = projectPath(projectId);
+      const contentDigest = Sha256DigestSchema.parse(digest);
+      await withWriter(project, async () => {
+        const index = await readIndex(project, projectId);
+        if (!index) throw storeError('PROJECT_NOT_FOUND', 'Save the project before its content digest.');
+        if (index.contentDigest !== contentDigest) await writeJsonAtomic(join(project, 'index.json'), { ...index, contentDigest });
+      });
+    },
+
+    async invalidateWitnessAtomic(projectId, reason) {
+      const project = projectPath(projectId);
+      if (!await isDirectory(project)) return;
+      await withWriter(project, async () => {
+        const index = await readIndex(project, projectId);
+        if (!index) return;
+        await writeJsonAtomic(join(project, 'index.json'), {
+          ...index, ...noWitness, witnessInvalidationReason: reason, updatedAt: new Date().toISOString(),
+        });
+      });
+    },
+
+    async updateAssumptionsAtomic(input, reAdjudicate = input.reAdjudicate) {
       const project = projectPath(input.projectId);
       return withWriter(project, async () => {
         const index = await readIndex(project, input.projectId);
@@ -286,8 +464,11 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         const next: EUContractGraph = {
           ...contract, revision, assumptions: assumptions.map((assumption) => ({ ...assumption, boundSnapshotRev: revision })),
         };
-        await publishContract(project, next, contract.revision, updatedAt);
-        return { contract: next, witness: null };
+        const previous = latest.witness;
+        const cached = reAdjudicate && previous?.observationHash ? await readObservation(project, previous.observationHash) : null;
+        const witness = reAdjudicate ? await reuseWitness(next, cached, previous, reAdjudicate) : null;
+        await publishContract(project, next, index, updatedAt, witness);
+        return { contract: next, witness };
       });
     },
   };

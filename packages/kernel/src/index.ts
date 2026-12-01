@@ -1,6 +1,6 @@
 import type {
-  ComponentManifest, CoverageReport, DomainId, DomainPack, EUContractGraph, FalsificationTarget,
-  RegisteredRule, RuntimeObservation, ScopedProofWitness, SourceManifest, ChangeInputEU,
+  AdjudicatedWitness, ComponentManifest, CoverageReport, DomainId, DomainPack, EUContractGraph, FalsificationTarget,
+  RegisteredRule, RuntimeObservation, SourceManifest, ChangeInputEU,
 } from '@kaiwu/core-contracts';
 import { generalRules } from './general-rules.js';
 import { assertRulesIntegrity, copyPack } from './integrity.js';
@@ -14,6 +14,10 @@ import { patch } from './operators/patch.js';
 import type { PatchResult } from './operators/patch.js';
 
 export { computeLockedDigest } from './general-rules.js';
+export { computeVisualContractHash, computeObservationCoreHash } from '@kaiwu/core-contracts';
+export { deriveVerdictsAndPermissions, verifyWitness } from './operators/verify-witness.js';
+export type { VerifyWitnessInput, VerifyWitnessResult } from './operators/verify-witness.js';
+export type { AdmitInput } from './operators/admit.js';
 
 export interface KernelEngine {
   registerDomainPack(pack: DomainPack): void;
@@ -39,7 +43,7 @@ export interface KernelEngine {
     unconsumedTokens: string[];
     lockedLayoutBroken: boolean;
   };
-  admit(input: AdmitInput): ScopedProofWitness;
+  admit(input: AdmitInput): AdjudicatedWitness;
   classifyFalsification(input: FalsificationInput): {
     target: FalsificationTarget;
     rationale: string;
