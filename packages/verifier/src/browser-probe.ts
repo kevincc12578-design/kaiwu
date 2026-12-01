@@ -247,17 +247,60 @@ export function installBrowserProbe() {
   }
 
   function tokenMeasurements(cssVars: string[]) {
+    if (cssVars.length === 0) return {};
     const declared = new Set<string>();
     const referenced = new Set<string>();
-    const root = getComputedStyle(document.documentElement);
+    const varDependencies = new Map<string, Set<string>>();
+    const scopes = [document.documentElement, document.body, document.querySelector('[data-theme]')]
+      .flatMap((element) => element ? [getComputedStyle(element)] : []);
     const sheets = new Set<CSSStyleSheet>();
-    function readStyle(style: CSSStyleDeclaration) {
-      for (const property of style) {
-        if (property.startsWith('--')) declared.add(property);
-        const value = style.getPropertyValue(property);
-        const valueWithoutStrings = value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
-        for (const use of valueWithoutStrings.matchAll(/\bvar\(\s*(--[\w-]+)/g)) referenced.add(use[1]!);
+    function readValue(property: string, value: string) {
+      const uses = value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
+        .matchAll(/(?<![\w-])var\(\s*(--[\w-]+)/gi);
+      if (property.startsWith('--')) {
+        declared.add(property);
+        const dependencies = varDependencies.get(property) ?? new Set<string>();
+        for (const use of uses) dependencies.add(use[1]!);
+        if (dependencies.size > 0) varDependencies.set(property, dependencies);
+      } else {
+        for (const use of uses) referenced.add(use[1]!);
       }
+    }
+    function readDeclaration(text: string) {
+      const declaration = /^\s*([\w-]+)\s*:([\s\S]*)$/.exec(text);
+      if (declaration) readValue(declaration[1]!, declaration[2]!);
+    }
+    function readCssText(cssText: string, declarationList = false) {
+      const text = cssText.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//g,
+        (token) => token.startsWith('/*') ? ' ' : token);
+      let blocks = declarationList ? 1 : 0;
+      let brackets = 0;
+      let valueBlocks = 0;
+      let start = 0;
+      // Split only at delimiters outside functions, selector brackets, strings, and custom-property blocks.
+      for (const { 0: token, index } of text.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\[\s\S]|[()[\]{};]/g)) {
+        if (token === '(' || token === '[') brackets++;
+        else if (token === ')' || token === ']') brackets = Math.max(0, brackets - 1);
+        else if (brackets === 0 && token === '{') {
+          if (valueBlocks > 0 || (blocks > 0 && /^\s*--[\w-]+\s*:/.test(text.slice(start, index)))) {
+            valueBlocks++;
+          } else {
+            blocks++;
+            start = index + 1;
+          }
+        } else if (brackets === 0 && token === '}' && valueBlocks > 0) {
+          valueBlocks--;
+        } else if (brackets === 0 && valueBlocks === 0 && (token === ';' || token === '}')) {
+          if (blocks > 0) readDeclaration(text.slice(start, index));
+          if (token === '}') blocks = Math.max(0, blocks - 1);
+          start = index + 1;
+        }
+      }
+      if (blocks > 0 && valueBlocks === 0) readDeclaration(text.slice(start));
+    }
+    function readStyle(style: CSSStyleDeclaration) {
+      for (const property of style) readValue(property, style.getPropertyValue(property));
+      readCssText(style.cssText, true);
     }
     function readRules(rules: CSSRuleList) {
       for (const rule of rules) {
@@ -270,12 +313,18 @@ export function installBrowserProbe() {
     function readSheet(sheet: CSSStyleSheet) {
       if (sheets.has(sheet)) return;
       sheets.add(sheet);
-      readRules(sheet.cssRules);
+      try { readRules(sheet.cssRules); } catch { /* A restricted sheet cannot prevent sampling the others. */ }
     }
     for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) readSheet(sheet);
+    for (const style of document.querySelectorAll('style')) readCssText(style.textContent ?? '');
     for (const element of document.querySelectorAll<HTMLElement | SVGElement>('[style]')) readStyle(element.style);
+    // Set iteration also visits newly discovered dependencies and terminates on cycles.
+    for (const name of referenced) {
+      for (const dependency of varDependencies.get(name) ?? []) referenced.add(dependency);
+    }
     return Object.fromEntries(cssVars.map((cssVar) => [cssVar, {
-      declared: declared.has(cssVar), referenced: referenced.has(cssVar), resolvedValue: root.getPropertyValue(cssVar).trim(),
+      declared: declared.has(cssVar), referenced: referenced.has(cssVar),
+      resolvedValue: scopes.map((style) => style.getPropertyValue(cssVar).trim()).find(Boolean) ?? '',
     }]));
   }
 

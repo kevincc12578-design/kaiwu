@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { hashCanonical, type ProbeCapability, type RuntimeObservation } from '@kaiwu/core-contracts';
 import type { VerifyRunOptions } from './index.js';
 
-export const VERIFIER_REV = 'kaiwu-verifier@3.5.0-p1';
+export const VERIFIER_REV = 'kaiwu-verifier@3.6.0-w12';
 export const DEFAULT_TIMEOUT_MS = 45_000;
 
 export function createObservation(options: VerifyRunOptions): RuntimeObservation {
   return {
-    schemaVersion: '3.5.0',
+    schemaVersion: '3.6.0',
     observationId: randomUUID(),
     observedAt: new Date().toISOString(),
     contractHash: hashCanonical(options.contract),
@@ -48,7 +48,7 @@ export function markExecuted(observation: RuntimeObservation, ...probes: ProbeCa
   }
 }
 
-export function markMissing(observation: RuntimeObservation, error: unknown, ...probes: ProbeCapability[]) {
+export function markMissing(observation: RuntimeObservation, error: unknown, ...probes: Array<ProbeCapability | 'webgl-projection'>) {
   observation.executedProbes = observation.executedProbes.filter((probe) => !probes.some((missing) => missing === probe));
   for (const probe of probes) {
     if (!observation.missingProbes.includes(probe)) observation.missingProbes.push(probe);

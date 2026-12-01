@@ -26,9 +26,15 @@ function scrollIntegrity({ observation, thresholds }: RuleEvaluationContext): Ru
   };
 }
 
-function narrativeLayout({ observation, thresholds }: RuleEvaluationContext): RuleEvalOutput {
+function narrativeLayout({ contract, observation, thresholds }: RuleEvaluationContext): RuleEvalOutput {
   const maxOverflow = Number(thresholds.max_overflow_px);
   const minVisibleText = Number(thresholds.min_visible_text_nodes);
+  if (!contract.nodes.some(({ level, parentId, rendered }) => level === 'L1' && parentId === contract.rootId && rendered)) {
+    return {
+      verdict: 'FAIL', metric: 'narrative_surfaces=0', detail: 'The narrative requires a rendered L1 surface.',
+      violatedNodeIds: [], falsificationTarget: 'rule_applicability',
+    };
+  }
   const views = observation?.viewports;
   const expected = ViewportMeasurementSchema.shape.viewport.options;
   if (views?.length !== expected.length || expected.some((viewport) => !views.some((view) => view.viewport === viewport))) {
@@ -57,7 +63,8 @@ export function createWebDomainPack(): DomainPack {
   ];
   return {
     id: 'web', name: 'Narrative web', branch: 'NARRATIVE_SITE', version: KAIWU_VERSION,
-    atomSectionsRequired: ['narrative', 'layout', 'typography', 'evidence'], slotSchemas: [],
+    atomSectionsRequired: ['narrative', 'layout', 'typography', 'evidence'],
+    slotSchemas: [{ slotId: 'scroll_narrative', level: 'L1', required: false, description: '滚动叙事主内容容器' }],
     rules: rules.map((rule) => ({
       ...rule, domain: 'web', severity: 'BLOCKER', description: rule.name,
       requiresRuntimeObservation: true, declaredThresholdKeys: Object.keys(rule.thresholds),

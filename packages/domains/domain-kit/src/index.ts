@@ -60,7 +60,8 @@ export function createKitDomainPack(): DomainPack {
   ];
   return {
     id: 'kit', name: 'Component kit', branch: 'WIDGET_ASSET', version: KAIWU_VERSION,
-    atomSectionsRequired: ['surface', 'layout', 'motion', 'evidence'], slotSchemas: [],
+    atomSectionsRequired: ['surface', 'layout', 'motion', 'evidence'],
+    slotSchemas: [{ slotId: 'widget_root', level: 'L1', required: false, description: '组件的根容器槽位' }],
     rules: rules.map((rule) => ({
       ...rule, domain: 'kit', severity: 'BLOCKER', description: rule.name, requiredProbes: ['kit-extremes'],
       requiresRuntimeObservation: true, declaredThresholdKeys: Object.keys(rule.thresholds),
