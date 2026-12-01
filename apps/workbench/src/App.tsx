@@ -1,26 +1,38 @@
 import type {
+  AdmissionStatus,
   ChangeInputEU,
   ComponentCategory,
   ComponentManifest,
   EUContractGraph,
   ParamValue,
   PhysicsPresetId,
-  ScopedProofWitness,
   SparseDeltaLedger,
 } from '@kaiwu/core-contracts';
 import { AlertCircle, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { LeftExplorer } from './components/LeftExplorer.js';
 import { PreviewStage } from './components/PreviewStage.js';
-import { RightInspector, type InspectorTab } from './components/RightInspector.js';
+import {
+  RightInspector,
+  type InspectorTab,
+  type Tier0FeedbackState,
+} from './components/RightInspector.js';
 import { TopBar, type ViewportPreset, type WorkbenchMode } from './components/TopBar.js';
 import { cloneSeedProjects } from './fixtures/seed-projects.js';
 import { SEED_COMPONENTS, findSeedComponent } from './fixtures/seed-registry.js';
 import {
   ApiClientError,
+  DEFAULT_BLOCKED_PERMISSIONS,
+  DEFAULT_POLICY_ID,
   WorkbenchApiClient,
+  type EngineeringVerdict,
   type ExportArtifactDto,
+  type KaiwuPermissions,
+  type PolicyId,
   type ProjectSummaryDto,
+  type TemplateFormat,
+  type VisualReviewStatus,
+  type WitnessV36,
 } from './lib/api-client.js';
 
 function defaultParamsFromManifest(
@@ -33,6 +45,21 @@ function defaultParamsFromManifest(
     result[ctrl.key] = overrides?.[ctrl.key] ?? ctrl.defaultValue;
   }
   return result;
+}
+
+function sortProjectsByManifestOrder(items: ProjectSummaryDto[]): ProjectSummaryDto[] {
+  return [...items].sort((a, b) => {
+    const orderA =
+      typeof a.sortOrder === 'number' && Number.isFinite(a.sortOrder)
+        ? a.sortOrder
+        : Number.MAX_SAFE_INTEGER;
+    const orderB =
+      typeof b.sortOrder === 'number' && Number.isFinite(b.sortOrder)
+        ? b.sortOrder
+        : Number.MAX_SAFE_INTEGER;
+    if (orderA !== orderB) return orderA - orderB;
+    return 0;
+  });
 }
 
 export function App() {
@@ -51,12 +78,24 @@ export function App() {
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
 
   const [projects, setProjects] = useState<ProjectSummaryDto[]>([]);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>('flagship-atelier-os');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [selectedPolicyId, setSelectedPolicyId] = useState<PolicyId>(DEFAULT_POLICY_ID);
+  const [availablePolicyIds, setAvailablePolicyIds] = useState<PolicyId[]>([
+    'standard_v36',
+    'flagship_strict_v36',
+  ]);
+  const [trustRootKeyId, setTrustRootKeyId] = useState<string | null>(null);
+
   const [contract, setContract] = useState<EUContractGraph | null>(null);
-  const [latestWitness, setLatestWitness] = useState<ScopedProofWitness | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string>(
-    `${api.previewOrigin}/preview/flagship-atelier-os`,
-  );
+  const [latestWitness, setLatestWitness] = useState<WitnessV36 | null>(null);
+  const [witnessVerifiedOffline, setWitnessVerifiedOffline] = useState<boolean>(false);
+  const [projectFormat, setProjectFormat] = useState<TemplateFormat>('v36-dual');
+  const [engineeringVerdict, setEngineeringVerdict] = useState<EngineeringVerdict>('UNKNOWN');
+  const [visualStatus, setVisualStatus] = useState<VisualReviewStatus>('PENDING');
+  const [permissions, setPermissions] = useState<KaiwuPermissions>(DEFAULT_BLOCKED_PERMISSIONS);
+  const [tier0Feedback, setTier0Feedback] = useState<Tier0FeedbackState | null>(null);
+
+  const [previewUrl, setPreviewUrl] = useState<string>('');
   const [selectedEuId, setSelectedEuId] = useState<string | null>(null);
 
   const [components, setComponents] = useState<ComponentManifest[]>(SEED_COMPONENTS);
@@ -97,11 +136,18 @@ export function App() {
   }, [api]);
 
   const loadProjectDetail = useCallback(
-    async (projectId: string) => {
+    async (projectId: string, summaryHint?: ProjectSummaryDto | null) => {
+      if (!projectId) return;
       if (!api.hasSession()) {
         const local = cloneSeedProjects().find((p) => p.projectId === projectId) ?? null;
         setContract(local);
         setLatestWitness(null);
+        setWitnessVerifiedOffline(false);
+        setEngineeringVerdict('UNKNOWN');
+        setVisualStatus('PENDING');
+        setPermissions(DEFAULT_BLOCKED_PERMISSIONS);
+        setProjectFormat(summaryHint?.format ?? 'v36-dual');
+        setTier0Feedback(null);
         setPreviewUrl(`${api.previewOrigin}/preview/${projectId}`);
         const firstCompNode = local?.nodes.find((n) => n.componentRef && n.mutable !== 'LOCKED');
         setSelectedEuId(firstCompNode?.id ?? local?.rootId ?? null);
@@ -110,8 +156,30 @@ export function App() {
       try {
         const { data, stale } = await api.getProject(projectId);
         if (stale) return;
+        const witness = data.latestWitness ?? null;
         setContract(data.contract);
-        setLatestWitness(data.latestWitness);
+        setLatestWitness(witness);
+        setWitnessVerifiedOffline(Boolean(data.witnessVerifiedOffline));
+        setProjectFormat(data.format ?? summaryHint?.format ?? 'v36-dual');
+
+        const nextPolicy = data.policyId ?? witness?.policyId ?? summaryHint?.policyId;
+        if (nextPolicy) {
+          setSelectedPolicyId(nextPolicy);
+        }
+
+        if (witness) {
+          setEngineeringVerdict(witness.engineering ?? summaryHint?.engineering ?? 'UNKNOWN');
+          setVisualStatus(witness.visual ?? summaryHint?.visual ?? 'PENDING');
+          setPermissions(
+            witness.permissions ?? summaryHint?.permissions ?? { ...DEFAULT_BLOCKED_PERMISSIONS },
+          );
+        } else {
+          setEngineeringVerdict(summaryHint?.engineering ?? 'UNKNOWN');
+          setVisualStatus(summaryHint?.visual ?? 'PENDING');
+          setPermissions(summaryHint?.permissions ?? { ...DEFAULT_BLOCKED_PERMISSIONS });
+        }
+
+        setTier0Feedback(null);
         setPreviewUrl(`${data.previewUrl}?rev=${encodeURIComponent(data.contract.revision)}`);
         setLastLedger(null);
         setDraftParamsByTarget({});
@@ -128,7 +196,7 @@ export function App() {
     [api],
   );
 
-  // 初始载入项目索引与组件库
+  // 初始载入项目索引、健康元信息与组件库
   useEffect(() => {
     if (!api.hasSession()) return;
     let active = true;
@@ -136,11 +204,31 @@ export function App() {
       try {
         const [projRes, regRes] = await Promise.all([api.listProjects(), api.listRegistry()]);
         if (!active) return;
+
+        // 异步读取健康元信息（策略列表与信任根 Key ID），失败不阻塞主界面
+        void api
+          .getHealth()
+          .then(({ data, stale }) => {
+            if (!active || stale) return;
+            if (data.policyIds && data.policyIds.length > 0) {
+              setAvailablePolicyIds(data.policyIds);
+            }
+            if (data.trustRootKeyId) {
+              setTrustRootKeyId(data.trustRootKeyId);
+            }
+          })
+          .catch(() => {
+            // 保持默认策略列表与空 trustRootKeyId
+          });
+
         if (!projRes.stale && projRes.data.projects.length > 0) {
-          setProjects(projRes.data.projects);
-          const firstId = projRes.data.projects[0]?.projectId ?? 'v34-code-xr';
-          setSelectedProjectId(firstId);
-          await loadProjectDetail(firstId);
+          const ordered = sortProjectsByManifestOrder(projRes.data.projects);
+          setProjects(ordered);
+          const leadProject = ordered[0];
+          if (leadProject) {
+            setSelectedProjectId(leadProject.projectId);
+            await loadProjectDetail(leadProject.projectId, leadProject);
+          }
         }
         if (!regRes.stale) {
           setComponents(regRes.data.components);
@@ -231,9 +319,11 @@ export function App() {
   }, [mode, activeManifest, contract]);
 
   const handleSelectProject = (projectId: string) => {
+    if (!projectId) return;
     setSelectedProjectId(projectId);
     setExportResult(null);
-    void loadProjectDetail(projectId);
+    const summaryHint = projects.find((p) => p.projectId === projectId) ?? null;
+    void loadProjectDetail(projectId, summaryHint);
   };
 
   const handleParamChange = (key: string, value: ParamValue) => {
@@ -269,7 +359,7 @@ export function App() {
   const handleCommitPatch = async () => {
     if (!contract || !selectedNode || !selectedNode.componentRef) return;
     if (!api.hasSession()) {
-      setBannerError('当前处于纯静态开发视图，请经 Control Server (4350) 打开以回写契约。');
+      setBannerError('当前处于纯静态开发视图，请经 Control Server (4360) 打开以回写契约。');
       return;
     }
 
@@ -300,6 +390,11 @@ export function App() {
       if (stale) return;
       setContract(data.contract);
       setLatestWitness(null);
+      setWitnessVerifiedOffline(false);
+      setEngineeringVerdict('UNKNOWN');
+      setVisualStatus('PENDING');
+      setPermissions(DEFAULT_BLOCKED_PERMISSIONS);
+      setTier0Feedback(null);
       setLastLedger(data.deltaLedger);
       setPreviewUrl(data.previewUrl);
       setDraftParamsByTarget((prev) => {
@@ -314,6 +409,10 @@ export function App() {
                 ...p,
                 revision: data.contract.revision,
                 admission: 'BLOCKED',
+                engineering: 'UNKNOWN',
+                visual: 'PENDING',
+                permissions: DEFAULT_BLOCKED_PERMISSIONS,
+                witnessVerifiedOffline: false,
                 openAssumptions: data.contract.assumptions.filter((a) => a.status === 'open').length,
               }
             : p,
@@ -330,20 +429,43 @@ export function App() {
   const handleRunVerify = async () => {
     if (!contract) return;
     if (!api.hasSession()) {
-      setBannerError('请经 Control Server (4350) 启动工作台后再执行实机证伪。');
+      setBannerError('请经 Control Server (4360) 启动工作台后再执行实机证伪。');
       return;
     }
     setIsVerifying(true);
     setBannerError(null);
     try {
-      const { data, stale } = await api.verifyProject(contract.projectId);
+      const { data, stale } = await api.verifyProject(contract.projectId, {
+        policyId: selectedPolicyId,
+      });
       if (stale) return;
-      setLatestWitness(data.witness);
+      const nextWitness = data.witness;
+      const verifiedOffline = Boolean(data.witnessVerifiedOffline);
+      const nextEngineering: EngineeringVerdict = nextWitness.engineering ?? 'UNKNOWN';
+      const nextVisual: VisualReviewStatus = nextWitness.visual ?? 'PENDING';
+      const nextPermissions: KaiwuPermissions =
+        nextWitness.permissions ?? DEFAULT_BLOCKED_PERMISSIONS;
+      const nextPolicyId: PolicyId = nextWitness.policyId ?? selectedPolicyId;
+
+      setLatestWitness(nextWitness);
+      setWitnessVerifiedOffline(verifiedOffline);
+      setEngineeringVerdict(nextEngineering);
+      setVisualStatus(nextVisual);
+      setPermissions(nextPermissions);
+      setTier0Feedback(null);
       setInspectorTab('gates');
       setProjects((prev) =>
         prev.map((p) =>
           p.projectId === contract.projectId
-            ? { ...p, admission: data.witness.admission }
+            ? {
+                ...p,
+                admission: nextWitness.admission,
+                policyId: nextPolicyId,
+                engineering: nextEngineering,
+                visual: nextVisual,
+                permissions: nextPermissions,
+                witnessVerifiedOffline: verifiedOffline,
+              }
             : p,
         ),
       );
@@ -361,7 +483,7 @@ export function App() {
   ) => {
     if (!contract) return;
     if (!api.hasSession()) {
-      setBannerError('请经 Control Server (4350) 启动工作台后管理假设台账。');
+      setBannerError('请经 Control Server (4360) 启动工作台后管理假设台账。');
       return;
     }
     setIsManagingAssumptions(true);
@@ -373,14 +495,47 @@ export function App() {
         expectedRevision: contract.revision,
       });
       if (stale) return;
-      setContract((prev) => (prev ? { ...prev, assumptions: data.assumptions } : prev));
-      setLatestWitness(data.witness);
+      const nextWitness = data.witness ?? null;
+      const nextRevision = data.revision ?? nextWitness?.snapshotRevision ?? contract.revision;
+      const verifiedOffline = Boolean(data.witnessVerifiedOffline);
+      const nextEngineering: EngineeringVerdict =
+        data.engineering ?? nextWitness?.engineering ?? 'UNKNOWN';
+      const nextVisual: VisualReviewStatus = data.visual ?? nextWitness?.visual ?? 'PENDING';
+      const nextPermissions: KaiwuPermissions =
+        data.permissions ?? nextWitness?.permissions ?? DEFAULT_BLOCKED_PERMISSIONS;
+      const nextAdmission: AdmissionStatus = data.admission ?? nextWitness?.admission ?? 'BLOCKED';
+
+      setContract((prev) =>
+        prev ? { ...prev, revision: nextRevision, assumptions: data.assumptions } : prev,
+      );
+      setLatestWitness(nextWitness);
+      setWitnessVerifiedOffline(verifiedOffline);
+      setEngineeringVerdict(nextEngineering);
+      setVisualStatus(nextVisual);
+      setPermissions(nextPermissions);
+
+      if (nextWitness?.adjudicationTier === 'tier0_readjudicate') {
+        setTier0Feedback({
+          issuedAt: nextWitness.issuedAt,
+          reusedObservationFromRev: nextWitness.reusedObservationFromRev ?? null,
+          admission: nextWitness.admission,
+          productionExport: nextPermissions.productionExport,
+        });
+      } else {
+        setTier0Feedback(null);
+      }
+
       setProjects((prev) =>
         prev.map((p) =>
           p.projectId === contract.projectId
             ? {
                 ...p,
-                admission: data.admission,
+                revision: nextRevision,
+                admission: nextAdmission,
+                engineering: nextEngineering,
+                visual: nextVisual,
+                permissions: nextPermissions,
+                witnessVerifiedOffline: verifiedOffline,
                 openAssumptions: data.assumptions.filter((a) => a.status === 'open').length,
               }
             : p,
@@ -396,7 +551,7 @@ export function App() {
 
   const handleRunExport = async (target: 'react-source' | 'single-file-html') => {
     if (!api.hasSession()) {
-      setBannerError('请经 Control Server (4350) 启动工作台后触发源码导出。');
+      setBannerError('请经 Control Server (4360) 启动工作台后触发源码导出。');
       return;
     }
     setIsExporting(true);
@@ -437,6 +592,9 @@ export function App() {
         projects={projects}
         selectedProjectId={selectedProjectId}
         onSelectProject={handleSelectProject}
+        selectedPolicyId={selectedPolicyId}
+        onSelectPolicyId={setSelectedPolicyId}
+        availablePolicyIds={availablePolicyIds}
         viewport={viewport}
         onViewportChange={setViewport}
         theme={theme}
@@ -446,8 +604,11 @@ export function App() {
         lowGpu={lowGpu}
         onToggleLowGpu={() => setLowGpu((prev) => !prev)}
         latestWitness={latestWitness}
+        engineering={engineeringVerdict}
+        visual={visualStatus}
         isVerifying={isVerifying}
         onRunVerify={() => void handleRunVerify()}
+        onOpenGates={() => setInspectorTab('gates')}
         onOpenExport={() => setInspectorTab('assumptions')}
       />
 
@@ -457,7 +618,7 @@ export function App() {
             role="alert"
             className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs border-b border-[var(--kw-border)]"
             style={{
-              background: 'color-mix(in srgb, var(--kw-fail) 10%, var(--kw-surface))',
+              background: 'var(--kw-fail-bg)',
               color: 'var(--kw-fail)',
             }}
           >
@@ -488,6 +649,7 @@ export function App() {
               setInspectorTab('params');
             }}
             components={filteredComponents}
+            totalComponentsCount={components.length}
             selectedComponentId={selectedComponentId}
             onSelectComponent={(compId) => {
               setSelectedComponentId(compId);
@@ -531,6 +693,14 @@ export function App() {
             onApplyPhysicsPreset={handleApplyPhysicsPreset}
             onCommitPatch={() => void handleCommitPatch()}
             latestWitness={latestWitness}
+            witnessVerifiedOffline={witnessVerifiedOffline}
+            selectedPolicyId={selectedPolicyId}
+            trustRootKeyId={trustRootKeyId}
+            projectFormat={projectFormat}
+            engineering={engineeringVerdict}
+            visual={visualStatus}
+            permissions={permissions}
+            tier0Feedback={tier0Feedback}
             isVerifying={isVerifying}
             onRunVerify={() => void handleRunVerify()}
             isManagingAssumptions={isManagingAssumptions}

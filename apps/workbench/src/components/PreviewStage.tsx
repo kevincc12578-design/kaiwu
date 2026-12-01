@@ -81,6 +81,7 @@ export function PreviewStage(props: PreviewStageProps) {
 
   // 每次切换预览 URL 或修订号时提前挂载沙箱握手监听
   useEffect(() => {
+    if (!previewUrl) return;
     bridgeRef.current?.prepare(iframeRef.current, revision);
   }, [previewUrl, revision]);
 
@@ -171,11 +172,11 @@ export function PreviewStage(props: PreviewStageProps) {
           >
             <iframe
               ref={iframeRef}
-              key={previewUrl}
-              src={previewUrl}
+              key={previewUrl || 'pending-preview'}
+              src={previewUrl || undefined}
               title="开物三域隔离预览舞台"
               sandbox="allow-scripts allow-forms allow-downloads"
-              onLoad={handleIframeLoad}
+              onLoad={previewUrl ? handleIframeLoad : undefined}
               style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
             />
           </div>

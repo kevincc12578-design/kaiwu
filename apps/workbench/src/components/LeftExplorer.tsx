@@ -20,6 +20,7 @@ export interface LeftExplorerProps {
   selectedEuId: string | null;
   onSelectEu: (euId: string) => void;
   components: ComponentManifest[];
+  totalComponentsCount?: number;
   selectedComponentId: string | null;
   onSelectComponent: (componentId: string) => void;
   registryCategory: ComponentCategory | 'all';
@@ -36,7 +37,7 @@ interface FlatTreeRow {
 }
 
 const CATEGORY_LABELS: Array<{ id: ComponentCategory | 'all'; label: string }> = [
-  { id: 'all', label: '全部 (12)' },
+  { id: 'all', label: '全部' },
   { id: 'primitives', label: '原语' },
   { id: 'tactile-3d', label: '触感 3D' },
   { id: 'narrative-blocks', label: '叙事块' },
@@ -62,6 +63,7 @@ export function LeftExplorer(props: LeftExplorerProps) {
     selectedEuId,
     onSelectEu,
     components,
+    totalComponentsCount,
     selectedComponentId,
     onSelectComponent,
     registryCategory,
@@ -156,6 +158,8 @@ export function LeftExplorer(props: LeftExplorerProps) {
     }
   };
 
+  const resolvedComponentCount = totalComponentsCount ?? components.length;
+
   if (collapsed) {
     return (
       <aside className="kw-pane-left items-center py-2.5" aria-label="语义骨架浏览器（已折叠）">
@@ -177,7 +181,9 @@ export function LeftExplorer(props: LeftExplorerProps) {
       <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--kw-border)] shrink-0">
         <div className="flex items-center gap-1.5 text-xs font-semibold">
           {mode === 'projects' ? <Layers size={14} /> : <Sparkles size={14} />}
-          <span>{mode === 'projects' ? 'EU 语义骨架 (L0~L5)' : '12 枚活体组件库'}</span>
+          <span>
+            {mode === 'projects' ? 'EU 语义骨架 (L0~L5)' : `${resolvedComponentCount} 枚活体组件库`}
+          </span>
         </div>
         <button
           type="button"
@@ -320,7 +326,7 @@ export function LeftExplorer(props: LeftExplorerProps) {
                   aria-pressed={registryCategory === cat.id}
                   onClick={() => onRegistryCategoryChange(cat.id)}
                 >
-                  {cat.label}
+                  {cat.id === 'all' ? `${cat.label} (${resolvedComponentCount})` : cat.label}
                 </button>
               ))}
             </div>
