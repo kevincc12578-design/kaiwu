@@ -1,19 +1,25 @@
 import {
   ChangeInputEUSchema,
+  DEFAULT_CONTROL_PORT,
   EUContractGraphSchema,
   FORBIDDEN_TREE_KIND_PREFIXES,
   ScopedProofWitnessSchema,
   hashCanonical,
+  type AdjudicatedWitness,
   type AdmissionStatus,
   type ArtDirectionRecipe,
   type ChangeInputEU,
   type ComponentManifest,
   type DomainId,
   type EUContractGraph,
+  type EngineeringVerdict,
+  type KaiwuPermissions,
   type ParamValue,
+  type PolicyId,
   type RuleEvaluationResult,
   type ScopedProofWitness,
   type SparseDeltaLedger,
+  type VisualReviewStatus,
 } from '@kaiwu/core-contracts';
 import { cloneSeedProjects } from '../src/fixtures/seed-projects.js';
 import {
@@ -24,6 +30,14 @@ import {
 } from '../src/fixtures/seed-registry.js';
 import { renderComponentPreviewHtml, renderContractPreviewHtml } from './preview-renderer.js';
 import { WorkbenchHttpError } from './security.js';
+import type { TemplateManifestEntry } from './v34-templates.js';
+
+export const BLOCKED_PERMISSIONS: KaiwuPermissions = { preview: false, stagingShare: false, productionExport: false };
+
+export interface VerifyProjectOptions {
+  forceRebuild?: boolean;
+  policyId?: PolicyId;
+}
 
 export interface ProjectListItem {
   projectId: string;
@@ -34,13 +48,29 @@ export interface ProjectListItem {
   admission: ScopedProofWitness['admission'];
   openAssumptions: number;
   updatedAt: string;
+  group: string;
+  tier: TemplateManifestEntry['tier'];
+  sortOrder: number;
+  format: TemplateManifestEntry['format'];
+  contentDigest?: string;
+  policyId: PolicyId;
+  engineering: EngineeringVerdict;
+  visual: VisualReviewStatus;
+  permissions: KaiwuPermissions;
+  witnessVerifiedOffline: boolean;
 }
 
 export interface WorkbenchBackendDeps {
   listProjects(): Promise<ProjectListItem[]>;
   getProject(
     projectId: string,
-  ): Promise<{ contract: EUContractGraph; latestWitness: ScopedProofWitness | null } | null>;
+  ): Promise<{
+    contract: EUContractGraph;
+    latestWitness: ScopedProofWitness | null;
+    witnessVerifiedOffline?: boolean;
+    format?: TemplateManifestEntry['format'];
+    policyId?: PolicyId;
+  } | null>;
   patchProject(
     projectId: string,
     change: ChangeInputEU,
@@ -50,13 +80,18 @@ export interface WorkbenchBackendDeps {
     previewHtml: string;
     artifactHash: string;
   }>;
-  verifyProject(projectId: string): Promise<{ witness: ScopedProofWitness; durationMs: number }>;
+  verifyProject(projectId: string, options?: VerifyProjectOptions): Promise<{
+    witness: AdjudicatedWitness;
+    durationMs: number;
+    consoleErrorCount?: number;
+    witnessVerifiedOffline?: boolean;
+  }>;
   manageAssumptions(input: {
     projectId: string;
     expectedRevision: string;
     action: 'confirm' | 'confirm_all' | 'reset';
     assumptionId?: string;
-  }): Promise<{ contract: EUContractGraph; witness: ScopedProofWitness | null }>;
+  }): Promise<{ contract: EUContractGraph; witness: AdjudicatedWitness | null; witnessVerifiedOffline?: boolean }>;
   listRegistry(query: {
     category?: string;
     tier?: string;
@@ -83,12 +118,14 @@ export interface WorkbenchBackendDeps {
     activeDomains: DomainId[];
     registeredRules: number;
     registryCount: number;
+    policyIds?: PolicyId[];
+    trustRootKeyId?: string;
   }>;
 }
 
 interface StoredProjectState {
   contract: EUContractGraph;
-  latestWitness: ScopedProofWitness | null;
+  latestWitness: AdjudicatedWitness | null;
   updatedAt: string;
 }
 
@@ -358,7 +395,7 @@ export interface StubBackendOptions {
 }
 
 export function createStubWorkbenchBackend(options: StubBackendOptions = {}): WorkbenchBackendDeps {
-  const controlOrigin = options.controlOrigin ?? 'http://127.0.0.1:4350';
+  const controlOrigin = options.controlOrigin ?? `http://127.0.0.1:${DEFAULT_CONTROL_PORT}`;
   const store = new Map<string, StoredProjectState>();
   const nowIso = new Date().toISOString();
 
@@ -381,6 +418,15 @@ export function createStubWorkbenchBackend(options: StubBackendOptions = {}): Wo
         admission: item.latestWitness?.admission ?? 'BLOCKED',
         openAssumptions: item.contract.assumptions.filter((a) => a.status === 'open').length,
         updatedAt: item.updatedAt,
+        group: '项目',
+        tier: 'sample',
+        sortOrder: Number.MAX_SAFE_INTEGER,
+        format: 'v36-dual',
+        policyId: 'standard_v36',
+        engineering: 'UNKNOWN',
+        visual: 'PENDING',
+        permissions: { ...BLOCKED_PERMISSIONS },
+        witnessVerifiedOffline: false,
       }));
     },
 
@@ -509,7 +555,7 @@ export function createStubWorkbenchBackend(options: StubBackendOptions = {}): Wo
       const started = Date.now();
       const rendered = renderContractPreviewHtml({ contract: entry.contract, controlOrigin });
 
-      let witness: ScopedProofWitness;
+      let witness: AdjudicatedWitness;
       if (options.customVerifier) {
         witness = ScopedProofWitnessSchema.parse(
           await options.customVerifier(entry.contract, rendered.artifactHash),

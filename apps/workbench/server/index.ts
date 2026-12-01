@@ -9,11 +9,12 @@ import {
   DEFAULT_PREVIEW_PORT,
   KAIWU_VERSION,
   ParamValueSchema,
+  PolicyIdSchema,
   SESSION_HEADER_NAME,
 } from '@kaiwu/core-contracts';
 import { resolveFontAsset } from '@kaiwu/fonts';
 import { z } from 'zod';
-import { createStubWorkbenchBackend, type WorkbenchBackendDeps } from './runtime-bridge.js';
+import { BLOCKED_PERMISSIONS, createStubWorkbenchBackend, type WorkbenchBackendDeps } from './runtime-bridge.js';
 import {
   WorkbenchHttpError,
   applySecurityHeaders,
@@ -56,6 +57,7 @@ const AssumptionsBodySchema = z.object({
 
 const VerifyBodySchema = z.object({
   forceRebuild: z.boolean().optional(),
+  policyId: PolicyIdSchema.optional(),
 });
 
 const ExportBodySchema = z.object({
@@ -82,7 +84,7 @@ const FALLBACK_SHELL_HTML = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>开物 v3.5 · 三域隔离实时调参工作台</title>
+    <title>开物 v3.6 · 三域隔离实时调参工作台</title>
   </head>
   <body>
     <div id="root"></div>
@@ -188,7 +190,7 @@ export async function startWorkbenchServers(
           }
           const healthMeta = deps.getHealthMeta
             ? await deps.getHealthMeta()
-            : { activeDomains: ['uiux', 'web', '3d', 'kit'], registeredRules: 16, registryCount: 12 };
+            : { activeDomains: ['uiux', 'web', '3d', 'kit'], registeredRules: 16, registryCount: 12, policyIds: undefined, trustRootKeyId: undefined };
           sendJson(res, 200, {
             ok: true,
             data: {
@@ -198,6 +200,8 @@ export async function startWorkbenchServers(
               activeDomains: healthMeta.activeDomains,
               registeredRules: healthMeta.registeredRules,
               registryCount: healthMeta.registryCount,
+              policyIds: healthMeta.policyIds ?? PolicyIdSchema.options,
+              trustRootKeyId: healthMeta.trustRootKeyId ?? '',
             },
           });
           return;
@@ -208,7 +212,7 @@ export async function startWorkbenchServers(
           return;
         }
 
-        if (method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
+        if (req.headers.origin !== undefined || method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') {
           if (!isAllowedControlOrigin(req.headers.origin, controlUrl)) {
             sendApiError(res, 403, 'FORBIDDEN_ORIGIN', 'Origin header does not match Control Server origin.');
             return;
@@ -267,6 +271,9 @@ export async function startWorkbenchServers(
                 contract: detail.contract,
                 latestWitness: detail.latestWitness,
                 previewUrl: `${previewOrigin}/preview/${projectId}`,
+                witnessVerifiedOffline: detail.witnessVerifiedOffline ?? false,
+                format: detail.format ?? 'v36-dual',
+                policyId: detail.policyId ?? 'standard_v36',
               },
             });
             return;
@@ -299,7 +306,7 @@ export async function startWorkbenchServers(
               sendApiError(res, 400, 'INVALID_VERIFY_BODY', 'Verify payload failed validation.');
               return;
             }
-            const verified = await deps.verifyProject(projectId);
+            const verified = await deps.verifyProject(projectId, parsed.data);
             const executedProbes = Array.from(
               new Set(
                 verified.witness.ruleResults
@@ -311,10 +318,11 @@ export async function startWorkbenchServers(
               ok: true,
               data: {
                 witness: verified.witness,
+                witnessVerifiedOffline: verified.witnessVerifiedOffline ?? false,
                 observationSummary: {
                   executedProbes,
                   durationMs: verified.durationMs,
-                  consoleErrorCount: 0,
+                  consoleErrorCount: verified.consoleErrorCount ?? 0,
                 },
               },
             });
@@ -339,6 +347,10 @@ export async function startWorkbenchServers(
               data: {
                 assumptions: managed.contract.assumptions,
                 admission: managed.witness?.admission ?? 'BLOCKED',
+                engineering: managed.witness?.engineering ?? 'UNKNOWN',
+                visual: managed.witness?.visual ?? 'PENDING',
+                permissions: managed.witness?.permissions ?? BLOCKED_PERMISSIONS,
+                witnessVerifiedOffline: managed.witnessVerifiedOffline ?? false,
                 witness: managed.witness,
               },
             });
@@ -437,15 +449,14 @@ export async function startWorkbenchServers(
         return;
       }
 
-      const match = /^\/preview\/([a-z0-9][a-z0-9_-]{1,63})$/.exec(pathname);
-      if (!match || !match[1]) {
+      const projectId = /^\/preview\/([^/]+)$/.exec(pathname)?.[1];
+      if (!projectId || !isValidProjectId(projectId)) {
         res.statusCode = 404;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
         res.end('Preview artifact not found');
         return;
       }
 
-      const projectId = match[1];
       const rendered = await deps.renderPreviewHtml(projectId, { controlOrigin: controlUrl });
       if (!rendered) {
         res.statusCode = 404;

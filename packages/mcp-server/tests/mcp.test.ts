@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  FalsificationTargetSchema, hashCanonical, type EUContractGraph, type RuntimeObservation, type ScopedProofWitness,
+  FalsificationTargetSchema, ScopedProofWitnessSchema, hashCanonical, type EUContractGraph, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -37,8 +37,8 @@ const graph: EUContractGraph = {
   opaqueArtifactRefs: [], unresolvedRegions: [], assumptions: [],
 };
 
-function readWitness(observation: RuntimeObservation): ScopedProofWitness {
-  return {
+function readWitness(observation: RuntimeObservation) {
+  return ScopedProofWitnessSchema.parse({
     schemaVersion: '3.5.0', witnessId: 'w1', issuedAt: 'test', projectId: graph.projectId, snapshotRevision: graph.revision,
     contractHash: observation.contractHash, artifactHash: observation.artifactHash, ruleSetRev: 'rules-r1',
     verifierRev: observation.verifierRev, assumptionRev: 'assumptions-r1', env: observation.env,
@@ -49,7 +49,7 @@ function readWitness(observation: RuntimeObservation): ScopedProofWitness {
       verdict: 'FAIL', metric: 'fixture', detail: 'Witness transport sample', violatedNodeIds: [], thresholdsUsed: [], falsificationTarget,
     })),
     admission: 'BLOCKED',
-  };
+  });
 }
 
 describe('Kaiwu MCP protocol', () => {
@@ -124,12 +124,13 @@ describe('Kaiwu MCP protocol', () => {
     const server = kaiwu.createKaiwuMcpServer(kaiwu.createKaiwuRuntimeDeps({
       verifyRun: kaiwu.createVerifyRun({
         resolveProject(input) {
-          expect(input).toEqual({ projectId: 'sample-project', forceRebuild: true });
+          expect(input).toEqual({ projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36' });
           return { contract: graph, artifactDir: 'fixture', artifactHash: 'sha256:compiled' };
         },
         verifier: {
           async runIsolated(input) {
             expect(input.artifactDir).toBe('fixture');
+            expect(input.sourceDir).toBe('fixture');
             return {
               schemaVersion: '3.5.0', observationId: 'o1', observedAt: 'test', verifierRev: 'test-r1',
               contractHash: hashCanonical(input.contract), artifactHash: input.artifactHash,
@@ -140,9 +141,10 @@ describe('Kaiwu MCP protocol', () => {
             };
           },
         },
-        admit({ contract, observation, artifactHash }) {
+        admit({ contract, observation, artifactHash, policyId }) {
           expect(observation.contractHash).toBe(hashCanonical(contract));
           expect(artifactHash).toBe('sha256:compiled');
+          expect(policyId).toBe('flagship_strict_v36');
           return readWitness(observation);
         },
       }),
@@ -151,7 +153,7 @@ describe('Kaiwu MCP protocol', () => {
       await server.connect(serverTransport);
       await client.connect(clientTransport);
       const result = await client.callTool({
-        name: 'kaiwu_verify_run', arguments: { projectId: 'sample-project', forceRebuild: true },
+        name: 'kaiwu_verify_run', arguments: { projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36' },
       });
       expect(result.structuredContent).toMatchObject({
         contractHash: hashCanonical(graph), artifactHash: 'sha256:compiled', admission: 'BLOCKED',
@@ -166,13 +168,33 @@ describe('Kaiwu MCP protocol', () => {
       await server.close();
     }
   });
+
+  it('cleans the resolved artifact if the verifier exits before admission', async () => {
+    const artifactDir = await mkdtemp(join(tmpdir(), 'kaiwu-mcp-cleanup-test-'));
+    try {
+      const verifyRun = kaiwu.createVerifyRun({
+        resolveProject: () => ({
+          contract: graph, artifactDir, artifactHash: hashCanonical('fixture'),
+          cleanup: () => rm(artifactDir, { recursive: true, force: true }),
+        }),
+        verifier: { async runIsolated() { throw new Error('Collector unavailable'); } },
+        admit() { throw new Error('Admission must not run without an observation'); },
+      });
+      await expect(verifyRun({ projectId: graph.projectId })).rejects.toThrow('Collector unavailable');
+      await expect(access(artifactDir)).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(artifactDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('Kaiwu CLI', () => {
   it('routes list and add commands and passes a validated local snapshot to verification', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'kaiwu-cli-'));
     const contractPath = join(scratch, 'contract.json');
+    const sourceDir = join(scratch, 'source');
     const stdout: string[] = [];
+    const verificationInputs: unknown[] = [];
     try {
       await writeFile(contractPath, JSON.stringify(graph));
       const deps = kaiwu.createKaiwuRuntimeDeps({
@@ -183,7 +205,7 @@ describe('Kaiwu CLI', () => {
           return { files: [{ path, content: componentIds[0]! }], npmDependencies: ['react'] };
         },
         async verifyRun(input) {
-          expect(input).toEqual({ contract: graph, artifactDir: scratch });
+          verificationInputs.push(input);
           return readWitness({
             schemaVersion: '3.5.0', observationId: 'o1', observedAt: 'test', verifierRev: 'test-r1',
             contractHash: hashCanonical(graph), artifactHash: 'sha256:local',
@@ -197,7 +219,12 @@ describe('Kaiwu CLI', () => {
       const write = (output: string) => { stdout.push(output); };
       await kaiwu.runKaiwuCli(['registry', 'list'], deps, write);
       await kaiwu.runKaiwuCli(['add', 'metrics', '--out', scratch], deps, write);
+      await kaiwu.runKaiwuCli(['verify', '--contract', contractPath, '--artifact', scratch, '--source', sourceDir], deps, write);
       await kaiwu.runKaiwuCli(['verify', '--contract', contractPath, '--artifact', scratch], deps, write);
+      expect(verificationInputs).toEqual([
+        { contract: graph, artifactDir: scratch, sourceDir },
+        { contract: graph, artifactDir: scratch, sourceDir: scratch },
+      ]);
       expect(await readFile(join(scratch, 'component.txt'), 'utf8')).toBe('@kaiwu/metrics');
       const outputs = stdout.map((line) => JSON.parse(line));
       expect(outputs[0]).toEqual({ components: [], recipes: [] });

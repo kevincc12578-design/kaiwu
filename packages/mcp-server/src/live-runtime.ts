@@ -12,8 +12,9 @@ import { createNodeRevisionStore } from '@kaiwu/kernel/node-store';
 import { ART_DIRECTION_RECIPES, getComponentManifest, searchRegistry } from '@kaiwu/registry';
 import { createVerifierRunner } from '@kaiwu/verifier';
 import { createVerifyRun, KaiwuRuntimeError, type KaiwuRuntimeDeps } from './runtime.js';
+import { createWitnessAuthority } from './witness-runtime.js';
 
-export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string } = {}): KaiwuRuntimeDeps {
+export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRootDir?: string } = {}): KaiwuRuntimeDeps {
   const kernel = createKernel([
     createUiuxDomainPack(),
     createWebDomainPack(),
@@ -26,9 +27,11 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string } = {}): 
   const store = createNodeRevisionStore(storeDir);
   const compiler = createCompilerService();
   const verifier = createVerifierRunner();
+  const authority = createWitnessAuthority(kernel, options.trustRootDir);
 
   const verifyRun = createVerifyRun({
     verifier,
+    trustRootDir: authority.trustRootDir,
     resolveProject: async ({ projectId }) => {
       const current = await store.getLatest(projectId);
       if (!current) {
@@ -36,20 +39,38 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string } = {}): 
       }
       const built = await compiler.buildSingleFileHtml({ contract: current.contract });
       const artifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-mcp-verify-${projectId}-`));
-      await writeFile(path.join(artifactDir, 'index.html'), built.html, 'utf8');
+      const cleanup = () => rm(artifactDir, { recursive: true, force: true });
+      try {
+        await writeFile(path.join(artifactDir, 'index.html'), built.html, 'utf8');
+      } catch (error) {
+        await cleanup();
+        throw error;
+      }
       return {
         contract: current.contract,
         artifactDir,
+        sourceDir: artifactDir,
         artifactHash: built.artifactHash,
         includeKitSliderExtremes: current.contract.activeDomains.includes('kit'),
+        cleanup,
       };
     },
-    admit: async (input) => {
-      const witness = kernel.admit(input);
-      try {
+    admit: async ({ storedProject, ...input }) => {
+      const witness = authority.admit(input);
+      const observation = witness.observationHash ? input.observation : null;
+      const checked = authority.verify({
+        witness,
+        contract: input.contract,
+        observation,
+        artifactHash: input.artifactHash,
+        expectedPolicyId: input.policyId,
+      });
+      if (!checked.ok) {
+        throw new KaiwuRuntimeError('WITNESS_VERIFICATION_FAILED', 'Offline witness verification failed.', checked.errors);
+      }
+      if (storedProject) {
+        if (observation) await store.saveObservationAtomic(input.contract.projectId, observation);
         await store.saveWitnessAtomic(witness);
-      } catch {
-        // Local verify against an unsaved contract file does not require store persistence.
       }
       return witness;
     },
@@ -119,22 +140,25 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string } = {}): 
     },
 
     async verifyRun(input) {
-      const witness = await verifyRun(input);
-      return witness;
+      if ('projectId' in input && !input.forceRebuild) {
+        const current = await store.getLatest(input.projectId);
+        if (current?.witness?.policyId === (input.policyId ?? 'standard_v36')) {
+          const checked = await authority.readVerified(store, current);
+          if (checked?.observation) return checked.witness;
+        }
+      }
+      return verifyRun(input);
     },
 
     async assumptionsManage(input) {
-      const updated = await store.updateAssumptionsAtomic(input);
-      const openCount = updated.contract.assumptions.filter((a) => a.status === 'open').length;
-      const admission = updated.witness
-        ? updated.witness.admission
-        : openCount > 0
-          ? 'PROVISIONAL'
-          : 'BLOCKED';
+      const current = await store.getLatest(input.projectId);
+      if (!current) throw new KaiwuRuntimeError('PROJECT_NOT_FOUND', `Project not found: ${input.projectId}`);
+      const updated = await store.updateAssumptionsAtomic(input, authority.reAdjudicate(current.contract));
+      const checked = await authority.readVerified(store, updated);
       return {
         assumptions: updated.contract.assumptions,
-        admission,
-        witness: updated.witness,
+        admission: checked?.witness.admission ?? 'BLOCKED',
+        witness: checked?.witness ?? null,
       };
     },
 
