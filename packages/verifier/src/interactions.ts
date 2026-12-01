@@ -1,5 +1,5 @@
-import type { CausalEdge, EUContractGraph, InteractionReplayResult } from '@kaiwu/core-contracts';
-import type { ElementHandle, Page } from 'playwright-core';
+import type { CausalEdge, EUContractGraph, InteractionReplayResult, ReplayPlanStep } from '@kaiwu/core-contracts';
+import type { ElementHandle, Locator, Page } from 'playwright-core';
 
 const replayable = new Set<CausalEdge['edgeType']>([
   'TRIGGERS_STATE', 'FILTERS_VIEW', 'RESTORES_FOCUS', 'SCROLLS_INDEPENDENTLY', 'MODULATES_NEIGHBOR',
@@ -48,6 +48,7 @@ function snapshot(page: Page, id: string) {
         element.getBoundingClientRect().top < window.innerHeight && element.getBoundingClientRect().right > 0 &&
         element.getBoundingClientRect().left < window.innerWidth,
       state: element.getAttribute('data-state') ?? element.getAttribute('data-kaiwu-state'),
+      text: element.textContent,
       content: JSON.stringify([visible, visible && ('innerText' in element ? element.innerText : element.textContent),
         accessibilityState, visible && element.querySelectorAll('*').length]),
       transforms,
@@ -281,18 +282,107 @@ async function replay(page: Page, edge: CausalEdge, contract: EUContractGraph): 
   }
 }
 
+async function planControl(page: Page, source: Locator, step: ReplayPlanStep): Promise<Locator> {
+  if (step.selector !== undefined) {
+    const scoped = source.locator(step.selector);
+    return await scoped.count() > 0 ? scoped : page.locator(step.selector);
+  }
+  const selector = step.action === 'input' ? 'input,textarea,[contenteditable]:not([contenteditable="false"])' : controlSelector;
+  if (await source.evaluate((element, controls) => element.matches(controls), selector, { timeout: actionTimeout })) return source;
+  const first = source.locator(selector).first();
+  return await first.count() > 0 ? first : source;
+}
+
+async function performStep(page: Page, control: Locator, step: ReplayPlanStep): Promise<void> {
+  const options = { timeout: actionTimeout };
+  switch (step.action) {
+    case 'click': return control.click(options);
+    case 'hover': return control.hover(options);
+    case 'input': return control.fill(step.inputValue ?? '', options);
+    case 'keypress':
+      await control.focus(options);
+      return page.keyboard.press(step.key ?? 'Enter');
+    case 'drag': {
+      await control.scrollIntoViewIfNeeded(options);
+      const box = await control.boundingBox(options);
+      if (!box) throw new Error('Drag target is not visible');
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      const { dx, dy } = step.dragDelta ?? { dx: 40, dy: 0 };
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      try {
+        await page.mouse.move(x + dx, y + dy, { steps: 6 });
+      } finally {
+        await page.mouse.up();
+      }
+    }
+  }
+}
+
+async function checkStep(
+  step: ReplayPlanStep, control: Locator, target: Locator,
+  before: Awaited<ReturnType<typeof snapshot>>, after: Awaited<ReturnType<typeof snapshot>>,
+): Promise<string | undefined> {
+  const attribute = step.expectAttr;
+  if (attribute !== undefined) {
+    const matches = async (element: Locator) => {
+      if (await element.count() !== 1) return false;
+      const value = await element.getAttribute(attribute, { timeout: actionTimeout });
+      return value !== null && (step.expectAttrValue === undefined || value === step.expectAttrValue);
+    };
+    if (!await matches(target) && !await matches(control)) return `Expected attribute ${attribute} was missing or mismatched`;
+  }
+  if (step.expectTextDelta === true) {
+    return after && (before?.text ?? '') !== (after.text ?? '') ? undefined : 'Target EU text did not change';
+  }
+  if (attribute === undefined && before?.visible === after?.visible && before?.content === after?.content &&
+      before?.transforms === after?.transforms) return 'Target EU visibility, content, and transform did not change';
+}
+
+async function replayPlan(page: Page, edge: CausalEdge, steps: ReplayPlanStep[]): Promise<Outcome> {
+  const selectors = await page.evaluate(([sourceId, targetId]) => ({
+    source: `[data-eu-id="${CSS.escape(sourceId)}"]`, target: `[data-eu-id="${CSS.escape(targetId)}"]`,
+  }), [edge.sourceEuId, edge.targetEuId] as const);
+  const source = page.locator(selectors.source);
+  const target = page.locator(selectors.target);
+  for (const [index, step] of steps.entries()) {
+    let reason: string | undefined;
+    try {
+      const control = await planControl(page, source, step);
+      const before = await snapshot(page, edge.targetEuId);
+      await performStep(page, control, step);
+      await waitForFrames(page, 3);
+      reason = await checkStep(step, control, target, before, await snapshot(page, edge.targetEuId));
+    } catch (error) {
+      reason = error instanceof Error ? error.message : String(error);
+    }
+    if (reason !== undefined) return {
+      executed: true, passed: false, detail: `Replay step ${index + 1} (${step.action}): ${reason}`,
+      metrics: { planSteps: steps.length, stepsPassed: index, failedStep: index + 1 },
+    };
+  }
+  return { executed: true, passed: true, detail: 'All replay plan steps passed',
+    metrics: { planSteps: steps.length, stepsPassed: steps.length } };
+}
+
 export function interactionEdges(contract: EUContractGraph) {
-  return contract.edges.filter((edge) => replayable.has(edge.edgeType));
+  return contract.edges.filter((edge) => edge.replayPlan?.steps.length || replayable.has(edge.edgeType));
 }
 
 export async function replayInteraction(page: Page, edge: CausalEdge, contract: EUContractGraph): Promise<InteractionReplayResult> {
-  return { edgeId: edge.edgeId, edgeType: edge.edgeType, ...await replay(page, edge, contract) };
+  const steps = edge.replayPlan?.steps;
+  const outcome = steps?.length ? await replayPlan(page, edge, steps) : await replay(page, edge, contract);
+  return { edgeId: edge.edgeId, edgeType: edge.edgeType, ...outcome };
 }
 
 export async function measureKeyboardReachability(page: Page, contract: EUContractGraph): Promise<{
   sampled: boolean; results: InteractionReplayResult[];
 }> {
-  const slots = contract.nodes.filter(({ rendered, templateSlot }) => rendered && templateSlot).map(({ id }) => id);
+  const slots = contract.nodes.filter(({ rendered, templateSlot, assertions }) => rendered && (templateSlot ||
+    assertions.some(({ ruleId, params }) => ruleId === 'UI-03' &&
+      (params.requireKeyboardFocus === true || params.requireFocusRing === true))
+  )).map(({ id }) => id);
   const candidates = await page.evaluate(({ slots, selector }) => {
     return Array.from(document.querySelectorAll<HTMLElement>(selector)).flatMap((element) => {
       if (element.tabIndex < 0 || element.matches(':disabled') || !element.checkVisibility({ checkVisibilityCSS: true })) return [];
@@ -326,7 +416,7 @@ export async function measureKeyboardReachability(page: Page, contract: EUContra
       edgeType: 'RESTORES_FOCUS',
       executed: true,
       passed: observed.has(euId),
-      detail: 'Native Tab traversal of the rendered slot',
+      detail: 'Native Tab traversal to the rendered EU',
       metrics: { euId, focusReached: observed.has(euId) },
     })),
   };

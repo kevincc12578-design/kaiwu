@@ -1,8 +1,12 @@
 import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { EUContractGraphSchema, hashCanonical, type CausalEdge, type EUContractGraph } from '@kaiwu/core-contracts';
+import { join, relative } from 'node:path';
+import {
+  collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, EUContractGraphSchema, hashCanonical,
+  type CausalEdge, type EUContractGraph,
+} from '@kaiwu/core-contracts';
+import { verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as verifier from '../src/index.js';
 
@@ -17,10 +21,10 @@ async function workspace() {
   return dir;
 }
 
-const epistemic = {
+const epistemic: EUContractGraph['nodes'][number]['epistemic'] = {
   origin: 'observed', validation: 'verified',
   lineage: { sourceRefs: [], parentRefs: [], operatorRef: 'fixture', ruleRevRefs: [], baseSnapshotRev: 'r1' },
-} as const;
+};
 
 function contract(overrides: Partial<EUContractGraph> = {}) {
   return EUContractGraphSchema.parse({
@@ -39,6 +43,13 @@ function contract(overrides: Partial<EUContractGraph> = {}) {
   });
 }
 
+function boundChildren(...ids: string[]): EUContractGraph['nodes'] {
+  const root = contract().nodes[0]!;
+  return [{ ...root, childrenIds: ids }, ...ids.map((id) => ({
+    ...root, id, name: id, level: 'L1' as const, parentId: root.id, nodeKind: 'section', atomRefs: [], assertions: [],
+  }))];
+}
+
 const baseCss = `
   :root { --kw-ink: #123456; }
   body { color: var(--kw-ink); margin: 0; }
@@ -53,9 +64,10 @@ async function artifact(markup: string, css = baseCss, js = '') {
   return dir;
 }
 
-function run(dir: string, graph = contract(), options: Partial<verifier.VerifyRunOptions> = {}) {
+async function run(dir: string, graph = contract(), options: Partial<verifier.VerifyRunOptions> = {}) {
   return verifier.createVerifierRunner().runIsolated({
     contract: graph, artifactDir: dir, artifactHash: 'sha256:fixture', ...options,
+    trustRootDir: options.trustRootDir ?? await workspace(),
   });
 }
 
@@ -89,6 +101,146 @@ describe('Phase 0 AST', () => {
     expect(result.passed).toBe(false);
     expect(result.forbiddenPatternsFound).toHaveLength(2);
   });
+});
+
+describe('wave 1-2 probes', () => {
+  it('reads shorthand tokens, consumed aliases and theme scopes without counting unused values', async () => {
+    const keys = ['ink', 'round', 'shade', 'font', 'duration', 'space', 'discarded', 'unused', 'quoted', 'commented'];
+    const graph = contract({ atoms: { ...contract().atoms, surface: Object.fromEntries(keys.map((key) => [key, {
+      atomId: key, name: key, cssVar: `--kw-${key}`, value: key, unit: null, usedBy: key === 'ink' ? ['root'] : [], epistemic,
+    }])) } });
+    const dir = await artifact('<main data-eu-id="root" data-theme="light">Workspace</main>', `
+      :root {
+        --kw-ink: #123456; --kw-ink-alias: var(--kw-inner-alias) /* var(--kw-commented) */;
+        --kw-inner-alias: var(--kw-ink);
+        --kw-round: 6px; --kw-duration: 120ms; --kw-font: system-ui; --kw-discarded: red;
+        --kw-unused: pink; --kw-unused-alias: { color: var(--kw-unused); };
+        --kw-quoted: blue; --kw-commented: black;
+      }
+      body { margin: 0; --kw-space: 5px; padding-inline: var(--kw-space); }
+      @layer theme { @supports (display: block) {
+        [data-theme] {
+          --kw-shade: white;
+          border: 1px solid var(--kw-ink-alias); border-radius: var(--kw-round);
+          background: linear-gradient(var(--kw-shade), transparent);
+          font: 500 14px var(--kw-font); transition: color var(--kw-duration);
+          future-property: var(--kw-discarded);
+          /* outline: 1px solid var(--kw-commented); */
+        }
+        [data-theme]::after { content: "var(--kw-quoted); }"; }
+      } }
+    `);
+    const result = await run(dir, graph);
+    expect(result.viewports, result.consoleErrors.join('\n')).toHaveLength(3);
+    for (const { computedTokens } of result.viewports) {
+      for (const key of keys.slice(0, 7)) {
+        expect(computedTokens[`--kw-${key}`], key).toMatchObject({ declared: true, referenced: true });
+      }
+      expect(computedTokens['--kw-shade']?.resolvedValue).toBe('white');
+      expect(computedTokens['--kw-space']?.resolvedValue).toBe('5px');
+      for (const key of keys.slice(7)) expect(computedTokens[`--kw-${key}`]?.referenced, key).toBe(false);
+    }
+  }, 20_000);
+
+  it('replays all declared actions on scoped and page targets, and rejects an inert text assertion', async () => {
+    const planned: CausalEdge = {
+      edgeId: 'plan', edgeType: 'SHARES_TOKEN', sourceEuId: 'controls', targetEuId: 'response', label: 'Plan', evidenceRef: null,
+      replayPlan: { steps: [
+        { action: 'click', selector: '.activate', expectAttr: 'data-ready', expectAttrValue: 'yes' },
+        { action: 'input', inputValue: 'Kaiwu', expectTextDelta: true },
+        { action: 'keypress', selector: 'input', key: 'Enter', expectAttr: 'data-submitted', expectAttrValue: 'Kaiwu' },
+        { action: 'hover', selector: '#help' },
+        { action: 'drag', selector: '#drag', dragDelta: { dx: 32, dy: 12 }, expectAttr: 'data-dragged' },
+      ] },
+    };
+    const inert: CausalEdge = { ...planned, edgeId: 'inert-plan', replayPlan: { steps: [
+      { action: 'click', selector: '#inert', expectTextDelta: true },
+    ] } };
+    const graph = contract({ nodes: boundChildren('controls', 'response'), edges: [planned, inert] });
+    const dir = await artifact(`<main data-eu-id="root">
+      <button class="activate">Decoy</button>
+      <section data-eu-id="controls">
+        <button class="activate">Activate</button><input><button id="drag">Drag</button><button id="inert">Inert</button>
+      </section>
+      <button id="help">Help</button><p data-eu-id="response">Initial text</p>
+    </main>`, baseCss + '#help:hover + p { transform: translateX(10px); }', `
+      const controls = document.querySelector('section');
+      const input = controls.querySelector('input');
+      const drag = controls.querySelector('#drag');
+      const response = document.querySelector('p');
+      controls.querySelector('.activate').onclick = () => { response.dataset.ready = 'yes'; };
+      input.oninput = () => { response.textContent = input.value; };
+      input.onkeydown = (event) => { if (event.key === 'Enter') input.dataset.submitted = input.value; };
+      drag.onpointerdown = (event) => {
+        const start = event.clientX;
+        drag.setPointerCapture(event.pointerId);
+        drag.onpointerup = (end) => { if (end.clientX - start >= 30) response.dataset.dragged = ''; };
+      };
+    `);
+    const result = await run(dir, graph);
+    expect(result.interactions.filter(({ edgeType }) => edgeType === 'SHARES_TOKEN')).toMatchObject([
+      { edgeId: 'plan', executed: true, passed: true }, { edgeId: 'inert-plan', executed: true, passed: false },
+    ]);
+  }, 20_000);
+
+  it('measures native Tab traversal for an asserted EU with no template slot', async () => {
+    const nodes = boundChildren('slotless');
+    nodes[1]!.assertions.push({ ruleId: 'UI-03', params: { requireFocusRing: true } });
+    const dir = await artifact('<main data-eu-id="root"><section data-eu-id="slotless"><button>Open</button></section></main>');
+    const result = await run(dir, contract({ nodes }));
+    expect(result.interactions).toMatchObject([{ edgeId: 'keyboard-focus:slotless', executed: true, passed: true }]);
+  }, 20_000);
+
+  it('retains real context measurements when projection and reduced-motion sampling fail', async () => {
+    const graph = contract({ primaryBranch: 'SPATIAL_3D', activeDomains: ['3d'], nodes: [{
+      ...contract().nodes[0]!, spatial: { tier: 'DOM_SYNCED_3D', a11yMirror: true },
+    }] });
+    const dir = await artifact(
+      '<main data-eu-id="root"><canvas width="64" height="64"></canvas>' +
+      '<div data-eu-3d-proxy="root" data-3d-projected-rect="invalid"></div></main>',
+      baseCss + '@keyframes move { to { transform: translateX(100px); } }' +
+      '@media (prefers-reduced-motion: reduce) { canvas { animation: move 4s linear infinite !important; } }',
+      "const gl = document.querySelector('canvas').getContext('webgl'); if (!gl) throw Error('Fixture needs WebGL');",
+    );
+    const result = await run(dir, graph);
+    expect(result.executedProbes).toContain('webgl-budget');
+    expect(result.missingProbes).toEqual(expect.arrayContaining(['webgl-projection', 'reduced-motion']));
+    expect(result.webgl?.activeContexts).toBe(1);
+  }, 20_000);
+});
+
+describe('wave 1-2 collector', () => {
+  it('signs the artifact fallback audit even without a Chromium executable', async () => {
+    const graph = contract();
+    const dir = await artifact('<main data-eu-id="root">Workspace</main>');
+    const trustRootDir = await workspace();
+    const observation = await run(dir, graph, {
+      trustRootDir: relative(process.cwd(), trustRootDir), executablePath: join(dir, 'nonexistent.exe'),
+    });
+    expect(observation.executedProbes, observation.consoleErrors.join('\n')).toContain('static-ast');
+    expect(observation).toMatchObject({ schemaVersion: '3.6.0', verifierRev: 'kaiwu-verifier@3.6.0-w12',
+      astAudit: { passed: true, staticTraceIds: ['root'], hasReducedMotionQuery: true },
+    });
+    expect(observation.missingProbes).toContain('viewport-layout');
+    expect(observation.observationHash).toBe(computeObservationCoreHash(observation));
+    const { keyId, publicKeyPem } = verifier.readTrustRootPublicKey(trustRootDir);
+    const attestation = observation.collectorAttestation!;
+    expect(attestation).toMatchObject({ algorithm: 'Ed25519', keyId, signedAt: observation.observedAt });
+    const visualContractHash = computeVisualContractHash(graph);
+    expect(verifyCanonicalSignature(collectorAttestationPayload(observation, visualContractHash), attestation, publicKeyPem).ok).toBe(true);
+    const modified = { ...observation, astAudit: { ...observation.astAudit, staticTraceIds: [] } };
+    modified.observationHash = computeObservationCoreHash(modified);
+    expect(verifyCanonicalSignature(collectorAttestationPayload(modified, visualContractHash), attestation, publicKeyPem).ok).toBe(false);
+  }, 15_000);
+
+  it('scans the supplied source tree as well as the served artifact', async () => {
+    const dir = await artifact('<main data-eu-id="served">Workspace</main>');
+    const sourceDir = await workspace();
+    await writeFile(join(sourceDir, 'view.tsx'), 'export const view = <main data-eu-id="source" />;');
+    const observation = await run(dir, contract(), { sourceDir, executablePath: join(dir, 'nonexistent.exe') });
+    expect(observation.astAudit).toMatchObject({ passed: true, staticTraceIds: ['served', 'source'] });
+    expect(observation.executedProbes).toContain('static-ast');
+  }, 15_000);
 });
 
 describe('isolated local Chromium', () => {
@@ -181,7 +333,7 @@ describe('isolated local Chromium', () => {
   it('authenticates a keyboard focus loop and actually replays a state transition', async () => {
     const edge = (edgeId: string, edgeType: CausalEdge['edgeType'], sourceEuId: string, targetEuId: string): CausalEdge =>
       ({ edgeId, edgeType, sourceEuId, targetEuId, label: edgeId, evidenceRef: null });
-    const graph = contract({ edges: [
+    const graph = contract({ nodes: boundChildren('trigger', 'dialog', 'unused'), edges: [
       edge('open', 'TRIGGERS_STATE', 'trigger', 'dialog'),
       edge('restore', 'RESTORES_FOCUS', 'dialog', 'trigger'),
       edge('inert', 'TRIGGERS_STATE', 'unused', 'dialog'),
@@ -208,7 +360,7 @@ describe('isolated local Chromium', () => {
   it('uses filter input, pointer entry and trusted wheel events on the declared surfaces', async () => {
     const edge = (edgeId: string, edgeType: CausalEdge['edgeType'], sourceEuId: string, targetEuId: string): CausalEdge =>
       ({ edgeId, edgeType, sourceEuId, targetEuId, label: edgeId, evidenceRef: null });
-    const graph = contract({ edges: [
+    const graph = contract({ nodes: boundChildren('filter-control', 'list', 'sensor', 'neighbor', 'scroll'), edges: [
       edge('filter', 'FILTERS_VIEW', 'filter-control', 'list'),
       edge('scale', 'MODULATES_NEIGHBOR', 'sensor', 'neighbor'),
       edge('wheel', 'SCROLLS_INDEPENDENTLY', 'scroll', 'root'),

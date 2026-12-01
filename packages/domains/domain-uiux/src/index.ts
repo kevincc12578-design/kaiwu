@@ -56,7 +56,7 @@ function computedTokens(context: RuleEvaluationContext): RuleEvalOutput {
 }
 
 function replayInputs(contract: EUContractGraph) {
-  const edges = new Set(contract.edges.filter((edge) => INTERACTIVE_EDGES.has(edge.edgeType)));
+  const edges = new Set(contract.edges.filter((edge) => edge.replayPlan?.steps.length || INTERACTIVE_EDGES.has(edge.edgeType)));
   const nodeIds = new Set(contract.nodes.map((node) => node.id));
   const invalid = new Set<string>();
   for (const node of contract.nodes) {
@@ -85,7 +85,12 @@ function replayResult(checks: Array<{ euId: string; samples: InteractionReplayRe
     'Executed replays must satisfy the declared interaction or focus contract.', [...new Set(failed)]);
 }
 
-function interactions({ contract, observation }: RuleEvaluationContext): RuleEvalOutput {
+function interactions({ contract, observation, thresholds }: RuleEvaluationContext): RuleEvalOutput {
+  const minimumEdges = Number(thresholds.min_causal_edges);
+  if (contract.edges.length < minimumEdges) return {
+    ...result('FAIL', `causal_edges=${contract.edges.length}/${minimumEdges}`, 'The policy requires more declared causal edges.'),
+    falsificationTarget: 'rule_applicability',
+  };
   if (!observation) return result('UNKNOWN', 'interaction', 'Interaction observation is missing.');
   const { edges, invalid } = replayInputs(contract);
   if (invalid.length > 0) return {
@@ -154,7 +159,7 @@ export function createUiuxDomainPack(): DomainPack {
       thresholds: { max_overflow_px: 0 }, evaluate: layout },
     { ruleId: 'UI-02', name: 'Computed tokens and reduced motion', requiredProbes: ['token-computed', 'reduced-motion'],
       thresholds: { min_token_coverage: 1, require_reduced_motion: true }, evaluate: computedTokens },
-    { ruleId: 'UI-03', name: 'FSM and keyboard replay', requiredProbes: [], thresholds: {},
+    { ruleId: 'UI-03', name: 'FSM and keyboard replay', requiredProbes: [], thresholds: { min_causal_edges: 0 },
       evaluate: interactions },
     { ruleId: 'UI-04', name: 'Bitmap, EU bindings, and copy', requiredProbes: ['viewport-layout'],
       thresholds: { max_non_allowed_bitmap_ratio: 0, min_eu_binding_coverage: 1, max_defensive_microcopy_hits: 0 },
@@ -162,7 +167,8 @@ export function createUiuxDomainPack(): DomainPack {
   ];
   return {
     id: 'uiux', name: 'UI/UX', branch: 'APP_WORKBENCH', version: KAIWU_VERSION,
-    atomSectionsRequired: ['surface', 'typography', 'layout', 'motion', 'evidence'], slotSchemas: [],
+    atomSectionsRequired: ['surface', 'typography', 'layout', 'motion', 'evidence'],
+    slotSchemas: [{ slotId: 'primary_surface', level: 'L1', required: true, description: '核心工作区或主内容容器' }],
     rules: definitions.map((rule) => ({
       ...rule, domain: 'uiux', severity: 'BLOCKER', description: rule.name, requiresRuntimeObservation: true,
       declaredThresholdKeys: Object.keys(rule.thresholds),

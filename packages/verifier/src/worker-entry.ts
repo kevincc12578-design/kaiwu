@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import {
-  DEFAULT_FORBIDDEN_PHRASES, KitSliderProbeResultSchema, ScrollProbeResultSchema, ViewportMeasurementSchema,
-  WebGLProbeResultSchema, type ProbeCapability, type RuntimeObservation,
+  collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, DEFAULT_FORBIDDEN_PHRASES,
+  KitSliderProbeResultSchema, ScrollProbeResultSchema, ViewportMeasurementSchema, WebGLProbeResultSchema,
+  type CausalEdge, type ProbeCapability, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
+import { readTrustRootPublicKey, signCanonicalPayload } from '@kaiwu/core-contracts/node-signing';
 import { chromium, type Browser, type Page, type Route } from 'playwright-core';
 import ts from 'typescript';
 import { startArtifactServer } from './artifact-server.js';
@@ -12,6 +15,8 @@ import { interactionEdges, measureKeyboardReachability, replayInteraction, waitF
 import { createObservation, markExecuted, markMissing, runtimeCapabilities } from './observation.js';
 import { measureHiddenDraws, measureKitExtremes, measureReducedMotion, measureScroll, readWebGL } from './phase-probes.js';
 import { auditSourceTree } from './static-ast.js';
+
+type WorkerOptions = VerifyRunOptions & { trustRootDir: string };
 
 const viewports = [
   { name: '1440x900', width: 1440, height: 900 },
@@ -36,7 +41,8 @@ async function installProbe(page: Page) {
 }
 
 async function audit(options: VerifyRunOptions, result: RuntimeObservation) {
-  const roots = new Set([options.artifactDir, options.sourceDir ?? options.artifactDir]);
+  const auditRoot = options.sourceDir ?? options.artifactDir;
+  const roots = new Set([auditRoot, options.artifactDir]);
   for (const root of roots) {
     try {
       const measured = await auditSourceTree(root);
@@ -138,8 +144,9 @@ async function exerciseBrowser(
   await page.setViewportSize({ width: desktop.width, height: desktop.height });
 
   const edges = interactionEdges(contract);
+  const replaysFocusLoop = (edge: CausalEdge) => edge.edgeType === 'RESTORES_FOCUS' && !edge.replayPlan?.steps.length;
   for (const edge of edges) {
-    const capabilities: ProbeCapability[] = edge.edgeType === 'RESTORES_FOCUS' ? ['fsm-replay', 'keyboard-focus'] : ['fsm-replay'];
+    const capabilities: ProbeCapability[] = replaysFocusLoop(edge) ? ['fsm-replay', 'keyboard-focus'] : ['fsm-replay'];
     try {
       await reload();
       result.interactions.push(await replayInteraction(page, edge, contract));
@@ -153,7 +160,7 @@ async function exerciseBrowser(
       });
     }
   }
-  if (!edges.some(({ edgeType }) => edgeType === 'RESTORES_FOCUS')) {
+  if (!edges.some(replaysFocusLoop)) {
     try {
       await reload();
       const keyboard = await measureKeyboardReachability(page, contract);
@@ -189,16 +196,15 @@ async function exerciseBrowser(
 
   const missingProjection = [...requiredProxies].filter((id) => !sampledProxies.has(id));
   if (missingProjection.length) projectionError ??= new Error('No measured projection for ' + missingProjection.join(', '));
-  if (projectionError !== undefined) markMissing(result, projectionError, 'webgl-budget');
+  if (projectionError !== undefined) markMissing(result, projectionError, 'webgl-projection');
   if (stats.some(({ webgpuContexts }) => webgpuContexts > 0)) {
     markMissing(result, new Error('WebGPU contexts are counted, but their draw budgets cannot be read by WebGL hooks'), 'webgl-budget');
   }
   if (stats.some(({ unmonitoredCanvases }) => unmonitoredCanvases > 0)) {
     markMissing(result, new Error('Transferred canvases require a rendering context observable by the verifier'), 'webgl-budget');
   }
-  // The frozen WebGL result has required numeric/boolean fields. Emit it only with a complete sample.
-  if (baseline && afterScroll && beforeLoss && pausedWhenHidden !== undefined && contextLoss && reducedMotionZeroed !== undefined &&
-      projectionError === undefined) {
+  // Keep the core GPU measurements when a secondary probe is missing. Probe status guards the unmeasured fields.
+  if (baseline && afterScroll && beforeLoss) {
     result.webgl = WebGLProbeResultSchema.parse({
       activeContexts: Math.max(...stats.map(({ activeContexts }) => activeContexts)),
       maxDrawCallsPerFrame: Math.max(...stats.map(({ maxDrawCallsPerFrame }) => maxDrawCallsPerFrame)),
@@ -209,11 +215,11 @@ async function exerciseBrowser(
         beforeLoss.outstandingResources - baseline.outstandingResources,
         ...stats.map(({ detachedResources }) => detachedResources),
       ),
-      pausedWhenHidden,
+      pausedWhenHidden: pausedWhenHidden ?? false,
       maxDomSyncDriftPx: Math.max(0, ...proxyDrifts),
-      contextLostFallbackMs: contextLoss.fallbackMs,
-      contextLostFallbackVisible: contextLoss.fallbackVisible,
-      reducedMotionZeroed,
+      contextLostFallbackMs: contextLoss?.fallbackMs ?? null,
+      contextLostFallbackVisible: contextLoss?.fallbackVisible ?? false,
+      reducedMotionZeroed: reducedMotionZeroed ?? false,
       telemetryP95FrameMs: percentile95(beforeLoss.frameTimesMs),
     });
   }
@@ -237,7 +243,7 @@ async function exerciseBrowser(
   }
 }
 
-async function verify(options: VerifyRunOptions): Promise<RuntimeObservation> {
+async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
   const result = createObservation(options);
   await audit(options, result);
   let server: Awaited<ReturnType<typeof startArtifactServer>> | undefined;
@@ -310,10 +316,16 @@ async function verify(options: VerifyRunOptions): Promise<RuntimeObservation> {
   }
   result.consoleErrors = [...new Set(result.consoleErrors)];
   result.externalRequestsBlocked = [...blocked].sort();
+  result.observationHash = computeObservationCoreHash(result);
+  const visualContractHash = computeVisualContractHash(options.contract);
+  const { keyId } = readTrustRootPublicKey(options.trustRootDir);
+  const privateKeyPem = await readFile(join(options.trustRootDir, 'verifier-private.pem'), 'utf8');
+  result.collectorAttestation = signCanonicalPayload(collectorAttestationPayload(result, visualContractHash),
+    privateKeyPem, keyId, result.observedAt);
   return result;
 }
 
-process.once('message', (options: VerifyRunOptions) => {
+process.once('message', (options: WorkerOptions) => {
   void verify(options).then((observation) => {
     process.send?.({ observation }, (error) => {
       if (error) process.exitCode = 1;
