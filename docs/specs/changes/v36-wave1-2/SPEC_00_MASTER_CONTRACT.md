@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 开物 v3.6 首批（Wave 1 + Wave 2）总契约
 
 - **Change Slug**: `v36-wave1-2`
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `a1408702ad5d1c9ef6b41a168592f8b579cafa18`，`typecheck` 13 包 0 错、`test` 157/157、`build` 0 错、`check:arch` 10/10、`verify:gate` 14/14 PASSED、`4360/4361` 实机通过）
 - **Target Repo**: `D:\orca库\开物v3.6`（独立新仓，端口 `4360 / 4361`）
 - **Architecture Reference**: [KAIWU_V36_ARCHITECTURE.md](../../../KAIWU_V36_ARCHITECTURE.md)
 

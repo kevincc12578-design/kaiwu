@@ -1,7 +1,7 @@
 # SPEC_VERIFY_GATE — 开物 v3.6 首批（Wave 1 + Wave 2）自动化验收门禁清单
 
 - **Change Slug**: `v36-wave1-2`
-- **Status**: `In-Progress`
+- **Status**: `Done`（全绿实测：`typecheck` 0 错、`test` 157/157、`build` 1631 modules、`check:arch` 10/10、`verify:gate` 14/14 PASSED、`4360/4361` 常驻入口核验通过）
 - **执行主体**：管控与验收总管 `ctrl-v36-wave1-2` 在集成分支合入全部 4 路施工分支后**统一执行一次**，留存真实命令输出作为向 Master 汇报的唯一准入证据。
 
 ---

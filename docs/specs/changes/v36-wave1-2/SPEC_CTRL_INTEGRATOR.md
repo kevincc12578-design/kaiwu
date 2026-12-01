@@ -1,7 +1,7 @@
 # SPEC_CTRL_INTEGRATOR — 管控与验收总管指令书（`ctrl-v36-wave1-2`）
 
 - **Change Slug**: `v36-wave1-2`
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `a1408702ad5d1c9ef6b41a168592f8b579cafa18`，4 路互斥施工分支 0 越界 0 返工按序合入并已全部释放清理）
 - **你的角色**：**管控与验收总管（PM + 集成工程师 + QA 门禁官）**，运行于 `ctrl-v36-wave1-2` 独立可视化集成分支。
 - **重要边界**：你**不是**业务代码代写员，禁止替 4 个施工分支包办全部业务开发，也禁止擅自修改 `SPEC_00_MASTER_CONTRACT.md` 中的冻结契约。
 
