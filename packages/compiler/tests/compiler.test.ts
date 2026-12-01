@@ -176,7 +176,7 @@ describe('@kaiwu/compiler', () => {
     }
   });
 
-  it('compileProjectScaffold generates React scaffold with strict 127.0.0.1:4350 MessageChannel bridge and deterministic hash', async () => {
+  it('compileProjectScaffold generates React scaffold with strict 127.0.0.1:4360 MessageChannel bridge and deterministic hash', async () => {
     const contract = createSampleContract();
     const res1 = await compiler.compileProjectScaffold(contract);
     const res2 = await compiler.compileProjectScaffold(contract);
@@ -187,7 +187,8 @@ describe('@kaiwu/compiler', () => {
 
     const bridge = res1.files.find((f) => f.path === 'src/lib/preview-bridge.ts');
     expect(bridge).toBeDefined();
-    expect(bridge!.content).toContain('http://127.0.0.1:4350');
+    expect(bridge!.content).toContain('http://127.0.0.1:4360');
+    expect(bridge!.content).toContain('kaiwu-3.6');
     expect(bridge!.content).toContain('event.origin !== ALLOWED_CONTROL_ORIGIN');
     expect(bridge!.content).not.toContain("postMessage('*',");
     expect(bridge!.content).not.toContain('postMessage("*",');

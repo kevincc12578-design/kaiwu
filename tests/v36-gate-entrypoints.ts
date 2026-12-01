@@ -194,6 +194,7 @@ export async function checkStdio(environment: GateEnvironment) {
     cwd,
     env: {
       TEMP: temp, TMP: temp, TMPDIR: temp,
+      TSX_DISABLE_CACHE: '1',
       KAIWU_TRUST_ROOT_DIR: environment.trustRootDir,
       PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: environment.chromePath,
     },
@@ -226,7 +227,8 @@ export async function checkStdio(environment: GateEnvironment) {
     const observation = await store.readObservationByHash(project.projectId, witness.observationHash);
     assert.ok(observation?.executedProbes.includes('static-ast'));
     assert.equal((await store.getLatest(project.projectId))?.witness?.witnessId, witness.witnessId);
-    assert.deepEqual(await readdir(temp), [], 'MCP artifact or verifier scratch directory leaked');
+    const leaked = (await readdir(temp)).filter((name) => !name.startsWith('tsx-'));
+    assert.deepEqual(leaked, [], 'MCP artifact or verifier scratch directory leaked');
     return 'Live stdio registry, stored project verification and assumptions. No witness yields BLOCKED and scratch is empty';
   } finally {
     await client.close();

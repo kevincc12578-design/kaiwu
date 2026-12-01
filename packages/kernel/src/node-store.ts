@@ -124,9 +124,15 @@ async function writeJsonAtomic(path: string, value: unknown): Promise<void> {
   }
 }
 
+const TRANSIENT_LOCK_CODES = new Set(['ENOENT', 'ENOTEMPTY', 'EEXIST', 'EPERM', 'EBUSY', 'EACCES']);
+
+function isTransientLockError(error: unknown): boolean {
+  return TRANSIENT_LOCK_CODES.has(errorCode(error) ?? '');
+}
+
 async function removeEmptyLock(lock: string) {
   await rmdir(lock).catch((error: unknown) => {
-    if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(errorCode(error) ?? '')) throw error;
+    if (!isTransientLockError(error)) throw error;
   });
 }
 
@@ -135,26 +141,28 @@ async function releaseWriter(lock: string, owner: string) {
     await unlink(join(lock, owner));
   } catch (error) {
     if (errorCode(error) === 'ENOENT') return;
+    if (process.platform === 'win32' && isTransientLockError(error)) return;
     throw error;
   }
   await removeEmptyLock(lock);
 }
 
 async function clearStaleLock(lock: string) {
-  const stat = await statIfExists(lock);
-  if (!stat || Date.now() - stat.mtimeMs <= staleLockMs) return;
-  const entries = await readdir(lock).catch((error: unknown) => {
-    if (errorCode(error) === 'ENOENT') return [];
-    throw error;
-  });
-  if (entries.length === 0) {
-    await removeEmptyLock(lock);
-    return;
+  try {
+    const stat = await statIfExists(lock);
+    if (!stat || Date.now() - stat.mtimeMs <= staleLockMs) return;
+    const entries = await readdir(lock);
+    if (entries.length === 0) {
+      await removeEmptyLock(lock);
+      return;
+    }
+    const [owner] = entries;
+    if (entries.length !== 1 || !owner || !/^\.write-lock-[\w-]+\.owner$/.test(owner)) return;
+    const ownerStat = await statIfExists(join(lock, owner));
+    if (ownerStat && Date.now() - ownerStat.mtimeMs > staleLockMs) await releaseWriter(lock, owner);
+  } catch (error) {
+    if (!isTransientLockError(error)) throw error;
   }
-  const [owner] = entries;
-  if (entries.length !== 1 || !owner || !/^\.write-lock-[\w-]+\.owner$/.test(owner)) return;
-  const ownerStat = await statIfExists(join(lock, owner));
-  if (ownerStat && Date.now() - ownerStat.mtimeMs > staleLockMs) await releaseWriter(lock, owner);
 }
 
 async function withWriter<T>(project: string, operation: () => Promise<T>): Promise<T> {
@@ -168,7 +176,14 @@ async function withWriter<T>(project: string, operation: () => Promise<T>): Prom
   try {
     await writeFile(join(pending, owner), '', { flag: 'wx', mode: 0o600 });
     while (!acquired) {
-      if (await isDirectory(lock)) {
+      let lockPresent = false;
+      try {
+        lockPresent = await isDirectory(lock);
+      } catch (error) {
+        if (!['EPERM', 'EBUSY', 'EACCES'].includes(errorCode(error) ?? '')) throw error;
+        lockPresent = true;
+      }
+      if (lockPresent) {
         await clearStaleLock(lock);
       } else {
         try {

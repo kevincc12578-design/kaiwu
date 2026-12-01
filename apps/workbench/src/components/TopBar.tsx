@@ -229,7 +229,7 @@ export function TopBar(props: TopBarProps) {
                 <option value="">载入项目索引…</option>
               ) : (
                 projectGroups.map((bucket) => (
-                  <optgroup key={bucket.group} label={`${bucket.group} (${bucket.items.length})`}>
+                  <optgroup key={bucket.group} label={bucket.group}>
                     {bucket.items.map((p) => (
                       <option key={p.projectId} value={p.projectId}>
                         {p.format === 'legacy-html'

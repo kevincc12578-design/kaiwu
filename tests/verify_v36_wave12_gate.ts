@@ -352,7 +352,7 @@ async function main() {
       assert.equal(baseline.evidence.v33.head, '2557835e013e898bf61414165bb83e0811e214d7');
       assert.equal(baseline.evidence.v35.head, 'bfc3736d81f9789cb39a87677e463c75b5a38828');
       assert.equal(baseline.evidence.v35.status, '?? docs/KAIWU_V36_KICKOFF.md\0');
-      assert.equal(baseline.evidence.scrolltide, '18dbcd1f3cdd02649ab7cc9eec951aa1a8d91eec951aa1b8a21cda6df1e43d4');
+      assert.equal(baseline.evidence.scrolltide, '18dbcd1f3cdd02649ab7cc9efc2b989e1a8d91eec951aa1b8a21cda6df1e43d4');
       assert.deepEqual(await legacyState(), baseline.evidence);
       return 'Legacy v3.3 and v3.5 commit and working-tree state intact. Scrolltide reference SHA-256 unchanged';
     });

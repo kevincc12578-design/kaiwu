@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { EUContractGraph, EUContractNode } from '@kaiwu/core-contracts';
+import {
+  DEFAULT_CONTROL_PORT,
+  KAIWU_PROTOCOL_VERSION,
+  type EUContractGraph,
+  type EUContractNode,
+} from '@kaiwu/core-contracts';
 import {
   COMPONENT_EXPORTS,
   getSharedWebGLManager,
@@ -13,8 +18,8 @@ interface BootstrapPayload {
   lowGpu: boolean;
 }
 
-const KAIWU_PROTO = 'kaiwu-3.5';
-const CONTROL_ORIGIN = ['http:', '', '127.0.0.1:4350'].join('/');
+const KAIWU_PROTO = KAIWU_PROTOCOL_VERSION;
+const CONTROL_ORIGIN = ['http:', '', `127.0.0.1:${DEFAULT_CONTROL_PORT}`].join('/');
 
 function findEuElement(euId: string): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-eu-id]'));
@@ -131,7 +136,7 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
     document.documentElement.setAttribute('data-kw-reduced-motion', String(reducedMotion));
   }, [theme, reducedMotion]);
 
-  // Listen to MessageChannel handshake & typed frames from Control Server (127.0.0.1:4350)
+  // Listen to MessageChannel handshake & typed frames from Control Server (127.0.0.1:4360)
   useEffect(() => {
     let port: MessagePort | null = null;
 

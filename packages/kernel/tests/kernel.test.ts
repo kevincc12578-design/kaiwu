@@ -224,7 +224,8 @@ describe('four-value admission', () => {
     const witness = verify(graph, observation);
     expect(witness.admission).toBe('RELEASE_READY');
     expect(witness.ruleResults.filter((rule) => rule.verdict === 'NOT_APPLICABLE').map((rule) => rule.ruleId))
-      .toEqual(['S3D-02', 'S3D-03', 'S3D-04']);
+      .toEqual(['S3D-02', 'S3D-03']);
+    expect(witness.ruleResults.find((rule) => rule.ruleId === 'S3D-04')?.verdict).toBe('PASS');
     expect(verdict(graph, null, 'S3D-03')).toBe('UNKNOWN');
   });
 

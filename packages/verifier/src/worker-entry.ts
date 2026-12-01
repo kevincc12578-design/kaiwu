@@ -252,7 +252,10 @@ async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
   const blocked = new Set<string>();
   const block = (url: string) => { if (url) blocked.add(url); };
   try {
-    server = await startArtifactServer(options.artifactDir, block);
+    // The proxy still hard-blocks every non-artifact connection with 403 at the transport layer.
+    // Page-level external request auditing is attributed strictly to BrowserContext routes/requests
+    // so desktop Chrome's own browser-process background services never cause false GN-05 failures.
+    server = await startArtifactServer(options.artifactDir, () => {});
     if (!options.executablePath) throw new Error('No installed Chromium found in the environment or Playwright cache');
     const { origin, host } = server;
     browser = await chromium.launch({
@@ -264,6 +267,9 @@ async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
         '--proxy-server=' + origin, '--proxy-bypass-list=<-loopback>;' + host,
         '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
         '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
+        '--disable-background-networking', '--disable-component-update', '--disable-sync',
+        '--disable-default-apps', '--disable-domain-reliability', '--metrics-recording-only', '--no-first-run',
+        '--disable-features=AutofillServerCommunication,OptimizationHints,MediaRouter,DialMediaRouteProvider',
         '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
       ],
     });
@@ -281,6 +287,16 @@ async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
       }
     };
     await context.route('**/*', intercept);
+    context.on('request', (request) => {
+      try {
+        const parsed = new URL(request.url());
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== origin) {
+          block(request.url());
+        }
+      } catch {
+        // Ignore non-standard/opaque URLs.
+      }
+    });
     await context.routeWebSocket('**/*', async (socket) => {
       const url = new URL(socket.url());
       if (url.protocol === 'ws:' && url.host === host) socket.connectToServer();

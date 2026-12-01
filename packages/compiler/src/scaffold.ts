@@ -1,6 +1,8 @@
 import {
+  DEFAULT_CONTROL_PORT,
   EUContractGraphSchema,
   hashCanonical,
+  KAIWU_PROTOCOL_VERSION,
   type EUContractGraph,
   type EUContractNode,
 } from '@kaiwu/core-contracts';
@@ -57,9 +59,9 @@ function collectContractCssVars(contract: EUContractGraph): string {
 }
 
 function buildPreviewBridgeSource(revision: string): string {
-  return `// Kaiwu v3.5 Preview MessageChannel Bridge (Strict Origin + Revision Guard)
-const ALLOWED_CONTROL_ORIGIN = "http://127.0.0.1:4350";
-const PROTO = "kaiwu-3.5";
+  return `// Kaiwu v3.6 Preview MessageChannel Bridge (Strict Origin + Revision Guard)
+const ALLOWED_CONTROL_ORIGIN = "http://127.0.0.1:${DEFAULT_CONTROL_PORT}";
+const PROTO = ${JSON.stringify(KAIWU_PROTOCOL_VERSION)};
 const CONTRACT_REV = ${JSON.stringify(revision)};
 
 export interface BridgeHandlers {
