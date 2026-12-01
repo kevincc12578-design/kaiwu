@@ -5,12 +5,12 @@ import { join, relative, resolve, sep } from 'node:path';
 import {
   AdmissionStatusSchema, ArtDirectionRecipeSchema, AssumptionRecordSchema, ChangeInputEUSchema,
   ComponentCategorySchema, ComponentManifestSchema, CoverageReportSchema, EUContractGraphSchema, ParamValueSchema,
-  ScopedProofWitnessSchema, SourceManifestSchema, SpatialTierSchema, SparseDeltaLedgerSchema, hashCanonical,
-  type CoverageReport, type RuntimeObservation, type ScopedProofWitness,
+  PolicyIdSchema, ProjectIdSchema, ScopedProofWitnessSchema, SourceManifestSchema, SpatialTierSchema, SparseDeltaLedgerSchema, hashCanonical,
+  type CoverageReport, type PolicyId, type RuntimeObservation, type ScopedProofWitness,
 } from '@kaiwu/core-contracts';
 import { z } from 'zod';
 
-const projectId = EUContractGraphSchema.shape.projectId;
+const projectId = ProjectIdSchema;
 const nonempty = z.string().min(1);
 
 export const RegistrySearchInputSchema = z.object({
@@ -54,10 +54,11 @@ const localVerify = {
   artifactDir: nonempty,
   artifactHash: nonempty.optional(),
   sourceDir: nonempty.optional(),
+  policyId: PolicyIdSchema.optional(),
   timeoutMs: z.number().int().positive().max(2_147_483_647).optional(),
   includeKitSliderExtremes: z.boolean().optional(),
 };
-const projectVerify = { projectId, forceRebuild: z.boolean().optional() };
+const projectVerify = { projectId, forceRebuild: z.boolean().optional(), policyId: PolicyIdSchema.optional() };
 const LocalVerifyInputSchema = z.object(localVerify).strict();
 export const VerifyRunInputSchema = z.union([z.object(projectVerify).strict(), LocalVerifyInputSchema]);
 // The SDK publishes an object input schema. This preserves property discovery in tools/list
@@ -126,16 +127,26 @@ export function createKaiwuRuntimeDeps(deps: Partial<KaiwuRuntimeDeps> = {}): Ka
 }
 
 type LocalVerifyInput = z.infer<typeof LocalVerifyInputSchema>;
-type PreparedArtifact = LocalVerifyInput & { artifactHash: string; coverage?: CoverageReport };
+type PreparedArtifact = LocalVerifyInput & {
+  artifactHash: string;
+  coverage?: CoverageReport;
+  cleanup?: () => Promise<void>;
+};
 
 export interface VerifyRunDeps {
-  verifier: { runIsolated(input: Omit<PreparedArtifact, 'coverage'>): Promise<RuntimeObservation> };
-  resolveProject?: (input: { projectId: string; forceRebuild?: boolean }) => MaybePromise<PreparedArtifact>;
+  verifier: { runIsolated(input: Omit<PreparedArtifact, 'coverage' | 'cleanup' | 'policyId'> & {
+    sourceDir: string;
+    trustRootDir?: string;
+  }): Promise<RuntimeObservation> };
+  resolveProject?: (input: { projectId: string; forceRebuild?: boolean; policyId?: PolicyId }) => MaybePromise<PreparedArtifact>;
+  trustRootDir?: string;
   admit(input: {
     contract: LocalVerifyInput['contract'];
     observation: RuntimeObservation;
     artifactHash: string;
     coverage?: CoverageReport;
+    policyId?: PolicyId;
+    storedProject: boolean;
   }): MaybePromise<ScopedProofWitness>;
 }
 
@@ -170,10 +181,23 @@ export function createVerifyRun(deps: VerifyRunDeps): KaiwuRuntimeDeps['verifyRu
     } else {
       artifact = { ...input, artifactHash: input.artifactHash ?? await hashArtifactDirectory(input.artifactDir) };
     }
-    const { coverage, ...options } = artifact;
-    const observation = await deps.verifier.runIsolated(options);
-    return ScopedProofWitnessSchema.parse(await deps.admit({
-      contract: options.contract, observation, artifactHash: options.artifactHash, coverage,
-    }));
+    const { coverage, cleanup, policyId, ...options } = artifact;
+    try {
+      const observation = await deps.verifier.runIsolated({
+        ...options,
+        sourceDir: options.sourceDir ?? options.artifactDir,
+        trustRootDir: deps.trustRootDir,
+      });
+      return ScopedProofWitnessSchema.parse(await deps.admit({
+        contract: options.contract,
+        observation,
+        artifactHash: options.artifactHash,
+        coverage,
+        policyId: input.policyId ?? policyId,
+        storedProject: 'projectId' in input,
+      }));
+    } finally {
+      await cleanup?.();
+    }
   };
 }

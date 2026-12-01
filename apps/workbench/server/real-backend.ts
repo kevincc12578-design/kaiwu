@@ -4,13 +4,14 @@ import path from 'node:path';
 import { createCompilerService } from '@kaiwu/compiler';
 import {
   DEFAULT_CONTROL_PORT,
+  PolicyIdSchema,
   hashCanonical,
   type ChangeInputEU,
   type ComponentCategory,
   type DomainId,
   type EUContractGraph,
   type ParamValue,
-  type ScopedProofWitness,
+  type PolicyId,
   type SpatialTier,
 } from '@kaiwu/core-contracts';
 import { create3dDomainPack } from '@kaiwu/domain-3d';
@@ -25,14 +26,15 @@ import {
   getComponentManifest,
   searchRegistry,
 } from '@kaiwu/registry';
-import { createVerifierRunner } from '@kaiwu/verifier';
+import type { VerifierRunner } from '@kaiwu/verifier';
+import { createWitnessAuthority } from '../../../packages/mcp-server/src/witness-runtime.js';
 import { cloneSeedProjects } from '../src/fixtures/seed-projects.js';
 import { renderComponentPreviewHtml, renderContractPreviewHtml } from './preview-renderer.js';
-import type { ProjectListItem, WorkbenchBackendDeps } from './runtime-bridge.js';
+import { BLOCKED_PERMISSIONS, type ProjectListItem, type WorkbenchBackendDeps } from './runtime-bridge.js';
+import { createTemplateSeeder } from './template-store.js';
 import { WorkbenchHttpError } from './security.js';
 import {
-  hasV34Template,
-  loadV34TemplateContracts,
+  DEFAULT_TEMPLATE_ROOT,
   renderV34TemplatePreviewHtml,
   renderV34TemplateStandaloneHtmlWithFonts,
   renderV34TemplateVerifiedHtml,
@@ -41,8 +43,11 @@ import {
 export interface RealWorkbenchBackendOptions {
   controlOrigin?: string;
   dataDir?: string;
+  templatesRoot?: string;
+  trustRootDir?: string;
+  verifier?: VerifierRunner;
   includeKitSliderExtremes?: boolean;
-  /** 仅用于自动化门禁测试注入旧版合成契约 fixture；工作台运行态默认关闭，以 Code XR 为首席旗舰 */
+  /** 仅用于自动化门禁测试注入旧版合成契约 fixture；工作台运行态默认关闭 */
   includeFixtureSeeds?: boolean;
 }
 
@@ -61,108 +66,75 @@ export function createRealWorkbenchBackend(
   const integrity = kernel.assertIntegrity();
   const store = createNodeRevisionStore(dataDir);
   const compiler = createCompilerService();
-  const verifier = createVerifierRunner();
-
-  const LEGACY_SYNTHETIC_IDS = new Set(['kaiwu-pro-workbench', 'kaiwu-spatial-showcase']);
-  const FLAGSHIP_ORDER = [
-    'v34-defined-aurora',
-    'flagship-kevin-fde',
-    'flagship-veltrix-revenue',
-    'flagship-talmo-studio',
-    'flagship-edith-monitor',
-    'flagship-quadrupole-field',
-    'flagship-kinetic-loaders-18',
-    'flagship-atelier-os',
-    'flagship-kinetix-studio',
-    'flagship-spatial-editorial',
-    'v34-code-xr',
-    'v34-haven-admin',
-    'v34-refract-crm',
-    'flagship-scrolltide-3d',
-    'v34-ui-moments-36',
-  ] as const;
-  const SEED_REVISION_PATTERN = /^v3[45]-\d{4}$/;
+  let verifier = options.verifier;
+  const authority = createWitnessAuthority(kernel, options.trustRootDir);
+  const templatesRoot = options.templatesRoot ?? DEFAULT_TEMPLATE_ROOT;
   const includeFixtureSeeds = options.includeFixtureSeeds ?? false;
-
-  let seededPromise: Promise<void> | null = null;
-  const ensureSeeded = (): Promise<void> => {
-    if (!seededPromise) {
-      seededPromise = (async () => {
-        if (!includeFixtureSeeds) {
-          for (const legacyId of LEGACY_SYNTHETIC_IDS) {
-            await rm(path.join(dataDir, legacyId), { recursive: true, force: true }).catch(() => undefined);
-          }
-        }
-        const allSeeds = includeFixtureSeeds
-          ? [...loadV34TemplateContracts(), ...cloneSeedProjects()]
-          : [...loadV34TemplateContracts()];
-        for (const seed of allSeeds) {
-          const existing = await store.getLatest(seed.projectId);
-          if (!existing) {
-            await store.saveContractAtomic(seed, null);
-          } else if (
-            SEED_REVISION_PATTERN.test(existing.contract.revision) &&
-            (existing.contract.revision !== seed.revision ||
-              existing.contract.title !== seed.title ||
-              existing.contract.nodes.length !== seed.nodes.length)
-          ) {
-            await rm(path.join(dataDir, seed.projectId), { recursive: true, force: true });
-            await store.saveContractAtomic(seed, null);
-          }
-        }
-      })();
-    }
-    return seededPromise;
-  };
+  const legacySyntheticIds = new Set(['kaiwu-pro-workbench', 'kaiwu-spatial-showcase']);
+  const ensureSeeded = createTemplateSeeder(store, templatesRoot, includeFixtureSeeds ? cloneSeedProjects() : []);
 
   async function renderAndHashProject(
     contract: EUContractGraph,
     overrideOrigin?: string,
   ): Promise<{ html: string; artifactHash: string }> {
-    if (hasV34Template(contract.projectId)) {
-      const renderedV34 = renderV34TemplatePreviewHtml({
-        projectId: contract.projectId,
-        controlOrigin: overrideOrigin ?? controlOrigin,
-        revision: contract.revision,
-      });
-      if (renderedV34) return renderedV34;
-    }
+    const template = renderV34TemplatePreviewHtml({
+      projectId: contract.projectId,
+      controlOrigin: overrideOrigin ?? controlOrigin,
+      revision: contract.revision,
+      templatesRoot,
+    });
+    if (template) return template;
     return renderContractPreviewHtml({
       contract,
       controlOrigin: overrideOrigin ?? controlOrigin,
     });
   }
 
-  async function runRealVerify(contract: EUContractGraph): Promise<{
-    witness: ScopedProofWitness;
-    durationMs: number;
-  }> {
-    const started = Date.now();
-    const verifiedV34 = hasV34Template(contract.projectId)
-      ? await renderV34TemplateVerifiedHtml({
-        projectId: contract.projectId,
-        controlOrigin,
-        revision: contract.revision,
-      })
-      : null;
-    const { html, artifactHash } = verifiedV34 ?? renderContractPreviewHtml({ contract, controlOrigin });
+  async function runRealVerify(contract: EUContractGraph, policyId: PolicyId) {
+    const started = performance.now();
+    const template = await renderV34TemplateVerifiedHtml({
+      projectId: contract.projectId,
+      controlOrigin,
+      revision: contract.revision,
+      templatesRoot,
+    });
+    const { html, artifactHash } = template ?? renderContractPreviewHtml({ contract, controlOrigin });
     const tempDir = await mkdtemp(path.join(tmpdir(), `kaiwu-verify-${contract.projectId}-`));
     try {
       await writeFile(path.join(tempDir, 'index.html'), html, 'utf8');
+      verifier ??= (await import('@kaiwu/verifier')).createVerifierRunner();
       const observation = await verifier.runIsolated({
         contract,
         artifactDir: tempDir,
+        sourceDir: tempDir,
+        trustRootDir: authority.trustRootDir,
         artifactHash,
         includeKitSliderExtremes:
           options.includeKitSliderExtremes ?? contract.activeDomains.includes('kit'),
       });
-      const witness = kernel.admit({
-        contract,
-        observation,
-        artifactHash,
-      });
-      await store.saveWitnessAtomic(witness);
-      return { witness, durationMs: Date.now() - started };
+      const witness = authority.admit({ contract, observation, artifactHash, policyId });
+      const boundObservation = witness.observationHash ? observation : null;
+      const checked = authority.verify({ witness, contract, artifactHash, observation: boundObservation, expectedPolicyId: policyId });
+      if (!checked.ok) {
+        throw new WorkbenchHttpError(422, 'WITNESS_VERIFICATION_FAILED', '证据离线验签失败。', checked.errors);
+      }
+      // Re-read source files before publishing a proof from a potentially long-running browser probe.
+      await ensureSeeded(contract.projectId);
+      if (boundObservation) await store.saveObservationAtomic(contract.projectId, boundObservation);
+      try {
+        await store.saveWitnessAtomic(witness);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'REVISION_CONFLICT') {
+          throw new WorkbenchHttpError(409, 'REVISION_CONFLICT', '验证期间项目已更新，请重新验证。');
+        }
+        throw error;
+      }
+      return {
+        witness,
+        durationMs: performance.now() - started,
+        consoleErrorCount: observation.consoleErrors.length,
+        witnessVerifiedOffline: true,
+      };
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
@@ -170,32 +142,46 @@ export function createRealWorkbenchBackend(
 
   return {
     async listProjects(): Promise<ProjectListItem[]> {
-      await ensureSeeded();
+      const entries = new Map((await ensureSeeded()).map((entry) => [entry.projectId, entry]));
       const summaries = await store.listSummaries();
-      const filtered = includeFixtureSeeds
-        ? summaries
-        : summaries.filter((item) => !LEGACY_SYNTHETIC_IDS.has(item.projectId));
-      return filtered.sort((a, b) => {
-        const ai = FLAGSHIP_ORDER.indexOf(a.projectId as (typeof FLAGSHIP_ORDER)[number]);
-        const bi = FLAGSHIP_ORDER.indexOf(b.projectId as (typeof FLAGSHIP_ORDER)[number]);
-        if (ai !== -1 || bi !== -1) {
-          if (ai === -1) return 1;
-          if (bi === -1) return -1;
-          return ai - bi;
-        }
-        return a.projectId.localeCompare(b.projectId);
-      });
+      const visible = summaries.filter((item) => includeFixtureSeeds || !legacySyntheticIds.has(item.projectId));
+      const items = await Promise.all(visible.map(async (summary): Promise<ProjectListItem> => {
+        const entry = entries.get(summary.projectId);
+        const current = summary.revision === 'unavailable' ? null : await store.getLatest(summary.projectId);
+        const verified = current && await authority.readVerified(store, current);
+        return {
+          ...summary,
+          group: entry?.group ?? '项目',
+          tier: entry?.tier ?? 'sample',
+          sortOrder: entry?.sortOrder ?? Number.MAX_SAFE_INTEGER,
+          format: entry?.format ?? 'v36-dual',
+          admission: verified?.witness.admission ?? 'BLOCKED',
+          policyId: verified?.witness.policyId ?? 'standard_v36',
+          engineering: verified?.witness.engineering ?? 'UNKNOWN',
+          visual: verified?.witness.visual ?? 'PENDING',
+          permissions: verified?.witness.permissions ?? { ...BLOCKED_PERMISSIONS },
+          witnessVerifiedOffline: Boolean(verified),
+        };
+      }));
+      return items.sort((a, b) => a.sortOrder - b.sortOrder || a.projectId.localeCompare(b.projectId));
     },
 
     async getProject(projectId: string) {
-      await ensureSeeded();
+      const [entry] = await ensureSeeded(projectId);
       const latest = await store.getLatest(projectId);
       if (!latest) return null;
-      return { contract: latest.contract, latestWitness: latest.witness };
+      const verified = await authority.readVerified(store, latest);
+      return {
+        contract: latest.contract,
+        latestWitness: verified?.witness ?? null,
+        witnessVerifiedOffline: Boolean(verified),
+        format: entry?.format ?? 'v36-dual',
+        policyId: verified?.witness.policyId ?? 'standard_v36',
+      };
     },
 
     async patchProject(projectId: string, change: ChangeInputEU) {
-      await ensureSeeded();
+      await ensureSeeded(projectId);
       const current = await store.getLatest(projectId);
       if (!current) {
         throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
@@ -220,34 +206,47 @@ export function createRealWorkbenchBackend(
       };
     },
 
-    async verifyProject(projectId: string) {
-      await ensureSeeded();
+    async verifyProject(projectId, request) {
+      await ensureSeeded(projectId);
       const current = await store.getLatest(projectId);
       if (!current) {
         throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
       }
-      return runRealVerify(current.contract);
+      const policyId = request?.policyId ?? 'standard_v36';
+      if (!request?.forceRebuild && current.witness?.policyId === policyId) {
+        const checked = await authority.readVerified(store, current);
+        if (checked?.observation) {
+          return {
+            witness: checked.witness,
+            durationMs: 0,
+            consoleErrorCount: checked.observation.consoleErrors.length,
+            witnessVerifiedOffline: true,
+          };
+        }
+      }
+      return runRealVerify(current.contract, policyId);
     },
 
     async manageAssumptions(input) {
-      await ensureSeeded();
+      await ensureSeeded(input.projectId);
       const current = await store.getLatest(input.projectId);
       if (!current) {
         throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${input.projectId}`);
       }
       try {
-        const updated = await store.updateAssumptionsAtomic(input);
-        if (current.witness) {
-          const verified = await runRealVerify(updated.contract);
-          return { contract: updated.contract, witness: verified.witness };
-        }
-        return updated;
+        const updated = await store.updateAssumptionsAtomic(input, authority.reAdjudicate(current.contract));
+        const checked = await authority.readVerified(store, updated);
+        return {
+          contract: updated.contract,
+          witness: checked?.witness ?? null,
+          witnessVerifiedOffline: Boolean(checked),
+        };
       } catch (err) {
         const code = (err as { code?: string } | undefined)?.code;
         if (code === 'REVISION_CONFLICT') {
           throw new WorkbenchHttpError(409, 'REVISION_CONFLICT', '假设签认基线修订号已过期。');
         }
-        if (code === 'ASSUMPTION_NOT_FOUND') {
+        if (code === 'ASSUMPTION_NOT_FOUND' || code === 'UNKNOWN_ASSUMPTION') {
           throw new WorkbenchHttpError(404, 'ASSUMPTION_NOT_FOUND', '指定的假设记录不存在。');
         }
         throw err;
@@ -267,7 +266,6 @@ export function createRealWorkbenchBackend(
     },
 
     async exportArtifact(input) {
-      await ensureSeeded();
       if (input.componentId) {
         const manifest = getComponentManifest(input.componentId);
         if (!manifest) {
@@ -301,6 +299,7 @@ export function createRealWorkbenchBackend(
       if (!input.projectId) {
         throw new WorkbenchHttpError(400, 'INVALID_EXPORT_INPUT', '请提供 projectId 或 componentId。');
       }
+      await ensureSeeded(input.projectId);
       const current = await store.getLatest(input.projectId);
       if (!current) {
         throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${input.projectId}`);
@@ -308,10 +307,11 @@ export function createRealWorkbenchBackend(
       if (input.target === 'react-source') {
         return compiler.compileProjectScaffold(current.contract);
       }
-      if (input.target === 'single-file-html' && hasV34Template(current.contract.projectId)) {
+      if (input.target === 'single-file-html') {
         const standaloneV34 = await renderV34TemplateStandaloneHtmlWithFonts(
           current.contract.projectId,
           current.contract.revision,
+          templatesRoot,
         );
         if (standaloneV34) {
           return {
@@ -332,7 +332,6 @@ export function createRealWorkbenchBackend(
     },
 
     async renderPreviewHtml(projectId: string, context) {
-      await ensureSeeded();
       if (projectId.startsWith('comp-') || projectId.startsWith('component-')) {
         const slug = projectId.startsWith('comp-')
           ? projectId.slice('comp-'.length)
@@ -351,6 +350,7 @@ export function createRealWorkbenchBackend(
           revision,
         };
       }
+      await ensureSeeded(projectId);
       const current = await store.getLatest(projectId);
       if (!current) return null;
       const rendered = await renderAndHashProject(current.contract, context?.controlOrigin);
@@ -366,6 +366,8 @@ export function createRealWorkbenchBackend(
         activeDomains: kernel.getRegisteredDomains().map((pack) => pack.id) as DomainId[],
         registeredRules: integrity.totalRules,
         registryCount: REGISTRY_MANIFESTS.length,
+        policyIds: [...PolicyIdSchema.options],
+        trustRootKeyId: authority.getKeyId(),
       };
     },
   };

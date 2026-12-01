@@ -3,20 +3,20 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
-import { EUContractGraphSchema, hashCanonical } from '../packages/core-contracts/src/index.js';
+import { PolicyIdSchema } from '../packages/core-contracts/src/index.js';
 import { create3dDomainPack } from '../packages/domains/domain-3d/src/index.js';
 import { createKitDomainPack } from '../packages/domains/domain-kit/src/index.js';
 import { createUiuxDomainPack } from '../packages/domains/domain-uiux/src/index.js';
 import { createWebDomainPack } from '../packages/domains/domain-web/src/index.js';
-import { injectFontsLink, injectInlineFonts, resolveFontAsset } from '../packages/fonts/src/index.js';
+import { injectFontsLink, resolveFontAsset } from '../packages/fonts/src/index.js';
 import { createKernel } from '../packages/kernel/src/index.js';
+import { createWitnessAuthority } from '../packages/mcp-server/src/witness-runtime.js';
 import { createVerifierRunner, resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
-import { renderV34TemplateVerifiedHtml } from '../apps/workbench/server/v34-templates.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '..');
+import {
+  DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource, renderV34TemplateVerifiedHtml,
+} from '../apps/workbench/server/v34-templates.js';
 
 function resolveChrome(): string {
   const envPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -29,21 +29,21 @@ function resolveChrome(): string {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  const projectId = args.find((a) => !a.startsWith('--')) ?? 'v34-defined-aurora';
-  const shotsIdx = args.indexOf('--shots-dir');
-  const shotsDir = shotsIdx >= 0 && args[shotsIdx + 1] ? path.resolve(args[shotsIdx + 1]!) : null;
-
-  const tplDir = path.join(repoRoot, 'apps', 'workbench', 'templates', 'v34', projectId);
-  const contractPath = path.join(tplDir, 'contract.json');
-  const htmlPath = path.join(tplDir, 'template.html');
-
-  if (!fs.existsSync(contractPath) || !fs.existsSync(htmlPath)) {
-    throw new Error(`Template "${projectId}" not found under ${tplDir}`);
-  }
-
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { 'shots-dir': { type: 'string' }, policy: { type: 'string' } },
+  });
+  if (positionals.length > 1) throw new Error('Usage: pnpm verify:template [projectId] [--policy id] [--shots-dir dir]');
+  const entries = loadTemplateManifestEntries();
+  const id = positionals[0] ?? entries[0]?.projectId;
+  const entry = entries.find((item) => item.projectId === id);
+  if (!entry) throw new Error(`Unknown template: ${id}`);
+  const { projectId } = entry;
+  const shotsDir = values['shots-dir'] ? path.resolve(values['shots-dir']) : null;
+  const policyId = PolicyIdSchema.parse(values.policy ?? (entry.tier === 'chief_flagship' ? 'flagship_strict_v36' : 'standard_v36'));
+  const htmlPath = path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'template.html');
   const rawHtml = fs.readFileSync(htmlPath, 'utf8');
-  const contract = EUContractGraphSchema.parse(JSON.parse(fs.readFileSync(contractPath, 'utf8')));
+  const contract = parseTemplateContract(entry, readTemplateSource(entry).contractJson);
   const tokenSections = ['surface', 'typography', 'layout', 'motion', 'spatial3d', 'narrative'] as const;
   const cssTokenCount = tokenSections.flatMap((k) => Object.values(contract.atoms[k])).filter((a) => a.cssVar).length;
 
@@ -64,32 +64,34 @@ async function main() {
 
   const rendered = await renderV34TemplateVerifiedHtml({
     projectId: contract.projectId,
-    controlOrigin: 'http://127.0.0.1:4350',
+    controlOrigin: 'http://127.0.0.1:0',
     revision: contract.revision,
   });
-  const htmlForVerify = rendered?.html ?? (await injectInlineFonts(rawHtml)).html;
-  const artifactHash = rendered?.artifactHash ?? hashCanonical({ html: htmlForVerify, projectId, rev: contract.revision });
+  if (!rendered) throw new Error(`Could not render ${projectId}`);
+  const { html: htmlForVerify, artifactHash } = rendered;
 
   const chromePath = resolveChrome();
   const tempArtifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-tpl-${projectId}-`));
   try {
     fs.writeFileSync(path.join(tempArtifactDir, 'index.html'), htmlForVerify, 'utf8');
+    const authority = createWitnessAuthority(createKernel([
+      createUiuxDomainPack(),
+      createWebDomainPack(),
+      create3dDomainPack(),
+      createKitDomainPack(),
+    ]));
     const verifier = createVerifierRunner();
     const observation = await verifier.runIsolated({
       contract,
       artifactDir: tempArtifactDir,
       sourceDir: tempArtifactDir,
+      trustRootDir: authority.trustRootDir,
       artifactHash,
       executablePath: chromePath,
       timeoutMs: 45_000,
     });
-    const kernel = createKernel([
-      createUiuxDomainPack(),
-      createWebDomainPack(),
-      create3dDomainPack(),
-      createKitDomainPack(),
-    ]);
-    const witness = kernel.admit({ contract, observation, artifactHash });
+    const witness = authority.admit({ contract, observation, artifactHash, policyId });
+    const checked = authority.verify({ witness, contract, artifactHash, observation, expectedPolicyId: policyId });
 
     console.log(
       `[ADMIT] ${witness.admission} (${witness.summary.passed}/${witness.summary.totalActive}, F:${witness.summary.failed} U:${witness.summary.unknown})`,
@@ -97,7 +99,9 @@ async function main() {
     for (const r of witness.ruleResults.filter((x) => x.verdict !== 'NOT_APPLICABLE')) {
       console.log(`  [${r.verdict}] ${r.ruleId}: ${r.metric}`);
     }
-    if (witness.admission !== 'RELEASE_READY') {
+    console.log(`[VERIFY] policy=${policyId} · engineering=${witness.engineering} · visual=${witness.visual} · offline=${checked.ok}`);
+    if (!checked.ok) throw new Error(`Offline verification: ${checked.errors.map(({ code }) => code).join(', ')}`);
+    if (!witness.permissions.productionExport) {
       throw new Error(`Admission failed: ${witness.admission}`);
     }
   } finally {

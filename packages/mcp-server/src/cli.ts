@@ -7,18 +7,18 @@ import type { KaiwuRuntimeDeps } from './runtime.js';
 const usage = [
   'kaiwu registry list',
   'kaiwu add <slug> --out <dir>',
-  'kaiwu verify --contract <file> --artifact <dir>',
+  'kaiwu verify --contract <file> --artifact <dir> [--source <dir>]',
   'kaiwu mcp',
   '',
   'KAIWU_RUNTIME_MODULE selects the local module that supplies the runtime services.',
 ].join('\n');
 
-function parseFlags(args: string[], required: string[]) {
+function parseFlags(args: string[], required: string[], optional: string[] = []) {
   const values = new Map<string, string>();
   for (let index = 0; index < args.length; index += 2) {
     const key = args[index]!;
     const value = args[index + 1];
-    if (!required.includes(key) || values.has(key) || !value || value.startsWith('--')) {
+    if ((!required.includes(key) && !optional.includes(key)) || values.has(key) || !value || value.startsWith('--')) {
       throw new Error('Invalid flag: ' + key + '\n' + usage);
     }
     values.set(key, value);
@@ -55,10 +55,11 @@ export async function runKaiwuCli(
       return;
     }
     case 'verify': {
-      const options = parseFlags(rest, ['--contract', '--artifact']);
+      const options = parseFlags(rest, ['--contract', '--artifact'], ['--source']);
       const { EUContractGraphSchema, ScopedProofWitnessSchema } = await import('@kaiwu/core-contracts');
       const contract = EUContractGraphSchema.parse(JSON.parse(await readFile(resolve(options.get('--contract')!), 'utf8')));
-      const witness = await deps.verifyRun({ contract, artifactDir: resolve(options.get('--artifact')!) });
+      const artifactDir = resolve(options.get('--artifact')!);
+      const witness = await deps.verifyRun({ contract, artifactDir, sourceDir: resolve(options.get('--source') ?? artifactDir) });
       print(ScopedProofWitnessSchema.parse(witness));
       return;
     }

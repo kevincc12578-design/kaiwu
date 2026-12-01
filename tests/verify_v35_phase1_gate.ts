@@ -281,7 +281,7 @@ async function main() {
   // Start real workbench backend + servers once for VG-08, VG-09, VG-11, VG-12
   const wbDataDir = await mkdtemp(path.join(tmpdir(), 'kaiwu-vg-wb-store-'));
   const realDeps = createRealWorkbenchBackend({
-    controlOrigin: 'http://127.0.0.1:4350',
+    controlOrigin: 'http://127.0.0.1:0',
     dataDir: wbDataDir,
     includeKitSliderExtremes: false,
     includeFixtureSeeds: true,
@@ -348,7 +348,7 @@ async function main() {
             }
             const { html } = renderComponentPreviewHtml({
               manifest,
-              controlOrigin: 'http://127.0.0.1:4350',
+              controlOrigin: 'http://127.0.0.1:0',
               revision: manifest.version,
               paramOverrides: overrides,
             });
@@ -378,7 +378,7 @@ async function main() {
         try {
           const renderedKit = renderComponentPreviewHtml({
             manifest: kitManifest,
-            controlOrigin: 'http://127.0.0.1:4350',
+            controlOrigin: 'http://127.0.0.1:0',
             revision: 'rev-kit-01',
           });
           await writeFile(path.join(kitDir, 'index.html'), renderedKit.html, 'utf8');
@@ -486,11 +486,11 @@ async function main() {
       }
     });
 
-    // VG-11 & VG-12: Real 4350/4351 dual-origin server security + live Chromium workbench integration
+    // VG-11 & VG-12: Dynamic-port dual-origin server security + live Chromium workbench integration
     const staticUiDir = path.join(repoRoot, 'apps', 'workbench', 'dist');
     const running = await startWorkbenchServers({
-      controlPort: 4350,
-      previewPort: 4351,
+      controlPort: 0,
+      previewPort: 0,
       staticUiDir,
       deps: realDeps,
     });
@@ -521,7 +521,7 @@ async function main() {
         assert.equal(previewHtmlRes.status, 200);
         const csp = previewHtmlRes.headers.get('content-security-policy') ?? '';
         assert.ok(csp.includes("connect-src 'none'"), `Missing connect-src none in CSP: ${csp}`);
-        assert.ok(csp.includes('frame-ancestors http://127.0.0.1:4350'), `Missing frame-ancestors in CSP: ${csp}`);
+        assert.ok(csp.includes(`frame-ancestors ${running.controlUrl}`), `Missing frame-ancestors in CSP: ${csp}`);
         return 'CORS=null, no-session=401, forged-origin=403, preview-api=404, strict CSP verified';
       });
 

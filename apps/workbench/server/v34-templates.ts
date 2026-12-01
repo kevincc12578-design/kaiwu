@@ -1,220 +1,99 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  AdmissionStatusSchema,
+  BranchIdSchema,
   EUContractGraphSchema,
-  KAIWU_PROTOCOL_VERSION,
+  RecipeIdSchema,
   hashCanonical,
   type EUContractGraph,
 } from '@kaiwu/core-contracts';
 import { KAIWU_FONTS_ANCHOR, injectFontsLink, injectInlineFonts } from '@kaiwu/fonts';
+import { z } from 'zod';
+import { buildSandboxBridgeScript } from './preview/bridge-injector.js';
+import { PROJECT_ID_REGEX } from './security.js';
 
-interface V34TemplateManifestEntry {
-  projectId: string;
-  sourceCase: string;
-  title: string;
-  group: string;
-  primaryBranch: EUContractGraph['primaryBranch'];
-  recipeId: EUContractGraph['recipeId'];
-  admission: string;
-  passedRules: number;
-  totalRules: number;
-  euCount: number;
-  tokenCount: number;
-}
+const TemplateManifestEntrySchema = z.object({
+  projectId: z.string().regex(PROJECT_ID_REGEX),
+  sourceCase: z.string().min(1),
+  title: z.string().min(1),
+  group: z.string().min(1),
+  tier: z.enum(['chief_flagship', 'original_flagship', 'classic_flagship', 'sample']),
+  sortOrder: z.number().int().positive(),
+  format: z.enum(['legacy-html', 'v36-dual']),
+  primaryBranch: BranchIdSchema,
+  recipeId: RecipeIdSchema,
+  admission: AdmissionStatusSchema,
+  passedRules: z.number().int().nonnegative(),
+  totalRules: z.number().int().nonnegative(),
+  euCount: z.number().int().nonnegative(),
+  tokenCount: z.number().int().nonnegative(),
+  witnessFile: z.string().nullable().optional(),
+});
 
-interface V34TemplateManifestFile {
-  schemaVersion: string;
-  count: number;
-  templates: V34TemplateManifestEntry[];
-}
+const TemplateManifestSchema = z.object({
+  schemaVersion: z.literal('3.6.0'),
+  count: z.number().int().nonnegative(),
+  templates: z.array(TemplateManifestEntrySchema),
+});
+
+export type TemplateManifestEntry = z.infer<typeof TemplateManifestEntrySchema>;
+export const DEFAULT_TEMPLATE_ROOT = fileURLToPath(new URL('../templates/v34', import.meta.url));
 
 const BRIDGE_PLACEHOLDER = '<!-- KAIWU_V35_BRIDGE_SCRIPT -->';
-const currentDir = path.dirname(fileURLToPath(import.meta.url));
-const templatesRoot = path.resolve(currentDir, '..', 'templates', 'v34');
 
-let cachedContracts: EUContractGraph[] | null = null;
-let cachedHtmlByProjectId: Map<string, string> | null = null;
-
-function buildV35SandboxBridgeScript(controlOrigin: string, revision: string): string {
-  const safeControlOrigin = JSON.stringify(controlOrigin);
-  const safeRevision = JSON.stringify(revision);
-  const safeProto = JSON.stringify(KAIWU_PROTOCOL_VERSION);
-  return `<script>
-(function () {
-  var CONTROL_ORIGIN = ${safeControlOrigin};
-  var CURRENT_REV = ${safeRevision};
-  var PROTO = ${safeProto};
-  var channelPort = null;
-  var handshakeConfirmed = false;
-
-  function findEuElement(euId) {
-    if (!euId) return null;
-    return Array.from(document.querySelectorAll('[data-eu-id]')).find(function (el) {
-      return el.getAttribute('data-eu-id') === euId;
-    }) || null;
+export function loadTemplateManifestEntries(templatesRoot = DEFAULT_TEMPLATE_ROOT): TemplateManifestEntry[] {
+  const manifest = TemplateManifestSchema.parse(JSON.parse(readFileSync(path.join(templatesRoot, 'manifest.json'), 'utf8')));
+  if (manifest.count !== manifest.templates.length ||
+      new Set(manifest.templates.map(({ projectId }) => projectId)).size !== manifest.templates.length) {
+    throw new Error('Inconsistent template manifest count or duplicate project ID.');
   }
-
-  function readActiveWebGLContexts() {
-    var attr = document.documentElement.getAttribute('data-webgl-active-contexts');
-    var parsed = attr !== null ? Number(attr) : 0;
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  }
-
-  function postTelemetry() {
-    if (!channelPort) return;
-    var doc = document.documentElement;
-    var maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-    var progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    channelPort.postMessage({
-      proto: PROTO,
-      rev: CURRENT_REV,
-      type: 'RUNTIME_TELEMETRY',
-      activeWebGLContexts: readActiveWebGLContexts(),
-      scrollProgress: Number(progress.toFixed(3))
-    });
-  }
-
-  window.addEventListener('scroll', postTelemetry, { passive: true });
-  if (typeof MutationObserver === 'function') {
-    new MutationObserver(function () { postTelemetry(); }).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-webgl-active-contexts']
-    });
-  }
-
-  document.addEventListener('click', function (ev) {
-    var target = ev.target;
-    if (!target || typeof target.closest !== 'function') return;
-    var euEl = target.closest('[data-eu-id]');
-    if (!euEl || !channelPort) return;
-    var euId = euEl.getAttribute('data-eu-id');
-    if (euId) {
-      channelPort.postMessage({
-        proto: PROTO,
-        rev: CURRENT_REV,
-        type: 'SELECT_EU',
-        euId: euId
-      });
-    }
-  });
-
-  function bindChannelPort(port, sendAckOnPort) {
-    if (channelPort) {
-      try { channelPort.close(); } catch (_) {}
-    }
-    channelPort = port;
-    channelPort.onmessage = function (ev) {
-      var msg = ev.data;
-      if (!msg || typeof msg !== 'object' || msg.proto !== PROTO) return;
-      if (msg.type === 'HANDSHAKE_INIT') {
-        if (typeof msg.rev === 'string' && msg.rev.length > 0) CURRENT_REV = msg.rev;
-        handshakeConfirmed = true;
-        postTelemetry();
-        return;
-      }
-      if (msg.type === 'HIGHLIGHT_EU') {
-        document.querySelectorAll('[data-kw-highlighted="true"]').forEach(function (n) {
-          n.removeAttribute('data-kw-highlighted');
-        });
-        var found = findEuElement(msg.euId);
-        if (found) {
-          found.setAttribute('data-kw-highlighted', 'true');
-          found.scrollIntoView({ behavior: 'auto', block: 'center' });
-        }
-      } else if (msg.type === 'SET_SIMULATION') {
-        document.documentElement.setAttribute('data-reduced-motion', msg.reducedMotion ? 'true' : 'false');
-        document.documentElement.setAttribute('data-low-gpu', msg.lowGpu ? 'true' : 'false');
-        if (msg.theme === 'light' || msg.theme === 'dark') {
-          document.documentElement.setAttribute('data-theme', msg.theme);
-        }
-        setTimeout(postTelemetry, 30);
-      }
-    };
-    if (sendAckOnPort) {
-      handshakeConfirmed = true;
-      channelPort.postMessage({ proto: PROTO, rev: CURRENT_REV, type: 'HANDSHAKE_ACK' });
-      postTelemetry();
-    }
-  }
-
-  window.addEventListener('message', function (event) {
-    if (event.origin !== CONTROL_ORIGIN) return;
-    var data = event.data;
-    if (!data || typeof data !== 'object' || data.proto !== PROTO || data.type !== 'HANDSHAKE_INIT') return;
-    var port = event.ports && event.ports[0];
-    if (!port) return;
-    if (typeof data.rev === 'string' && data.rev.length > 0) CURRENT_REV = data.rev;
-    bindChannelPort(port, true);
-  });
-
-  function initiateSandboxHandshake(attempt) {
-    if (handshakeConfirmed || !window.parent || window.parent === window) return;
-    if (window.origin !== 'null') return;
-    try {
-      var ch = new MessageChannel();
-      bindChannelPort(ch.port1, false);
-      window.parent.postMessage(
-        { proto: PROTO, rev: CURRENT_REV, type: 'HANDSHAKE_ACK' },
-        CONTROL_ORIGIN,
-        [ch.port2]
-      );
-    } catch (_) {
-      return;
-    }
-    if (attempt < 5) {
-      setTimeout(function () {
-        if (!handshakeConfirmed) initiateSandboxHandshake(attempt + 1);
-      }, 90);
-    }
-  }
-
-  if (window.origin === 'null' && window.parent && window.parent !== window) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { initiateSandboxHandshake(1); });
-    } else {
-      initiateSandboxHandshake(1);
-    }
-  }
-})();
-</script>`;
+  return manifest.templates.sort((left, right) => left.sortOrder - right.sortOrder);
 }
 
-function ensureLoaded(): void {
-  if (cachedContracts && cachedHtmlByProjectId) return;
-  cachedContracts = [];
-  cachedHtmlByProjectId = new Map();
+export function getTemplateManifestEntry(projectId: string, templatesRoot = DEFAULT_TEMPLATE_ROOT): TemplateManifestEntry | undefined {
+  return loadTemplateManifestEntries(templatesRoot).find((entry) => entry.projectId === projectId);
+}
 
-  const manifestPath = path.join(templatesRoot, 'manifest.json');
-  if (!existsSync(manifestPath)) return;
+export function readTemplateSource(entry: TemplateManifestEntry, templatesRoot = DEFAULT_TEMPLATE_ROOT) {
+  const dir = path.join(templatesRoot, entry.projectId);
+  const contractJson = readFileSync(path.join(dir, 'contract.json'), 'utf8');
+  const html = readFileSync(path.join(dir, 'template.html'), 'utf8');
+  const digest = createHash('sha256').update(contractJson).update('\n').update(html).digest('hex');
+  return { contractJson, contentDigest: `sha256:${digest}` };
+}
 
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as V34TemplateManifestFile;
-  for (const entry of manifest.templates ?? []) {
-    const dir = path.join(templatesRoot, entry.projectId);
-    const contractPath = path.join(dir, 'contract.json');
-    const htmlPath = path.join(dir, 'template.html');
-    if (!existsSync(contractPath) || !existsSync(htmlPath)) continue;
-    const contract = EUContractGraphSchema.parse(JSON.parse(readFileSync(contractPath, 'utf8')));
-    const html = readFileSync(htmlPath, 'utf8');
-    cachedContracts.push(contract);
-    cachedHtmlByProjectId.set(entry.projectId, html);
+export function parseTemplateContract(entry: TemplateManifestEntry, contractJson: string): EUContractGraph {
+  const contract = EUContractGraphSchema.parse(JSON.parse(contractJson));
+  if (contract.projectId !== entry.projectId) {
+    throw new Error(`Template at ${entry.projectId} declares project ${contract.projectId}.`);
   }
+  return contract;
 }
 
-export function loadV34TemplateContracts(): EUContractGraph[] {
-  ensureLoaded();
-  return (cachedContracts ?? []).map((c) => structuredClone(c));
+export function computeTemplateContentDigest(projectId: string, templatesRoot = DEFAULT_TEMPLATE_ROOT): string {
+  const entry = getTemplateManifestEntry(projectId, templatesRoot);
+  if (!entry) throw new Error(`Unknown template: ${projectId}`);
+  return readTemplateSource(entry, templatesRoot).contentDigest;
 }
 
-export function hasV34Template(projectId: string): boolean {
-  ensureLoaded();
-  return cachedHtmlByProjectId?.has(projectId) ?? false;
+export function loadV34TemplateContracts(templatesRoot = DEFAULT_TEMPLATE_ROOT): EUContractGraph[] {
+  return loadTemplateManifestEntries(templatesRoot).map((entry) =>
+    parseTemplateContract(entry, readTemplateSource(entry, templatesRoot).contractJson),
+  );
+}
+
+export function hasV34Template(projectId: string, templatesRoot = DEFAULT_TEMPLATE_ROOT): boolean {
+  return getTemplateManifestEntry(projectId, templatesRoot) !== undefined;
 }
 
 interface V34TemplateRenderOptions {
   projectId: string;
   controlOrigin: string;
   revision: string;
+  templatesRoot?: string;
 }
 
 interface RenderedV34Template {
@@ -222,15 +101,15 @@ interface RenderedV34Template {
   artifactHash: string;
 }
 
-function getTemplateHtml(projectId: string): string | undefined {
-  ensureLoaded();
-  return cachedHtmlByProjectId?.get(projectId);
+function getTemplateHtml(projectId: string, templatesRoot = DEFAULT_TEMPLATE_ROOT): string | undefined {
+  if (!hasV34Template(projectId, templatesRoot)) return undefined;
+  return readFileSync(path.join(templatesRoot, projectId, 'template.html'), 'utf8');
 }
 
 function renderTemplateWithBridge(options: V34TemplateRenderOptions): string | null {
-  const template = getTemplateHtml(options.projectId);
+  const template = getTemplateHtml(options.projectId, options.templatesRoot);
   if (!template) return null;
-  const bridge = buildV35SandboxBridgeScript(options.controlOrigin, options.revision);
+  const bridge = buildSandboxBridgeScript({ ...options, mode: 'template' });
   return template.includes(BRIDGE_PLACEHOLDER)
     ? template.replace(BRIDGE_PLACEHOLDER, () => bridge)
     : template.replace(/<\/body>/i, () => `${bridge}\n</body>`);
@@ -268,8 +147,9 @@ export async function renderV34TemplateVerifiedHtml(
 export function renderV34TemplateStandaloneHtml(
   projectId: string,
   revision: string,
+  templatesRoot = DEFAULT_TEMPLATE_ROOT,
 ): RenderedV34Template | null {
-  const template = getTemplateHtml(projectId);
+  const template = getTemplateHtml(projectId, templatesRoot);
   if (!template) return null;
   const html = template.replace(BRIDGE_PLACEHOLDER, () => '').replace(KAIWU_FONTS_ANCHOR, () => '');
   return hashTemplateHtml(html, projectId, revision, true);
@@ -278,8 +158,9 @@ export function renderV34TemplateStandaloneHtml(
 export async function renderV34TemplateStandaloneHtmlWithFonts(
   projectId: string,
   revision: string,
+  templatesRoot = DEFAULT_TEMPLATE_ROOT,
 ): Promise<RenderedV34Template | null> {
-  const template = getTemplateHtml(projectId);
+  const template = getTemplateHtml(projectId, templatesRoot);
   if (!template) return null;
   const { html } = await injectInlineFonts(template.replace(BRIDGE_PLACEHOLDER, () => ''));
   return hashTemplateHtml(html, projectId, revision, true);

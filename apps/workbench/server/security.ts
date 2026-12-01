@@ -2,7 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 
-export const PROJECT_ID_REGEX = /^[a-z0-9][a-z0-9_-]{1,47}$/;
+export const PROJECT_ID_REGEX = /^[a-z0-9][a-z0-9_-]{1,63}$/;
 export const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MiB
 
 export class WorkbenchHttpError extends Error {
