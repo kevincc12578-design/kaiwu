@@ -24,7 +24,7 @@ export default defineConfig({
   plugins: [browserNodeCryptoShimPlugin(), react(), tailwindcss()],
   server: {
     host: '127.0.0.1',
-    port: 4352,
+    port: 4362,
     strictPort: false,
   },
   build: {

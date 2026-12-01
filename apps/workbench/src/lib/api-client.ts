@@ -14,6 +14,60 @@ import {
   type SparseDeltaLedger,
 } from '@kaiwu/core-contracts';
 
+export type PolicyId = 'standard_v36' | 'flagship_strict_v36';
+export type EngineeringVerdict = 'PASS' | 'FAIL' | 'UNKNOWN';
+export type VisualReviewStatus = 'PENDING' | 'SIGNED_OFF' | 'REJECTED';
+export type AdjudicationTier = 'tier0_readjudicate' | 'tier1_partial' | 'tier2_full';
+export type TemplateTier = 'chief_flagship' | 'original_flagship' | 'classic_flagship' | 'sample';
+export type TemplateFormat = 'legacy-html' | 'v36-dual';
+
+export interface KaiwuPermissions {
+  preview: boolean;
+  stagingShare: boolean;
+  productionExport: boolean;
+}
+
+export interface AttestationSignatureDto {
+  keyId: string;
+  algorithm: 'Ed25519';
+  payloadHash: string;
+  signature: string;
+  signedAt: string;
+}
+
+export interface VisualReviewRecordDto {
+  reviewId: string;
+  artifactHash: string;
+  visualContractHash: string;
+  status: VisualReviewStatus;
+  reviewer: string;
+  reviewedAt: string;
+  notes: string;
+}
+
+export type WitnessV36 = ScopedProofWitness & {
+  policyId?: PolicyId;
+  observationHash?: string | null;
+  visualContractHash?: string;
+  engineering?: EngineeringVerdict;
+  visual?: VisualReviewStatus;
+  permissions?: KaiwuPermissions;
+  adjudicationTier?: AdjudicationTier;
+  baseObservationTier?: 'tier2_full' | 'none';
+  reusedObservationFromRev?: string | null;
+  collectorAttestation?: AttestationSignatureDto | null;
+  witnessAttestation?: AttestationSignatureDto | null;
+  visualReview?: VisualReviewRecordDto | null;
+};
+
+export const DEFAULT_POLICY_ID: PolicyId = 'standard_v36';
+
+export const DEFAULT_BLOCKED_PERMISSIONS: KaiwuPermissions = {
+  preview: false,
+  stagingShare: false,
+  productionExport: false,
+};
+
 export interface ProjectSummaryDto {
   projectId: string;
   title: string;
@@ -23,6 +77,15 @@ export interface ProjectSummaryDto {
   admission: AdmissionStatus;
   openAssumptions: number;
   updatedAt: string;
+  group?: string;
+  tier?: TemplateTier;
+  sortOrder?: number;
+  format?: TemplateFormat;
+  policyId?: PolicyId;
+  engineering?: EngineeringVerdict;
+  visual?: VisualReviewStatus;
+  permissions?: KaiwuPermissions;
+  witnessVerifiedOffline?: boolean;
 }
 
 export interface HealthDto {
@@ -32,12 +95,17 @@ export interface HealthDto {
   activeDomains: DomainId[];
   registeredRules: number;
   registryCount: number;
+  policyIds?: PolicyId[];
+  trustRootKeyId?: string;
 }
 
 export interface ProjectDetailDto {
   contract: EUContractGraph;
-  latestWitness: ScopedProofWitness | null;
+  latestWitness: WitnessV36 | null;
   previewUrl: string;
+  witnessVerifiedOffline?: boolean;
+  format?: TemplateFormat;
+  policyId?: PolicyId;
 }
 
 export interface PatchProjectDto {
@@ -47,8 +115,14 @@ export interface PatchProjectDto {
   artifactHash: string;
 }
 
+export interface VerifyProjectOptions {
+  forceRebuild?: boolean;
+  policyId?: PolicyId;
+}
+
 export interface VerifyProjectDto {
-  witness: ScopedProofWitness;
+  witness: WitnessV36;
+  witnessVerifiedOffline?: boolean;
   observationSummary: {
     executedProbes: string[];
     durationMs: number;
@@ -59,7 +133,12 @@ export interface VerifyProjectDto {
 export interface ManageAssumptionsDto {
   assumptions: AssumptionRecord[];
   admission: AdmissionStatus;
-  witness: ScopedProofWitness | null;
+  witness: WitnessV36 | null;
+  engineering?: EngineeringVerdict;
+  visual?: VisualReviewStatus;
+  permissions?: KaiwuPermissions;
+  witnessVerifiedOffline?: boolean;
+  revision?: string;
 }
 
 export interface RegistryListDto {
@@ -107,7 +186,7 @@ export function readBootstrapMeta(): WorkbenchBootstrapMeta {
   return { sessionToken, previewOrigin };
 }
 
-type RequestLane = 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'export';
+type RequestLane = 'health' | 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'export';
 
 export class WorkbenchApiClient {
   private readonly sessionToken: string;
@@ -205,7 +284,7 @@ export class WorkbenchApiClient {
   }
 
   getHealth(): Promise<{ data: HealthDto; stale: boolean }> {
-    return this.requestJson<HealthDto>('projects', '/api/v1/health', {
+    return this.requestJson<HealthDto>('health', '/api/v1/health', {
       method: 'GET',
       abortPrevious: false,
       requireSession: false,
@@ -235,11 +314,21 @@ export class WorkbenchApiClient {
     );
   }
 
-  verifyProject(projectId: string, forceRebuild = false): Promise<{ data: VerifyProjectDto; stale: boolean }> {
+  verifyProject(
+    projectId: string,
+    options?: boolean | VerifyProjectOptions,
+  ): Promise<{ data: VerifyProjectDto; stale: boolean }> {
+    const body: VerifyProjectOptions =
+      typeof options === 'boolean'
+        ? { forceRebuild: options }
+        : {
+            forceRebuild: options?.forceRebuild ?? false,
+            ...(options?.policyId ? { policyId: options.policyId } : {}),
+          };
     return this.requestJson<VerifyProjectDto>(
       'verify',
       `/api/v1/projects/${encodeURIComponent(projectId)}/verify`,
-      { method: 'POST', body: { forceRebuild }, abortPrevious: true },
+      { method: 'POST', body, abortPrevious: true },
     );
   }
 

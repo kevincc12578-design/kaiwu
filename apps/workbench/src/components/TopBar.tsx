@@ -1,4 +1,4 @@
-import type { AdmissionStatus, ScopedProofWitness } from '@kaiwu/core-contracts';
+import type { AdmissionStatus } from '@kaiwu/core-contracts';
 import {
   Cpu,
   Download,
@@ -13,7 +13,14 @@ import {
   Tablet,
   ZapOff,
 } from 'lucide-react';
-import type { ProjectSummaryDto } from '../lib/api-client.js';
+import { useMemo } from 'react';
+import type {
+  EngineeringVerdict,
+  PolicyId,
+  ProjectSummaryDto,
+  VisualReviewStatus,
+  WitnessV36,
+} from '../lib/api-client.js';
 
 export type WorkbenchMode = 'projects' | 'registry';
 export type ViewportPreset = '1440' | '768' | '390';
@@ -24,6 +31,9 @@ export interface TopBarProps {
   projects: ProjectSummaryDto[];
   selectedProjectId: string;
   onSelectProject: (projectId: string) => void;
+  selectedPolicyId: PolicyId;
+  onSelectPolicyId: (policyId: PolicyId) => void;
+  availablePolicyIds?: PolicyId[];
   viewport: ViewportPreset;
   onViewportChange: (viewport: ViewportPreset) => void;
   theme: 'light' | 'dark';
@@ -32,43 +42,112 @@ export interface TopBarProps {
   onToggleReducedMotion: () => void;
   lowGpu: boolean;
   onToggleLowGpu: () => void;
-  latestWitness: ScopedProofWitness | null;
+  latestWitness: WitnessV36 | null;
+  engineering: EngineeringVerdict;
+  visual: VisualReviewStatus;
   isVerifying: boolean;
   onRunVerify: () => void;
+  onOpenGates: () => void;
   onOpenExport: () => void;
 }
 
-function getAdmissionBadge(witness: ScopedProofWitness | null): {
-  label: string;
-  className: string;
+interface ProjectGroupBucket {
+  group: string;
+  minSortOrder: number;
+  items: ProjectSummaryDto[];
+}
+
+const POLICY_LABELS: Record<PolicyId, string> = {
+  standard_v36: '标准 v3.6',
+  flagship_strict_v36: '旗舰严苛 v3.6',
+};
+
+const DEFAULT_POLICIES: PolicyId[] = ['standard_v36', 'flagship_strict_v36'];
+
+function buildDynamicProjectGroups(projects: ProjectSummaryDto[]): ProjectGroupBucket[] {
+  const buckets = new Map<string, ProjectGroupBucket>();
+
+  projects.forEach((project, idx) => {
+    const groupName = project.group?.trim() || '项目契约';
+    const order =
+      typeof project.sortOrder === 'number' && Number.isFinite(project.sortOrder)
+        ? project.sortOrder
+        : 10000 + idx;
+    const existing = buckets.get(groupName);
+    if (existing) {
+      existing.items.push(project);
+      if (order < existing.minSortOrder) {
+        existing.minSortOrder = order;
+      }
+    } else {
+      buckets.set(groupName, {
+        group: groupName,
+        minSortOrder: order,
+        items: [project],
+      });
+    }
+  });
+
+  return Array.from(buckets.values())
+    .map((bucket) => ({
+      ...bucket,
+      items: [...bucket.items].sort((a, b) => {
+        const orderA =
+          typeof a.sortOrder === 'number' && Number.isFinite(a.sortOrder)
+            ? a.sortOrder
+            : Number.MAX_SAFE_INTEGER;
+        const orderB =
+          typeof b.sortOrder === 'number' && Number.isFinite(b.sortOrder)
+            ? b.sortOrder
+            : Number.MAX_SAFE_INTEGER;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.projectId.localeCompare(b.projectId);
+      }),
+    }))
+    .sort((a, b) => {
+      if (a.minSortOrder !== b.minSortOrder) return a.minSortOrder - b.minSortOrder;
+      return a.group.localeCompare(b.group, 'zh-CN');
+    });
+}
+
+function describeAdmissionTooltip(witness: WitnessV36 | null, policyId: PolicyId): {
+  summary: string;
   status: AdmissionStatus;
 } {
   if (!witness) {
     return {
-      label: '待实机证伪 · BLOCKED',
-      className: 'kw-badge kw-badge-fail',
+      summary: `待实机证伪 · BLOCKED（策略 ${policyId}，严格由 ScopedProofWitness 派生）`,
       status: 'BLOCKED',
     };
   }
+  const activePolicy = witness.policyId ?? policyId;
   if (witness.admission === 'RELEASE_READY') {
     return {
-      label: `准入通过 · RELEASE_READY (${witness.summary.passed}/${witness.summary.totalActive})`,
-      className: 'kw-badge kw-badge-pass',
+      summary: `准入通过 · RELEASE_READY (${witness.summary.passed}/${witness.summary.totalActive}) · 策略 ${activePolicy}`,
       status: 'RELEASE_READY',
     };
   }
   if (witness.admission === 'PROVISIONAL') {
     return {
-      label: `有条件通过 · PROVISIONAL (${witness.summary.passed}/${witness.summary.totalActive})`,
-      className: 'kw-badge kw-badge-warn',
+      summary: `有条件通过 · PROVISIONAL (${witness.summary.passed}/${witness.summary.totalActive}) · 策略 ${activePolicy}`,
       status: 'PROVISIONAL',
     };
   }
   return {
-    label: `阻断 · BLOCKED (F:${witness.summary.failed} U:${witness.summary.unknown})`,
-    className: 'kw-badge kw-badge-fail',
+    summary: `阻断 · BLOCKED (F:${witness.summary.failed} U:${witness.summary.unknown}) · 策略 ${activePolicy}`,
     status: 'BLOCKED',
   };
+}
+
+function engineeringBadgeClass(verdict: EngineeringVerdict): string {
+  if (verdict === 'PASS') return 'kw-badge kw-badge-pass kw-axis-chip';
+  return 'kw-badge kw-badge-fail kw-axis-chip';
+}
+
+function visualBadgeClass(status: VisualReviewStatus): string {
+  if (status === 'SIGNED_OFF') return 'kw-badge kw-badge-pass kw-axis-chip';
+  if (status === 'REJECTED') return 'kw-badge kw-badge-fail kw-axis-chip';
+  return 'kw-badge kw-badge-warn kw-axis-chip';
 }
 
 export function TopBar(props: TopBarProps) {
@@ -78,6 +157,9 @@ export function TopBar(props: TopBarProps) {
     projects,
     selectedProjectId,
     onSelectProject,
+    selectedPolicyId,
+    onSelectPolicyId,
+    availablePolicyIds,
     viewport,
     onViewportChange,
     theme,
@@ -87,17 +169,23 @@ export function TopBar(props: TopBarProps) {
     lowGpu,
     onToggleLowGpu,
     latestWitness,
+    engineering,
+    visual,
     isVerifying,
     onRunVerify,
+    onOpenGates,
     onOpenExport,
   } = props;
 
-  const badge = getAdmissionBadge(latestWitness);
+  const projectGroups = useMemo(() => buildDynamicProjectGroups(projects), [projects]);
+  const policyOptions =
+    availablePolicyIds && availablePolicyIds.length > 0 ? availablePolicyIds : DEFAULT_POLICIES;
+  const admissionMeta = describeAdmissionTooltip(latestWitness, selectedPolicyId);
 
   return (
     <header className="kw-topbar" role="banner">
-      {/* 左区：品牌 + 模式切换 + 项目下拉 */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      {/* 左区：品牌 + 模式切换 + 单源项目下拉 + 策略切换器 */}
+      <div className="flex items-center gap-2 shrink-0">
         <div className="flex items-center gap-1.5 font-semibold text-sm tracking-tight">
           <span
             aria-hidden="true"
@@ -106,7 +194,7 @@ export function TopBar(props: TopBarProps) {
           />
           <span>开物</span>
           <span className="kw-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)] text-[var(--kw-ink-muted)]">
-            v3.5
+            v3.6
           </span>
         </div>
 
@@ -130,74 +218,50 @@ export function TopBar(props: TopBarProps) {
         </div>
 
         {mode === 'projects' && (
-          <select
-            aria-label="切换项目契约"
-            className="kw-select max-w-[260px] truncate"
-            value={selectedProjectId}
-            onChange={(e) => onSelectProject(e.target.value)}
-          >
-            {(() => {
-              const ORIGINAL_FLAGSHIP_IDS = new Set([
-                'v34-defined-aurora',
-                'flagship-kevin-fde',
-                'flagship-veltrix-revenue',
-                'flagship-talmo-studio',
-                'flagship-edith-monitor',
-                'flagship-quadrupole-field',
-                'flagship-kinetic-loaders-18',
-                'flagship-atelier-os',
-                'flagship-kinetix-studio',
-                'flagship-spatial-editorial',
-              ]);
-              const CLASSIC_FLAGSHIP_IDS = new Set([
-                'v34-code-xr',
-                'v34-haven-admin',
-                'v34-refract-crm',
-                'flagship-scrolltide-3d',
-                'v34-ui-moments-36',
-              ]);
-              const ALL_FLAGSHIP_IDS = new Set([
-                ...ORIGINAL_FLAGSHIP_IDS,
-                ...CLASSIC_FLAGSHIP_IDS,
-              ]);
-              const KIT_MATRIX_IDS = new Set([
-                'v34-data-charts-12',
-                'v34-live-activities',
-              ]);
-              const originalFlagships = projects.filter((p) => ORIGINAL_FLAGSHIP_IDS.has(p.projectId));
-              const classicFlagships = projects.filter((p) => CLASSIC_FLAGSHIP_IDS.has(p.projectId));
-              const v34Apps = projects.filter(
-                (p) => !ALL_FLAGSHIP_IDS.has(p.projectId) && p.projectId.startsWith('v34-') && p.primaryBranch === 'APP_WORKBENCH',
-              );
-              const v34Kits = projects.filter((p) => !ALL_FLAGSHIP_IDS.has(p.projectId) && KIT_MATRIX_IDS.has(p.projectId));
-              const v34Sites = projects.filter(
-                (p) => !ALL_FLAGSHIP_IDS.has(p.projectId) && p.projectId.startsWith('v34-') && p.primaryBranch === 'NARRATIVE_SITE' && !KIT_MATRIX_IDS.has(p.projectId),
-              );
-              const others = projects.filter((p) => !ALL_FLAGSHIP_IDS.has(p.projectId) && !p.projectId.startsWith('v34-'));
-              const groups = [
-                { label: `开物 v3.5 旗舰 (${originalFlagships.length})`, items: originalFlagships },
-                { label: `动效标杆旗舰 (${classicFlagships.length})`, items: classicFlagships },
-                { label: `应用工作台与 HUD (${v34Apps.length})`, items: v34Apps },
-                { label: `品牌叙事与创意展陈 (${v34Sites.length})`, items: v34Sites },
-                { label: `微交互组件矩阵 (${v34Kits.length})`, items: v34Kits },
-                { label: `其他项目 (${others.length})`, items: others },
-              ].filter((g) => g.items.length > 0);
-              return groups.map((g) => (
-                <optgroup key={g.label} label={g.label}>
-                  {g.items.map((p) => (
-                    <option key={p.projectId} value={p.projectId}>
-                      {p.title} ({p.revision})
-                    </option>
-                  ))}
-                </optgroup>
-              ));
-            })()}
-          </select>
+          <>
+            <select
+              aria-label="切换项目契约"
+              className="kw-select max-w-[215px] truncate"
+              value={selectedProjectId}
+              onChange={(e) => onSelectProject(e.target.value)}
+            >
+              {projectGroups.length === 0 ? (
+                <option value="">载入项目索引…</option>
+              ) : (
+                projectGroups.map((bucket) => (
+                  <optgroup key={bucket.group} label={`${bucket.group} (${bucket.items.length})`}>
+                    {bucket.items.map((p) => (
+                      <option key={p.projectId} value={p.projectId}>
+                        {p.format === 'legacy-html'
+                          ? `${p.title} · HTML-only (${p.revision})`
+                          : `${p.title} (${p.revision})`}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))
+              )}
+            </select>
+
+            <select
+              data-testid="kw-policy-select"
+              aria-label="验证策略预设"
+              title="切换实机证伪门禁策略预设"
+              className="kw-select kw-mono max-w-[126px]"
+              value={selectedPolicyId}
+              onChange={(e) => onSelectPolicyId(e.target.value as PolicyId)}
+            >
+              {policyOptions.map((pid) => (
+                <option key={pid} value={pid}>
+                  {POLICY_LABELS[pid] ?? pid}
+                </option>
+              ))}
+            </select>
+          </>
         )}
       </div>
 
       {/* 中区：视口断点切换 + 环境模拟开关 */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <div className="kw-pill-group" role="group" aria-label="预览视口断点">
           <button
             type="button"
@@ -265,28 +329,59 @@ export function TopBar(props: TopBarProps) {
         </div>
       </div>
 
-      {/* 右区：诚实准入徽章 + 实机证伪 + 导出 */}
-      <div className="flex items-center gap-2 shrink-0">
-        <span className={badge.className} data-testid="admission-badge" title="严格由 ScopedProofWitness 决定">
-          {badge.status === 'RELEASE_READY' && <ShieldCheck size={13} />}
-          {badge.status === 'PROVISIONAL' && <ShieldQuestion size={13} />}
-          {badge.status === 'BLOCKED' && <ShieldAlert size={13} />}
-          <span>{badge.label}</span>
-        </span>
+      {/* 右区：紧凑两轴状态芯片（含 admission Tooltip）+ 实机证伪 + 导出 */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          className="kw-axis-trigger"
+          data-testid="admission-badge"
+          title={admissionMeta.summary}
+          aria-label={`打开实机门禁详情：${admissionMeta.summary}`}
+          onClick={onOpenGates}
+        >
+          <span
+            className={engineeringBadgeClass(engineering)}
+            data-testid="kw-engineering-badge"
+            title={`工程轴：${engineering} · ${admissionMeta.summary}`}
+          >
+            {engineering === 'PASS' ? <ShieldCheck size={11} /> : <ShieldAlert size={11} />}
+            <span>ENG: {engineering}</span>
+          </span>
+          <span
+            className={visualBadgeClass(visual)}
+            data-testid="kw-visual-badge"
+            title={`视觉轴：${visual} · ${admissionMeta.summary}`}
+          >
+            {visual === 'SIGNED_OFF' ? (
+              <ShieldCheck size={11} />
+            ) : visual === 'REJECTED' ? (
+              <ShieldAlert size={11} />
+            ) : (
+              <ShieldQuestion size={11} />
+            )}
+            <span>VIS: {visual}</span>
+          </span>
+        </button>
 
         <button
           type="button"
           className="kw-btn kw-btn-primary"
           disabled={isVerifying || mode !== 'projects'}
           onClick={onRunVerify}
+          title={`使用策略 ${POLICY_LABELS[selectedPolicyId] ?? selectedPolicyId} 执行实机证伪`}
         >
           <Sparkles size={13} />
           {isVerifying ? '证伪中…' : '实机证伪'}
         </button>
 
-        <button type="button" className="kw-btn" onClick={onOpenExport}>
+        <button
+          type="button"
+          className="kw-btn"
+          onClick={onOpenExport}
+          title="打开假设台账与源码 / HTML 导出"
+        >
           <Download size={13} />
-          导出源码 / HTML
+          导出
         </button>
       </div>
     </header>
