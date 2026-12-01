@@ -1,5 +1,5 @@
-import { EUContractNodeSchema, hashCanonical } from '@kaiwu/core-contracts';
-import type { ChangeInputEU, EUContractGraph, EUContractNode, SparseDeltaLedger } from '@kaiwu/core-contracts';
+import { EUContractGraphSchema, EUContractNodeSchema, hashCanonical } from '@kaiwu/core-contracts';
+import type { ChangeInputEU, EUContractGraph, EUContractNode, EpistemicState, SparseDeltaLedger } from '@kaiwu/core-contracts';
 import { ATOM_SECTIONS, confirmedAtRevision } from '../model.js';
 
 export type PatchResult = {
@@ -26,6 +26,16 @@ function unknown(node: EUContractNode): boolean {
   return node.epistemic.origin === 'unknown' || node.epistemic.validation === 'unknown';
 }
 
+function downgradeValidation({ epistemic }: { epistemic: EpistemicState }) {
+  if (epistemic.validation === 'verified') epistemic.validation = 'pending';
+}
+
+function componentIdentity(ref: EUContractNode['componentRef']) {
+  if (!ref) return null;
+  const { paramOverrides, ...identity } = ref;
+  return identity;
+}
+
 export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult {
   if (base.projectId !== change.projectId || base.revision !== change.expectedBaseRevision) {
     return failure('REVISION_CONFLICT', 'The change does not match the current project and revision.', change.expectedBaseRevision);
@@ -35,7 +45,7 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
   const opaqueRefs = (node: EUContractNode) => [node.id, ...node.atomRefs, ...node.epistemic.lineage.sourceRefs]
     .filter((ref) => opaque.has(ref));
   const opaqueFailure = (...ids: string[]) => failure('OPAQUE_REGION_VIOLATION', 'Opaque artifact references are protected.', ...ids);
-  const lockedFailure = (...ids: string[]) => failure('LOCKED_NODE_VIOLATION', 'The change would modify a LOCKED EU.', ...ids);
+  const lockedFailure = (...ids: string[]) => failure('LOCKED_NODE_VIOLATION', 'The change would modify a protected EU field.', ...ids);
   const scopeFailure = (message: string, ...ids: string[]) => failure('WRITE_SET_OUT_OF_BOUNDS', message, ...ids);
 
   if (Object.hasOwn(change, 'opaqueArtifactRefs')) return opaqueFailure('opaqueArtifactRefs');
@@ -55,6 +65,12 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
       return opaqueFailure(nodeId, ...protectedRefs);
     }
     if (existing?.mutable === 'LOCKED') return lockedFailure(nodeId);
+    if (existing?.mutable === 'SLOT_ONLY' && (op !== 'update' || !partial ||
+        Object.keys(partial).some((key) => key !== 'atomRefs' && key !== 'componentRef') ||
+        (Object.hasOwn(partial, 'componentRef') &&
+          hashCanonical(componentIdentity(partial.componentRef)) !== hashCanonical(componentIdentity(existing.componentRef))))) {
+      return lockedFailure(nodeId);
+    }
     if (!writeSet.has(nodeId) || writes.has(nodeId)) {
       return scopeFailure('Each edited EU must appear once in the change and belong to its writeSet.', nodeId);
     }
@@ -68,7 +84,9 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
       const refs = opaqueRefs(parsed.data);
       if (refs.length > 0) return opaqueFailure(nodeId, ...refs);
       added.add(nodeId);
-      nodes.set(nodeId, structuredClone(parsed.data));
+      const newNode = structuredClone(parsed.data);
+      downgradeValidation(newNode);
+      nodes.set(nodeId, newNode);
     } else if (op === 'remove') {
       if (!existing || nodeId === base.rootId) return scopeFailure('Only existing non-root EUs can be removed.', nodeId);
       removed.add(nodeId);
@@ -97,7 +115,8 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
     }
     const protectedRefs = opaqueRefs(parent);
     if (protectedRefs.length > 0) return opaqueFailure(parentId, ...protectedRefs);
-    if (before.get(parentId)?.mutable === 'LOCKED') return lockedFailure(parentId);
+    const parentBefore = before.get(parentId);
+    if (parentBefore && parentBefore.mutable !== 'OPEN') return lockedFailure(parentId);
     if (!writeSet.has(parentId)) return scopeFailure('The structural edit also writes to its parent.', parentId);
     if (removed.has(nodeId)) {
       parent.childrenIds = parent.childrenIds.filter((id) => id !== nodeId);
@@ -151,6 +170,7 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
     if (protectedRefs.length > 0) return opaqueFailure(edit.atomId, ...protectedRefs);
     if (hashCanonical(atom.value) !== hashCanonical(edit.value)) {
       atom.value = structuredClone(edit.value);
+      downgradeValidation(atom);
       changed.add(edit.atomId);
     }
   }
@@ -159,6 +179,11 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
   for (const id of writes) {
     const oldRefs = new Set(before.get(id)?.atomRefs ?? []);
     const newRefs = new Set(nodes.get(id)?.atomRefs ?? []);
+    if (removed.has(id)) {
+      for (const [ref, evidence] of Object.entries(next.atoms.evidence)) {
+        if (evidence.usedBy.includes(id)) oldRefs.add(ref);
+      }
+    }
     if (newRefs.size !== (nodes.get(id)?.atomRefs.length ?? 0)) return scopeFailure('Duplicate atom references in an edited EU.', id);
     for (const ref of new Set([...oldRefs, ...newRefs])) {
       if (oldRefs.has(ref) === newRefs.has(ref)) continue;
@@ -173,8 +198,10 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
 
   const impacted = new Set<string>();
   for (const id of new Set([...writes, ...parents])) {
+    const nextNode = nodes.get(id);
     if (added.has(id) || removed.has(id)) impacted.add(id);
-    else if (hashCanonical(before.get(id)) !== hashCanonical(nodes.get(id))) {
+    else if (nextNode && hashCanonical(before.get(id)) !== hashCanonical(nextNode)) {
+      downgradeValidation(nextNode);
       changed.add(id);
       impacted.add(id);
     }
@@ -186,8 +213,8 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
   const lostEdges = base.edges.filter((edge) => removed.has(edge.sourceEuId) || removed.has(edge.targetEuId));
   for (const edge of lostEdges) {
     const endpoints = [before.get(edge.sourceEuId), before.get(edge.targetEuId)];
-    const locked = endpoints.find((endpoint) => endpoint?.mutable === 'LOCKED');
-    if (locked) return lockedFailure(locked.id);
+    const protectedEndpoint = endpoints.find((endpoint) => endpoint && endpoint.mutable !== 'OPEN');
+    if (protectedEndpoint) return lockedFailure(protectedEndpoint.id);
     const refs = endpoints.flatMap((endpoint) => endpoint ? opaqueRefs(endpoint) : []);
     if (refs.length > 0 || opaque.has(edge.edgeId) || (edge.evidenceRef !== null && opaque.has(edge.evidenceRef))) {
       return opaqueFailure(edge.edgeId, ...refs);
@@ -195,6 +222,8 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
   }
   next.nodes = [...nodes.values()];
   next.edges = next.edges.filter((edge) => !removed.has(edge.sourceEuId) && !removed.has(edge.targetEuId));
+  const graphCheck = EUContractGraphSchema.safeParse(next);
+  if (!graphCheck.success) return scopeFailure(graphCheck.error.issues[0]!.message, ...impacted);
   const lostIds = [...removed, ...lostEdges.map((edge) => edge.edgeId)];
   const invalidatedAssumptionIds: string[] = [];
   if (impacted.size > 0 || changed.size > 0) {

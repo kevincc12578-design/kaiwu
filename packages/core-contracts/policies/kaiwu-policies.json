@@ -1,0 +1,35 @@
+[
+  {
+    "id": "standard_v36",
+    "version": "3.6.0",
+    "description": "Standard v3.6 adjudication with closed assumptions required for export.",
+    "requireVisualSignoffForExport": false,
+    "requireZeroOpenAssumptionsForExport": true,
+    "minCausalEdgesForFlagship": 0,
+    "thresholdOverrides": {}
+  },
+  {
+    "id": "flagship_strict_v36",
+    "version": "3.6.0",
+    "description": "Flagship adjudication with causal replay and tighter 3D thresholds.",
+    "requireVisualSignoffForExport": false,
+    "requireZeroOpenAssumptionsForExport": true,
+    "minCausalEdgesForFlagship": 1,
+    "thresholdOverrides": {
+      "S3D-02": {
+        "max_draw_calls": 4,
+        "max_triangles": 150000,
+        "max_undisposed_resources_delta": 0,
+        "require_pause_when_hidden": true
+      },
+      "S3D-03": {
+        "max_dom_sync_drift_px": 1,
+        "max_occluded_text_eus": 0
+      },
+      "S3D-04": {
+        "max_fallback_ms": 50,
+        "require_reduced_motion": true
+      }
+    }
+  }
+]

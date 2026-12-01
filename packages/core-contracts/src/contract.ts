@@ -113,6 +113,21 @@ export const EUContractNodeSchema = z.object({
 });
 export type EUContractNode = z.infer<typeof EUContractNodeSchema>;
 
+export const ReplayPlanStepSchema = z.object({
+  selector: z.string().min(1).optional(),
+  action: z.enum(['click', 'hover', 'input', 'keypress', 'drag']),
+  inputValue: z.string().optional(),
+  key: z.string().optional(),
+  dragDelta: z.object({ dx: z.number(), dy: z.number() }).optional(),
+  expectAttr: z.string().min(1).optional(),
+  expectAttrValue: z.string().optional(),
+  expectTextDelta: z.boolean().optional(),
+});
+export type ReplayPlanStep = z.infer<typeof ReplayPlanStepSchema>;
+
+export const ReplayPlanSchema = z.object({ steps: z.array(ReplayPlanStepSchema).min(1).max(8) });
+export type ReplayPlan = z.infer<typeof ReplayPlanSchema>;
+
 export const CausalEdgeSchema = z.object({
   edgeId: z.string().min(1),
   edgeType: CausalEdgeTypeSchema,
@@ -120,6 +135,7 @@ export const CausalEdgeSchema = z.object({
   targetEuId: z.string().min(1),
   label: z.string().min(1),
   evidenceRef: z.string().nullable(),
+  replayPlan: ReplayPlanSchema.optional(),
 });
 export type CausalEdge = z.infer<typeof CausalEdgeSchema>;
 
@@ -162,9 +178,10 @@ export const UnresolvedRegionSchema = z.object({
 });
 export type UnresolvedRegion = z.infer<typeof UnresolvedRegionSchema>;
 
-export const EUContractGraphSchema = z.object({
-  schemaVersion: z.literal('3.5.0'),
-  projectId: z.string().regex(/^[a-z0-9][a-z0-9_-]{1,47}$/),
+export const ProjectIdSchema = z.string().regex(/^[a-z0-9][a-z0-9_-]{1,63}$/);
+const graphObject = z.object({
+  schemaVersion: z.enum(['3.5.0', '3.6.0']),
+  projectId: ProjectIdSchema,
   revision: z.string().min(1),
   title: z.string().min(1),
   activeDomains: z.array(DomainIdSchema).min(1),
@@ -178,10 +195,44 @@ export const EUContractGraphSchema = z.object({
   unresolvedRegions: z.array(UnresolvedRegionSchema),
   assumptions: z.array(AssumptionRecordSchema),
 });
+
+const refinedGraph = graphObject.superRefine((graph, ctx) => {
+  const issue = (path: Array<string | number>, message: string) => ctx.addIssue({ code: 'custom', path, message });
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const atoms = new Map(Object.values(graph.atoms).flatMap((section) => Object.entries(section)));
+  if (nodes.get(graph.rootId)?.parentId !== null) issue(['rootId'], 'The root must name an existing parentless EU.');
+  for (const [i, node] of graph.nodes.entries()) {
+    if (node.childrenIds.length > 7) issue(['nodes', i, 'childrenIds'], 'An EU can have at most seven children.');
+    for (const [j, transition] of (node.fsm?.transitions ?? []).entries()) {
+      if (transition.causalEdge === 'DRIVES_SCROLL_PROGRESS') {
+        issue(['nodes', i, 'fsm', 'transitions', j, 'causalEdge'], 'Scroll progress belongs on a graph edge.');
+      }
+    }
+    for (const [j, id] of node.atomRefs.entries()) {
+      if (!atoms.get(id)?.usedBy.includes(node.id)) issue(['nodes', i, 'atomRefs', j], `Atom ${id} must list ${node.id} in usedBy.`);
+    }
+  }
+  for (const [i, edge] of graph.edges.entries()) {
+    if (!nodes.has(edge.sourceEuId)) issue(['edges', i, 'sourceEuId'], 'Edge source must be an existing EU.');
+    if (!nodes.has(edge.targetEuId)) issue(['edges', i, 'targetEuId'], 'Edge target must be an existing EU.');
+  }
+  for (const [section, entries] of Object.entries(graph.atoms)) {
+    for (const [id, atom] of Object.entries(entries)) {
+      for (const [i, euId] of atom.usedBy.entries()) {
+        const node = nodes.get(euId);
+        if (!node || (section !== 'evidence' && !node.atomRefs.includes(id))) {
+          issue(['atoms', section, id, 'usedBy', i], `EU ${euId} must exist and reference atom ${id} when required.`);
+        }
+      }
+    }
+  }
+});
+// Keep field access available to callers that reuse an individual graph field schema.
+export const EUContractGraphSchema = Object.assign(refinedGraph, { shape: graphObject.shape });
 export type EUContractGraph = z.infer<typeof EUContractGraphSchema>;
 
 export const ChangeInputEUSchema = z.object({
-  projectId: z.string().regex(/^[a-z0-9][a-z0-9_-]{1,47}$/),
+  projectId: ProjectIdSchema,
   expectedBaseRevision: z.string().min(1),
   writeSet: z.array(z.string().min(1)),
   impactRefs: z.array(z.string()),
@@ -206,6 +257,7 @@ export const ChangeInputEUSchema = z.object({
         assertions: true,
         atomRefs: true,
       })
+        .strict()
         .partial()
         .optional(),
     }),

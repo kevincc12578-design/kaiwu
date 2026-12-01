@@ -1,4 +1,6 @@
-import { hashCanonical, PHYSICS_PRESETS } from '@kaiwu/core-contracts';
+import { generateKeyPairSync } from 'node:crypto';
+import { collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, hashCanonical, PHYSICS_PRESETS, sha256Hex } from '@kaiwu/core-contracts';
+import { signCanonicalPayload } from '@kaiwu/core-contracts/node-signing';
 import type {
   AssumptionRecord, ChangeInputEU, ComponentManifest, EUContractGraph, EUContractNode, RuntimeObservation,
 } from '@kaiwu/core-contracts';
@@ -15,9 +17,28 @@ export function node(id: string, overrides: Partial<EUContractNode> = {}): EUCon
   };
 }
 
-export const ARTIFACT = 'sha256:fixture-artifact';
+export const ARTIFACT = hashCanonical('fixture artifact');
 export const COMPONENT = '@kaiwu/example-card';
 export const TIME = '2026-01-01T00:00:00.000Z';
+
+const keys = generateKeyPairSync('ed25519', {
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+});
+const keyId = sha256Hex(keys.publicKey).slice(0, 16);
+export const signingFixture = {
+  publicKeyPem: keys.publicKey,
+  signWitness: (payload: unknown) => signCanonicalPayload(payload, keys.privateKey, keyId, TIME),
+};
+
+export function signedObservation(graph: EUContractGraph, raw = observed(graph)) {
+  const observation = { ...raw, schemaVersion: '3.6.0' } satisfies RuntimeObservation;
+  const withHash = { ...observation, observationHash: computeObservationCoreHash(observation) };
+  return {
+    ...withHash,
+    collectorAttestation: signingFixture.signWitness(collectorAttestationPayload(withHash, computeVisualContractHash(graph))),
+  };
+}
 
 export function contract(): EUContractGraph {
   const stage = node('stage', {
@@ -31,6 +52,7 @@ export function contract(): EUContractGraph {
       on: 'toggle', target: 'open', causalEdge: 'TRIGGERS_STATE', targetEuId: 'nav',
     }] },
   });
+  nav.epistemic.origin = 'observed';
   return {
     schemaVersion: '3.5.0', projectId: 'kernel-fixture', revision: 'rev-1', title: 'Kernel fixture',
     activeDomains: ['uiux', 'web', '3d', 'kit'], primaryBranch: 'APP_WORKBENCH', recipeId: 'pro-workbench', rootId: 'root',
@@ -53,7 +75,7 @@ export function observed(graph: EUContractGraph): RuntimeObservation {
     schemaVersion: '3.5.0', observationId: 'fixture-observation', observedAt: TIME,
     contractHash: hashCanonical(graph), artifactHash: ARTIFACT, verifierRev: 'test-verifier',
     env: { chromiumVersion: 'fixture', platform: 'fixture', webglRenderer: 'fixture', headless: true },
-    executedProbes: ['viewport-layout', 'token-computed', 'fsm-replay', 'keyboard-focus', 'scroll-monotonic',
+    executedProbes: ['static-ast', 'viewport-layout', 'token-computed', 'fsm-replay', 'keyboard-focus', 'scroll-monotonic',
       'webgl-budget', 'webgl-context-loss', 'reduced-motion', 'kit-extremes'],
     missingProbes: [], consoleErrors: [], externalRequestsBlocked: [],
     astAudit: { passed: true, staticTraceIds: ['trace'], forbiddenPatternsFound: [], hasReducedMotionQuery: true },

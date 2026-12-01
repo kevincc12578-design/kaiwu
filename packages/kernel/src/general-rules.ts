@@ -1,6 +1,7 @@
 import { FORBIDDEN_TREE_KIND_PREFIXES, hashCanonical } from '@kaiwu/core-contracts';
 import type {
   AtomEntry,
+  EpistemicState,
   EUContractGraph,
   EUContractNode,
   ProbeCapability,
@@ -89,11 +90,16 @@ function slotAndProbeIntegrity({ contract, observation, packs, applicableProbes,
     slots.set(node.templateSlot, node);
   }
   const missingSlots: string[] = [];
-  for (const pack of branchPacks) {
+  for (const pack of activePacks) {
     for (const schema of pack.slotSchemas) {
-      const node = slots.get(schema.slotId);
-      if (schema.required && !node) missingSlots.push(schema.slotId);
-      if (node && node.level !== schema.level) invalidSlots.add(node.id);
+      const explicit = slots.get(schema.slotId);
+      const candidates = explicit ? [explicit] : contract.nodes.filter((node) => node.role === schema.slotId);
+      for (const node of candidates) {
+        if (node.level !== schema.level) invalidSlots.add(node.id);
+      }
+      const primarySurface = pack.id === 'uiux' && schema.slotId === 'primary_surface' &&
+        contract.nodes.some((node) => node.rendered && node.level === schema.level);
+      if (schema.required && candidates.length === 0 && !primarySurface) missingSlots.push(`${pack.id}:${schema.slotId}`);
     }
   }
 
@@ -133,6 +139,12 @@ function atomIntegrity({ contract }: RuleEvaluationContext): RuleEvalOutput {
   const violations = new Set<string>();
   const badAtoms = new Set<string>();
   const cssVariables = new Set<string>();
+  const evidenceOwners = new Set<string>();
+  const assumptions = new Set(contract.assumptions.map((record) => record.euId));
+  const epistemicViolations = new Set<string>();
+  const needsAssumption = ({ origin, validation }: EpistemicState) =>
+    (origin === 'inferred' || origin === 'hypothesis') && validation !== 'verified';
+
   for (const section of [...ATOM_SECTIONS, 'evidence'] as const) {
     for (const [id, atom] of Object.entries(contract.atoms[section])) {
       if (id !== atom.atomId || atoms.has(id) || new Set(atom.usedBy).size !== atom.usedBy.length) {
@@ -143,11 +155,17 @@ function atomIntegrity({ contract }: RuleEvaluationContext): RuleEvalOutput {
         if (cssVariables.has(atom.cssVar)) badAtoms.add(id);
         cssVariables.add(atom.cssVar);
       }
+      if ('epistemic' in atom && atom.epistemic.validation === 'falsified') {
+        badAtoms.add(id);
+        for (const euId of atom.usedBy) epistemicViolations.add(euId);
+      }
       for (const euId of atom.usedBy) {
-        if (!nodes.get(euId)?.atomRefs.includes(id)) {
+        const node = nodes.get(euId);
+        if (!node || (section !== 'evidence' && !node.atomRefs.includes(id))) {
           badAtoms.add(id);
           violations.add(euId);
         }
+        if ('sourceRef' in atom && atom.sourceRef.trim() && atom.digest.trim()) evidenceOwners.add(euId);
       }
     }
   }
@@ -156,20 +174,30 @@ function atomIntegrity({ contract }: RuleEvaluationContext): RuleEvalOutput {
         node.atomRefs.some((id) => !atoms.get(id)?.usedBy.includes(node.id))) {
       violations.add(node.id);
     }
-    if (node.epistemic.validation === 'verified') {
-      const hasEvidence = node.atomRefs.some((id) => {
-        const evidence = Object.hasOwn(contract.atoms.evidence, id) ? contract.atoms.evidence[id] : undefined;
-        return Boolean(evidence?.sourceRef.trim() && evidence.digest.trim() && evidence.usedBy.includes(node.id));
-      });
-      if (node.epistemic.origin === 'unknown' || !hasEvidence) violations.add(node.id);
+    if (node.epistemic.validation === 'verified' && (node.epistemic.origin === 'unknown' || !evidenceOwners.has(node.id))) {
+      violations.add(node.id);
+    }
+    if (node.epistemic.validation === 'falsified' || (node.rendered && needsAssumption(node.epistemic) && !assumptions.has(node.id))) {
+      epistemicViolations.add(node.id);
+    }
+    if (node.rendered && !assumptions.has(node.id)) {
+      for (const id of node.atomRefs) {
+        const atom = atoms.get(id);
+        if (atom && 'epistemic' in atom && needsAssumption(atom.epistemic) && !assumptions.has(id)) {
+          epistemicViolations.add(node.id);
+        }
+      }
     }
   }
-  const failed = violations.size > 0 || badAtoms.size > 0;
+  const failed = violations.size > 0 || badAtoms.size > 0 || epistemicViolations.size > 0;
   return {
     verdict: failed ? 'FAIL' : 'PASS', metric: `invalid_atoms=${badAtoms.size}`,
-    detail: failed ? 'Atom references and reverse indexes differ, or a verified EU lacks provenance or evidence.'
-      : 'All seven atom sections have reciprocal references and verified EUs retain provenance and evidence.',
-    violatedNodeIds: [...violations],
+    detail: epistemicViolations.size > 0
+      ? 'An EU or atom is falsified, or a rendered inference has no assumption record.'
+      : failed ? 'Atom indexes or verified EU provenance is inconsistent.'
+        : 'Atom indexes and epistemic evidence are consistent.',
+    violatedNodeIds: [...new Set([...violations, ...epistemicViolations])],
+    falsificationTarget: epistemicViolations.size > 0 ? 'input_assumption' : null,
   };
 }
 
@@ -220,15 +248,41 @@ function preservation({ contract, observation, expectedBaseLockedDigest }: GateC
   return { verdict: 'PASS', metric: digest, detail: 'Protected regions satisfy the preservation gate.', violatedNodeIds: [] };
 }
 
+function securityAndIntegrityGuard({ observation, thresholds }: RuleEvaluationContext): RuleEvalOutput {
+  const maxPatterns = Number(thresholds.max_forbidden_ast_patterns);
+  const maxBlockedRequests = Number(thresholds.max_external_requests_blocked);
+  const maxConsoleErrors = Number(thresholds.max_console_errors);
+  if (!observation || !hasProbe(observation, 'static-ast')) {
+    return { verdict: 'UNKNOWN', metric: 'static-ast', detail: 'Static audit execution evidence is missing.', violatedNodeIds: [] };
+  }
+  const patterns = observation.astAudit.forbiddenPatternsFound.length;
+  const requests = observation.externalRequestsBlocked.length;
+  const errors = observation.consoleErrors.length;
+  const passed = observation.astAudit.passed && patterns <= maxPatterns && requests <= maxBlockedRequests && errors <= maxConsoleErrors;
+  return {
+    verdict: passed ? 'PASS' : 'FAIL',
+    metric: `forbidden_ast_patterns=${patterns}/${maxPatterns}, external_requests_blocked=${requests}/${maxBlockedRequests}, console_errors=${errors}/${maxConsoleErrors}`,
+    detail: passed ? 'The static audit and runtime security checks passed.' : 'Static audit or runtime security limits were violated.',
+    violatedNodeIds: [],
+    falsificationTarget: passed ? null : 'implementation_conformance',
+  };
+}
+
 export function generalRules(): RegisteredRule[] {
-  const definitions: Array<Pick<RegisteredRule, 'ruleId' | 'name' | 'evaluate'> & Partial<Pick<RegisteredRule, 'thresholds'>>> = [
+  const definitions: Array<Pick<RegisteredRule, 'ruleId' | 'name' | 'evaluate'> &
+    Partial<Pick<RegisteredRule, 'thresholds' | 'requiresRuntimeObservation' | 'requiredProbes'>>> = [
     { ruleId: 'GN-01', name: 'EU tree integrity', evaluate: treeIntegrity, thresholds: { max_degree: 7 } },
     { ruleId: 'GN-02', name: 'Slot, branch, and probe integrity', evaluate: slotAndProbeIntegrity },
     { ruleId: 'GN-03', name: 'Atom indexes and epistemic evidence', evaluate: atomIntegrity },
     { ruleId: 'GN-04', name: 'Protected regions', evaluate: preservation },
+    {
+      ruleId: 'GN-05', name: 'Security and integrity guard', evaluate: securityAndIntegrityGuard,
+      requiresRuntimeObservation: true, requiredProbes: ['static-ast'],
+      thresholds: { max_forbidden_ast_patterns: 0, max_external_requests_blocked: 0, max_console_errors: 0 },
+    },
   ];
-  return definitions.map(({ ruleId, name, evaluate, thresholds = {} }) => ({
+  return definitions.map(({ ruleId, name, evaluate, thresholds = {}, requiresRuntimeObservation = false, requiredProbes = [] }) => ({
     ruleId, name, evaluate, thresholds, domain: 'general', severity: 'BLOCKER', description: name,
-    requiresRuntimeObservation: false, requiredProbes: [], declaredThresholdKeys: Object.keys(thresholds),
+    requiresRuntimeObservation, requiredProbes, declaredThresholdKeys: Object.keys(thresholds),
   }));
 }

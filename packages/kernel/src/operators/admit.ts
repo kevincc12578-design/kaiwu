@@ -1,12 +1,19 @@
-import { hashCanonical, RuntimeObservationSchema } from '@kaiwu/core-contracts';
+import {
+  AttestationSignatureSchema, collectorAttestationPayload, computeObservationCoreHash, computeRuleSetRev,
+  computeVisualContractHash, EUContractGraphSchema, hashCanonical, loadKaiwuPolicy, RuntimeObservationSchema,
+  verifyCanonicalSignature, VisualReviewRecordSchema,
+} from '@kaiwu/core-contracts';
 import type {
-  CoverageReport, EUContractGraph, ProbeCapability, RuleEvaluationResult, RuntimeObservation, ScopedProofWitness,
+  AdjudicatedWitness, AdjudicationTier, AttestationSignature, CoverageReport, EUContractGraph, PolicyId,
+  ProbeCapability, RuleEvaluationResult, RuntimeObservation, VisualReviewRecord,
 } from '@kaiwu/core-contracts';
 import type { GateContext } from '../general-rules.js';
 import { evaluateTracked } from '../integrity.js';
-import { activeRuleIds, confirmedAtRevision, hasProbe } from '../model.js';
+import { activeRuleIds, hasProbe } from '../model.js';
 import type { PackIndex, RuleIndex } from '../model.js';
 import { classifyFalsification } from './falsify.js';
+import { deriveVerdictsAndPermissions, summarizeRuleResults, witnessSigningPayload } from './verify-witness.js';
+import type { WitnessCore } from './verify-witness.js';
 
 export interface AdmitInput {
   contract: EUContractGraph;
@@ -14,21 +21,71 @@ export interface AdmitInput {
   coverage?: CoverageReport;
   artifactHash: string;
   expectedBaseLockedDigest?: string;
+  policyId?: PolicyId;
+  visualReview?: VisualReviewRecord | null;
+  adjudicationTier?: AdjudicationTier;
+  reusedObservationFromRev?: string | null;
+  /** Resolve this directory in the Node host when binding the signing hooks. */
+  trustRootDir?: string;
+  publicKeyPem?: string;
+  signWitness?: (payload: unknown) => AttestationSignature;
+  verifyCollector?: (payload: unknown, attestation: AttestationSignature) => { ok: boolean; reason?: string };
 }
 
-function scopedObservation(input: AdmitInput, contractHash: string): { observation: RuntimeObservation | null; gap: string } {
-  if (input.observation === null) return { observation: null, gap: 'No runtime observation.' };
-  if (input.observation.contractHash !== contractHash || input.observation.artifactHash !== input.artifactHash) {
-    return { observation: null, gap: 'Observation hashes do not match this contract and artifact.' };
-  }
+type SignedObservation = RuntimeObservation & { observationHash: string; collectorAttestation: AttestationSignature };
+
+function scopedObservation(input: AdmitInput, contractHash: string, visualContractHash: string):
+  { observation: SignedObservation | null; gap: string } {
+  const missing = (gap: string) => ({ observation: null, gap });
+  if (input.observation === null) return missing('No runtime observation.');
   const parsed = RuntimeObservationSchema.safeParse(input.observation);
-  return parsed.success ? { observation: parsed.data, gap: '' } : { observation: null, gap: 'Malformed runtime observation.' };
+  if (!parsed.success) return missing('Malformed runtime observation.');
+  const observation = parsed.data;
+  const reused = input.adjudicationTier === 'tier0_readjudicate';
+  if (observation.artifactHash !== input.artifactHash || (!reused && observation.contractHash !== contractHash)) {
+    return missing('Observation hashes do not match this contract and artifact.');
+  }
+  if (reused && (!input.reusedObservationFromRev || input.reusedObservationFromRev === input.contract.revision)) {
+    return missing('Tier 0 requires the revision that supplied the reused observation.');
+  }
+  const { observationHash, collectorAttestation } = observation;
+  if (!observationHash || !collectorAttestation || observationHash !== computeObservationCoreHash(observation)) {
+    return missing('Collector attestation or observation hash is missing or invalid.');
+  }
+  const payload = collectorAttestationPayload(observation, visualContractHash);
+  if (collectorAttestation.payloadHash !== hashCanonical(payload)) return missing('Collector attestation has a different scope.');
+  try {
+    const verified = input.publicKeyPem
+      ? verifyCanonicalSignature(payload, collectorAttestation, input.publicKeyPem)
+      : input.verifyCollector?.(payload, collectorAttestation);
+    if (!verified?.ok) return missing(verified?.reason ?? 'Collector attestation could not be verified.');
+  } catch {
+    return missing('Collector attestation could not be verified.');
+  }
+  return { observation: { ...observation, observationHash, collectorAttestation }, gap: '' };
 }
 
-export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): ScopedProofWitness {
-  const { contract, artifactHash } = input;
+function signWitness(input: AdmitInput, core: WitnessCore, witnessId: string): AttestationSignature | null {
+  if (!input.signWitness) return null;
+  const payload = witnessSigningPayload(core);
+  try {
+    const parsed = AttestationSignatureSchema.safeParse(input.signWitness(payload));
+    if (!parsed.success || parsed.data.payloadHash !== witnessId ||
+        (core.collectorAttestation && core.collectorAttestation.keyId !== parsed.data.keyId)) return null;
+    if (input.publicKeyPem && !verifyCanonicalSignature(payload, parsed.data, input.publicKeyPem).ok) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): AdjudicatedWitness {
+  const { artifactHash } = input;
+  const contract = EUContractGraphSchema.parse(input.contract);
   const contractHash = hashCanonical(contract);
-  const { observation, gap } = scopedObservation(input, contractHash);
+  const visualContractHash = computeVisualContractHash(contract);
+  const policy = loadKaiwuPolicy(input.policyId);
+  const { observation, gap } = scopedObservation(input, contractHash, visualContractHash);
   const active = activeRuleIds(contract, packs);
   const applicableProbes = new Set<ProbeCapability>();
   const incompleteProbeRuleIds: string[] = [];
@@ -43,11 +100,16 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Sc
     if (rule.requiresRuntimeObservation && observation === null) return unknown(gap);
     let result: RuleEvaluationResult;
     try {
+      const overrides = policy.policy.thresholdOverrides[ruleId];
+      const policyThresholds = ruleId === 'UI-03'
+        ? { min_causal_edges: policy.policy.minCausalEdgesForFlagship, ...overrides }
+        : overrides;
       const context: Omit<GateContext, 'thresholds' | 'recordThresholdRead'> = rule.domain === 'general'
         ? { contract, observation, coverage: input.coverage, packs, applicableProbes, incompleteProbeRuleIds,
           expectedBaseLockedDigest: input.expectedBaseLockedDigest }
         : { contract: structuredClone(contract), observation: structuredClone(observation), coverage: structuredClone(input.coverage) };
-      result = evaluateTracked(rule, context);
+      const configuredRule = policyThresholds ? { ...rule, thresholds: { ...rule.thresholds, ...policyThresholds } } : rule;
+      result = evaluateTracked(configuredRule, context);
     } catch (error) {
       return unknown(`Rule evaluator error: ${String(error)}`);
     }
@@ -56,7 +118,7 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Sc
       if (missing.length > 0) return unknown(`Probes have no execution evidence: ${missing.join(', ')}.`, result.thresholdsUsed);
     }
     result.falsificationTarget = result.verdict === 'PASS' ? null :
-      classifyFalsification({ ruleResult: result, contract, observation }, rule).target;
+      classifyFalsification({ ruleResult: result, contract, observation }, rule, true).target;
     return result;
   }
 
@@ -79,31 +141,32 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Sc
 
   const measuredObligations = new Set(input.coverage?.fulfilledObligationIds ?? []);
   const uncoveredObligations = [...new Set(input.coverage?.unfulfilledObligationIds ?? [])];
-  const summary = {
-    totalActive: ruleResults.length, passed: 0, failed: 0, unknown: 0, notApplicable: 0,
-  };
-  for (const { verdict } of ruleResults) {
-    switch (verdict) {
-      case 'PASS': summary.passed++; break;
-      case 'FAIL': summary.failed++; break;
-      case 'UNKNOWN': summary.unknown++; break;
-      case 'NOT_APPLICABLE': summary.notApplicable++; break;
-    }
-  }
-  const hasOpenAssumptions = contract.assumptions.some((assumption) => !confirmedAtRevision(assumption, contract.revision));
-  const admission = summary.failed > 0 || summary.unknown > 0 || uncoveredObligations.length > 0
-    ? 'BLOCKED' : hasOpenAssumptions ? 'PROVISIONAL' : 'RELEASE_READY';
-  const ruleSetRev = hashCanonical({
-    packs: Object.fromEntries([...packs].map(([id, pack]) => [id, pack.version])),
-    rules: Object.fromEntries([...rules].map(([id, { evaluate, ...metadata }]) => [id, metadata])),
-  });
-  const witness: Omit<ScopedProofWitness, 'witnessId'> = {
-    schemaVersion: '3.5.0', issuedAt: observation?.observedAt ?? '1970-01-01T00:00:00.000Z',
+  const ruleSetRev = computeRuleSetRev(active, policy);
+  const adjudicationTier = input.adjudicationTier ?? 'tier2_full';
+  const unsigned = {
+    schemaVersion: '3.6.0', issuedAt: observation?.observedAt ?? '1970-01-01T00:00:00.000Z',
     projectId: contract.projectId, snapshotRevision: contract.revision, contractHash, artifactHash, ruleSetRev,
     verifierRev: observation?.verifierRev ?? 'unobserved', assumptionRev: hashCanonical(contract.assumptions),
     env: observation?.env ?? { chromiumVersion: '', platform: '', webglRenderer: '', headless: false },
     coverage: { totalObligations: input.coverage?.totalObligations ?? 0, measuredObligations: measuredObligations.size, uncoveredObligations },
-    summary, ruleResults, admission,
-  };
-  return { ...witness, witnessId: hashCanonical({ witness, observation }) };
+    summary: summarizeRuleResults(ruleResults), ruleResults,
+    policyId: policy.policy.id, visualContractHash, adjudicationTier,
+    baseObservationTier: observation ? 'tier2_full' : 'none',
+    reusedObservationFromRev: adjudicationTier === 'tier0_readjudicate' ? input.reusedObservationFromRev ?? null : null,
+    observationHash: observation?.observationHash ?? null,
+    collectorAttestation: observation?.collectorAttestation ?? null,
+    visualReview: input.visualReview ? VisualReviewRecordSchema.parse(input.visualReview) : null,
+  } as const;
+  const derive = (hasWitnessAttestation: boolean): WitnessCore => ({
+    ...unsigned,
+    ...deriveVerdictsAndPermissions({
+      ...unsigned, contract, policy: policy.policy, hasVerifiedObservation: observation !== null, hasWitnessAttestation,
+    }),
+  });
+  const candidate = derive(input.signWitness !== undefined);
+  const candidateId = hashCanonical(witnessSigningPayload(candidate));
+  const witnessAttestation = signWitness(input, candidate, candidateId);
+  if (witnessAttestation) return { ...candidate, witnessId: candidateId, witnessAttestation };
+  const safe = input.signWitness ? derive(false) : candidate;
+  return { ...safe, witnessId: hashCanonical(witnessSigningPayload(safe)), witnessAttestation: null };
 }

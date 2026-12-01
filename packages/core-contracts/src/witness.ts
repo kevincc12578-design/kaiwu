@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { CausalEdgeTypeSchema, DomainIdSchema } from './contract.js';
 import { AdmissionStatusSchema, FalsificationTargetSchema, RuleVerdictSchema } from './epistemic.js';
+import { PolicyIdSchema } from './policy.js';
+import { AttestationSignatureSchema, Sha256DigestSchema } from './signing.js';
 
 export const SourceManifestSchema = z.object({
   manifestId: z.string().min(1),
@@ -111,7 +113,7 @@ export const KitSliderProbeResultSchema = z.object({
 export type KitSliderProbeResult = z.infer<typeof KitSliderProbeResultSchema>;
 
 export const RuntimeObservationSchema = z.object({
-  schemaVersion: z.literal('3.5.0'),
+  schemaVersion: z.enum(['3.5.0', '3.6.0']),
   observationId: z.string().min(1),
   observedAt: z.string().min(1),
   contractHash: z.string().min(1),
@@ -138,6 +140,8 @@ export const RuntimeObservationSchema = z.object({
   scroll: ScrollProbeResultSchema.nullable(),
   webgl: WebGLProbeResultSchema.nullable(),
   kitProbes: z.array(KitSliderProbeResultSchema),
+  observationHash: Sha256DigestSchema.optional(),
+  collectorAttestation: AttestationSignatureSchema.optional(),
 });
 export type RuntimeObservation = z.infer<typeof RuntimeObservationSchema>;
 
@@ -155,8 +159,35 @@ export const RuleEvaluationResultSchema = z.object({
 });
 export type RuleEvaluationResult = z.infer<typeof RuleEvaluationResultSchema>;
 
+export const EngineeringVerdictSchema = z.enum(['PASS', 'FAIL', 'UNKNOWN']);
+export type EngineeringVerdict = z.infer<typeof EngineeringVerdictSchema>;
+
+export const VisualReviewStatusSchema = z.enum(['PENDING', 'SIGNED_OFF', 'REJECTED']);
+export type VisualReviewStatus = z.infer<typeof VisualReviewStatusSchema>;
+
+export const VisualReviewRecordSchema = z.object({
+  reviewId: z.string().min(1),
+  artifactHash: Sha256DigestSchema,
+  visualContractHash: Sha256DigestSchema,
+  status: VisualReviewStatusSchema,
+  reviewer: z.string().min(1),
+  reviewedAt: z.string().min(1),
+  notes: z.string().default(''),
+});
+export type VisualReviewRecord = z.infer<typeof VisualReviewRecordSchema>;
+
+export const PermissionsSchema = z.object({
+  preview: z.boolean(),
+  stagingShare: z.boolean(),
+  productionExport: z.boolean(),
+}).readonly();
+export type KaiwuPermissions = z.infer<typeof PermissionsSchema>;
+
+export const AdjudicationTierSchema = z.enum(['tier0_readjudicate', 'tier1_partial', 'tier2_full']);
+export type AdjudicationTier = z.infer<typeof AdjudicationTierSchema>;
+
 export const ScopedProofWitnessSchema = z.object({
-  schemaVersion: z.literal('3.5.0'),
+  schemaVersion: z.enum(['3.5.0', '3.6.0']),
   witnessId: z.string().min(1),
   issuedAt: z.string().min(1),
   projectId: z.string().min(1),
@@ -181,5 +212,18 @@ export const ScopedProofWitnessSchema = z.object({
   }),
   ruleResults: z.array(RuleEvaluationResultSchema),
   admission: AdmissionStatusSchema,
+  policyId: PolicyIdSchema.default('standard_v36'),
+  observationHash: Sha256DigestSchema.nullable().default(null),
+  visualContractHash: Sha256DigestSchema.or(z.literal('')).default(''),
+  engineering: EngineeringVerdictSchema.default('UNKNOWN'),
+  visual: VisualReviewStatusSchema.default('PENDING'),
+  permissions: PermissionsSchema.default({ preview: false, stagingShare: false, productionExport: false }),
+  adjudicationTier: AdjudicationTierSchema.default('tier2_full'),
+  baseObservationTier: z.enum(['tier2_full', 'none']).default('none'),
+  reusedObservationFromRev: z.string().nullable().default(null),
+  collectorAttestation: AttestationSignatureSchema.nullable().default(null),
+  witnessAttestation: AttestationSignatureSchema.nullable().default(null),
+  visualReview: VisualReviewRecordSchema.nullable().default(null),
 });
-export type ScopedProofWitness = z.infer<typeof ScopedProofWitnessSchema>;
+export type ScopedProofWitness = z.input<typeof ScopedProofWitnessSchema>;
+export type AdjudicatedWitness = z.output<typeof ScopedProofWitnessSchema>;

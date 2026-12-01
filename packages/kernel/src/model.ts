@@ -12,7 +12,9 @@ import type {
 } from '@kaiwu/core-contracts';
 
 export const ATOM_SECTIONS = ['surface', 'typography', 'layout', 'motion', 'spatial3d', 'narrative'] as const;
-export const GENERAL_RULE_IDS = ['GN-01', 'GN-02', 'GN-03', 'GN-04'] as const;
+export { computeVisualContractHash } from '@kaiwu/core-contracts';
+
+export const GENERAL_RULE_IDS = ['GN-01', 'GN-02', 'GN-03', 'GN-04', 'GN-05'] as const;
 export const DOMAIN_RULE_IDS: Readonly<Record<DomainId, readonly string[]>> = {
   uiux: ['UI-01', 'UI-02', 'UI-03', 'UI-04'],
   web: ['WB-01', 'WB-02'],

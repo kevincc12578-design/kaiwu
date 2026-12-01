@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { ParamValueSchema } from './contract.js';
 
-export const KAIWU_VERSION = '3.5.0-phase1';
-export const KAIWU_PROTOCOL_VERSION = 'kaiwu-3.5' as const;
-export const DEFAULT_CONTROL_PORT = 4350;
-export const DEFAULT_PREVIEW_PORT = 4351;
+export const KAIWU_VERSION = '3.6.0-wave12';
+export const KAIWU_PROTOCOL_VERSION = 'kaiwu-3.6' as const;
+export const DEFAULT_CONTROL_PORT = 4360;
+export const DEFAULT_PREVIEW_PORT = 4361;
 export const SESSION_HEADER_NAME = 'x-kaiwu-session';
 
 export interface ApiSuccess<T> {

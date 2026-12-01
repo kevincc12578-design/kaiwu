@@ -4,7 +4,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node-signing": "./src/node-signing.ts"
+  },
+  "imports": {
+    "#platform-crypto": {
+      "browser": "./src/crypto-browser.ts",
+      "node": "./src/crypto-node.ts",
+      "default": "./src/crypto-browser.ts"
+    }
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

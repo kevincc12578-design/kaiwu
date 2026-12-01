@@ -5,3 +5,7 @@ export * from './witness.js';
 export * from './domain-pack.js';
 export * from './registry.js';
 export * from './protocol.js';
+export * from './policy.js';
+export * from './signing.js';
+export * from './signature-verification.js';
+export * from './witness-core.js';
