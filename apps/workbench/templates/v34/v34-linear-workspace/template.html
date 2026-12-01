@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linear — Isometric Issue Workspace</title>
+  <style>
+:root {
+  --ln-bg: #08090a;
+  --ln-panel: #101216;
+  --ln-line: #20232b;
+  --ln-indigo: #5e6ad2;
+  --ln-ink: #f7f8f8;
+  --ln-muted: #8a8f98;
+  --ln-font-h1: clamp(26px, 3vw, 38px);
+  --ln-font-code: 12px;
+  --ln-font-body: 13.5px;
+  --ln-rail-w: 78px;
+  --ln-radius: 10px;
+  --ln-gap: 14px;
+  --ln-dur-snap: 160ms;
+  --ln-dur-dash: 2400ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--ln-bg);
+  color: var(--ln-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--ln-font-body);
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 90;
+  padding: 8px 14px;
+  background: var(--ln-indigo);
+  color: #ffffff;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ln-font-code);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.ln-shell {
+  display: grid;
+  grid-template-columns: var(--ln-rail-w) minmax(0, 1fr);
+  height: 100vh;
+  background:
+    radial-gradient(ellipse 760px 340px at 55% 0%, rgba(94, 106, 210, 0.12), transparent 70%),
+    var(--ln-bg);
+}
+
+.ln-rail {
+  border-right: 1px solid var(--ln-line);
+  background: #0b0c0e;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.ln-logo-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ln-radius);
+  border: 1px solid var(--ln-line);
+  background: linear-gradient(145deg, #1b1e28, #0e1014);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--ln-indigo);
+}
+
+.rail-dock { width: 100%; display: flex; justify-content: center; }
+.rail-prox-zone { display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 6px 0; }
+.rail-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--ln-radius);
+  border: 1px solid var(--ln-line);
+  background: var(--ln-panel);
+  color: var(--ln-muted);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transform: translateX(var(--dock-shift, 0px)) scale(var(--dock-scale, 1));
+  transition: transform var(--ln-dur-snap) cubic-bezier(0.22, 1, 0.36, 1),
+              background var(--ln-dur-snap) ease,
+              color var(--ln-dur-snap) ease;
+}
+.rail-btn.is-active {
+  background: var(--ln-indigo);
+  border-color: var(--ln-indigo);
+  color: #ffffff;
+}
+.ln-rail-status { font-family: ui-monospace, monospace; font-size: 11px; color: var(--ln-muted); }
+
+.ln-stage { overflow-y: auto; padding: 16px 24px 32px; }
+.ln-stage-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ln-gap);
+}
+
+.ln-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ln-gap);
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: var(--ln-panel);
+  border: 1px solid var(--ln-line);
+  border-radius: var(--ln-radius);
+}
+.ln-heading strong { display: block; font-size: 15px; }
+.ln-heading span { font-size: 12px; color: var(--ln-muted); }
+
+.ln-route-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ln-tab {
+  border: 1px solid var(--ln-line);
+  background: transparent;
+  color: var(--ln-muted);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--ln-dur-snap) ease;
+}
+.ln-tab.is-active { background: rgba(94, 106, 210, 0.22); border-color: var(--ln-indigo); color: var(--ln-ink); }
+
+.ln-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ln-btn-primary, .ln-btn-ghost {
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ln-btn-primary { border: none; background: var(--ln-indigo); color: #ffffff; }
+.ln-btn-ghost { border: 1px solid var(--ln-line); background: transparent; color: var(--ln-ink); }
+
+.ln-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--ln-gap);
+}
+
+.ln-card, .ln-diff-section {
+  background: var(--ln-panel);
+  border: 1px solid var(--ln-line);
+  border-radius: var(--ln-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fig-lbl { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--ln-muted); letter-spacing: 0.08em; }
+.card-hd h2 { margin: 2px 0 0; font-size: var(--ln-font-h1); line-height: 1.15; font-size: 17px; }
+.ln-count-pill {
+  font-family: ui-monospace, monospace;
+  font-size: var(--ln-font-code);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(94, 106, 210, 0.18);
+  color: #a5b4fc;
+}
+
+.iso-canvas-wrap {
+  border: 1px solid var(--ln-line);
+  border-radius: 9px;
+  background: #08090c;
+  padding: 10px;
+}
+.iso-svg { width: 100%; height: 210px; display: block; }
+.iso-pulse {
+  stroke-dasharray: 28 14;
+  animation: isoDash var(--ln-dur-dash) linear infinite;
+}
+.iso-pulse.delay { animation-delay: -1.1s; }
+@keyframes isoDash {
+  from { stroke-dashoffset: 168; }
+  to { stroke-dashoffset: 0; }
+}
+
+.issue-list { display: flex; flex-direction: column; gap: 7px; }
+.issue-row {
+  border: 1px solid var(--ln-line);
+  border-radius: 8px;
+  background: #0b0d10;
+  color: var(--ln-ink);
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--ln-dur-snap) ease, transform var(--ln-dur-snap) ease;
+}
+.issue-row:hover { border-color: var(--ln-indigo); transform: translateX(2px); }
+.issue-row.is-hidden { display: none; }
+.issue-id { font-family: ui-monospace, monospace; font-size: var(--ln-font-code); color: var(--ln-muted); }
+.issue-title { flex: 1; font-size: 13px; font-weight: 500; }
+.issue-state {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ln-line);
+}
+.issue-state.progress { color: #f59e0b; border-color: rgba(245, 158, 11, 0.45); }
+.issue-state.done { color: #10b981; border-color: rgba(16, 185, 129, 0.45); }
+
+.diff-filters, .diff-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ln-flt {
+  border: 1px solid var(--ln-line);
+  background: transparent;
+  color: var(--ln-muted);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ln-flt.is-active { background: var(--ln-indigo); border-color: var(--ln-indigo); color: #ffffff; }
+.theme-lbl { font-size: 12px; color: var(--ln-muted); display: flex; align-items: center; gap: 6px; }
+.ln-select {
+  background: #0b0d10;
+  color: var(--ln-ink);
+  border: 1px solid var(--ln-line);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.diff-panel {
+  border: 1px solid var(--ln-line);
+  border-radius: 9px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-family: ui-monospace, monospace;
+  font-size: var(--ln-font-code);
+}
+.diff-panel.is-unified { grid-template-columns: 1fr; }
+.diff-panel.theme-obsidian { background: #07080a; }
+.diff-panel.theme-nord { background: #141923; }
+.diff-panel.theme-mono { background: #000000; }
+
+.diff-col { border-right: 1px solid var(--ln-line); }
+.diff-col:last-child { border-right: none; }
+.diff-line { padding: 7px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); white-space: pre-wrap; }
+.diff-line.rm { background: rgba(244, 63, 94, 0.12); color: #fda4af; }
+.diff-line.add { background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+.diff-line.ctx { color: var(--ln-muted); }
+
+.ln-dialog {
+  border: 1px solid var(--ln-line);
+  border-radius: var(--ln-radius);
+  background: var(--ln-panel);
+  color: var(--ln-ink);
+  padding: 20px;
+  width: min(460px, 92vw);
+}
+.ln-dialog::backdrop { background: rgba(0, 0, 0, 0.74); }
+.ln-dlg-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ln-dlg-hd h3 { margin: 0; font-size: 16px; }
+.ln-input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ln-line);
+  background: #08090b;
+  color: var(--ln-ink);
+}
+.ln-dlg-ft { margin-top: 14px; display: flex; justify-content: flex-end; }
+
+.kaiwu-eu-highlight {
+  outline: 2px solid var(--ln-indigo) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(94, 106, 210, 0.28) !important;
+}
+
+@media (max-width: 900px) {
+  .ln-hero-grid, .diff-panel { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .ln-shell { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+  .ln-rail { flex-direction: row; border-right: none; border-bottom: 1px solid var(--ln-line); padding: 10px 14px; }
+  .rail-prox-zone { flex-direction: row; padding: 0; gap: 8px; }
+  .ln-stage { padding: 12px 14px 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="ln-body">
+  <div id="viewport" class="ln-shell" data-page="issues" data-eu-id="eu_L0_ln_workspace">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_ln_skip_entry">Skip to Workspace</a>
+
+    <aside id="railDock" class="ln-rail" data-eu-id="eu_L1_ln_nav">
+      <div class="ln-logo-mark" title="Linear">L</div>
+      <nav class="rail-dock" data-eu-id="eu_L3_ln_rail_dock" aria-label="Workspace Navigation">
+        <div class="rail-prox-zone" data-eu-id="eu_L4_ln_rail_proximity">
+          <button type="button" class="rail-btn is-active" data-route="issues" title="Issues">ISS</button>
+          <button type="button" class="rail-btn" data-route="isometric" title="Isometric Graph">ISO</button>
+          <button type="button" class="rail-btn" data-route="diff" title="Code Diff">DIFF</button>
+          <button type="button" class="rail-btn" data-route="cycles" title="Cycle 42">CYC</button>
+        </div>
+      </nav>
+      <div class="ln-rail-status">42</div>
+    </aside>
+
+    <main id="mainStage" class="main-glass ln-stage" data-eu-id="eu_L1_ln_stage">
+      <div class="ln-stage-inner">
+        <header class="ln-topbar" data-eu-id="eu_L3_ln_topbar">
+          <div class="ln-heading">
+            <strong>KAI / Cycle 42</strong>
+            <span>Built for speed · Linear Agent &amp; Triage</span>
+          </div>
+
+          <div class="ln-route-tabs" data-eu-id="eu_L4_ln_route_switch" role="tablist">
+            <button type="button" class="ln-tab is-active" data-route="issues" role="tab">Active Issues</button>
+            <button type="button" class="ln-tab" data-route="isometric" role="tab">Isometric Pulse</button>
+            <button type="button" class="ln-tab" data-route="diff" role="tab">Code Diff</button>
+          </div>
+
+          <div class="ln-actions">
+            <button type="button" id="agentBtn" class="ln-btn-ghost">Linear Agent: On</button>
+            <button type="button" id="openIssueBtn" class="ln-btn-primary">New Issue</button>
+          </div>
+        </header>
+
+        <section class="ln-hero-grid" data-eu-id="eu_L3_ln_issue_stage">
+          <!-- Isometric Vector Pulse Illustration -->
+          <article class="ln-card ln-iso-card" data-eu-id="eu_L4_ln_isometric_svg">
+            <div class="card-hd">
+              <div>
+                <span class="fig-lbl">FIG 0.1 — ISOMETRIC SYSTEM GRAPH</span>
+                <h2>Engine Architecture &amp; Data Flow</h2>
+              </div>
+              <button type="button" id="pulseSpeedBtn" class="ln-btn-ghost">Pulse 1x</button>
+            </div>
+            <div class="iso-canvas-wrap">
+              <svg viewBox="0 0 560 220" class="iso-svg" aria-label="Isometric architecture topology">
+                <defs>
+                  <linearGradient id="lnGlow" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#5e6ad2"/>
+                    <stop offset="100%" stop-color="#a5b4fc"/>
+                  </linearGradient>
+                </defs>
+                <!-- Isometric diamond planes -->
+                <polygon points="150,45 270,95 150,145 30,95" fill="rgba(94,106,210,0.10)" stroke="#2c3144" stroke-width="1.5"/>
+                <polygon points="280,65 400,115 280,165 160,115" fill="rgba(255,255,255,0.03)" stroke="#2c3144" stroke-width="1.5"/>
+                <polygon points="410,45 530,95 410,145 290,95" fill="rgba(94,106,210,0.12)" stroke="#5e6ad2" stroke-width="1.5"/>
+                <!-- Animated dash paths -->
+                <path class="iso-pulse" d="M150,95 L280,115 L410,95" fill="none" stroke="url(#lnGlow)" stroke-width="2.5"/>
+                <path class="iso-pulse delay" d="M150,145 L280,165 L410,145" fill="none" stroke="#5e6ad2" stroke-width="1.6"/>
+                <circle cx="150" cy="95" r="5" fill="#f7f8f8"/>
+                <circle cx="280" cy="115" r="6" fill="#5e6ad2"/>
+                <circle cx="410" cy="95" r="5" fill="#10b981"/>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Interactive Issue Board -->
+          <article class="ln-card ln-issues-card">
+            <div class="card-hd">
+              <div>
+                <span class="fig-lbl">TRIAGE QUEUE · CLICK ROW TO ADVANCE STATUS</span>
+                <h2>Sprint Execution</h2>
+              </div>
+              <span id="issueCountBadge" class="ln-count-pill">4 Open</span>
+            </div>
+            <div id="issueList" class="issue-list"></div>
+          </article>
+        </section>
+
+        <section class="ln-diff-section" data-eu-id="eu_L3_ln_diff_array">
+          <div class="card-hd" data-eu-id="eu_L4_ln_filter_export">
+            <div class="diff-filters">
+              <strong>Interactive Code Diff</strong>
+              <button type="button" class="ln-flt is-active" data-flt="all">All</button>
+              <button type="button" class="ln-flt" data-flt="progress">In Progress</button>
+              <button type="button" class="ln-flt" data-flt="done">Done</button>
+            </div>
+            <div class="diff-controls">
+              <label class="theme-lbl">Theme:
+                <select id="diffThemeSelect" class="ln-select" aria-label="Diff Theme">
+                  <option value="obsidian">Obsidian Dark</option>
+                  <option value="nord">Nord Slate</option>
+                  <option value="mono">High Contrast Mono</option>
+                </select>
+              </label>
+              <button type="button" id="diffModeBtn" class="ln-btn-ghost">Split View</button>
+              <button type="button" id="exportCsvBtn" class="ln-btn-ghost">Export Sprint CSV</button>
+            </div>
+          </div>
+
+          <div id="diffPanel" class="diff-panel theme-obsidian">
+            <div class="diff-col">
+              <div class="diff-line rm">- const transition = "linear 400ms";</div>
+              <div class="diff-line ctx">  const spring = { stiffness: 320, damping: 28 };</div>
+              <div class="diff-line rm">- dock.style.opacity = 0.5;</div>
+            </div>
+            <div class="diff-col">
+              <div class="diff-line add">+ const transition = "cubic-bezier(0.22, 1, 0.36, 1) 160ms";</div>
+              <div class="diff-line ctx">  const spring = { stiffness: 320, damping: 28 };</div>
+              <div class="diff-line add">+ dock.style.transform = `scale(${scale})`;</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="issueDialog" class="ln-dialog" data-eu-id="eu_L3_ln_issue_dialog" aria-labelledby="lnDlgTitle">
+      <div class="ln-dlg-hd">
+        <h3 id="lnDlgTitle">Create New Issue</h3>
+        <button type="button" id="closeIssueBtn" class="ln-btn-ghost">Close</button>
+      </div>
+      <div class="ln-dlg-body">
+        <label>Title
+          <input id="newIssueInput" type="text" value="KAI-418: Wire isometric topology telemetry" class="ln-input">
+        </label>
+      </div>
+      <div class="ln-dlg-ft">
+        <button type="button" id="createIssueConfirm" class="ln-btn-primary">Create Issue</button>
+      </div>
+    </dialog>
+  </div>
+  <script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const mainStage = document.querySelector('.main-glass');
+  const railDock = document.getElementById('railDock');
+  const railBtns = Array.from(document.querySelectorAll('.rail-btn'));
+  const lnTabs = Array.from(document.querySelectorAll('.ln-tab'));
+
+  const issueList = document.getElementById('issueList');
+  const issueCountBadge = document.getElementById('issueCountBadge');
+  const fltBtns = Array.from(document.querySelectorAll('.ln-flt'));
+  const diffPanel = document.getElementById('diffPanel');
+  const diffThemeSelect = document.getElementById('diffThemeSelect');
+  const diffModeBtn = document.getElementById('diffModeBtn');
+  const pulseSpeedBtn = document.getElementById('pulseSpeedBtn');
+  const agentBtn = document.getElementById('agentBtn');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+
+  const dialog = document.getElementById('issueDialog');
+  const openIssueBtn = document.getElementById('openIssueBtn');
+  const closeIssueBtn = document.getElementById('closeIssueBtn');
+  const createIssueConfirm = document.getElementById('createIssueConfirm');
+  const newIssueInput = document.getElementById('newIssueInput');
+
+  let issues = [
+    { id: 'KAI-412', title: 'Spring proximity scale curve calibration', state: 'progress' },
+    { id: 'KAI-413', title: 'Zero-overflow mobile breakpoint grid pass', state: 'progress' },
+    { id: 'KAI-414', title: 'Isometric wire pulse GPU shader fallback', state: 'done' },
+    { id: 'KAI-415', title: 'Restore keyboard trigger focus on dialog close', state: 'done' },
+  ];
+
+  let activeRange = 'all';
+  let scrollByRoute = { issues: 0, isometric: 0, diff: 0, cycles: 0 };
+  let fastPulse = false;
+  let agentOn = true;
+  let lastTriggerEl = openIssueBtn;
+
+  function navigate(route) {
+    const prev = viewport.dataset.page || 'issues';
+    if (mainStage) scrollByRoute[prev] = mainStage.scrollTop;
+    const target = route || 'issues';
+    viewport.dataset.page = target;
+    railBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.route === target));
+    lnTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.route === target));
+    if (mainStage) mainStage.scrollTop = scrollByRoute[target] || 0;
+  }
+
+  function updateDock(pointerY) {
+    const dockRadius = 110;
+    const dockGain = 0.28;
+    railBtns.forEach((btn) => {
+      const rect = btn.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const dist = Math.abs(pointerY - center);
+      const ratio = Math.max(0, 1 - dist / dockRadius);
+      const scale = 1 + ratio * dockGain;
+      const shift = ratio * 4;
+      btn.style.setProperty('--dock-scale', scale.toFixed(3));
+      btn.style.setProperty('--dock-shift', `${shift.toFixed(1)}px`);
+    });
+  }
+
+  function resetDock() {
+    railBtns.forEach((btn) => {
+      btn.style.setProperty('--dock-scale', '1');
+      btn.style.setProperty('--dock-shift', '0px');
+    });
+  }
+
+  function renderIssues() {
+    const visible = issues.filter((it) => activeRange === 'all' || it.state === activeRange);
+    issueCountBadge.textContent = `${issues.length} Issues`;
+    issueList.innerHTML = visible
+      .map((it) => `
+        <button type="button" class="issue-row" data-id="${it.id}">
+          <span class="issue-id">${it.id}</span>
+          <span class="issue-title">${it.title}</span>
+          <span class="issue-state ${it.state}">${it.state === 'done' ? 'Done' : 'In Progress'}</span>
+        </button>
+      `)
+      .join('');
+  }
+
+  function exportCsv() {
+    const rows = issues.filter((it) => activeRange === 'all' || it.state === activeRange);
+    const lines = ['issue_id,title,state'].concat(rows.map((r) => `${r.id},"${r.title}",${r.state}`));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `linear-cycle42-${activeRange}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  railDock.addEventListener('pointermove', (e) => updateDock(e.clientY));
+  railDock.addEventListener('pointerleave', resetDock);
+  railBtns.forEach((b) => b.addEventListener('click', () => navigate(b.dataset.route)));
+  lnTabs.forEach((t) => t.addEventListener('click', () => navigate(t.dataset.route)));
+
+  issueList.addEventListener('click', (e) => {
+    const row = e.target.closest('.issue-row');
+    if (!row) return;
+    const item = issues.find((i) => i.id === row.dataset.id);
+    if (item) {
+      item.state = item.state === 'done' ? 'progress' : 'done';
+      renderIssues();
+    }
+  });
+
+  fltBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeRange = btn.dataset.flt;
+      fltBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderIssues();
+    });
+  });
+
+  diffThemeSelect.addEventListener('change', () => {
+    diffPanel.classList.remove('theme-obsidian', 'theme-nord', 'theme-mono');
+    diffPanel.classList.add(`theme-${diffThemeSelect.value}`);
+  });
+  diffModeBtn.addEventListener('click', () => {
+    const uni = diffPanel.classList.toggle('is-unified');
+    diffModeBtn.textContent = uni ? 'Unified View' : 'Split View';
+  });
+  pulseSpeedBtn.addEventListener('click', () => {
+    fastPulse = !fastPulse;
+    document.documentElement.style.setProperty('--ln-dur-dash', fastPulse ? '900ms' : '2400ms');
+    pulseSpeedBtn.textContent = fastPulse ? 'Pulse 2.5x' : 'Pulse 1x';
+  });
+  agentBtn.addEventListener('click', () => {
+    agentOn = !agentOn;
+    agentBtn.textContent = agentOn ? 'Linear Agent: On' : 'Linear Agent: Off';
+  });
+  exportCsvBtn.addEventListener('click', exportCsv);
+
+  openIssueBtn.addEventListener('click', () => {
+    lastTriggerEl = openIssueBtn;
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+  });
+  closeIssueBtn.addEventListener('click', () => dialog && dialog.close());
+  createIssueConfirm.addEventListener('click', () => {
+    const val = (newIssueInput.value || '').trim() || 'KAI-419: Untitled issue';
+    issues.unshift({ id: `KAI-${416 + issues.length}`, title: val, state: 'progress' });
+    renderIssues();
+    dialog.close();
+  });
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-eu-id]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-eu-id]');
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('.kaiwu-eu-highlight,[data-kaiwu-active]').forEach((n) => {
+        n.classList.remove('kaiwu-eu-highlight');
+        n.removeAttribute('data-kaiwu-active');
+      });
+      const node =
+        document.querySelector(`[data-eu-id="${msg.eu_id}"]`) ||
+        (msg.fallback_eu_id ? document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`) : null);
+      if (node) {
+        node.classList.add('kaiwu-eu-highlight');
+        node.setAttribute('data-kaiwu-active', 'true');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (msg.action === 'normal') {
+        navigate('issues');
+        resetDock();
+      } else if (msg.action === 'proximity_demo') {
+        const btn = railBtns[1] || railBtns[0];
+        if (btn) updateDock(btn.getBoundingClientRect().top + 18);
+      } else if (msg.action === 'toggle_diff') {
+        navigate('diff');
+        diffThemeSelect.value = 'nord';
+        diffThemeSelect.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+
+  renderIssues();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

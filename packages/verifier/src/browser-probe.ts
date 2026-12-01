@@ -1,0 +1,467 @@
+import type { ViewportMeasurement } from '@kaiwu/core-contracts';
+
+export interface BrowserWebGLSnapshot {
+  activeContexts: number;
+  webglContexts: number;
+  webgpuContexts: number;
+  unmonitoredCanvases: number;
+  maxDrawCallsPerFrame: number;
+  maxTrianglesPerFrame: number;
+  drawCalls: number;
+  outstandingResources: number;
+  detachedResources: number;
+  renderer: string;
+  frameTimesMs: number[];
+}
+
+export interface BrowserProbe {
+  measureViewport(
+    viewport: ViewportMeasurement['viewport'],
+    cssVars: string[],
+    roles: Array<[string, string]>,
+    forbiddenPhrases: readonly string[],
+  ): ViewportMeasurement;
+  webglSnapshot(): BrowserWebGLSnapshot;
+  setStageHidden(hidden: boolean): void;
+  measureProjection(): Array<{ id: string; drift: number | null }>;
+  measureMotion(): { enabled: boolean; animated: number; styles: string[] };
+  triggerContextLost(): Promise<{ observedEvents: number; fallbackVisible: boolean; fallbackMs: number | null }>;
+}
+
+declare global {
+  interface Window {
+    readonly __KAIWU_PROBE__: BrowserProbe;
+  }
+}
+
+// This module is compiled to an init script. Everything below runs in Chromium.
+export function installBrowserProbe() {
+  type GL = WebGLRenderingContext | WebGL2RenderingContext;
+  type Canvas = HTMLCanvasElement | OffscreenCanvas;
+  interface ContextRecord {
+    canvas: WeakRef<Canvas>;
+    context: WeakRef<object>;
+    type: 'webgl' | 'webgpu';
+    resources: number;
+  }
+  const contexts = new Set<ContextRecord>();
+  const contextRecords = new WeakMap<object, ContextRecord>();
+  const canvasContexts = new WeakMap<Canvas, object>();
+  const resources = new WeakMap<object, { owner: ContextRecord; type: string }>();
+  const transferredCanvases = new Set<WeakRef<OffscreenCanvas>>();
+  const hooks: Array<{ prototype: object; name: string; wrapper: object }> = [];
+  const allowedBitmapRoles = new Set(['background_material', 'avatar', 'photo_content', '3d_stage']);
+  const nativeRaf = window.requestAnimationFrame.bind(window);
+  const nativeNow = performance.now.bind(performance);
+  const nativeDescriptor = Object.getOwnPropertyDescriptor;
+  const frameTimesMs: number[] = [];
+  let lastFrame: number | undefined;
+  let frameDraws = 0;
+  let frameTriangles = 0;
+  let maxDrawCallsPerFrame = 0;
+  let maxTrianglesPerFrame = 0;
+  let drawCalls = 0;
+  let renderer = '';
+
+  function trackFrame(timestamp: number) {
+    if (lastFrame !== undefined && frameTimesMs.length < 240) frameTimesMs.push(timestamp - lastFrame);
+    lastFrame = timestamp;
+    frameDraws = 0;
+    frameTriangles = 0;
+    nativeRaf(trackFrame);
+  }
+  nativeRaf(trackFrame);
+
+  function wrap(
+    prototype: object,
+    name: string,
+    observe: (receiver: object, args: unknown[], result: unknown) => void,
+  ) {
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, name);
+    if (typeof descriptor?.value !== 'function') return;
+    const original = descriptor.value as (...args: unknown[]) => unknown;
+    const wrapper = {
+      [name](this: object, ...args: unknown[]) {
+        const result = Reflect.apply(original, this, args);
+        observe(this, args, result);
+        return result;
+      },
+    }[name]!;
+    Object.defineProperty(prototype, name, { ...descriptor, value: wrapper });
+    hooks.push({ prototype, name, wrapper });
+  }
+
+  function trackContext(canvas: object, [kind]: unknown[], value: unknown) {
+    if (!value || typeof value !== 'object') return;
+    if (kind === '2d') canvasContexts.set(canvas as Canvas, value);
+    if (kind !== 'webgl' && kind !== 'experimental-webgl' && kind !== 'webgl2' && kind !== 'webgpu') return;
+    canvasContexts.set(canvas as Canvas, value);
+    if (contextRecords.has(value)) return;
+    const type = kind === 'webgpu' ? 'webgpu' : 'webgl';
+    const record: ContextRecord = { canvas: new WeakRef(canvas as Canvas), context: new WeakRef(value), type, resources: 0 };
+    contextRecords.set(value, record);
+    contexts.add(record);
+    if (!renderer && type === 'webgl') {
+      const gl = value as GL;
+      const debug = gl.getExtension('WEBGL_debug_renderer_info');
+      renderer = String(gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) ?? '');
+    }
+  }
+  wrap(HTMLCanvasElement.prototype, 'getContext', trackContext);
+  wrap(HTMLCanvasElement.prototype, 'transferControlToOffscreen', (_canvas, _args, value) => {
+    if (value instanceof OffscreenCanvas) transferredCanvases.add(new WeakRef(value));
+  });
+  if (typeof OffscreenCanvas !== 'undefined') wrap(OffscreenCanvas.prototype, 'getContext', trackContext);
+
+  for (const prototype of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+    const countDraw = (method: string, countIndex: number, instanceIndex?: number) => {
+      wrap(prototype, method, (context, args) => {
+        if (!contextRecords.has(context) || (context as GL).isContextLost()) return;
+        const count = Math.max(0, Math.trunc(Number(args[countIndex])) || 0);
+        const instances = instanceIndex === undefined ? 1 : Math.max(0, Math.trunc(Number(args[instanceIndex])) || 0);
+        if (!Number.isFinite(count * instances)) return;
+        const gl = context as GL;
+        const mode = Number(args[0]);
+        const triangles = mode === gl.TRIANGLES ? Math.floor(count / 3)
+          : mode === gl.TRIANGLE_STRIP || mode === gl.TRIANGLE_FAN ? Math.max(0, count - 2)
+          : 0;
+        frameDraws++;
+        drawCalls++;
+        frameTriangles += triangles * instances;
+        maxDrawCallsPerFrame = Math.max(maxDrawCallsPerFrame, frameDraws);
+        maxTrianglesPerFrame = Math.max(maxTrianglesPerFrame, frameTriangles);
+      });
+    };
+    countDraw('drawArrays', 2);
+    countDraw('drawElements', 1);
+    countDraw('drawArraysInstanced', 2, 3);
+    countDraw('drawElementsInstanced', 1, 4);
+
+    for (const type of ['Buffer', 'Texture']) {
+      wrap(prototype, 'create' + type, (context, _args, value) => {
+        const owner = contextRecords.get(context);
+        if (!owner || !value || typeof value !== 'object') return;
+        resources.set(value, { owner, type });
+        owner.resources++;
+      });
+      wrap(prototype, 'delete' + type, (context, [value]) => {
+        if (!value || typeof value !== 'object') return;
+        const resource = resources.get(value);
+        if (!resource || resource.owner !== contextRecords.get(context) || resource.type !== type) return;
+        resource.owner.resources--;
+        resources.delete(value);
+      });
+    }
+  }
+
+  function liveContexts() {
+    const live: Array<{ record: ContextRecord; context: object; canvas: Canvas }> = [];
+    for (const record of contexts) {
+      const context = record.context.deref();
+      const canvas = record.canvas.deref();
+      if (!context || !canvas) {
+        contexts.delete(record);
+        continue;
+      }
+      if (record.type === 'webgl' && (context as GL).isContextLost()) continue;
+      live.push({ record, context, canvas });
+    }
+    return live;
+  }
+
+  function webglSnapshot(): BrowserWebGLSnapshot {
+    for (const { prototype, name, wrapper } of hooks) {
+      if (nativeDescriptor(prototype, name)?.value !== wrapper) {
+        throw new Error('Runtime hook was replaced: ' + name);
+      }
+    }
+    const live = liveContexts();
+    let outstandingResources = 0;
+    let detachedResources = 0;
+    for (const { record, canvas } of live) {
+      outstandingResources += record.resources;
+      if (canvas instanceof HTMLCanvasElement && !canvas.isConnected) detachedResources += record.resources;
+    }
+    const webglContexts = live.filter(({ record }) => record.type === 'webgl').length;
+    let unmonitoredCanvases = 0;
+    for (const reference of transferredCanvases) {
+      const canvas = reference.deref();
+      if (!canvas || !canvasContexts.has(canvas)) unmonitoredCanvases++;
+    }
+    return {
+      activeContexts: live.length, webglContexts, webgpuContexts: live.length - webglContexts,
+      unmonitoredCanvases,
+      maxDrawCallsPerFrame, maxTrianglesPerFrame, drawCalls, outstandingResources, detachedResources,
+      renderer, frameTimesMs: [...frameTimesMs],
+    };
+  }
+
+  function isPainted(element: Element) {
+    if (getComputedStyle(element).visibility !== 'visible') return false;
+    for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      if (style.display === 'none' || style.contentVisibility === 'hidden' || Number(style.opacity) === 0) return false;
+    }
+    return true;
+  }
+
+  function visibleBox(element: Element) {
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && isPainted(element);
+  }
+
+  function hasBackground(style: CSSStyleDeclaration) {
+    const color = style.backgroundColor;
+    if (style.backgroundImage !== 'none') return true;
+    if (color === 'transparent') return false;
+    const alpha = color.startsWith('rgba(') ? Number(color.split(',').at(-1)?.replace(')', '')) : 1;
+    return alpha > 0;
+  }
+
+  function canvasPaintedAt(canvas: HTMLCanvasElement, x: number, y: number) {
+    if (hasBackground(getComputedStyle(canvas))) return true;
+    const context = canvasContexts.get(canvas);
+    if (!context) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (context instanceof CanvasRenderingContext2D) {
+      const column = Math.floor((x - rect.left) / rect.width * canvas.width);
+      const row = Math.floor((y - rect.top) / rect.height * canvas.height);
+      try {
+        return context.getImageData(column, row, 1, 1).data[3]! > 0;
+      } catch {
+        return true;
+      }
+    }
+    if (context instanceof WebGLRenderingContext || context instanceof WebGL2RenderingContext) {
+      const attributes = context.getContextAttributes();
+      // Reading the default framebuffer after composition is unreliable unless it is preserved.
+      if (attributes?.alpha === false) return true;
+      if (!attributes?.preserveDrawingBuffer) return canvas.style.pointerEvents !== 'none';
+      const pixel = new Uint8Array(4);
+      const column = Math.floor((x - rect.left) / rect.width * context.drawingBufferWidth);
+      const row = context.drawingBufferHeight - 1 - Math.floor((y - rect.top) / rect.height * context.drawingBufferHeight);
+      context.readPixels(column, row, 1, 1, context.RGBA, context.UNSIGNED_BYTE, pixel);
+      return pixel[3]! > 0;
+    }
+    return true;
+  }
+
+  function tokenMeasurements(cssVars: string[]) {
+    const declared = new Set<string>();
+    const referenced = new Set<string>();
+    const root = getComputedStyle(document.documentElement);
+    const sheets = new Set<CSSStyleSheet>();
+    function readStyle(style: CSSStyleDeclaration) {
+      for (const property of style) {
+        if (property.startsWith('--')) declared.add(property);
+        const value = style.getPropertyValue(property);
+        const valueWithoutStrings = value.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+        for (const use of valueWithoutStrings.matchAll(/\bvar\(\s*(--[\w-]+)/g)) referenced.add(use[1]!);
+      }
+    }
+    function readRules(rules: CSSRuleList) {
+      for (const rule of rules) {
+        if ('style' in rule && rule.style instanceof CSSStyleDeclaration) readStyle(rule.style);
+        if (rule instanceof CSSPropertyRule) declared.add(rule.name);
+        if (rule instanceof CSSImportRule && rule.styleSheet) readSheet(rule.styleSheet);
+        if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) readRules(rule.cssRules);
+      }
+    }
+    function readSheet(sheet: CSSStyleSheet) {
+      if (sheets.has(sheet)) return;
+      sheets.add(sheet);
+      readRules(sheet.cssRules);
+    }
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) readSheet(sheet);
+    for (const element of document.querySelectorAll<HTMLElement | SVGElement>('[style]')) readStyle(element.style);
+    return Object.fromEntries(cssVars.map((cssVar) => [cssVar, {
+      declared: declared.has(cssVar), referenced: referenced.has(cssVar), resolvedValue: root.getPropertyValue(cssVar).trim(),
+    }]));
+  }
+
+  function measureViewport(
+    viewport: ViewportMeasurement['viewport'], cssVars: string[], roles: Array<[string, string]>,
+    forbiddenPhrases: readonly string[],
+  ): ViewportMeasurement {
+    const root = document.documentElement;
+    const { clientWidth, clientHeight, scrollWidth } = root;
+    const euRoles = new Map(roles);
+    const idCounts = new Map<string, number>();
+    for (const element of document.querySelectorAll('[data-eu-id]')) {
+      const id = element.getAttribute('data-eu-id')!;
+      idCounts.set(id, (idCounts.get(id) ?? 0) + 1);
+    }
+
+    let bitmapArea = 0;
+    for (const element of document.querySelectorAll('img,canvas')) {
+      if (!visibleBox(element)) continue;
+      const owner = element.closest('[data-eu-id]');
+      const roleMarker = element.closest('[data-eu-role],[data-kaiwu-role],[data-role]');
+      const role = euRoles.get(element.getAttribute('data-eu-id') ?? '') ??
+        roleMarker?.getAttribute('data-eu-role') ?? roleMarker?.getAttribute('data-kaiwu-role') ?? roleMarker?.getAttribute('data-role') ??
+        euRoles.get(owner?.getAttribute('data-eu-id') ?? '');
+      if (role && allowedBitmapRoles.has(role)) continue;
+      const { width, height } = element.getBoundingClientRect();
+      bitmapArea += width * height;
+    }
+    let interactiveControlCount = 0;
+    for (const control of document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="tab"],[role="switch"]')) {
+      if (visibleBox(control)) interactiveControlCount++;
+    }
+
+    const occludedTextEuIds = new Set<string>();
+    const textByBlock = new Map<Element, string>();
+    let textNodeCount = 0;
+    const pointerTransparentCanvases = Array.from(document.querySelectorAll('canvas'))
+      .filter((canvas) => visibleBox(canvas) && getComputedStyle(canvas).pointerEvents === 'none')
+      .map((canvas) => ({ canvas, value: canvas.style.getPropertyValue('pointer-events'), priority: canvas.style.getPropertyPriority('pointer-events') }));
+    const pointerTransparent = new Set(pointerTransparentCanvases.map(({ canvas }) => canvas));
+    for (const { canvas } of pointerTransparentCanvases) canvas.style.setProperty('pointer-events', 'auto', 'important');
+    try {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        const element = text.parentElement;
+        const content = text.textContent;
+        if (!content?.trim() || !element || element.closest('script,style,template,noscript') || !isPainted(element)) continue;
+        range.selectNodeContents(text);
+        const rects = Array.from(range.getClientRects()).filter(({ width, height }) => width > 0 && height > 0);
+        if (!rects.length) continue;
+        textNodeCount++;
+        let block = element;
+        while (block.parentElement && ['inline', 'contents'].includes(getComputedStyle(block).display)) block = block.parentElement;
+        textByBlock.set(block, (textByBlock.get(block) ?? '') + content);
+
+        const id = element.closest('[data-eu-id]')?.getAttribute('data-eu-id');
+        if (!id || occludedTextEuIds.has(id)) continue;
+        for (const rect of rects) {
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          if (x < 0 || x >= clientWidth || y < 0 || y >= clientHeight) continue;
+          const stack = document.elementsFromPoint(x, y);
+          const ownerIndex = stack.findIndex((candidate) => candidate === element || candidate.contains(element));
+          if (ownerIndex < 0) continue;
+          const occluded = stack.slice(0, ownerIndex).some((candidate) => {
+            if (element.contains(candidate) || !visibleBox(candidate)) return false;
+            const style = getComputedStyle(candidate);
+            if (candidate instanceof HTMLCanvasElement) {
+              const context = canvasContexts.get(candidate);
+              if (pointerTransparent.has(candidate) && (context instanceof WebGLRenderingContext ||
+                  context instanceof WebGL2RenderingContext) && context.getContextAttributes()?.alpha === true &&
+                  !context.getContextAttributes()?.preserveDrawingBuffer && !hasBackground(style)) return false;
+              return canvasPaintedAt(candidate, x, y);
+            }
+            return style.pointerEvents !== 'none' &&
+              (candidate.matches('[data-kaiwu-overlay],[data-overlay],[role="dialog"],dialog') ||
+                ['absolute', 'fixed', 'sticky'].includes(style.position) || hasBackground(style));
+          });
+          if (occluded) occludedTextEuIds.add(id);
+        }
+      }
+    } finally {
+      for (const { canvas, value, priority } of pointerTransparentCanvases) {
+        if (value) canvas.style.setProperty('pointer-events', value, priority);
+        else canvas.style.removeProperty('pointer-events');
+      }
+    }
+    const defensiveMicrocopyHits = forbiddenPhrases.filter((phrase) =>
+      [...textByBlock.values()].some((text) => text.replace(/\s+/g, ' ').includes(phrase)));
+    return {
+      viewport, clientWidth, scrollWidth, horizontalOverflowPx: Math.max(0, scrollWidth - clientWidth),
+      boundEuIds: [...idCounts.keys()], duplicateEuIds: [...idCounts.keys()].filter((id) => idCounts.get(id)! > 1),
+      textNodeCount, interactiveControlCount, nonAllowedBitmapAreaRatio: bitmapArea / (clientWidth * clientHeight),
+      defensiveMicrocopyHits, computedTokens: tokenMeasurements(cssVars), occludedTextEuIds: [...occludedTextEuIds],
+    };
+  }
+
+  let bodyDisplay: { body: HTMLElement; value: string; priority: string } | undefined;
+  function setStageHidden(hidden: boolean) {
+    if (!hidden) {
+      if (bodyDisplay) {
+        const { body, value, priority } = bodyDisplay;
+        if (value) body.style.setProperty('display', value, priority);
+        else body.style.removeProperty('display');
+      }
+      bodyDisplay = undefined;
+      return;
+    }
+    const body = document.body;
+    bodyDisplay = { body, value: body.style.getPropertyValue('display'), priority: body.style.getPropertyPriority('display') };
+    body.style.setProperty('display', 'none', 'important');
+    if (liveContexts().some(({ canvas }) => canvas instanceof HTMLCanvasElement && visibleBox(canvas))) {
+      throw new Error('Could not hide every canvas before sampling its draw count');
+    }
+  }
+
+  function projectionValues(value: string) {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+      if (typeof parsed === 'object' && parsed !== null) {
+        const rect = parsed as Record<string, unknown>;
+        return [rect.x ?? rect.left, rect.y ?? rect.top, rect.width, rect.height];
+      }
+    } catch {
+      return value.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    }
+    return [];
+  }
+
+  function measureProjection() {
+    return Array.from(document.querySelectorAll('[data-eu-3d-proxy]'), (element, index) => {
+      const id = element.getAttribute('data-eu-3d-proxy') || element.getAttribute('data-eu-id') || String(index);
+      const expected = projectionValues(element.getAttribute('data-3d-projected-rect') ?? '');
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const valid = expected.length === 4 && expected.every((value) => typeof value === 'number' && Number.isFinite(value))
+        && expected[2] >= 0 && expected[3] >= 0;
+      return { id, drift: valid ? Math.max(...[x, y, width, height].map((value, i) => Math.abs(value - expected[i]))) : null };
+    });
+  }
+
+  function measureMotion() {
+    const animated = document.getAnimations().filter((animation) => {
+      const duration = animation.effect?.getComputedTiming().activeDuration ?? 0;
+      const nonzero = typeof duration === 'number' ? duration > 0.01 : !(duration instanceof CSSUnitValue && duration.value === 0);
+      return (animation.pending || animation.playState === 'running') && nonzero;
+    }).length;
+    const styles = Array.from(document.body.querySelectorAll('*')).filter(visibleBox).map((element) => {
+      const style = getComputedStyle(element);
+      return [style.transform, style.translate, style.rotate, style.scale, style.opacity,
+        element.getAttribute('data-3d-projected-rect')].join('|');
+    });
+    return { enabled: matchMedia('(prefers-reduced-motion: reduce)').matches, animated, styles };
+  }
+
+  async function triggerContextLost() {
+    const targetCanvases = liveContexts().filter(({ record }) => record.type === 'webgl');
+    const fallbackSelector = '[data-kaiwu-fallback],[data-kaiwu-static-fallback]';
+    const alreadyVisible = new Set(Array.from(document.querySelectorAll(fallbackSelector)).filter(visibleBox));
+    if (targetCanvases.length === 0) return { observedEvents: 0, fallbackVisible: false, fallbackMs: null };
+    const eventTimes: number[] = [];
+    const recordLoss = () => { eventTimes.push(nativeNow()); };
+    const deadline = nativeNow() + 300;
+    for (const { canvas, context } of targetCanvases) {
+      canvas.addEventListener('webglcontextlost', recordLoss, { once: true, capture: true });
+      const extension = (context as GL).getExtension('WEBGL_lose_context');
+      if (extension) extension.loseContext();
+      else canvas.dispatchEvent(new WebGLContextEvent('webglcontextlost', { cancelable: true }));
+    }
+    let fallbackMs: number | null = null;
+    try {
+      while (nativeNow() <= deadline) {
+        if (eventTimes.length && Array.from(document.querySelectorAll(fallbackSelector))
+          .some((element) => !alreadyVisible.has(element) && visibleBox(element))) {
+          fallbackMs = nativeNow() - eventTimes[0]!;
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 8));
+      }
+    } finally {
+      for (const { canvas } of targetCanvases) canvas.removeEventListener('webglcontextlost', recordLoss, true);
+    }
+    return { observedEvents: eventTimes.length, fallbackVisible: fallbackMs !== null, fallbackMs };
+  }
+
+  const probe: BrowserProbe = { measureViewport, webglSnapshot, setStageHidden, measureProjection, measureMotion, triggerContextLost };
+  Object.defineProperty(window, '__KAIWU_PROBE__', { value: Object.freeze(probe) });
+}

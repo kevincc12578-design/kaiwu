@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rauno — Craft Motion Lab</title>
+  <style>
+:root {
+  --rn-bg: #0b0b0c;
+  --rn-panel: #141416;
+  --rn-line: #27272a;
+  --rn-ink: #f4f4f5;
+  --rn-amber: #f59e0b;
+  --rn-muted: #8e8e98;
+  --rn-font-h1: clamp(26px, 2.8vw, 38px);
+  --rn-font-mono: 12px;
+  --rn-font-body: 14px;
+  --rn-radius: 14px;
+  --rn-gap: 16px;
+  --rn-dur-spring: 280ms;
+  --rn-slow-scale: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--rn-bg);
+  color: var(--rn-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--rn-font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 90;
+  padding: 8px 14px;
+  background: var(--rn-amber);
+  color: var(--rn-bg);
+  font-family: ui-monospace, monospace;
+  font-size: var(--rn-font-mono);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.rn-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 900px 420px at 50% -60px, rgba(245, 158, 11, 0.08), transparent 70%),
+    var(--rn-bg);
+}
+
+.rn-main { padding: 18px 28px 44px; }
+
+.rn-container {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rn-gap) + 6px);
+}
+
+.rn-topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--rn-gap);
+  padding: 12px 16px;
+  background: rgba(20, 20, 22, 0.86);
+  border: 1px solid var(--rn-line);
+  border-radius: var(--rn-radius);
+  backdrop-filter: blur(12px);
+}
+
+.rn-brand { display: flex; align-items: center; gap: 11px; }
+.rn-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--rn-amber);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+}
+.rn-brand-copy { display: flex; flex-direction: column; }
+.rn-brand-copy strong { font-size: 13px; letter-spacing: 0.14em; }
+.rn-brand-copy span { font-family: ui-monospace, monospace; font-size: 11px; color: var(--rn-muted); }
+
+.rn-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.rn-nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rn-muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease,
+              background calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease,
+              transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rn-nav-btn:hover { color: var(--rn-ink); background: rgba(255, 255, 255, 0.05); }
+.rn-nav-btn.is-active {
+  color: var(--rn-ink);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--rn-line);
+}
+
+.rn-slowmo-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rn-slow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--rn-line);
+  background: #1b1b1f;
+  color: var(--rn-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease,
+              background calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease;
+}
+.rn-slow-btn[aria-pressed="true"] {
+  border-color: var(--rn-amber);
+  background: rgba(245, 158, 11, 0.14);
+}
+.rn-slow-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52525b;
+  transition: background 180ms ease;
+}
+.rn-slow-btn[aria-pressed="true"] .rn-slow-led {
+  background: var(--rn-amber);
+  box-shadow: 0 0 10px var(--rn-amber);
+}
+.rn-rate-tag {
+  font-family: ui-monospace, monospace;
+  font-size: var(--rn-font-mono);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--rn-amber);
+}
+
+.rn-btn-ghost, .rn-btn-accent {
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              background calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease;
+}
+.rn-btn-ghost {
+  border: 1px solid var(--rn-line);
+  background: transparent;
+  color: var(--rn-ink);
+}
+.rn-btn-ghost:hover { background: rgba(255, 255, 255, 0.06); }
+.rn-btn-accent {
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--rn-amber);
+}
+.rn-btn-accent:active, .rn-btn-ghost:active { transform: scale(0.95); }
+
+.rn-hero-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--rn-gap);
+  flex-wrap: wrap;
+}
+.rn-eyebrow {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--rn-amber);
+}
+.rn-hero-title h1 {
+  margin: 6px 0 0;
+  font-size: var(--rn-font-h1);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  max-width: 720px;
+}
+
+.rn-hero-telemetry { display: flex; gap: 12px; flex-wrap: wrap; }
+.rn-metric {
+  padding: 10px 14px;
+  border: 1px solid var(--rn-line);
+  background: var(--rn-panel);
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rn-metric span { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--rn-muted); }
+.rn-metric strong { font-family: ui-monospace, monospace; font-size: 13.5px; color: var(--rn-ink); }
+
+.rn-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--rn-gap);
+}
+
+.rn-card {
+  background: var(--rn-panel);
+  border: 1px solid var(--rn-line);
+  border-radius: var(--rn-radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rn-card-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rn-card-tag {
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--rn-muted);
+}
+.rn-card-hd h2 { margin: 2px 0 0; font-size: 17px; letter-spacing: -0.015em; }
+.rn-card-actions { display: flex; align-items: center; gap: 8px; }
+.rn-mono-pill {
+  font-family: ui-monospace, monospace;
+  font-size: var(--rn-font-mono);
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--rn-line);
+  color: var(--rn-amber);
+}
+
+.rn-radial-arena {
+  position: relative;
+  height: 330px;
+  border-radius: 12px;
+  border: 1px solid var(--rn-line);
+  background: radial-gradient(circle at center, rgba(245, 158, 11, 0.06) 0%, #0d0d0f 70%);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+}
+
+.rn-radial-rings .ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(244, 244, 245, 0.12);
+  pointer-events: none;
+}
+.ring-outer { width: 258px; height: 258px; }
+.ring-inner { width: 132px; height: 132px; }
+
+.rn-radial-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 124px;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), var(--rn-amber));
+  border-radius: 2px;
+  pointer-events: none;
+  transition: transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease;
+}
+
+.rn-radial-sectors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rn-sector-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: auto;
+  border: 1px solid var(--rn-line);
+  background: #1a1a1f;
+  color: var(--rn-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) translate(var(--sx, 0px), var(--sy, 0px)) scale(var(--ssc, 1));
+  transition: transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1),
+              opacity calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease,
+              border-color 140ms ease,
+              background 140ms ease;
+}
+.rn-radial-arena.is-closed .rn-sector-node {
+  transform: translate(-50%, -50%) translate(0px, 0px) scale(0.42);
+  opacity: 0;
+  pointer-events: none;
+}
+.rn-sector-node.is-selected {
+  border-color: var(--rn-amber);
+  background: var(--rn-amber);
+  color: var(--rn-bg);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+}
+
+.rn-radial-core {
+  position: relative;
+  z-index: 4;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: #18181b;
+  color: var(--rn-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rn-radial-core:hover { transform: scale(1.06); }
+.rn-radial-core:active { transform: scale(0.94); }
+.core-kbd { font-family: ui-monospace, monospace; font-size: 9px; color: var(--rn-muted); }
+.rn-radial-core strong { font-size: 13px; color: var(--rn-amber); }
+
+.rn-card-foot { margin: 0; font-size: 12.5px; color: var(--rn-muted); }
+
+/* Precision Scrubber */
+.rn-precision-track {
+  position: relative;
+  min-height: 256px;
+  border-radius: 12px;
+  border: 1px solid var(--rn-line);
+  background: #0d0d10;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  cursor: ew-resize;
+}
+.rn-ruler-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--rn-muted);
+}
+.rn-depth-lbl { color: var(--rn-amber); font-weight: 700; }
+
+.rn-ruler-scale {
+  position: relative;
+  height: 112px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rn-line);
+  padding: 8px 0 0;
+}
+.ruler-tick {
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(244, 244, 245, 0.24);
+  transition: height calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              background calc(var(--rn-dur-spring) * var(--rn-slow-scale)) ease;
+}
+.ruler-tick.major { background: rgba(244, 244, 245, 0.62); }
+.ruler-tick.near { background: var(--rn-amber); }
+
+.rn-ruler-thumb {
+  position: absolute;
+  top: 52px;
+  left: 35%;
+  height: 116px;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left calc(160ms * var(--rn-slow-scale)) ease-out;
+}
+.thumb-stem {
+  width: 2px;
+  height: 100%;
+  margin: 0 auto;
+  background: var(--rn-amber);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+}
+.thumb-pill {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--rn-amber);
+  color: var(--rn-bg);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rn-precision-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.prec-btn {
+  border: 1px solid var(--rn-line);
+  background: #17171b;
+  color: var(--rn-muted);
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.prec-btn.is-active { border-color: var(--rn-amber); color: var(--rn-amber); background: rgba(245, 158, 11, 0.12); }
+
+.rn-scrub-input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rn-label { font-family: ui-monospace, monospace; font-size: 11px; color: var(--rn-muted); }
+#scrubSlider { width: 100%; accent-color: var(--rn-amber); }
+
+/* Flashlight Tabs Array */
+.rn-array-section {
+  background: var(--rn-panel);
+  border: 1px solid var(--rn-line);
+  border-radius: var(--rn-radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rn-array-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rn-array-head h2 { margin: 2px 0 0; font-size: 17px; }
+.rn-tab-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.fl-tab {
+  border: 1px solid var(--rn-line);
+  background: #18181c;
+  color: var(--rn-muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fl-tab.is-active { background: var(--rn-ink); color: var(--rn-bg); border-color: var(--rn-ink); }
+
+.rn-flash-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rn-gap);
+}
+.rn-flash-card {
+  position: relative;
+  border: 1px solid var(--rn-line);
+  border-radius: 12px;
+  padding: 16px;
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 158, 11, 0.14), transparent 70%),
+    #111114;
+  transition: transform calc(var(--rn-dur-spring) * var(--rn-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease;
+}
+.rn-flash-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+.rn-flash-card.is-hidden { display: none; }
+.fc-top { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 11px; color: var(--rn-muted); }
+.fc-top code { color: var(--rn-amber); }
+.rn-flash-card h3 { margin: 10px 0 6px; font-size: 15px; }
+.rn-flash-card p { margin: 0; font-size: 12.5px; color: var(--rn-muted); }
+
+.rn-dialog {
+  border: 1px solid var(--rn-line);
+  border-radius: var(--rn-radius);
+  background: var(--rn-panel);
+  color: var(--rn-ink);
+  padding: 20px;
+  width: min(520px, 92vw);
+}
+.rn-dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+.rn-dlg-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.rn-dlg-hd h3 { margin: 0; font-size: 16px; }
+.rn-dlg-desc { margin: 0 0 12px; color: var(--rn-muted); font-size: 13px; }
+.rn-dlg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.dlg-stat { padding: 10px; border: 1px solid var(--rn-line); border-radius: 9px; background: #0e0e10; display: flex; flex-direction: column; gap: 4px; }
+.dlg-stat span { font-size: 11px; color: var(--rn-muted); }
+.dlg-stat code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--rn-amber); }
+.rn-dlg-ft { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+.kaiwu-eu-highlight {
+  outline: 2px solid var(--rn-amber) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2) !important;
+}
+
+@media (max-width: 980px) {
+  .rn-stage-grid { grid-template-columns: 1fr; }
+  .rn-flash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .rn-main { padding: 12px 14px 32px; }
+  .rn-topbar { grid-template-columns: 1fr; }
+  .rn-flash-grid, .rn-dlg-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="rn-body">
+  <div id="viewport" class="rn-page" data-page="radial" data-slow="1" data-eu-id="eu_L0_rn_workspace">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_rn_skip_entry">Skip to Lab Stage</a>
+
+    <main id="mainStage" class="rn-main" data-eu-id="eu_L1_rn_stage">
+      <div class="rn-container">
+        <header class="rn-topbar" data-eu-id="eu_L3_rn_topbar">
+          <div class="rn-brand">
+            <span class="rn-dot" aria-hidden="true"></span>
+            <div class="rn-brand-copy">
+              <strong>CRAFT</strong>
+              <span>rauno.me/craft · Motion Experiments</span>
+            </div>
+          </div>
+
+          <nav class="rn-nav" aria-label="Experiment Mode">
+            <button type="button" class="rn-nav-btn is-active" data-route="radial" role="tab" aria-selected="true">Radial Menu</button>
+            <button type="button" class="rn-nav-btn" data-route="precision" role="tab" aria-selected="false">Adaptive Precision</button>
+            <button type="button" class="rn-nav-btn" data-route="flashlight" role="tab" aria-selected="false">Flashlight</button>
+          </nav>
+
+          <div class="rn-slowmo-wrap" data-eu-id="eu_L4_rn_slowmo_ctrl">
+            <button type="button" id="slowMoBtn" class="rn-slow-btn" aria-pressed="false">
+              <span class="rn-slow-led" aria-hidden="true"></span>
+              <span>Toggle Slow Motion</span>
+              <code id="slowRateTag" class="rn-rate-tag">1.0x</code>
+            </button>
+            <button type="button" id="openInspectorBtn" class="rn-btn-ghost">Curves</button>
+          </div>
+        </header>
+
+        <section class="rn-hero-head">
+          <div class="rn-hero-title">
+            <span class="rn-eyebrow">VERCEL DESIGN ENGINEERING · INTERACTION PROTOTYPES</span>
+            <h1>Tactile interfaces built with spring physics and zero latency.</h1>
+          </div>
+          <div class="rn-hero-telemetry">
+            <div class="rn-metric">
+              <span>TIMESCALE</span>
+              <strong id="timescaleReadout">1.00x (280ms)</strong>
+            </div>
+            <div class="rn-metric">
+              <span>PRECISION TIER</span>
+              <strong id="precisionTierReadout">5 min / step</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="rn-stage-grid" data-eu-id="eu_L3_rn_motion_stage">
+          <article class="rn-card rn-radial-card">
+            <div class="rn-card-hd">
+              <div>
+                <span class="rn-card-tag">PROTOTYPE 01</span>
+                <h2>Polar Radial Menu</h2>
+              </div>
+              <div class="rn-card-actions">
+                <span id="radialReadout" class="rn-mono-pill">Sector: Play / 0deg</span>
+                <button type="button" id="toggleRadialBtn" class="rn-btn-accent">Open Dial</button>
+              </div>
+            </div>
+
+            <div id="radialArena" class="rn-radial-arena" tabindex="0" role="application" aria-label="Polar Radial Menu Arena">
+              <div class="rn-radial-rings" aria-hidden="true">
+                <div class="ring ring-outer"></div>
+                <div class="ring ring-inner"></div>
+              </div>
+              <div id="radialBeam" class="rn-radial-beam" aria-hidden="true"></div>
+              <div id="radialSectors" class="rn-radial-sectors"></div>
+              <button type="button" id="radialCoreBtn" class="rn-radial-core" aria-expanded="true">
+                <span class="core-kbd">HOLD / CLICK</span>
+                <strong id="radialCoreLabel">Command</strong>
+              </button>
+            </div>
+            <p class="rn-card-foot">Move pointer or click center hub to sweep across 8 polar actions with spring overshoot damping.</p>
+          </article>
+
+          <article class="rn-card rn-precision-card" data-eu-id="eu_L4_rn_precision_ruler">
+            <div class="rn-card-hd">
+              <div>
+                <span class="rn-card-tag">PROTOTYPE 02</span>
+                <h2>Adaptive Precision Scrubber</h2>
+              </div>
+              <div class="rn-card-actions">
+                <span id="scrubberTime" class="rn-mono-pill">14:25 · 5m snap</span>
+              </div>
+            </div>
+
+            <div id="precisionTrack" class="rn-precision-track" aria-label="Adaptive Precision Time Scrubber">
+              <div class="rn-ruler-header">
+                <span>DRAG HORIZONTALLY · PULL DOWN FOR 1M PRECISION</span>
+                <span id="precisionDepthLbl" class="rn-depth-lbl">Normal (5m)</span>
+              </div>
+              <div class="rn-ruler-scale" id="rulerTicks"></div>
+              <div id="rulerThumb" class="rn-ruler-thumb">
+                <div class="thumb-stem"></div>
+                <div class="thumb-pill" id="thumbPill">14:25</div>
+              </div>
+              <div class="rn-precision-presets">
+                <button type="button" class="prec-btn" data-tier="coarse">15m Coarse</button>
+                <button type="button" class="prec-btn is-active" data-tier="medium">5m Medium</button>
+                <button type="button" class="prec-btn" data-tier="fine">1m Fine</button>
+              </div>
+            </div>
+
+            <div class="rn-scrub-input-row">
+              <label for="scrubSlider" class="rn-label">Timeline Scrubbing Position</label>
+              <input id="scrubSlider" type="range" min="780" max="1020" value="865" step="1">
+            </div>
+          </article>
+        </section>
+
+        <section class="rn-array-section" data-eu-id="eu_L3_rn_flashlight_array">
+          <div class="rn-array-head" data-eu-id="eu_L4_rn_array_feat">
+            <div>
+              <span class="rn-card-tag">PROTOTYPE 03 · FLASHLIGHT TABS</span>
+              <h2>Proximity Spotlight Array</h2>
+            </div>
+            <div class="rn-tab-pills" id="flashTabs">
+              <button type="button" class="fl-tab is-active" data-fl="all">All Cards</button>
+              <button type="button" class="fl-tab" data-fl="gestures">Gestures</button>
+              <button type="button" class="fl-tab" data-fl="controls">Controls</button>
+            </div>
+          </div>
+
+          <div class="rn-flash-grid" id="flashGrid">
+            <article class="rn-flash-card" data-group="controls">
+              <div class="fc-top"><span>01</span><code>Combobox</code></div>
+              <h3>Fluid Keyboard Filtering</h3>
+              <p>Type-ahead spring list transitions with height morphing and instant focus restoration.</p>
+            </article>
+            <article class="rn-flash-card" data-group="gestures">
+              <div class="fc-top"><span>02</span><code>Wheel Input</code></div>
+              <h3>Inertia Detent Physics</h3>
+              <p>Scroll-velocity quantized ticks with subtle tactile overshoot at boundary stops.</p>
+            </article>
+            <article class="rn-flash-card" data-group="controls">
+              <div class="fc-top"><span>03</span><code>Graph Slider</code></div>
+              <h3>Bezier Curve Scrubber</h3>
+              <p>Continuous path evaluation synced directly with live numeric readout telemetry.</p>
+            </article>
+            <article class="rn-flash-card" data-group="gestures">
+              <div class="fc-top"><span>04</span><code>Fractional Slider</code></div>
+              <h3>Sub-pixel Damped Rail</h3>
+              <p>Magnetic snap-points that yield smoothly when dragged past threshold velocity.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="inspectorDialog" class="rn-dialog" data-eu-id="eu_L3_rn_inspector_dialog" aria-labelledby="dlgTitle">
+      <div class="rn-dlg-hd">
+        <h3 id="dlgTitle">Spring Physics Parameters</h3>
+        <button type="button" id="closeDlgBtn" class="rn-btn-ghost">Close</button>
+      </div>
+      <div class="rn-dlg-body">
+        <p class="rn-dlg-desc">Measured motion tokens isolated from transient overshoot frames in Rauno Craft prototypes:</p>
+        <div class="rn-dlg-grid">
+          <div class="dlg-stat"><span>Base Curve</span><code>cubic-bezier(0.22, 1, 0.36, 1)</code></div>
+          <div class="dlg-stat"><span>Slow-Mo Multiplier</span><code id="dlgSlowVal">1.00x (280ms)</code></div>
+          <div class="dlg-stat"><span>Radial Sectors</span><code>8 × 45deg Polar</code></div>
+          <div class="dlg-stat"><span>Precision Tiers</span><code>15m / 5m / 1m Vertical Map</code></div>
+        </div>
+      </div>
+      <div class="rn-dlg-ft">
+        <button type="button" id="toggleSlowFromDlg" class="rn-btn-accent">Flip Slow Motion & Apply</button>
+      </div>
+    </dialog>
+  </div>
+  <script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const navBtns = Array.from(document.querySelectorAll('.rn-nav-btn'));
+  const slowMoBtn = document.getElementById('slowMoBtn');
+  const slowRateTag = document.getElementById('slowRateTag');
+  const timescaleReadout = document.getElementById('timescaleReadout');
+  const precisionTierReadout = document.getElementById('precisionTierReadout');
+
+  const radialArena = document.getElementById('radialArena');
+  const radialSectors = document.getElementById('radialSectors');
+  const radialBeam = document.getElementById('radialBeam');
+  const radialCoreBtn = document.getElementById('radialCoreBtn');
+  const radialCoreLabel = document.getElementById('radialCoreLabel');
+  const radialReadout = document.getElementById('radialReadout');
+  const toggleRadialBtn = document.getElementById('toggleRadialBtn');
+
+  const precisionTrack = document.getElementById('precisionTrack');
+  const rulerTicks = document.getElementById('rulerTicks');
+  const rulerThumb = document.getElementById('rulerThumb');
+  const thumbPill = document.getElementById('thumbPill');
+  const scrubberTime = document.getElementById('scrubberTime');
+  const precisionDepthLbl = document.getElementById('precisionDepthLbl');
+  const scrubSlider = document.getElementById('scrubSlider');
+  const precBtns = Array.from(document.querySelectorAll('.prec-btn'));
+
+  const flashGrid = document.getElementById('flashGrid');
+  const flTabs = Array.from(document.querySelectorAll('.fl-tab'));
+  const flashCards = Array.from(document.querySelectorAll('.rn-flash-card'));
+
+  const dialog = document.getElementById('inspectorDialog');
+  const openInspectorBtn = document.getElementById('openInspectorBtn');
+  const closeDlgBtn = document.getElementById('closeDlgBtn');
+  const toggleSlowFromDlg = document.getElementById('toggleSlowFromDlg');
+  const dlgSlowVal = document.getElementById('dlgSlowVal');
+
+  const SECTORS = ['Play', 'Bookmark', 'Inspect', 'Split', 'Mirror', 'Export', 'Freeze', 'Reset'];
+  let slowMo = false;
+  let radialOpen = true;
+  let selectedSectorIdx = 0;
+  let tier = 'medium';
+  let scrubMinutes = 865;
+  let lastTriggerEl = openInspectorBtn;
+
+  function navigate(route) {
+    const target = route || 'radial';
+    viewport.dataset.page = target;
+    navBtns.forEach((b) => {
+      const on = b.dataset.route === target;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (target === 'radial') {
+      setRadialOpen(true);
+    } else if (target === 'precision') {
+      setPrecisionTier('fine');
+    }
+  }
+
+  function setSlowMotion(flag) {
+    slowMo = Boolean(flag);
+    const scale = slowMo ? 4 : 1;
+    document.documentElement.style.setProperty('--rn-slow-scale', String(scale));
+    viewport.dataset.slow = slowMo ? '0.25' : '1';
+    slowMoBtn.setAttribute('aria-pressed', slowMo ? 'true' : 'false');
+    slowRateTag.textContent = slowMo ? '0.25x' : '1.0x';
+    const label = slowMo ? '0.25x (1120ms)' : '1.00x (280ms)';
+    timescaleReadout.textContent = label;
+    dlgSlowVal.textContent = label;
+  }
+
+  function buildRadialSectors() {
+    const radius = 122;
+    radialSectors.innerHTML = SECTORS.map((name, idx) => {
+      const deg = idx * 45 - 90;
+      const rad = (deg * Math.PI) / 180;
+      const x = Math.round(Math.cos(rad) * radius);
+      const y = Math.round(Math.sin(rad) * radius);
+      const cls = idx === selectedSectorIdx ? 'rn-sector-node is-selected' : 'rn-sector-node';
+      return `<button type="button" class="${cls}" data-idx="${idx}" style="--sx:${x}px;--sy:${y}px">${name}</button>`;
+    }).join('');
+    syncRadialSelection(selectedSectorIdx);
+  }
+
+  function syncRadialSelection(idx) {
+    selectedSectorIdx = ((idx % SECTORS.length) + SECTORS.length) % SECTORS.length;
+    const deg = selectedSectorIdx * 45 - 90;
+    radialBeam.style.transform = `rotate(${deg}deg)`;
+    radialCoreLabel.textContent = SECTORS[selectedSectorIdx];
+    radialReadout.textContent = `Sector: ${SECTORS[selectedSectorIdx]} / ${selectedSectorIdx * 45}deg`;
+    radialSectors.querySelectorAll('.rn-sector-node').forEach((node) => {
+      const on = Number(node.dataset.idx) === selectedSectorIdx;
+      node.classList.toggle('is-selected', on);
+      node.style.setProperty('--ssc', on ? '1.12' : '1');
+    });
+  }
+
+  function setRadialOpen(open) {
+    radialOpen = Boolean(open);
+    radialArena.classList.toggle('is-closed', !radialOpen);
+    radialCoreBtn.setAttribute('aria-expanded', radialOpen ? 'true' : 'false');
+    toggleRadialBtn.textContent = radialOpen ? 'Close Dial' : 'Open Dial';
+  }
+
+  function setPrecisionTier(nextTier) {
+    tier = nextTier;
+    precBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.tier === tier));
+    const step = tier === 'fine' ? 1 : tier === 'medium' ? 5 : 15;
+    scrubSlider.step = String(step);
+    precisionDepthLbl.textContent = tier === 'fine' ? 'High Precision (1m)' : tier === 'medium' ? 'Normal (5m)' : 'Coarse (15m)';
+    precisionTierReadout.textContent = `${step} min / step`;
+    renderScrubberTicks();
+    updateScrubber(scrubMinutes);
+  }
+
+  function renderScrubberTicks() {
+    const count = tier === 'fine' ? 49 : tier === 'medium' ? 33 : 17;
+    const html = [];
+    for (let i = 0; i < count; i++) {
+      const major = i % 4 === 0;
+      const baseH = major ? 62 : tier === 'fine' ? 42 : 28;
+      html.push(`<div class="ruler-tick${major ? ' major' : ''}" data-tick="${i}" style="height:${baseH}px"></div>`);
+    }
+    rulerTicks.innerHTML = html.join('');
+  }
+
+  function updateScrubber(mins) {
+    const step = tier === 'fine' ? 1 : tier === 'medium' ? 5 : 15;
+    const snapped = Math.round(mins / step) * step;
+    scrubMinutes = Math.max(780, Math.min(1020, snapped));
+    scrubSlider.value = String(scrubMinutes);
+    const pct = ((scrubMinutes - 780) / (1020 - 780)) * 100;
+    const clampedPct = Math.max(6, Math.min(94, pct));
+    rulerThumb.style.left = `${clampedPct}%`;
+    const hh = String(Math.floor(scrubMinutes / 60)).padStart(2, '0');
+    const mm = String(scrubMinutes % 60).padStart(2, '0');
+    const timeStr = `${hh}:${mm}`;
+    thumbPill.textContent = timeStr;
+    scrubberTime.textContent = `${timeStr} · ${step}m snap`;
+
+    const ticks = Array.from(rulerTicks.querySelectorAll('.ruler-tick'));
+    const nearestIdx = Math.round((pct / 100) * Math.max(1, ticks.length - 1));
+    ticks.forEach((tk, idx) => {
+      const dist = Math.abs(idx - nearestIdx);
+      const isMajor = tk.classList.contains('major');
+      const base = isMajor ? 58 : 28;
+      const boost = Math.max(0, 24 - dist * 7);
+      tk.style.height = `${base + boost}px`;
+      tk.classList.toggle('near', dist <= 1);
+    });
+  }
+
+  navBtns.forEach((btn) => btn.addEventListener('click', () => navigate(btn.dataset.route)));
+  slowMoBtn.addEventListener('click', () => setSlowMotion(!slowMo));
+
+  radialSectors.addEventListener('click', (e) => {
+    const btn = e.target.closest('.rn-sector-node');
+    if (btn) syncRadialSelection(Number(btn.dataset.idx));
+  });
+  radialArena.addEventListener('pointermove', (e) => {
+    if (!radialOpen) return;
+    const rect = radialArena.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    if (Math.hypot(dx, dy) < 28) return;
+    let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    if (angle < 0) angle += 360;
+    syncRadialSelection(Math.round(angle / 45) % SECTORS.length);
+  });
+  radialCoreBtn.addEventListener('click', () => setRadialOpen(!radialOpen));
+  toggleRadialBtn.addEventListener('click', () => setRadialOpen(!radialOpen));
+
+  precisionTrack.addEventListener('pointermove', (e) => {
+    if (e.buttons !== 1) return;
+    const rect = precisionTrack.getBoundingClientRect();
+    const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const relY = e.clientY - rect.top;
+    if (relY > rect.height * 0.68) setPrecisionTier('fine');
+    else if (relY > rect.height * 0.42) setPrecisionTier('medium');
+    else setPrecisionTier('coarse');
+    updateScrubber(Math.round(780 + relX * 240));
+  });
+  precBtns.forEach((btn) => btn.addEventListener('click', () => setPrecisionTier(btn.dataset.tier)));
+  scrubSlider.addEventListener('input', () => updateScrubber(Number(scrubSlider.value)));
+
+  flTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const f = tab.dataset.fl;
+      flTabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+      flashCards.forEach((card) => card.classList.toggle('is-hidden', f !== 'all' && card.dataset.group !== f));
+    });
+  });
+
+  flashGrid.addEventListener('pointermove', (e) => {
+    flashCards.forEach((card) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+
+  openInspectorBtn.addEventListener('click', () => {
+    lastTriggerEl = openInspectorBtn;
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+  });
+  closeDlgBtn.addEventListener('click', () => dialog && dialog.close());
+  toggleSlowFromDlg.addEventListener('click', () => {
+    setSlowMotion(!slowMo);
+    dialog.close();
+  });
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-eu-id]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-eu-id]');
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('.kaiwu-eu-highlight,[data-kaiwu-active]').forEach((n) => {
+        n.classList.remove('kaiwu-eu-highlight');
+        n.removeAttribute('data-kaiwu-active');
+      });
+      const node =
+        document.querySelector(`[data-eu-id="${msg.eu_id}"]`) ||
+        (msg.fallback_eu_id ? document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`) : null);
+      if (node) {
+        node.classList.add('kaiwu-eu-highlight');
+        node.setAttribute('data-kaiwu-active', 'true');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (msg.action === 'normal') {
+        setSlowMotion(false);
+        navigate('radial');
+      } else if (msg.action === 'radial_demo') {
+        setRadialOpen(true);
+        syncRadialSelection((selectedSectorIdx + 2) % SECTORS.length);
+      } else if (msg.action === 'toggle_slowmo') {
+        setSlowMotion(true);
+        navigate('precision');
+      }
+    }
+  });
+
+  buildRadialSectors();
+  setPrecisionTier('medium');
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One dataset. 12 charts. — UI Moments</title>
+  <style>
+:root {
+  --dc-bg: #050508;
+  --dc-surface: #0b0b11;
+  --dc-line: #1f202c;
+  --dc-ink: #f6f7fb;
+  --dc-muted: #7f8296;
+  --dc-blue: #4c63ff;
+  --dc-violet: #9e5ef0;
+  --dc-pink: #f16795;
+  --dc-gold: #fbbc52;
+  --dc-font-h1: clamp(22px, 2.3vw, 31px);
+  --dc-font-mono: 11px;
+  --dc-font-body: 13.5px;
+  --dc-radius: 16px;
+  --dc-gap: 12px;
+  --dc-dur-morph: 420ms;
+  --dc-slow-scale: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--dc-bg);
+  color: var(--dc-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--dc-font-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--dc-ink);
+  color: var(--dc-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.dc-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 780px 340px at 50% 0%, rgba(158, 94, 240, 0.12), transparent 72%),
+    var(--dc-bg);
+}
+
+.dc-main { padding: 18px 22px 42px; }
+
+.dc-container {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--dc-gap) + 6px);
+}
+
+/* Topbar */
+.dc-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dc-gap);
+  padding: 12px 16px;
+  background: rgba(11, 11, 17, 0.9);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius);
+  backdrop-filter: blur(12px);
+}
+
+.dc-brand { display: flex; flex-direction: column; gap: 3px; }
+.dc-title {
+  margin: 0;
+  font-size: var(--dc-font-h1);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.dc-subtitle {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  letter-spacing: 0.16em;
+  color: var(--dc-muted);
+}
+
+.dc-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.dc-nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dc-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color calc(var(--dc-dur-morph) * 0.6 * var(--dc-slow-scale)) ease,
+              background calc(var(--dc-dur-morph) * 0.6 * var(--dc-slow-scale)) ease,
+              border-color calc(var(--dc-dur-morph) * 0.6 * var(--dc-slow-scale)) ease;
+}
+.dc-nav-btn:hover { color: var(--dc-ink); background: rgba(255, 255, 255, 0.05); }
+.dc-nav-btn.is-active {
+  color: var(--dc-ink);
+  background: linear-gradient(135deg, rgba(76, 99, 255, 0.24), rgba(241, 103, 149, 0.22), rgba(251, 188, 82, 0.22));
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.dc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dc-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--dc-line);
+  background: var(--dc-surface);
+  color: var(--dc-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform calc(var(--dc-dur-morph) * 0.45 * var(--dc-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 160ms ease;
+}
+.dc-ctrl-btn:hover { border-color: #3d4056; }
+.dc-ctrl-btn:active { transform: scale(0.96); }
+.dc-ctrl-btn.is-on {
+  border-color: rgba(251, 188, 82, 0.5);
+  box-shadow: 0 0 18px rgba(241, 103, 149, 0.16);
+}
+.dc-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #484a5e;
+}
+.dc-ctrl-btn.is-on .dc-led {
+  background: linear-gradient(135deg, var(--dc-blue), var(--dc-pink), var(--dc-gold));
+  box-shadow: 0 0 8px var(--dc-gold);
+}
+.dc-rate-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--dc-gold);
+}
+
+/* Main Stage Shell */
+.dc-stage-shell {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--dc-gap) + 4px);
+}
+
+/* Hero Spotlight Chart */
+.dc-hero-stage {
+  background: radial-gradient(circle at 50% 42%, rgba(158, 94, 240, 0.08), var(--dc-surface) 64%);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius);
+  padding: 18px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dc-hero-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.dc-hero-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.dc-hero-svg .dc-datum {
+  cursor: pointer;
+  transition: filter 160ms ease;
+}
+.dc-hero-svg .dc-datum:hover {
+  filter: brightness(1.22) drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
+}
+
+.dc-tooltip {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #09090d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 18px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: left, top;
+}
+.dc-tt-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #8a8d9e;
+}
+
+.dc-hero-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dc-hero-caption h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.dc-hero-caption span {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  letter-spacing: 0.16em;
+  color: var(--dc-muted);
+}
+
+.dc-hero-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dc-step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--dc-line);
+  background: #08080d;
+  color: var(--dc-ink);
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.dc-step-btn:hover { border-color: var(--dc-violet); }
+.dc-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--dc-muted);
+  min-width: 58px;
+  text-align: center;
+}
+.dc-counter strong { color: var(--dc-ink); }
+
+.dc-progress-bar {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+.dc-seg {
+  height: 12px;
+  border: 0;
+  background: transparent;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.dc-seg i {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 99px;
+  background: #232432;
+  overflow: hidden;
+  transition: background 180ms ease;
+}
+.dc-seg i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(var(--seg-fill, 0));
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+.dc-seg:hover i { background: #464962; }
+.dc-seg.is-on i { background: rgba(255, 255, 255, 0.24); }
+
+/* 3x4 Independent Chart EU Matrix */
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--dc-gap);
+}
+
+.dc-card {
+  position: relative;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius);
+  background: linear-gradient(180deg, #0d0d14 0%, #08080d 100%);
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color calc(var(--dc-dur-morph) * 0.55 * var(--dc-slow-scale)) ease,
+              transform calc(var(--dc-dur-morph) * 0.65 * var(--dc-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms ease;
+}
+.dc-card:hover {
+  border-color: #3a3d55;
+  transform: translateY(-2px);
+}
+.dc-card.is-active {
+  border-color: rgba(251, 188, 82, 0.65);
+  box-shadow: 0 0 0 1px rgba(241, 103, 149, 0.35), 0 12px 26px rgba(0, 0, 0, 0.55);
+}
+.dc-card.is-hidden { display: none; }
+
+.dc-card-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dc-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  color: var(--dc-muted);
+}
+.dc-inspect-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dc-muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0.45;
+  display: grid;
+  place-items: center;
+}
+.dc-card:hover .dc-inspect-btn,
+.dc-inspect-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--dc-ink);
+}
+
+.dc-mini-wrap {
+  width: 100%;
+  min-height: 126px;
+  display: grid;
+  place-items: center;
+}
+.dc-mini-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dc-card-ft {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.dc-card-ft strong { font-size: 13px; color: var(--dc-ink); }
+.dc-card-ft span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--dc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dc-stage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  letter-spacing: 0.16em;
+  color: #5b5e72;
+}
+
+/* Taxonomy & Export Section */
+.dc-catalog-section {
+  background: var(--dc-surface);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dc-catalog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dc-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--dc-muted);
+}
+.dc-catalog-head h2 { margin: 2px 0 0; font-size: 16px; }
+.dc-export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dc-mono-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #06060b;
+  border: 1px solid var(--dc-line);
+  color: var(--dc-muted);
+}
+.dc-family-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--dc-gap);
+}
+.dc-family-card {
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #07070c;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.dc-family-card:hover, .dc-family-card.is-selected {
+  border-color: var(--dc-pink);
+  transform: translateY(-2px);
+}
+.dc-fam-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  color: var(--dc-muted);
+}
+.dc-fam-top code { color: var(--dc-gold); }
+.dc-family-card h3 { margin: 8px 0 6px; font-size: 14px; }
+.dc-family-card p { margin: 0; font-size: 12px; color: var(--dc-muted); line-height: 1.5; }
+
+/* Inspector Dialog */
+.dc-dialog {
+  border: 1px solid #303246;
+  border-radius: var(--dc-radius);
+  background: #0d0d14;
+  color: var(--dc-ink);
+  padding: 18px;
+  width: min(560px, 92vw);
+}
+.dc-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+}
+.dc-dlg-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.dc-dlg-hd h3 { margin: 3px 0 0; font-size: 17px; }
+.dc-dlg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dc-dlg-stat {
+  padding: 10px;
+  border: 1px solid var(--dc-line);
+  border-radius: 10px;
+  background: #07070c;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dc-dlg-stat span { font-size: 11px; color: var(--dc-muted); }
+.dc-dlg-stat code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--dc-font-mono);
+  color: var(--dc-gold);
+}
+.dc-dlg-snippet {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dc-line);
+  background: #050508;
+  color: #cbd0e4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dc-dlg-ft {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kaiwu-eu-highlight {
+  outline: 2px solid var(--dc-gold) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(251, 188, 82, 0.22) !important;
+}
+
+@media (max-width: 1020px) {
+  .dc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dc-family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 740px) {
+  .dc-main { padding: 12px 12px 32px; }
+  .dc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dc-family-grid, .dc-dlg-grid { grid-template-columns: 1fr; }
+  .dc-hero-stage { padding: 12px; }
+  .dc-hero-caption h2 { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="dc-body">
+  <div id="viewport" class="dc-page" data-page="all" data-slow="1" data-cycle="on" data-eu-id="eu_L0_dc_kit">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_dc_skip_entry">Skip to 12 Dynamic Charts</a>
+
+    <main id="mainStage" class="dc-main">
+      <div class="dc-container">
+        <header class="dc-topbar" data-eu-id="eu_L1_dc_header">
+          <div class="dc-brand">
+            <h1 class="dc-title">One dataset. 12 charts.</h1>
+            <span class="dc-subtitle">VISITORS BY HOUR · 24 VALUES · 121.1k TOTAL</span>
+          </div>
+
+          <nav class="dc-nav" data-eu-id="eu_L3_dc_nav_tabs" aria-label="Chart Family Filter">
+            <button type="button" class="dc-nav-btn is-active" data-route="all" role="tab" aria-selected="true">All 12</button>
+            <button type="button" class="dc-nav-btn" data-route="cartesian" role="tab" aria-selected="false">Cartesian</button>
+            <button type="button" class="dc-nav-btn" data-route="polar" role="tab" aria-selected="false">Polar</button>
+            <button type="button" class="dc-nav-btn" data-route="distribution" role="tab" aria-selected="false">Distribution</button>
+            <button type="button" class="dc-nav-btn" data-route="hierarchy" role="tab" aria-selected="false">Hierarchy</button>
+          </nav>
+
+          <div class="dc-controls" data-eu-id="eu_L4_dc_mode_ctrl">
+            <button type="button" id="autoCycleBtn" class="dc-ctrl-btn is-on" aria-pressed="true">
+              <span class="dc-led" aria-hidden="true"></span>
+              <span>Auto Morph</span>
+            </button>
+            <button type="button" id="slowMoBtn" class="dc-ctrl-btn" aria-pressed="false">
+              <span>Slow Mo</span>
+              <code id="slowRateTag" class="dc-rate-tag">1.0x</code>
+            </button>
+            <button type="button" id="openInspectorBtn" class="dc-ctrl-btn">Specs</button>
+          </div>
+        </header>
+
+        <section class="dc-stage-shell" data-eu-id="eu_L1_dc_matrix" aria-label="One Dataset 12 Dynamic Charts Stage">
+          <!-- Hero Interactive Spotlight Stage -->
+          <div class="dc-hero-stage" id="heroStage">
+            <div class="dc-hero-canvas-wrap">
+              <svg id="heroSvg" class="dc-hero-svg" viewBox="0 0 720 380" role="img" aria-label="Active Dynamic Chart"></svg>
+              <div id="heroTooltip" class="dc-tooltip" aria-live="polite">
+                <span id="ttHour">20:00</span>
+                <i class="dc-tt-dot" aria-hidden="true"></i>
+                <strong id="ttVal">9.4k</strong>
+              </div>
+            </div>
+
+            <div class="dc-hero-meta">
+              <div class="dc-hero-caption">
+                <h2 id="heroChartName">Column</h2>
+                <span id="heroChartDesc">COMPARE VALUES ACROSS CATEGORIES</span>
+              </div>
+              <div class="dc-hero-nav">
+                <button type="button" class="dc-step-btn" id="prevChartBtn" aria-label="Previous chart">←</button>
+                <span class="dc-counter" id="heroCounter"><strong>01</strong> / 12</span>
+                <button type="button" class="dc-step-btn" id="nextChartBtn" aria-label="Next chart">→</button>
+              </div>
+            </div>
+
+            <div class="dc-progress-bar" id="progressBar" role="tablist" aria-label="12 Charts Timeline"></div>
+          </div>
+
+          <!-- 12 Independent Chart Component EUs (3 x 4) -->
+          <div id="chartsGrid" class="dc-grid">
+            <article class="dc-card is-active" data-eu-id="eu_L3_dc_c01" data-idx="0" data-id="01" data-name="Column" data-cat="cartesian" data-purpose="COMPARE VALUES ACROSS CATEGORIES">
+              <div class="dc-card-hd"><span class="dc-num">01</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Column chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="0" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Column</strong><span>COMPARE VALUES</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c02" data-idx="1" data-id="02" data-name="Line" data-cat="cartesian" data-purpose="SHOW A TREND OVER TIME">
+              <div class="dc-card-hd"><span class="dc-num">02</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Line chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="1" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Line</strong><span>TREND OVER TIME</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c03" data-idx="2" data-id="03" data-name="Area" data-cat="cartesian" data-purpose="SHOW VOLUME OVER TIME">
+              <div class="dc-card-hd"><span class="dc-num">03</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Area chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="2" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Area</strong><span>VOLUME OVER TIME</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c04" data-idx="3" data-id="04" data-name="Rose" data-cat="polar" data-purpose="REVEAL CYCLICAL PATTERNS">
+              <div class="dc-card-hd"><span class="dc-num">04</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Rose chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="3" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Rose</strong><span>CYCLICAL PATTERNS</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c05" data-idx="4" data-id="05" data-name="Radial bars" data-cat="polar" data-purpose="A COMPACT VIEW OF A CYCLE">
+              <div class="dc-card-hd"><span class="dc-num">05</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Radial bars chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="4" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Radial bars</strong><span>COMPACT CYCLE</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c06" data-idx="5" data-id="06" data-name="Donut" data-cat="polar" data-purpose="SHOW PARTS OF A WHOLE">
+              <div class="dc-card-hd"><span class="dc-num">06</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Donut chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="5" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Donut</strong><span>PARTS OF A WHOLE</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c07" data-idx="6" data-id="07" data-name="Bubbles" data-cat="distribution" data-purpose="COMPARE MAGNITUDE AT A GLANCE">
+              <div class="dc-card-hd"><span class="dc-num">07</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Bubbles chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="6" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Bubbles</strong><span>COMPARE MAGNITUDE</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c08" data-idx="7" data-id="08" data-name="Beeswarm" data-cat="distribution" data-purpose="SHOW HOW VALUES ARE DISTRIBUTED">
+              <div class="dc-card-hd"><span class="dc-num">08</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Beeswarm chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="7" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Beeswarm</strong><span>VALUE DISTRIBUTION</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c09" data-idx="8" data-id="09" data-name="Heatmap" data-cat="distribution" data-purpose="SPOT HOT AND COLD ZONES">
+              <div class="dc-card-hd"><span class="dc-num">09</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Heatmap chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="8" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Heatmap</strong><span>HOT &amp; COLD ZONES</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c10" data-idx="9" data-id="10" data-name="Treemap" data-cat="hierarchy" data-purpose="SHOW PROPORTIONS BY AREA">
+              <div class="dc-card-hd"><span class="dc-num">10</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Treemap chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="9" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Treemap</strong><span>PROPORTIONS BY AREA</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c11" data-idx="10" data-id="11" data-name="Ranked bars" data-cat="hierarchy" data-purpose="RANK FROM HIGHEST TO LOWEST">
+              <div class="dc-card-hd"><span class="dc-num">11</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Ranked bars chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="10" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Ranked bars</strong><span>HIGHEST TO LOWEST</span></div>
+            </article>
+
+            <article class="dc-card" data-eu-id="eu_L3_dc_c12" data-idx="11" data-id="12" data-name="Waterfall" data-cat="hierarchy" data-purpose="SHOW HOW A TOTAL BUILDS UP">
+              <div class="dc-card-hd"><span class="dc-num">12</span><button type="button" class="dc-inspect-btn" aria-label="Inspect Waterfall chart">↗</button></div>
+              <div class="dc-mini-wrap"><svg class="dc-mini-svg" data-chart="11" viewBox="0 0 280 154"></svg></div>
+              <div class="dc-card-ft"><strong>Waterfall</strong><span>CUMULATIVE TOTAL</span></div>
+            </article>
+          </div>
+
+          <footer class="dc-stage-foot">
+            <span>UI MOMENTS</span>
+            <span>@GUANMO_AI</span>
+          </footer>
+        </section>
+
+        <section class="dc-catalog-section" data-eu-id="eu_L1_dc_taxonomy" aria-label="Chart Family Taxonomy and Dataset Export">
+          <div class="dc-catalog-head" data-eu-id="eu_L4_dc_filter_export">
+            <div>
+              <span class="dc-eyebrow">ONE DATASET · 24 HOURLY OBSERVATIONS · 121.1K TOTAL</span>
+              <h2>4 Visualization Families · 12 Verified Chart EUs</h2>
+            </div>
+            <div class="dc-export-actions">
+              <span id="filterSummary" class="dc-mono-pill">Scope: all · 12 charts</span>
+              <button type="button" id="exportCsvBtn" class="dc-ctrl-btn is-on">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="dc-family-grid" id="familyGrid" data-eu-id="eu_L3_dc_catalog_array">
+            <article class="dc-family-card" data-family="cartesian">
+              <div class="dc-fam-top"><span>01</span><code>03 CHARTS</code></div>
+              <h3>Cartesian Time-Series</h3>
+              <p>Column, Line, and Area charts mapping 00:00–23:00 hourly traffic on linear grids with peak tracking.</p>
+            </article>
+            <article class="dc-family-card" data-family="polar">
+              <div class="dc-fam-top"><span>02</span><code>03 CHARTS</code></div>
+              <h3>Polar &amp; Cyclical Rings</h3>
+              <p>Nightingale Rose, Radial bars, and 121.1k Donut ring expressing circadian 24-hour rhythm.</p>
+            </article>
+            <article class="dc-family-card" data-family="distribution">
+              <div class="dc-fam-top"><span>03</span><code>03 CHARTS</code></div>
+              <h3>Density &amp; Distribution</h3>
+              <p>Packed Bubbles, collision-free Beeswarm axis, and 4×6 circadian Heatmap matrix.</p>
+            </article>
+            <article class="dc-family-card" data-family="hierarchy">
+              <div class="dc-fam-top"><span>04</span><code>03 CHARTS</code></div>
+              <h3>Area, Rank &amp; Cumulative</h3>
+              <p>Squarified Treemap, sorted Ranked bars (9.4k → 0.6k), and 120k cumulative Waterfall steps.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="inspectorDialog" class="dc-dialog" data-eu-id="eu_L3_dc_inspector_dialog" aria-labelledby="dlgTitle">
+      <div class="dc-dlg-hd">
+        <div>
+          <span class="dc-eyebrow" id="dlgCode">CHART 01 / 12</span>
+          <h3 id="dlgTitle">Column</h3>
+        </div>
+        <button type="button" id="closeDlgBtn" class="dc-ctrl-btn">Close</button>
+      </div>
+      <div class="dc-dlg-body">
+        <div class="dc-dlg-grid">
+          <div class="dc-dlg-stat"><span>Family</span><code id="dlgCat">cartesian</code></div>
+          <div class="dc-dlg-stat"><span>Purpose</span><code id="dlgPurpose">COMPARE VALUES ACROSS CATEGORIES</code></div>
+          <div class="dc-dlg-stat"><span>Timescale</span><code id="dlgSlowVal">1.00x (420ms)</code></div>
+          <div class="dc-dlg-stat"><span>Dataset</span><code>24 hours · 121.1k total · peak 20:00 (9.4k)</code></div>
+        </div>
+        <pre class="dc-dlg-snippet" id="dlgSnippet"></pre>
+      </div>
+      <div class="dc-dlg-ft">
+        <button type="button" id="copySnippetBtn" class="dc-ctrl-btn">Copy Spec</button>
+        <button type="button" id="toggleSlowFromDlg" class="dc-ctrl-btn is-on">Toggle 0.25x Slow Mo</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  /* Exact 24-hour visitor dataset (sum = 121.1k, peak 20:00 = 9.4k) */
+  const VALUES = [
+    2.1, 1.4, 0.9, 0.7, 0.6, 0.9,
+    1.8, 3.4, 5.2, 6.6, 7.4, 7.1,
+    6.4, 6.8, 7.0, 6.5, 6.1, 6.3,
+    7.2, 8.6, 9.4, 8.7, 6.2, 3.8,
+  ];
+  const TOTAL_K = 121.1;
+  const PEAK_HOUR = 20;
+  const VERTS = 32;
+
+  /* Circadian 24-hour color palette matching the video frames */
+  const COLORS = [
+    "#4c63ff", "#5c5cf8", "#6d5af0", "#7f58ea", "#945ae6", "#b25fd8",
+    "#d163c2", "#ec679b", "#f6786b", "#f98e53", "#fba24f", "#fbb150",
+    "#fbbd52", "#fbb751", "#fba850", "#f88f53", "#f67a63", "#f46c7d",
+    "#ef649a", "#de64c0", "#be64e6", "#8f62ee", "#6364f4", "#4c63ff",
+  ];
+
+  const CHARTS = [
+    { id: "01", name: "Column", cat: "cartesian", purpose: "COMPARE VALUES ACROSS CATEGORIES" },
+    { id: "02", name: "Line", cat: "cartesian", purpose: "SHOW A TREND OVER TIME" },
+    { id: "03", name: "Area", cat: "cartesian", purpose: "SHOW VOLUME OVER TIME" },
+    { id: "04", name: "Rose", cat: "polar", purpose: "REVEAL CYCLICAL PATTERNS" },
+    { id: "05", name: "Radial bars", cat: "polar", purpose: "A COMPACT VIEW OF A CYCLE" },
+    { id: "06", name: "Donut", cat: "polar", purpose: "SHOW PARTS OF A WHOLE" },
+    { id: "07", name: "Bubbles", cat: "distribution", purpose: "COMPARE MAGNITUDE AT A GLANCE" },
+    { id: "08", name: "Beeswarm", cat: "distribution", purpose: "SHOW HOW VALUES ARE DISTRIBUTED" },
+    { id: "09", name: "Heatmap", cat: "distribution", purpose: "SPOT HOT AND COLD ZONES" },
+    { id: "10", name: "Treemap", cat: "hierarchy", purpose: "SHOW PROPORTIONS BY AREA" },
+    { id: "11", name: "Ranked bars", cat: "hierarchy", purpose: "RANK FROM HIGHEST TO LOWEST" },
+    { id: "12", name: "Waterfall", cat: "hierarchy", purpose: "SHOW HOW A TOTAL BUILDS UP" },
+  ];
+
+  const viewport = document.getElementById("viewport");
+  const navBtns = Array.from(document.querySelectorAll(".dc-nav-btn"));
+  const cards = Array.from(document.querySelectorAll(".dc-card"));
+  const familyCards = Array.from(document.querySelectorAll(".dc-family-card"));
+  const heroSvg = document.getElementById("heroSvg");
+  const heroTooltip = document.getElementById("heroTooltip");
+  const ttHour = document.getElementById("ttHour");
+  const ttVal = document.getElementById("ttVal");
+  const heroChartName = document.getElementById("heroChartName");
+  const heroChartDesc = document.getElementById("heroChartDesc");
+  const heroCounter = document.getElementById("heroCounter");
+  const progressBar = document.getElementById("progressBar");
+  const prevChartBtn = document.getElementById("prevChartBtn");
+  const nextChartBtn = document.getElementById("nextChartBtn");
+  const autoCycleBtn = document.getElementById("autoCycleBtn");
+  const slowMoBtn = document.getElementById("slowMoBtn");
+  const slowRateTag = document.getElementById("slowRateTag");
+  const filterSummary = document.getElementById("filterSummary");
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+  const dialog = document.getElementById("inspectorDialog");
+  const openInspectorBtn = document.getElementById("openInspectorBtn");
+  const closeDlgBtn = document.getElementById("closeDlgBtn");
+  const copySnippetBtn = document.getElementById("copySnippetBtn");
+  const toggleSlowFromDlg = document.getElementById("toggleSlowFromDlg");
+  const dlgCode = document.getElementById("dlgCode");
+  const dlgTitle = document.getElementById("dlgTitle");
+  const dlgCat = document.getElementById("dlgCat");
+  const dlgPurpose = document.getElementById("dlgPurpose");
+  const dlgSlowVal = document.getElementById("dlgSlowVal");
+  const dlgSnippet = document.getElementById("dlgSnippet");
+
+  let activeDomain = "all";
+  let activeChartIdx = 0;
+  let hoveredHour = PEAK_HOUR;
+  let slowMo = false;
+  let autoCycle = true;
+  let lastTriggerEl = openInspectorBtn;
+
+  const hrStr = (h) => `${String(h).padStart(2, "0")}:00`;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  /* ==========================================================================
+     UNIFIED 24-VERTEX CLOSED CONTOUR SAMPLERS (ZERO-FLIP CONTINUOUS MORPHING)
+     ========================================================================== */
+  function samplePolylineClosed(poly, count) {
+    const segs = [];
+    let total = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      segs.push({ a, b, len });
+      total += len;
+    }
+    if (total < 1e-4) return Array.from({ length: count }, () => [poly[0][0], poly[0][1]]);
+    const pts = [];
+    for (let k = 0; k < count; k++) {
+      let target = (k / count) * total;
+      let chosen = poly[0];
+      for (const s of segs) {
+        if (target <= s.len || s === segs[segs.length - 1]) {
+          const t = s.len > 1e-5 ? clamp(target / s.len, 0, 1) : 0;
+          chosen = [lerp(s.a[0], s.b[0], t), lerp(s.a[1], s.b[1], t)];
+          break;
+        }
+        target -= s.len;
+      }
+      pts.push(chosen);
+    }
+    return pts;
+  }
+
+  function sampleRoundedRect(x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    const poly = [];
+    const corner = (cx, cy, a0, a1) => {
+      for (let i = 0; i <= 6; i++) {
+        const a = lerp(a0, a1, i / 6);
+        poly.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+      }
+    };
+    poly.push([x + w / 2, y]);
+    corner(x + w - rr, y + rr, -Math.PI / 2, 0);
+    corner(x + w - rr, y + h - rr, 0, Math.PI / 2);
+    corner(x + rr, y + h - rr, Math.PI / 2, Math.PI);
+    corner(x + rr, y + rr, Math.PI, Math.PI * 1.5);
+    return samplePolylineClosed(poly, VERTS);
+  }
+
+  function sampleCircle(cx, cy, r) {
+    const pts = [];
+    for (let k = 0; k < VERTS; k++) {
+      const a = -Math.PI / 2 + (k / VERTS) * Math.PI * 2;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return pts;
+  }
+
+  function sampleAnnularSector(cx, cy, rIn, rOut, a0, a1) {
+    const poly = [];
+    const aMid = (a0 + a1) / 2;
+    const p = (r, a) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    for (let i = 0; i <= 4; i++) poly.push(p(rOut, lerp(aMid, a1, i / 4)));
+    for (let i = 0; i <= 8; i++) poly.push(p(rIn, lerp(a1, a0, i / 8)));
+    for (let i = 0; i <= 4; i++) poly.push(p(rOut, lerp(a0, aMid, i / 4)));
+    return samplePolylineClosed(poly, VERTS);
+  }
+
+  function sampleRotatedCapsule(cx, cy, rIn, rOut, angle, halfThick) {
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const nx = -sin, ny = cos;
+    const x1 = cx + cos * rIn, y1 = cy + sin * rIn;
+    const x2 = cx + cos * rOut, y2 = cy + sin * rOut;
+    const poly = [
+      [x2, y2],
+      [x2 + nx * halfThick, y2 + ny * halfThick],
+      [x1 + nx * halfThick, y1 + ny * halfThick],
+      [x1, y1],
+      [x1 - nx * halfThick, y1 - ny * halfThick],
+      [x2 - nx * halfThick, y2 - ny * halfThick],
+    ];
+    return samplePolylineClosed(poly, VERTS);
+  }
+
+  function ptsToPath(pts) {
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      d += `L${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`;
+    }
+    return d + "Z";
+  }
+
+  /* ---------------- Data Layout Solvers ---------------- */
+  function computeTreemap(x, y, w, h) {
+    const items = VALUES.map((v, i) => ({ h: i, v, c: COLORS[i] })).sort((a, b) => b.v - a.v);
+    const total = items.reduce((s, it) => s + it.v, 0);
+    const rects = [];
+    let rx = x, ry = y, rw = w, rh = h;
+    let rem = items.slice();
+    let remTotal = total;
+
+    while (rem.length > 0) {
+      const horiz = rw >= rh;
+      const shortSide = horiz ? rh : rw;
+      let row = [];
+      let rowSum = 0;
+      let bestWorst = Infinity;
+
+      for (let i = 0; i < rem.length; i++) {
+        const cand = row.concat([rem[i]]);
+        const candSum = rowSum + rem[i].v;
+        const thick = (horiz ? rw : rh) * (candSum / remTotal);
+        let worst = 0;
+        for (const it of cand) {
+          const len = (it.v / candSum) * shortSide;
+          const ratio = Math.max(thick / Math.max(len, 1), len / Math.max(thick, 1));
+          if (ratio > worst) worst = ratio;
+        }
+        if (row.length > 0 && worst > bestWorst) break;
+        row = cand;
+        rowSum = candSum;
+        bestWorst = worst;
+      }
+
+      const thick = (horiz ? rw : rh) * (rowSum / remTotal);
+      let cursor = horiz ? ry : rx;
+      for (const it of row) {
+        const len = (it.v / rowSum) * shortSide;
+        if (horiz) {
+          rects.push({ h: it.h, v: it.v, c: it.c, x: rx, y: cursor, w: thick, ht: len });
+          cursor += len;
+        } else {
+          rects.push({ h: it.h, v: it.v, c: it.c, x: cursor, y: ry, w: len, ht: thick });
+          cursor += len;
+        }
+      }
+      if (horiz) { rx += thick; rw -= thick; }
+      else { ry += thick; rh -= thick; }
+      rem = rem.slice(row.length);
+      remTotal -= rowSum;
+    }
+    return rects;
+  }
+
+  function computeBubbles(cx, cy, maxR) {
+    const items = VALUES.map((v, i) => ({
+      h: i,
+      v,
+      c: COLORS[i],
+      r: Math.max(maxR * 0.23, Math.sqrt(v / 9.4) * maxR),
+    })).sort((a, b) => b.v - a.v);
+
+    const placed = [];
+    for (const item of items) {
+      let bestX = cx, bestY = cy;
+      if (placed.length > 0) {
+        let found = false;
+        for (let dist = 4; dist < maxR * 8 && !found; dist += 2.4) {
+          for (let deg = 0; deg < 360; deg += 15) {
+            const rad = ((deg + item.h * 27) * Math.PI) / 180;
+            const tx = cx + Math.cos(rad) * dist;
+            const ty = cy + Math.sin(rad) * dist;
+            let ok = true;
+            for (const p of placed) {
+              if (Math.hypot(tx - p.x, ty - p.y) < item.r + p.r + 3.2) { ok = false; break; }
+            }
+            if (ok) { bestX = tx; bestY = ty; found = true; break; }
+          }
+        }
+      }
+      placed.push({ ...item, x: bestX, y: bestY });
+    }
+    const xs = placed.map((p) => p.x);
+    const ys = placed.map((p) => p.y);
+    const ox = cx - (Math.min(...xs) + Math.max(...xs)) / 2;
+    const oy = cy - (Math.min(...ys) + Math.max(...ys)) / 2;
+    return placed.map((p) => ({ ...p, x: p.x + ox, y: p.y + oy }));
+  }
+
+  function computeBeeswarm(x0, x1, cy, r) {
+    const pts = VALUES.map((v, i) => ({ h: i, v, c: COLORS[i], x: x0 + (v / 10.0) * (x1 - x0), y: cy }));
+    const placed = [];
+    for (const pt of pts) {
+      let yOff = 0, step = 0;
+      while (step < 40) {
+        const candY = cy + yOff;
+        let hit = false;
+        for (const p of placed) {
+          if (Math.hypot(pt.x - p.x, candY - p.y) < r * 2.15) { hit = true; break; }
+        }
+        if (!hit) { pt.y = candY; break; }
+        step += 1;
+        const mag = Math.ceil(step / 2) * (r * 1.45);
+        yOff = step % 2 === 1 ? -mag : mag;
+      }
+      placed.push(pt);
+    }
+    return placed;
+  }
+
+  /* ---------------- Precompute Hero 12-State Morph Targets ---------------- */
+  const HW = 720, HH = 380, PL = 58, PR = 34, PT = 40, PB = 38;
+  const PW = HW - PL - PR, PH = HH - PT - PB;
+
+  function buildHeroState(chartIdx) {
+    const shapes = new Array(24);
+    const anchors = new Array(24);
+    const opacities = new Array(24).fill(1);
+    const labelsHtml = [];
+    const bgHtml = [];
+    let linePath = "";
+    let areaPath = "";
+
+    const pushCartGrid = (ticks, maxV) => {
+      ticks.forEach((lv) => {
+        const y = PT + PH * (1 - lv / maxV);
+        bgHtml.push(`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${HW - PR}" y2="${y.toFixed(1)}" stroke="#1e2030" stroke-dasharray="3 4"/>`);
+        bgHtml.push(`<text x="${PL - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#5e6278" font-family="ui-monospace,monospace" font-size="10.5">${lv === 0 ? "0" : lv + "k"}</text>`);
+      });
+      [0, 6, 12, 18, 23].forEach((hr) => {
+        const x = PL + ((hr + 0.5) / 24) * PW;
+        bgHtml.push(`<text x="${x.toFixed(1)}" y="${HH - 12}" text-anchor="middle" fill="#5e6278" font-family="ui-monospace,monospace" font-size="10.5">${String(hr).padStart(2, "0")}</text>`);
+      });
+    };
+
+    if (chartIdx === 0) {
+      pushCartGrid([0, 5, 10], 10);
+      const step = PW / 24, bw = step * 0.62;
+      VALUES.forEach((v, i) => {
+        const bh = Math.max(8, (v / 10) * PH);
+        const x = PL + i * step + (step - bw) / 2;
+        const y = PT + PH - bh;
+        shapes[i] = sampleRoundedRect(x, y, bw, bh, bw / 2);
+        anchors[i] = [x + bw / 2, y];
+      });
+    } else if (chartIdx === 1 || chartIdx === 2) {
+      pushCartGrid([0, 5, 10], 10);
+      const pts = VALUES.map((v, i) => [PL + ((i + 0.5) / 24) * PW, PT + PH * (1 - v / 10)]);
+      linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      if (chartIdx === 2) {
+        areaPath = `${linePath} L${pts[23][0].toFixed(1)},${(PT + PH).toFixed(1)} L${pts[0][0].toFixed(1)},${(PT + PH).toFixed(1)} Z`;
+        pts.forEach((p, i) => {
+          bgHtml.push(`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${(PT + PH).toFixed(1)}" stroke="${COLORS[i]}" stroke-opacity="0.22" stroke-width="1"/>`);
+        });
+      }
+      pts.forEach((p, i) => {
+        shapes[i] = sampleCircle(p[0], p[1], 5.6);
+        anchors[i] = [p[0], p[1] - 5];
+      });
+    } else if (chartIdx === 3 || chartIdx === 4) {
+      const cx = HW / 2, cy = HH / 2 + 4, maxR = 148, rIn = 26;
+      [0.5, 1.0].forEach((f) => {
+        bgHtml.push(`<circle cx="${cx}" cy="${cy}" r="${(rIn + (maxR - rIn) * f).toFixed(1)}" fill="none" stroke="#1e2030" stroke-dasharray="3 4"/>`);
+      });
+      [[0, "00"], [6, "06"], [12, "12"], [18, "18"]].forEach(([hr, lbl]) => {
+        const ang = (hr / 24) * Math.PI * 2 - Math.PI / 2;
+        bgHtml.push(`<text x="${(cx + Math.cos(ang) * (maxR + 18)).toFixed(1)}" y="${(cy + Math.sin(ang) * (maxR + 18) + 3).toFixed(1)}" text-anchor="middle" fill="#686c82" font-family="ui-monospace,monospace" font-size="10.5">${lbl}</text>`);
+      });
+      VALUES.forEach((v, i) => {
+        const aMid = ((i + 0.5) / 24) * Math.PI * 2 - Math.PI / 2;
+        const rOut = rIn + (v / 10) * (maxR - rIn);
+        if (chartIdx === 3) {
+          const half = (Math.PI * 2) / 48 - 0.018;
+          shapes[i] = sampleAnnularSector(cx, cy, rIn, rOut, aMid - half, aMid + half);
+        } else {
+          shapes[i] = sampleRotatedCapsule(cx, cy, rIn + 3, Math.max(rIn + 11, rOut), aMid, 4.1);
+        }
+        anchors[i] = [cx + Math.cos(aMid) * rOut, cy + Math.sin(aMid) * rOut];
+      });
+    } else if (chartIdx === 5) {
+      const cx = HW / 2, cy = HH / 2, rOut = 142, rIn = 94;
+      let acc = -Math.PI / 2;
+      VALUES.forEach((v, i) => {
+        const sweep = (v / TOTAL_K) * Math.PI * 2;
+        const a0 = acc + 0.008, a1 = Math.max(a0 + 0.006, acc + sweep - 0.008);
+        const aMid = (a0 + a1) / 2;
+        shapes[i] = sampleAnnularSector(cx, cy, rIn, rOut, a0, a1);
+        anchors[i] = [cx + Math.cos(aMid) * rOut, cy + Math.sin(aMid) * rOut];
+        acc += sweep;
+      });
+      labelsHtml.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="700">121.1k</text>`);
+      labelsHtml.push(`<text x="${cx}" y="${cy + 25}" text-anchor="middle" fill="#7f8296" font-family="ui-monospace,monospace" font-size="10" letter-spacing="2">VISITORS TODAY</text>`);
+    } else if (chartIdx === 6) {
+      const placed = computeBubbles(HW / 2, HH / 2, 34);
+      placed.forEach((p) => {
+        shapes[p.h] = sampleCircle(p.x, p.y, p.r);
+        anchors[p.h] = [p.x, p.y - p.r];
+        if (p.r >= 22) {
+          labelsHtml.push(`<text x="${p.x.toFixed(1)}" y="${(p.y + 3.5).toFixed(1)}" text-anchor="middle" fill="#09090d" font-family="ui-monospace,monospace" font-size="10" font-weight="700" pointer-events="none">${String(p.h).padStart(2, "0")}:00</text>`);
+        }
+      });
+    } else if (chartIdx === 7) {
+      const cy = HH / 2 - 8, r = 11.5;
+      const pts = computeBeeswarm(PL + 10, HW - PR - 10, cy, r);
+      bgHtml.push(`<line x1="${PL}" y1="${(cy + 68).toFixed(1)}" x2="${HW - PR}" y2="${(cy + 68).toFixed(1)}" stroke="#252736"/>`);
+      [0, 2.5, 5, 7.5, 10].forEach((tk) => {
+        const x = PL + 10 + (tk / 10) * (PW - 20);
+        bgHtml.push(`<text x="${x.toFixed(1)}" y="${(cy + 88).toFixed(1)}" text-anchor="middle" fill="#686c82" font-family="ui-monospace,monospace" font-size="10.5">${tk === 0 ? "0" : tk + "k"}</text>`);
+      });
+      bgHtml.push(`<text x="${HW / 2}" y="${(cy + 112).toFixed(1)}" text-anchor="middle" fill="#5e6278" font-family="ui-monospace,monospace" font-size="10" letter-spacing="2">VISITORS PER HOUR</text>`);
+      pts.forEach((p) => {
+        shapes[p.h] = sampleCircle(p.x, p.y, r);
+        anchors[p.h] = [p.x, p.y - r];
+      });
+    } else if (chartIdx === 8) {
+      const cols = 6, rows = 4, gap = 10;
+      const cw = (PW - gap * (cols - 1)) / cols;
+      const ch = (PH - gap * (rows - 1)) / rows;
+      VALUES.forEach((v, i) => {
+        const r = Math.floor(i / cols), c = i % cols;
+        const x = PL + c * (cw + gap), y = PT + r * (ch + gap);
+        if (c === 0) {
+          bgHtml.push(`<text x="${PL - 12}" y="${(y + ch / 2 + 4).toFixed(1)}" text-anchor="end" fill="#686c82" font-family="ui-monospace,monospace" font-size="10.5">${String(i).padStart(2, "0")}</text>`);
+        }
+        shapes[i] = sampleRoundedRect(x, y, cw, ch, 10);
+        opacities[i] = 0.36 + (v / 9.4) * 0.64;
+        anchors[i] = [x + cw / 2, y];
+        labelsHtml.push(`<text x="${(x + cw / 2).toFixed(1)}" y="${(y + ch / 2 + 4).toFixed(1)}" text-anchor="middle" fill="#09090d" font-family="ui-monospace,monospace" font-size="12" font-weight="700" pointer-events="none">${v.toFixed(1)}</text>`);
+      });
+    } else if (chartIdx === 9) {
+      const rects = computeTreemap(PL, PT, PW, PH);
+      const gap = 4;
+      rects.forEach((r) => {
+        const rx = r.x + gap / 2, ry = r.y + gap / 2;
+        const rw = Math.max(4, r.w - gap), rh = Math.max(4, r.ht - gap);
+        shapes[r.h] = sampleRoundedRect(rx, ry, rw, rh, 8);
+        anchors[r.h] = [rx + rw / 2, ry];
+        if (rw > 54 && rh > 34) {
+          labelsHtml.push(`<text x="${(rx + 8).toFixed(1)}" y="${(ry + 17).toFixed(1)}" fill="#09090d" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700" pointer-events="none">${String(r.h).padStart(2, "0")}:00</text>`);
+          labelsHtml.push(`<text x="${(rx + 8).toFixed(1)}" y="${(ry + 30).toFixed(1)}" fill="#1b1c26" font-family="ui-monospace,monospace" font-size="9.5" font-weight="600" pointer-events="none">${r.v.toFixed(1)}k</text>`);
+        }
+      });
+    } else if (chartIdx === 10) {
+      const sorted = VALUES.map((v, i) => ({ h: i, v, c: COLORS[i] })).sort((a, b) => b.v - a.v);
+      const rowH = PH / 24, barH = rowH * 0.68;
+      sorted.forEach((it, rank) => {
+        const y = PT + rank * rowH + (rowH - barH) / 2;
+        const bw = Math.max(8, (it.v / 10) * (PW - 38));
+        bgHtml.push(`<text x="${PL - 8}" y="${(y + barH - 0.5).toFixed(1)}" text-anchor="end" fill="#686c82" font-family="ui-monospace,monospace" font-size="9.5">${String(it.h).padStart(2, "0")}</text>`);
+        labelsHtml.push(`<text x="${(PL + bw + 7).toFixed(1)}" y="${(y + barH - 0.5).toFixed(1)}" fill="#a4a8be" font-family="ui-monospace,monospace" font-size="9.5">${it.v.toFixed(1)}</text>`);
+        shapes[it.h] = sampleRoundedRect(PL, y, bw, barH, barH / 2);
+        anchors[it.h] = [PL + bw / 2, y];
+      });
+    } else if (chartIdx === 11) {
+      pushCartGrid([0, 60, 120], 125);
+      const step = PW / 24, bw = step * 0.58;
+      let acc = 0;
+      VALUES.forEach((v, i) => {
+        const yBot = PT + PH * (1 - acc / 125);
+        acc += v;
+        const yTop = PT + PH * (1 - acc / 125);
+        const bh = Math.max(5, yBot - yTop);
+        const x = PL + i * step + (step - bw) / 2;
+        shapes[i] = sampleRoundedRect(x, yTop, bw, bh, 3.5);
+        anchors[i] = [x + bw / 2, yTop];
+      });
+    }
+
+    return { shapes, anchors, opacities, bgHtml: bgHtml.join(""), labelsHtml: labelsHtml.join(""), linePath, areaPath };
+  }
+
+  const HERO_STATES = CHARTS.map((_, i) => buildHeroState(i));
+
+  /* ---------------- Persistent Hero SVG DOM (24 Morphing Entities) ---------------- */
+  heroSvg.innerHTML = `
+    <defs>
+      <filter id="heroGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="3.4" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <linearGradient id="heroLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#4c63ff"/>
+        <stop offset="28%" stop-color="#ec679b"/>
+        <stop offset="52%" stop-color="#fbbd52"/>
+        <stop offset="82%" stop-color="#be64e6"/>
+        <stop offset="100%" stop-color="#4c63ff"/>
+      </linearGradient>
+    </defs>
+    <g id="heroBgLayer"></g>
+    <path id="heroAreaOverlay" fill="url(#heroLineGrad)" opacity="0"></path>
+    <path id="heroLineOverlay" fill="none" stroke="url(#heroLineGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#heroGlow)" opacity="0"></path>
+    <g id="heroEntities" filter="url(#heroGlow)">
+      ${VALUES.map((_, i) => `<path class="dc-datum" data-h="${i}" fill="${COLORS[i]}"/>`).join("")}
+    </g>
+    <g id="heroLabelLayer"></g>
+    <line id="heroLeader" stroke="#ffffff" stroke-width="1.2" stroke-opacity="0.82"/>
+    <circle id="heroAnchorDot" r="4.2" fill="#050508" stroke="#ffffff" stroke-width="2"/>
+  `;
+
+  const heroBgLayer = document.getElementById("heroBgLayer");
+  const heroAreaOverlay = document.getElementById("heroAreaOverlay");
+  const heroLineOverlay = document.getElementById("heroLineOverlay");
+  const heroLabelLayer = document.getElementById("heroLabelLayer");
+  const heroLeader = document.getElementById("heroLeader");
+  const heroAnchorDot = document.getElementById("heroAnchorDot");
+  const entityPaths = Array.from(document.querySelectorAll("#heroEntities .dc-datum"));
+
+  /* Live morph interpolation state */
+  let curShapes = HERO_STATES[0].shapes.map((s) => s.map((p) => [p[0], p[1]]));
+  let curAnchors = HERO_STATES[0].anchors.map((a) => [a[0], a[1]]);
+  let curOpacities = HERO_STATES[0].opacities.slice();
+
+  let fromShapes = curShapes.map((s) => s.map((p) => [p[0], p[1]]));
+  let fromAnchors = curAnchors.map((a) => [a[0], a[1]]);
+  let fromOpacities = curOpacities.slice();
+
+  let morphStartTs = 0;
+  let morphActive = false;
+  let holdStartTs = performance.now() - 800;
+  const bootTs = performance.now();
+
+  function positionTooltipAt(ax, ay) {
+    ttHour.textContent = hrStr(hoveredHour);
+    ttVal.textContent = `${VALUES[hoveredHour].toFixed(1)}k`;
+    const tx = clamp(ax - (ax > HW * 0.62 ? 52 : -52), 78, HW - 78);
+    const ty = clamp(ay - 34, 24, HH - 36);
+    heroAnchorDot.setAttribute("cx", ax.toFixed(1));
+    heroAnchorDot.setAttribute("cy", ay.toFixed(1));
+    heroLeader.setAttribute("x1", ax.toFixed(1));
+    heroLeader.setAttribute("y1", ay.toFixed(1));
+    heroLeader.setAttribute("x2", tx.toFixed(1));
+    heroLeader.setAttribute("y2", ty.toFixed(1));
+    heroTooltip.style.left = `${((tx / HW) * 100).toFixed(2)}%`;
+    heroTooltip.style.top = `${((ty / HH) * 100).toFixed(2)}%`;
+  }
+
+  function applyCurrentGeometry(globalT) {
+    const target = HERO_STATES[activeChartIdx];
+    const staggerSpan = 0.18;
+    for (let i = 0; i < 24; i++) {
+      const delay = (i / 23) * staggerSpan;
+      const u = easeInOutCubic(clamp((globalT - delay) / (1 - staggerSpan), 0, 1));
+      const fS = fromShapes[i];
+      const tS = target.shapes[i];
+      const cS = curShapes[i];
+      for (let k = 0; k < VERTS; k++) {
+        cS[k][0] = lerp(fS[k][0], tS[k][0], u);
+        cS[k][1] = lerp(fS[k][1], tS[k][1], u);
+      }
+      curAnchors[i][0] = lerp(fromAnchors[i][0], target.anchors[i][0], u);
+      curAnchors[i][1] = lerp(fromAnchors[i][1], target.anchors[i][1], u);
+      curOpacities[i] = lerp(fromOpacities[i], target.opacities[i], u);
+      entityPaths[i].setAttribute("d", ptsToPath(cS));
+      entityPaths[i].setAttribute("fill-opacity", curOpacities[i].toFixed(2));
+    }
+
+    const fade = easeInOutCubic(clamp((globalT - 0.35) / 0.65, 0, 1));
+    heroBgLayer.setAttribute("opacity", fade.toFixed(2));
+    heroLabelLayer.setAttribute("opacity", fade.toFixed(2));
+    if (target.linePath) {
+      heroLineOverlay.setAttribute("d", target.linePath);
+      heroLineOverlay.setAttribute("opacity", fade.toFixed(2));
+    } else {
+      heroLineOverlay.setAttribute("opacity", "0");
+    }
+    if (target.areaPath) {
+      heroAreaOverlay.setAttribute("d", target.areaPath);
+      heroAreaOverlay.setAttribute("opacity", (fade * 0.28).toFixed(2));
+    } else {
+      heroAreaOverlay.setAttribute("opacity", "0");
+    }
+
+    const a = curAnchors[hoveredHour] || curAnchors[PEAK_HOUR];
+    positionTooltipAt(a[0], a[1]);
+  }
+
+  function updateProgressSegments(fillFrac) {
+    const segs = progressBar.querySelectorAll(".dc-seg");
+    segs.forEach((b, i) => {
+      const on = i === activeChartIdx;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", String(on));
+      b.style.setProperty("--seg-fill", on ? fillFrac.toFixed(3) : i < activeChartIdx ? "0" : "0");
+    });
+  }
+
+  function selectChart(idx, immediate) {
+    const nextIdx = ((idx % CHARTS.length) + CHARTS.length) % CHARTS.length;
+    fromShapes = curShapes.map((s) => s.map((p) => [p[0], p[1]]));
+    fromAnchors = curAnchors.map((a) => [a[0], a[1]]);
+    fromOpacities = curOpacities.slice();
+
+    activeChartIdx = nextIdx;
+    const meta = CHARTS[activeChartIdx];
+    const target = HERO_STATES[activeChartIdx];
+    heroChartName.textContent = meta.name;
+    heroChartDesc.textContent = meta.purpose;
+    heroCounter.innerHTML = `<strong>${meta.id}</strong> / 12`;
+    heroBgLayer.innerHTML = target.bgHtml;
+    heroLabelLayer.innerHTML = target.labelsHtml;
+
+    cards.forEach((c) => c.classList.toggle("is-active", Number(c.dataset.idx) === activeChartIdx));
+
+    morphStartTs = performance.now();
+    holdStartTs = morphStartTs;
+    if (immediate) {
+      morphActive = false;
+      applyCurrentGeometry(1);
+      updateProgressSegments(1);
+    } else {
+      morphActive = true;
+      updateProgressSegments(0.05);
+    }
+  }
+
+  /* ---------------- 60fps Master Morph & Auto-Cycle Loop ---------------- */
+  function frameLoop(now) {
+    const morphDur = slowMo ? 3200 : 880;
+    const holdDur = slowMo ? 3400 : 1280;
+
+    if (morphActive) {
+      const t = clamp((now - morphStartTs) / morphDur, 0, 1);
+      applyCurrentGeometry(t);
+      if (t >= 1) {
+        morphActive = false;
+        holdStartTs = now;
+      }
+      if (autoCycle) {
+        updateProgressSegments((t * morphDur) / (morphDur + holdDur));
+      } else {
+        updateProgressSegments(1);
+      }
+    } else if (autoCycle) {
+      const elapsed = now - holdStartTs;
+      const totalCycle = morphDur + holdDur;
+      updateProgressSegments(clamp((morphDur + elapsed) / totalCycle, 0, 1));
+      if (elapsed >= holdDur) {
+        const visibleIdxs = CHARTS.map((c, i) => (activeDomain === "all" || c.cat === activeDomain ? i : -1)).filter((i) => i >= 0);
+        if (visibleIdxs.length > 1) {
+          const pos = visibleIdxs.indexOf(activeChartIdx);
+          selectChart(visibleIdxs[(pos + 1) % visibleIdxs.length], false);
+        } else {
+          holdStartTs = now;
+        }
+      }
+    } else {
+      updateProgressSegments(1);
+    }
+
+    requestAnimationFrame(frameLoop);
+  }
+
+  /* ---------------- Mini Card Static SVG Renderer (12 Independent Cards) ---------------- */
+  function renderMiniSvg(svgEl, chartIdx) {
+    const state = HERO_STATES[chartIdx];
+    const parts = [
+      `<g transform="scale(0.3889, 0.4052)">`,
+      state.areaPath ? `<path d="${state.areaPath}" fill="url(#heroLineGrad)" opacity="0.28"/>` : "",
+      state.linePath ? `<path d="${state.linePath}" fill="none" stroke="url(#heroLineGrad)" stroke-width="4.5" stroke-linecap="round"/>` : "",
+    ];
+    for (let i = 0; i < 24; i++) {
+      parts.push(`<path d="${ptsToPath(state.shapes[i])}" fill="${COLORS[i]}" fill-opacity="${state.opacities[i].toFixed(2)}"/>`);
+    }
+    if (chartIdx === 5) {
+      parts.push(`<text x="360" y="198" text-anchor="middle" fill="#ffffff" font-size="36" font-weight="700">121.1k</text>`);
+    }
+    parts.push("</g>");
+    svgEl.innerHTML = parts.join("");
+  }
+
+  /* ---------------- Navigation & Filter (TRIGGERS_STATE / FILTERS_VIEW) ---------------- */
+  function navigate(route) {
+    activeDomain = route || "all";
+    viewport.dataset.page = activeDomain;
+    navBtns.forEach((btn) => {
+      const on = btn.dataset.route === activeDomain;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    let visible = 0;
+    let firstMatchIdx = -1;
+    cards.forEach((card) => {
+      const match = activeDomain === "all" || card.dataset.cat === activeDomain;
+      card.classList.toggle("is-hidden", !match);
+      if (match) {
+        visible += 1;
+        if (firstMatchIdx < 0) firstMatchIdx = Number(card.dataset.idx);
+      }
+    });
+    familyCards.forEach((fc) => fc.classList.toggle("is-selected", fc.dataset.family === activeDomain));
+    filterSummary.textContent = `Scope: ${activeDomain} · ${visible} charts`;
+    if (firstMatchIdx >= 0 && CHARTS[activeChartIdx].cat !== activeDomain && activeDomain !== "all") {
+      selectChart(firstMatchIdx, false);
+    }
+  }
+
+  function setSlowMotion(flag) {
+    slowMo = Boolean(flag);
+    document.documentElement.style.setProperty("--dc-slow-scale", slowMo ? "4" : "1");
+    viewport.dataset.slow = slowMo ? "0.25" : "1";
+    slowMoBtn.setAttribute("aria-pressed", String(slowMo));
+    slowMoBtn.classList.toggle("is-on", slowMo);
+    slowRateTag.textContent = slowMo ? "0.25x" : "1.0x";
+    dlgSlowVal.textContent = slowMo ? "0.25x (3200ms morph)" : "1.00x (880ms morph)";
+  }
+
+  function setAutoCycle(flag) {
+    autoCycle = Boolean(flag);
+    viewport.dataset.cycle = autoCycle ? "on" : "off";
+    autoCycleBtn.setAttribute("aria-pressed", String(autoCycle));
+    autoCycleBtn.classList.toggle("is-on", autoCycle);
+    holdStartTs = performance.now();
+  }
+
+  function exportCsv() {
+    const rows = [["chart_id", "chart_name", "family", "purpose", "total_visitors_k", "peak_hour", "peak_value_k"]];
+    CHARTS.forEach((c) => {
+      if (activeDomain === "all" || c.cat === activeDomain) {
+        rows.push([c.id, c.name, c.cat, c.purpose, String(TOTAL_K), "20:00", "9.4"]);
+      }
+    });
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `one-dataset-12-charts-${activeDomain}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  /* ---------------- Inspector Dialog & Focus Restore (RESTORES_FOCUS) ---------------- */
+  function openInspector(chartIdx, triggerEl) {
+    lastTriggerEl = triggerEl || openInspectorBtn;
+    const meta = CHARTS[chartIdx ?? activeChartIdx] || CHARTS[0];
+    dlgCode.textContent = `CHART ${meta.id} / 12 · EU eu_L3_dc_c${meta.id}`;
+    dlgTitle.textContent = meta.name;
+    dlgCat.textContent = meta.cat;
+    dlgPurpose.textContent = meta.purpose;
+    dlgSnippet.textContent = JSON.stringify(
+      {
+        chart: meta.name,
+        eu_id: `eu_L3_dc_c${meta.id}`,
+        family: meta.cat,
+        morph_vertices: VERTS,
+        dataset_hours: 24,
+        total_k: TOTAL_K,
+        peak: { hour: "20:00", value_k: 9.4 },
+        values_k: VALUES,
+      },
+      null,
+      2
+    );
+    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+  }
+
+  /* ---------------- Bind Events ---------------- */
+  progressBar.innerHTML = CHARTS.map(
+    (c, i) => `<button type="button" class="dc-seg${i === 0 ? " is-on" : ""}" data-idx="${i}" role="tab" aria-selected="${i === 0}" aria-label="${c.id} ${c.name}"><i></i></button>`
+  ).join("");
+  progressBar.addEventListener("click", (e) => {
+    const seg = e.target.closest(".dc-seg");
+    if (!seg) return;
+    selectChart(Number(seg.dataset.idx), false);
+  });
+
+  heroSvg.addEventListener("pointermove", (e) => {
+    const datum = e.target.closest(".dc-datum");
+    if (datum) {
+      hoveredHour = Number(datum.dataset.h);
+      const a = curAnchors[hoveredHour] || curAnchors[PEAK_HOUR];
+      positionTooltipAt(a[0], a[1]);
+    }
+  });
+  heroSvg.addEventListener("pointerleave", () => {
+    hoveredHour = PEAK_HOUR;
+    const a = curAnchors[hoveredHour];
+    positionTooltipAt(a[0], a[1]);
+  });
+
+  prevChartBtn.addEventListener("click", () => selectChart(activeChartIdx - 1, false));
+  nextChartBtn.addEventListener("click", () => selectChart(activeChartIdx + 1, false));
+
+  cards.forEach((card) => {
+    const idx = Number(card.dataset.idx);
+    card.addEventListener("click", () => selectChart(idx, false));
+    const insp = card.querySelector(".dc-inspect-btn");
+    if (insp) {
+      insp.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectChart(idx, false);
+        openInspector(idx, insp);
+      });
+    }
+  });
+
+  navBtns.forEach((btn) => btn.addEventListener("click", () => navigate(btn.dataset.route)));
+  familyCards.forEach((fc) => {
+    fc.addEventListener("click", () => {
+      const fam = fc.dataset.family;
+      navigate(activeDomain === fam ? "all" : fam);
+    });
+  });
+
+  autoCycleBtn.addEventListener("click", () => setAutoCycle(!autoCycle));
+  slowMoBtn.addEventListener("click", () => setSlowMotion(!slowMo));
+  exportCsvBtn.addEventListener("click", exportCsv);
+
+  openInspectorBtn.addEventListener("click", () => openInspector(activeChartIdx, openInspectorBtn));
+  closeDlgBtn.addEventListener("click", () => dialog && dialog.close());
+  toggleSlowFromDlg.addEventListener("click", () => { setSlowMotion(!slowMo); dialog.close(); });
+  copySnippetBtn.addEventListener("click", () => {
+    if (navigator.clipboard && dlgSnippet.textContent) {
+      navigator.clipboard.writeText(dlgSnippet.textContent).catch(() => {});
+    }
+    copySnippetBtn.textContent = "Copied";
+    setTimeout(() => { copySnippetBtn.textContent = "Copy Spec"; }, 1200);
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === "function") lastTriggerEl.focus();
+    });
+  }
+
+  /* ---------------- Kaiwu Workbench postMessage Linkage ---------------- */
+  document.querySelectorAll("[data-eu-id]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-eu-id]");
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener("message", (event) => {
+    const msg = event.data || {};
+    if (msg.type === "KAIWU_HIGHLIGHT_EU") {
+      document.querySelectorAll(".kaiwu-eu-highlight,[data-kaiwu-active]").forEach((n) => {
+        n.classList.remove("kaiwu-eu-highlight");
+        n.removeAttribute("data-kaiwu-active");
+      });
+      const node =
+        document.querySelector(`[data-eu-id="${msg.eu_id}"]`) ||
+        (msg.fallback_eu_id ? document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`) : null);
+      if (node) {
+        node.classList.add("kaiwu-eu-highlight");
+        node.setAttribute("data-kaiwu-active", "true");
+        if (node.classList.contains("dc-card") && node.dataset.idx !== undefined) {
+          const targetIdx = Number(node.dataset.idx);
+          if (targetIdx !== activeChartIdx) {
+            selectChart(targetIdx, false);
+          }
+        }
+        if (performance.now() - bootTs > 1500) {
+          node.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    } else if (msg.type === "KAIWU_PREVIEW_ACTION") {
+      if (msg.action === "normal") {
+        setSlowMotion(false);
+        setAutoCycle(true);
+        navigate("all");
+      } else if (msg.action === "next_chart") {
+        selectChart(activeChartIdx + 1, false);
+      } else if (msg.action === "toggle_slowmo") {
+        setSlowMotion(true);
+        setAutoCycle(true);
+      }
+    }
+  });
+
+  /* Render all 12 independent mini charts */
+  document.querySelectorAll(".dc-mini-svg").forEach((svg) => {
+    renderMiniSvg(svg, Number(svg.dataset.chart));
+  });
+
+  selectChart(0, true);
+  navigate("all");
+  requestAnimationFrame(frameLoop);
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

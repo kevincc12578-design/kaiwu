@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poolsuite OS 9 — Retro Summer Desktop</title>
+  <style>
+:root {
+  --ps-bg: #f4ece1;
+  --ps-win: #fbf7f0;
+  --ps-peach: #ffb7a5;
+  --ps-blue: #3b6ef6;
+  --ps-ink: #1c1917;
+  --ps-muted: #5c5349;
+  --ps-font-h1: clamp(22px, 2.5vw, 32px);
+  --ps-font-mono: 12px;
+  --ps-font-body: 13px;
+  --ps-maxw: 1380px;
+  --ps-radius: 4px;
+  --ps-gap: 14px;
+  --ps-dur-win: 160ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; }
+
+.ps-body {
+  min-height: 100vh;
+  background-color: var(--ps-bg);
+  background-image: radial-gradient(rgba(28, 25, 23, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+  color: var(--ps-ink);
+  font-family: "Chicago", "Geneva", ui-monospace, Menlo, monospace;
+  font-size: var(--ps-font-body);
+  transition: background-color var(--ps-dur-win);
+}
+.ps-body[data-theme="mint"] { --ps-bg: #e3f3eb; --ps-peach: #9ce6c8; --ps-win: #f7fcf9; }
+.ps-body[data-theme="platinum"] { --ps-bg: #e5e7ec; --ps-peach: #bfc8de; --ps-win: #f5f6f9; }
+
+.skip-link {
+  position: absolute; left: 16px; top: -48px; z-index: 40; padding: 5px 10px;
+  border: 2px solid var(--ps-ink); background: var(--ps-win); text-decoration: none; font-size: var(--ps-font-mono);
+}
+.skip-link:focus { top: 8px; }
+
+.ps-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.ps-stage { flex: 1 1 auto; display: flex; justify-content: center; padding: 14px 18px; }
+.ps-desktop {
+  width: 100%; max-width: var(--ps-maxw); min-height: calc(100vh - 28px);
+  display: flex; flex-direction: column; gap: var(--ps-gap);
+}
+
+.ps-menubar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ps-gap); flex-wrap: wrap;
+  padding: 8px 14px; background: var(--ps-win);
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); box-shadow: 3px 3px 0 var(--ps-ink);
+}
+.ps-menu-left, .ps-menu-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ps-menu-left strong { font-size: var(--ps-font-h1); font-size: 16px; letter-spacing: -0.02em; }
+.ps-apple-sun {
+  width: 24px; height: 24px; border-radius: 3px; border: 2px solid var(--ps-ink);
+  background: var(--ps-peach); display: grid; place-items: center; font-size: 14px;
+}
+.ps-menu-item { font-size: var(--ps-font-mono); color: var(--ps-muted); }
+.ps-clock { font-size: var(--ps-font-mono); font-weight: 700; }
+
+.ps-theme-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.ps-tab {
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); padding: 4px 11px;
+  font-size: var(--ps-font-mono); background: var(--ps-bg); transition: background var(--ps-dur-win);
+}
+.ps-tab.is-active { background: var(--ps-peach); font-weight: 700; box-shadow: 2px 2px 0 var(--ps-ink); }
+
+.ps-btn {
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); padding: 5px 12px;
+  font-size: var(--ps-font-mono); background: var(--ps-win); box-shadow: 2px 2px 0 var(--ps-ink);
+  transition: transform var(--ps-dur-win);
+}
+.ps-btn:hover { transform: translate(-1px, -1px); }
+.ps-btn-blue { background: var(--ps-blue); color: #ffffff; font-weight: 700; }
+
+.ps-windows-stage {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: var(--ps-gap); align-items: stretch;
+}
+.ps-desk-icons { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.rail-prox-zone { display: flex; flex-direction: column; gap: 14px; }
+.ps-desk-ico {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 6px; border: 2px solid transparent; border-radius: var(--ps-radius); font-size: 11px;
+  transform: translateX(var(--dock-shift, 0px)) scale(var(--dock-scale, 1));
+  transition: transform var(--ps-dur-win) ease;
+}
+.ps-desk-ico span { font-size: 26px; line-height: 1; }
+.ps-desk-ico:hover { border-color: var(--ps-ink); background: var(--ps-win); }
+
+.ps-win-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ps-gap); align-items: stretch;
+}
+.ps-win {
+  background: var(--ps-win); border: 2px solid var(--ps-ink); border-radius: var(--ps-radius);
+  box-shadow: 4px 4px 0 var(--ps-ink); display: flex; flex-direction: column; overflow: hidden;
+  transition: box-shadow var(--ps-dur-win), transform var(--ps-dur-win);
+}
+.ps-win.is-front { box-shadow: 6px 6px 0 var(--ps-ink); transform: translate(-1px, -1px); }
+
+.ps-win-bar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 9px;
+  border-bottom: 2px solid var(--ps-ink); background: var(--ps-bg);
+}
+.ps-win.is-front .ps-win-bar { background: var(--ps-peach); }
+.ps-win-box { width: 12px; height: 12px; border: 2px solid var(--ps-ink); background: var(--ps-win); flex-shrink: 0; }
+.ps-win-stripes {
+  flex: 1; text-align: center; font-size: var(--ps-font-mono); font-weight: 700;
+  background: repeating-linear-gradient(0deg, rgba(28, 25, 23, 0.22) 0 1px, transparent 1px 3px);
+}
+.ps-win-stripes span { background: var(--ps-bg); padding: 0 8px; }
+.ps-win.is-front .ps-win-stripes span { background: var(--ps-peach); }
+
+.ps-win-body { padding: 13px; display: flex; flex-direction: column; gap: 11px; flex: 1 1 auto; }
+.ps-cassette {
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); background: var(--ps-peach);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+}
+.ps-tape-meta strong { display: block; font-size: 14px; }
+.ps-tape-meta span { font-size: 11px; }
+.ps-reels {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border: 2px solid var(--ps-ink); background: var(--ps-win);
+}
+.ps-reel { width: 18px; height: 18px; border-radius: 50%; border: 3px dashed var(--ps-ink); }
+.ps-tape-window { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+.ps-player-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+.ps-svg-box svg { width: 100%; height: auto; display: block; }
+
+.ps-stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ps-stat-head strong { font-size: 17px; }
+.ps-pill-peach {
+  padding: 2px 7px; border: 1.5px solid var(--ps-ink); background: var(--ps-peach);
+  font-size: 10.5px; font-weight: 700;
+}
+.ps-donut-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ps-mini-list { display: grid; gap: 6px; margin-top: auto; border-top: 1.5px dashed var(--ps-ink); padding-top: 8px; }
+.ps-mini-item { display: flex; justify-content: space-between; font-size: 11px; padding: 4px 8px; background: var(--ps-bg); border: 1.5px solid var(--ps-ink); }
+.ps-donut-box { width: 92px; height: 92px; flex-shrink: 0; }
+.ps-donut-box svg { width: 100%; height: 100%; display: block; }
+.ps-legend { flex: 1; display: grid; gap: 5px; font-size: 11.5px; }
+.ps-legend div { display: flex; align-items: center; gap: 6px; }
+.ps-legend i { width: 9px; height: 9px; border: 1.5px solid var(--ps-ink); flex-shrink: 0; }
+.ps-legend strong { margin-left: auto; }
+
+.ps-sub-hd { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-top: 4px; }
+.ps-heat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.ps-heat-cell {
+  height: 24px; border: 1.5px solid var(--ps-ink); display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+.ps-heat-cell[data-v="1"] { background: var(--ps-bg); }
+.ps-heat-cell[data-v="2"] { background: var(--ps-peach); }
+.ps-heat-cell[data-v="3"] { background: var(--ps-blue); color: #fff; }
+
+.ps-array-win {
+  background: var(--ps-win); border: 2px solid var(--ps-ink); border-radius: var(--ps-radius);
+  box-shadow: 4px 4px 0 var(--ps-ink); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.ps-arr-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ps-flt-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ps-flt { border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); padding: 3px 10px; font-size: var(--ps-font-mono); background: var(--ps-bg); }
+.ps-flt.is-active { background: var(--ps-blue); color: #fff; font-weight: 700; }
+
+.ps-channel-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ps-gap); }
+.ps-ch-card {
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); background: var(--ps-bg);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; text-align: left;
+}
+.ps-ch-card.is-tuned { background: var(--ps-peach); box-shadow: 2px 2px 0 var(--ps-ink); }
+.ps-ch-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--ps-muted); }
+
+.ps-dialog {
+  margin: auto; max-width: min(440px, calc(100vw - 24px)); width: 100%;
+  border: 2px solid var(--ps-ink); border-radius: var(--ps-radius); background: var(--ps-win);
+  box-shadow: 6px 6px 0 var(--ps-ink); padding: 0;
+}
+.ps-dialog::backdrop { background: rgba(28, 25, 23, 0.45); }
+.ps-dlg-body { padding: 16px; display: grid; gap: 10px; }
+.ps-mono { font-size: var(--ps-font-mono); color: var(--ps-muted); }
+.ps-dlg-acts { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (max-width: 1120px) {
+  .ps-windows-stage { grid-template-columns: 1fr; }
+  .ps-desk-icons, .rail-prox-zone { flex-direction: row; }
+  .ps-win-grid, .ps-channel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 740px) {
+  .ps-stage { padding: 10px; }
+  .ps-win-grid, .ps-channel-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.001s !important; }
+}
+[data-kaiwu-active="true"] {
+  outline: 3px solid #3b6ef6 !important;
+  outline-offset: 2px !important;
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="ps-body">
+  <div id="viewport" class="ps-shell" data-page="peach" data-eu-id="eu_L0_ps_workspace">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_ps_skip_entry">Skip to Desktop</a>
+
+    <main id="mainStage" class="main-glass ps-stage" data-eu-id="eu_L1_ps_stage">
+      <div class="ps-desktop">
+        <header class="ps-menubar" data-eu-id="eu_L3_ps_topbar">
+          <div class="ps-menu-left">
+            <span class="ps-apple-sun" aria-hidden="true">☀</span>
+            <strong>Poolsuite OS 9.2</strong>
+            <span class="ps-menu-item">File</span>
+            <span class="ps-menu-item">Radio</span>
+            <span class="ps-menu-item">Charts</span>
+          </div>
+
+          <div class="ps-theme-tabs" data-eu-id="eu_L4_ps_theme_switch" role="tablist" aria-label="OS Theme">
+            <button type="button" class="ps-tab is-active" data-route="peach" role="tab">Malibu Peach</button>
+            <button type="button" class="ps-tab" data-route="mint" role="tab">Tokyo Mint</button>
+            <button type="button" class="ps-tab" data-route="platinum" role="tab">Platinum 9</button>
+          </div>
+
+          <div class="ps-menu-right">
+            <span class="ps-clock">2:07 PM</span>
+            <button type="button" id="openSysBtn" class="ps-btn">About OS</button>
+          </div>
+        </header>
+
+        <section class="ps-windows-stage" data-eu-id="eu_L3_ps_desktop_stage">
+          <aside id="railDock" class="ps-desk-icons" data-eu-id="eu_L1_ps_nav">
+            <nav class="rail-dock" data-eu-id="eu_L3_ps_rail_dock" aria-label="Desktop Shortcuts">
+              <div class="rail-prox-zone" data-eu-id="eu_L4_ps_rail_proximity">
+                <button type="button" class="ps-desk-ico" data-focus-win="fm"><span>📼</span><strong>FM Deck</strong></button>
+                <button type="button" class="ps-desk-ico" data-focus-win="stats"><span>📈</span><strong>Stats.app</strong></button>
+                <button type="button" class="ps-desk-ico" data-focus-win="sys"><span>💾</span><strong>SysInfo</strong></button>
+              </div>
+            </nav>
+          </aside>
+
+          <div class="ps-win-grid" data-eu-id="eu_L4_ps_window_stack">
+            <!-- Window 1: Poolsuite Cassette FM Player -->
+            <section class="ps-win is-front" data-win="fm">
+              <div class="ps-win-bar">
+                <span class="ps-win-box" aria-hidden="true"></span>
+                <div class="ps-win-stripes"><span>Poolsuite FM — Cassette Deck</span></div>
+              </div>
+              <div class="ps-win-body">
+                <div class="ps-cassette">
+                  <div class="ps-tape-meta">
+                    <strong id="psTrackTitle">Malibu Sunset '94</strong>
+                    <span id="psTrackSub">CH-01 · 112 BPM · 192 KBPS</span>
+                  </div>
+                  <div class="ps-reels">
+                    <span class="ps-reel"></span>
+                    <span class="ps-tape-window">SIDE A · HI-BIAS</span>
+                    <span class="ps-reel"></span>
+                  </div>
+                </div>
+                <div id="psEqSvg" class="ps-svg-box"></div>
+                <div class="ps-player-bar">
+                  <button type="button" id="psPrevBtn" class="ps-btn">&lt;&lt; Prev</button>
+                  <button type="button" id="psPlayBtn" class="ps-btn ps-btn-blue">Pause</button>
+                  <button type="button" id="psNextBtn" class="ps-btn">Next &gt;&gt;</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Window 2: Listener Pixel Charts (Line + Donut) -->
+            <section class="ps-win" data-win="stats">
+              <div class="ps-win-bar">
+                <span class="ps-win-box" aria-hidden="true"></span>
+                <div class="ps-win-stripes"><span>HyperStats — Listener Telemetry</span></div>
+              </div>
+              <div class="ps-win-body">
+                <div class="ps-stat-head">
+                  <strong>14,820 Tuning In</strong>
+                  <span class="ps-pill-peach">+18.4% TODAY</span>
+                </div>
+                <div id="psLineChartSvg" class="ps-svg-box"></div>
+                <div class="ps-donut-row">
+                  <div id="psDonutSvg" class="ps-donut-box"></div>
+                  <div class="ps-legend">
+                    <div><i style="background:#ffb7a5"></i><span>Synthwave</span><strong>46%</strong></div>
+                    <div><i style="background:#3b6ef6"></i><span>Yacht Rock</span><strong>34%</strong></div>
+                    <div><i style="background:#1c1917"></i><span>Lo-Fi Tape</span><strong>20%</strong></div>
+                  </div>
+                </div>
+                <div class="ps-mini-list">
+                  <div class="ps-mini-item"><span>PEAK CONCURRENT</span><strong>16,410 @ 14:00</strong></div>
+                  <div class="ps-mini-item"><span>AVG SESSION DEPTH</span><strong>48m 12s</strong></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Window 3: System 9 Hardware Monitor + Heatmap -->
+            <section class="ps-win" data-win="sys">
+              <div class="ps-win-bar">
+                <span class="ps-win-box" aria-hidden="true"></span>
+                <div class="ps-win-stripes"><span>System 9 — Resource Monitor</span></div>
+              </div>
+              <div class="ps-win-body">
+                <div id="psBarsSvg" class="ps-svg-box"></div>
+                <div class="ps-sub-hd"><span>TAPE CACHE MATRIX (21 DAYS)</span><strong>99.4%</strong></div>
+                <div id="psHeatCells" class="ps-heat-grid"></div>
+                <div class="ps-mini-list">
+                  <div class="ps-mini-item"><span>MODEM LINK · V.90</span><strong>56.0 KBPS OK</strong></div>
+                  <div class="ps-mini-item"><span>DROPPED PACKETS</span><strong>0 / 124,800</strong></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="ps-array-win" data-eu-id="eu_L3_ps_telemetry_array">
+          <div class="ps-arr-bar" data-eu-id="eu_L4_ps_filter_export">
+            <div class="ps-flt-row">
+              <strong>Channel Queue</strong>
+              <button type="button" class="ps-flt is-active" data-flt="all">All</button>
+              <button type="button" class="ps-flt" data-flt="Synthwave">Synthwave</button>
+              <button type="button" class="ps-flt" data-flt="Yacht">Yacht</button>
+              <button type="button" class="ps-flt" data-flt="Lo-Fi">Lo-Fi</button>
+            </div>
+            <button type="button" id="exportCsvBtn" class="ps-btn ps-btn-blue">Export Queue .CSV</button>
+          </div>
+          <div id="psChannelGrid" class="ps-channel-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="psDialog" class="ps-dialog" data-eu-id="eu_L3_ps_system_dialog" aria-labelledby="psDlgTitle">
+      <div class="ps-win-bar">
+        <span class="ps-win-box" aria-hidden="true"></span>
+        <div class="ps-win-stripes"><span id="psDlgTitle">About Poolsuite OS 9.2</span></div>
+      </div>
+      <div class="ps-dlg-body">
+        <p><strong>Poolsuite Desktop Workstation</strong> — Built with tactile 2px borders, retro system striping and real-time SVG telemetry.</p>
+        <p class="ps-mono">Total Memory: 64 MB · Theme Engine: Instant CSS Tokens</p>
+        <div class="ps-dlg-acts">
+          <button type="button" id="psCycleSkinBtn" class="ps-btn">Cycle Wallpaper</button>
+          <button type="button" id="closeSysBtn" class="ps-btn ps-btn-blue">OK</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <script>
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const viewport = $('#viewport');
+  const railDock = $('#railDock');
+  const mainStage = $('.main-glass') || $('#mainStage');
+  const body = document.body;
+  const dialog = $('#psDialog');
+  const dockRadius = 96;
+  const dockGain = 0.24;
+  let lastTrigger = null;
+
+  const CHANNELS = [
+    { id: 'ch-malibu', cat: 'Synthwave', title: "Malibu Sunset '94", bpm: '112 BPM', listeners: '5,420' },
+    { id: 'ch-yacht', cat: 'Yacht', title: 'Sausalito Yacht Club', bpm: '104 BPM', listeners: '4,180' },
+    { id: 'ch-tokyo', cat: 'Lo-Fi', title: 'Shibuya VHS Loops', bpm: '88 BPM', listeners: '2,940' },
+    { id: 'ch-hangover', cat: 'Synthwave', title: 'Poolside Hangover', bpm: '118 BPM', listeners: '2,280' },
+  ];
+
+  const state = {
+    theme: 'peach',
+    frontWin: 'fm',
+    playing: true,
+    trackIdx: 0,
+    activeFilter: 'all',
+    scrollByRoute: {},
+  };
+
+  function updateDock(pointerY) {
+    const btns = Array.from(railDock.querySelectorAll('.ps-desk-ico'));
+    if (pointerY === null) {
+      btns.forEach((b) => {
+        b.style.setProperty('--dock-scale', '1');
+        b.style.setProperty('--dock-shift', '0px');
+      });
+      return;
+    }
+    btns.forEach((b) => {
+      const r = b.getBoundingClientRect();
+      const d = Math.abs(pointerY - (r.top + r.bottom) / 2);
+      const t = Math.max(0, 1 - d / dockRadius);
+      const ease = t * t * (3 - 2 * t);
+      b.style.setProperty('--dock-scale', (1 + ease * dockGain).toFixed(3));
+      b.style.setProperty('--dock-shift', `${(ease * 5).toFixed(1)}px`);
+    });
+  }
+
+  function renderEq() {
+    const heights = state.playing ? [24, 42, 58, 36, 64, 52, 32, 68, 54, 40, 60, 44, 30, 56, 38, 26] : [10, 14, 12, 16, 12, 10, 14, 12, 10, 14, 12, 10, 12, 10, 12, 10];
+    const bars = heights.map((h, i) => {
+      const x = 10 + i * 21;
+      const y = 76 - h;
+      const col = i % 2 === 0 ? '#3b6ef6' : '#ffb7a5';
+      return `<rect x="${x}" y="${y}" width="14" height="${h}" fill="${col}" stroke="#1c1917" stroke-width="1.5"/>`;
+    }).join('');
+    $('#psEqSvg').innerHTML = `<svg viewBox="0 0 354 84" aria-label="Cassette Audio Spectrum"><line x1="6" y1="76" x2="348" y2="76" stroke="#1c1917" stroke-width="2"/>${bars}</svg>`;
+  }
+
+  function renderCharts() {
+    const linePts = [
+      [14, 72], [68, 58], [122, 62], [176, 40], [230, 32], [284, 24], [338, 16],
+    ];
+    const poly = linePts.map(([x, y]) => `${x},${y}`).join(' ');
+    $('#psLineChartSvg').innerHTML = `
+      <svg viewBox="0 0 356 96" aria-label="Listener Pixel Trend Chart">
+        <rect x="4" y="4" width="348" height="78" fill="#fbf7f0" stroke="#1c1917" stroke-width="1.5"/>
+        <line x1="4" y1="30" x2="352" y2="30" stroke="#1c1917" stroke-opacity="0.16" stroke-dasharray="3 3"/>
+        <line x1="4" y1="56" x2="352" y2="56" stroke="#1c1917" stroke-opacity="0.16" stroke-dasharray="3 3"/>
+        <polyline points="${poly}" fill="none" stroke="#3b6ef6" stroke-width="2.5"/>
+        ${linePts.map(([x, y]) => `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" fill="#ffb7a5" stroke="#1c1917" stroke-width="1.5"/>`).join('')}
+        <text x="14" y="93" fill="#5c5349" font-size="9">08H</text>
+        <text x="176" y="93" text-anchor="middle" fill="#5c5349" font-size="9">12H</text>
+        <text x="338" y="93" text-anchor="end" fill="#5c5349" font-size="9">NOW</text>
+      </svg>
+    `;
+
+    const r = 34;
+    const c = 2 * Math.PI * r;
+    $('#psDonutSvg').innerHTML = `
+      <svg viewBox="0 0 92 92" aria-label="Genre Split Donut" style="transform:rotate(-90deg);">
+        <circle cx="46" cy="46" r="${r}" fill="none" stroke="#1c1917" stroke-width="16"/>
+        <circle cx="46" cy="46" r="${r}" fill="none" stroke="#ffb7a5" stroke-width="13" stroke-dasharray="${(c * 0.46).toFixed(1)} ${c.toFixed(1)}"/>
+        <circle cx="46" cy="46" r="${r}" fill="none" stroke="#3b6ef6" stroke-width="13" stroke-dasharray="${(c * 0.34).toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-c * 0.46).toFixed(1)}"/>
+        <circle cx="46" cy="46" r="${r}" fill="none" stroke="#5c5349" stroke-width="13" stroke-dasharray="${(c * 0.20).toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-c * 0.80).toFixed(1)}"/>
+      </svg>
+    `;
+
+    const sysMetrics = [['AUDIO DSP', 78, '#3b6ef6'], ['TAPE DECK', 92, '#ffb7a5'], ['MODEM 56K', 64, '#3b6ef6'], ['VRAM BUS', 84, '#1c1917']];
+    $('#psBarsSvg').innerHTML = `
+      <svg viewBox="0 0 340 120" aria-label="System 9 Resource Bars">
+        ${sysMetrics.map(([lbl, pct, col], idx) => {
+          const y = 8 + idx * 28;
+          return `
+            <text x="2" y="${y + 13}" fill="#1c1917" font-size="10" font-weight="700">${lbl}</text>
+            <rect x="86" y="${y + 2}" width="208" height="14" fill="#f4ece1" stroke="#1c1917" stroke-width="1.5"/>
+            <rect x="86" y="${y + 2}" width="${Math.round((pct / 100) * 208)}" height="14" fill="${col}" stroke="#1c1917" stroke-width="1.5"/>
+            <text x="336" y="${y + 13}" text-anchor="end" fill="#1c1917" font-size="10" font-weight="700">${pct}%</text>
+          `;
+        }).join('')}
+      </svg>
+    `;
+
+    const cells = [2,3,2,1,3,2,3, 3,2,3,3,2,1,2, 2,3,3,2,3,3,2];
+    $('#psHeatCells').innerHTML = cells.map((v, i) => `<div class="ps-heat-cell" data-v="${v}">${i + 1}</div>`).join('');
+  }
+
+  function renderTrack() {
+    const ch = CHANNELS[state.trackIdx % CHANNELS.length];
+    $('#psTrackTitle').textContent = ch.title;
+    $('#psTrackSub').textContent = `CH-0${(state.trackIdx % CHANNELS.length) + 1} · ${ch.bpm} · ${ch.cat.toUpperCase()}`;
+    $('#psPlayBtn').textContent = state.playing ? 'Pause' : 'Play';
+    renderEq();
+  }
+
+  function renderChannels() {
+    const activeRange = state.activeFilter;
+    const rows = CHANNELS.filter((c) => activeRange === 'all' || c.cat === activeRange);
+    const activeCh = CHANNELS[state.trackIdx % CHANNELS.length];
+    $('#psChannelGrid').innerHTML = rows.map((c) => `
+      <button type="button" class="ps-ch-card ${activeCh.id === c.id ? 'is-tuned' : ''}" data-chid="${c.id}">
+        <div class="ps-ch-top"><span>${esc(c.cat)}</span><strong>${esc(c.bpm)}</strong></div>
+        <strong>${esc(c.title)}</strong>
+        <span style="font-size:11px;">${esc(c.listeners)} listeners</span>
+      </button>
+    `).join('');
+    $('#psChannelGrid').querySelectorAll('[data-chid]').forEach((b) => b.addEventListener('click', () => {
+      const idx = CHANNELS.findIndex((c) => c.id === b.dataset.chid);
+      if (idx >= 0) { state.trackIdx = idx; renderTrack(); renderChannels(); }
+    }));
+  }
+
+  function focusWin(winKey) {
+    state.frontWin = winKey;
+    document.querySelectorAll('.ps-win[data-win]').forEach((w) => w.classList.toggle('is-front', w.dataset.win === winKey));
+  }
+
+  function navigate(theme) {
+    state.scrollByRoute[state.theme] = mainStage.scrollTop;
+    state.theme = theme === 'mint' || theme === 'platinum' ? theme : 'peach';
+    viewport.dataset.page = state.theme;
+    body.setAttribute('data-theme', state.theme);
+    document.querySelectorAll('.ps-tab[data-route]').forEach((t) => t.classList.toggle('is-active', t.dataset.route === state.theme));
+    mainStage.scrollTop = state.scrollByRoute[state.theme] || 0;
+  }
+
+  function exportCsv() {
+    const activeRange = state.activeFilter;
+    const rows = CHANNELS.filter((c) => activeRange === 'all' || c.cat === activeRange);
+    const lines = ['theme,category,channel,bpm,listeners'];
+    rows.forEach((c) => lines.push(`${state.theme},${c.cat},"${c.title}",${c.bpm},"${c.listeners}"`));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `poolsuite-queue-${state.theme}-${activeRange}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  railDock.addEventListener('pointermove', (e) => updateDock(e.clientY));
+  railDock.addEventListener('pointerleave', () => updateDock(null));
+  document.querySelectorAll('.ps-tab[data-route]').forEach((b) => b.addEventListener('click', () => navigate(b.dataset.route)));
+  document.querySelectorAll('.ps-win[data-win]').forEach((w) => w.addEventListener('click', () => focusWin(w.dataset.win)));
+  document.querySelectorAll('[data-focus-win]').forEach((b) => b.addEventListener('click', () => focusWin(b.dataset.focusWin)));
+
+  $('#psPlayBtn').addEventListener('click', () => { state.playing = !state.playing; renderTrack(); });
+  $('#psPrevBtn').addEventListener('click', () => { state.trackIdx = (state.trackIdx + CHANNELS.length - 1) % CHANNELS.length; renderTrack(); renderChannels(); });
+  $('#psNextBtn').addEventListener('click', () => { state.trackIdx = (state.trackIdx + 1) % CHANNELS.length; renderTrack(); renderChannels(); });
+
+  document.querySelectorAll('.ps-flt[data-flt]').forEach((b) => b.addEventListener('click', () => {
+    state.activeFilter = b.dataset.flt;
+    document.querySelectorAll('.ps-flt[data-flt]').forEach((x) => x.classList.toggle('is-active', x === b));
+    renderChannels();
+  }));
+  $('#exportCsvBtn').addEventListener('click', exportCsv);
+
+  $('#openSysBtn').addEventListener('click', (e) => { lastTrigger = e.currentTarget; dialog.showModal(); });
+  $('#closeSysBtn').addEventListener('click', () => dialog.close());
+  $('#psCycleSkinBtn').addEventListener('click', () => {
+    const order = ['peach', 'mint', 'platinum'];
+    navigate(order[(order.indexOf(state.theme) + 1) % order.length]);
+  });
+  dialog.addEventListener('close', () => { if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus(); });
+
+  window.addEventListener('message', (ev) => {
+    const msg = ev.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('[data-kaiwu-active]').forEach((n) => n.removeAttribute('data-kaiwu-active'));
+      if (msg.eu_id === 'eu_L3_ps_system_dialog') {
+        if (!dialog.open) { lastTrigger = $('#openSysBtn'); dialog.showModal(); }
+        dialog.setAttribute('data-kaiwu-active', 'true');
+        return;
+      }
+      if (dialog.open) dialog.close();
+      if (msg.eu_id === 'eu_L3_ps_rail_dock' || msg.eu_id === 'eu_L4_ps_rail_proximity' || msg.action === 'proximity_demo') {
+        const btn = railDock.querySelector('.ps-desk-ico');
+        if (btn) updateDock(btn.getBoundingClientRect().top + 14);
+      } else {
+        updateDock(null);
+      }
+      const target = document.querySelector(`[data-eu-id="${msg.eu_id}"]`) || (msg.fallback_eu_id && document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`));
+      if (target) { target.setAttribute('data-kaiwu-active', 'true'); target.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (dialog.open) dialog.close();
+      if (msg.action === 'proximity_demo') {
+        const btn = railDock.querySelector('.ps-desk-ico');
+        if (btn) updateDock(btn.getBoundingClientRect().top + 14);
+      } else {
+        updateDock(null);
+        navigate(msg.action === 'mint' ? 'mint' : 'peach');
+      }
+    }
+  });
+
+  document.addEventListener('click', (ev) => {
+    if (window.parent === window) return;
+    const hit = ev.target.closest('[data-eu-id]');
+    if (hit) void 0;
+  }, true);
+
+  renderTrack();
+  renderCharts();
+  renderChannels();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

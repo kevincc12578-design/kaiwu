@@ -1,0 +1,233 @@
+import { z } from 'zod';
+import { AssumptionRecordSchema, EpistemicStateSchema } from './epistemic.js';
+
+export const EULevelSchema = z.enum(['L0', 'L1', 'L2', 'L3', 'L4', 'L5']);
+export type EULevel = z.infer<typeof EULevelSchema>;
+
+export const MutabilitySchema = z.enum(['LOCKED', 'SLOT_ONLY', 'OPEN']);
+export type Mutability = z.infer<typeof MutabilitySchema>;
+
+export const SpatialTierSchema = z.enum(['2D', 'CSS_3D', 'DOM_SYNCED_3D', 'SCROLL_STAGE_3D']);
+export type SpatialTier = z.infer<typeof SpatialTierSchema>;
+
+export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit']);
+export type DomainId = z.infer<typeof DomainIdSchema>;
+
+export const BranchIdSchema = z.enum([
+  'APP_WORKBENCH',
+  'NARRATIVE_SITE',
+  'SPATIAL_3D',
+  'WIDGET_ASSET',
+]);
+export type BranchId = z.infer<typeof BranchIdSchema>;
+
+export const RecipeIdSchema = z.enum(['pro-workbench', 'tactile-editorial']);
+export type RecipeId = z.infer<typeof RecipeIdSchema>;
+
+export const CausalEdgeTypeSchema = z.enum([
+  'TRIGGERS_STATE',
+  'RESTORES_FOCUS',
+  'FILTERS_VIEW',
+  'MODULATES_NEIGHBOR',
+  'SCROLLS_INDEPENDENTLY',
+  'DRIVES_SCROLL_PROGRESS',
+  'SYNCS_3D_PROXY',
+  'SHARES_TOKEN',
+]);
+export type CausalEdgeType = z.infer<typeof CausalEdgeTypeSchema>;
+
+export const FORBIDDEN_TREE_KIND_PREFIXES = [
+  'interaction.',
+  'event.',
+  'state.',
+  'edge.',
+  'transition.',
+] as const;
+
+export const FSMTransitionSchema = z.object({
+  on: z.string().min(1),
+  guard: z.string().optional(),
+  target: z.string().min(1),
+  causalEdge: CausalEdgeTypeSchema,
+  targetEuId: z.string().min(1),
+});
+export type FSMTransition = z.infer<typeof FSMTransitionSchema>;
+
+export const FSMContractSchema = z.object({
+  initial: z.string().min(1),
+  states: z.array(z.string().min(1)).min(1),
+  transitions: z.array(FSMTransitionSchema),
+});
+export type FSMContract = z.infer<typeof FSMContractSchema>;
+
+export const SpatialContractSchema = z.object({
+  tier: SpatialTierSchema,
+  scrollAnchor: z
+    .object({
+      chapterId: z.string().min(1),
+      range: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]),
+      drive: z.enum(['css-scroll', 'lenis', 'pin']),
+    })
+    .optional(),
+  a11yMirror: z.boolean(),
+  maxDrawCalls: z.number().int().positive().optional(),
+  maxTriangles: z.number().int().positive().optional(),
+  maxSyncDriftPx: z.number().positive().optional(),
+});
+export type SpatialContract = z.infer<typeof SpatialContractSchema>;
+
+export const ParamValueSchema = z.union([z.number(), z.string(), z.boolean()]);
+export type ParamValue = z.infer<typeof ParamValueSchema>;
+
+export const ComponentRefContractSchema = z.object({
+  registryId: z.string().min(1),
+  versionRange: z.string().min(1),
+  variant: z.string().min(1),
+  paramOverrides: z.record(ParamValueSchema),
+});
+export type ComponentRefContract = z.infer<typeof ComponentRefContractSchema>;
+
+export const NodeAssertionSchema = z.object({
+  ruleId: z.string().min(1),
+  params: z.record(z.union([z.number(), z.string(), z.boolean(), z.array(z.string())])),
+});
+export type NodeAssertion = z.infer<typeof NodeAssertionSchema>;
+
+export const EUContractNodeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  level: EULevelSchema,
+  parentId: z.string().nullable(),
+  childrenIds: z.array(z.string()),
+  nodeKind: z.string().min(1),
+  role: z.string().min(1),
+  templateSlot: z.string().nullable(),
+  rendered: z.boolean(),
+  mutable: MutabilitySchema,
+  atomRefs: z.array(z.string()),
+  epistemic: EpistemicStateSchema,
+  fsm: FSMContractSchema.optional(),
+  spatial: SpatialContractSchema.optional(),
+  componentRef: ComponentRefContractSchema.optional(),
+  assertions: z.array(NodeAssertionSchema),
+});
+export type EUContractNode = z.infer<typeof EUContractNodeSchema>;
+
+export const CausalEdgeSchema = z.object({
+  edgeId: z.string().min(1),
+  edgeType: CausalEdgeTypeSchema,
+  sourceEuId: z.string().min(1),
+  targetEuId: z.string().min(1),
+  label: z.string().min(1),
+  evidenceRef: z.string().nullable(),
+});
+export type CausalEdge = z.infer<typeof CausalEdgeSchema>;
+
+export const AtomEntrySchema = z.object({
+  atomId: z.string().min(1),
+  name: z.string().min(1),
+  cssVar: z.string().nullable(),
+  value: z.union([z.string(), z.number(), z.boolean(), z.record(z.unknown())]),
+  unit: z.string().nullable(),
+  usedBy: z.array(z.string()),
+  epistemic: EpistemicStateSchema,
+});
+export type AtomEntry = z.infer<typeof AtomEntrySchema>;
+
+export const EvidenceEntrySchema = z.object({
+  atomId: z.string().min(1),
+  sourceRef: z.string().min(1),
+  kind: z.enum(['runtime_dom', 'runtime_webgl', 'ast_static', 'manifest_anchor', 'human_signoff']),
+  digest: z.string().min(1),
+  usedBy: z.array(z.string()),
+});
+export type EvidenceEntry = z.infer<typeof EvidenceEntrySchema>;
+
+export const AtomRegistrySchema = z.object({
+  surface: z.record(AtomEntrySchema),
+  typography: z.record(AtomEntrySchema),
+  layout: z.record(AtomEntrySchema),
+  motion: z.record(AtomEntrySchema),
+  spatial3d: z.record(AtomEntrySchema),
+  narrative: z.record(AtomEntrySchema),
+  evidence: z.record(EvidenceEntrySchema),
+});
+export type AtomRegistry = z.infer<typeof AtomRegistrySchema>;
+
+export const UnresolvedRegionSchema = z.object({
+  regionId: z.string().min(1),
+  sourceRef: z.string().min(1),
+  reason: z.string().min(1),
+  blocksRelease: z.boolean(),
+});
+export type UnresolvedRegion = z.infer<typeof UnresolvedRegionSchema>;
+
+export const EUContractGraphSchema = z.object({
+  schemaVersion: z.literal('3.5.0'),
+  projectId: z.string().regex(/^[a-z0-9][a-z0-9_-]{1,47}$/),
+  revision: z.string().min(1),
+  title: z.string().min(1),
+  activeDomains: z.array(DomainIdSchema).min(1),
+  primaryBranch: BranchIdSchema,
+  recipeId: RecipeIdSchema,
+  rootId: z.string().min(1),
+  nodes: z.array(EUContractNodeSchema).min(1),
+  edges: z.array(CausalEdgeSchema),
+  atoms: AtomRegistrySchema,
+  opaqueArtifactRefs: z.array(z.string()),
+  unresolvedRegions: z.array(UnresolvedRegionSchema),
+  assumptions: z.array(AssumptionRecordSchema),
+});
+export type EUContractGraph = z.infer<typeof EUContractGraphSchema>;
+
+export const ChangeInputEUSchema = z.object({
+  projectId: z.string().regex(/^[a-z0-9][a-z0-9_-]{1,47}$/),
+  expectedBaseRevision: z.string().min(1),
+  writeSet: z.array(z.string().min(1)),
+  impactRefs: z.array(z.string()),
+  advisoryReferences: z.array(
+    z.object({
+      refId: z.string().min(1),
+      role: z.enum(['style_example', 'motion_example', 'layout_hint']),
+      binding: z.literal('advisory'),
+    }),
+  ),
+  nodePatches: z.array(
+    z.object({
+      op: z.enum(['add', 'update', 'remove']),
+      nodeId: z.string().min(1),
+      node: EUContractNodeSchema.optional(),
+      partial: EUContractNodeSchema.pick({
+        name: true,
+        role: true,
+        componentRef: true,
+        fsm: true,
+        spatial: true,
+        assertions: true,
+        atomRefs: true,
+      })
+        .partial()
+        .optional(),
+    }),
+  ),
+  atomPatches: z.array(
+    z.object({
+      section: z.enum(['surface', 'typography', 'layout', 'motion', 'spatial3d', 'narrative']),
+      atomId: z.string().min(1),
+      value: z.union([z.string(), z.number(), z.boolean(), z.record(z.unknown())]),
+    }),
+  ),
+});
+export type ChangeInputEU = z.infer<typeof ChangeInputEUSchema>;
+
+export const SparseDeltaLedgerSchema = z.object({
+  baseRevision: z.string().min(1),
+  nextRevision: z.string().min(1),
+  changedIds: z.array(z.string()),
+  lostIds: z.array(z.string()),
+  derivedIds: z.array(z.string()),
+  unresolvedIds: z.array(z.string()),
+  preservedLockedIds: z.array(z.string()),
+  opaquePreservedRefs: z.array(z.string()),
+});
+export type SparseDeltaLedger = z.infer<typeof SparseDeltaLedgerSchema>;

@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talmo · Architecture Studio</title>
+  <!-- KAIWU_V35_FONTS -->
+  <style>
+    :root {
+      color-scheme: light;
+      --tm-bg: #F4F3EF;
+      --tm-surface: #FFFFFF;
+      --tm-surface-subtle: #ECEBE6;
+      --tm-ink: #121212;
+      --tm-muted: #6D6C67;
+      --tm-border: #E3E1DA;
+      --tm-invert-bg: #131416;
+      --tm-invert-ink: #FFFFFF;
+      --tm-accent: #1F8A5B;
+      --tm-font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --tm-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --tm-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;
+      --tm-radius-card: 20px;
+      --tm-radius-pill: 999px;
+      --tm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --tm-bg: #0E0F11;
+      --tm-surface: #16181C;
+      --tm-surface-subtle: #1F2228;
+      --tm-ink: #F4F4EF;
+      --tm-muted: #969792;
+      --tm-border: #272A31;
+      --tm-invert-bg: #F2F1EC;
+      --tm-invert-ink: #111214;
+      --tm-accent: #34D399;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background-color: var(--tm-bg);
+      color: var(--tm-ink);
+      font-family: var(--tm-font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .48; }
+    :focus-visible { outline: 2px solid var(--tm-accent); outline-offset: 3px; }
+    [data-kw-highlighted="true"] { outline: 2px solid var(--tm-accent); outline-offset: -3px; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .icon {
+      display: inline-block;
+      width: 17px;
+      height: 17px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+    }
+    .workspace { width: min(100% - 64px, 1536px); margin-inline: auto; }
+    .header {
+      display: grid;
+      grid-template-columns: minmax(162px, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 18px;
+      padding-block: 18px;
+      border-bottom: 1px solid var(--tm-border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 43px;
+      height: 43px;
+      border-radius: var(--tm-radius-pill);
+      color: var(--tm-invert-ink);
+      background: var(--tm-invert-bg);
+    }
+    .brand-mark .icon { width: 24px; height: 24px; stroke-width: 1.4; }
+    .brand-word { display: block; font-family: var(--tm-font-display); font-weight: 700; font-size: 24px; line-height: .95; letter-spacing: -.075em; }
+    .brand-caption { color: var(--tm-muted); font-size: 11px; margin-top: 5px; display: block; white-space: nowrap; }
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      max-width: 100%;
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-pill);
+      border-top-left-radius: var(--tm-radius-pill);
+      background-color: var(--tm-surface-subtle);
+    }
+    .segmented button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      gap: 7px;
+      border: 0;
+      border-radius: var(--tm-radius-pill);
+      padding: 6px 12px;
+      background: transparent;
+      color: var(--tm-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      transition-property: color, background-color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--tm-ease);
+    }
+    .segmented button:hover { color: var(--tm-ink); }
+    .segmented button[aria-pressed="true"] { color: var(--tm-ink); background: var(--tm-surface); }
+    .view-tabs { background: var(--tm-surface); }
+    .view-tabs button { min-height: 36px; padding-inline: 16px; }
+    .view-tabs button[aria-current="page"] { color: var(--tm-invert-ink); background: var(--tm-invert-bg); }
+    .header-actions { display: flex; justify-content: flex-end; gap: 8px; min-width: 0; }
+    .search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 145px;
+      max-width: 194px;
+      min-width: 0;
+      gap: 8px;
+      padding-inline: 12px 8px;
+      color: var(--tm-muted);
+      background: var(--tm-surface);
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-pill);
+    }
+    .search:focus-within { border-color: var(--tm-accent); }
+    .search input { min-width: 0; width: 100%; height: 42px; border: 0; outline: none; background: transparent; color: var(--tm-ink); }
+    .search-cue {
+      position: absolute;
+      left: 37px;
+      right: 30px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .search:focus-within .search-cue, .search[data-filled="true"] .search-cue { display: none; }
+    kbd {
+      padding: 1px 5px;
+      border: 1px solid var(--tm-border);
+      border-radius: 5px;
+      font: 10px/1.5 var(--tm-font-mono);
+      pointer-events: none;
+    }
+    .button, .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 15px;
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-pill);
+      background: var(--tm-surface);
+      color: var(--tm-ink);
+      font-weight: 650;
+      white-space: nowrap;
+      transition: background-color 180ms var(--tm-ease), border-color 180ms var(--tm-ease), transform 180ms var(--tm-ease);
+    }
+    .button:hover, .icon-button:hover { background: var(--tm-surface-subtle); }
+    .button:active, .icon-button:active { transform: scale(.97); }
+    .icon-button { width: 44px; padding: 0; flex: none; }
+    .button.primary { background: var(--tm-invert-bg); border-color: var(--tm-invert-bg); color: var(--tm-invert-ink); }
+    .button.primary:hover { background: color-mix(in srgb, var(--tm-invert-bg) 88%, var(--tm-invert-ink)); }
+    .theme-day, html[data-theme="dark"] .theme-night { display: none; }
+    html[data-theme="dark"] .theme-day { display: inline-block; }
+    ::view-transition-group(root) { animation-duration: 0s; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 2; }
+
+    .stage { padding-top: 24px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    h1 {
+      font: 700 clamp(40px, 4.2vw, 64px)/.99 var(--tm-font-display);
+      letter-spacing: -.081em;
+    }
+    .page-description { color: var(--tm-muted); font-size: 13px; margin-top: 9px; }
+    .week-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-pill);
+      color: var(--tm-muted);
+      font: 11px/1.4 var(--tm-font-mono);
+      white-space: nowrap;
+    }
+    .week-stamp .icon { width: 14px; height: 14px; }
+    .card, .metric {
+      min-width: 0;
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-card);
+      border-top-left-radius: var(--tm-radius-card);
+      background-color: var(--tm-surface);
+      box-shadow: 0 14px 29px -29px color-mix(in srgb, var(--tm-ink) 38%, transparent);
+    }
+    .inverse {
+      color: var(--tm-invert-ink);
+      border-color: var(--tm-invert-bg);
+      background: var(--tm-invert-bg);
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .metric { display: flex; flex-direction: column; gap: 8px; min-height: 123px; padding: 14px 17px; }
+    .metric-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--tm-muted); font-weight: 550; }
+    .metric-label .icon { opacity: .82; }
+    .metric-value {
+      font: 700 clamp(26px, 2.62vw, 39px)/1 var(--tm-font-display);
+      letter-spacing: -.055em;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-value small { font: 500 .52em/1 var(--tm-font-mono); letter-spacing: -.065em; }
+    .metric-foot { color: var(--tm-muted); margin-top: auto; font-size: 11px; }
+    .inverse .metric-label, .inverse .metric-foot, .inverse small { color: color-mix(in srgb, var(--tm-invert-ink) 73%, var(--tm-invert-bg)); }
+    .capacity-line { display: flex; align-items: center; gap: 12px; }
+    .capacity-line progress { width: 100%; height: 4px; appearance: none; border: 0; border-radius: var(--tm-radius-pill); overflow: hidden; }
+    .capacity-line progress::-webkit-progress-bar { background: color-mix(in srgb, var(--tm-invert-ink) 20%, transparent); }
+    .capacity-line progress::-webkit-progress-value { background: var(--tm-invert-ink); border-radius: var(--tm-radius-pill); }
+    .capacity-line progress::-moz-progress-bar { background: var(--tm-invert-ink); border-radius: var(--tm-radius-pill); }
+    .capacity-line span { flex: none; font-family: var(--tm-font-mono); }
+    .status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: var(--tm-accent); }
+
+    .planner-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 15px; }
+    .day-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: min(100%, 472px); }
+    .day-picker button { display: grid; grid-template-columns: auto auto; gap: 4px 7px; min-width: 0; padding: 7px 9px; font-size: 11px; }
+    .day-picker strong { font: 700 17px/1 var(--tm-font-display); letter-spacing: -.04em; }
+    .day-picker button[aria-pressed="true"], .filter-pills button[aria-pressed="true"] {
+      background: var(--tm-invert-bg);
+      color: var(--tm-invert-ink);
+    }
+    .day-meter { grid-column: 1 / -1; width: 100%; height: 2px; border-radius: var(--tm-radius-pill); background: color-mix(in srgb, currentColor 24%, transparent); }
+    .day-meter span { display: block; height: 100%; border-radius: inherit; background: currentColor; opacity: .72; }
+    .planner-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter-pills .button { min-height: 35px; padding: 5px 10px; font-size: 11px; }
+    .plan-mode button { padding-inline: 9px; font-size: 11px; min-height: 26px; }
+    .plan-mode .icon { width: 14px; height: 14px; }
+
+    .schedule-grid { display: grid; grid-template-columns: minmax(0, 2.14fr) minmax(290px, 1fr); align-items: start; gap: 16px; }
+    [data-view="planner"] .schedule-grid { grid-template-columns: minmax(0, 3.08fr) minmax(255px, 1fr); }
+    .board { overflow: hidden; }
+    .board-head, .section-head { padding: 15px 17px; }
+    .board-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    h2, .modal-title { font: 700 20px/1.15 var(--tm-font-display); letter-spacing: -.045em; }
+    .board-meta, .section-caption { margin-top: 4px; color: var(--tm-muted); font-size: 11px; }
+    .board-actions { display: flex; align-items: center; gap: 6px; }
+    .board-actions .segmented { padding: 3px; }
+    .board-actions .segmented button { min-height: 27px; padding: 4px 9px; font-size: 11px; }
+    .board-actions .icon-button { width: 35px; min-height: 35px; }
+    .empty-board { margin: 0 17px 12px; color: var(--tm-muted); }
+    .timeline-scroll { max-width: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--tm-border) transparent; }
+    .timeline-scroll:focus-visible { outline-offset: -2px; }
+    .timeline { min-width: 696px; display: grid; grid-template-columns: 112px minmax(0, 1fr); }
+    .timeline-names { position: sticky; left: 0; z-index: 6; min-width: 0; background: var(--tm-surface); }
+    .timeline-axis, .timeline-name-heading {
+      height: 41px;
+      position: relative;
+      color: var(--tm-muted);
+      font: 10px/1.2 var(--tm-font-mono);
+    }
+    .timeline-name-heading { display: flex; align-items: flex-end; padding: 0 0 8px 16px; }
+    .timeline-tick { position: absolute; bottom: 8px; transform: translateX(-50%); white-space: nowrap; }
+    .timeline-tick:first-child { transform: none; padding-left: 5px; }
+    .timeline-tick:last-of-type { transform: translateX(-100%); padding-right: 5px; }
+    .timeline-track { min-width: 0; padding-right: 15px; }
+    .timeline-plot { position: relative; isolation: isolate; border-right: 1px solid var(--tm-border); }
+    .plot-lanes {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to right, var(--tm-border) 0 1px, transparent 1px calc(100% / 11));
+    }
+    .lane-grid, .lane-name { border-top: 1px solid var(--tm-border); }
+    .lane-grid:nth-child(even) { background: color-mix(in srgb, var(--tm-surface-subtle) 29%, transparent); }
+    .lane-name { display: flex; align-items: center; gap: 7px; padding: 0 8px 0 12px; }
+    .lane-name:nth-child(even) { background: color-mix(in srgb, var(--tm-surface-subtle) 28%, var(--tm-surface)); }
+    .lane-name strong { display: block; font-size: 12px; font-weight: 650; }
+    .lane-name small { display: block; color: var(--tm-muted); font: 9px/1.3 var(--tm-font-mono); }
+    .avatar {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--tm-radius-pill);
+      background: var(--tm-surface-subtle);
+      color: var(--tm-ink);
+      font: 600 9px/1 var(--tm-font-mono);
+    }
+    .avatar.architecture { background: var(--tm-invert-bg); color: var(--tm-invert-ink); }
+    .avatar.landscape { background: color-mix(in srgb, var(--tm-accent) 16%, var(--tm-surface-subtle)); }
+    .now-badge {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 3px 6px;
+      border-radius: var(--tm-radius-pill);
+      background: var(--tm-invert-bg);
+      color: var(--tm-invert-ink);
+      font: 9px/1 var(--tm-font-mono);
+      pointer-events: none;
+    }
+    .now-line { position: absolute; inset-block: 0; border-left: 1px solid var(--tm-ink); opacity: .78; pointer-events: none; }
+    .links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--tm-muted); }
+    .dependency-line { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: .72; }
+    .dependency-arrow { fill: currentColor; opacity: .85; }
+    .dependency.is-linked { color: var(--tm-accent); }
+    .dependency.is-linked .dependency-line { stroke-width: 2; opacity: 1; }
+    .session {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      min-width: 0;
+      z-index: 2;
+      padding: 2px 6px 2px 3px;
+      border: 1px solid transparent;
+      border-radius: var(--tm-radius-pill);
+      text-align: left;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      background: var(--tm-invert-bg);
+      color: var(--tm-invert-ink);
+      box-shadow: 0 5px 9px -6px color-mix(in srgb, var(--tm-ink) 55%, transparent);
+    }
+    [data-view="planner"] .session { height: 39px; }
+    .session[data-status="penciled"] { border: 1px dashed var(--tm-muted); background: var(--tm-surface); color: var(--tm-ink); }
+    .session[data-status="done"] { background: var(--tm-surface-subtle); color: var(--tm-muted); box-shadow: none; }
+    .session.is-linked { z-index: 3; box-shadow: 0 0 0 2px var(--tm-accent); }
+    .session.is-dragging { z-index: 4; cursor: grabbing; }
+    .session-icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--tm-radius-pill);
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    .session-icon .icon { width: 13px; height: 13px; }
+    .session-text { min-width: 0; }
+    .session-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.18; }
+    .session-time { display: none; margin-top: 3px; font: 9px/1.1 var(--tm-font-mono); opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    [data-view="planner"] .session-time { display: block; }
+    .session.is-compact { padding: 0; justify-content: center; }
+    .session.is-compact .session-icon { width: min(24px, 100%); }
+    .session.is-compact .session-text { display: none; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; padding: 12px 17px 13px; border-top: 1px solid var(--tm-border); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--tm-muted); font-size: 10px; }
+    .legend i { display: inline-block; width: 17px; height: 6px; border-radius: var(--tm-radius-pill); background: var(--tm-invert-bg); }
+    .legend .penciled { background: transparent; border: 1px dashed var(--tm-muted); }
+    .legend .done { background: var(--tm-surface-subtle); }
+    .legend .follows { height: 1px; border-radius: 0; background: var(--tm-muted); }
+    .agenda-list { padding: 0 17px 14px; }
+    .agenda-entry {
+      display: grid;
+      grid-template-columns: minmax(74px, .5fr) minmax(0, 2.5fr) auto;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 10px 0;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--tm-border);
+    }
+    .agenda-entry time { font: 11px/1.3 var(--tm-font-mono); }
+    .agenda-entry strong, .agenda-entry small { display: block; overflow-wrap: anywhere; }
+    .agenda-entry small { color: var(--tm-muted); }
+
+    .right-panel { display: grid; gap: 14px; min-width: 0; }
+    .next-card { padding: 17px; }
+    .next-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .inverse .section-caption, .next-meta, .later-project, .later-heading {
+      color: color-mix(in srgb, var(--tm-invert-ink) 68%, var(--tm-invert-bg));
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      flex: none;
+      margin: 5px 4px 0 0;
+      border-radius: 50%;
+      background: var(--tm-accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--tm-accent) 22%, transparent);
+    }
+    .next-feature {
+      padding: 15px;
+      border: 1px solid color-mix(in srgb, var(--tm-invert-ink) 17%, transparent);
+      border-radius: calc(var(--tm-radius-card) - 5px);
+      background: color-mix(in srgb, var(--tm-invert-bg) 92%, var(--tm-invert-ink));
+    }
+    .next-countdown {
+      display: inline-block;
+      padding: 4px 7px;
+      border-radius: var(--tm-radius-pill);
+      background: color-mix(in srgb, var(--tm-invert-ink) 11%, transparent);
+      font: 10px/1.2 var(--tm-font-mono);
+    }
+    .next-title { margin-block: 9px 5px; font: 700 clamp(21px, 2.45vw, 33px)/1.03 var(--tm-font-display); letter-spacing: -.047em; overflow-wrap: anywhere; }
+    .next-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11px; }
+    .next-meta time { font-family: var(--tm-font-mono); }
+    .next-meta .icon { width: 14px; height: 14px; }
+    .next-actions { display: flex; justify-content: space-between; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 16px; }
+    .attendees { display: flex; padding-left: 0; }
+    .attendees .avatar { color: var(--tm-invert-bg); background: var(--tm-invert-ink); box-shadow: 0 0 0 2px var(--tm-invert-bg); }
+    .attendees .avatar + .avatar { margin-left: -4px; background: color-mix(in srgb, var(--tm-invert-ink) 81%, var(--tm-invert-bg)); }
+    .next-buttons { display: flex; align-items: center; gap: 5px; }
+    .next-buttons .button { min-height: 33px; padding: 6px 11px; font-size: 11px; }
+    .next-buttons .light-action { background: var(--tm-invert-ink); border-color: var(--tm-invert-ink); color: var(--tm-invert-bg); }
+    .next-buttons .light-action:hover { background: color-mix(in srgb, var(--tm-invert-ink) 88%, var(--tm-invert-bg)); }
+    .next-buttons .quiet-action { background: transparent; border-color: color-mix(in srgb, var(--tm-invert-ink) 24%, transparent); color: var(--tm-invert-ink); }
+    .next-buttons .quiet-action:hover { background: color-mix(in srgb, var(--tm-invert-ink) 12%, transparent); }
+    .later-heading { margin: 21px 0 5px; font-size: 11px; font-weight: 650; }
+    .later-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 59px;
+      padding: 8px 0;
+      text-align: left;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      border-top: 1px solid color-mix(in srgb, var(--tm-invert-ink) 16%, transparent);
+    }
+    .later-item:hover .later-title { text-decoration: underline; text-underline-offset: 3px; }
+    .later-item time { font: 11px/1.2 var(--tm-font-mono); }
+    .later-title, .later-project { display: block; overflow-wrap: anywhere; }
+    .later-title { font-size: 12px; font-weight: 650; }
+    .later-project { margin-top: 2px; font-size: 11px; }
+    .later-item .icon { width: 14px; height: 14px; }
+    .summary-card { padding: 15px; }
+    .stats-total, .stat {
+      padding: 10px 12px;
+      border: 1px solid var(--tm-border);
+      border-radius: calc(var(--tm-radius-card) - 7px);
+      background: color-mix(in srgb, var(--tm-surface) 62%, var(--tm-bg));
+    }
+    .stats-total { margin-block: 11px 7px; }
+    .stats-total dt, .stat dt { color: var(--tm-muted); font-size: 11px; }
+    .stats-total dd, .stat dd { font: 700 24px/1.05 var(--tm-font-display); letter-spacing: -.045em; margin-top: 4px; }
+    .stats-total dd { font-size: 38px; }
+    .stats-total p { margin-top: 5px; color: var(--tm-muted); font-size: 11px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .availability { list-style: none; padding: 0; margin: 8px 0 0; }
+    .availability li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--tm-border); }
+    .availability strong { display: block; font-size: 12px; }
+    .availability small { display: block; color: var(--tm-muted); font: 10px/1.4 var(--tm-font-mono); }
+    .availability .no-availability { color: var(--tm-muted); }
+
+    .report-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .report-controls button { font-size: 12px; }
+    .report-delta { font-weight: 700; margin-right: 4px; }
+    .report-delta.is-up { color: color-mix(in srgb, var(--tm-accent) 59%, var(--tm-invert-ink)); }
+    .chart-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; }
+    .chart-card { padding: 16px 17px; }
+    .chart-card figcaption { margin-bottom: 10px; }
+    .chart-shell { position: relative; min-width: 0; }
+    .report-plot { display: block; width: 100%; height: clamp(245px, 25vw, 370px); overflow: hidden; }
+    .report-plot text { fill: var(--tm-muted); font: 10px var(--tm-font-mono); }
+    .plot-grid { stroke: var(--tm-border); stroke-dasharray: 3 4; }
+    .plot-base { stroke: var(--tm-border); }
+    .plot-gradient-start { stop-color: var(--tm-ink); stop-opacity: .20; }
+    .plot-gradient-end { stop-color: var(--tm-ink); stop-opacity: .025; }
+    .plot-line { fill: none; stroke: var(--tm-ink); stroke-width: 2.3; stroke-linecap: round; }
+    .plot-bar { fill: var(--tm-muted); }
+    .plot-hit[data-latest="true"] .plot-bar, .plot-hit:is(:hover, :focus-visible) .plot-bar { fill: var(--tm-ink); }
+    .plot-hit { cursor: crosshair; }
+    .plot-hit:focus-visible { outline: none; }
+    .plot-point { opacity: 0; fill: var(--tm-surface); stroke: var(--tm-accent); stroke-width: 2; }
+    .plot-crosshair { opacity: 0; stroke: var(--tm-accent); stroke-dasharray: 3 4; }
+    .plot-hit:is(:hover, :focus-visible) :is(.plot-point, .plot-crosshair) { opacity: 1; }
+    .plot-hit:focus-visible .plot-bar { fill: var(--tm-accent); }
+    .chart-tip {
+      position: absolute;
+      z-index: 2;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--tm-invert-bg);
+      color: var(--tm-invert-ink);
+      font: 10px/1.3 var(--tm-font-mono);
+      white-space: nowrap;
+      pointer-events: none;
+      transform: translateX(-50%);
+    }
+    .chart-series.is-updating { animation: plot-update 310ms var(--tm-ease) both; }
+    @keyframes plot-update { from { opacity: .48; transform: translateY(4px); } }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 17px;
+      padding: 11px 0 14px;
+      border-top: 1px solid var(--tm-border);
+      color: var(--tm-muted);
+      font: 10px/1.4 var(--tm-font-mono);
+    }
+    .toast-bar {
+      position: fixed;
+      z-index: 12;
+      inset: auto auto max(14px, env(safe-area-inset-bottom)) 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: max-content;
+      max-width: calc(100% - 28px);
+      padding: 7px 8px 7px 13px;
+      border-radius: var(--tm-radius-pill);
+      background: var(--tm-invert-bg);
+      color: var(--tm-invert-ink);
+      box-shadow: 0 10px 25px -12px color-mix(in srgb, var(--tm-ink) 44%, transparent);
+      animation: toast-in 235ms var(--tm-ease) both;
+      pointer-events: none;
+    }
+    @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 7px); } }
+    .toast-bar strong { font-size: 12px; font-weight: 550; overflow-wrap: anywhere; }
+    .toast-bar .button {
+      min-height: 33px;
+      padding: 5px 10px;
+      color: inherit;
+      background: color-mix(in srgb, var(--tm-invert-ink) 15%, transparent);
+      border-color: transparent;
+      pointer-events: auto;
+    }
+    .toast-bar .button:hover { background: color-mix(in srgb, var(--tm-invert-ink) 24%, transparent); }
+    dialog {
+      width: min(calc(100% - 28px), 492px);
+      max-height: calc(100dvh - 28px);
+      overflow: auto;
+      padding: 20px;
+      border: 1px solid var(--tm-border);
+      border-radius: var(--tm-radius-card);
+      background: var(--tm-surface);
+      color: var(--tm-ink);
+      box-shadow: 0 28px 90px -25px #0008;
+    }
+    dialog::backdrop { background: #11121475; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 15px; }
+    .modal-title { font-size: 26px; overflow-wrap: anywhere; }
+    .modal-head .icon-button { width: 32px; min-height: 32px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 600; }
+    .field.wide { grid-column: 1 / -1; }
+    .field input, .field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 39px;
+      padding: 6px 9px;
+      border: 1px solid var(--tm-border);
+      border-radius: 10px;
+      background: var(--tm-bg);
+      font-weight: 450;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 16px; }
+    .form-error { color: var(--tm-muted); padding-top: 9px; font-size: 12px; }
+    .detail-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 16px; }
+    .detail-list dt { color: var(--tm-muted); }
+    .detail-list dd { text-align: right; overflow-wrap: anywhere; }
+    @media (max-width: 1010px) {
+      .workspace { width: calc(100% - 44px); }
+      .header { gap: 12px; }
+      .view-tabs button { padding-inline: 11px; }
+      .search .search-key { display: none; }
+      .search-cue { right: 9px; }
+    }
+    @media (max-width: 900px) {
+      .header { grid-template-columns: minmax(0, 1fr) auto; }
+      .view-tabs { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+      .search { width: 150px; }
+      .schedule-grid, [data-view="planner"] .schedule-grid, .chart-grid { grid-template-columns: minmax(0, 1fr); }
+      .right-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      [data-view="studio"] .right-panel { grid-template-columns: minmax(0, 1fr); }
+      .next-title { font-size: 27px; }
+    }
+    @media (max-width: 768px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .metric { min-height: 110px; }
+    }
+    @media (max-width: 560px) {
+      .workspace { width: calc(100% - 26px); }
+      .header { grid-template-columns: minmax(0, 1fr) auto auto; gap: 9px; padding-block: 11px; }
+      .header-actions { display: contents; }
+      .brand { gap: 7px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .brand-mark .icon { width: 21px; height: 21px; }
+      .brand-word { font-size: 21px; }
+      .brand-caption { font-size: 9px; }
+      .theme-toggle { grid-column: 2; grid-row: 1; width: 36px; min-height: 36px; }
+      .book-trigger { grid-column: 3; grid-row: 1; min-height: 36px; padding-inline: 9px; font-size: 11px; }
+      .view-tabs { grid-column: 1 / -1; grid-row: 2; width: 100%; justify-self: stretch; }
+      .view-tabs button { flex: 1 1 0; min-height: 32px; padding: 5px 8px; font-size: 12px; }
+      .view-tabs .icon { width: 14px; height: 14px; }
+      .search { grid-column: 1 / -1; grid-row: 3; width: 100%; padding-inline: 12px 10px; gap: 7px; font-size: 12px; }
+      .search .icon { width: 13px; height: 13px; }
+      .search input { height: 36px; }
+      .search-cue { left: 24px; right: 4px; }
+      .stage { padding-top: 16px; }
+      .page-head { align-items: flex-start; flex-direction: column; gap: 8px; margin-bottom: 13px; }
+      .page-description { margin-top: 5px; font-size: 12px; }
+      .week-stamp { font-size: 10px; padding: 4px 7px; }
+      .metric { min-height: 104px; padding: 10px 11px; gap: 7px; }
+      .metric-label { font-size: 11px; }
+      .metric-label .icon { width: 13px; height: 13px; }
+      .metric-value { font-size: 27px; }
+      .metric-foot { font-size: 10px; }
+      .board-head, .section-head { padding: 12px; }
+      .board-head { align-items: flex-start; }
+      .board-head h2 { font-size: 18px; }
+      .board-actions .icon-button { width: 31px; min-height: 31px; }
+      .board-actions .segmented button { padding-inline: 6px; font-size: 10px; min-height: 24px; }
+      .legend { padding-inline: 12px; gap: 6px 10px; }
+      .right-panel { grid-template-columns: minmax(0, 1fr); }
+      .next-card, .summary-card, .chart-card { padding: 13px; }
+      .report-controls button { font-size: 11px; padding-inline: 7px; gap: 4px; }
+      .chart-grid, .schedule-grid { gap: 12px; }
+      .day-picker button { padding-inline: 5px; }
+    }
+    @media (max-width: 350px) { .view-tabs .icon { display: none; } .brand-caption { white-space: normal; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="icon-mark" viewBox="0 0 24 24"><path d="M3.5 17.5 12 5l8.5 12.5M6.1 13.8h11.8M8.4 17.5h7.2M12 5v12.5"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="14" width="6.5" height="6.5" rx="1.4"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4v5.1l3.1 1.8"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3.5 19.5h17M7 16v-4m5 4V6m5 10v-7"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.3 4.3"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.3 15a8.7 8.7 0 0 1-11.2-11A8.8 8.8 0 1 0 20.3 15Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2m0 14.4v2M2.8 12h2m14.4 0h2M5.5 5.5l1.4 1.4m10.2 10.2 1.4 1.4m0-13-1.4 1.4M6.9 17.1l-1.4 1.4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/></symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.7-8.5 4.7-8.5-4.7L12 4Zm-8.5 8.8 8.5 4.7 8.5-4.7M3.5 17l8.5 4.7 8.5-4.7"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3.8h8.1L18.5 8v11.4a.8.8 0 0 1-.8.8H6a.8.8 0 0 1-.8-.8V4.6a.8.8 0 0 1 .8-.8ZM14 4v4.2h4.3M8.8 13.2h6.3m-6.3 3.1h6.3"/></symbol>
+    <symbol id="icon-fees" viewBox="0 0 24 24"><rect x="3.4" y="6.4" width="17.2" height="11.2" rx="2"/><circle cx="12" cy="12" r="2.15"/><path d="M6.7 12h.1m10.4 0h.1"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="icon-pen" viewBox="0 0 24 24"><path d="m5 14.8 9.8-9.7 3.6 3.6-9.8 9.8-4.8.9 1.2-4.6Zm8-8 3.6 3.6M12 19.5h8"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M18.8 10.2c0 5.1-6.8 10-6.8 10s-6.8-4.9-6.8-10a6.8 6.8 0 1 1 13.6 0Z"/><circle cx="12" cy="10.1" r="2.1"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.9 12s3.6-6 9.1-6 9.1 6 9.1 6-3.6 6-9.1 6-9.1-6-9.1-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-1.5a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4V19m1-13.7a3 3 0 0 1 0 5.4m2 3a4 4 0 0 1 3 3.8V19"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+    <symbol id="icon-timeline" viewBox="0 0 24 24"><path d="M3 4v16M7 8h7m-4 4h9m-3 4h5"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+  </svg>
+  <div class="workspace" data-eu-id="eu_L0_tm_workspace">
+    <header class="header" data-eu-id="eu_L1_tm_header">
+      <div class="brand" data-eu-id="eu_L2_tm_brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-mark"></use></svg></span>
+        <span><span class="brand-word">Talmo</span><span class="brand-caption">Architecture Studio</span></span>
+      </div>
+      <nav class="segmented view-tabs" id="view-tabs" aria-label="Workspace views" data-eu-id="eu_L2_tm_view_tabs">
+        <button type="button" data-view="studio" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>Studio</button>
+        <button type="button" data-view="planner"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>Planner</button>
+        <button type="button" data-view="reports"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg>Reports</button>
+      </nav>
+      <div class="header-actions">
+        <label class="search" data-eu-id="eu_L2_tm_search" data-state="all">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <span class="sr-only">Search sessions</span>
+          <input id="session-search" type="search" autocomplete="off" aria-controls="planner-board">
+          <span class="search-cue" aria-hidden="true">Search sessions</span>
+          <kbd class="search-key" aria-hidden="true">/</kbd>
+        </label>
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" data-state="light" data-eu-id="eu_L2_tm_theme_toggle">
+          <svg class="icon theme-night" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon theme-day" aria-hidden="true"><use href="#icon-sun"></use></svg>
+        </button>
+        <button class="button primary book-trigger" id="book-trigger" type="button" aria-haspopup="dialog" aria-controls="book-dialog" aria-expanded="false" data-state="closed" data-eu-id="eu_L2_tm_book_trigger">
+          <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Book session
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage" data-eu-id="eu_L1_tm_stage" data-state="light" data-view="studio">
+      <div class="page-head">
+        <div>
+          <h1 id="page-title">Studio</h1>
+          <p class="page-description" id="page-description">Tuesday, 17 November · 3 sessions left for Maren</p>
+        </div>
+        <span class="week-stamp"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span id="week-stamp">16–20 November 2026</span></span>
+      </div>
+
+      <section class="metrics" id="studio-metrics" aria-label="Studio metrics" data-eu-id="eu_L2_tm_kpi_strip">
+        <article class="metric inverse">
+          <p class="metric-label">Booked this week<svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></p>
+          <p class="metric-value"><span id="booked-hours">180</span><small> / 240h</small></p>
+          <div class="metric-foot capacity-line">
+            <progress id="booked-progress" aria-label="Weekly studio capacity" value="180" max="240"></progress>
+            <span id="capacity-share">75%</span>
+          </div>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Open tasks<svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></p>
+          <p class="metric-value">17</p>
+          <p class="metric-foot"><span class="status-dot"></span>5 for review · 0 late</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Files this week<svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></p>
+          <p class="metric-value">14</p>
+          <p class="metric-foot">145.6 MB uploaded</p>
+        </article>
+        <article class="metric">
+          <p class="metric-label">Fees, last 3 weeks<svg class="icon" aria-hidden="true"><use href="#icon-fees"></use></svg></p>
+          <p class="metric-value" id="studio-fees">£58,662</p>
+          <p class="metric-foot">Invoiced across the studio</p>
+        </article>
+      </section>
+
+      <div class="planner-tools" id="planner-tools" hidden>
+        <div class="segmented day-picker" id="week-days" role="group" aria-label="Workweek"></div>
+        <div class="planner-filters">
+          <div class="filter-pills" id="discipline-filter" role="group" aria-label="Disciplines">
+            <button class="button" type="button" data-discipline="all" aria-pressed="true">Everyone</button>
+            <button class="button" type="button" data-discipline="Architecture" aria-pressed="false">Architecture</button>
+            <button class="button" type="button" data-discipline="Interiors" aria-pressed="false">Interiors</button>
+            <button class="button" type="button" data-discipline="Landscape" aria-pressed="false">Landscape</button>
+          </div>
+          <div class="segmented plan-mode" id="plan-mode" role="group" aria-label="Schedule layout">
+            <button type="button" data-mode="timeline" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-timeline"></use></svg>Timeline</button>
+            <button type="button" data-mode="agenda" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg>Agenda</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="schedule-grid" id="schedule-grid">
+        <section class="card board" id="planner-board" aria-labelledby="board-title" data-eu-id="eu_L2_tm_planner_board" data-state="all">
+          <header class="board-head">
+            <div>
+              <h2 id="board-title">Today on the floor</h2>
+              <p class="board-meta"><span id="session-count" aria-live="polite">17 sessions</span><span id="board-hint"> · Drag to move a session</span></p>
+            </div>
+            <div class="board-actions" id="studio-board-actions">
+              <div class="segmented" id="studio-filter" role="group" aria-label="Studio schedule">
+                <button type="button" data-studio-filter="all" aria-pressed="true">Everyone</button>
+                <button type="button" data-studio-filter="mine" aria-pressed="false">Mine</button>
+              </div>
+              <button class="icon-button" id="open-planner" type="button" aria-label="Open Planner"><svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+            </div>
+          </header>
+          <p class="empty-board" id="empty-board" hidden>No sessions match this search.</p>
+          <div class="timeline-scroll" id="timeline-scroll" tabindex="0" aria-label="Studio schedule, 08:00 to 19:00">
+            <div class="timeline">
+              <div class="timeline-names" id="timeline-names"></div>
+              <div class="timeline-track">
+                <div class="timeline-axis" id="timeline-axis" aria-hidden="true"></div>
+                <div class="timeline-plot" id="timeline-plot">
+                  <div class="plot-lanes" id="plot-lanes" aria-hidden="true"></div>
+                  <svg class="links" id="dependency-links" aria-hidden="true" preserveAspectRatio="none"></svg>
+                  <div class="now-line" id="now-line" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="agenda-list" id="agenda-list" hidden></div>
+          <div class="legend" id="timeline-legend" aria-label="Timeline legend">
+            <span><i></i>Booked</span><span><i class="penciled"></i>Penciled</span><span><i class="done"></i>Done</span><span><i class="follows"></i>Follows</span>
+          </div>
+        </section>
+
+        <aside class="right-panel" id="right-panel" aria-label="Studio agenda and availability" data-eu-id="eu_L2_tm_next_up">
+          <section class="card inverse next-card" id="next-card" aria-labelledby="next-heading">
+            <header class="next-heading">
+              <div><h2 id="next-heading">Next up</h2><p class="section-caption">Your day, Maren</p></div>
+              <span class="live-dot" aria-hidden="true"></span>
+            </header>
+            <div class="next-feature" id="next-feature">
+              <span class="next-countdown" id="next-countdown">In 36 min</span>
+              <h3 class="next-title" id="next-title">Library massing review</h3>
+              <p class="next-meta">
+                <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+                <time id="next-time">11:00–12:30</time><span aria-hidden="true">·</span><span id="next-project">Larkhill school library</span>
+              </p>
+              <div class="next-actions">
+                <div class="attendees" id="next-attendees" aria-label="Attendees"></div>
+                <div class="next-buttons">
+                  <button class="button quiet-action" id="delay-next" type="button">+15 min</button>
+                  <button class="button light-action" id="open-next" type="button" aria-haspopup="dialog">Open</button>
+                </div>
+              </div>
+            </div>
+            <p class="section-caption" id="next-empty" hidden>No more sessions today.</p>
+            <div id="later-agenda">
+              <h3 class="later-heading">After that</h3>
+              <div id="later-list"></div>
+            </div>
+          </section>
+          <section class="card summary-card" id="summary-card" aria-labelledby="summary-heading" hidden>
+            <h2 id="summary-heading">Tue in numbers</h2>
+            <p class="section-caption" id="summary-date">17 November</p>
+            <div class="stats-total">
+              <dl><dt>Hours booked</dt><dd id="summary-hours">42h</dd></dl>
+              <p id="summary-capacity">of 48h capacity (88%)</p>
+            </div>
+            <dl class="stats-grid">
+              <div class="stat"><dt>Sessions</dt><dd id="summary-sessions">17</dd></div>
+              <div class="stat"><dt>Site visits</dt><dd id="summary-sites">2</dd></div>
+              <div class="stat"><dt>Reviews</dt><dd id="summary-reviews">1</dd></div>
+              <div class="stat"><dt>Penciled</dt><dd id="summary-penciled">4</dd></div>
+            </dl>
+          </section>
+          <section class="card summary-card" id="availability-card" aria-labelledby="availability-heading" hidden>
+            <h2 id="availability-heading">Still has room</h2>
+            <p class="section-caption" id="availability-caption">Open slots on Tuesday</p>
+            <ul class="availability" id="availability-list"></ul>
+          </section>
+        </aside>
+      </div>
+
+      <section id="reports-panel" aria-label="Studio reports" data-eu-id="eu_L2_tm_reports_panel" hidden>
+        <div class="report-controls">
+          <div class="segmented" id="metric-picker" role="group" aria-label="Report metric">
+            <button type="button" data-metric="hours" aria-pressed="false">Hours logged</button>
+            <button type="button" data-metric="billable" aria-pressed="false">Billable share</button>
+            <button type="button" data-metric="onTime" aria-pressed="false">On-time</button>
+            <button type="button" data-metric="fees" aria-pressed="true">Fees earned</button>
+          </div>
+          <div class="segmented" id="period-picker" role="group" aria-label="Report period">
+            <button type="button" data-period="6" aria-pressed="false">6 weeks</button>
+            <button type="button" data-period="12" aria-pressed="true">12 weeks</button>
+          </div>
+        </div>
+        <div class="metrics" id="report-metrics" aria-label="Report metrics">
+          <article class="metric inverse">
+            <p class="metric-label" id="report-total-label">Total · Fees earned</p>
+            <p class="metric-value" id="report-total"></p>
+            <p class="metric-foot"><span class="report-delta" id="report-delta"></span><span id="report-baseline"></span></p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">Best week</p><p class="metric-value" id="report-best"></p><p class="metric-foot" id="report-best-date"></p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">Latest week</p><p class="metric-value" id="report-latest"></p><p class="metric-foot" id="report-latest-date"></p>
+          </article>
+          <article class="metric">
+            <p class="metric-label">Hours per person</p><p class="metric-value" id="report-average"></p><p class="metric-foot">Weekly average</p>
+          </article>
+        </div>
+        <div class="chart-grid">
+          <figure class="card chart-card">
+            <figcaption><h2 id="area-title">Fees earned</h2><p class="section-caption" id="area-caption">Invoiced by week</p></figcaption>
+            <div class="chart-shell" id="area-chart">
+              <svg class="report-plot" role="group" aria-label="Weekly trend"></svg><output class="chart-tip" aria-hidden="true" hidden></output>
+            </div>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption><h2>By week</h2><p class="section-caption" id="bar-caption">Fees earned</p></figcaption>
+            <div class="chart-shell" id="bar-chart">
+              <svg class="report-plot" role="group" aria-label="Weekly values"></svg><output class="chart-tip" aria-hidden="true" hidden></output>
+            </div>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <footer class="status-strip" data-eu-id="eu_L1_tm_toast">
+      <span>6 studio members</span><span>London · GMT</span>
+      <span class="sr-only" id="schedule-feedback" role="status"></span>
+      <div class="toast-bar" id="toast-bar" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+        <strong id="toast-message"></strong>
+        <button class="button" id="undo-button" type="button">Undo</button>
+      </div>
+    </footer>
+
+    <dialog id="book-dialog" aria-labelledby="book-title" data-eu-id="eu_L1_tm_book_dialog" data-state="closed">
+      <header class="modal-head">
+        <h2 class="modal-title" id="book-title">Book a session</h2>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close booking"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </header>
+      <form id="booking-form">
+        <div class="form-grid">
+          <label class="field wide">Topic<input id="booking-topic" name="topic" required maxlength="100" autocomplete="off" autofocus></label>
+          <label class="field">Member<select id="booking-member" name="member" required></select></label>
+          <label class="field">Day<select id="booking-day" name="day" required></select></label>
+          <label class="field">Starts at<input id="booking-start" name="start" type="time" min="08:00" max="18:45" step="900" required></label>
+          <label class="field">Duration<select id="booking-duration" name="duration" required></select></label>
+          <label class="field wide">Follows<select id="booking-follows" name="follows"><option value="">No dependency</option></select></label>
+        </div>
+        <p class="form-error" id="booking-error" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="button" type="button" data-close-dialog>Cancel</button>
+          <button class="button primary" type="submit">Book session</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <header class="modal-head">
+        <h2 class="modal-title" id="detail-title"></h2>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close session details"><svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg></button>
+      </header>
+      <dl class="detail-list" id="detail-list"></dl>
+    </dialog>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+
+      const element = (id) => document.getElementById(id);
+      const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+      const stage = element('stage');
+      const root = document.documentElement;
+      const search = element('session-search');
+      const themeToggle = element('theme-toggle');
+      const dayStart = 8 * 60;
+      const dayEnd = 19 * 60;
+      const daySpan = dayEnd - dayStart;
+      const studioDay = 1;
+      const studioTime = 10 * 60 + 24;
+      const quarter = 15;
+      const people = [
+        { id: 'maren', name: 'Maren', initials: 'MH', discipline: 'Architecture' },
+        { id: 'kofi', name: 'Kofi', initials: 'KA', discipline: 'Architecture' },
+        { id: 'lucia', name: 'Lucia', initials: 'LO', discipline: 'Interiors' },
+        { id: 'theo', name: 'Theo', initials: 'TB', discipline: 'Landscape' },
+        { id: 'kira', name: 'Kira', initials: 'KS', discipline: 'Architecture' },
+        { id: 'ravi', name: 'Ravi', initials: 'RM', discipline: 'Interiors' }
+      ];
+      const peopleById = new Map(people.map((person) => [person.id, person]));
+      const days = [
+        ['Mon', 'Monday', 16], ['Tue', 'Tuesday', 17], ['Wed', 'Wednesday', 18],
+        ['Thu', 'Thursday', 19], ['Fri', 'Friday', 20]
+      ];
+      const dayCapacity = people.length * 8;
+      const weekCapacity = dayCapacity * days.length;
+      const state = { view: 'studio', day: studioDay, discipline: 'all', scope: 'all', mode: 'timeline', query: '', metric: 'fees', weeks: 12 };
+      const timeText = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+      const timeMinutes = (time) => {
+        const [hours, minutes] = time.split(':').map(Number);
+        return hours * 60 + minutes;
+      };
+      const endOf = (session) => session.start + session.duration;
+      const rangeText = (session) => `${timeText(session.start)}–${timeText(endOf(session))}`;
+      const hours = (items) => items.reduce((total, item) => total + item.duration, 0) / 60;
+      const numberFormat = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+      const feeFormat = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+      const formatHours = (value) => `${numberFormat.format(value)}h`;
+      const formatPercent = (value) => `${numberFormat.format(value)}%`;
+
+      const projects = {
+        library: 'Larkhill school library', avonvale: 'Avonvale housing', harbor: 'Harbourside loft',
+        wren: 'Wren Street atelier', saltmarsh: 'Saltmarsh reserve', mill: 'Mill Lane arts centre',
+        court: 'Chalk Yard courtyard', cafe: 'Cinder House café', park: 'Alder Park'
+      };
+      const statuses = { booked: 'Booked', penciled: 'Penciled', done: 'Done' };
+      const kindIcons = { work: 'pen', review: 'eye', site: 'pin', meeting: 'people' };
+      const kindLabels = { work: 'Design session', review: 'Review', site: 'Site visit', meeting: 'Meeting' };
+
+      // Each row carries a stable session id, owner, start, minutes, and optional project, status, activity, predecessor.
+      const week = [
+        [
+          ['mon-context', 'maren', '09:00', 180, 'Site context drawings', 'library', 'done'],
+          ['mon-brief', 'maren', '14:00', 150, 'Client brief', 'avonvale', 'booked', 'meeting'],
+          ['mon-elevation', 'kofi', '08:30', 240, 'Street elevation study', 'avonvale'],
+          ['mon-facade', 'kofi', '14:00', 180, 'Façade options', 'avonvale'],
+          ['mon-light', 'lucia', '09:00', 240, 'Lighting plan', 'wren'],
+          ['mon-finish', 'lucia', '14:15', 180, 'Finish samples', 'wren', 'penciled'],
+          ['mon-trees', 'theo', '09:15', 210, 'Tree survey', 'park', 'booked', 'site'],
+          ['mon-entry', 'kira', '08:45', 240, 'Entry sequence', 'mill'],
+          ['mon-model', 'ravi', '09:00', 240, 'Furniture model', 'cafe'],
+          ['mon-composite', 'ravi', '14:15', 180, 'Interior composites', 'cafe']
+        ],
+        [
+          ['drawing-issue', 'maren', '08:30', 90, 'Drawing issue', 'library', 'done'],
+          ['library-review', 'maren', '11:00', 90, 'Library massing review', 'library', 'booked', 'review'],
+          ['avonvale-call', 'maren', '14:00', 60, 'Client call · Avonvale', 'avonvale', 'booked', 'meeting'],
+          ['loft-fees', 'maren', '16:00', 90, 'Fee proposal · loft', 'harbor', 'penciled'],
+          ['window-schedule', 'kofi', '08:45', 225, 'Window schedule', 'avonvale'],
+          ['section-drawings', 'kofi', '15:15', 210, 'Section drawings', 'avonvale', 'booked', 'work', 'avonvale-call'],
+          ['joinery', 'lucia', '08:15', 150, 'Joinery details', 'wren', 'done'],
+          ['wren-visit', 'lucia', '11:45', 105, 'Wren Street measure', 'wren', 'booked', 'site'],
+          ['materials', 'lucia', '14:30', 180, 'Material palette', 'wren', 'penciled', 'work', 'joinery'],
+          ['site-survey', 'theo', '09:30', 195, 'Saltmarsh site survey', 'saltmarsh', 'booked', 'site'],
+          ['planting-plan', 'theo', '14:00', 195, 'Planting plan', 'saltmarsh', 'booked', 'work', 'site-survey'],
+          ['roof-options', 'kira', '08:30', 180, 'Roof options model', 'library'],
+          ['mill-handover', 'kira', '13:15', 195, 'Mill Lane handover pack', 'mill', 'booked', 'work', 'library-review'],
+          ['structure-markups', 'kira', '16:45', 90, 'Structural markups', 'mill', 'penciled', 'work', 'mill-handover'],
+          ['yard-renders', 'ravi', '09:00', 195, 'Courtyard renders', 'court'],
+          ['cafe-night', 'ravi', '14:00', 165, 'Café night render', 'cafe', 'penciled', 'work', 'wren-visit'],
+          ['image-finish', 'ravi', '17:00', 105, 'Image finish pass', 'cafe', 'booked', 'work', 'cafe-night']
+        ],
+        [
+          ['wed-massing', 'maren', '08:30', 240, 'Massing alternatives', 'library'],
+          ['wed-access', 'maren', '14:00', 180, 'Access review', 'library', 'booked', 'review', 'wed-massing'],
+          ['wed-masonry', 'kofi', '09:00', 240, 'Masonry details', 'avonvale'],
+          ['wed-window', 'kofi', '14:30', 180, 'Window sections', 'avonvale'],
+          ['wed-joinery', 'lucia', '08:45', 240, 'Joinery coordination', 'wren'],
+          ['wed-samples', 'lucia', '14:15', 180, 'Sample review', 'wren', 'penciled', 'review'],
+          ['wed-path', 'theo', '09:15', 240, 'Path alignments', 'park'],
+          ['wed-irrigation', 'theo', '14:30', 180, 'Irrigation review', 'park', 'booked', 'review'],
+          ['wed-issue', 'kira', '09:00', 240, 'Drawing issue set', 'mill'],
+          ['wed-public', 'ravi', '13:30', 180, 'Public room views', 'cafe']
+        ],
+        [
+          ['thu-loft', 'maren', '09:00', 210, 'Loft feasibility', 'harbor'],
+          ['thu-fee', 'maren', '14:15', 180, 'Fee and scope review', 'harbor', 'booked', 'review', 'thu-loft'],
+          ['thu-plan', 'kofi', '08:30', 240, 'Ground floor plan', 'avonvale'],
+          ['thu-service', 'kofi', '14:00', 180, 'Service riser study', 'avonvale'],
+          ['thu-prototype', 'lucia', '09:00', 240, 'Reception prototype', 'wren'],
+          ['thu-visit', 'theo', '08:30', 180, 'Saltmarsh check-in', 'saltmarsh', 'booked', 'site'],
+          ['thu-planting', 'theo', '13:00', 240, 'Planting schedules', 'saltmarsh', 'booked', 'work', 'thu-visit'],
+          ['thu-stairs', 'kira', '14:30', 180, 'Stair coordination', 'mill'],
+          ['thu-cafe', 'ravi', '08:30', 240, 'Café elevations', 'cafe'],
+          ['thu-color', 'ravi', '14:00', 180, 'Colour pass', 'cafe', 'penciled']
+        ],
+        [
+          ['fri-board', 'maren', '08:30', 210, 'Studio design review', 'library', 'booked', 'review'],
+          ['fri-client', 'maren', '14:00', 180, 'Library client workshop', 'library', 'booked', 'meeting', 'fri-board'],
+          ['fri-markups', 'kofi', '09:00', 240, 'Coordination markups', 'avonvale'],
+          ['fri-structural', 'kofi', '14:30', 180, 'Structural review', 'avonvale', 'penciled', 'review'],
+          ['fri-material', 'lucia', '08:30', 240, 'Materials issue', 'wren'],
+          ['fri-layout', 'lucia', '14:30', 180, 'Furniture layout', 'wren'],
+          ['fri-park', 'theo', '09:00', 240, 'Park entries', 'park'],
+          ['fri-site', 'theo', '14:15', 180, 'Park setting-out', 'park', 'penciled', 'site'],
+          ['fri-handover', 'kira', '09:15', 240, 'Handover review', 'mill', 'booked', 'review'],
+          ['fri-package', 'ravi', '13:45', 180, 'Image package', 'cafe']
+        ]
+      ];
+      const initialSessions = week.flatMap((rows, day) => rows.map(
+        ([id, person, start, duration, title, project, status = 'booked', kind = 'work', follows = null]) =>
+          ({ id, day, person, start: timeMinutes(start), duration, title, project: projects[project], status, kind, follows })
+      ));
+      const scheduleKey = 'kaiwu.flagship-talmo-studio.schedule.v1';
+      const themeKey = 'kaiwu.flagship-talmo-studio.theme';
+      function loadLocal(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+      function saveLocal(key, value) {
+        try { localStorage.setItem(key, value); } catch { /* An opaque sandbox can still use the live schedule. */ }
+      }
+      function loadSchedule() {
+        try {
+          const saved = JSON.parse(loadLocal(scheduleKey));
+          if (Array.isArray(saved) && saved.length && saved.every((item) =>
+            item && /^[\w-]+$/.test(item.id) && typeof item.title === 'string' && peopleById.has(item.person) &&
+            Number.isInteger(item.day) && days[item.day] && Object.hasOwn(statuses, item.status) &&
+            Object.hasOwn(kindIcons, item.kind) && Number.isInteger(item.duration) && item.duration >= quarter &&
+            Number.isInteger(item.start) && item.start >= dayStart && endOf(item) <= dayEnd &&
+            item.start % quarter === 0 && item.duration % quarter === 0
+          ) && new Set(saved.map(({ id }) => id)).size === saved.length) {
+            return saved;
+          }
+        } catch { /* Use the studio workweek when there is no readable schedule. */ }
+        return initialSessions;
+      }
+      const sessions = loadSchedule();
+      const entriesOn = (day) => sessions.filter((session) => session.day === day);
+      const getSession = (id) => sessions.find((session) => session.id === id);
+      const desiredTheme = loadLocal(themeKey);
+      if (desiredTheme === 'dark' || desiredTheme === 'light') root.dataset.theme = desiredTheme;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const motionDisabled = () => reducedMotion.matches || root.dataset.reducedMotion === 'true';
+      let themeTransition;
+
+      function syncTheme() {
+        const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+        stage.dataset.state = theme;
+        themeToggle.dataset.state = theme;
+        themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+        themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+        if (motionDisabled()) themeTransition?.skipTransition();
+      }
+      new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-reduced-motion'] });
+      reducedMotion.addEventListener('change', syncTheme);
+      themeToggle.addEventListener('click', () => {
+        if (themeTransition) return;
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = () => {
+          root.dataset.theme = theme;
+          syncTheme();
+          saveLocal(themeKey, theme);
+        };
+        if (motionDisabled() || typeof document.startViewTransition !== 'function') {
+          apply();
+          return;
+        }
+        const bounds = themeToggle.getBoundingClientRect();
+        const cx = bounds.left + bounds.width / 2;
+        const cy = bounds.top + bounds.height / 2;
+        const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+        const transition = document.startViewTransition(apply);
+        themeTransition = transition;
+        transition.ready.then(() => {
+          if (motionDisabled()) {
+            transition.skipTransition();
+            return;
+          }
+          root.animate({ clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${radius}px at ${cx}px ${cy}px)`] }, {
+            duration: 520, easing: getComputedStyle(root).getPropertyValue('--tm-ease').trim(),
+            pseudoElement: '::view-transition-new(root)'
+          });
+        }).catch(() => transition.skipTransition());
+        transition.finished.finally(() => { themeTransition = undefined; }).catch(() => {});
+      });
+
+      const plot = element('timeline-plot');
+      const timelineScroll = element('timeline-scroll');
+      const links = element('dependency-links');
+      const agendaList = element('agenda-list');
+      const avatar = (person) => `<span class="avatar ${person.discipline.toLowerCase()}" aria-hidden="true">${person.initials}</span>`;
+      const positionRatio = (minutes) => (minutes - dayStart) / daySpan;
+      const visibleDay = () => state.view === 'studio' ? studioDay : state.day;
+      const nextForMaren = () => entriesOn(studioDay)
+        .filter(({ person, start, status }) => person === 'maren' && start >= studioTime && status !== 'done')
+        .sort((a, b) => a.start - b.start);
+      const text = (id, value) => { element(id).textContent = value; };
+      let timeline = null;
+      let hoveredId = null;
+      let focusedId = null;
+      let drag = null;
+      let suppressTaskClick = false;
+      const history = [];
+
+      const labels = {
+        studio: 'Studio', planner: 'Planner', reports: 'Reports'
+      };
+      function paintPageHeading() {
+        text('page-title', labels[state.view]);
+        const remaining = nextForMaren().length;
+        const descriptions = {
+          studio: `Tuesday, 17 November · ${remaining} ${remaining === 1 ? 'session' : 'sessions'} left for Maren`,
+          planner: 'Week of 16 November · Linked sessions move together',
+          reports: 'Hours, delivery and fees across the studio'
+        };
+        text('page-description', descriptions[state.view]);
+      }
+      function renderCapacity() {
+        const booked = hours(sessions);
+        text('booked-hours', numberFormat.format(booked));
+        text('capacity-share', `${Math.round(booked / weekCapacity * 100)}%`);
+        element('booked-progress').value = booked;
+        element('week-days').querySelectorAll('[data-day]').forEach((button) => {
+          const day = Number(button.dataset.day);
+          button.setAttribute('aria-pressed', String(day === state.day));
+          const share = Math.min(1, hours(entriesOn(day)) / dayCapacity);
+          button.querySelector('.day-meter span').style.width = `${(share * 100).toFixed(1)}%`;
+        });
+      }
+      function matchesSearch(session) {
+        const searchable = [session.title, session.project, peopleById.get(session.person).name, kindLabels[session.kind], statuses[session.status]];
+        return searchable.some((value) => value?.toLowerCase().includes(state.query));
+      }
+      function renderBoard() {
+        if (drag) finishDrag(false);
+        const day = visibleDay();
+        const isStudio = state.view === 'studio';
+        const staff = people.filter((person) => isStudio
+          ? state.scope === 'all' || person.id === 'maren'
+          : state.discipline === 'all' || person.discipline === state.discipline);
+        const staffIds = new Set(staff.map(({ id }) => id));
+        const entries = entriesOn(day).filter((session) => staffIds.has(session.person) && matchesSearch(session));
+        const showTime = isStudio || state.mode === 'timeline';
+        text('board-title', isStudio ? 'Today on the floor' : `${days[day][1]} schedule`);
+        text('board-hint', showTime ? ' · Drag to move a session' : '');
+        text('session-count', `${entries.length} ${entries.length === 1 ? 'session' : 'sessions'}`);
+        text('empty-board', state.query ? 'No sessions match this search.' : 'No sessions scheduled.');
+        element('empty-board').hidden = entries.length > 0;
+        element('planner-board').dataset.state = state.query ? 'filtered' : 'all';
+        timelineScroll.hidden = !showTime;
+        element('timeline-legend').hidden = !showTime;
+        agendaList.hidden = showTime;
+        if (showTime) paintTimeline(staff, entries, day);
+        else paintAgenda(entries);
+      }
+      function paintTimeline(staff, entries, day) {
+        const activeId = document.activeElement?.dataset.sessionId;
+        const names = element('timeline-names');
+        const lanes = element('plot-lanes');
+        names.innerHTML = '<div class="timeline-name-heading">Team</div>';
+        lanes.replaceChildren();
+        plot.querySelectorAll('.session').forEach((item) => item.remove());
+        hoveredId = null;
+        focusedId = null;
+
+        const staffRows = staff.map((person) => {
+          const name = document.createElement('div');
+          const row = document.createElement('div');
+          const allocated = hours(entriesOn(day).filter((session) => session.person === person.id));
+          name.className = 'lane-name';
+          name.innerHTML = `${avatar(person)}<div><strong>${person.name}</strong>${state.view === 'planner' ? `<small>${formatHours(allocated)} booked</small>` : ''}</div>`;
+          row.className = 'lane-grid';
+          names.append(name);
+          lanes.append(row);
+          return { person, name, row };
+        });
+        const axis = element('timeline-axis');
+        axis.innerHTML = Array.from({ length: 12 }, (_, index) =>
+          `<span class="timeline-tick" style="left:${index / 11 * 100}%">${timeText(dayStart + index * 60)}</span>`).join('');
+        const nowLine = element('now-line');
+        nowLine.hidden = day !== studioDay;
+        if (day === studioDay) {
+          const left = `${positionRatio(studioTime) * 100}%`;
+          axis.insertAdjacentHTML('beforeend', `<div class="now-badge" style="left:${left}">${timeText(studioTime)}</div>`);
+          nowLine.style.left = left;
+        }
+        const buttons = new Map();
+        const fragment = document.createDocumentFragment();
+        for (const session of [...entries].sort((a, b) => people.indexOf(peopleById.get(a.person)) - people.indexOf(peopleById.get(b.person)) || a.start - b.start)) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'session';
+          button.classList.toggle('is-compact', session.duration <= 45);
+          button.dataset.sessionId = session.id;
+          button.dataset.status = session.status;
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
+          button.innerHTML = `<span class="session-icon">${icon(session.status === 'done' ? 'check' : kindIcons[session.kind])}</span><span class="session-text"><span class="session-title"></span><span class="session-time"></span></span>`;
+          button.querySelector('.session-title').textContent = session.title;
+          fragment.append(button);
+          buttons.set(session.id, button);
+        }
+        plot.append(fragment);
+        timeline = { staffRows, entries, buttons };
+        placeTimeline();
+        if (activeId) buttons.get(activeId)?.focus({ preventScroll: true });
+      }
+      function placeTimeline() {
+        const { staffRows, entries, buttons } = timeline;
+        const expanded = state.view === 'planner';
+        const trackHeight = expanded ? 44 : 39;
+        const baseHeight = expanded ? 58 : 54;
+        const positions = new Map();
+        let offset = 0;
+
+        for (const { person, name, row } of staffRows) {
+          const lanes = [];
+          const assigned = entries.filter((session) => session.person === person.id).sort((a, b) => a.start - b.start);
+          for (const session of assigned) {
+            const firstFree = lanes.findIndex((end) => end <= session.start);
+            const lane = firstFree < 0 ? lanes.length : firstFree;
+            lanes[lane] = endOf(session);
+            const top = offset + (baseHeight - (expanded ? 39 : 34)) / 2 + lane * trackHeight;
+            const left = positionRatio(session.start);
+            const right = positionRatio(endOf(session));
+            const button = buttons.get(session.id);
+            button.style.left = `${left * 100}%`;
+            button.style.width = `calc(${(right - left) * 100}% - 4px)`;
+            button.style.top = `${top}px`;
+            button.dataset.start = timeText(session.start);
+            button.title = `${session.title} · ${rangeText(session)}`;
+            button.setAttribute('aria-label', `${session.title}, ${person.name}, ${rangeText(session)}, ${statuses[session.status]}`);
+            button.querySelector('.session-time').textContent = rangeText(session);
+            positions.set(session.id, { left, right, y: top + (expanded ? 39 : 34) / 2 });
+          }
+          const height = baseHeight + Math.max(0, lanes.length - 1) * trackHeight;
+          name.style.height = row.style.height = `${height}px`;
+          offset += height;
+        }
+        plot.style.height = `${offset}px`;
+        links.setAttribute('viewBox', `0 0 1000 ${offset}`);
+        links.innerHTML = entries.flatMap((session) => {
+          const parent = positions.get(session.follows);
+          const child = positions.get(session.id);
+          if (!parent) return [];
+          const startX = parent.right * 1000 - 3;
+          const endX = child.left * 1000 - 2;
+          const approach = Math.max(2, (endX - startX) * .46);
+          const curve = `M ${startX} ${parent.y} C ${startX + approach} ${parent.y}, ${endX - approach} ${child.y}, ${endX} ${child.y}`;
+          const arrow = `M ${endX - 7} ${child.y - 3.3} L ${endX} ${child.y} L ${endX - 7} ${child.y + 3.3} Z`;
+          return `<g class="dependency" data-from="${session.follows}" data-to="${session.id}"><path class="dependency-line" vector-effect="non-scaling-stroke" d="${curve}"/><path class="dependency-arrow" d="${arrow}"/></g>`;
+        }).join('');
+        highlightRelations();
+      }
+      function paintAgenda(entries) {
+        const focus = document.activeElement?.dataset.detail;
+        const rows = entries.slice().sort((a, b) => a.start - b.start).map((session) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'agenda-entry';
+          button.dataset.detail = session.id;
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.innerHTML = `<time></time><span><strong></strong><small></small></span>${icon('chevron')}`;
+          button.querySelector('time').textContent = timeText(session.start);
+          button.querySelector('strong').textContent = session.title;
+          button.querySelector('small').textContent = `${peopleById.get(session.person).name} · ${formatHours(session.duration / 60)} · ${statuses[session.status]}`;
+          return button;
+        });
+        agendaList.replaceChildren(...rows);
+        rows.find((button) => button.dataset.detail === focus)?.focus({ preventScroll: true });
+      }
+
+      function descendants(task) {
+        const chain = [task];
+        const ids = new Set([task.id]);
+        const daySessions = entriesOn(task.day);
+        for (let index = 0; index < chain.length; index++) {
+          for (const next of daySessions) {
+            if (next.follows !== chain[index].id || ids.has(next.id)) continue;
+            chain.push(next);
+            ids.add(next.id);
+          }
+        }
+        return chain;
+      }
+      function highlightRelations() {
+        if (!timeline) return;
+        const active = getSession(drag?.id ?? hoveredId ?? focusedId);
+        const related = new Set();
+        if (active) {
+          for (const session of descendants(active)) related.add(session.id);
+          for (let prior = getSession(active.follows); prior && !related.has(prior.id); prior = getSession(prior.follows)) {
+            related.add(prior.id);
+          }
+          if (related.size === 1 && !drag?.moved) related.clear();
+        }
+        for (const [id, button] of timeline.buttons) {
+          button.classList.toggle('is-linked', related.has(id));
+          button.classList.toggle('is-dragging', Boolean(drag?.moved && drag.id === id));
+        }
+        for (const connection of links.children) {
+          connection.classList.toggle('is-linked', related.has(connection.dataset.from) && related.has(connection.dataset.to));
+        }
+      }
+      function prepareShift(task) {
+        const chain = descendants(task);
+        const prior = getSession(task.follows);
+        return {
+          changes: chain.map((session) => ({ session, from: session.start })),
+          earliest: Math.max(...chain.map((session) => dayStart - session.start), prior ? endOf(prior) - task.start : -daySpan),
+          latest: Math.min(...chain.map((session) => dayEnd - endOf(session)))
+        };
+      }
+      function applyShift(shift, delta) {
+        shift.delta = Math.min(shift.latest, Math.max(shift.earliest, Math.round(delta / quarter) * quarter));
+        for (const { session, from } of shift.changes) session.start = from + shift.delta;
+      }
+      function publishChange(entry, message) {
+        history.push(entry);
+        refreshSchedule();
+        saveLocal(scheduleKey, JSON.stringify(sessions));
+        text('toast-message', message);
+        text('schedule-feedback', message);
+        element('toast-bar').hidden = false;
+      }
+      function publishShift(shift) {
+        const [{ session }] = shift.changes;
+        const count = shift.changes.length - 1;
+        const message = `${session.title} → ${timeText(session.start)}${count ? ` · ${count} linked ${count === 1 ? 'session' : 'sessions'} moved` : ''}`;
+        publishChange({ title: session.title, changes: shift.changes }, message);
+      }
+      function shiftSession(session, minutes) {
+        const shift = prepareShift(session);
+        applyShift(shift, minutes);
+        if (shift.delta) publishShift(shift);
+      }
+      function finishDrag(commit) {
+        const shift = drag;
+        drag = null;
+        if (!shift) return;
+        if (shift.control.hasPointerCapture(shift.pointerId)) shift.control.releasePointerCapture(shift.pointerId);
+        suppressTaskClick = shift.moved;
+        if (commit && shift.delta) {
+          publishShift(shift);
+        } else {
+          for (const { session, from } of shift.changes) session.start = from;
+          placeTimeline();
+        }
+      }
+
+      const taskControl = (node) => node instanceof Element ? node.closest('[data-session-id]') : null;
+      plot.addEventListener('pointerdown', (event) => {
+        const control = taskControl(event.target);
+        if (!control || event.button !== 0 || !event.isPrimary || drag) return;
+        suppressTaskClick = false;
+        drag = {
+          ...prepareShift(getSession(control.dataset.sessionId)), id: control.dataset.sessionId,
+          control, pointerId: event.pointerId, startX: event.clientX, startScroll: timelineScroll.scrollLeft,
+          delta: 0, moved: false
+        };
+        control.setPointerCapture(event.pointerId);
+      });
+      plot.addEventListener('pointermove', (event) => {
+        if (drag?.pointerId !== event.pointerId) return;
+        const distance = event.clientX - drag.startX + timelineScroll.scrollLeft - drag.startScroll;
+        if (!drag.moved && Math.abs(distance) < 4) return;
+        drag.moved = true;
+        applyShift(drag, distance / plot.clientWidth * daySpan);
+        placeTimeline();
+      });
+      plot.addEventListener('pointerup', (event) => { if (drag?.pointerId === event.pointerId) finishDrag(true); });
+      plot.addEventListener('pointercancel', (event) => { if (drag?.pointerId === event.pointerId) finishDrag(false); });
+      plot.addEventListener('lostpointercapture', (event) => { if (drag?.pointerId === event.pointerId) finishDrag(false); });
+      plot.addEventListener('pointerover', (event) => {
+        hoveredId = taskControl(event.target)?.dataset.sessionId ?? null;
+        highlightRelations();
+      });
+      plot.addEventListener('pointerout', (event) => {
+        hoveredId = taskControl(event.relatedTarget)?.dataset.sessionId ?? null;
+        highlightRelations();
+      });
+      plot.addEventListener('focusin', (event) => {
+        focusedId = taskControl(event.target)?.dataset.sessionId ?? null;
+        highlightRelations();
+      });
+      plot.addEventListener('focusout', (event) => {
+        focusedId = taskControl(event.relatedTarget)?.dataset.sessionId ?? null;
+        highlightRelations();
+      });
+      plot.addEventListener('keydown', (event) => {
+        const button = taskControl(event.target);
+        if (!button || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+        event.preventDefault();
+        if (!drag) shiftSession(getSession(button.dataset.sessionId), event.key === 'ArrowLeft' ? -quarter : quarter);
+      });
+      plot.addEventListener('click', (event) => {
+        const button = taskControl(event.target);
+        if (!button) return;
+        if (suppressTaskClick && event.detail) {
+          suppressTaskClick = false;
+          return;
+        }
+        openDetails(getSession(button.dataset.sessionId), button);
+      });
+      element('undo-button').addEventListener('click', () => {
+        if (drag) finishDrag(false);
+        const entry = history.pop();
+        if (!entry) return;
+        if (entry.added) sessions.splice(sessions.indexOf(entry.added), 1);
+        else for (const { session, from } of entry.changes) session.start = from;
+        refreshSchedule();
+        saveLocal(scheduleKey, JSON.stringify(sessions));
+        const message = `Undone · ${entry.title}`;
+        text('toast-message', message);
+        text('schedule-feedback', message);
+        if (!history.length) {
+          if (document.activeElement === element('undo-button')) {
+            const button = timelineScroll.checkVisibility() && timeline?.buttons.get(entry.changes?.[0].session.id);
+            (button || element('book-trigger')).focus({ preventScroll: true });
+          }
+          element('toast-bar').hidden = true;
+        }
+      });
+      const delayNext = element('delay-next');
+      function renderUpcoming() {
+        const [upcoming, ...later] = nextForMaren();
+        element('next-feature').hidden = !upcoming;
+        element('next-empty').hidden = Boolean(upcoming);
+        element('later-agenda').hidden = later.length === 0;
+        if (upcoming) {
+          const wait = upcoming.start - studioTime;
+          const countdown = wait < 60 ? `${wait} min` : `${Math.floor(wait / 60)}h ${wait % 60}m`;
+          text('next-countdown', wait ? `In ${countdown}` : 'Starting now');
+          text('next-title', upcoming.title);
+          text('next-time', rangeText(upcoming));
+          const project = element('next-project');
+          project.textContent = upcoming.project ?? '';
+          project.hidden = project.previousElementSibling.hidden = !upcoming.project;
+          const attendees = upcoming.id === 'library-review' ? ['maren', 'kira', 'theo'] : [upcoming.person];
+          const avatars = element('next-attendees');
+          avatars.innerHTML = attendees.map((id) => avatar(peopleById.get(id))).join('');
+          avatars.setAttribute('aria-label', `Attendees · ${attendees.map((id) => peopleById.get(id).name).join(', ')}`);
+          delayNext.dataset.session = upcoming.id;
+          delayNext.disabled = prepareShift(upcoming).latest < quarter;
+          element('open-next').dataset.detail = upcoming.id;
+        }
+        const list = element('later-list');
+        list.replaceChildren(...later.map((session) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'later-item';
+          button.dataset.detail = session.id;
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.innerHTML = `<time></time><span><strong class="later-title"></strong><small class="later-project"></small></span>${icon('chevron')}`;
+          button.querySelector('time').textContent = timeText(session.start);
+          button.querySelector('strong').textContent = session.title;
+          button.querySelector('small').textContent = session.project ?? peopleById.get(session.person).discipline;
+          return button;
+        }));
+      }
+      delayNext.addEventListener('click', () => {
+        if (drag) finishDrag(false);
+        const session = getSession(delayNext.dataset.session);
+        if (session) shiftSession(session, quarter);
+      });
+
+      const assignedTo = (day, owner) => entriesOn(day)
+        .filter((session) => session.person === owner)
+        .sort((a, b) => a.start - b.start);
+      function earliestGap(day, owner, start, minimum) {
+        let cursor = start;
+        for (const session of assignedTo(day, owner)) {
+          if (session.start >= cursor + minimum) return [cursor, session.start];
+          cursor = Math.max(cursor, endOf(session));
+        }
+        if (dayEnd >= cursor + minimum) return [cursor, dayEnd];
+        return null;
+      }
+      function renderInsights() {
+        const day = state.day;
+        const [short, full, date] = days[day];
+        const daySessions = entriesOn(day);
+        const booked = hours(daySessions);
+        text('summary-heading', `${short} in numbers`);
+        text('summary-date', `${date} November`);
+        text('summary-hours', formatHours(booked));
+        text('summary-capacity', `of ${dayCapacity}h capacity (${Math.round(booked / dayCapacity * 100)}%)`);
+        text('summary-sessions', daySessions.length);
+        text('summary-sites', daySessions.filter(({ kind }) => kind === 'site').length);
+        text('summary-reviews', daySessions.filter(({ kind }) => kind === 'review').length);
+        text('summary-penciled', daySessions.filter(({ status }) => status === 'penciled').length);
+        text('availability-caption', `Open slots on ${full}`);
+
+        const earliest = day === studioDay ? Math.ceil(studioTime / quarter) * quarter : dayStart;
+        const available = people.map((person) => {
+          const remaining = 480 - hours(assignedTo(day, person.id)) * 60;
+          const gap = remaining < 60 ? null : earliestGap(day, person.id, earliest, 60);
+          return { person, remaining, gap };
+        }).filter(({ gap }) => gap).sort((a, b) => b.remaining - a.remaining).slice(0, 3);
+        const list = element('availability-list');
+        list.innerHTML = available.length ? available.map(({ person, remaining, gap: [start, end] }) =>
+          `<li>${avatar(person)}<span><strong>${person.name}</strong><small>${timeText(start)}–${timeText(Math.min(end, start + remaining))}</small></span></li>`
+        ).join('') : '<li class="no-availability">No blocks of an hour or more.</li>';
+      }
+
+      function refreshSchedule() {
+        renderCapacity();
+        paintPageHeading();
+        if (state.view === 'reports') return;
+        renderBoard();
+        if (state.view === 'studio') renderUpcoming();
+        else renderInsights();
+      }
+      function setView(view) {
+        state.view = view;
+        stage.dataset.view = view;
+        element('view-tabs').querySelectorAll('button').forEach((button) => {
+          if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        });
+        element('studio-metrics').hidden = view !== 'studio';
+        element('planner-tools').hidden = view !== 'planner';
+        element('studio-board-actions').hidden = view !== 'studio';
+        element('schedule-grid').hidden = view === 'reports';
+        element('next-card').hidden = view !== 'studio';
+        element('summary-card').hidden = element('availability-card').hidden = view !== 'planner';
+        element('reports-panel').hidden = view !== 'reports';
+        refreshSchedule();
+        if (view === 'reports') paintReports(false);
+        else text('week-stamp', '16–20 November 2026');
+      }
+      function connectChoices(id, key, choose) {
+        const group = element(id);
+        group.addEventListener('click', (event) => {
+          const button = event.target.closest('button');
+          if (!button || button.getAttribute('aria-pressed') === 'true') return;
+          for (const item of group.querySelectorAll('button')) item.setAttribute('aria-pressed', String(item === button));
+          choose(button.dataset[key]);
+        });
+      }
+      element('view-tabs').addEventListener('click', (event) => {
+        const view = event.target.closest('button')?.dataset.view;
+        if (view && view !== state.view) setView(view);
+      });
+      element('open-planner').addEventListener('click', () => {
+        state.day = studioDay;
+        setView('planner');
+        element('view-tabs').querySelector('[data-view="planner"]').focus();
+      });
+      element('week-days').innerHTML = days.map(([short, full, date], day) =>
+        `<button type="button" data-day="${day}" aria-label="${full} ${date} November" aria-pressed="${day === state.day}"><span>${short}</span><strong>${date}</strong><span class="day-meter" aria-hidden="true"><span></span></span></button>`
+      ).join('');
+      connectChoices('week-days', 'day', (day) => { state.day = Number(day); refreshSchedule(); });
+      connectChoices('discipline-filter', 'discipline', (discipline) => { state.discipline = discipline; renderBoard(); });
+      connectChoices('studio-filter', 'studioFilter', (scope) => { state.scope = scope; renderBoard(); });
+      connectChoices('plan-mode', 'mode', (mode) => { state.mode = mode; renderBoard(); });
+
+      function readSearch() {
+        state.query = search.value.trim().toLowerCase();
+        search.parentElement.dataset.filled = String(Boolean(search.value));
+        search.parentElement.dataset.state = state.query ? 'filtered' : 'all';
+      }
+      search.addEventListener('input', () => {
+        readSearch();
+        if (state.view === 'reports' && state.query) setView('planner');
+        else if (state.view !== 'reports') renderBoard();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (drag && event.key === 'Escape') {
+          finishDrag(false);
+          event.preventDefault();
+          return;
+        }
+        if (document.querySelector('dialog[open]') || event.target.matches('input, select, textarea, [contenteditable="true"]')) return;
+        if (event.key === '/' || (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey))) {
+          event.preventDefault();
+          search.focus();
+        }
+      });
+
+      const bookTrigger = element('book-trigger');
+      const bookDialog = element('book-dialog');
+      const detailDialog = element('detail-dialog');
+      const form = element('booking-form');
+      const topic = element('booking-topic');
+      const memberField = element('booking-member');
+      const dayField = element('booking-day');
+      const startField = element('booking-start');
+      const durationField = element('booking-duration');
+      const dependencyField = element('booking-follows');
+      const focusReturn = new WeakMap();
+      function showDialog(dialog, trigger, first) {
+        focusReturn.set(dialog, trigger);
+        dialog.showModal();
+        dialog.dataset.state = 'open';
+        first.focus();
+      }
+      for (const dialog of [bookDialog, detailDialog]) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target.closest('[data-close-dialog]')) dialog.close();
+        });
+        dialog.addEventListener('cancel', (event) => {
+          event.preventDefault();
+          dialog.close();
+        });
+        dialog.addEventListener('close', () => {
+          dialog.dataset.state = 'closed';
+          if (dialog === bookDialog) {
+            bookTrigger.dataset.state = 'closed';
+            bookTrigger.setAttribute('aria-expanded', 'false');
+          }
+          const trigger = focusReturn.get(dialog);
+          if (trigger?.isConnected && trigger.checkVisibility()) trigger.focus({ preventScroll: true });
+          else bookTrigger.focus({ preventScroll: true });
+        });
+        dialog.addEventListener('keydown', (event) => {
+          if (event.key !== 'Tab') return;
+          const stops = [...dialog.querySelectorAll('button, input, select')].filter((control) =>
+            !control.disabled && control.tabIndex >= 0 && control.checkVisibility());
+          const active = stops.indexOf(document.activeElement);
+          const boundary = event.shiftKey ? 0 : stops.length - 1;
+          if (active !== boundary && active >= 0) return;
+          event.preventDefault();
+          const next = event.shiftKey ? stops.at(-1) : stops[0];
+          next?.focus();
+        });
+      }
+      function openDetails(session, trigger) {
+        if (!session || detailDialog.open) return;
+        const predecessor = getSession(session.follows);
+        const rows = [
+          ['Member', peopleById.get(session.person).name],
+          ['Day', `${days[session.day][1]} ${days[session.day][2]} November`],
+          ['Time', rangeText(session)],
+          ['Status', statuses[session.status]],
+          ['Activity', kindLabels[session.kind]]
+        ];
+        if (session.project) rows.push(['Project', session.project]);
+        if (predecessor) rows.push(['Follows', predecessor.title]);
+        const followers = descendants(session).slice(1);
+        if (followers.length) rows.push(['Linked sessions', followers.map(({ title }) => title).join(', ')]);
+        text('detail-title', session.title);
+        element('detail-list').replaceChildren(...rows.flatMap(([label, value]) => {
+          const term = document.createElement('dt');
+          const definition = document.createElement('dd');
+          term.textContent = label;
+          definition.textContent = value;
+          return [term, definition];
+        }));
+        showDialog(detailDialog, trigger, detailDialog.querySelector('[data-close-dialog]'));
+      }
+      element('schedule-grid').addEventListener('click', (event) => {
+        const trigger = event.target.closest('[data-detail]');
+        if (trigger) openDetails(getSession(trigger.dataset.detail), trigger);
+      });
+
+      for (const person of people) memberField.add(new Option(person.name, person.id));
+      for (const [day, [, weekday, date]] of days.entries()) dayField.add(new Option(`${weekday} ${date} November`, day));
+      for (let duration = quarter; duration <= daySpan; duration += quarter) {
+        const label = duration < 60 ? `${duration} min` : formatHours(duration / 60);
+        durationField.add(new Option(label, duration));
+      }
+      function listDependencies() {
+        const options = entriesOn(Number(dayField.value)).sort((a, b) => a.start - b.start);
+        dependencyField.replaceChildren(new Option('No dependency', ''), ...options.map((session) =>
+          new Option(`${session.title} · ${timeText(session.start)}`, session.id)));
+      }
+      function proposeTime() {
+        const day = Number(dayField.value);
+        const earliest = day === studioDay ? Math.ceil(studioTime / quarter) * quarter : dayStart;
+        const gap = earliestGap(day, memberField.value, earliest, Number(durationField.value));
+        startField.value = timeText(gap?.[0] ?? earliest);
+      }
+      function formError(message = '') {
+        const error = element('booking-error');
+        error.textContent = message;
+        error.hidden = !message;
+      }
+      bookTrigger.addEventListener('click', () => {
+        if (drag) finishDrag(false);
+        form.reset();
+        memberField.value = 'maren';
+        dayField.value = String(visibleDay());
+        durationField.value = '60';
+        formError();
+        listDependencies();
+        proposeTime();
+        bookTrigger.dataset.state = 'open';
+        bookTrigger.setAttribute('aria-expanded', 'true');
+        showDialog(bookDialog, bookTrigger, topic);
+      });
+      dayField.addEventListener('change', () => { listDependencies(); proposeTime(); });
+      memberField.addEventListener('change', proposeTime);
+      dependencyField.addEventListener('change', () => {
+        const predecessor = getSession(dependencyField.value);
+        if (predecessor && timeMinutes(startField.value) < endOf(predecessor) &&
+            endOf(predecessor) + Number(durationField.value) <= dayEnd) {
+          startField.value = timeText(endOf(predecessor));
+        }
+      });
+      form.addEventListener('input', () => formError());
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const title = topic.value.trim();
+        const start = timeMinutes(startField.value);
+        const duration = Number(durationField.value);
+        const day = Number(dayField.value);
+        const predecessor = getSession(dependencyField.value);
+        if (!title) {
+          formError('Enter a session topic.');
+          topic.focus();
+          return;
+        }
+        if (start + duration > dayEnd) {
+          formError('Choose a start and duration that end by 19:00.');
+          startField.focus();
+          return;
+        }
+        if (predecessor && start < endOf(predecessor)) {
+          formError(`This session can start at ${timeText(endOf(predecessor))} or later.`);
+          startField.focus();
+          return;
+        }
+        const session = {
+          id: 'session-' + (crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2)),
+          day, person: memberField.value, start, duration, title, status: 'booked', kind: 'work', follows: predecessor?.id ?? null
+        };
+        sessions.push(session);
+        if (!matchesSearch(session)) { search.value = ''; readSearch(); }
+        if (state.scope === 'mine' && session.person !== 'maren') {
+          state.scope = 'all';
+          for (const button of element('studio-filter').querySelectorAll('button')) {
+            button.setAttribute('aria-pressed', String(button.dataset.studioFilter === 'all'));
+          }
+        }
+        const discipline = peopleById.get(session.person).discipline;
+        if (state.discipline !== 'all' && state.discipline !== discipline) {
+          state.discipline = 'all';
+          for (const button of element('discipline-filter').querySelectorAll('button')) {
+            button.setAttribute('aria-pressed', String(button.dataset.discipline === 'all'));
+          }
+        }
+        state.day = day;
+        const view = state.view === 'reports' || day !== studioDay ? 'planner' : state.view;
+        bookDialog.close();
+        if (state.view !== view) setView(view);
+        publishChange({ title, added: session }, `${title} booked · ${days[day][0]} ${timeText(start)}`);
+      });
+
+      // Weekly time sheets, studio deadlines and invoiced fees, ending in the week of 16 November.
+      const reportRecords = [
+        [149, 98, 12, 16, 11162], [160, 112, 14, 17, 12241], [157, 113, 14, 17, 12453],
+        [163, 111, 15, 19, 12965], [174, 124, 17, 20, 13537], [175, 127, 16, 19, 14098],
+        [172, 121, 14, 18, 14563], [186, 134, 19, 22, 15374], [181, 131, 17, 21, 14645],
+        [185, 142, 18, 21, 15932], [189, 145, 17, 21, 16294], [192, 145, 20, 23, 16469],
+        [176, 129, 16, 19, 15142], [183, 137, 16, 19, 16069], [193, 146, 18, 20, 17820],
+        [210, 156, 18, 21, 18406], [198, 151, 20, 23, 18397], [201, 152, 17, 19, 17355],
+        [208, 163, 21, 23, 20011], [209, 166, 19, 22, 19342], [206, 154, 21, 22, 20369],
+        [214, 165, 19, 21, 18990], [224, 173, 23, 24, 20782], [211, 161, 20, 22, 18890]
+      ].map(([hours, billable, onTime, due, fees], index, records) => ({
+        date: new Date(Date.UTC(2026, 10, 16 - 7 * (records.length - 1 - index))), hours, billable, onTime, due, fees
+      }));
+      const weekFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+      const reportDate = (record) => weekFormat.format(record.date);
+      const sum = (records, field) => records.reduce((total, row) => total + row[field], 0);
+      const reportMetrics = {
+        hours: {
+          label: 'Hours logged', caption: 'Recorded studio hours', scale: 50, format: formatHours,
+          value: (row) => row.hours, aggregate: (rows) => sum(rows, 'hours')
+        },
+        billable: {
+          label: 'Billable share', caption: 'Billable hours as a share of time logged', rate: true, format: formatPercent,
+          value: (row) => row.billable / row.hours * 100, aggregate: (rows) => sum(rows, 'billable') / sum(rows, 'hours') * 100
+        },
+        onTime: {
+          label: 'On-time', caption: 'Deliverables completed by their due date', rate: true, format: formatPercent,
+          value: (row) => row.onTime / row.due * 100, aggregate: (rows) => sum(rows, 'onTime') / sum(rows, 'due') * 100
+        },
+        fees: {
+          label: 'Fees earned', caption: 'Invoiced by week', scale: 5000, format: (value) => feeFormat.format(value),
+          value: (row) => row.fees, aggregate: (rows) => sum(rows, 'fees')
+        }
+      };
+      const chartSizes = new WeakMap();
+      const charts = [element('area-chart'), element('bar-chart')];
+      const periodRecords = () => reportRecords.slice(-state.weeks);
+      function paintReports(animate) {
+        const metric = reportMetrics[state.metric];
+        const records = periodRecords();
+        const earlier = reportRecords.slice(-state.weeks * 2, -state.weeks);
+        const amount = metric.aggregate(records);
+        const baseline = metric.aggregate(earlier);
+        const best = records.reduce((top, row) => metric.value(row) > metric.value(top) ? row : top);
+        const latest = records.at(-1);
+        const difference = metric.rate ? amount - baseline : (amount - baseline) / baseline * 100;
+        const rounded = metric.rate ? numberFormat.format(Math.abs(difference)) : Math.round(Math.abs(difference));
+        text('report-total-label', `${metric.rate ? 'Average' : 'Total'} · ${metric.label}`);
+        text('report-total', metric.format(amount));
+        text('report-delta', `${difference >= 0 ? '+' : '−'}${rounded}${metric.rate ? ' pp' : '%'}`);
+        element('report-delta').classList.toggle('is-up', difference > 0);
+        text('report-baseline', `vs the prior ${state.weeks} weeks`);
+        text('report-best', metric.format(metric.value(best)));
+        text('report-best-date', `Week of ${reportDate(best)}`);
+        text('report-latest', metric.format(metric.value(latest)));
+        text('report-latest-date', `Week of ${reportDate(latest)}`);
+        text('report-average', `${(sum(records, 'hours') / records.length / people.length).toFixed(1)}h`);
+        text('area-title', metric.label);
+        text('area-caption', metric.caption);
+        text('bar-caption', metric.label);
+        text('week-stamp', `${reportDate(records[0])}–${reportDate(latest)} 2026`);
+        paintCharts(animate, true);
+      }
+      function smoothCurve(points) {
+        return points.reduce((path, point, index) => {
+          if (!index) return `M ${point.x} ${point.y}`;
+          const previous = points[index - 1];
+          const handle = (point.x - previous.x) * .43;
+          return `${path} C ${previous.x + handle} ${previous.y}, ${point.x - handle} ${point.y}, ${point.x} ${point.y}`;
+        }, '');
+      }
+      function paintCharts(animate, force) {
+        if (state.view !== 'reports') return;
+        const metric = reportMetrics[state.metric];
+        const records = periodRecords();
+        const values = records.map(metric.value);
+        const max = metric.rate ? 100 : Math.ceil(Math.max(...values) * 1.06 / metric.scale) * metric.scale;
+        for (const [chartIndex, chart] of charts.entries()) {
+          const svg = chart.querySelector('svg');
+          const width = svg.clientWidth;
+          const height = svg.clientHeight;
+          const size = `${width}×${height}`;
+          if (!width || (!force && chartSizes.get(chart) === size)) continue;
+          chartSizes.set(chart, size);
+          chart.querySelector('.chart-tip').hidden = true;
+          const bars = chartIndex === 1;
+          const left = Math.max(39, metric.format(max).length * 6 + 9);
+          const right = width - 12;
+          const base = height - 28;
+          const top = 15;
+          const step = (right - left) / (bars ? records.length : records.length - 1);
+          const yAt = (value) => base - value / max * (base - top);
+          const points = values.map((value, index) => ({ x: left + (index + (bars ? .5 : 0)) * step, y: yAt(value) }));
+          const grid = Array.from({ length: 5 }, (_, index) => {
+            const value = max * index / 4;
+            const y = yAt(value);
+            return `<line class="${index ? 'plot-grid' : 'plot-base'}" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="0" y="${y + 4}">${metric.format(value)}</text>`;
+          }).join('');
+          const marks = points.map(({ x, y }, index) => {
+            const rangeLeft = bars ? x - step / 2 : Math.max(left, x - step / 2);
+            const rangeRight = bars ? x + step / 2 : Math.min(right, x + step / 2);
+            const title = `${reportDate(records[index])} · ${metric.format(values[index])}`;
+            const shape = bars
+              ? `<rect class="plot-bar" x="${x - Math.min(step * .54, 30) / 2}" y="${y}" width="${Math.min(step * .54, 30)}" height="${base - y}" rx="4"/>`
+              : `<line class="plot-crosshair" x1="${x}" x2="${x}" y1="${top}" y2="${base}"/><circle class="plot-point" cx="${x}" cy="${y}" r="4"/>`;
+            return `<g class="plot-hit" tabindex="0" role="img" aria-label="${title}" data-x="${x}" data-y="${y}" data-latest="${index === points.length - 1}"><rect x="${rangeLeft}" y="${top}" width="${rangeRight - rangeLeft}" height="${base - top}" fill="transparent"/>${shape}</g>`;
+          }).join('');
+          const cadence = bars ? (step >= 16 ? 1 : 2) : Math.max(1, Math.ceil(72 / step));
+          const labels = points.map(({ x }, index) => {
+            const last = index === points.length - 1;
+            const tooClose = !bars && !last && (points.length - 1 - index) * step < 65;
+            if (!last && (index % cadence || tooClose)) return '';
+            const label = bars ? records[index].date.getUTCDate() : reportDate(records[index]);
+            const align = bars ? 'middle' : index === 0 ? 'start' : last ? 'end' : 'middle';
+            return `<text x="${x}" y="${base + 18}" text-anchor="${align}">${label}</text>`;
+          }).join('');
+          const curve = bars ? '' : smoothCurve(points);
+          const fill = bars ? '' : `<defs><linearGradient id="trend-fill" x2="0%" y2="100%"><stop class="plot-gradient-start"/><stop class="plot-gradient-end" offset="100%"/></linearGradient></defs><path d="${curve} L ${right} ${base} L ${left} ${base} Z" fill="url(#trend-fill)"/><path class="plot-line" d="${curve}"/>`;
+          const updating = animate && !motionDisabled() ? ' is-updating' : '';
+          svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+          svg.setAttribute('aria-label', `${metric.label} · ${bars ? 'by week' : 'weekly trend'}`);
+          svg.innerHTML = `${grid}<g class="chart-series${updating}">${fill}</g>${marks}${labels}`;
+          if (bars && updating) {
+            for (const bar of svg.querySelectorAll('.plot-bar')) bar.classList.add('chart-series', 'is-updating');
+          }
+        }
+      }
+      for (const chart of charts) {
+        const tip = chart.querySelector('.chart-tip');
+        const readPoint = (event) => {
+          const point = event.target.closest('.plot-hit');
+          if (!point) return;
+          tip.textContent = point.getAttribute('aria-label');
+          tip.hidden = false;
+          const pad = tip.offsetWidth / 2 + 3;
+          const x = Math.max(pad, Math.min(chart.clientWidth - pad, Number(point.dataset.x)));
+          const y = Math.max(0, Number(point.dataset.y) - tip.offsetHeight - 8);
+          tip.style.left = `${x}px`;
+          tip.style.top = `${y}px`;
+        };
+        chart.addEventListener('pointerover', readPoint);
+        chart.addEventListener('pointerleave', () => { tip.hidden = true; });
+        chart.addEventListener('focusin', readPoint);
+        chart.addEventListener('focusout', () => { tip.hidden = true; });
+      }
+      const plotResize = new ResizeObserver(() => paintCharts(false, false));
+      for (const chart of charts) plotResize.observe(chart);
+      connectChoices('metric-picker', 'metric', (metric) => { state.metric = metric; paintReports(true); });
+      connectChoices('period-picker', 'period', (weeks) => { state.weeks = Number(weeks); paintReports(true); });
+
+      text('studio-fees', feeFormat.format(sum(reportRecords.slice(-3), 'fees')));
+      syncTheme();
+      setView('studio');
+    })();
+  </script>
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

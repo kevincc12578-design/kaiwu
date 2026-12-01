@@ -1,0 +1,46 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const filterTablePanelManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/filter-table-panel',
+  slug: 'filter-table-panel',
+  name: 'Filter Table Panel',
+  version: '3.5.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description: '支持关键词检索、状态筛选、分页与同口径 CSV 导出的高密数据表格面板。',
+  entryFile: 'index.tsx',
+  dependencies: ['react', 'lucide-react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-pass',
+    '--kw-warn',
+    '--kw-fail',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    { key: 'density', label: '行高密度', type: 'select', options: ['compact', 'default', 'relaxed'], defaultValue: 'default' },
+    { key: 'pageSize', label: '每页条数', type: 'range', min: 4, max: 12, step: 1, defaultValue: 6 },
+  ],
+  physicsPresets: {
+    snappy: { density: 'compact', pageSize: 8 },
+    'heavy-glass': { density: 'default', pageSize: 6 },
+    silk: { density: 'relaxed', pageSize: 5 },
+  },
+  degradation: {
+    reducedMotion: '关闭行悬停过渡并保留即时筛选与导出能力。',
+    lowGpu: '纯 2D 表格布局，无 GPU 依赖。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'filter_table',
+});

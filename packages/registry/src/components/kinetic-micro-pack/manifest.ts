@@ -1,0 +1,45 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const kineticMicroPackManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/kinetic-micro-pack',
+  slug: 'kinetic-micro-pack',
+  name: 'Kinetic Micro Pack',
+  version: '3.5.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description: '复用升级自 UI Moments 06 的三合一高质感微交互套件（主题切换/八点轨道/星芒点赞），全面适配 Token 与 reduced-motion。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    { key: 'variant', label: '交互变体', type: 'select', options: ['theme-switch', 'orbit-loader', 'like-burst'], defaultValue: 'theme-switch' },
+    { key: 'speedScale', label: '速率倍率', type: 'range', min: 0.5, max: 2, step: 0.1, defaultValue: 1, unit: 'x' },
+    { key: 'springStiffness', label: '弹簧刚度', type: 'range', min: 180, max: 520, step: 10, defaultValue: 340 },
+  ],
+  physicsPresets: {
+    snappy: { variant: 'theme-switch', speedScale: 1.3, springStiffness: 420 },
+    'heavy-glass': { variant: 'orbit-loader', speedScale: 0.85, springStiffness: 220 },
+    silk: { variant: 'like-burst', speedScale: 1.0, springStiffness: 190 },
+  },
+  degradation: {
+    reducedMotion: '停止轨道旋转、脉冲与星芒爆裂动画，仅保留即时状态切换。',
+    lowGpu: '纯 CSS Transform 2D 微交互，零 WebGL 开销。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'KT-01', 'KT-02'],
+  defaultEuRole: 'micro_interaction_pack',
+});

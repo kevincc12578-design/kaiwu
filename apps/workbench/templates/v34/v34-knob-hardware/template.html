@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KNOB · k.no.b.1 Low-Profile Mechanical Keyboard</title>
+  <style>
+:root {
+  --kb-bg: #080808;
+  --kb-chassis: #1c1c1a;
+  --kb-keycap: #c8c7c2;
+  --kb-rust: #8f2b14;
+  --kb-volt: #d4e600;
+  --kb-ink: #f4f3ee;
+  --kb-muted: #989790;
+  --kb-font-serif: Georgia, "Times New Roman", serif;
+  --kb-font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --kb-font-mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  --kb-key-size: 56px;
+  --kb-radius: 14px;
+  --kb-gap: 18px;
+  --kb-dur-dial: 220ms;
+  --kb-dur-key: 110ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--kb-bg);
+  color: var(--kb-ink);
+  font-family: var(--kb-font-body);
+  font-size: var(--kb-font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 20px;
+  z-index: 90;
+  padding: 8px 14px;
+  background: var(--kb-volt);
+  color: var(--kb-bg);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 14px; }
+
+.kb-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 68% 54% at 72% 42%, rgba(92, 58, 30, 0.22), transparent 68%),
+    var(--kb-bg);
+}
+
+.kb-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 36px 48px;
+}
+
+.kb-topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--kb-gap);
+  padding-bottom: 18px;
+}
+
+.kb-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.kb-wordmark {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+.kb-subbrand {
+  font-family: var(--kb-font-mono);
+  font-size: 10px;
+  color: var(--kb-muted);
+}
+
+.kb-nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.kb-nav-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--kb-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: color var(--kb-dur-key) ease;
+}
+.kb-nav-btn:hover,
+.kb-nav-btn.is-active {
+  color: var(--kb-ink);
+}
+.kb-nav-btn.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--kb-ink);
+}
+
+.kb-new {
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--kb-rust);
+  color: var(--kb-ink);
+  font-size: 9px;
+  font-weight: 700;
+  vertical-align: top;
+}
+
+.kb-sub-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-email-input {
+  width: 180px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #2b2b28;
+  background: #e9e8e3;
+  color: #141412;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.kb-updates-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid #353531;
+  background: #141412;
+  color: var(--kb-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--kb-dur-key) ease, background var(--kb-dur-key) ease;
+}
+.kb-updates-btn:hover {
+  border-color: var(--kb-keycap);
+  background: #1f1f1c;
+}
+
+.kb-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: 32px;
+  padding: 42px 0 44px;
+}
+
+.kb-h1 {
+  margin: 0 0 20px;
+  font-family: var(--kb-font-serif);
+  font-weight: 400;
+  font-size: var(--kb-font-serif);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--kb-ink);
+}
+
+.kb-lead {
+  margin: 0 0 28px;
+  max-width: 44ch;
+  color: #bdbcb4;
+  font-size: 15px;
+  line-height: 1.58;
+}
+
+.kb-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.btn-volt {
+  border: none;
+  border-radius: 999px;
+  background: var(--kb-volt);
+  color: #0b0b09;
+  padding: 13px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--kb-dur-key) ease, filter var(--kb-dur-key) ease;
+}
+.btn-volt:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.kb-stock-note {
+  font-size: 12.5px;
+  color: var(--kb-muted);
+}
+
+.kb-rig-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  perspective: 1100px;
+}
+
+.kb-chassis-tilt {
+  width: 100%;
+  max-width: 580px;
+  padding: 20px;
+  border-radius: var(--kb-radius);
+  background: linear-gradient(155deg, #272724 0%, var(--kb-chassis) 55%, #111110 100%);
+  border: 1px solid #393934;
+  box-shadow:
+    -18px 28px 54px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform: rotate(-7deg) rotateX(10deg);
+  transition: transform var(--kb-dur-dial) ease;
+}
+
+.kb-chassis-tilt:hover {
+  transform: rotate(-4deg) rotateX(5deg);
+}
+
+.kb-key-matrix {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.kb-key {
+  height: var(--kb-key-size);
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(180deg, #dad9d4 0%, var(--kb-keycap) 100%);
+  color: #171715;
+  box-shadow: 0 4px 0 #7b7a74, 0 5px 8px rgba(0, 0, 0, 0.45);
+  font-family: var(--kb-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 7px 8px;
+  transition: transform var(--kb-dur-key) ease, box-shadow var(--kb-dur-key) ease;
+}
+.kb-key:active,
+.kb-key.is-pressed {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #7b7a74, 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.kb-key.is-rust {
+  background: linear-gradient(180deg, #a7381e 0%, var(--kb-rust) 100%);
+  color: #fff6f2;
+  box-shadow: 0 4px 0 #531708, 0 5px 8px rgba(0, 0, 0, 0.5);
+}
+.kb-key.is-wide {
+  grid-column: span 2;
+}
+
+.kb-deck-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.kb-lcd {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #d76f1c 0%, #b8530c 100%);
+  border: 2px solid #0d0c0a;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 24px rgba(215, 111, 28, 0.25);
+  color: #1a0b02;
+  font-family: var(--kb-font-mono);
+  font-size: var(--kb-font-mono);
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lcd-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kb-knobs-pair {
+  display: flex;
+  gap: 14px;
+}
+
+.knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--kb-font-mono);
+  font-size: 10px;
+  color: var(--kb-muted);
+}
+
+.rotary-knob {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px dashed #4b4b46;
+  background: radial-gradient(circle at 35% 32%, #3a3a35, #121210 75%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  transition: transform var(--kb-dur-dial) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.knob-marker {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 3px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--kb-volt);
+}
+
+.kb-rig-hint {
+  font-family: var(--kb-font-mono);
+  font-size: 11px;
+  color: var(--kb-muted);
+  margin-top: 8px;
+}
+
+.kb-specs-band {
+  margin-top: 12px;
+  padding-top: 26px;
+  border-top: 1px solid #22221e;
+}
+
+.specs-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--kb-gap);
+  margin-bottom: 18px;
+}
+
+.specs-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.spec-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spec-tab {
+  border: 1px solid #2b2b27;
+  background: #121210;
+  color: var(--kb-muted);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.spec-tab.is-active {
+  background: var(--kb-volt);
+  color: #0b0b09;
+  border-color: var(--kb-volt);
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--kb-gap);
+}
+
+.spec-card {
+  border: 1px solid #262622;
+  border-radius: var(--kb-radius);
+  background: #11110f;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.spec-tag {
+  font-family: var(--kb-font-mono);
+  font-size: 10.5px;
+  color: var(--kb-volt);
+  letter-spacing: 0.08em;
+}
+.spec-card h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+.spec-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--kb-muted);
+}
+
+.kb-dialog {
+  border: 1px solid #353530;
+  border-radius: var(--kb-radius);
+  background: #121210;
+  color: var(--kb-ink);
+  padding: 0;
+  max-width: 460px;
+  width: calc(100% - 32px);
+}
+.kb-dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
+.dlg-panel { padding: 22px; }
+.dlg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.dlg-top h2 { margin: 0; font-size: 18px; }
+.dlg-desc { margin: 0 0 14px; color: var(--kb-muted); font-size: 13.5px; }
+.dlg-specs-mini { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.dlg-specs-mini span {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #2f2f2a;
+  font-family: var(--kb-font-mono);
+  font-size: 11px;
+  color: var(--kb-volt);
+}
+.dlg-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.kb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--kb-volt);
+  color: #0b0b09;
+  font-family: var(--kb-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  transition: opacity var(--kb-dur-key) ease, transform var(--kb-dur-key) ease;
+}
+.kb-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.kaiwu-eu-highlight, [data-kaiwu-active="true"] {
+  outline: 2.5px solid var(--kb-volt) !important;
+  outline-offset: 4px;
+}
+
+@media (max-width: 740px) {
+  .kb-main { padding: 14px 16px 32px; }
+  .kb-topbar { grid-template-columns: 1fr; gap: 12px; }
+  .kb-nav { justify-content: flex-start; gap: 14px; }
+  .kb-sub-form { width: 100%; }
+  .kb-email-input { flex: 1 1 auto; min-width: 0; }
+  .kb-hero { grid-template-columns: 1fr; padding: 18px 0 28px; }
+  .kb-chassis-tilt { transform: none; padding: 14px; }
+  .kb-key { height: 42px; font-size: 9.5px; padding: 4px 5px; }
+  .specs-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="kb-page" id="viewport" data-page="keyboard" data-eu-id="eu_L0_kb_workspace">
+    <a class="skip-link" href="#main-stage" data-eu-id="eu_L3_kb_skip_entry">Skip to hardware showcase</a>
+
+    <main class="kb-main" id="main-stage" tabindex="-1" data-eu-id="eu_L1_kb_stage">
+      <header class="kb-topbar" data-eu-id="eu_L3_kb_topbar">
+        <div class="kb-brand">
+          <span class="kb-wordmark">KNOB</span>
+          <small class="kb-subbrand">by work louder</small>
+        </div>
+
+        <nav class="kb-nav" aria-label="Hardware line" data-eu-id="eu_L4_kb_mode_tabs">
+          <button type="button" class="kb-nav-btn is-active" data-route="keyboard">Keyboard</button>
+          <button type="button" class="kb-nav-btn" data-route="numpad">Numpad</button>
+          <button type="button" class="kb-nav-btn" data-route="keysets">Keysets<span class="kb-new">NEW</span></button>
+          <button type="button" class="kb-nav-btn" data-route="lightswitch">Lightswitch</button>
+        </nav>
+
+        <form class="kb-sub-form" id="kbUpdatesForm">
+          <input class="kb-email-input" id="kbEmailInput" type="email" placeholder="your email address" aria-label="Email address">
+          <button type="submit" class="kb-updates-btn" id="kbUpdatesBtn">Get Updates</button>
+        </form>
+      </header>
+
+      <section class="kb-hero" data-eu-id="eu_L3_kb_hardware_rig">
+        <div class="kb-hero-copy">
+          <h1 class="kb-h1" id="kbHeroTitle">The low-profile mechanical keyboard of your dreams.</h1>
+          <p class="kb-lead" id="kbHeroLead">The k.no.b.1 is a low-profile mechanical keyboard with uniquely designed keycaps, two programmable knobs, and a feature-filled full-color screen.</p>
+          <div class="kb-cta-row">
+            <button type="button" class="btn-volt" id="kbOrderBtn">Order Today for $439 USD</button>
+            <span class="kb-stock-note">In stock, ships in 1–3 business days</span>
+          </div>
+        </div>
+
+        <div class="kb-rig-stage" data-eu-id="eu_L4_kb_rotary_encoders">
+          <div class="kb-chassis-tilt">
+            <div class="kb-key-matrix" id="kbKeyMatrix"></div>
+            <div class="kb-deck-bar">
+              <div class="kb-lcd" id="kbLcd" aria-live="polite">
+                <div class="lcd-row"><span>MODE: KEYBOARD</span><span>KEY: READY</span></div>
+                <div class="lcd-row"><span id="lcdLux">LUX 78%</span><span id="lcdBpm">124 BPM</span></div>
+              </div>
+              <div class="kb-knobs-pair">
+                <div class="knob-unit">
+                  <button type="button" class="rotary-knob" id="kbDial1" aria-label="Brightness rotary encoder"><span class="knob-marker"></span></button>
+                  <span>LUX</span>
+                </div>
+                <div class="knob-unit">
+                  <button type="button" class="rotary-knob" id="kbDial2" aria-label="Tempo rotary encoder"><span class="knob-marker"></span></button>
+                  <span>BPM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="kb-rig-hint">Interactive unit · Click keys or rotate dual encoders</div>
+        </div>
+      </section>
+
+      <section class="kb-specs-band" data-eu-id="eu_L3_kb_specs_array">
+        <div class="specs-head" data-eu-id="eu_L4_kb_filter_export">
+          <h2 class="specs-title">Engineered Modules &amp; Tactile Details</h2>
+          <div class="spec-tabs" role="group" aria-label="Hardware modules filter">
+            <button type="button" class="spec-tab is-active" data-filter="All">All</button>
+            <button type="button" class="spec-tab" data-filter="Switches">Switches</button>
+            <button type="button" class="spec-tab" data-filter="Controls">Controls</button>
+            <button type="button" class="spec-tab" data-filter="Keycaps">Keycaps</button>
+          </div>
+        </div>
+        <div class="specs-grid" id="kbSpecsGrid"></div>
+      </section>
+    </main>
+
+    <dialog class="kb-dialog" id="kbDialog" aria-labelledby="kbDlgTitle" data-eu-id="eu_L3_kb_order_dialog">
+      <form method="dialog" class="dlg-panel">
+        <div class="dlg-top">
+          <h2 id="kbDlgTitle">Pre-Order k.no.b.1 ($439 USD)</h2>
+          <button type="submit" value="cancel" class="kb-updates-btn">Esc</button>
+        </div>
+        <p class="dlg-desc" id="kbDlgDesc">Ships in 1–3 business days with calibrated anodized chassis, rust modifier caps, and QMK/VIA encoder profiles.</p>
+        <div class="dlg-specs-mini">
+          <span>68% Low-Profile</span>
+          <span>Dual Knurled Dials</span>
+          <span>1.4mm Lightswitch</span>
+        </div>
+        <div class="dlg-actions">
+          <button type="submit" value="close" class="kb-updates-btn">Close</button>
+          <button type="button" class="btn-volt" id="kbConfirmOrderBtn">Confirm Allocation</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="kb-toast" id="kbToast" role="status" aria-live="polite"></div>
+  </div>
+  <script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const navBtns = Array.from(document.querySelectorAll('.kb-nav-btn'));
+  const kbHeroTitle = document.getElementById('kbHeroTitle');
+  const kbHeroLead = document.getElementById('kbHeroLead');
+  const kbKeyMatrix = document.getElementById('kbKeyMatrix');
+  const kbLcd = document.getElementById('kbLcd');
+  const kbDial1 = document.getElementById('kbDial1');
+  const kbDial2 = document.getElementById('kbDial2');
+  const specTabs = Array.from(document.querySelectorAll('.spec-tab'));
+  const kbSpecsGrid = document.getElementById('kbSpecsGrid');
+  const kbOrderBtn = document.getElementById('kbOrderBtn');
+  const kbUpdatesForm = document.getElementById('kbUpdatesForm');
+  const kbUpdatesBtn = document.getElementById('kbUpdatesBtn');
+  const kbEmailInput = document.getElementById('kbEmailInput');
+  const dialog = document.getElementById('kbDialog');
+  const kbDlgTitle = document.getElementById('kbDlgTitle');
+  const kbConfirmOrderBtn = document.getElementById('kbConfirmOrderBtn');
+  const kbToast = document.getElementById('kbToast');
+
+  const KEYS = [
+    ['ESC', 'is-rust'], ['1', ''], ['2', ''], ['3', ''], ['4', ''], ['5', ''], ['6', ''], ['DEL', ''],
+    ['TAB', 'is-rust'], ['Q', ''], ['W', ''], ['E', ''], ['R', ''], ['T', ''], ['Y', ''], ['BACK', ''],
+    ['FN', 'is-rust'], ['A', ''], ['S', ''], ['D', ''], ['F', ''], ['G', ''], ['SHIFT', 'is-wide'],
+  ];
+
+  const SPECS_DATA = [
+    { group: 'All', tag: 'CHASSIS', title: 'CNC Anodized Aluminum', body: 'Unibody low-profile frame milled from solid 6063 billet for zero deck flex.' },
+    { group: 'Switches', tag: 'LIGHTSWITCH', title: 'Linear 38g Hot-Swap', body: 'Short-travel optical tactile actuation with 1.4mm pre-travel and factory lube.' },
+    { group: 'Controls', tag: 'ENCODERS', title: 'Dual Knurled Encoders', body: 'Stepped magnetic detents mapped directly to display brightness and BPM scrub.' },
+    { group: 'Keycaps', tag: 'PBT CAPS', title: 'Sculpted Warm Grey & Rust', body: 'Matte concave keycaps with high-contrast legends and rust modifier cluster.' },
+  ];
+
+  const COPY_BY_ROUTE = {
+    keyboard: ['The low-profile mechanical keyboard of your dreams.', 'The k.no.b.1 is a low-profile mechanical keyboard with uniquely designed keycaps, two programmable knobs, and a feature-filled full-color screen.'],
+    numpad: ['Precision wireless numpad with programmable macro wheel.', 'A matching anodized wireless numeric block built to sit cleanly alongside k.no.b.1 on tight studio desks.'],
+    keysets: ['Sculpted warm grey & rust low-profile PBT keysets.', 'Replaceable double-shot low-profile legends tailored for rapid finger travel without glare.'],
+    lightswitch: ['38g linear optical tactile mechanical lightswitches.', 'Tuned spring weight and dust-proof stem geometry for quiet nocturnal desktop sessions.'],
+  };
+
+  let state = { route: 'keyboard', activeRange: 'All', knob1Angle: 35, knob2Angle: 120, brightness: 78, bpm: 124, lastKey: 'READY' };
+  let lastTriggerEl = kbOrderBtn;
+
+  function showToast(msg) {
+    kbToast.textContent = msg;
+    kbToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => kbToast.classList.remove('show'), 1800);
+  }
+
+  function renderLcd() {
+    kbLcd.innerHTML = `
+      <div class="lcd-row"><span>MODE: ${state.route.toUpperCase()}</span><span>KEY: ${state.lastKey}</span></div>
+      <div class="lcd-row"><span>LUX ${state.brightness}%</span><span>${state.bpm} BPM</span></div>
+    `;
+    kbDial1.style.transform = `rotate(${state.knob1Angle}deg)`;
+    kbDial2.style.transform = `rotate(${state.knob2Angle}deg)`;
+  }
+
+  function renderSpecs() {
+    const items = SPECS_DATA.filter((s) => state.activeRange === 'All' || s.group === state.activeRange);
+    kbSpecsGrid.innerHTML = items
+      .map(
+        (s) => `
+      <article class="spec-card">
+        <span class="spec-tag">${s.tag}</span>
+        <h3>${s.title}</h3>
+        <p>${s.body}</p>
+      </article>`
+      )
+      .join('');
+  }
+
+  function navigate(route) {
+    const target = route || 'keyboard';
+    state.route = target;
+    viewport.dataset.page = target;
+    navBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.route === target));
+    const pair = COPY_BY_ROUTE[target] || COPY_BY_ROUTE.keyboard;
+    kbHeroTitle.textContent = pair[0];
+    kbHeroLead.textContent = pair[1];
+    renderLcd();
+  }
+
+  kbKeyMatrix.innerHTML = KEYS.map(([label, cls]) => `<button type="button" class="kb-key ${cls}" data-k="${label}">${label}</button>`).join('');
+
+  kbKeyMatrix.addEventListener('click', (e) => {
+    const btn = e.target.closest('.kb-key');
+    if (!btn) return;
+    state.lastKey = btn.dataset.k;
+    btn.classList.add('is-pressed');
+    setTimeout(() => btn.classList.remove('is-pressed'), 120);
+    renderLcd();
+  });
+
+  function stepDial1(delta) {
+    state.knob1Angle = (state.knob1Angle + delta * 30 + 360) % 360;
+    state.brightness = Math.max(10, Math.min(100, state.brightness + delta * 6));
+    renderLcd();
+  }
+
+  function stepDial2(delta) {
+    state.knob2Angle = (state.knob2Angle + delta * 30 + 360) % 360;
+    state.bpm = Math.max(60, Math.min(180, state.bpm + delta * 4));
+    renderLcd();
+  }
+
+  kbDial1.addEventListener('click', () => stepDial1(1));
+  kbDial2.addEventListener('click', () => stepDial2(1));
+  kbDial1.addEventListener('wheel', (e) => { e.preventDefault(); stepDial1(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  kbDial2.addEventListener('wheel', (e) => { e.preventDefault(); stepDial2(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+
+  navBtns.forEach((b) => b.addEventListener('click', () => navigate(b.dataset.route)));
+
+  specTabs.forEach((t) => {
+    t.addEventListener('click', () => {
+      state.activeRange = t.dataset.filter;
+      specTabs.forEach((x) => x.classList.toggle('is-active', x === t));
+      renderSpecs();
+    });
+  });
+
+  kbOrderBtn.addEventListener('click', () => {
+    lastTriggerEl = kbOrderBtn;
+    kbDlgTitle.textContent = 'Pre-Order k.no.b.1 ($439 USD)';
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+  });
+
+  kbUpdatesForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    lastTriggerEl = kbUpdatesBtn;
+    kbDlgTitle.textContent = 'Firmware & Restock Dispatch';
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+    if (kbEmailInput.value) showToast(`Queued alerts for ${kbEmailInput.value}`);
+  });
+
+  kbConfirmOrderBtn.addEventListener('click', () => {
+    dialog.close();
+    showToast('k.no.b.1 hardware unit reserved');
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-eu-id]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-eu-id]');
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('.kaiwu-eu-highlight,[data-kaiwu-active]').forEach((n) => {
+        n.classList.remove('kaiwu-eu-highlight');
+        n.removeAttribute('data-kaiwu-active');
+      });
+      const node = document.querySelector(`[data-eu-id="${msg.eu_id}"]`);
+      if (node) {
+        node.classList.add('kaiwu-eu-highlight');
+        node.setAttribute('data-kaiwu-active', 'true');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (msg.action === 'normal') {
+        navigate('keyboard');
+      } else if (msg.action === 'spin_dials') {
+        stepDial1(1);
+        stepDial2(1);
+      } else if (msg.action === 'analytics' || msg.action === 'keysets') {
+        navigate('keysets');
+      }
+    }
+  });
+
+  renderLcd();
+  renderSpecs();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

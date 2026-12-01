@@ -1,0 +1,46 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const scrollStoryHeroManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/scroll-story-hero',
+  slug: 'scroll-story-hero',
+  name: 'Scroll Story Hero',
+  version: '3.5.0',
+  category: 'narrative-blocks',
+  spatialTier: 'CSS_3D',
+  description: '带粘性视差舞台与严格单调滚动进度驱动（data-scroll-chapter / data-scroll-progress）的叙事头图区块。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    { key: 'parallaxDepth', label: '视差深度', type: 'range', min: 0, max: 48, step: 2, defaultValue: 24, unit: 'px' },
+    { key: 'stickySpanVh', label: '粘性滚程', type: 'range', min: 120, max: 220, step: 10, defaultValue: 160, unit: 'vh' },
+    { key: 'chapterCount', label: '叙事章节数', type: 'range', min: 2, max: 4, step: 1, defaultValue: 3 },
+  ],
+  physicsPresets: {
+    snappy: { parallaxDepth: 16, stickySpanVh: 140, chapterCount: 3 },
+    'heavy-glass': { parallaxDepth: 28, stickySpanVh: 170, chapterCount: 3 },
+    silk: { parallaxDepth: 36, stickySpanVh: 190, chapterCount: 4 },
+  },
+  degradation: {
+    reducedMotion: '关闭视差 3D 位移并保持章节进度条与文本清晰可读。',
+    lowGpu: '以平面卡片排布呈现全部叙事章节，零 GPU 透视负担。',
+  },
+  assertions: ['WB-01', 'WB-02', 'UI-01', 'UI-02', 'KT-01', 'KT-02'],
+  defaultEuRole: 'scroll_narrative_hero',
+});

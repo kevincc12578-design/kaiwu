@@ -1,0 +1,57 @@
+import { randomUUID } from 'node:crypto';
+import { hashCanonical, type ProbeCapability, type RuntimeObservation } from '@kaiwu/core-contracts';
+import type { VerifyRunOptions } from './index.js';
+
+export const VERIFIER_REV = 'kaiwu-verifier@3.5.0-p1';
+export const DEFAULT_TIMEOUT_MS = 45_000;
+
+export function createObservation(options: VerifyRunOptions): RuntimeObservation {
+  return {
+    schemaVersion: '3.5.0',
+    observationId: randomUUID(),
+    observedAt: new Date().toISOString(),
+    contractHash: hashCanonical(options.contract),
+    artifactHash: options.artifactHash,
+    verifierRev: VERIFIER_REV,
+    env: { chromiumVersion: '', platform: process.platform, webglRenderer: '', headless: true },
+    executedProbes: [],
+    missingProbes: [],
+    consoleErrors: [],
+    externalRequestsBlocked: [],
+    astAudit: { passed: false, staticTraceIds: [], forbiddenPatternsFound: [], hasReducedMotionQuery: false },
+    viewports: [],
+    interactions: [],
+    scroll: null,
+    webgl: null,
+    kitProbes: [],
+  };
+}
+
+export function runtimeCapabilities(options: VerifyRunOptions): ProbeCapability[] {
+  const probes: ProbeCapability[] = [
+    'viewport-layout', 'token-computed', 'fsm-replay', 'keyboard-focus',
+    'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
+  ];
+  if (options.includeKitSliderExtremes) probes.push('kit-extremes');
+  return probes;
+}
+
+export function failureDetail(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function markExecuted(observation: RuntimeObservation, ...probes: ProbeCapability[]) {
+  for (const probe of probes) {
+    if (!observation.missingProbes.includes(probe) && !observation.executedProbes.includes(probe)) {
+      observation.executedProbes.push(probe);
+    }
+  }
+}
+
+export function markMissing(observation: RuntimeObservation, error: unknown, ...probes: ProbeCapability[]) {
+  observation.executedProbes = observation.executedProbes.filter((probe) => !probes.some((missing) => missing === probe));
+  for (const probe of probes) {
+    if (!observation.missingProbes.includes(probe)) observation.missingProbes.push(probe);
+  }
+  observation.consoleErrors.push(probes.join(', ') + ': ' + failureDetail(error));
+}

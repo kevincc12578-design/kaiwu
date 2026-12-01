@@ -1,0 +1,48 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const magneticFolderCardManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/magnetic-folder-card',
+  slug: 'magnetic-folder-card',
+  name: 'Magnetic Folder Card',
+  version: '3.5.0',
+  category: 'tactile-3d',
+  spatialTier: 'CSS_3D',
+  description: '复用升级自 Scrolltide 01 的三层 3D 透视折叠文件夹卡片组，完整支持 Token、键盘左右/回车切换与弹簧手感参数。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'flapTilt', label: '翻盖倾角', type: 'range', min: -35, max: -5, step: 1, defaultValue: -18, unit: 'deg' },
+    { key: 'sheetLift', label: '内页抽离高度', type: 'range', min: 8, max: 36, step: 1, defaultValue: 22, unit: 'px' },
+    { key: 'stiffness', label: '弹簧刚度', type: 'range', min: 120, max: 500, step: 10, defaultValue: 220 },
+    { key: 'damping', label: '阻尼系数', type: 'range', min: 12, max: 40, step: 1, defaultValue: 26 },
+  ],
+  physicsPresets: {
+    snappy: { flapTilt: -22, sheetLift: 24, stiffness: 420, damping: 32 },
+    'heavy-glass': { flapTilt: -18, sheetLift: 22, stiffness: 220, damping: 26 },
+    silk: { flapTilt: -14, sheetLift: 18, stiffness: 150, damping: 24 },
+  },
+  degradation: {
+    reducedMotion: '关闭翻盖 3D 旋转与内页抬升过渡，以清晰焦点边框标识选中项。',
+    lowGpu: '关闭阴影弥散，保留二维层级位移。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'tactile_folder_group',
+});

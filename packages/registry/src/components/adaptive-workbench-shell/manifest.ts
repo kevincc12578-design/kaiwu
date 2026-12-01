@@ -1,0 +1,47 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const adaptiveWorkbenchShellManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/adaptive-workbench-shell',
+  slug: 'adaptive-workbench-shell',
+  name: 'Adaptive Workbench Shell',
+  version: '3.5.0',
+  category: 'shell-patterns',
+  spatialTier: '2D',
+  description: '复用升级自 Code XR 邻近放大导轨算法的自适应工作台壳层，具备指针邻近缩放、独立滚动主舞台与 390px 窄屏抽屉。',
+  entryFile: 'index.tsx',
+  dependencies: ['react', 'lucide-react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'railExpandedPx', label: '展开侧栏宽度', type: 'range', min: 200, max: 260, step: 4, defaultValue: 224, unit: 'px' },
+    { key: 'railCollapsedPx', label: '收起侧栏宽度', type: 'range', min: 58, max: 72, step: 2, defaultValue: 64, unit: 'px' },
+    { key: 'proximityGain', label: '邻近放大增益', type: 'range', min: 0, max: 0.38, step: 0.02, defaultValue: 0.34 },
+  ],
+  physicsPresets: {
+    snappy: { railExpandedPx: 220, railCollapsedPx: 62, proximityGain: 0.36 },
+    'heavy-glass': { railExpandedPx: 240, railCollapsedPx: 66, proximityGain: 0.32 },
+    silk: { railExpandedPx: 228, railCollapsedPx: 64, proximityGain: 0.24 },
+  },
+  degradation: {
+    reducedMotion: '关闭侧栏折叠过渡与邻近缩放动画，保持无闪烁布局切换。',
+    lowGpu: '移除半透明遮罩滤镜，使用纯色表面层。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'app_shell',
+});

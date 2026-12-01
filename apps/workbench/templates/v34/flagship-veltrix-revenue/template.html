@@ -1,0 +1,2874 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-palette="ember" data-layout="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veltrix · Revenue</title>
+  <!-- KAIWU_V35_FONTS -->
+  <style>
+    @property --vx-hero-from { syntax: "<color>"; inherits: true; initial-value: #EAB089; }
+    @property --vx-hero-mid { syntax: "<color>"; inherits: true; initial-value: #F7E1CD; }
+    @property --vx-hero-to { syntax: "<color>"; inherits: true; initial-value: #FFFDF9; }
+    @property --vx-accent { syntax: "<color>"; inherits: true; initial-value: #F0A36C; }
+    @property --vx-accent-soft { syntax: "<color>"; inherits: true; initial-value: #F7DAC0; }
+    @property --vx-accent-tier2 { syntax: "<color>"; inherits: true; initial-value: #8E837A; }
+    @property --vx-accent-tier3 { syntax: "<color>"; inherits: true; initial-value: #605954; }
+    @property --vx-accent-tier4 { syntax: "<color>"; inherits: true; initial-value: #413E3B; }
+    @property --retention-glow { syntax: "<color>"; inherits: true; initial-value: rgba(212, 134, 86, 0.44); }
+
+    :root {
+      color-scheme: dark;
+      --vx-bg: #07080A;
+      --vx-surface: #111215;
+      --vx-surface-elev: #1A1B1F;
+      --vx-surface-progress: #1F2126;
+      --vx-ink: #F3F4F6;
+      --vx-ink-dark: #14110F;
+      --vx-muted: #848790;
+      --vx-border: #1E2025;
+      --vx-pill-bg: #F5F5F4;
+      --vx-pill-ink: #101113;
+      --vx-hero-from: #EAB089;
+      --vx-hero-mid: #F7E1CD;
+      --vx-hero-to: #FFFDF9;
+      --vx-accent: #F0A36C;
+      --vx-accent-soft: #F7DAC0;
+      --vx-accent-tier2: #8E837A;
+      --vx-accent-tier3: #605954;
+      --vx-accent-tier4: #413E3B;
+      --vx-danger: #DF7888;
+      --vx-font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --vx-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --vx-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;
+      --vx-radius-card: 20px;
+      --vx-radius-pill: 999px;
+      --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --retention-glow: rgba(212, 134, 86, 0.44);
+      --grid-gap: 12px;
+      transition-property: --vx-hero-from, --vx-hero-mid, --vx-hero-to, --vx-accent, --vx-accent-soft,
+        --vx-accent-tier2, --vx-accent-tier3, --vx-accent-tier4, --retention-glow;
+      transition-duration: 460ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    html[data-palette="ember"] {
+      --vx-hero-from: #EAB089;
+      --vx-hero-mid: #F7E1CD;
+      --vx-hero-to: #FFFDF9;
+      --vx-accent: #F0A36C;
+      --vx-accent-soft: #F7DAC0;
+      --vx-accent-tier2: #8E837A;
+      --vx-accent-tier3: #605954;
+      --vx-accent-tier4: #413E3B;
+      --retention-glow: rgba(212, 134, 86, 0.44);
+    }
+
+    html[data-palette="glacier"] {
+      --vx-hero-from: #8BC0F5;
+      --vx-hero-mid: #D7EBFC;
+      --vx-hero-to: #FAFDFF;
+      --vx-accent: #6EB3F7;
+      --vx-accent-soft: #CBE4FC;
+      --vx-accent-tier2: #798897;
+      --vx-accent-tier3: #535E6B;
+      --vx-accent-tier4: #3A424C;
+      --retention-glow: rgba(104, 170, 240, 0.42);
+    }
+
+    html[data-palette="mint"] {
+      --vx-hero-from: #7EE2BA;
+      --vx-hero-mid: #D5F6E8;
+      --vx-hero-to: #F9FFFC;
+      --vx-accent: #5ADAA6;
+      --vx-accent-soft: #CAF4E1;
+      --vx-accent-tier2: #7C8F87;
+      --vx-accent-tier3: #55645E;
+      --vx-accent-tier4: #3B4541;
+      --retention-glow: rgba(68, 198, 146, 0.42);
+    }
+
+    html[data-palette="lilac"] {
+      --vx-hero-from: #C9A4F5;
+      --vx-hero-mid: #EADBFB;
+      --vx-hero-to: #FDFBFF;
+      --vx-accent: #BC92F2;
+      --vx-accent-soft: #E2CEFA;
+      --vx-accent-tier2: #887E95;
+      --vx-accent-tier3: #5E5769;
+      --vx-accent-tier4: #423D4B;
+      --retention-glow: rgba(182, 138, 240, 0.42);
+    }
+
+    html[data-palette="graphite"] {
+      --vx-hero-from: #B8CE8A;
+      --vx-hero-mid: #E2E9D6;
+      --vx-hero-to: #FAFBF7;
+      --vx-accent: #B8E36E;
+      --vx-accent-soft: #D8E7BC;
+      --vx-accent-tier2: #84897F;
+      --vx-accent-tier3: #5B5F57;
+      --vx-accent-tier4: #40433D;
+      --retention-glow: rgba(168, 212, 104, 0.36);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --vx-bg: #F3F2EE;
+      --vx-surface: #FFFFFF;
+      --vx-surface-elev: #EAE8E1;
+      --vx-surface-progress: #E2DFD7;
+      --vx-ink: #141517;
+      --vx-muted: #666970;
+      --vx-border: #DFDDD5;
+      --vx-pill-bg: #141517;
+      --vx-pill-ink: #FFFFFF;
+      --vx-danger: #C84C63;
+    }
+
+    html[data-theme="light"][data-palette="ember"] {
+      --vx-accent: #D87D43;
+      --vx-accent-soft: #E8B892;
+      --vx-accent-tier2: #9F9288;
+      --vx-accent-tier3: #746C66;
+      --vx-accent-tier4: #524D49;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-block-size: 100vh;
+      background-color: var(--vx-bg);
+      color: var(--vx-ink);
+      font-family: var(--vx-font-sans);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, figure, p, ul, dl, dd { margin: 0; }
+    ul { padding: 0; list-style: none; }
+    button, input { font: inherit; }
+    button {
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 2px solid var(--vx-ink);
+      outline-offset: 2px;
+    }
+    [data-kw-highlighted="true"] {
+      outline: 2px solid var(--vx-accent);
+      outline-offset: -3px;
+    }
+
+    .vx-icon {
+      display: block;
+      flex: none;
+      inline-size: 16px;
+      block-size: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.65;
+    }
+
+    .vx-workspace {
+      max-inline-size: 1460px;
+      margin-inline: auto;
+      padding: 14px clamp(14px, 1.9vw, 26px) 18px;
+    }
+
+    .vx-muted { color: var(--vx-muted); }
+    .vx-neg { color: var(--vx-danger); }
+    .vx-mono { font-family: var(--vx-font-mono); font-variant-numeric: tabular-nums; }
+    .vx-num { font-variant-numeric: tabular-nums; }
+
+    .vx-pill,
+    .vx-segmented,
+    .vx-nav,
+    .vx-nav button,
+    .vx-search,
+    .vx-icon-button,
+    .vx-avatar,
+    .vx-toast {
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+    }
+
+    /* ── Topbar (minimalist 56px single row) ── */
+    .vx-topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-block-size: 48px;
+      margin-block-end: 14px;
+    }
+
+    .vx-brand {
+      justify-self: start;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--vx-font-display);
+      font-size: 0.98rem;
+      font-weight: 550;
+      letter-spacing: -0.02em;
+      color: var(--vx-ink);
+    }
+
+    .vx-brand-mark {
+      display: block;
+      inline-size: 28px;
+      block-size: 28px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--vx-border);
+      border-right-color: var(--vx-border);
+      border-bottom-color: var(--vx-border);
+      border-left-color: var(--vx-border);
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-color: var(--vx-surface-elev);
+      color: var(--vx-ink);
+      padding: 4px;
+    }
+
+    .vx-nav {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--vx-border);
+      border-right-color: var(--vx-border);
+      border-bottom-color: var(--vx-border);
+      border-left-color: var(--vx-border);
+      background-color: var(--vx-surface);
+      min-inline-size: 0;
+    }
+
+    .vx-nav button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-block-size: 36px;
+      min-inline-size: 36px;
+      padding-inline: 10px;
+      color: var(--vx-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition-property: background-color, color, padding-inline;
+      transition-duration: 240ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-nav button .vx-nav-label {
+      display: none;
+      white-space: nowrap;
+    }
+
+    .vx-nav button:hover {
+      color: var(--vx-ink);
+    }
+
+    .vx-nav button[aria-pressed="true"] {
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+      padding-inline: 15px 17px;
+      font-weight: 550;
+    }
+
+    .vx-nav button[aria-pressed="true"] .vx-nav-label {
+      display: inline;
+    }
+
+    .vx-nav button .vx-icon {
+      inline-size: 15px;
+      block-size: 15px;
+    }
+
+    .vx-controls {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    .vx-segmented {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding: 3px;
+      gap: 2px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: color-mix(in srgb, var(--vx-border) 78%, transparent);
+      border-right-color: color-mix(in srgb, var(--vx-border) 78%, transparent);
+      border-bottom-color: color-mix(in srgb, var(--vx-border) 78%, transparent);
+      border-left-color: color-mix(in srgb, var(--vx-border) 78%, transparent);
+      background-color: var(--vx-surface-elev);
+      min-inline-size: 0;
+    }
+
+    .vx-segmented button {
+      min-block-size: 28px;
+      padding-inline: 11px;
+      color: var(--vx-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition-property: background-color, color;
+      transition-duration: 220ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-segmented button:hover { color: var(--vx-ink); }
+    .vx-segmented button[aria-selected="true"],
+    .vx-segmented button[aria-pressed="true"] {
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+      font-weight: 600;
+    }
+
+    .vx-range {
+      align-self: center;
+      padding: 4px;
+      background-color: var(--vx-surface);
+    }
+
+    .vx-range button {
+      min-inline-size: 40px;
+      min-block-size: 32px;
+      padding-inline: 12px;
+      font-size: 0.74rem;
+    }
+
+    .vx-search {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 38px;
+      block-size: 38px;
+      min-inline-size: 0;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--vx-border);
+      border-right-color: var(--vx-border);
+      border-bottom-color: var(--vx-border);
+      border-left-color: var(--vx-border);
+      background-color: var(--vx-surface);
+      color: var(--vx-muted);
+      overflow: hidden;
+      transition-property: inline-size, border-color, background-color, color;
+      transition-duration: 280ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-search:hover {
+      background-color: var(--vx-surface-elev);
+      color: var(--vx-ink);
+    }
+
+    .vx-search .vx-icon {
+      position: absolute;
+      inset-inline-start: 11px;
+      inline-size: 15px;
+      block-size: 15px;
+      pointer-events: none;
+    }
+
+    .vx-search input {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      min-inline-size: 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background-color: transparent;
+      color: transparent;
+      caret-color: transparent;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .vx-search input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .vx-search:focus-within,
+    .vx-search[data-state="filtered"] {
+      inline-size: 168px;
+      background-color: var(--vx-surface-elev);
+      border-top-color: color-mix(in srgb, var(--vx-accent) 62%, var(--vx-border));
+      border-right-color: color-mix(in srgb, var(--vx-accent) 62%, var(--vx-border));
+      border-bottom-color: color-mix(in srgb, var(--vx-accent) 62%, var(--vx-border));
+      border-left-color: color-mix(in srgb, var(--vx-accent) 62%, var(--vx-border));
+      color: var(--vx-ink);
+    }
+
+    .vx-search:focus-within input,
+    .vx-search[data-state="filtered"] input {
+      padding-inline: 33px 12px;
+      color: var(--vx-ink);
+      caret-color: var(--vx-ink);
+      cursor: text;
+    }
+
+    .vx-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vx-icon-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: none;
+      inline-size: 38px;
+      block-size: 38px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--vx-border);
+      border-right-color: var(--vx-border);
+      border-bottom-color: var(--vx-border);
+      border-left-color: var(--vx-border);
+      background-color: var(--vx-surface);
+      color: color-mix(in srgb, var(--vx-ink) 86%, var(--vx-muted));
+      font-size: 0.74rem;
+      transition-property: color, background-color, border-color;
+      transition-duration: 220ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-icon-button .vx-icon {
+      inline-size: 15px;
+      block-size: 15px;
+    }
+
+    .vx-icon-button:hover {
+      background-color: var(--vx-surface-elev);
+      color: var(--vx-ink);
+    }
+
+    .vx-icon-button[aria-expanded="true"] {
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+      border-top-color: var(--vx-pill-bg);
+      border-right-color: var(--vx-pill-bg);
+      border-bottom-color: var(--vx-pill-bg);
+      border-left-color: var(--vx-pill-bg);
+    }
+
+    .vx-card-action {
+      inline-size: 30px;
+      block-size: 30px;
+      background-color: var(--vx-surface-elev);
+      border-top-color: transparent;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      color: var(--vx-muted);
+    }
+
+    .vx-card-action:hover {
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+    }
+
+    .vx-card-action .vx-icon {
+      inline-size: 13px;
+      block-size: 13px;
+    }
+
+    .vx-notification-dot {
+      position: absolute;
+      inset: 8px 9px auto auto;
+      inline-size: 5px;
+      block-size: 5px;
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-color: var(--vx-danger);
+      box-shadow: 0 0 0 2px var(--vx-surface);
+    }
+
+    .vx-avatar {
+      display: block;
+      inline-size: 38px;
+      block-size: 38px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: color-mix(in srgb, var(--vx-ink) 22%, var(--vx-border));
+      border-right-color: color-mix(in srgb, var(--vx-ink) 22%, var(--vx-border));
+      border-bottom-color: color-mix(in srgb, var(--vx-ink) 22%, var(--vx-border));
+      border-left-color: color-mix(in srgb, var(--vx-ink) 22%, var(--vx-border));
+      background-color: var(--vx-surface-elev);
+      overflow: hidden;
+      flex: none;
+    }
+
+    /* ── Dashboard 3-Layout Grid Architecture ── */
+    .vx-dashboard {
+      display: grid;
+      gap: var(--grid-gap);
+      overflow-x: clip;
+      /* Classic: exact 5-row harmonic geometry matching 1440x900 single viewport */
+      grid-template-columns: minmax(256px, 0.90fr) minmax(0, 1.72fr) minmax(292px, 1.08fr);
+      grid-template-rows: 216px 108px minmax(232px, 1fr) 82px 102px;
+      grid-template-areas:
+        "kpis     hero    movements"
+        "pipeline targets movements"
+        "pipeline mix     movements"
+        "pipeline mix     nrr"
+        "payback  mix     nrr";
+    }
+
+    .vx-kpis { grid-area: kpis; }
+    .vx-targets { grid-area: targets; }
+    .vx-hero-mrr { grid-area: hero; }
+    .vx-area-payback { grid-area: payback; }
+    .vx-pipeline { grid-area: pipeline; }
+    .vx-revenue-mix { grid-area: mix; }
+    .vx-movements { grid-area: movements; }
+    .vx-nrr { grid-area: nrr; }
+
+    .vx-kpis, .vx-targets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--grid-gap);
+      min-inline-size: 0;
+    }
+
+    html[data-layout="classic"] .vx-kpis {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Spotlight: Hero tall left column, 3-KPI strip & targets top-center, mix mid, movements bottom */
+    html[data-layout="spotlight"] .vx-dashboard {
+      grid-template-columns: minmax(272px, 1.12fr) repeat(3, minmax(0, 1fr)) minmax(280px, 1.04fr);
+      grid-template-rows: 102px 102px minmax(304px, 1fr) minmax(194px, auto);
+      grid-template-areas:
+        "hero      kpis      kpis      payback   nrr"
+        "hero      targets   targets   targets   nrr"
+        "hero      mix       mix       mix       pipeline"
+        "movements movements movements movements pipeline";
+    }
+
+    /* Analyst: 5-card equal KPI strip on top, Hero + NRR mid, Pipeline + Mix below, Movements tall right */
+    html[data-layout="analyst"] .vx-dashboard {
+      grid-template-columns: repeat(8, minmax(0, 1fr)) repeat(2, minmax(0, 1.14fr));
+      grid-template-rows: 104px 218px minmax(418px, 1fr);
+      grid-template-areas:
+        "kpis     kpis     kpis     kpis     payback payback targets targets targets   targets"
+        "hero     hero     hero     hero     hero    hero    nrr     nrr     movements movements"
+        "pipeline pipeline pipeline pipeline mix     mix     mix     mix     movements movements";
+    }
+
+    /* ── Card Surface & Entrance Choreography ── */
+    @keyframes vx-card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .vx-card, .vx-dialog {
+      min-inline-size: 0;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--vx-border);
+      border-right-color: var(--vx-border);
+      border-bottom-color: var(--vx-border);
+      border-left-color: var(--vx-border);
+      border-top-left-radius: var(--vx-radius-card);
+      border-top-right-radius: var(--vx-radius-card);
+      border-bottom-left-radius: var(--vx-radius-card);
+      border-bottom-right-radius: var(--vx-radius-card);
+      background-color: var(--vx-surface);
+      transition-property: background-color, border-color, color;
+      transition-duration: 320ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      animation-name: vx-card-enter;
+      animation-duration: 440ms;
+      animation-timing-function: var(--vx-ease);
+      animation-fill-mode: both;
+    }
+
+    .vx-kpis .vx-card:nth-child(1) { animation-delay: 20ms; }
+    .vx-kpis .vx-card:nth-child(2) { animation-delay: 55ms; }
+    .vx-hero-mrr { animation-delay: 75ms; }
+    .vx-targets .vx-card:nth-child(1) { animation-delay: 105ms; }
+    .vx-targets .vx-card:nth-child(2) { animation-delay: 130ms; }
+    .vx-pipeline { animation-delay: 150ms; }
+    .vx-revenue-mix { animation-delay: 175ms; }
+    .vx-movements { animation-delay: 195ms; }
+    .vx-nrr { animation-delay: 220ms; }
+    .vx-area-payback { animation-delay: 240ms; }
+
+    .vx-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    .vx-card-head h2, .vx-card-head h3 {
+      font-size: 0.84rem;
+      font-weight: 450;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: color-mix(in srgb, var(--vx-ink) 90%, var(--vx-muted));
+    }
+
+    .vx-chart-title {
+      font-family: var(--vx-font-sans);
+      font-weight: 500;
+    }
+
+    .vx-card-head h2.vx-chart-title {
+      font-size: 0.9rem;
+      font-weight: 460;
+      color: color-mix(in srgb, var(--vx-ink) 94%, var(--vx-muted));
+    }
+
+    .vx-metric {
+      justify-content: space-between;
+      gap: 6px;
+      padding: 16px 18px;
+    }
+
+    .vx-kpi-val {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: 5px;
+      font-family: var(--vx-font-display);
+      font-size: 1.82rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 450;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      color: var(--vx-ink);
+    }
+
+    .vx-unit {
+      color: var(--vx-muted);
+      font-family: var(--vx-font-sans);
+      font-size: 0.76rem;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .vx-fraction {
+      opacity: 0.48;
+      font-weight: 400;
+    }
+
+    .vx-number-pair { white-space: nowrap; }
+
+    .vx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-block-size: 23px;
+      padding: 3px 9px;
+      background-color: var(--vx-surface-elev);
+      color: color-mix(in srgb, var(--vx-ink) 88%, var(--vx-muted));
+      font-size: 0.68rem;
+      font-weight: 550;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .vx-chip.vx-neg {
+      background-color: color-mix(in srgb, var(--vx-danger) 15%, var(--vx-surface-elev));
+      color: var(--vx-danger);
+    }
+
+    .vx-chip-arrow {
+      font-size: 0.52rem;
+      opacity: 0.9;
+    }
+
+    /* ── Monthly Target (clean flat progress fill, zero glowing right edge) ── */
+    .vx-area-target {
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .vx-target-fill {
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 0;
+      inline-size: var(--target-progress, 0%);
+      background-color: var(--vx-surface-progress);
+      transition-property: inline-size;
+      transition-duration: 520ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-targets .vx-kpi-val {
+      font-size: clamp(1.36rem, 1.85vw, 1.72rem);
+    }
+
+    .vx-targets .vx-fraction {
+      font-size: 0.66em;
+      opacity: 0.52;
+    }
+
+    .vx-target-goal {
+      color: var(--vx-muted);
+      font-family: var(--vx-font-sans);
+      font-size: 0.74rem;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    /* ── Avg. Payback ── */
+    .vx-payback-body {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vx-payback-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      inline-size: min(46%, 118px);
+      block-size: 32px;
+    }
+
+    .vx-payback-bars span {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      block-size: var(--bar-height, 0%);
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-image: linear-gradient(to top, var(--vx-accent-tier4), var(--vx-accent-tier3));
+      transition-property: block-size, background-color;
+      transition-duration: 420ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-payback-bars span:last-child {
+      background-image: none;
+      background-color: var(--vx-accent-soft);
+    }
+
+    /* ── Hero MRR (silky luminous warm-apricot-to-ivory card, zero stripes/lines) ── */
+    .vx-hero-mrr {
+      container-type: inline-size;
+      isolation: isolate;
+      overflow: hidden;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px 18px;
+      border-top-color: color-mix(in srgb, var(--vx-hero-to) 48%, var(--vx-border));
+      border-right-color: color-mix(in srgb, var(--vx-hero-to) 38%, var(--vx-border));
+      border-bottom-color: color-mix(in srgb, var(--vx-hero-from) 36%, var(--vx-border));
+      border-left-color: color-mix(in srgb, var(--vx-hero-from) 42%, var(--vx-border));
+      background-color: var(--vx-hero-mid);
+      background-image:
+        radial-gradient(58% 92% at 68% 18%, var(--vx-hero-to) 0%, color-mix(in srgb, var(--vx-hero-to) 54%, transparent) 48%, transparent 80%),
+        radial-gradient(66% 98% at 8% 74%, var(--vx-hero-from) 0%, transparent 66%),
+        radial-gradient(54% 82% at 96% 96%, color-mix(in srgb, var(--vx-hero-from) 56%, var(--vx-hero-mid)) 0%, transparent 68%),
+        linear-gradient(118deg, var(--vx-hero-from) 0%, var(--vx-hero-mid) 48%, var(--vx-hero-to) 86%, var(--vx-hero-mid) 100%);
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-hero-mrr .vx-card-head { align-items: flex-start; }
+    .vx-hero-mrr h2 {
+      font-family: var(--vx-font-sans);
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: color-mix(in srgb, var(--vx-ink-dark) 88%, transparent);
+    }
+
+    .vx-hero-mrr .vx-card-action {
+      inline-size: 32px;
+      block-size: 32px;
+      background-color: rgb(255 255 255 / 74%);
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-hero-mrr .vx-card-action:hover {
+      background-color: #FFFFFF;
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-hero-mrr .vx-chip {
+      min-block-size: 25px;
+      padding: 4px 10px;
+      background-color: rgb(255 255 255 / 88%);
+      color: var(--vx-ink-dark);
+      font-size: 0.7rem;
+      font-weight: 550;
+    }
+
+    .vx-arr {
+      margin-block-start: 2px;
+      font-size: 0.74rem;
+      color: color-mix(in srgb, var(--vx-ink-dark) 58%, transparent);
+    }
+
+    .vx-hero-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.88fr);
+      gap: 16px;
+      align-items: end;
+    }
+
+    .vx-hero-mrr .vx-kpi-val {
+      font-size: clamp(2.25rem, 8.1cqi, 3.45rem);
+      font-weight: 450;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-hero-mrr .vx-fraction {
+      opacity: 0.44;
+      font-weight: 400;
+    }
+
+    .vx-hero-chips { margin-block-start: 12px; }
+    .vx-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .vx-spectrum { min-inline-size: 0; }
+    .vx-spectrum-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(2px, 0.24vw, 3.5px);
+      min-inline-size: 0;
+      block-size: 62px;
+    }
+
+    .vx-spectrum-bars span {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      block-size: var(--bar-height, 0%);
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-color: var(--vx-ink-dark);
+      opacity: 0.44;
+      transition-property: block-size, opacity;
+      transition-duration: 460ms, 160ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-spectrum-bars span:nth-child(4n),
+    .vx-spectrum-bars span:hover {
+      opacity: 0.68;
+    }
+
+    html[data-layout="spotlight"] .vx-hero-mrr {
+      padding: 22px 22px 20px;
+    }
+
+    html[data-layout="spotlight"] .vx-hero-body {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      flex: 1;
+      align-content: space-between;
+    }
+
+    html[data-layout="spotlight"] .vx-hero-mrr .vx-kpi-val {
+      font-size: clamp(2.15rem, 11.5cqi, 3.1rem);
+    }
+
+    html[data-layout="spotlight"] .vx-spectrum-bars {
+      block-size: clamp(148px, 16vh, 210px);
+    }
+
+    html[data-layout="analyst"] .vx-hero-body {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.96fr);
+    }
+
+    /* ── NRR Card (pure obsidian bottom warm radiance, zero concentric rings) ── */
+    .vx-nrr {
+      isolation: isolate;
+      overflow: hidden;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 20px;
+      background-color: var(--vx-surface);
+      background-image:
+        radial-gradient(122% 94% at 64% 116%, var(--retention-glow) 0%, color-mix(in srgb, var(--retention-glow) 40%, transparent) 44%, transparent 74%);
+    }
+
+    .vx-nrr h2 {
+      font-family: var(--vx-font-display);
+      font-size: 1.15rem;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--vx-ink);
+    }
+
+    .vx-nrr-label {
+      color: color-mix(in srgb, var(--vx-ink) 74%, var(--vx-muted));
+      font-size: 0.76rem;
+    }
+
+    .vx-nrr .vx-kpi-val {
+      margin-block-start: 4px;
+      font-size: clamp(2.15rem, 3vw, 2.85rem);
+      font-weight: 420;
+      letter-spacing: -0.035em;
+    }
+
+    .vx-nrr .vx-fraction {
+      opacity: 0.56;
+    }
+
+    .vx-nrr .vx-chip {
+      background-color: rgb(255 255 255 / 11%);
+      backdrop-filter: blur(8px);
+      color: var(--vx-ink);
+      font-weight: 500;
+    }
+
+    html[data-layout="analyst"] .vx-nrr .vx-kpi-val {
+      font-size: clamp(1.9rem, 2.5vw, 2.45rem);
+    }
+
+    /* ── Pipeline Breakdown (fine crisp semi-arc + subtle inner glow + clean legend) ── */
+    .vx-pipeline {
+      gap: 12px;
+      padding: 18px 18px 16px;
+    }
+
+    .vx-pipeline-body {
+      display: grid;
+      align-content: space-between;
+      gap: 14px;
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    .vx-gauge {
+      position: relative;
+      justify-self: center;
+      align-self: center;
+      inline-size: min(100%, 248px);
+      margin-block-start: 4px;
+      min-inline-size: 0;
+    }
+
+    .vx-gauge svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+    }
+
+    .vx-gauge-track { stroke: color-mix(in srgb, var(--vx-border) 86%, transparent); }
+    .vx-gauge-inner { stroke: url(#vx-gauge-shade); }
+    .vx-gauge-tone-0 { color: var(--vx-accent); }
+    .vx-gauge-tone-1 { color: var(--vx-accent-soft); }
+    .vx-gauge-tone-2 { color: var(--vx-accent-tier2); }
+    .vx-gauge-tone-3 { color: color-mix(in srgb, var(--vx-danger) 76%, var(--vx-accent) 24%); }
+
+    .vx-gauge-arc {
+      stroke: currentColor;
+      transition-property: stroke-dasharray, stroke-dashoffset, color;
+      transition-duration: 440ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-gauge-readout {
+      position: absolute;
+      inset: auto 0 6%;
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .vx-gauge-readout .vx-kpi-val {
+      font-size: clamp(1.48rem, 2.05vw, 1.85rem);
+      font-weight: 450;
+      letter-spacing: -0.03em;
+    }
+
+    .vx-gauge-readout .vx-muted {
+      font-size: 0.7rem;
+    }
+
+    .vx-pipeline-key {
+      display: grid;
+      gap: 0;
+      min-inline-size: 0;
+    }
+
+    .vx-pipeline-key > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      min-inline-size: 0;
+      padding: 6px 4px;
+      border-bottom: 1px solid;
+      border-bottom-color: color-mix(in srgb, var(--vx-border) 62%, transparent);
+      font-size: 0.74rem;
+    }
+
+    .vx-pipeline-key > div:last-child {
+      border-bottom-color: transparent;
+    }
+
+    .vx-pipeline-key dt {
+      display: flex;
+      align-items: center;
+      min-inline-size: 0;
+      color: color-mix(in srgb, var(--vx-ink) 84%, var(--vx-muted));
+      overflow-wrap: anywhere;
+    }
+
+    .vx-pipeline-key dd {
+      color: color-mix(in srgb, var(--vx-ink) 88%, var(--vx-muted));
+      font-size: 0.73rem;
+    }
+
+    .vx-dot {
+      display: inline-block;
+      flex: none;
+      inline-size: 6px;
+      block-size: 6px;
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-color: currentColor;
+    }
+
+    .vx-pipeline-key .vx-dot { margin-inline-end: 8px; }
+
+    html[data-layout="analyst"] .vx-pipeline-body {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.92fr);
+      align-items: center;
+      gap: 20px;
+    }
+
+    html[data-layout="analyst"] .vx-pipeline-key {
+      gap: 4px;
+    }
+
+    html[data-layout="analyst"] .vx-pipeline-key > div {
+      padding: 7px 10px;
+      border-bottom-color: transparent;
+      border-radius: 8px;
+      background-color: color-mix(in srgb, var(--vx-surface-elev) 48%, transparent);
+    }
+
+    /* ── Revenue Mix Stacked Bars & Crisp White Tooltip ── */
+    .vx-revenue-mix {
+      gap: 14px;
+      padding: 18px 20px 16px;
+    }
+
+    .vx-chart-actions, .vx-feed-controls, .vx-dialog-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vx-revenue-figure {
+      display: grid;
+      grid-template-rows: minmax(210px, 1fr) auto;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .vx-plot {
+      position: relative;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 10px;
+      min-inline-size: 0;
+      --axis-label-height: 24px;
+    }
+
+    .vx-axis, .vx-guide-lines {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-block-end: var(--axis-label-height);
+      pointer-events: none;
+    }
+
+    .vx-axis {
+      align-items: flex-end;
+      color: color-mix(in srgb, var(--vx-muted) 72%, transparent);
+      font-size: 0.64rem;
+      white-space: nowrap;
+    }
+
+    .vx-plot-area {
+      display: grid;
+      position: relative;
+      min-inline-size: 0;
+    }
+
+    .vx-guide-lines {
+      position: absolute;
+      inset: 6px 0 0;
+    }
+
+    .vx-guide-lines span {
+      border-top: 1px solid;
+      border-top-color: color-mix(in srgb, var(--vx-border) 46%, transparent);
+    }
+
+    .vx-columns {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(var(--month-count, 6), minmax(0, 1fr));
+      column-gap: clamp(6px, 0.95vw, 14px);
+      padding-inline: 4px;
+      min-inline-size: 0;
+    }
+
+    .vx-columns[data-count="12"] {
+      column-gap: clamp(2px, 0.42vw, 6px);
+      padding-inline: 0;
+    }
+
+    .vx-month {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) var(--axis-label-height);
+      gap: 0;
+      min-inline-size: 0;
+      border-radius: 8px;
+      transition-property: opacity;
+      transition-duration: 180ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 3px;
+      min-block-size: 0;
+    }
+
+    .vx-bar {
+      flex: none;
+      inline-size: min(88%, 56px);
+      block-size: calc((100% - 9px) * var(--segment-ratio, 0));
+      border-radius: 7.5px;
+      transition-property: block-size, background-color;
+      transition-duration: 460ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-columns[data-count="12"] .vx-bar {
+      inline-size: min(92%, 34px);
+      border-radius: 5px;
+    }
+
+    .vx-bar-enterprise { background-color: var(--vx-accent-soft); }
+    .vx-bar-midmarket { background-color: var(--vx-accent-tier2); }
+    .vx-bar-growth { background-color: var(--vx-accent-tier3); }
+    .vx-bar-starter { background-color: var(--vx-accent-tier4); }
+
+    .vx-month-label {
+      align-self: end;
+      color: var(--vx-muted);
+      font-size: 0.68rem;
+      white-space: nowrap;
+      transition-property: color;
+      transition-duration: 180ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-columns[data-count="12"] .vx-month-label { font-size: 0.6rem; }
+    .vx-columns[data-active="true"] .vx-month:not([data-active]) { opacity: 0.36; }
+    .vx-month[data-active] .vx-month-label { color: var(--vx-ink); font-weight: 500; }
+
+    .vx-revenue-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 16px;
+      color: var(--vx-muted);
+      font-size: 0.7rem;
+    }
+
+    .vx-revenue-legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vx-tooltip {
+      position: absolute;
+      z-index: 3;
+      inline-size: min(176px, calc(100% - 16px));
+      padding: 11px 13px;
+      border-radius: 13px;
+      background-color: #FFFFFF;
+      color: var(--vx-ink-dark);
+      box-shadow: 0 14px 36px rgb(0 0 0 / 42%);
+      font-size: 0.71rem;
+      pointer-events: none;
+    }
+
+    .vx-tooltip strong {
+      font-size: 0.75rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .vx-tooltip dl {
+      display: grid;
+      gap: 3px;
+      margin-block-start: 7px;
+    }
+
+    .vx-tooltip dl > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vx-tooltip dt {
+      display: inline-flex;
+      align-items: center;
+      color: #50535A;
+    }
+
+    .vx-tooltip dd {
+      font-weight: 600;
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-tooltip dt .vx-dot { margin-inline-end: 6px; }
+
+    /* ── Recent Movements Feed ── */
+    .vx-movements {
+      gap: 12px;
+      padding: 18px 20px 16px;
+    }
+
+    .vx-feed-controls { justify-content: space-between; }
+
+    .vx-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--vx-muted);
+      font-size: 0.72rem;
+    }
+
+    .vx-live-dot {
+      background-color: var(--vx-accent);
+      animation: vx-live-pulse 2.4s var(--vx-ease) infinite;
+    }
+
+    @keyframes vx-live-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .vx-feed-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-inline-size: 0;
+    }
+
+    .vx-movement {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) max-content;
+      align-items: center;
+      gap: 11px;
+      min-inline-size: 0;
+      padding-block: 12px;
+      border-bottom: 1px solid;
+      border-bottom-color: color-mix(in srgb, var(--vx-border) 58%, transparent);
+    }
+
+    .vx-movement:last-child { border-bottom-color: transparent; }
+
+    .vx-account-icon {
+      display: grid;
+      place-items: center;
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: 10px;
+      background-color: var(--vx-surface-elev);
+      color: color-mix(in srgb, var(--vx-ink) 88%, var(--vx-muted));
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .vx-movement:first-child .vx-account-icon {
+      background-color: var(--vx-accent-soft);
+      color: var(--vx-ink-dark);
+    }
+
+    .vx-movement-name {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 550;
+      color: var(--vx-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .vx-movement-detail {
+      margin-block-start: 1px;
+      font-size: 0.7rem;
+      overflow-wrap: anywhere;
+    }
+
+    .vx-movement-detail time { white-space: nowrap; }
+
+    .vx-movement-amount {
+      font-size: 0.74rem;
+      font-weight: 550;
+      white-space: nowrap;
+      color: var(--vx-ink);
+    }
+
+    .vx-movement-amount.vx-neg { color: var(--vx-danger); }
+
+    .vx-feed-empty {
+      display: grid;
+      flex: 1;
+      min-block-size: 94px;
+      place-items: center;
+      color: var(--vx-muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .vx-feed-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-block-start: auto;
+      padding-block-start: 12px;
+      border-top: 1px solid;
+      border-top-color: color-mix(in srgb, var(--vx-border) 68%, transparent);
+      font-size: 0.76rem;
+    }
+
+    @media (min-width: 1121px) {
+      html[data-layout="spotlight"] .vx-movements {
+        padding: 14px 18px 14px;
+        gap: 9px;
+      }
+      html[data-layout="spotlight"] .vx-feed-list {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
+        align-items: stretch;
+      }
+      html[data-layout="spotlight"] .vx-movement {
+        grid-template-columns: 28px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: start;
+        gap: 5px 8px;
+        padding: 8px 10px;
+        border-bottom: 0;
+        border-radius: 11px;
+        background-color: color-mix(in srgb, var(--vx-surface-elev) 44%, transparent);
+      }
+      html[data-layout="spotlight"] .vx-account-icon {
+        inline-size: 28px;
+        block-size: 28px;
+        border-radius: 7px;
+        font-size: 0.64rem;
+      }
+      html[data-layout="spotlight"] .vx-movement-name {
+        font-size: 0.75rem;
+      }
+      html[data-layout="spotlight"] .vx-movement-detail {
+        font-size: 0.65rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html[data-layout="spotlight"] .vx-movement-amount {
+        grid-column: 1 / -1;
+        justify-self: end;
+        font-size: 0.72rem;
+      }
+      html[data-layout="spotlight"] .vx-feed-footer {
+        padding-block-start: 8px;
+        font-size: 0.73rem;
+      }
+    }
+
+    /* ── Customize Floating Panel (pixel-faithful minimalist frosted popover) ── */
+    .vx-scrim {
+      position: fixed;
+      z-index: 6;
+      inset: 0;
+      background-color: rgb(0 0 0 / 26%);
+    }
+
+    .vx-dialog {
+      position: fixed;
+      z-index: 7;
+      inset: var(--dialog-top, 64px) var(--dialog-right, 20px) auto auto;
+      inline-size: min(312px, calc(100% - 24px));
+      max-block-size: calc(100dvh - var(--dialog-top, 64px) - 16px);
+      overflow: auto;
+      padding: 18px 18px 16px;
+      border-top-color: color-mix(in srgb, var(--vx-ink) 14%, var(--vx-border));
+      border-right-color: color-mix(in srgb, var(--vx-ink) 10%, var(--vx-border));
+      border-bottom-color: var(--vx-border);
+      border-left-color: color-mix(in srgb, var(--vx-ink) 10%, var(--vx-border));
+      background-color: color-mix(in srgb, var(--vx-surface) 93%, transparent);
+      backdrop-filter: blur(22px);
+      box-shadow: 0 24px 64px rgb(0 0 0 / 56%);
+      animation: vx-pop-in 210ms var(--vx-ease) both;
+    }
+
+    @keyframes vx-pop-in {
+      from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .vx-dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vx-dialog-header h2 {
+      font-family: var(--vx-font-sans);
+      font-size: 0.96rem;
+      font-weight: 550;
+      letter-spacing: -0.015em;
+    }
+
+    .vx-dialog-actions { gap: 6px; }
+
+    .vx-dialog-reset {
+      inline-size: auto;
+      block-size: 28px;
+      padding-inline: 11px;
+      background-color: var(--vx-surface-elev);
+      border-top-color: transparent;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      color: var(--vx-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .vx-dialog-reset:hover {
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+    }
+
+    .vx-dialog-close {
+      inline-size: 24px;
+      block-size: 24px;
+      background-color: transparent;
+      border-top-color: transparent;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      color: var(--vx-muted);
+      opacity: 0.62;
+    }
+
+    .vx-dialog-close:hover {
+      background-color: var(--vx-surface-elev);
+      color: var(--vx-ink);
+      opacity: 1;
+    }
+
+    .vx-dialog-section {
+      margin-block-start: 18px;
+    }
+
+    .vx-dialog-section h3 {
+      margin-block-end: 10px;
+      color: var(--vx-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .vx-swatches {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .vx-swatches button {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      min-inline-size: 0;
+      padding-block: 4px;
+      border-radius: 10px;
+      color: var(--vx-muted);
+      font-size: 0.67rem;
+      font-weight: 450;
+      transition-property: color;
+      transition-duration: 200ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-swatches button:hover,
+    .vx-swatches button[aria-pressed="true"] {
+      color: var(--vx-ink);
+    }
+
+    .vx-swatch {
+      inline-size: 34px;
+      block-size: 34px;
+      border-top-left-radius: var(--vx-radius-pill);
+      border-top-right-radius: var(--vx-radius-pill);
+      border-bottom-left-radius: var(--vx-radius-pill);
+      border-bottom-right-radius: var(--vx-radius-pill);
+      background-image: linear-gradient(135deg, var(--swatch-light) 12%, var(--swatch-color) 88%);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 32%);
+      transition-property: transform, box-shadow;
+      transition-duration: 220ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-swatches button:hover .vx-swatch {
+      transform: scale(1.06);
+    }
+
+    .vx-swatches button[aria-pressed="true"] .vx-swatch {
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 45%),
+        0 0 0 2.5px var(--vx-surface),
+        0 0 0 4px var(--vx-ink);
+    }
+
+    .vx-layouts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+    }
+
+    .vx-layout-option {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      min-inline-size: 0;
+      padding: 9px 11px;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: transparent;
+      border-right-color: transparent;
+      border-bottom-color: transparent;
+      border-left-color: transparent;
+      border-radius: 13px;
+      background-color: color-mix(in srgb, var(--vx-surface-elev) 36%, transparent);
+      text-align: left;
+      transition-property: background-color, border-color;
+      transition-duration: 200ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-layout-option:hover {
+      background-color: color-mix(in srgb, var(--vx-surface-elev) 76%, transparent);
+    }
+
+    .vx-layout-option[aria-pressed="true"] {
+      background-color: color-mix(in srgb, var(--vx-surface-elev) 82%, transparent);
+      border-top-color: color-mix(in srgb, var(--vx-ink) 80%, transparent);
+      border-right-color: color-mix(in srgb, var(--vx-ink) 80%, transparent);
+      border-bottom-color: color-mix(in srgb, var(--vx-ink) 80%, transparent);
+      border-left-color: color-mix(in srgb, var(--vx-ink) 80%, transparent);
+    }
+
+    .vx-layout-option svg {
+      display: block;
+      inline-size: 48px;
+      block-size: 32px;
+      border-radius: 5px;
+      flex: none;
+    }
+
+    .vx-layout-meta {
+      display: grid;
+      gap: 2px;
+      min-inline-size: 0;
+    }
+
+    .vx-layout-meta strong {
+      font-size: 0.79rem;
+      font-weight: 550;
+      color: var(--vx-ink);
+    }
+
+    .vx-layout-meta small {
+      color: var(--vx-muted);
+      font-size: 0.67rem;
+      line-height: 1.3;
+    }
+
+    .vx-preview-base { fill: var(--vx-bg); }
+    .vx-preview-card { fill: var(--vx-surface-progress); }
+    .vx-preview-hero { fill: var(--vx-accent-soft); }
+    .vx-preview-nrr { fill: var(--vx-accent-tier2); }
+
+    /* ── Toast Feedback ── */
+    .vx-toast {
+      position: fixed;
+      z-index: 8;
+      inset: auto 0 18px;
+      max-inline-size: calc(100% - 24px);
+      inline-size: max-content;
+      margin-inline: auto;
+      padding: 8px 15px;
+      background-color: var(--vx-pill-bg);
+      color: var(--vx-pill-ink);
+      box-shadow: 0 10px 28px rgb(0 0 0 / 36%);
+      font-size: 0.75rem;
+      font-weight: 550;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition-property: transform, opacity;
+      transition-duration: 200ms;
+      transition-timing-function: var(--vx-ease);
+    }
+
+    .vx-toast[data-visible="true"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Tablet Responsive (<= 1120px) ── */
+    @media (max-width: 1120px) {
+      .vx-topbar {
+        grid-template-columns: max-content minmax(0, 1fr);
+        row-gap: 10px;
+      }
+      .vx-nav {
+        grid-column: 1 / -1;
+        order: 3;
+        justify-self: center;
+      }
+      .vx-controls {
+        order: 2;
+      }
+
+      .vx-dashboard,
+      html[data-layout="spotlight"] .vx-dashboard,
+      html[data-layout="analyst"] .vx-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+      }
+
+      .vx-dashboard {
+        grid-template-areas:
+          "hero      hero"
+          "kpis      nrr"
+          "targets   payback"
+          "pipeline  mix"
+          "movements movements";
+      }
+
+      html[data-layout="spotlight"] .vx-dashboard {
+        grid-template-areas:
+          "hero      kpis"
+          "hero      nrr"
+          "targets   payback"
+          "mix       mix"
+          "pipeline  movements";
+      }
+
+      html[data-layout="analyst"] .vx-dashboard {
+        grid-template-areas:
+          "kpis      kpis"
+          "payback   targets"
+          "hero      nrr"
+          "pipeline  mix"
+          "movements movements";
+      }
+
+      html[data-layout="classic"] .vx-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto;
+      }
+
+      .vx-metric { min-block-size: 98px; padding: 14px 14px; }
+      .vx-metric .vx-card-head { gap: 4px; }
+      .vx-metric .vx-card-head h2 { font-size: 0.78rem; }
+      .vx-metric .vx-chip { padding: 2px 7px; font-size: 0.64rem; }
+      .vx-hero-mrr { min-block-size: 210px; }
+      html[data-layout="spotlight"] .vx-hero-mrr { min-block-size: 280px; }
+      html[data-layout="spotlight"] .vx-spectrum-bars { block-size: 96px; }
+      html[data-layout="analyst"] .vx-hero-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      html[data-layout="analyst"] .vx-pipeline-body { grid-template-columns: minmax(0, 1fr); }
+      .vx-nrr { min-block-size: 168px; }
+      .vx-pipeline, .vx-revenue-mix { min-block-size: 344px; }
+      .vx-movements { min-block-size: 320px; }
+    }
+
+    /* ── Mobile Responsive (<= 640px) ── */
+    @media (max-width: 640px) {
+      .vx-workspace { padding: 12px 12px 20px; }
+
+      .vx-topbar {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .vx-brand { justify-self: start; }
+
+      .vx-controls {
+        justify-self: stretch;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .vx-nav {
+        inline-size: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+
+      .vx-search,
+      .vx-search:focus-within,
+      .vx-search[data-state="filtered"] {
+        order: 10;
+        flex: 1 0 100%;
+        inline-size: 100%;
+        justify-content: flex-start;
+        background-color: var(--vx-surface);
+      }
+
+      .vx-search input,
+      .vx-search:focus-within input,
+      .vx-search[data-state="filtered"] input {
+        padding-inline: 34px 12px;
+        color: var(--vx-ink);
+        caret-color: var(--vx-ink);
+        cursor: text;
+      }
+
+      .vx-dashboard,
+      html[data-layout="spotlight"] .vx-dashboard,
+      html[data-layout="analyst"] .vx-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .vx-dashboard {
+        grid-template-areas: "hero" "kpis" "targets" "pipeline" "mix" "payback" "movements" "nrr";
+      }
+
+      html[data-layout="spotlight"] .vx-dashboard {
+        grid-template-areas: "hero" "nrr" "kpis" "targets" "payback" "mix" "pipeline" "movements";
+      }
+
+      html[data-layout="analyst"] .vx-dashboard {
+        grid-template-areas: "kpis" "payback" "targets" "hero" "nrr" "pipeline" "mix" "movements";
+      }
+
+      .vx-hero-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .vx-hero-mrr .vx-kpi-val { font-size: clamp(2.1rem, 11cqi, 2.95rem); }
+      .vx-hero-mrr { min-block-size: 220px; }
+      html[data-layout="spotlight"] .vx-hero-mrr { min-block-size: 270px; }
+      .vx-dialog { inset-inline: 12px; inline-size: auto; }
+      .vx-revenue-figure { grid-template-rows: minmax(180px, 1fr) auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    html[data-reduced-motion="true"],
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="vx-icon-home" viewBox="0 0 24 24">
+      <path d="m3 11 9-8 9 8M5 10v10h5v-6h4v6h5V10"/>
+    </symbol>
+    <symbol id="vx-icon-customers" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a4 4 0 0 1 3 4v2"/>
+    </symbol>
+    <symbol id="vx-icon-funnel" viewBox="0 0 24 24">
+      <path d="M3 5h18l-7 8v5l-4 2v-7Z"/>
+    </symbol>
+    <symbol id="vx-icon-analytics" viewBox="0 0 24 24">
+      <path d="M4 4v16h17M8 16v-4m4 4V7m4 9V9m4 7V5"/>
+    </symbol>
+    <symbol id="vx-icon-calendar" viewBox="0 0 24 24">
+      <rect x="4" y="6" width="16" height="15" rx="2"/><path d="M4 11h16M8 3v5m8-5v5"/>
+    </symbol>
+    <symbol id="vx-icon-workflows" viewBox="0 0 24 24">
+      <circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="13" r="2"/>
+      <path d="M6 7v10m0-7c0 2 2 3 4 3h6"/>
+    </symbol>
+    <symbol id="vx-icon-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>
+    </symbol>
+    <symbol id="vx-icon-export" viewBox="0 0 24 24">
+      <path d="M12 3v12m-4-4 4 4 4-4M5 17v3h14v-3"/>
+    </symbol>
+    <symbol id="vx-icon-bell" viewBox="0 0 24 24">
+      <path d="M10 20a2 2 0 0 0 4 0M5 17h14l-2-3V9a5 5 0 1 0-10 0v5Z"/>
+    </symbol>
+    <symbol id="vx-icon-customize" viewBox="0 0 24 24">
+      <path d="M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2"/>
+      <circle cx="14" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>
+    </symbol>
+    <symbol id="vx-icon-arrow" viewBox="0 0 24 24">
+      <path d="M6 18 18 6M8 6h10v10"/>
+    </symbol>
+    <symbol id="vx-icon-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12m0-12L6 18"/>
+    </symbol>
+  </svg>
+
+  <div class="vx-workspace" data-eu-id="eu_L0_vx_workspace">
+    <header class="vx-topbar" data-eu-id="eu_L1_vx_topbar">
+      <div class="vx-brand" data-eu-id="eu_L2_vx_brand">
+        <svg class="vx-brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2"/>
+          <path d="M14.2 5.4 10.6 11.4M18.6 9.8h-7M17.2 16.4l-3.6-6M9.8 18.6l3.6-6M5.4 14.2h7M6.8 7.6l3.6 6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" fill-opacity=".9"/>
+        </svg>
+        <span>Veltrix</span>
+      </div>
+
+      <nav class="vx-nav" aria-label="Workspace views" data-eu-id="eu_L2_vx_nav">
+        <button type="button" aria-label="Overview" aria-pressed="true">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-home"/></svg><span class="vx-nav-label">Overview</span>
+        </button>
+        <button type="button" aria-label="Customers" aria-pressed="false">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-customers"/></svg><span class="vx-nav-label">Customers</span>
+        </button>
+        <button type="button" aria-label="Funnel" aria-pressed="false">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-funnel"/></svg><span class="vx-nav-label">Funnel</span>
+        </button>
+        <button type="button" aria-label="Analytics" aria-pressed="false">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-analytics"/></svg><span class="vx-nav-label">Analytics</span>
+        </button>
+        <button type="button" aria-label="Calendar" aria-pressed="false">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-calendar"/></svg><span class="vx-nav-label">Calendar</span>
+        </button>
+        <button type="button" aria-label="Workflows" aria-pressed="false">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-workflows"/></svg><span class="vx-nav-label">Workflows</span>
+        </button>
+      </nav>
+
+      <div class="vx-controls">
+        <div class="vx-range vx-segmented" id="vx-range" role="tablist" aria-label="Time range" data-state="30D" data-eu-id="eu_L2_vx_range_tabs">
+          <button class="vx-pill" id="vx-range-7d" type="button" role="tab" data-range="7D" aria-controls="vx-dashboard" aria-selected="false" tabindex="-1">7D</button>
+          <button class="vx-pill" id="vx-range-30d" type="button" role="tab" data-range="30D" aria-controls="vx-dashboard" aria-selected="true">30D</button>
+          <button class="vx-pill" id="vx-range-90d" type="button" role="tab" data-range="90D" aria-controls="vx-dashboard" aria-selected="false" tabindex="-1">90D</button>
+        </div>
+
+        <div class="vx-search" role="search" aria-label="Recent movements" data-state="all" data-eu-id="eu_L2_vx_search" title="Filter recent movements">
+          <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-search"/></svg>
+          <input id="vx-search-field" type="search" aria-label="Filter recent movements" aria-controls="vx-feed" autocomplete="off">
+        </div>
+
+        <div class="vx-toolbar">
+          <button class="vx-icon-button" id="vx-export" type="button" aria-label="Export revenue snapshot">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-export"/></svg>
+          </button>
+          <button class="vx-icon-button" id="vx-notifications" type="button" aria-label="Notifications">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-bell"/></svg><span class="vx-notification-dot" aria-hidden="true"></span>
+          </button>
+          <div data-state="closed" data-eu-id="eu_L2_vx_customize_btn">
+            <button class="vx-icon-button" id="vx-customize" type="button" aria-label="Customize" aria-haspopup="dialog" aria-controls="vx-customize-dialog" aria-expanded="false">
+              <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-customize"/></svg>
+            </button>
+          </div>
+          <svg class="vx-avatar" viewBox="0 0 40 40" role="img" aria-label="Account profile">
+            <defs>
+              <clipPath id="vx-avatar-clip"><circle cx="20" cy="20" r="20"/></clipPath>
+              <radialGradient id="vx-avatar-bg" cx="35%" cy="28%" r="76%">
+                <stop offset="0%" stop-color="#4A4D56"/>
+                <stop offset="100%" stop-color="#1E2026"/>
+              </radialGradient>
+              <linearGradient id="vx-avatar-skin" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#E5C8B4"/>
+                <stop offset="100%" stop-color="#C69C84"/>
+              </linearGradient>
+              <linearGradient id="vx-avatar-hair" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#332A27"/>
+                <stop offset="100%" stop-color="#1A1615"/>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#vx-avatar-clip)">
+              <rect width="40" height="40" fill="url(#vx-avatar-bg)"/>
+              <path d="M5 42c1.8-8.2 7.2-12.2 15-12.2S33.2 33.8 35 42Z" fill="#2B2E35"/>
+              <path d="M13.5 30.8c2 2.4 4.2 3.8 6.5 3.8s4.5-1.4 6.5-3.8" fill="none" stroke="#9EA3AE" stroke-opacity=".35" stroke-width="1.2"/>
+              <path d="M10.4 20.6c-1.8-8.4 1.8-15 9.6-15s11.4 6.6 9.6 15c-.8 4-2.4 7.2-4.4 8.8H14.8c-2-1.6-3.6-4.8-4.4-8.8Z" fill="url(#vx-avatar-hair)"/>
+              <path d="M16.8 25.4h6.4v5.6c0 1.6-1.4 2.8-3.2 2.8s-3.2-1.2-3.2-2.8Z" fill="#BE927A"/>
+              <path d="M13 17.6c2.6-.7 5-2 7-4 2 2 4.4 3.3 7 4 0 5.6-3.1 10-7 10s-7-4.4-7-10Z" fill="url(#vx-avatar-skin)"/>
+              <path d="M16.4 19.3c.6-.3 1.2-.3 1.8 0m3.6 0c.6-.3 1.2-.3 1.8 0" fill="none" stroke="#4A342B" stroke-width="1.15" stroke-linecap="round"/>
+              <path d="M18.2 23.4c1.1.7 2.5.7 3.6 0" fill="none" stroke="#6E4A3E" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <main class="vx-dashboard" id="vx-dashboard" data-eu-id="eu_L1_vx_dashboard">
+      <div class="vx-kpis" role="region" aria-label="Trials and conversion" data-eu-id="eu_L2_vx_kpi_primary">
+        <article class="vx-card vx-metric">
+          <header class="vx-card-head">
+            <h2>Active signups</h2>
+            <span class="vx-pill vx-chip"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-signups-change">11.4%</span></span>
+          </header>
+          <p class="vx-kpi-val"><span id="vx-signups">284</span><span class="vx-unit">trials</span></p>
+        </article>
+        <article class="vx-card vx-metric">
+          <header class="vx-card-head">
+            <h2>Trial to paid</h2>
+            <span class="vx-pill vx-chip"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-conversion-change">3.6%</span></span>
+          </header>
+          <p class="vx-kpi-val"><span id="vx-conversion">31</span><span class="vx-unit">%</span></p>
+        </article>
+      </div>
+
+      <div class="vx-targets" role="region" aria-label="Targets and expansion" data-eu-id="eu_L2_vx_targets">
+        <article class="vx-card vx-metric vx-area-target" id="vx-target-card">
+          <div class="vx-target-fill" aria-hidden="true"></div>
+          <header class="vx-card-head">
+            <h2>Monthly target</h2>
+            <button class="vx-icon-button vx-card-action" id="vx-target-action" type="button" aria-label="Show revenue remaining to target">
+              <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+            </button>
+          </header>
+          <p class="vx-kpi-val"><span id="vx-target-current">$48,920</span><span class="vx-target-goal">/<span id="vx-target-goal">$55,000</span></span></p>
+        </article>
+        <article class="vx-card vx-metric">
+          <header class="vx-card-head">
+            <h2>Expansion MRR</h2>
+            <span class="vx-pill vx-chip"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-expansion-change">8.4%</span></span>
+          </header>
+          <p class="vx-kpi-val"><span class="vx-number-pair"><span id="vx-expansion">$12,400</span><span class="vx-fraction">.00</span></span></p>
+        </article>
+      </div>
+
+      <article class="vx-card vx-hero-mrr" id="vx-hero" aria-labelledby="vx-hero-title" data-state="30D" data-eu-id="eu_L2_vx_hero_mrr">
+        <header class="vx-card-head">
+          <div>
+            <h2 id="vx-hero-title">Total net MRR</h2>
+            <p class="vx-arr">ARR <span id="vx-arr">$587.0k</span></p>
+          </div>
+          <button class="vx-icon-button vx-card-action" type="button" data-jump="vx-mix-six" aria-label="Inspect revenue mix">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+          </button>
+        </header>
+        <div class="vx-hero-body">
+          <div>
+            <p class="vx-kpi-val"><span class="vx-number-pair"><span id="vx-mrr">$48,920</span><span class="vx-fraction">.00</span></span></p>
+            <div class="vx-chip-row vx-hero-chips">
+              <span class="vx-pill vx-chip"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-mrr-change">9.2%</span></span>
+              <span class="vx-pill vx-chip" id="vx-mrr-delta">+$4,120 vs last month</span>
+            </div>
+          </div>
+          <div class="vx-spectrum" aria-hidden="true">
+            <div class="vx-spectrum-bars" id="vx-spectrum"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="vx-card vx-pipeline" aria-labelledby="vx-pipeline-title" data-eu-id="eu_L2_vx_pipeline">
+        <header class="vx-card-head">
+          <h2 class="vx-chart-title" id="vx-pipeline-title">Pipeline breakdown</h2>
+          <button class="vx-icon-button vx-card-action" id="vx-pipeline-export" type="button" aria-label="Export pipeline breakdown">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+          </button>
+        </header>
+        <div class="vx-segmented" id="vx-pipeline-tabs" role="tablist" aria-label="Pipeline groups">
+          <button class="vx-pill" id="vx-stage-tab" type="button" role="tab" data-pipeline="stages" aria-controls="vx-pipeline-body" aria-selected="true">Stages</button>
+          <button class="vx-pill" id="vx-channel-tab" type="button" role="tab" data-pipeline="channels" aria-controls="vx-pipeline-body" aria-selected="false" tabindex="-1">Channels</button>
+          <button class="vx-pill" id="vx-tier-tab" type="button" role="tab" data-pipeline="tiers" aria-controls="vx-pipeline-body" aria-selected="false" tabindex="-1">Tiers</button>
+        </div>
+        <div class="vx-pipeline-body" id="vx-pipeline-body" role="tabpanel" aria-labelledby="vx-stage-tab">
+          <figure class="vx-gauge">
+            <svg viewBox="0 0 264 142" aria-hidden="true">
+              <defs>
+                <linearGradient id="vx-gauge-shade" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".11"/>
+                  <stop offset="68%" stop-color="#FFFFFF" stop-opacity=".03"/>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                </linearGradient>
+                <path id="vx-gauge-semicircle" d="M 16 130 A 116 116 0 0 1 248 130"/>
+              </defs>
+              <g fill="none" stroke-linecap="round">
+                <path class="vx-gauge-inner" d="M 32 130 A 100 100 0 0 1 232 130" stroke-width="18"/>
+                <use class="vx-gauge-track" href="#vx-gauge-semicircle" stroke-width="6.5"/>
+                <path class="vx-gauge-arc vx-gauge-tone-0" d="M 16 130 A 116 116 0 0 1 248 130" pathLength="180" stroke-width="6.5"/>
+                <path class="vx-gauge-arc vx-gauge-tone-1" d="M 16 130 A 116 116 0 0 1 248 130" pathLength="180" stroke-width="6.5"/>
+                <path class="vx-gauge-arc vx-gauge-tone-2" d="M 16 130 A 116 116 0 0 1 248 130" pathLength="180" stroke-width="6.5"/>
+                <path class="vx-gauge-arc vx-gauge-tone-3" d="M 16 130 A 116 116 0 0 1 248 130" pathLength="180" stroke-width="6.5"/>
+              </g>
+            </svg>
+            <figcaption class="vx-gauge-readout">
+              <span class="vx-kpi-val" id="vx-pipeline-total">$1.28M</span>
+              <span class="vx-muted" id="vx-pipeline-caption">open pipeline</span>
+            </figcaption>
+          </figure>
+          <dl class="vx-pipeline-key" id="vx-pipeline-key"></dl>
+        </div>
+      </article>
+
+      <article class="vx-card vx-revenue-mix" id="vx-mix" aria-labelledby="vx-mix-title" data-eu-id="eu_L2_vx_revenue_mix">
+        <header class="vx-card-head" id="vx-mix-head">
+          <h2 class="vx-chart-title" id="vx-mix-title">Revenue mix</h2>
+          <div class="vx-chart-actions">
+            <div class="vx-segmented" id="vx-mix-period" role="group" aria-label="Revenue mix duration">
+              <button class="vx-pill" id="vx-mix-six" type="button" data-months="6" aria-pressed="true">6 months</button>
+              <button class="vx-pill" type="button" data-months="12" aria-pressed="false">12 months</button>
+            </div>
+            <button class="vx-icon-button vx-card-action" id="vx-mix-export" type="button" aria-label="Export revenue mix">
+              <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+            </button>
+          </div>
+        </header>
+        <figure class="vx-revenue-figure" aria-labelledby="vx-mix-title">
+          <div class="vx-plot">
+            <div class="vx-axis vx-mono" aria-hidden="true"><span>60k</span><span>40k</span><span>20k</span><span>0</span></div>
+            <div class="vx-plot-area">
+              <div class="vx-guide-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <div class="vx-columns" id="vx-columns" data-count="6"></div>
+            </div>
+          </div>
+          <figcaption>
+            <ul class="vx-revenue-legend" id="vx-revenue-legend"></ul>
+          </figcaption>
+        </figure>
+        <div class="vx-tooltip" id="vx-mix-tooltip" role="tooltip" hidden>
+          <strong id="vx-tooltip-title"></strong>
+          <dl id="vx-tooltip-values"></dl>
+        </div>
+      </article>
+
+      <article class="vx-card vx-movements" aria-labelledby="vx-feed-title" data-state="all" data-eu-id="eu_L2_vx_movements">
+        <header class="vx-card-head">
+          <h2 class="vx-chart-title" id="vx-feed-title">Recent movements</h2>
+          <button class="vx-icon-button vx-card-action" type="button" data-jump="vx-search-field" aria-label="Search recent movements">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+          </button>
+        </header>
+        <div class="vx-feed-controls">
+          <div class="vx-segmented" id="vx-feed-filters" role="group" aria-label="Movement type">
+            <button class="vx-pill" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="vx-pill" type="button" data-filter="growth" aria-pressed="false">Growth</button>
+            <button class="vx-pill" type="button" data-filter="churn" aria-pressed="false">Churn</button>
+          </div>
+          <span class="vx-live"><span class="vx-dot vx-live-dot" aria-hidden="true"></span>Live</span>
+        </div>
+        <ul class="vx-feed-list" id="vx-feed"></ul>
+        <p class="vx-feed-empty" id="vx-feed-empty" hidden>No matching movements</p>
+        <p class="vx-feed-footer" aria-live="polite">
+          <span class="vx-muted" id="vx-feed-count">Net today · 5 accounts</span>
+          <strong class="vx-num" id="vx-feed-net">+$11,750</strong>
+        </p>
+      </article>
+
+      <article class="vx-card vx-nrr" aria-labelledby="vx-nrr-title" data-eu-id="eu_L2_vx_nrr">
+        <header class="vx-card-head">
+          <h2 id="vx-nrr-title">NRR</h2>
+          <button class="vx-icon-button vx-card-action" id="vx-nrr-action" type="button" aria-label="Show cohort retention change">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-arrow"/></svg>
+          </button>
+        </header>
+        <div>
+          <p class="vx-nrr-label">Net revenue retention</p>
+          <p class="vx-kpi-val"><span class="vx-number-pair"><span id="vx-retention">97.4</span><span class="vx-fraction">%</span></span></p>
+        </div>
+        <div class="vx-chip-row">
+          <span class="vx-pill vx-chip"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-retention-change">1.4 pts</span></span>
+          <span class="vx-pill vx-chip" id="vx-cohort">Q1 cohort</span>
+        </div>
+      </article>
+
+      <article class="vx-card vx-area-payback vx-metric">
+        <header class="vx-card-head">
+          <h2>Avg. payback</h2>
+          <span class="vx-pill vx-chip vx-neg"><span class="vx-chip-arrow" aria-label="Up">▲</span><span id="vx-payback-change">2.8%</span></span>
+        </header>
+        <div class="vx-payback-body">
+          <p class="vx-kpi-val"><span id="vx-payback">19</span><span class="vx-unit">days</span></p>
+          <div class="vx-payback-bars" id="vx-payback-bars" aria-hidden="true"></div>
+        </div>
+      </article>
+    </main>
+
+    <div class="vx-scrim" id="vx-scrim" aria-hidden="true" hidden></div>
+    <section class="vx-dialog" id="vx-customize-dialog" data-eu-id="eu_L1_vx_customize_dialog" data-state="closed" role="dialog" aria-labelledby="vx-dialog-title" aria-modal="true" aria-hidden="true" hidden>
+      <header class="vx-dialog-header">
+        <h2 id="vx-dialog-title">Customize</h2>
+        <div class="vx-dialog-actions">
+          <button class="vx-icon-button vx-dialog-reset" id="vx-reset" type="button">Reset</button>
+          <button class="vx-icon-button vx-dialog-close" id="vx-close" type="button" aria-label="Close Customize">
+            <svg class="vx-icon" aria-hidden="true"><use href="#vx-icon-close"/></svg>
+          </button>
+        </div>
+      </header>
+      <section class="vx-dialog-section" aria-labelledby="vx-palette-title">
+        <h3 id="vx-palette-title">Palette</h3>
+        <div class="vx-swatches" id="vx-palettes" role="group" aria-labelledby="vx-palette-title">
+          <button type="button" data-palette-choice="glacier" aria-pressed="false">
+            <span class="vx-swatch" aria-hidden="true" style="--swatch-light:#D7EBFC;--swatch-color:#6EB3F7"></span>Glacier
+          </button>
+          <button type="button" data-palette-choice="ember" aria-pressed="true">
+            <span class="vx-swatch" aria-hidden="true" style="--swatch-light:#F7E1CD;--swatch-color:#F0A36C"></span>Ember
+          </button>
+          <button type="button" data-palette-choice="mint" aria-pressed="false">
+            <span class="vx-swatch" aria-hidden="true" style="--swatch-light:#D5F6E8;--swatch-color:#5ADAA6"></span>Mint
+          </button>
+          <button type="button" data-palette-choice="lilac" aria-pressed="false">
+            <span class="vx-swatch" aria-hidden="true" style="--swatch-light:#EADBFB;--swatch-color:#BC92F2"></span>Lilac
+          </button>
+          <button type="button" data-palette-choice="graphite" aria-pressed="false">
+            <span class="vx-swatch" aria-hidden="true" style="--swatch-light:#E2E9D6;--swatch-color:#B8E36E"></span>Graphite
+          </button>
+        </div>
+      </section>
+      <section class="vx-dialog-section" aria-labelledby="vx-layout-title">
+        <h3 id="vx-layout-title">Layout</h3>
+        <div class="vx-layouts" id="vx-layouts" role="group" aria-labelledby="vx-layout-title">
+          <button class="vx-layout-option" type="button" data-layout-choice="classic" aria-pressed="true">
+            <svg viewBox="0 0 48 32" aria-hidden="true">
+              <rect class="vx-preview-base" width="48" height="32" rx="4"/>
+              <g class="vx-preview-card">
+                <rect x="3" y="3" width="10" height="4.5" rx="1"/>
+                <rect x="3" y="8.5" width="10" height="4.5" rx="1"/>
+                <rect x="3" y="14.5" width="10" height="9" rx="1"/>
+                <rect x="3" y="24.5" width="10" height="4.5" rx="1"/>
+                <rect x="14.5" y="14.5" width="9" height="4" rx="1"/>
+                <rect x="24.5" y="14.5" width="9" height="4" rx="1"/>
+                <rect x="14.5" y="19.5" width="19" height="9.5" rx="1"/>
+                <rect x="35" y="3" width="10" height="18.5" rx="1"/>
+              </g>
+              <rect class="vx-preview-hero" x="14.5" y="3" width="19" height="10" rx="1.2"/>
+              <rect class="vx-preview-nrr" x="35" y="22.8" width="10" height="6.2" rx="1"/>
+            </svg>
+            <span class="vx-layout-meta"><strong>Classic</strong><small>Three columns, MRR in the middle</small></span>
+          </button>
+          <button class="vx-layout-option" type="button" data-layout-choice="spotlight" aria-pressed="false">
+            <svg viewBox="0 0 48 32" aria-hidden="true">
+              <rect class="vx-preview-base" width="48" height="32" rx="4"/>
+              <g class="vx-preview-card">
+                <rect x="14" y="3" width="6.5" height="4.5" rx="1"/>
+                <rect x="21.5" y="3" width="6.5" height="4.5" rx="1"/>
+                <rect x="29" y="3" width="6.5" height="4.5" rx="1"/>
+                <rect x="14" y="8.5" width="10" height="4.5" rx="1"/>
+                <rect x="25.5" y="8.5" width="10" height="4.5" rx="1"/>
+                <rect x="14" y="14.5" width="21.5" height="8" rx="1"/>
+                <rect x="3" y="24" width="32.5" height="5" rx="1"/>
+                <rect x="37" y="14.5" width="8" height="14.5" rx="1"/>
+              </g>
+              <rect class="vx-preview-hero" x="3" y="3" width="9.5" height="19.5" rx="1.2"/>
+              <rect class="vx-preview-nrr" x="37" y="3" width="8" height="10" rx="1"/>
+            </svg>
+            <span class="vx-layout-meta"><strong>Spotlight</strong><small>Net MRR as a tall feature card</small></span>
+          </button>
+          <button class="vx-layout-option" type="button" data-layout-choice="analyst" aria-pressed="false">
+            <svg viewBox="0 0 48 32" aria-hidden="true">
+              <rect class="vx-preview-base" width="48" height="32" rx="4"/>
+              <g class="vx-preview-card">
+                <rect x="3" y="3" width="7.2" height="4.2" rx="1"/>
+                <rect x="11.2" y="3" width="7.2" height="4.2" rx="1"/>
+                <rect x="19.4" y="3" width="7.2" height="4.2" rx="1"/>
+                <rect x="27.6" y="3" width="7.2" height="4.2" rx="1"/>
+                <rect x="35.8" y="3" width="9.2" height="4.2" rx="1"/>
+                <rect x="3" y="18.5" width="15" height="10.5" rx="1"/>
+                <rect x="19.5" y="18.5" width="15.3" height="10.5" rx="1"/>
+                <rect x="36.2" y="8.5" width="8.8" height="20.5" rx="1"/>
+              </g>
+              <rect class="vx-preview-hero" x="3" y="8.5" width="23.5" height="8.6" rx="1.2"/>
+              <rect class="vx-preview-nrr" x="27.8" y="8.5" width="7" height="8.6" rx="1"/>
+            </svg>
+            <span class="vx-layout-meta"><strong>Analyst</strong><small>KPI strip on top, charts below</small></span>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <div class="vx-toast" id="vx-toast" data-eu-id="eu_L1_vx_toast" role="status" aria-live="polite" aria-atomic="true" data-visible="false"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const root = document.documentElement;
+      const byId = (id) => document.getElementById(id);
+      const dashboard = byId('vx-dashboard');
+      const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+      const motionAllowed = () => !motionQuery.matches && root.dataset.reducedMotion !== 'true';
+      const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const money = (value) => dollars.format(value);
+      const signedMoney = (value) => (value > 0 ? '+' : '') + money(value);
+      const thousands = (value) => '$' + (value / 1000).toFixed(1) + 'k';
+      const pipelineAmount = (value) => '$' + (value / 1000000).toFixed(2) + 'M';
+      const monthlyTarget = 55000;
+
+      const periods = {
+        '7D': {
+          mrr: 47280, mrrDelta: 980, comparison: 'last week', signups: 72, signupGrowth: '8.3%',
+          conversion: 29, conversionGrowth: '2.1%', payback: 20, paybackGrowth: '1.6%',
+          expansion: 11600, expansionGrowth: '5.2%', nrr: 96.8, retentionGain: 0.8, cohort: 'Q1 cohort',
+          pipelineTotals: [1080000, 990000, 940000],
+          pipelineShares: [[44, 29, 18, 9], [31, 29, 23, 17], [43, 26, 19, 12]], mixFactor: 0.93, trendShift: -7
+        },
+        '30D': {
+          mrr: 48920, mrrDelta: 4120, comparison: 'last month', signups: 284, signupGrowth: '11.4%',
+          conversion: 31, conversionGrowth: '3.6%', payback: 19, paybackGrowth: '2.8%',
+          expansion: 12400, expansionGrowth: '8.4%', nrr: 97.4, retentionGain: 1.4, cohort: 'Q1 cohort',
+          pipelineTotals: [1280000, 1190000, 1130000],
+          pipelineShares: [[48, 26, 16, 10], [35, 28, 22, 15], [46, 27, 17, 10]], mixFactor: 1, trendShift: 0
+        },
+        '90D': {
+          mrr: 52860, mrrDelta: 7040, comparison: 'last quarter', signups: 837, signupGrowth: '16.8%',
+          conversion: 34, conversionGrowth: '4.8%', payback: 17, paybackGrowth: '3.4%',
+          expansion: 13850, expansionGrowth: '12.7%', nrr: 98.6, retentionGain: 2.6, cohort: 'Q1 cohort',
+          pipelineTotals: [1470000, 1370000, 1310000],
+          pipelineShares: [[41, 28, 19, 12], [38, 30, 20, 12], [49, 24, 15, 12]], mixFactor: 1.09, trendShift: 8
+        }
+      };
+
+      const pipelineViews = [
+        { key: 'stages', caption: 'open pipeline', labels: ['Discovery', 'Evaluation', 'Proposal', 'Closed won'] },
+        { key: 'channels', caption: 'attributed pipeline', labels: ['Inbound', 'Outbound', 'Partners', 'Referrals'] },
+        { key: 'tiers', caption: 'pipeline by tier', labels: ['Enterprise', 'Mid-market', 'Growth', 'Starter'] }
+      ];
+      const series = [
+        { label: 'Enterprise', color: 'vx-bar-enterprise' },
+        { label: 'Mid-market', color: 'vx-bar-midmarket' },
+        { label: 'Growth', color: 'vx-bar-growth' },
+        { label: 'Starter', color: 'vx-bar-starter' }
+      ];
+      const months = [
+        ['May', [12400, 9400, 5600, 2800]],
+        ['Jun', [13100, 9800, 5900, 3100]],
+        ['Jul', [14100, 10100, 6200, 3300]],
+        ['Aug', [14800, 10700, 6300, 3500]],
+        ['Sep', [15200, 11500, 6700, 3600]],
+        ['Oct', [15800, 12000, 7200, 3800]],
+        ['Nov', [16400, 12600, 7900, 3900]],
+        ['Dec', [17100, 12900, 8100, 4200]],
+        ['Jan', [17800, 13300, 8300, 4400]],
+        ['Feb', [18600, 13800, 8600, 4500]],
+        ['Mar', [19200, 14600, 9200, 4800]],
+        ['Apr', [20000, 15300, 9600, 5000]]
+      ];
+      const movements = [
+        { initials: 'NL', name: 'Northstar Labs', action: 'Upgraded to Scale', time: '14m ago', amount: 4200 },
+        { initials: 'VC', name: 'Vanta Cloud', action: 'New Enterprise contract', time: '1h ago', amount: 6400 },
+        { initials: 'HR', name: 'Halcyon Retail', action: 'Downgraded to Starter', time: '2h ago', amount: -620 },
+        { initials: 'KA', name: 'Kestrel AI', action: 'Annual renewal, Growth', time: '3h ago', amount: 2850 },
+        { initials: 'OF', name: 'Orbital Freight', action: 'Cancelled Growth plan', time: '6h ago', amount: -1080 }
+      ];
+
+      const spectrum = [38, 46, 51, 56, 63, 55, 44, 38, 33, 37, 30, 25, 19, 22,
+        26, 56, 73, 62, 74, 80, 75, 83, 78, 93, 68, 58, 50, 55];
+      const paybackHistory = [82, 87, 76, 72, 73, 66, 69, 61, 64, 53, 58, 57];
+
+      const mixCard = byId('vx-mix');
+      const mixHead = byId('vx-mix-head');
+      const columns = byId('vx-columns');
+      const tooltip = byId('vx-mix-tooltip');
+      const searchField = byId('vx-search-field');
+      const searchScope = searchField.parentElement;
+      const feed = byId('vx-feed');
+      const dialog = byId('vx-customize-dialog');
+      const dialogTrigger = byId('vx-customize');
+      const dialogTriggerScope = dialogTrigger.parentElement;
+      const scrim = byId('vx-scrim');
+      const topbar = dialogTrigger.closest('.vx-topbar');
+      const dialogButtons = Array.from(dialog.querySelectorAll('button'));
+      const pipelineArcs = Array.from(dashboard.querySelectorAll('.vx-gauge-arc'));
+
+      let range = '30D';
+      let pipelineView = 0;
+      let monthCount = 6;
+      let movementFilter = 'all';
+      let hoveredMonth = null;
+      let focusedMonth = null;
+      let activeMonth = null;
+      let shownMrr = periods[range].mrr;
+      let numberFrame = 0;
+      let toastTimer = 0;
+      let layoutAnimations = [];
+
+      function make(tag, className, content) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (content !== undefined) element.textContent = content;
+        return element;
+      }
+
+      function setText(id, value) {
+        byId(id).textContent = value;
+      }
+
+      function dot(className) {
+        const mark = make('span', 'vx-dot ' + className);
+        mark.setAttribute('aria-hidden', 'true');
+        return mark;
+      }
+
+      function keyRow(label, value, colorClass) {
+        const row = make('div');
+        const term = make('dt');
+        term.append(dot(colorClass), label);
+        row.append(term, make('dd', 'vx-num', value));
+        return row;
+      }
+
+      function createBars(container, count) {
+        const bars = Array.from({ length: count }, () => make('span'));
+        container.append(...bars);
+        return bars;
+      }
+
+      const spectrumBars = createBars(byId('vx-spectrum'), spectrum.length);
+      const paybackBars = createBars(byId('vx-payback-bars'), paybackHistory.length);
+      const monthColumns = months.map(([label, base]) => {
+        const button = make('button', 'vx-month');
+        button.type = 'button';
+        const stack = make('span', 'vx-stack');
+        stack.setAttribute('aria-hidden', 'true');
+        const segments = series.map(({ color }) => make('span', 'vx-bar ' + color));
+        stack.append(...segments);
+        button.append(stack, make('span', 'vx-month-label', label));
+        columns.append(button);
+        return { button, label, base, segments, amounts: base, total: 0 };
+      });
+      const monthForButton = new Map(monthColumns.map((month) => [month.button, month]));
+
+      byId('vx-revenue-legend').append(...series.map(({ label, color }) => {
+        const item = make('li');
+        item.append(dot(color), label);
+        return item;
+      }));
+
+      const movementRows = movements.map((movement) => {
+        const { initials, name, action, time, amount } = movement;
+        const element = make('li', 'vx-movement');
+        const badge = make('span', 'vx-account-icon', initials);
+        badge.setAttribute('aria-hidden', 'true');
+        const account = make('div');
+        const detail = make('p', 'vx-muted vx-movement-detail');
+        detail.append(action, ' · ', make('time', null, time));
+        account.append(make('strong', 'vx-movement-name', name), detail);
+        const amountClass = 'vx-num vx-movement-amount' + (amount < 0 ? ' vx-neg' : '');
+        element.append(badge, account, make('span', amountClass, signedMoney(amount)));
+        feed.append(element);
+        return { element, amount, searchText: [initials, name, action, time].join(' ').toLowerCase() };
+      });
+
+      function showToast(message) {
+        const toast = byId('vx-toast');
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.dataset.visible = 'true';
+        toastTimer = setTimeout(() => { toast.dataset.visible = 'false'; }, 2700);
+      }
+
+      function markPressed(group, chosen) {
+        for (const button of group.querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(button === chosen));
+        }
+      }
+
+      function bindTabs(tablist, onSelect) {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        function select(tab) {
+          for (const candidate of tabs) {
+            candidate.setAttribute('aria-selected', String(candidate === tab));
+            candidate.tabIndex = candidate === tab ? 0 : -1;
+          }
+          onSelect(tab);
+        }
+        tablist.addEventListener('click', (event) => {
+          const tab = event.target.closest('[role="tab"]');
+          if (tab) select(tab);
+        });
+        tablist.addEventListener('keydown', (event) => {
+          const index = tabs.indexOf(event.target);
+          if (index < 0) return;
+          const steps = { ArrowLeft: -1, ArrowRight: 1 };
+          let next;
+          if (event.key === 'Home') next = tabs[0];
+          else if (event.key === 'End') next = tabs.at(-1);
+          else if (Object.hasOwn(steps, event.key)) next = tabs[(index + steps[event.key] + tabs.length) % tabs.length];
+          if (!next) return;
+          event.preventDefault();
+          select(next);
+          next.focus();
+        });
+        return select;
+      }
+
+      function drawMrr(value) {
+        cancelAnimationFrame(numberFrame);
+        const from = shownMrr;
+        const start = performance.now();
+        function draw(now) {
+          const progress = motionAllowed() ? Math.min(1, (now - start) / 520) : 1;
+          shownMrr = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
+          setText('vx-mrr', money(shownMrr));
+          if (progress < 1) numberFrame = requestAnimationFrame(draw);
+        }
+        draw(start);
+      }
+
+      function renderPipeline() {
+        const { pipelineTotals, pipelineShares } = periods[range];
+        const view = pipelineViews[pipelineView];
+        const shares = pipelineShares[pipelineView];
+        const gap = 6.5;
+        const availableArc = 180 - gap * (shares.length - 1);
+        let offset = 0;
+        for (const [index, share] of shares.entries()) {
+          const span = availableArc * share / 100;
+          pipelineArcs[index].style.strokeDasharray = span + ' 180';
+          pipelineArcs[index].style.strokeDashoffset = String(-offset);
+          offset += span + gap;
+        }
+        setText('vx-pipeline-total', pipelineAmount(pipelineTotals[pipelineView]));
+        setText('vx-pipeline-caption', view.caption);
+        byId('vx-pipeline-key').replaceChildren(...view.labels.map((label, index) =>
+          keyRow(label, shares[index] + '%', 'vx-gauge-tone-' + index)
+        ));
+      }
+
+      function placeTooltip() {
+        if (!activeMonth || tooltip.hidden) return;
+        const card = mixCard.getBoundingClientRect();
+        const headBottom = mixHead.getBoundingClientRect().bottom - card.top;
+        const topSegment = activeMonth.segments.at(-1).getBoundingClientRect();
+        const gap = 10;
+        const pad = 10;
+        const safeTop = Math.max(pad, headBottom + 8);
+        const maxX = mixCard.clientWidth - tooltip.offsetWidth - pad;
+        const maxY = mixCard.clientHeight - tooltip.offsetHeight - pad;
+        const right = topSegment.right - card.left + gap;
+        const left = topSegment.left - card.left - tooltip.offsetWidth - gap;
+        const barTop = topSegment.top - card.top;
+        const preferredY = barTop - tooltip.offsetHeight * 0.52;
+        const x = right <= maxX ? right : left;
+        tooltip.style.insetInlineStart = Math.max(pad, Math.min(x, maxX)) + 'px';
+        tooltip.style.insetBlockStart = Math.max(safeTop, Math.min(preferredY, maxY)) + 'px';
+      }
+
+      function renderTooltip() {
+        const previous = activeMonth;
+        const current = hoveredMonth ?? focusedMonth;
+        activeMonth = current?.button.hidden ? null : current;
+        if (previous && previous !== activeMonth) delete previous.button.dataset.active;
+        columns.dataset.active = String(Boolean(activeMonth));
+        tooltip.hidden = !activeMonth;
+        if (!activeMonth) return;
+        activeMonth.button.dataset.active = 'true';
+        setText('vx-tooltip-title', activeMonth.label + ' · ' + thousands(activeMonth.total));
+        byId('vx-tooltip-values').replaceChildren(...series.map(({ label, color }, index) =>
+          keyRow(label, thousands(activeMonth.amounts[index]), color)
+        ));
+        placeTooltip();
+      }
+
+      function renderRevenueMix() {
+        const { mixFactor } = periods[range];
+        columns.dataset.count = String(monthCount);
+        columns.style.setProperty('--month-count', monthCount);
+        for (const [index, month] of monthColumns.entries()) {
+          month.button.hidden = index < monthColumns.length - monthCount;
+          month.amounts = month.base.map((value) => Math.round(value * mixFactor / 100) * 100);
+          month.total = month.amounts.reduce((sum, amount) => sum + amount, 0);
+          const amounts = series.map(({ label }, tier) => label + ' ' + thousands(month.amounts[tier]));
+          month.button.setAttribute('aria-label', [month.label, thousands(month.total), ...amounts].join(', '));
+          month.segments.forEach((segment, tier) => segment.style.setProperty('--segment-ratio', month.amounts[tier] / 60000));
+        }
+        renderTooltip();
+      }
+
+      function renderRange(nextRange) {
+        range = nextRange;
+        const period = periods[range];
+        byId('vx-range').dataset.state = range;
+        byId('vx-hero').dataset.state = range;
+        setText('vx-arr', thousands(period.mrr * 12));
+        setText('vx-mrr-change', (period.mrrDelta / (period.mrr - period.mrrDelta) * 100).toFixed(1) + '%');
+        setText('vx-mrr-delta', signedMoney(period.mrrDelta) + ' vs ' + period.comparison);
+        setText('vx-signups', period.signups);
+        setText('vx-signups-change', period.signupGrowth);
+        setText('vx-conversion', period.conversion);
+        setText('vx-conversion-change', period.conversionGrowth);
+        setText('vx-payback', period.payback);
+        setText('vx-payback-change', period.paybackGrowth);
+        setText('vx-target-current', money(period.mrr));
+        setText('vx-target-goal', money(monthlyTarget));
+        setText('vx-expansion', money(period.expansion));
+        setText('vx-expansion-change', period.expansionGrowth);
+        setText('vx-retention', period.nrr.toFixed(1));
+        setText('vx-retention-change', period.retentionGain.toFixed(1) + ' pts');
+        setText('vx-cohort', period.cohort);
+        const targetProgress = Math.min(100, period.mrr / monthlyTarget * 100);
+        byId('vx-target-card').style.setProperty('--target-progress', targetProgress + '%');
+
+        spectrumBars.forEach((bar, index) => {
+          const height = spectrum[index] + Math.cos(index * 0.67) * period.trendShift;
+          bar.style.setProperty('--bar-height', height.toFixed(1) + '%');
+          bar.title = money(period.mrr - Math.round(period.mrrDelta * (1 - height / 100)));
+        });
+        paybackBars.forEach((bar, index) => {
+          const height = paybackHistory[index] + (period.payback - 19) * (2 + index / 5);
+          bar.style.setProperty('--bar-height', height.toFixed(1) + '%');
+        });
+        drawMrr(period.mrr);
+        renderPipeline();
+        renderRevenueMix();
+      }
+
+      function renderMovements() {
+        const query = searchField.value.trim().toLowerCase();
+        let count = 0;
+        let total = 0;
+        for (const row of movementRows) {
+          const category = row.amount < 0 ? 'churn' : 'growth';
+          const match = (movementFilter === 'all' || movementFilter === category) && row.searchText.includes(query);
+          row.element.hidden = !match;
+          if (match) {
+            count += 1;
+            total += row.amount;
+          }
+        }
+        searchScope.dataset.state = query ? 'filtered' : 'all';
+        feed.closest('article').dataset.state = query || movementFilter !== 'all' ? 'filtered' : 'all';
+        feed.hidden = count === 0;
+        byId('vx-feed-empty').hidden = count !== 0;
+        setText('vx-feed-count', 'Net today · ' + count + (count === 1 ? ' account' : ' accounts'));
+        setText('vx-feed-net', signedMoney(total));
+        byId('vx-feed-net').classList.toggle('vx-neg', total < 0);
+      }
+
+      function setPalette(palette) {
+        const group = byId('vx-palettes');
+        root.dataset.palette = palette;
+        markPressed(group, group.querySelector('[data-palette-choice="' + palette + '"]'));
+      }
+
+      function stopLayoutAnimations() {
+        layoutAnimations.forEach((animation) => animation.cancel());
+        layoutAnimations = [];
+      }
+
+      function setLayout(layout) {
+        if (root.dataset.layout === layout) return;
+        const blocks = Array.from(dashboard.children);
+        const animate = motionAllowed();
+        stopLayoutAnimations();
+        const firstRects = animate ? blocks.map((el) => el.getBoundingClientRect()) : [];
+        root.dataset.layout = layout;
+        const group = byId('vx-layouts');
+        markPressed(group, group.querySelector('[data-layout-choice="' + layout + '"]'));
+        if (!animate) return;
+
+        const easing = getComputedStyle(root).getPropertyValue('--vx-ease').trim() || 'cubic-bezier(0.22, 1, 0.36, 1)';
+        const lastRects = blocks.map((el) => el.getBoundingClientRect());
+        const activeAnims = [];
+        blocks.forEach((el, index) => {
+          const first = firstRects[index];
+          const last = lastRects[index];
+          if (!first.width || !first.height || !last.width || !last.height) return;
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          const sx = first.width / last.width;
+          const sy = first.height / last.height;
+          if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) return;
+          const anim = el.animate([
+            { transformOrigin: 'top left', transform: 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px) scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')' },
+            { transformOrigin: 'top left', transform: 'none' }
+          ], { duration: 460, easing, fill: 'none' });
+          anim.onfinish = () => {
+            el.style.transform = '';
+            el.style.transition = '';
+          };
+          activeAnims.push(anim);
+        });
+        layoutAnimations = activeAnims;
+      }
+
+      function positionDialog() {
+        const trigger = dialogTrigger.getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        const height = document.documentElement.clientHeight;
+        const top = Math.max(12, Math.min(trigger.bottom + 10, height - 380));
+        dialog.style.setProperty('--dialog-top', top + 'px');
+        dialog.style.setProperty('--dialog-right', Math.max(12, width - trigger.right) + 'px');
+      }
+
+      function setDialog(open) {
+        if (open) positionDialog();
+        dialog.hidden = !open;
+        scrim.hidden = !open;
+        dialog.setAttribute('aria-hidden', String(!open));
+        dialogTrigger.setAttribute('aria-expanded', String(open));
+        dialog.dataset.state = dialogTriggerScope.dataset.state = open ? 'open' : 'closed';
+        topbar.inert = open;
+        dashboard.inert = open;
+        if (open) dialogButtons[0].focus();
+        else dialogTrigger.focus({ preventScroll: true });
+      }
+
+      function exportCsv(name, rows) {
+        const csv = rows.map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const link = make('a');
+        link.href = url;
+        link.download = 'veltrix-' + name + '-' + range.toLowerCase() + '.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      const selectRange = bindTabs(byId('vx-range'), (tab) => renderRange(tab.dataset.range));
+      bindTabs(byId('vx-pipeline-tabs'), (tab) => {
+        pipelineView = pipelineViews.findIndex((view) => view.key === tab.dataset.pipeline);
+        byId('vx-pipeline-body').setAttribute('aria-labelledby', tab.id);
+        renderPipeline();
+      });
+
+      byId('vx-mix-period').addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        monthCount = Number(button.dataset.months);
+        markPressed(event.currentTarget, button);
+        renderRevenueMix();
+      });
+      function monthFrom(target) {
+        return target instanceof Element ? monthForButton.get(target.closest('.vx-month')) ?? null : null;
+      }
+      columns.addEventListener('pointerover', (event) => {
+        const next = monthFrom(event.target);
+        if (hoveredMonth === next) return;
+        hoveredMonth = next;
+        renderTooltip();
+      });
+      columns.addEventListener('pointerout', (event) => {
+        const next = monthFrom(event.relatedTarget);
+        if (hoveredMonth === next) return;
+        hoveredMonth = next;
+        renderTooltip();
+      });
+      columns.addEventListener('focusin', (event) => {
+        focusedMonth = monthFrom(event.target);
+        renderTooltip();
+      });
+      columns.addEventListener('focusout', (event) => {
+        focusedMonth = monthFrom(event.relatedTarget);
+        renderTooltip();
+      });
+      columns.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        hoveredMonth = focusedMonth = null;
+        renderTooltip();
+      });
+      new ResizeObserver(placeTooltip).observe(mixCard);
+
+      searchField.addEventListener('input', renderMovements);
+      const filters = byId('vx-feed-filters');
+      filters.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        movementFilter = button.dataset.filter;
+        markPressed(filters, button);
+        renderMovements();
+      });
+
+      const nav = topbar.querySelector('.vx-nav');
+      nav.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        markPressed(nav, button);
+        showToast(button.getAttribute('aria-label'));
+      });
+
+      dialogTrigger.addEventListener('click', () => setDialog(dialog.hidden));
+      byId('vx-close').addEventListener('click', () => setDialog(false));
+      scrim.addEventListener('click', () => setDialog(false));
+      window.addEventListener('resize', () => {
+        if (!dialog.hidden) positionDialog();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (dialog.hidden) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setDialog(false);
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          const count = dialogButtons.length;
+          const current = dialogButtons.indexOf(document.activeElement);
+          const next = current < 0 ? (event.shiftKey ? count - 1 : 0) : (current + count + (event.shiftKey ? -1 : 1)) % count;
+          dialogButtons[next].focus();
+        }
+      });
+      document.addEventListener('focusin', (event) => {
+        if (!dialog.hidden && !dialog.contains(event.target)) dialogButtons[0].focus();
+      });
+
+      byId('vx-palettes').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-palette-choice]');
+        if (!button) return;
+        setPalette(button.dataset.paletteChoice);
+        showToast('Palette: ' + button.textContent.trim());
+      });
+      byId('vx-layouts').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-layout-choice]');
+        if (!button) return;
+        setLayout(button.dataset.layoutChoice);
+        showToast('Layout: ' + button.querySelector('strong').textContent);
+      });
+      byId('vx-reset').addEventListener('click', () => {
+        setPalette('ember');
+        setLayout('classic');
+        selectRange(byId('vx-range-30d'));
+        searchField.value = '';
+        movementFilter = 'all';
+        markPressed(filters, filters.querySelector('[data-filter="all"]'));
+        renderMovements();
+        showToast('Ember · Classic · 30D');
+      });
+
+      for (const button of dashboard.querySelectorAll('[data-jump]')) {
+        button.addEventListener('click', () => byId(button.dataset.jump).focus());
+      }
+      byId('vx-target-action').addEventListener('click', () => {
+        const remaining = monthlyTarget - periods[range].mrr;
+        showToast(remaining > 0 ? money(remaining) + ' to monthly target' : 'Monthly target reached');
+      });
+      byId('vx-nrr-action').addEventListener('click', () => {
+        const { nrr, retentionGain, cohort } = periods[range];
+        showToast(cohort + ' · ' + (nrr - retentionGain).toFixed(1) + '% → ' + nrr.toFixed(1) + '%');
+      });
+      byId('vx-notifications').addEventListener('click', (event) => {
+        const newest = movements[0];
+        event.currentTarget.querySelector('.vx-notification-dot').hidden = true;
+        showToast(newest.name + ' · ' + signedMoney(newest.amount) + ' · ' + newest.time);
+      });
+      byId('vx-export').addEventListener('click', () => {
+        const period = periods[range];
+        exportCsv('snapshot', [
+          ['Period', 'Net MRR', 'ARR', 'Active signups', 'Trial to paid (%)', 'Payback days', 'Monthly target', 'Expansion MRR', 'NRR (%)'],
+          [range, period.mrr, period.mrr * 12, period.signups, period.conversion, period.payback, monthlyTarget, period.expansion, period.nrr]
+        ]);
+        showToast('Revenue snapshot · ' + range + ' · ' + money(period.mrr) + ' MRR');
+      });
+      byId('vx-pipeline-export').addEventListener('click', () => {
+        const view = pipelineViews[pipelineView];
+        const shares = periods[range].pipelineShares[pipelineView];
+        exportCsv('pipeline-' + view.key, [
+          ['Group', 'Share (%)'],
+          ...view.labels.map((label, index) => [label, shares[index]])
+        ]);
+        showToast('Pipeline breakdown · ' + range);
+      });
+      byId('vx-mix-export').addEventListener('click', () => {
+        exportCsv('revenue-mix', [
+          ['Month', ...series.map(({ label }) => label), 'Total'],
+          ...monthColumns.slice(-monthCount).map(({ label, amounts, total }) => [label, ...amounts, total])
+        ]);
+        showToast('Revenue mix · ' + monthCount + ' months');
+      });
+
+      function settleMotion() {
+        if (!motionAllowed()) {
+          stopLayoutAnimations();
+          drawMrr(periods[range].mrr);
+        }
+      }
+      motionQuery.addEventListener('change', settleMotion);
+      new MutationObserver(settleMotion).observe(root, {
+        attributes: true,
+        attributeFilter: ['data-reduced-motion']
+      });
+
+      if (motionAllowed()) shownMrr = Math.round(shownMrr * 0.89);
+      selectRange(byId('vx-range-30d'));
+      renderMovements();
+    })();
+  </script>
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

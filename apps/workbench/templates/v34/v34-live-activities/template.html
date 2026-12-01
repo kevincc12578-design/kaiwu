@@ -1,0 +1,1777 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Activities — OLED Real-Time Widget Wall</title>
+  <style>
+:root {
+  --la-bg: #131316;
+  --la-card: #070709;
+  --la-line: #1e1f26;
+  --la-ink: #f5f6fa;
+  --la-muted: #828596;
+  --la-amber: #f5c156;
+  --la-green: #9ae054;
+  --la-blue: #58a6ff;
+  --la-purple: #a78bfa;
+  --la-red: #f2555a;
+  --la-font-h1: clamp(22px, 2.2vw, 30px);
+  --la-font-mono: 11px;
+  --la-font-body: 13.5px;
+  --la-radius: 22px;
+  --la-gap: 14px;
+  --la-dur-spring: 360ms;
+  --la-slow-scale: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--la-bg);
+  color: var(--la-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  font-size: var(--la-font-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.la-muted { color: var(--la-muted); font-size: 11.5px; }
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--la-ink);
+  color: var(--la-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.la-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 840px 440px at 50% 18%, rgba(255, 255, 255, 0.03), transparent 72%),
+    var(--la-bg);
+}
+
+.la-main { padding: 18px 22px 42px; }
+
+.la-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--la-gap) + 6px);
+}
+
+/* Topbar */
+.la-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--la-gap);
+  padding: 12px 18px;
+  background: rgba(7, 7, 9, 0.9);
+  border: 1px solid var(--la-line);
+  border-radius: var(--la-radius);
+  backdrop-filter: blur(12px);
+}
+
+.la-brand { display: flex; flex-direction: column; gap: 2px; }
+.la-title {
+  margin: 0;
+  font-size: var(--la-font-h1);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.la-subtitle {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--la-muted);
+}
+
+.la-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.la-nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--la-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color calc(var(--la-dur-spring) * var(--la-slow-scale)) ease,
+              background calc(var(--la-dur-spring) * var(--la-slow-scale)) ease;
+}
+.la-nav-btn:hover { color: var(--la-ink); background: rgba(255, 255, 255, 0.06); }
+.la-nav-btn.is-active { background: var(--la-ink); color: var(--la-card); }
+
+.la-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.la-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--la-line);
+  background: #14151b;
+  color: var(--la-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform calc(var(--la-dur-spring) * 0.5 * var(--la-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 160ms ease;
+}
+.la-ctrl-btn:hover { border-color: #3a3d4c; }
+.la-ctrl-btn:active { transform: scale(0.96); }
+.la-ctrl-btn.is-on {
+  border-color: rgba(154, 224, 84, 0.48);
+  background: rgba(154, 224, 84, 0.1);
+}
+.la-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4b4e5c;
+}
+.la-ctrl-btn.is-on .la-led {
+  background: var(--la-green);
+  box-shadow: 0 0 8px var(--la-green);
+}
+.la-rate-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--la-amber);
+}
+
+/* OLED Widget Wall */
+.la-wall-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--la-gap);
+}
+
+.la-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--la-gap);
+  align-items: stretch;
+}
+
+.la-card {
+  position: relative;
+  background: var(--la-card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--la-radius);
+  padding: 16px 18px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 138px;
+  transition: transform calc(var(--la-dur-spring) * var(--la-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              filter calc(var(--la-dur-spring) * var(--la-slow-scale)) ease,
+              opacity calc(var(--la-dur-spring) * var(--la-slow-scale)) ease,
+              border-color 180ms ease;
+}
+.la-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.la-card.is-hidden { display: none; }
+
+/* Cinematic Depth Focus Mode (mirrors video opening frame) */
+.la-page[data-focus="on"] .la-card:not(.is-focused) {
+  filter: blur(2.6px) brightness(0.58);
+  opacity: 0.72;
+  transform: scale(0.975);
+}
+.la-page[data-focus="on"] .la-card.is-focused {
+  transform: scale(1.035);
+  z-index: 4;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.la-inspect-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--la-muted);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 150ms ease, background 150ms ease, color 150ms ease;
+}
+.la-card:hover .la-inspect-btn,
+.la-inspect-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--la-ink);
+}
+
+.la-icon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--la-ink);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.la-icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+.la-icon-btn:active { transform: scale(0.9); }
+
+/* 01. Now Playing */
+.w01-top { display: flex; align-items: center; gap: 12px; }
+.w01-art {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f9b06b 0%, #f46d85 52%, #e6559a 100%);
+  box-shadow: 0 4px 16px rgba(244, 109, 133, 0.35);
+  flex: none;
+  transition: background calc(var(--la-dur-spring) * 1.4 * var(--la-slow-scale)) ease;
+}
+.w01-art.is-blue {
+  background: linear-gradient(135deg, #74d0ff 0%, #4b8bff 55%, #3b55d6 100%);
+  box-shadow: 0 4px 16px rgba(88, 166, 255, 0.38);
+}
+.w01-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.w01-meta strong { font-size: 14.5px; }
+.w01-meta span { font-size: 12px; color: var(--la-muted); }
+.w01-eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; padding-right: 12px; }
+.w01-eq i { width: 3px; height: 10px; border-radius: 99px; background: #f26888; }
+.w01-track { height: 4px; border-radius: 99px; background: #23242c; overflow: hidden; }
+.w01-track i { display: block; height: 100%; border-radius: 99px; background: #ffffff; transition: width 260ms linear; }
+.w01-ctrls { display: flex; justify-content: center; align-items: center; gap: 22px; }
+
+/* 02. Order #2817 */
+.w02-hd { display: flex; justify-content: space-between; align-items: center; padding-right: 14px; }
+.w02-eta { font-size: 11.5px; color: var(--la-muted); }
+.w02-eta strong { color: var(--la-amber); font-weight: 600; }
+.w02-status { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
+.w02-steps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.w02-line {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: #23242b;
+  border-radius: 99px;
+}
+.w02-line i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f59e3c, var(--la-amber));
+  transition: width calc(var(--la-dur-spring) * 1.2 * var(--la-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.w02-node {
+  position: relative;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1a1b22;
+  border: 1px solid #2b2d38;
+  color: #6f7282;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  transition: all calc(var(--la-dur-spring) * var(--la-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.w02-node.is-done, .w02-node.is-active {
+  background: linear-gradient(135deg, #f59e3c, var(--la-amber));
+  border-color: var(--la-amber);
+  color: #120d05;
+  box-shadow: 0 0 14px rgba(245, 193, 86, 0.45);
+}
+.w02-node.is-active { transform: scale(1.12); }
+
+/* 03. Pasta Timer */
+.w03-top { display: flex; justify-content: space-between; align-items: center; }
+.w03-left { display: flex; align-items: center; gap: 10px; }
+.w03-ring { transform: rotate(-90deg); }
+.w03-name { font-size: 15px; font-weight: 600; }
+.w03-time { font-size: 28px; font-weight: 500; color: var(--la-amber); letter-spacing: -0.02em; }
+.w03-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.w03-btn {
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: #202128;
+  color: var(--la-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
+}
+.w03-btn:active { transform: scale(0.95); }
+.w03-btn.is-amber { background: rgba(245, 193, 86, 0.2); color: var(--la-amber); }
+
+/* 04. Harbor vs Ridge */
+.w04-hd { display: flex; justify-content: space-between; align-items: center; padding-right: 14px; }
+.w04-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--la-red);
+}
+.w04-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--la-red);
+  box-shadow: 0 0 8px var(--la-red);
+  animation: la-blink calc(1.4s * var(--la-slow-scale)) ease-in-out infinite;
+}
+@keyframes la-blink { 50% { opacity: 0.3; } }
+.w04-board {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.w04-team { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.w04-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.w04-badge.is-hb { background: #f2f3f7; color: #0b0b0e; }
+.w04-badge.is-rg { background: var(--la-red); color: #ffffff; }
+.w04-score { display: flex; align-items: center; gap: 6px; font-size: 26px; font-weight: 600; }
+.w04-dash { font-style: normal; color: #545766; font-size: 18px; }
+.w04-bar { display: flex; gap: 4px; height: 4px; }
+.w04-bar-l { background: #f2f3f7; border-radius: 99px; transition: width 400ms ease; }
+.w04-bar-r { background: var(--la-red); border-radius: 99px; transition: width 400ms ease; }
+
+/* 05. Breathe */
+.w05-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+.w05-orb {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.w05-orb span {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--la-purple);
+  will-change: transform, opacity;
+}
+.w05-orb .r1 { width: 52px; height: 52px; opacity: 0.22; }
+.w05-orb .r2 { width: 38px; height: 38px; opacity: 0.42; }
+.w05-orb .r3 { width: 24px; height: 24px; opacity: 0.88; box-shadow: 0 0 18px rgba(167, 139, 250, 0.55); }
+.w05-copy { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.w05-copy strong { font-size: 16.5px; }
+.w05-time { font-size: 15px; font-weight: 600; color: #8c9bff; }
+
+/* 06. Flight 482 */
+.w06-hd, .w06-ft { display: flex; justify-content: space-between; align-items: center; }
+.w06-gate {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(88, 166, 255, 0.16);
+  color: var(--la-blue);
+  margin-right: 14px;
+}
+.w06-mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.w06-code { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+.w06-arc-svg { flex: 1; max-width: 152px; overflow: visible; }
+.w06-ft strong { color: var(--la-ink); }
+
+/* 07. Outdoor Run */
+.w07-hd { display: flex; justify-content: space-between; align-items: flex-start; }
+.w07-left { display: flex; align-items: center; gap: 10px; }
+.w07-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(154, 224, 84, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.w07-dur { display: block; font-size: 14px; }
+.w07-dist { text-align: right; line-height: 1; padding-right: 12px; }
+.w07-dist strong { font-size: 24px; color: var(--la-green); display: block; }
+.w07-dist span { font-size: 11px; color: var(--la-muted); }
+.w07-bars {
+  height: 34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3px;
+}
+.w07-bars i {
+  flex: 1;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--la-green), #437c34);
+  transition: height 280ms ease;
+}
+.w07-ft { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.w07-heart { font-style: normal; color: var(--la-red); display: inline-block; animation: la-beat calc(0.85s * var(--la-slow-scale)) ease-in-out infinite; }
+@keyframes la-beat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.26); } }
+
+/* 08. Rain Radar */
+.w08-hd { display: flex; justify-content: space-between; align-items: center; padding-right: 14px; }
+.w08-title { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.w08-drop { font-style: normal; color: var(--la-blue); }
+.w08-bars {
+  height: 38px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3px;
+}
+.w08-bars i {
+  flex: 1;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #86b7ff, var(--la-blue) 45%, #2b4585);
+  transition: height 320ms ease;
+}
+.w08-axis { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--la-muted); }
+
+/* 09. Package Delivery */
+.w09-hd { display: flex; justify-content: space-between; align-items: flex-start; padding-right: 14px; }
+.w09-left { display: flex; align-items: center; gap: 10px; }
+.w09-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(167, 139, 250, 0.16);
+  color: var(--la-purple);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+.w09-left strong { display: block; font-size: 14.5px; }
+.w09-rail {
+  position: relative;
+  height: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.w09-track {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: #232430;
+  border-radius: 99px;
+}
+.w09-track i {
+  display: block;
+  height: 100%;
+  background: var(--la-purple);
+  border-radius: 99px;
+  transition: width calc(var(--la-dur-spring) * var(--la-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.w09-dot { width: 6px; height: 6px; border-radius: 50%; background: #313344; position: relative; z-index: 2; }
+.w09-knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--la-purple);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.85);
+  z-index: 3;
+  transition: left calc(var(--la-dur-spring) * var(--la-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* 10. Voice Call Lena */
+.w10-row { flex: 1; display: flex; align-items: center; gap: 12px; }
+.w10-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fca572, #f16a56);
+  color: #1c0f0a;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.w10-info { flex: 1; display: flex; flex-direction: column; }
+.w10-info strong { font-size: 14.5px; }
+.w10-wave { display: flex; align-items: center; gap: 3px; height: 22px; }
+.w10-wave i { width: 3px; height: 8px; border-radius: 99px; background: var(--la-green); }
+.w10-end {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--la-red);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 150ms ease, background 180ms ease;
+}
+.w10-end[aria-pressed="true"] { background: #35c759; }
+.w10-end:active { transform: scale(0.9); }
+
+/* 11. Silver Hatchback */
+.w11-hd, .w11-sub { display: flex; justify-content: space-between; align-items: center; }
+.w11-eta { color: var(--la-blue); font-weight: 700; padding-right: 14px; }
+.w11-route { position: relative; height: 20px; display: flex; align-items: center; }
+.w11-line { width: 100%; height: 3px; border-radius: 99px; background: #232530; overflow: hidden; }
+.w11-line i { display: block; height: 100%; background: var(--la-blue); transition: width 360ms ease; }
+.w11-car {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(88, 166, 255, 0.2);
+  border: 1px solid var(--la-blue);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  transition: left 360ms ease;
+}
+.w11-driver { display: flex; align-items: center; gap: 9px; padding-top: 2px; border-top: 1px solid #181920; }
+.w11-av { width: 26px; height: 26px; border-radius: 50%; background: #7f79f2; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.w11-dmeta { flex: 1; display: flex; flex-direction: column; font-size: 11.5px; }
+.w11-dmeta span { color: var(--la-muted); font-size: 10px; }
+.w11-dbtns { display: flex; gap: 6px; }
+.w11-dbtns span { width: 24px; height: 24px; border-radius: 50%; background: #1c1d24; display: grid; place-items: center; font-size: 10px; color: var(--la-muted); }
+
+/* 12. Oat Flat White */
+.w12-row { flex: 1; display: flex; align-items: center; gap: 12px; }
+.w12-cup {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(217, 154, 86, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.w12-meta { flex: 1; display: flex; flex-direction: column; }
+.w12-meta strong { font-size: 15px; }
+.w12-ring-wrap { position: relative; width: 40px; height: 40px; display: grid; place-items: center; }
+.w12-ring-wrap svg { transform: rotate(-90deg); }
+.w12-sec { position: absolute; font-size: 11.5px; font-weight: 700; color: var(--la-amber); }
+
+/* 13. Voice Memo */
+.w13-row { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.w13-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--la-red); box-shadow: 0 0 10px var(--la-red); flex: none; }
+.w13-bars { flex: 1; height: 30px; display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.w13-bars i { flex: 1; height: 8px; border-radius: 99px; background: var(--la-red); }
+.w13-time { font-size: 18px; color: var(--la-red); }
+
+/* 14. Battery Segments */
+.w14-hd { display: flex; justify-content: space-between; align-items: baseline; padding-right: 14px; }
+.w14-pct { font-size: 26px; color: var(--la-green); }
+.w14-segs {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  cursor: pointer;
+}
+.w14-segs i {
+  height: 16px;
+  border-radius: 4px;
+  background: #1b221e;
+  transition: background 220ms ease, box-shadow 220ms ease;
+}
+.w14-segs i.is-lit {
+  background: linear-gradient(180deg, #56f0b0, var(--la-green));
+  box-shadow: 0 0 8px rgba(154, 224, 84, 0.35);
+}
+
+/* 15. Mini Live Pills */
+.w15-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-content: center;
+}
+.w15-pill {
+  background: #121318;
+  border: 1px solid #20212a;
+  border-radius: 999px;
+  padding: 5px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--la-ink);
+}
+.w15-pill i { font-style: normal; opacity: 0.9; }
+.w15-pill.is-red { color: var(--la-red); }
+.w15-pill.is-green { color: var(--la-green); }
+.w15-pill.is-blue { color: var(--la-blue); }
+.w15-pill.is-amber { color: var(--la-amber); }
+
+.la-stage-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--la-muted);
+}
+
+/* Bottom Taxonomy & CSV Export */
+.la-catalog-section {
+  background: var(--la-card);
+  border: 1px solid var(--la-line);
+  border-radius: var(--la-radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.la-catalog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.la-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--la-muted);
+}
+.la-catalog-head h2 { margin: 2px 0 0; font-size: 16px; }
+.la-export-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.la-mono-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #121318;
+  border: 1px solid var(--la-line);
+  color: var(--la-muted);
+}
+.la-family-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--la-gap);
+}
+.la-family-card {
+  border: 1px solid var(--la-line);
+  border-radius: 16px;
+  padding: 14px;
+  background: #0d0e12;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.la-family-card:hover, .la-family-card.is-selected {
+  border-color: var(--la-blue);
+  transform: translateY(-2px);
+}
+.la-fam-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--la-font-mono);
+  color: var(--la-muted);
+}
+.la-fam-top code { color: var(--la-green); }
+.la-family-card h3 { margin: 8px 0 6px; font-size: 14px; }
+.la-family-card p { margin: 0; font-size: 12px; color: var(--la-muted); }
+
+/* Inspector Dialog */
+.la-dialog {
+  border: 1px solid #2e3040;
+  border-radius: var(--la-radius);
+  background: #0c0d11;
+  color: var(--la-ink);
+  padding: 18px;
+  width: min(560px, 92vw);
+}
+.la-dialog::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px); }
+.la-dlg-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.la-dlg-hd h3 { margin: 3px 0 0; font-size: 17px; }
+.la-dlg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.la-dlg-stat { padding: 10px; border: 1px solid var(--la-line); border-radius: 12px; background: #070709; display: flex; flex-direction: column; gap: 3px; }
+.la-dlg-stat span { font-size: 11px; color: var(--la-muted); }
+.la-dlg-stat code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--la-font-mono); color: var(--la-amber); }
+.la-dlg-snippet {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--la-line);
+  background: #050507;
+  color: #cbd0e0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  max-height: 170px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.la-dlg-ft { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+
+.kaiwu-eu-highlight {
+  outline: 2px solid var(--la-amber) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(245, 193, 86, 0.24) !important;
+}
+
+@media (max-width: 1040px) {
+  .la-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 740px) {
+  .la-main { padding: 12px 12px 32px; }
+  .la-wall, .la-family-grid, .la-dlg-grid { grid-template-columns: 1fr; }
+  .w15-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="la-body">
+  <div id="viewport" class="la-page" data-page="all" data-slow="1" data-live="on" data-focus="off" data-eu-id="eu_L0_la_kit">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_la_skip_entry">Skip to Live Activities Wall</a>
+
+    <main id="mainStage" class="la-main">
+      <div class="la-container">
+        <header class="la-topbar" data-eu-id="eu_L1_la_header">
+          <div class="la-brand">
+            <h1 class="la-title">Live Activities</h1>
+            <span class="la-subtitle">OLED REAL-TIME WIDGET WALL · 15 LIVE CONTROLS</span>
+          </div>
+
+          <nav class="la-nav" data-eu-id="eu_L3_la_nav_tabs" aria-label="Live Activity Category Filter">
+            <button type="button" class="la-nav-btn is-active" data-route="all" role="tab" aria-selected="true">All 15</button>
+            <button type="button" class="la-nav-btn" data-route="media" role="tab" aria-selected="false">Media &amp; Comms</button>
+            <button type="button" class="la-nav-btn" data-route="delivery" role="tab" aria-selected="false">Delivery &amp; Travel</button>
+            <button type="button" class="la-nav-btn" data-route="health" role="tab" aria-selected="false">Health &amp; Env</button>
+          </nav>
+
+          <div class="la-controls" data-eu-id="eu_L4_la_mode_ctrl">
+            <button type="button" id="focusModeBtn" class="la-ctrl-btn" aria-pressed="false">Depth Focus</button>
+            <button type="button" id="liveClockBtn" class="la-ctrl-btn is-on" aria-pressed="true">
+              <span class="la-led" aria-hidden="true"></span>
+              <span>Live 60fps</span>
+            </button>
+            <button type="button" id="slowMoBtn" class="la-ctrl-btn" aria-pressed="false">
+              <span>Slow Mo</span>
+              <code id="slowRateTag" class="la-rate-tag">1.0x</code>
+            </button>
+            <button type="button" id="openInspectorBtn" class="la-ctrl-btn">Specs</button>
+          </div>
+        </header>
+
+        <section class="la-wall-shell" data-eu-id="eu_L1_la_matrix" aria-label="15 OLED Live Activities Wall">
+          <div id="liveWall" class="la-wall">
+
+            <!-- 01. Now Playing -->
+            <article class="la-card is-focused" data-eu-id="eu_L3_la_c01" data-id="01" data-name="Now Playing" data-cat="media" data-accent="pink" data-curve="60fps spectrum + crossfade track">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Now Playing">↗</button>
+              <div class="w01-top">
+                <div class="w01-art" id="w01Art" aria-hidden="true"></div>
+                <div class="w01-meta">
+                  <strong id="w01Title">Neon Tide</strong>
+                  <span id="w01Artist">Vela June</span>
+                </div>
+                <div class="w01-eq" id="w01Eq" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="w01-track"><i id="w01Prog" style="width:28%"></i></div>
+              <div class="w01-ctrls">
+                <button type="button" class="la-icon-btn" id="w01Prev" aria-label="Previous track">⏮</button>
+                <button type="button" class="la-icon-btn w01-play" id="w01Play" aria-label="Play or pause">❚❚</button>
+                <button type="button" class="la-icon-btn" id="w01Next" aria-label="Next track">⏭</button>
+              </div>
+            </article>
+
+            <!-- 02. Order #2817 -->
+            <article class="la-card" data-eu-id="eu_L3_la_c02" data-id="02" data-name="Order #2817" data-cat="delivery" data-accent="amber" data-curve="4-stage linear stepper + glow">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Order #2817">↗</button>
+              <div class="w02-hd">
+                <span class="la-muted">Order #2817</span>
+                <span class="w02-eta">Arrives <strong id="w02Eta">7:42</strong></span>
+              </div>
+              <div class="w02-status" id="w02Status">Being prepared</div>
+              <div class="w02-steps" id="w02Steps" role="button" tabindex="0" aria-label="Advance order status">
+                <span class="w02-line"><i id="w02LineFill" style="width:36%"></i></span>
+                <span class="w02-node is-done" data-st="0">⬡</span>
+                <span class="w02-node is-active" data-st="1">🔥</span>
+                <span class="w02-node" data-st="2">◎</span>
+                <span class="w02-node" data-st="3">⌂</span>
+              </div>
+            </article>
+
+            <!-- 03. Pasta Timer -->
+            <article class="la-card" data-eu-id="eu_L3_la_c03" data-id="03" data-name="Pasta Timer" data-cat="delivery" data-accent="amber" data-curve="circular arc countdown + tabular nums">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Pasta Timer">↗</button>
+              <div class="w03-top">
+                <div class="w03-left">
+                  <svg class="w03-ring" viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#2d2617" stroke-width="3"></circle>
+                    <circle id="w03Arc" cx="18" cy="18" r="14" fill="none" stroke="#f5c156" stroke-width="3" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="16"></circle>
+                  </svg>
+                  <strong class="w03-name">Pasta</strong>
+                </div>
+                <div class="w03-time num" id="w03Time">7:36</div>
+              </div>
+              <div class="w03-actions">
+                <button type="button" class="w03-btn is-amber" id="w03Pause">❚❚ Pause</button>
+                <button type="button" class="w03-btn" id="w03Plus">+1 min</button>
+              </div>
+            </article>
+
+            <!-- 04. Harbor vs Ridge -->
+            <article class="la-card" data-eu-id="eu_L3_la_c04" data-id="04" data-name="Harbor vs Ridge" data-cat="media" data-accent="red" data-curve="live clock + score flip + momentum bar">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Harbor vs Ridge">↗</button>
+              <div class="w04-hd">
+                <span class="w04-live"><i></i>LIVE</span>
+                <span class="la-muted num" id="w04Clock">72:19</span>
+              </div>
+              <div class="w04-board" id="w04Board" role="button" tabindex="0" aria-label="Simulate goal score">
+                <div class="w04-team"><span class="w04-badge is-hb">HB</span><strong>Harbor</strong></div>
+                <div class="w04-score num">
+                  <span id="w04Left">2</span>
+                  <i class="w04-dash">—</i>
+                  <span id="w04Right">1</span>
+                </div>
+                <div class="w04-team"><strong>Ridge</strong><span class="w04-badge is-rg">RG</span></div>
+              </div>
+              <div class="w04-bar">
+                <i class="w04-bar-l" id="w04BarL" style="width:58%"></i>
+                <i class="w04-bar-r" id="w04BarR" style="width:42%"></i>
+              </div>
+            </article>
+
+            <!-- 05. Breathe -->
+            <article class="la-card" data-eu-id="eu_L3_la_c05" data-id="05" data-name="Breathe" data-cat="health" data-accent="purple" data-curve="60fps sinusoidal concentric halo">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Breathe">↗</button>
+              <div class="w05-wrap" id="w05Wrap" role="button" tabindex="0" aria-label="Toggle breath phase">
+                <div class="w05-orb" id="w05Orb" aria-hidden="true">
+                  <span class="r1"></span><span class="r2"></span><span class="r3"></span>
+                </div>
+                <div class="w05-copy">
+                  <span class="la-muted" id="w05Round">Round 4 of 6</span>
+                  <strong id="w05Phase">Breathe in</strong>
+                </div>
+                <div class="w05-time num" id="w05Time">2:37</div>
+              </div>
+            </article>
+
+            <!-- 06. Flight 482 -->
+            <article class="la-card" data-eu-id="eu_L3_la_c06" data-id="06" data-name="Flight 482" data-cat="delivery" data-accent="blue" data-curve="quadratic bezier plane trajectory">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Flight 482">↗</button>
+              <div class="w06-hd">
+                <span class="la-muted">Flight 482</span>
+                <span class="w06-gate">Gate C14</span>
+              </div>
+              <div class="w06-mid">
+                <strong class="w06-code">LIS</strong>
+                <svg class="w06-arc-svg" viewBox="0 0 140 44" width="136" height="42" aria-hidden="true">
+                  <path d="M8 34 Q70 2 132 34" fill="none" stroke="#2a2d3a" stroke-width="2" stroke-dasharray="3 4"/>
+                  <path id="w06Flown" d="M8 34 Q70 2 132 34" fill="none" stroke="#58a6ff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="136" stroke-dashoffset="72"/>
+                  <g id="w06Plane" transform="translate(68,18)">
+                    <path d="M-5 -1 L5 0 L-5 1 L-2 0 Z M-1 -5 L2 0 L-1 5 Z" fill="#ffffff"/>
+                  </g>
+                </svg>
+                <strong class="w06-code">NRT</strong>
+              </div>
+              <div class="w06-ft">
+                <span class="la-muted">Dep 9:05 PM</span>
+                <span class="la-muted">Lands in <strong id="w06Eta" class="num">6h 20m</strong></span>
+              </div>
+            </article>
+
+            <!-- 07. Outdoor Run -->
+            <article class="la-card" data-eu-id="eu_L3_la_c07" data-id="07" data-name="Outdoor Run" data-cat="health" data-accent="green" data-curve="22-bar cadence wave + heart pulse">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Outdoor Run">↗</button>
+              <div class="w07-hd">
+                <div class="w07-left">
+                  <span class="w07-ic" aria-hidden="true">🏃</span>
+                  <div>
+                    <span class="la-muted">Outdoor run</span>
+                    <strong class="w07-dur num" id="w07Dur">24:29</strong>
+                  </div>
+                </div>
+                <div class="w07-dist">
+                  <strong class="num" id="w07Km">4.16</strong>
+                  <span>km</span>
+                </div>
+              </div>
+              <div class="w07-bars" id="w07Bars" aria-hidden="true"></div>
+              <div class="w07-ft">
+                <span class="w07-bpm"><i class="w07-heart">♥</i> <strong id="w07Bpm" class="num">157</strong> bpm</span>
+                <span class="la-muted num" id="w07Pace">5'39" /km</span>
+              </div>
+            </article>
+
+            <!-- 08. Rain Radar -->
+            <article class="la-card" data-eu-id="eu_L3_la_c08" data-id="08" data-name="Rain Radar" data-cat="health" data-accent="blue" data-curve="scrolling precipitation histogram">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Rain Radar">↗</button>
+              <div class="w08-hd">
+                <span class="w08-title"><i class="w08-drop">💧</i> <strong id="w08Title">Rain in 13 min</strong></span>
+                <span class="la-muted num" id="w08Prob">72%</span>
+              </div>
+              <div class="w08-bars" id="w08Bars" aria-hidden="true"></div>
+              <div class="w08-axis num"><span>Now</span><span>15m</span><span>30m</span><span>45m</span></div>
+            </article>
+
+            <!-- 09. Package Delivery -->
+            <article class="la-card" data-eu-id="eu_L3_la_c09" data-id="09" data-name="Package Delivery" data-cat="delivery" data-accent="purple" data-curve="5-stop magnetic slider + glow node">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Package Delivery">↗</button>
+              <div class="w09-hd">
+                <div class="w09-left">
+                  <span class="w09-box" aria-hidden="true">⬡</span>
+                  <div>
+                    <span class="la-muted">Package</span>
+                    <strong id="w09Stops">3 stops away</strong>
+                  </div>
+                </div>
+                <span class="la-muted">by 2 PM</span>
+              </div>
+              <div class="w09-rail" id="w09Rail" role="button" tabindex="0" aria-label="Advance package stop">
+                <span class="w09-track"><i id="w09Fill" style="width:50%"></i></span>
+                <span class="w09-dot"></span><span class="w09-dot"></span><span class="w09-dot"></span><span class="w09-dot"></span><span class="w09-dot"></span>
+                <span class="w09-knob" id="w09Knob" style="left:50%"></span>
+              </div>
+            </article>
+
+            <!-- 10. Voice Call Lena -->
+            <article class="la-card" data-eu-id="eu_L3_la_c10" data-id="10" data-name="Voice Call · Lena" data-cat="media" data-accent="green" data-curve="60fps voice equalizer + call timer">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Voice Call Lena">↗</button>
+              <div class="w10-row">
+                <span class="w10-avatar" aria-hidden="true">L</span>
+                <div class="w10-info">
+                  <strong>Lena</strong>
+                  <span class="la-muted num" id="w10Clock">4:13</span>
+                </div>
+                <div class="w10-wave" id="w10Wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <button type="button" class="w10-end" id="w10Btn" aria-pressed="false" aria-label="Toggle call state">✕</button>
+              </div>
+            </article>
+
+            <!-- 11. Silver Hatchback -->
+            <article class="la-card" data-eu-id="eu_L3_la_c11" data-id="11" data-name="Silver Hatchback" data-cat="delivery" data-accent="blue" data-curve="approach route + ETA countdown">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Silver Hatchback">↗</button>
+              <div class="w11-hd">
+                <strong>Silver hatchback</strong>
+                <span class="w11-eta num" id="w11Min">4 min</span>
+              </div>
+              <div class="w11-route">
+                <span class="w11-line"><i id="w11Prog" style="width:62%"></i></span>
+                <span class="w11-car" id="w11Car" style="left:62%">🚗</span>
+              </div>
+              <div class="w11-sub">
+                <span class="la-muted">Pickup · Elm St</span>
+                <span class="la-muted num" id="w11Dist">0.5 mi</span>
+              </div>
+              <div class="w11-driver">
+                <span class="w11-av">M</span>
+                <div class="w11-dmeta"><strong>Mara · 4.9</strong><span>7KXR 214</span></div>
+                <div class="w11-dbtns"><span>☎</span><span>✉</span></div>
+              </div>
+            </article>
+
+            <!-- 12. Oat Flat White -->
+            <article class="la-card" data-eu-id="eu_L3_la_c12" data-id="12" data-name="Oat Flat White" data-cat="delivery" data-accent="amber" data-curve="radial brew countdown ring">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Oat Flat White">↗</button>
+              <div class="w12-row">
+                <span class="w12-cup" aria-hidden="true">☕</span>
+                <div class="w12-meta">
+                  <span class="la-muted">Oat flat white</span>
+                  <strong id="w12Ready">Ready in 2 min</strong>
+                </div>
+                <div class="w12-ring-wrap">
+                  <svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true">
+                    <circle cx="21" cy="21" r="16" fill="none" stroke="#2a241b" stroke-width="3"></circle>
+                    <circle id="w12Arc" cx="21" cy="21" r="16" fill="none" stroke="#d99a56" stroke-width="3" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="32"></circle>
+                  </svg>
+                  <span class="w12-sec num" id="w12Sec">34</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 13. Voice Memo -->
+            <article class="la-card" data-eu-id="eu_L3_la_c13" data-id="13" data-name="Voice Memo" data-cat="media" data-accent="red" data-curve="18-bar live recording waveform">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Voice Memo">↗</button>
+              <div class="w13-row" id="w13Row" role="button" tabindex="0" aria-label="Toggle voice recording">
+                <span class="w13-dot" aria-hidden="true"></span>
+                <div class="w13-bars" id="w13Bars" aria-hidden="true"></div>
+                <strong class="w13-time num" id="w13Time">1:03</strong>
+              </div>
+            </article>
+
+            <!-- 14. Battery Segments -->
+            <article class="la-card" data-eu-id="eu_L3_la_c14" data-id="14" data-name="Battery Segments" data-cat="health" data-accent="green" data-curve="12-cell segmented charge meter">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Battery Segments">↗</button>
+              <div class="w14-hd">
+                <span class="la-muted num">11:20</span>
+                <strong class="w14-pct num" id="w14Pct">74%</strong>
+              </div>
+              <div class="w14-segs" id="w14Segs" role="button" tabindex="0" aria-label="Cycle battery charge level"></div>
+            </article>
+
+            <!-- 15. Mini Live Pills -->
+            <article class="la-card la-pills-card" data-eu-id="eu_L3_la_c15" data-id="15" data-name="Mini Live Pills" data-cat="health" data-accent="blue" data-curve="9 synchronized micro-status pills">
+              <button type="button" class="la-inspect-btn" aria-label="Inspect Mini Live Pills">↗</button>
+              <div class="w15-grid">
+                <span class="w15-pill is-red"><i>♥</i><strong class="num" id="pBpm">149</strong></span>
+                <span class="w15-pill is-green"><i>⚡</i><strong class="num" id="pBat">78%</strong></span>
+                <span class="w15-pill"><i>≈</i><strong class="num" id="pWind">14 mph</strong></span>
+                <span class="w15-pill is-green"><i>◐</i><strong class="num" id="pAqi">22 AQI</strong></span>
+                <span class="w15-pill is-blue"><i>✈</i><strong class="num" id="pFlt">2h 40m</strong></span>
+                <span class="w15-pill is-blue"><i>💧</i><strong class="num" id="pRain">8m</strong></span>
+                <span class="w15-pill is-blue"><i>🚗</i><strong class="num" id="pCar">2 min</strong></span>
+                <span class="w15-pill is-amber"><i>◔</i><strong class="num" id="pTim">5:09</strong></span>
+                <span class="w15-pill is-red"><i>●</i><strong class="num" id="pRec">0:28</strong></span>
+              </div>
+            </article>
+
+          </div>
+
+          <footer class="la-stage-foot">
+            <span>OLED LIVE ACTIVITIES · REAL-TIME SYSTEM</span>
+            <span>@ABMANKENDRICK / FABLE 5.2</span>
+          </footer>
+        </section>
+
+        <section class="la-catalog-section" data-eu-id="eu_L1_la_taxonomy" aria-label="Live Activity Families and Telemetry Export">
+          <div class="la-catalog-head" data-eu-id="eu_L4_la_filter_export">
+            <div>
+              <span class="la-eyebrow">LIVE ACTIVITIES · 15 REAL-TIME COMPONENT EUs</span>
+              <h2>3 Activity Families · 60fps Tabular Telemetry</h2>
+            </div>
+            <div class="la-export-actions">
+              <span id="filterSummary" class="la-mono-pill">Scope: all · 15 widgets</span>
+              <button type="button" id="exportCsvBtn" class="la-ctrl-btn is-on">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="la-family-grid" id="familyGrid" data-eu-id="eu_L3_la_catalog_array">
+            <article class="la-family-card" data-family="media">
+              <div class="la-fam-top"><span>01</span><code>04 WIDGETS</code></div>
+              <h3>Media &amp; Live Comms</h3>
+              <p>Now Playing equalizer, Harbor vs Ridge live score, Lena voice call wave, and coral red voice memo.</p>
+            </article>
+            <article class="la-family-card" data-family="delivery">
+              <div class="la-fam-top"><span>02</span><code>06 WIDGETS</code></div>
+              <h3>Delivery, Timer &amp; Travel</h3>
+              <p>Order #2817 stepper, Pasta countdown, Flight 482 arc, Package rail, Silver hatchback ETA, Oat flat white.</p>
+            </article>
+            <article class="la-family-card" data-family="health">
+              <div class="la-fam-top"><span>03</span><code>05 WIDGETS</code></div>
+              <h3>Health, Weather &amp; Micro Pills</h3>
+              <p>Breathe halo, Outdoor run cadence, Rain radar histogram, 12-cell Battery, and 9 synchronized Mini Live Pills.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="inspectorDialog" class="la-dialog" data-eu-id="eu_L3_la_inspector_dialog" aria-labelledby="dlgTitle">
+      <div class="la-dlg-hd">
+        <div>
+          <span class="la-eyebrow" id="dlgCode">WIDGET 01 / 15</span>
+          <h3 id="dlgTitle">Now Playing</h3>
+        </div>
+        <button type="button" id="closeDlgBtn" class="la-ctrl-btn">Close</button>
+      </div>
+      <div class="la-dlg-body">
+        <div class="la-dlg-grid">
+          <div class="la-dlg-stat"><span>Family</span><code id="dlgCat">media</code></div>
+          <div class="la-dlg-stat"><span>Motion Loop</span><code id="dlgCurve">60fps spectrum + crossfade track</code></div>
+          <div class="la-dlg-stat"><span>Timescale</span><code id="dlgSlowVal">1.00x (real-time)</code></div>
+          <div class="la-dlg-stat"><span>Surface</span><code>OLED #070709 on Matte #131316</code></div>
+        </div>
+        <pre class="la-dlg-snippet" id="dlgSnippet"></pre>
+      </div>
+      <div class="la-dlg-ft">
+        <button type="button" id="copySnippetBtn" class="la-ctrl-btn">Copy Markup</button>
+        <button type="button" id="toggleSlowFromDlg" class="la-ctrl-btn is-on">Toggle 0.25x Slow Mo</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const viewport = document.getElementById("viewport");
+  const navBtns = Array.from(document.querySelectorAll(".la-nav-btn"));
+  const cards = Array.from(document.querySelectorAll(".la-card"));
+  const familyCards = Array.from(document.querySelectorAll(".la-family-card"));
+  const focusModeBtn = document.getElementById("focusModeBtn");
+  const liveClockBtn = document.getElementById("liveClockBtn");
+  const slowMoBtn = document.getElementById("slowMoBtn");
+  const slowRateTag = document.getElementById("slowRateTag");
+  const filterSummary = document.getElementById("filterSummary");
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+  const dialog = document.getElementById("inspectorDialog");
+  const openInspectorBtn = document.getElementById("openInspectorBtn");
+  const closeDlgBtn = document.getElementById("closeDlgBtn");
+  const copySnippetBtn = document.getElementById("copySnippetBtn");
+  const toggleSlowFromDlg = document.getElementById("toggleSlowFromDlg");
+  const dlgCode = document.getElementById("dlgCode");
+  const dlgTitle = document.getElementById("dlgTitle");
+  const dlgCat = document.getElementById("dlgCat");
+  const dlgCurve = document.getElementById("dlgCurve");
+  const dlgSlowVal = document.getElementById("dlgSlowVal");
+  const dlgSnippet = document.getElementById("dlgSnippet");
+
+  let activeDomain = "all";
+  let liveRunning = true;
+  let slowMo = false;
+  let depthFocus = false;
+  let lastTriggerEl = openInspectorBtn;
+  const bootTs = performance.now();
+
+  const fmtMMSS = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  /* ---------------- 01. Now Playing ---------------- */
+  const w01Art = document.getElementById("w01Art");
+  const w01Title = document.getElementById("w01Title");
+  const w01Artist = document.getElementById("w01Artist");
+  const w01EqBars = Array.from(document.querySelectorAll("#w01Eq i"));
+  const w01Prog = document.getElementById("w01Prog");
+  const w01Play = document.getElementById("w01Play");
+  const w01Prev = document.getElementById("w01Prev");
+  const w01Next = document.getElementById("w01Next");
+  const TRACKS = [
+    { title: "Neon Tide", artist: "Vela June", blue: false },
+    { title: "Blue Hour", artist: "Orrin", blue: true },
+  ];
+  let trackIdx = 0;
+  let musicPlaying = true;
+  let musicPct = 28;
+
+  function applyTrack() {
+    const tr = TRACKS[trackIdx];
+    w01Title.textContent = tr.title;
+    w01Artist.textContent = tr.artist;
+    w01Art.classList.toggle("is-blue", tr.blue);
+  }
+  w01Play.addEventListener("click", (e) => {
+    e.stopPropagation();
+    musicPlaying = !musicPlaying;
+    w01Play.textContent = musicPlaying ? "❚❚" : "▶";
+  });
+  w01Prev.addEventListener("click", (e) => { e.stopPropagation(); trackIdx = (trackIdx + 1) % TRACKS.length; musicPct = 14; applyTrack(); });
+  w01Next.addEventListener("click", (e) => { e.stopPropagation(); trackIdx = (trackIdx + 1) % TRACKS.length; musicPct = 14; applyTrack(); });
+
+  /* ---------------- 02. Order #2817 ---------------- */
+  const w02Status = document.getElementById("w02Status");
+  const w02LineFill = document.getElementById("w02LineFill");
+  const w02Steps = document.getElementById("w02Steps");
+  const w02Nodes = Array.from(w02Steps.querySelectorAll(".w02-node"));
+  const ORDER_STAGES = ["Order confirmed", "Being prepared", "Almost there", "Delivered"];
+  let orderStage = 1;
+  function renderOrder() {
+    w02Status.textContent = ORDER_STAGES[orderStage];
+    w02LineFill.style.width = `${(orderStage / 3) * 100}%`;
+    w02Nodes.forEach((n, i) => {
+      n.classList.toggle("is-done", i < orderStage);
+      n.classList.toggle("is-active", i === orderStage);
+    });
+  }
+  w02Steps.addEventListener("click", (e) => { e.stopPropagation(); orderStage = (orderStage + 1) % 4; renderOrder(); });
+
+  /* ---------------- 03. Pasta Timer ---------------- */
+  const w03Arc = document.getElementById("w03Arc");
+  const w03Time = document.getElementById("w03Time");
+  const w03Pause = document.getElementById("w03Pause");
+  const w03Plus = document.getElementById("w03Plus");
+  let pastaSec = 456;
+  let pastaMax = 600;
+  let pastaPaused = false;
+  function renderPasta() {
+    w03Time.textContent = fmtMMSS(pastaSec);
+    const frac = Math.max(0, Math.min(1, pastaSec / pastaMax));
+    w03Arc.setAttribute("stroke-dashoffset", (88 * (1 - frac)).toFixed(1));
+  }
+  w03Pause.addEventListener("click", (e) => {
+    e.stopPropagation();
+    pastaPaused = !pastaPaused;
+    w03Pause.textContent = pastaPaused ? "▶ Resume" : "❚❚ Pause";
+  });
+  w03Plus.addEventListener("click", (e) => {
+    e.stopPropagation();
+    pastaSec = Math.min(900, pastaSec + 60);
+    pastaMax = Math.max(pastaMax, pastaSec);
+    renderPasta();
+  });
+
+  /* ---------------- 04. Harbor vs Ridge ---------------- */
+  const w04Clock = document.getElementById("w04Clock");
+  const w04Board = document.getElementById("w04Board");
+  const w04Left = document.getElementById("w04Left");
+  const w04Right = document.getElementById("w04Right");
+  const w04BarL = document.getElementById("w04BarL");
+  const w04BarR = document.getElementById("w04BarR");
+  let matchSec = 72 * 60 + 19;
+  let scoreR = 1;
+  function renderMatch() {
+    w04Clock.textContent = fmtMMSS(matchSec);
+    w04Left.textContent = "2";
+    w04Right.textContent = String(scoreR);
+    w04BarL.style.width = scoreR === 1 ? "58%" : "50%";
+    w04BarR.style.width = scoreR === 1 ? "42%" : "50%";
+  }
+  w04Board.addEventListener("click", (e) => { e.stopPropagation(); scoreR = scoreR === 1 ? 2 : 1; renderMatch(); });
+
+  /* ---------------- 05. Breathe ---------------- */
+  const w05Wrap = document.getElementById("w05Wrap");
+  const w05Orbs = Array.from(document.querySelectorAll("#w05Orb span"));
+  const w05Round = document.getElementById("w05Round");
+  const w05Phase = document.getElementById("w05Phase");
+  const w05Time = document.getElementById("w05Time");
+  let breathSec = 157;
+  let breathRound = 4;
+  w05Wrap.addEventListener("click", (e) => {
+    e.stopPropagation();
+    breathRound = (breathRound % 6) + 1;
+    w05Round.textContent = `Round ${breathRound} of 6`;
+  });
+
+  /* ---------------- 06. Flight 482 ---------------- */
+  const w06Flown = document.getElementById("w06Flown");
+  const w06Plane = document.getElementById("w06Plane");
+  const w06Eta = document.getElementById("w06Eta");
+  let flightT = 0.46;
+  function renderFlight(t) {
+    const u = Math.max(0.08, Math.min(0.92, t));
+    // Quadratic Bezier P0=(8,34), P1=(70,2), P2=(132,34)
+    const x = (1 - u) * (1 - u) * 8 + 2 * (1 - u) * u * 70 + u * u * 132;
+    const y = (1 - u) * (1 - u) * 34 + 2 * (1 - u) * u * 2 + u * u * 34;
+    const dx = 2 * (1 - u) * (70 - 8) + 2 * u * (132 - 70);
+    const dy = 2 * (1 - u) * (2 - 34) + 2 * u * (34 - 2);
+    const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    w06Plane.setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+    w06Flown.setAttribute("stroke-dashoffset", (136 * (1 - u)).toFixed(1));
+    const remMin = Math.max(60, Math.round((1 - u) * 700));
+    w06Eta.textContent = `${Math.floor(remMin / 60)}h ${String(remMin % 60).padStart(2, "0")}m`;
+  }
+
+  /* ---------------- 07. Outdoor Run ---------------- */
+  const w07Dur = document.getElementById("w07Dur");
+  const w07Km = document.getElementById("w07Km");
+  const w07BarsWrap = document.getElementById("w07Bars");
+  const w07Bpm = document.getElementById("w07Bpm");
+  const w07Pace = document.getElementById("w07Pace");
+  const RUN_SEED = [14, 22, 18, 26, 20, 15, 24, 28, 22, 19, 25, 31, 29, 21, 18, 23, 27, 30, 24, 17, 21, 16];
+  w07BarsWrap.innerHTML = RUN_SEED.map((h) => `<i style="height:${h}px"></i>`).join("");
+  const w07Bars = Array.from(w07BarsWrap.querySelectorAll("i"));
+  let runSec = 24 * 60 + 29;
+  let runKm = 4.16;
+
+  /* ---------------- 08. Rain Radar ---------------- */
+  const w08Title = document.getElementById("w08Title");
+  const w08Prob = document.getElementById("w08Prob");
+  const w08BarsWrap = document.getElementById("w08Bars");
+  const RAIN_BASE = [4, 4, 4, 4, 5, 6, 8, 11, 16, 20, 24, 29, 26, 33, 35, 31, 28, 32, 27, 22, 18, 12];
+  w08BarsWrap.innerHTML = RAIN_BASE.map((h) => `<i style="height:${h}px"></i>`).join("");
+  const w08Bars = Array.from(w08BarsWrap.querySelectorAll("i"));
+  let rainShift = 0;
+
+  /* ---------------- 09. Package Delivery ---------------- */
+  const w09Stops = document.getElementById("w09Stops");
+  const w09Rail = document.getElementById("w09Rail");
+  const w09Fill = document.getElementById("w09Fill");
+  const w09Knob = document.getElementById("w09Knob");
+  const PKG_STOPS = [6, 5, 3, 2, 1];
+  let pkgIdx = 2;
+  function renderPackage() {
+    const stops = PKG_STOPS[pkgIdx];
+    w09Stops.textContent = stops === 1 ? "1 stop away" : `${stops} stops away`;
+    const pct = (pkgIdx / 4) * 100;
+    w09Fill.style.width = `${pct}%`;
+    w09Knob.style.left = `${pct}%`;
+  }
+  w09Rail.addEventListener("click", (e) => { e.stopPropagation(); pkgIdx = (pkgIdx + 1) % 5; renderPackage(); });
+
+  /* ---------------- 10. Voice Call Lena ---------------- */
+  const w10Clock = document.getElementById("w10Clock");
+  const w10Wave = Array.from(document.querySelectorAll("#w10Wave i"));
+  const w10Btn = document.getElementById("w10Btn");
+  let callSec = 4 * 60 + 13;
+  let callActive = true;
+  w10Btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    callActive = !callActive;
+    w10Btn.setAttribute("aria-pressed", String(!callActive));
+    w10Btn.textContent = callActive ? "✕" : "☎";
+  });
+
+  /* ---------------- 11. Silver Hatchback ---------------- */
+  const w11Min = document.getElementById("w11Min");
+  const w11Prog = document.getElementById("w11Prog");
+  const w11Car = document.getElementById("w11Car");
+  const w11Dist = document.getElementById("w11Dist");
+  let ridePct = 62;
+
+  /* ---------------- 12. Oat Flat White ---------------- */
+  const w12Ready = document.getElementById("w12Ready");
+  const w12Arc = document.getElementById("w12Arc");
+  const w12Sec = document.getElementById("w12Sec");
+  let coffeeSec = 94;
+
+  /* ---------------- 13. Voice Memo ---------------- */
+  const w13Row = document.getElementById("w13Row");
+  const w13BarsWrap = document.getElementById("w13Bars");
+  const w13Time = document.getElementById("w13Time");
+  w13BarsWrap.innerHTML = Array.from({ length: 18 }, () => `<i></i>`).join("");
+  const w13Bars = Array.from(w13BarsWrap.querySelectorAll("i"));
+  let memoSec = 63;
+  let memoRec = true;
+  w13Row.addEventListener("click", (e) => { e.stopPropagation(); memoRec = !memoRec; });
+
+  /* ---------------- 14. Battery Segments ---------------- */
+  const w14Pct = document.getElementById("w14Pct");
+  const w14SegsWrap = document.getElementById("w14Segs");
+  w14SegsWrap.innerHTML = Array.from({ length: 12 }, () => `<i></i>`).join("");
+  const w14Segs = Array.from(w14SegsWrap.querySelectorAll("i"));
+  let batPct = 74;
+  function renderBattery() {
+    w14Pct.textContent = `${batPct}%`;
+    const lit = Math.round((batPct / 100) * 12);
+    w14Segs.forEach((s, i) => s.classList.toggle("is-lit", i < lit));
+  }
+  w14SegsWrap.addEventListener("click", (e) => {
+    e.stopPropagation();
+    batPct = batPct >= 95 ? 58 : batPct + 8;
+    renderBattery();
+  });
+
+  /* ---------------- 15. Mini Live Pills ---------------- */
+  const pBpm = document.getElementById("pBpm");
+  const pBat = document.getElementById("pBat");
+  const pWind = document.getElementById("pWind");
+  const pAqi = document.getElementById("pAqi");
+  const pFlt = document.getElementById("pFlt");
+  const pRain = document.getElementById("pRain");
+  const pCar = document.getElementById("pCar");
+  const pTim = document.getElementById("pTim");
+  const pRec = document.getElementById("pRec");
+  let pillTim = 309;
+  let pillRec = 28;
+
+  /* ---------------- 60fps Master Animation & 1s Telemetry Loop ---------------- */
+  let lastSecTick = performance.now();
+  let secCount = 0;
+
+  function rafLoop(now) {
+    if (liveRunning) {
+      const rate = slowMo ? 0.25 : 1.0;
+      const t = (now * 0.001) * rate;
+
+      // 01 Music equalizer 60fps
+      w01EqBars.forEach((b, i) => {
+        const h = musicPlaying ? 6 + Math.abs(Math.sin(t * 5.2 + i * 1.15)) * 15 : 4;
+        b.style.height = `${h.toFixed(1)}px`;
+      });
+
+      // 05 Breathe concentric sinusoidal halo
+      const breathWave = (Math.sin(t * 1.55) + 1) / 2; // 0..1
+      const sc1 = 0.72 + breathWave * 0.32;
+      const sc2 = 0.68 + breathWave * 0.38;
+      const sc3 = 0.64 + breathWave * 0.42;
+      w05Orbs[0].style.transform = `scale(${sc1.toFixed(3)})`;
+      w05Orbs[1].style.transform = `scale(${sc2.toFixed(3)})`;
+      w05Orbs[2].style.transform = `scale(${sc3.toFixed(3)})`;
+      w05Phase.textContent = Math.cos(t * 1.55) >= 0 ? "Breathe in" : "Breathe out";
+
+      // 06 Flight smooth gliding
+      flightT = 0.18 + ((t * 0.045) % 0.72);
+      renderFlight(flightT);
+
+      // 10 Call voice wave 60fps
+      w10Wave.forEach((b, i) => {
+        const h = callActive ? 5 + Math.abs(Math.sin(t * 6.4 + i * 1.35)) * 16 : 3;
+        b.style.height = `${h.toFixed(1)}px`;
+      });
+
+      // 13 Voice memo red waveform 60fps
+      w13Bars.forEach((b, i) => {
+        const h = memoRec ? 4 + Math.abs(Math.sin(t * 7.1 + i * 0.72) * Math.cos(t * 2.3 + i * 0.4)) * 24 : 4;
+        b.style.height = `${h.toFixed(1)}px`;
+      });
+
+      // 1-second telemetry step (scaled by Slow Mo)
+      const secInterval = slowMo ? 3200 : 1000;
+      if (now - lastSecTick >= secInterval) {
+        lastSecTick = now;
+        secCount += 1;
+
+        if (musicPlaying) {
+          musicPct += 3.5;
+          if (musicPct >= 100) {
+            musicPct = 10;
+            trackIdx = (trackIdx + 1) % TRACKS.length;
+            applyTrack();
+          }
+          w01Prog.style.width = `${musicPct.toFixed(1)}%`;
+        }
+
+        if (!pastaPaused) {
+          pastaSec = pastaSec <= 120 ? 460 : pastaSec - 1;
+          renderPasta();
+        }
+
+        matchSec += 1;
+        if (secCount % 6 === 0) scoreR = scoreR === 1 ? 2 : 1;
+        renderMatch();
+
+        breathSec = breathSec <= 60 ? 157 : breathSec - 1;
+        w05Time.textContent = fmtMMSS(breathSec);
+        if (secCount % 8 === 0) {
+          breathRound = (breathRound % 6) + 1;
+          w05Round.textContent = `Round ${breathRound} of 6`;
+        }
+
+        runSec += 1;
+        runKm = Number((runKm + 0.01).toFixed(2));
+        if (runKm > 4.65) runKm = 4.16;
+        w07Dur.textContent = fmtMMSS(runSec);
+        w07Km.textContent = runKm.toFixed(2);
+        const bpm = 152 + (secCount % 7);
+        w07Bpm.textContent = String(bpm);
+        w07Pace.textContent = `5'${38 + (secCount % 5)}" /km`;
+        w07Bars.forEach((b, i) => {
+          const val = RUN_SEED[(i + secCount) % RUN_SEED.length];
+          b.style.height = `${val}px`;
+        });
+
+        rainShift = (rainShift + 1) % RAIN_BASE.length;
+        const rainMin = 14 - (secCount % 7);
+        w08Title.textContent = `Rain in ${rainMin} min`;
+        w08Prob.textContent = `${68 + (secCount % 8)}%`;
+        w08Bars.forEach((b, i) => {
+          b.style.height = `${RAIN_BASE[(i + rainShift) % RAIN_BASE.length]}px`;
+        });
+
+        if (secCount % 4 === 0) {
+          orderStage = (orderStage + 1) % 4;
+          renderOrder();
+          pkgIdx = (pkgIdx + 1) % 5;
+          renderPackage();
+        }
+
+        if (callActive) {
+          callSec += 1;
+          w10Clock.textContent = fmtMMSS(callSec);
+        }
+
+        ridePct = ridePct >= 94 ? 32 : ridePct + 7;
+        w11Prog.style.width = `${ridePct}%`;
+        w11Car.style.left = `${ridePct}%`;
+        const remMi = Math.max(0.1, ((100 - ridePct) / 100) * 1.1);
+        w11Dist.textContent = `${remMi.toFixed(1)} mi`;
+        w11Min.textContent = `${Math.max(1, Math.ceil(remMi * 6))} min`;
+
+        coffeeSec = coffeeSec <= 15 ? 115 : coffeeSec - 1;
+        const cMin = Math.ceil(coffeeSec / 60);
+        w12Ready.textContent = `Ready in ${cMin} min`;
+        const cMod = coffeeSec % 60;
+        w12Sec.textContent = String(cMod || 60);
+        w12Arc.setAttribute("stroke-dashoffset", (100.5 * (1 - (coffeeSec / 120))).toFixed(1));
+
+        if (memoRec) {
+          memoSec += 1;
+          w13Time.textContent = fmtMMSS(memoSec);
+        }
+
+        if (secCount % 3 === 0) {
+          batPct = batPct >= 82 ? 70 : batPct + 1;
+          renderBattery();
+        }
+
+        // Sync 9 Mini Live Pills
+        pillTim = pillTim <= 240 ? 310 : pillTim - 1;
+        pillRec = pillRec >= 59 ? 20 : pillRec + 1;
+        pBpm.textContent = String(142 + (secCount % 10));
+        pBat.textContent = `${75 + (secCount % 5)}%`;
+        pWind.textContent = `${12 + (secCount % 5)} mph`;
+        pAqi.textContent = `${21 + (secCount % 5)} AQI`;
+        pFlt.textContent = `2h ${38 + (secCount % 8)}m`;
+        pRain.textContent = `${7 + (secCount % 6)}m`;
+        pCar.textContent = `${1 + (secCount % 5)} min`;
+        pTim.textContent = fmtMMSS(pillTim);
+        pRec.textContent = fmtMMSS(pillRec);
+      }
+    }
+    requestAnimationFrame(rafLoop);
+  }
+
+  /* ---------------- Navigation & Filter (TRIGGERS_STATE / FILTERS_VIEW) ---------------- */
+  function navigate(route) {
+    activeDomain = route || "all";
+    viewport.dataset.page = activeDomain;
+    navBtns.forEach((btn) => {
+      const on = btn.dataset.route === activeDomain;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    let visible = 0;
+    cards.forEach((card) => {
+      const match = activeDomain === "all" || card.dataset.cat === activeDomain;
+      card.classList.toggle("is-hidden", !match);
+      if (match) visible += 1;
+    });
+    familyCards.forEach((fc) => fc.classList.toggle("is-selected", fc.dataset.family === activeDomain));
+    filterSummary.textContent = `Scope: ${activeDomain} · ${visible} widgets`;
+  }
+
+  function setDepthFocus(flag) {
+    depthFocus = Boolean(flag);
+    viewport.dataset.focus = depthFocus ? "on" : "off";
+    focusModeBtn.setAttribute("aria-pressed", String(depthFocus));
+    focusModeBtn.classList.toggle("is-on", depthFocus);
+  }
+
+  function setSlowMotion(flag) {
+    slowMo = Boolean(flag);
+    document.documentElement.style.setProperty("--la-slow-scale", slowMo ? "4" : "1");
+    viewport.dataset.slow = slowMo ? "0.25" : "1";
+    slowMoBtn.setAttribute("aria-pressed", String(slowMo));
+    slowMoBtn.classList.toggle("is-on", slowMo);
+    slowRateTag.textContent = slowMo ? "0.25x" : "1.0x";
+    dlgSlowVal.textContent = slowMo ? "0.25x (slow-motion)" : "1.00x (real-time)";
+  }
+
+  function setLiveClock(flag) {
+    liveRunning = Boolean(flag);
+    viewport.dataset.live = liveRunning ? "on" : "off";
+    liveClockBtn.setAttribute("aria-pressed", String(liveRunning));
+    liveClockBtn.classList.toggle("is-on", liveRunning);
+  }
+
+  function exportCsv() {
+    const rows = [["id", "widget_name", "family", "accent", "motion_loop"]];
+    cards.forEach((c) => {
+      if (activeDomain === "all" || c.dataset.cat === activeDomain) {
+        rows.push([c.dataset.id || "", c.dataset.name || "", c.dataset.cat || "", c.dataset.accent || "", c.dataset.curve || ""]);
+      }
+    });
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `live-activities-15-${activeDomain}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  /* ---------------- Inspector Dialog & Focus Restore (RESTORES_FOCUS) ---------------- */
+  function openInspector(card, triggerEl) {
+    lastTriggerEl = triggerEl || openInspectorBtn;
+    if (card) {
+      dlgCode.textContent = `WIDGET ${card.dataset.id} / 15 · EU ${card.dataset.euId}`;
+      dlgTitle.textContent = card.dataset.name || "Live Activity";
+      dlgCat.textContent = card.dataset.cat || "media";
+      dlgCurve.textContent = card.dataset.curve || "60fps tabular loop";
+      dlgSnippet.textContent = card.outerHTML.slice(0, 620);
+    } else {
+      dlgCode.textContent = "OLED LIVE ACTIVITIES · 15 REAL-TIME WIDGETS";
+      dlgTitle.textContent = "Live Activities System Tokens";
+      dlgCat.textContent = activeDomain;
+      dlgCurve.textContent = "60fps rAF + tabular-nums + depth focus";
+      dlgSnippet.textContent = `:root {\n  --la-bg: #131316;\n  --la-card: #070709;\n  --la-amber: #f5c156;\n  --la-green: #9ae054;\n  --la-blue: #58a6ff;\n  --la-purple: #a78bfa;\n  --la-red: #f2555a;\n}`;
+    }
+    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener("click", () => {
+      cards.forEach((c) => c.classList.toggle("is-focused", c === card));
+    });
+    const insp = card.querySelector(".la-inspect-btn");
+    if (insp) {
+      insp.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openInspector(card, insp);
+      });
+    }
+  });
+
+  navBtns.forEach((btn) => btn.addEventListener("click", () => navigate(btn.dataset.route)));
+  familyCards.forEach((fc) => fc.addEventListener("click", () => navigate(activeDomain === fc.dataset.family ? "all" : fc.dataset.family)));
+  focusModeBtn.addEventListener("click", () => setDepthFocus(!depthFocus));
+  liveClockBtn.addEventListener("click", () => setLiveClock(!liveRunning));
+  slowMoBtn.addEventListener("click", () => setSlowMotion(!slowMo));
+  exportCsvBtn.addEventListener("click", exportCsv);
+
+  openInspectorBtn.addEventListener("click", () => openInspector(null, openInspectorBtn));
+  closeDlgBtn.addEventListener("click", () => dialog && dialog.close());
+  toggleSlowFromDlg.addEventListener("click", () => { setSlowMotion(!slowMo); dialog.close(); });
+  copySnippetBtn.addEventListener("click", () => {
+    if (navigator.clipboard && dlgSnippet.textContent) navigator.clipboard.writeText(dlgSnippet.textContent).catch(() => {});
+    copySnippetBtn.textContent = "Copied";
+    setTimeout(() => { copySnippetBtn.textContent = "Copy Markup"; }, 1200);
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === "function") lastTriggerEl.focus();
+    });
+  }
+
+  /* ---------------- Kaiwu Workbench postMessage Linkage ---------------- */
+  document.querySelectorAll("[data-eu-id]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-eu-id]");
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener("message", (event) => {
+    const msg = event.data || {};
+    if (msg.type === "KAIWU_HIGHLIGHT_EU") {
+      document.querySelectorAll(".kaiwu-eu-highlight,[data-kaiwu-active]").forEach((n) => {
+        n.classList.remove("kaiwu-eu-highlight");
+        n.removeAttribute("data-kaiwu-active");
+      });
+      const node =
+        document.querySelector(`[data-eu-id="${msg.eu_id}"]`) ||
+        (msg.fallback_eu_id ? document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`) : null);
+      if (node) {
+        node.classList.add("kaiwu-eu-highlight");
+        node.setAttribute("data-kaiwu-active", "true");
+        if (node.classList.contains("la-card")) {
+          cards.forEach((c) => c.classList.toggle("is-focused", c === node));
+        }
+        if (performance.now() - bootTs > 1500) {
+          node.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    } else if (msg.type === "KAIWU_PREVIEW_ACTION") {
+      if (msg.action === "normal") {
+        setDepthFocus(false);
+        setSlowMotion(false);
+        setLiveClock(true);
+        navigate("all");
+      } else if (msg.action === "depth_focus") {
+        setDepthFocus(!depthFocus);
+      } else if (msg.action === "toggle_slowmo") {
+        setSlowMotion(true);
+        setLiveClock(true);
+      }
+    }
+  });
+
+  applyTrack();
+  renderOrder();
+  renderPasta();
+  renderMatch();
+  renderFlight(flightT);
+  renderPackage();
+  renderBattery();
+  navigate("all");
+  requestAnimationFrame(rafLoop);
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

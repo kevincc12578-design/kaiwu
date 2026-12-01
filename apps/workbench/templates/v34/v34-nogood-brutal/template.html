@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOGOOD · Neo-Brutalist Illustration &amp; Counterculture</title>
+  <style>
+:root {
+  --ng-acid: #c7f544;
+  --ng-ink: #0b0b0a;
+  --ng-red: #e13726;
+  --ng-paper: #eae7df;
+  --ng-font-display: clamp(30px, 3.3vw, 46px);
+  --ng-font-mono: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  --ng-font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --ng-nav-h: 58px;
+  --ng-border-w: 1.5px;
+  --ng-gap: 16px;
+  --ng-dur-marquee: 18s;
+  --ng-dur-snap: 120ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--ng-acid);
+  color: var(--ng-ink);
+  font-family: var(--ng-font-body);
+  font-size: var(--ng-font-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 12px;
+  z-index: 90;
+  padding: 8px 14px;
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+  font-family: var(--ng-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+.ng-page, .ng-main {
+  min-height: 100vh;
+  background: var(--ng-acid);
+  display: flex;
+  flex-direction: column;
+}
+
+.ng-marquee-nav {
+  border-bottom: var(--ng-border-w) solid var(--ng-ink);
+}
+
+.ng-ticker {
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+.ng-ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marqueeMove var(--ng-dur-marquee) linear infinite;
+}
+.ng-ticker-track b { color: #ffffff; }
+@keyframes marqueeMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+.ng-topbar {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto 190px 132px;
+  min-height: var(--ng-nav-h);
+  align-items: stretch;
+}
+
+.ng-topbar > * {
+  border-right: var(--ng-border-w) solid var(--ng-ink);
+  display: flex;
+  align-items: center;
+  padding: 8px var(--ng-gap);
+}
+.ng-topbar > *:last-child { border-right: none; }
+
+.ng-stamp {
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+  padding: 6px 10px;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  transform: skewX(-10deg);
+}
+
+.ng-route-links {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.ng-nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--ng-ink);
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: background var(--ng-dur-snap) ease, color var(--ng-dur-snap) ease;
+}
+.ng-nav-btn.is-active,
+.ng-nav-btn:hover {
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+}
+
+.ng-radio-pill {
+  background: var(--ng-acid);
+  color: var(--ng-ink);
+  border: none;
+  border-right: var(--ng-border-w) solid var(--ng-ink);
+  font-family: var(--ng-font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 18px;
+}
+.ng-radio-pill.playing {
+  background: var(--ng-red);
+  color: #ffffff;
+}
+
+.ng-node-cell {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+  line-height: 1.25;
+}
+.ng-node-cell small { opacity: 0.8; }
+
+.ng-cart-cell {
+  justify-content: center;
+  background: transparent;
+  border: none;
+  font-family: var(--ng-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--ng-ink);
+}
+.ng-cart-cell:hover {
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+}
+
+.ng-bento {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 0.9fr);
+}
+
+.ng-hero-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-right: var(--ng-border-w) solid var(--ng-ink);
+}
+
+.ng-art-col {
+  border-right: var(--ng-border-w) solid var(--ng-ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--ng-gap);
+  gap: var(--ng-gap);
+}
+
+.ng-art-frame {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  background: var(--ng-paper);
+  border: var(--ng-border-w) solid var(--ng-ink);
+  padding: var(--ng-gap);
+}
+
+.ng-visor-svg {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  display: block;
+}
+
+.ng-radio-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: var(--ng-border-w) solid var(--ng-ink);
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.btn-brutal {
+  border: var(--ng-border-w) solid var(--ng-ink);
+  background: var(--ng-paper);
+  color: var(--ng-ink);
+  padding: 6px 12px;
+  font-family: var(--ng-font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background var(--ng-dur-snap) ease, color var(--ng-dur-snap) ease;
+}
+.btn-brutal:hover {
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+}
+
+.ng-manifesto-col {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.ng-display {
+  margin: 0;
+  font-size: var(--ng-font-display);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+}
+
+.ng-bio {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 38ch;
+}
+
+.ng-side-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.ng-box {
+  padding: var(--ng-gap);
+  border-bottom: var(--ng-border-w) solid var(--ng-ink);
+}
+.ng-box:last-child { border-bottom: none; flex: 1 1 auto; }
+
+.ng-box-k {
+  display: block;
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.ng-now-p { margin: 0; font-size: 13.5px; }
+
+.ng-shop-card {
+  background: var(--ng-red);
+  color: #ffffff;
+  border: var(--ng-border-w) solid var(--ng-ink);
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-height: 104px;
+}
+.ng-shop-meta span { display: block; font-family: var(--ng-font-mono); font-size: 10px; opacity: 0.9; }
+.ng-shop-meta strong { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; }
+
+.ng-log-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.ng-log-head .ng-box-k { margin-bottom: 0; }
+.ng-log-tabs { display: flex; gap: 4px; }
+.log-tab {
+  border: var(--ng-border-w) solid var(--ng-ink);
+  background: transparent;
+  color: var(--ng-ink);
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.log-tab.is-active { background: var(--ng-ink); color: var(--ng-acid); }
+
+.ng-logs-list { display: flex; flex-direction: column; gap: 8px; }
+.ng-log-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: var(--ng-border-w) solid var(--ng-ink);
+  font-family: var(--ng-font-mono);
+  font-size: 11px;
+}
+.ng-log-row b { font-weight: 800; }
+
+.ng-dialog {
+  border: 2px solid var(--ng-ink);
+  background: var(--ng-paper);
+  color: var(--ng-ink);
+  padding: 0;
+  max-width: 420px;
+  width: calc(100% - 32px);
+}
+.ng-dialog::backdrop { background: rgba(11, 11, 10, 0.72); }
+.dlg-box { padding: 20px; }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.dlg-head h2 { margin: 0; font-family: var(--ng-font-mono); font-size: 16px; }
+.dlg-p { margin: 0 0 16px; font-size: 13.5px; }
+.dlg-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ng-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  background: var(--ng-ink);
+  color: var(--ng-acid);
+  font-family: var(--ng-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ng-dur-snap) ease;
+}
+.ng-toast.show { opacity: 1; }
+
+.kaiwu-eu-highlight, [data-kaiwu-active="true"] {
+  outline: 3px solid var(--ng-red) !important;
+  outline-offset: -3px;
+}
+
+@media (max-width: 740px) {
+  .ng-topbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ng-topbar > * { border-bottom: var(--ng-border-w) solid var(--ng-ink); }
+  .ng-route-links { grid-column: 1 / -1; gap: 8px; }
+  .ng-node-cell { display: none; }
+  .ng-bento { grid-template-columns: 1fr; }
+  .ng-hero-pair { grid-template-columns: 1fr; border-right: none; border-bottom: var(--ng-border-w) solid var(--ng-ink); }
+  .ng-art-col { border-right: none; border-bottom: var(--ng-border-w) solid var(--ng-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="ng-page" id="viewport" data-page="work" data-eu-id="eu_L0_ng_workspace">
+    <a class="skip-link" href="#main-stage" data-eu-id="eu_L3_ng_skip_entry">Skip to brutalist canvas</a>
+
+    <main class="ng-main" id="main-stage" tabindex="-1" data-eu-id="eu_L1_ng_stage">
+      <div class="ng-marquee-nav" data-eu-id="eu_L3_ng_marquee_nav">
+        <div class="ng-ticker" aria-hidden="true">
+          <div class="ng-ticker-track">
+            THE NOGOOD BOOK IS OUT NOW — <b>ORDER YOUR COPY</b> — A SELF-PUBLISHED MONOGRAPH — LIMITED EDITION OF 400 — <b>OPEN WEB COUNTERCULTURE</b> — THE NOGOOD BOOK IS OUT NOW — <b>ORDER YOUR COPY</b>
+          </div>
+        </div>
+
+        <header class="ng-topbar">
+          <div class="ng-stamp-cell">
+            <span class="ng-stamp">NOGOOD</span>
+          </div>
+
+          <nav class="ng-route-links" aria-label="NoGood sections" data-eu-id="eu_L4_ng_route_links">
+            <button type="button" class="ng-nav-btn is-active" data-route="work">Work</button>
+            <button type="button" class="ng-nav-btn" data-route="sketchbook">Sketchbook</button>
+            <button type="button" class="ng-nav-btn" data-route="shop">Shop</button>
+            <button type="button" class="ng-nav-btn" data-route="about">About</button>
+            <button type="button" class="ng-nav-btn" data-route="now">Now</button>
+          </nav>
+
+          <button type="button" class="ng-radio-pill" id="ngRadioBtn">||| NOGOOD RADIO</button>
+
+          <div class="ng-node-cell">
+            <span>NOGOODNODE online</span>
+            <small>BTC PAYMENTS enabled</small>
+          </div>
+
+          <button type="button" class="ng-cart-cell" id="ngCartBtn">CART €0.00</button>
+        </header>
+      </div>
+
+      <section class="ng-bento">
+        <div class="ng-hero-pair" data-eu-id="eu_L3_ng_artwork_hero">
+          <div class="ng-art-col">
+            <div class="ng-art-frame">
+              <svg viewBox="0 0 320 380" class="ng-visor-svg" role="img" aria-label="NoGood vector cyberpunk visor illustration">
+                <rect x="8" y="8" width="304" height="364" fill="#eae7df" stroke="#0b0b0a" stroke-width="3.5"/>
+                <line x1="8" y1="70" x2="312" y2="70" stroke="#0b0b0a" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <line x1="8" y1="312" x2="312" y2="312" stroke="#0b0b0a" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <path d="M58 106 L262 106 L278 188 L42 188 Z" fill="#8d9685" stroke="#0b0b0a" stroke-width="4.5"/>
+                <rect x="72" y="124" width="176" height="44" fill="#c7f544" stroke="#0b0b0a" stroke-width="3.5"/>
+                <text x="160" y="153" text-anchor="middle" font-family="monospace" font-weight="900" font-size="22" fill="#0b0b0a">+NOGOOD+</text>
+                <circle cx="160" cy="242" r="46" fill="#4f4843" stroke="#0b0b0a" stroke-width="4.5"/>
+                <path d="M72 368 L112 282 L208 282 L248 368 Z" fill="#e13726" stroke="#0b0b0a" stroke-width="4.5"/>
+                <circle cx="240" cy="246" r="28" fill="#0b0b0a"/>
+                <text x="240" y="252" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#c7f544">VOL.1</text>
+              </svg>
+            </div>
+            <div class="ng-radio-bar" data-eu-id="eu_L4_ng_radio_toggle">
+              <span id="ngRadioState">CHANNEL: STANDBY</span>
+              <button type="button" class="btn-brutal" id="ngToggleStream">PLAY STREAM</button>
+            </div>
+          </div>
+
+          <div class="ng-manifesto-col">
+            <h1 class="ng-display" id="ngHeroTitle">Illustration inspired by retro tech and fuelled by open web counterculture.</h1>
+            <p class="ng-bio" id="ngHeroBio">I'm Thomas, aka NoGood, an illustrator based in Amsterdam. Working under the pseudonym since 2021 to experiment with sharp grid systems and counterculture art.</p>
+          </div>
+        </div>
+
+        <aside class="ng-side-col" data-eu-id="eu_L3_ng_system_log">
+          <div class="ng-box">
+            <span class="ng-box-k">NOW</span>
+            <p class="ng-now-p">Focussing on promoting <u>The NoGood Book</u> and independent open-web print drops.</p>
+          </div>
+
+          <div class="ng-box">
+            <span class="ng-box-k">SHOP &gt; LATEST</span>
+            <div class="ng-shop-card">
+              <div class="ng-shop-meta">
+                <span>MONOGRAPH</span>
+                <strong>NOGOOD VOL. 1</strong>
+              </div>
+              <button type="button" class="btn-brutal" id="ngQuickAddBtn">+ €70</button>
+            </div>
+          </div>
+
+          <div class="ng-box ng-log-box">
+            <div class="ng-log-head" data-eu-id="eu_L4_ng_filter_export">
+              <span class="ng-box-k">SYSTEM LOG</span>
+              <div class="ng-log-tabs">
+                <button type="button" class="log-tab is-active" data-filter="All">All</button>
+                <button type="button" class="log-tab" data-filter="Node">Node</button>
+                <button type="button" class="log-tab" data-filter="Shop">Shop</button>
+                <button type="button" class="log-tab" data-filter="Audio">Audio</button>
+              </div>
+            </div>
+            <div class="ng-logs-list" id="ngLogsList"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog class="ng-dialog" id="ngDialog" aria-labelledby="ngDlgTitle" data-eu-id="eu_L3_ng_cart_dialog">
+      <form method="dialog" class="dlg-box">
+        <div class="dlg-head">
+          <h2 id="ngDlgTitle">CART // CHECKOUT</h2>
+          <button type="submit" value="cancel" class="btn-brutal">X</button>
+        </div>
+        <p class="dlg-p">Items in bag: <strong id="dlgCartCount">0</strong> · Total: <strong id="dlgCartEur">€0.00</strong> (BTC &amp; SEPA enabled)</p>
+        <div class="dlg-btns">
+          <button type="button" class="btn-brutal" id="ngAddBookDlg">+ Add Monograph (€70)</button>
+          <button type="button" class="btn-brutal" id="ngClearCartBtn">Clear</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="ng-toast" id="ngToast" role="status" aria-live="polite"></div>
+  </div>
+  <script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const navBtns = Array.from(document.querySelectorAll('.ng-nav-btn'));
+  const ngHeroTitle = document.getElementById('ngHeroTitle');
+  const ngHeroBio = document.getElementById('ngHeroBio');
+  const ngRadioBtn = document.getElementById('ngRadioBtn');
+  const ngToggleStream = document.getElementById('ngToggleStream');
+  const ngRadioState = document.getElementById('ngRadioState');
+  const ngCartBtn = document.getElementById('ngCartBtn');
+  const ngQuickAddBtn = document.getElementById('ngQuickAddBtn');
+  const logTabs = Array.from(document.querySelectorAll('.log-tab'));
+  const ngLogsList = document.getElementById('ngLogsList');
+  const dialog = document.getElementById('ngDialog');
+  const dlgCartCount = document.getElementById('dlgCartCount');
+  const dlgCartEur = document.getElementById('dlgCartEur');
+  const ngAddBookDlg = document.getElementById('ngAddBookDlg');
+  const ngClearCartBtn = document.getElementById('ngClearCartBtn');
+  const ngToast = document.getElementById('ngToast');
+
+  const LOGS = [
+    { cat: 'Node', key: 'PROJECT', val: 'Rado Go Gen2' },
+    { cat: 'Node', key: 'NOGOODNODE', val: 'ONLINE · BLOCK 870142' },
+    { cat: 'Shop', key: 'MONOGRAPH', val: 'VOL. 1 · 184/400 LEFT' },
+    { cat: 'Audio', key: 'STREAM', val: 'SYNTHWAVE ARCHIVE 04' },
+  ];
+
+  const ROUTE_COPY = {
+    work: ['Illustration inspired by retro tech and fuelled by open web counterculture.', "I'm Thomas, aka NoGood, an illustrator based in Amsterdam. Working under the pseudonym since 2021 to experiment with sharp grid systems and counterculture art."],
+    sketchbook: ['Raw ink studies, visor wireframes & acid halftone plates.', 'Unfiltered daily experiments exploring cyberpunk helmets, brutalist poster grids and monospaced glyph collisions.'],
+    shop: ['Limited Monograph & Risograph Print Artifacts.', 'Self-published hardcover editions and tactile numbered prints ships straight from Amsterdam with BTC or SEPA.'],
+    about: ['Independent studio opposing homogenous SaaS polish.', 'Building loud editorial surfaces with 0px corners, solid inks and unapologetic typography since 2021.'],
+    now: ['Currently shipping Monograph Vol. 1 & radio mixtapes.', 'Available for bold editorial covers, album artwork and kinetic web commissions.'],
+  };
+
+  let state = { route: 'work', radioOn: false, cartCount: 0, cartEur: 0, activeRange: 'All' };
+  let lastTriggerEl = ngCartBtn;
+
+  function showToast(msg) {
+    ngToast.textContent = msg;
+    ngToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => ngToast.classList.remove('show'), 1800);
+  }
+
+  function syncUi() {
+    ngRadioBtn.classList.toggle('playing', state.radioOn);
+    ngRadioBtn.textContent = state.radioOn ? '||| ON AIR' : '||| NOGOOD RADIO';
+    ngRadioState.textContent = state.radioOn ? 'CHANNEL: SYNTHWAVE STREAMING' : 'CHANNEL: STANDBY';
+    ngToggleStream.textContent = state.radioOn ? 'STOP STREAM' : 'PLAY STREAM';
+    ngCartBtn.textContent = `CART €${state.cartEur.toFixed(2)}`;
+    dlgCartCount.textContent = String(state.cartCount);
+    dlgCartEur.textContent = `€${state.cartEur.toFixed(2)}`;
+  }
+
+  function renderLogs() {
+    const items = LOGS.filter((l) => state.activeRange === 'All' || l.cat === state.activeRange);
+    ngLogsList.innerHTML = items.map((l) => `<div class="ng-log-row"><span>${l.key}</span><b>${l.val}</b></div>`).join('');
+  }
+
+  function navigate(route) {
+    const target = route || 'work';
+    state.route = target;
+    viewport.dataset.page = target;
+    navBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.route === target));
+    const pair = ROUTE_COPY[target] || ROUTE_COPY.work;
+    ngHeroTitle.textContent = pair[0];
+    ngHeroBio.textContent = pair[1];
+  }
+
+  function toggleRadio() {
+    state.radioOn = !state.radioOn;
+    syncUi();
+    showToast(state.radioOn ? 'NOGOOD RADIO LIVE' : 'RADIO STANDBY');
+  }
+
+  function addMonograph() {
+    state.cartCount += 1;
+    state.cartEur += 70;
+    syncUi();
+    showToast('Added The NoGood Book (€70)');
+  }
+
+  navBtns.forEach((b) => b.addEventListener('click', () => navigate(b.dataset.route)));
+  ngRadioBtn.addEventListener('click', toggleRadio);
+  ngToggleStream.addEventListener('click', toggleRadio);
+  ngQuickAddBtn.addEventListener('click', addMonograph);
+
+  ngCartBtn.addEventListener('click', () => {
+    lastTriggerEl = ngCartBtn;
+    syncUi();
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+  });
+
+  ngAddBookDlg.addEventListener('click', () => {
+    addMonograph();
+    dialog.close();
+  });
+
+  ngClearCartBtn.addEventListener('click', () => {
+    state.cartCount = 0;
+    state.cartEur = 0;
+    syncUi();
+    dialog.close();
+    showToast('Cart cleared');
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    });
+  }
+
+  logTabs.forEach((t) => {
+    t.addEventListener('click', () => {
+      state.activeRange = t.dataset.filter;
+      logTabs.forEach((x) => x.classList.toggle('is-active', x === t));
+      renderLogs();
+    });
+  });
+
+  document.querySelectorAll('[data-eu-id]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-eu-id]');
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('.kaiwu-eu-highlight,[data-kaiwu-active]').forEach((n) => {
+        n.classList.remove('kaiwu-eu-highlight');
+        n.removeAttribute('data-kaiwu-active');
+      });
+      const node = document.querySelector(`[data-eu-id="${msg.eu_id}"]`);
+      if (node) {
+        node.classList.add('kaiwu-eu-highlight');
+        node.setAttribute('data-kaiwu-active', 'true');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (msg.action === 'normal') {
+        navigate('work');
+      } else if (msg.action === 'toggle_radio') {
+        toggleRadio();
+      } else if (msg.action === 'analytics' || msg.action === 'shop') {
+        navigate('shop');
+      }
+    }
+  });
+
+  syncUi();
+  renderLogs();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>
