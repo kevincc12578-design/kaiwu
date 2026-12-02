@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 全量重做 Phase B 总契约（`v36-all-phase-b` · 9 套工作台与 HUD 升格 `v36-dual`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `b79d0b0`，43 活体组件 / 24 套 `v36-dual` 旗舰 100/100 语义与双产物 Ed25519 签发通过，9 张动态端口实拍审图全绿）
 - **Owner**: Orca Master（架构总设计师）
 - **Version Baseline**: `3.6.0-phase3`（保持全仓 18 处版本标记一致）
 - **Execution Engine**: 全线 Codex 施工分支严格遵循用户指定启用 **`--agent codex --model "gpt-6.2-astra" --effort "max"`**（Astramax）；采用 **单波 4 路并发**（`1 管控 + 4 施工 = 5` 可视化分支）+ **Tier 1 增量快门禁** 极速闭环。

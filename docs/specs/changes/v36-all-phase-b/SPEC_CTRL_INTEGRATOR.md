@@ -1,6 +1,6 @@
 # SPEC_CTRL_INTEGRATOR · Phase B 管控与验收总管指令书（`v36-all-phase-b` · 极速分层防爆版）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（集成分支 `b79d0b0` 已快进合入 `main`，全部 4 路施工分支与管控分支均已清理）
 - **Role**: 管控与验收总管（`ctrl-v36-all-phase-b` · Antigravity）
 - **Master Spec**: `docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md`
 - **Verify Gate**: `docs/specs/changes/v36-all-phase-b/SPEC_VERIFY_GATE.md`
