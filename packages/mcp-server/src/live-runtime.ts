@@ -156,7 +156,8 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         const current = await ensureProjectLoaded(input.projectId);
         const base = current.contract;
         circuit.check(base);
-        const patched = kernel.patch({ baseContract: base, change: { ...input, actorRole: input.actorRole ?? 'patch_agent' } });
+        // MCP callers are untrusted patch agents and may never escalate to gate_admin.
+        const patched = kernel.patch({ baseContract: base, change: { ...input, actorRole: 'patch_agent' } });
         if (!patched.ok) {
           throw new KaiwuRuntimeError(patched.code, patched.message, { violatedIds: patched.violatedIds });
         }
