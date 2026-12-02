@@ -3,23 +3,11 @@ import { clamp, useReducedMotion } from '../../shared/hooks.js';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-export interface GlyphDigitMetric {
-  readonly index: number;
-  readonly digit: number;
+export interface GlyphViewportRect {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly height: number;
-}
-
-export interface GlyphBaselineRect {
-  readonly width: number;
-  readonly height: number;
-  readonly x: number;
-  readonly y: number;
-  readonly scaleX: number;
-  readonly scaleY: number;
-  readonly digits: readonly GlyphDigitMetric[];
 }
 
 export interface ExactGlyphReelProps {
@@ -87,28 +75,40 @@ function round4(value: number): number {
 }
 
 const EXACT_GLYPH_REEL_CSS = `
-.kw-egr-value {
-  position: relative;
-  display: inline-block;
+.kw-egr-readout {
+  display: inline-flex;
+  align-items: baseline;
   white-space: nowrap;
   font-kerning: none;
   max-width: 100%;
 }
-.kw-egr-base, .kw-egr-hole {
+.kw-egr-sep {
+  display: inline-block;
+}
+.kw-egr-slot-host {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+  font-kerning: none;
+}
+.kw-egr-glyph-text {
   display: inline;
 }
-.kw-egr-hole {
-  visibility: hidden;
+.kw-egr-slot-host[data-glyph-settled="false"] > .kw-egr-glyph-text {
+  color: transparent;
 }
-.kw-egr-display {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.kw-egr-slot {
+.kw-egr-overlay {
   position: absolute;
   overflow: hidden;
+  pointer-events: none;
   text-align: left;
+  color: var(--kw-ink);
+}
+.kw-egr-slot-host[data-glyph-settled="true"] > .kw-egr-overlay {
+  display: none;
+}
+.kw-egr-slot-host[data-glyph-settled="false"] > .kw-egr-overlay {
+  display: block;
 }
 .kw-egr-wheel, .kw-egr-wheel > span {
   display: block;
@@ -118,14 +118,6 @@ const EXACT_GLYPH_REEL_CSS = `
 }
 .kw-egr-wheel > span::before {
   content: attr(data-digit);
-}
-.kw-egr-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 `;
 
@@ -148,13 +140,28 @@ export function ExactGlyphReel({
   const [displayValue, setDisplayValue] = useState<string>(resolvedInitial);
   const [settled, setSettled] = useState<boolean>(true);
   const [rollEpoch, setRollEpoch] = useState<number>(0);
-  const [baselineRect, setBaselineRect] = useState<GlyphBaselineRect | null>(null);
 
-  const reelHostRef = useRef<HTMLSpanElement | null>(null);
+  const slotRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const glyphTextRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const overlayRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const prevValuePropRef = useRef<string>(resolvedInitial);
 
   const safeFontSize = clamp(Number(fontSizePx) || 44, 24, 72);
   const safeDuration = clamp(Number(durationMs) || 620, 180, 900);
+
+  const tokens = React.useMemo(() => {
+    let digitOrder = 0;
+    return Array.from(displayValue, (ch, charIndex) => {
+      const isDigit = /\d/.test(ch);
+      const order = isDigit ? digitOrder++ : -1;
+      return { ch, charIndex, isDigit, order };
+    });
+  }, [displayValue]);
+
+  const digitCount = React.useMemo(
+    () => tokens.reduce((count, item) => count + (item.isDigit ? 1 : 0), 0),
+    [tokens],
+  );
 
   useEffect(() => {
     const incoming = valueProp ?? presetValue ?? '$148,400';
@@ -165,171 +172,187 @@ export function ExactGlyphReel({
     }
   }, [valueProp, presetValue]);
 
-  const settleDom = useCallback(
-    (text: string) => {
-      cancelSharedReel(jobId);
-      const host = reelHostRef.current;
-      if (host) {
-        host.textContent = text;
-        host.setAttribute('data-glyph-settled', 'true');
+  const clearOverlayAndRestoreColor = useCallback(() => {
+    cancelSharedReel(jobId);
+    for (let i = 0; i < digitCount; i += 1) {
+      const overlay = overlayRefs.current[i];
+      if (overlay) {
+        overlay.replaceChildren();
       }
-      setSettled(true);
-    },
-    [jobId],
-  );
+      const slot = slotRefs.current[i];
+      if (slot) {
+        slot.setAttribute('data-glyph-settled', 'true');
+      }
+    }
+    setSettled(true);
+  }, [digitCount, jobId]);
 
-  const measureAndRunReel = useCallback(
-    (targetText: string, animate: boolean) => {
-      const host = reelHostRef.current;
-      if (!host || typeof document === 'undefined') return;
+  const measureSlotBaselines = useCallback((): Array<{
+    order: number;
+    digit: number;
+    slot: HTMLSpanElement;
+    overlay: HTMLSpanElement;
+    rect: GlyphViewportRect;
+    relX: number;
+    relY: number;
+    relWidth: number;
+    relHeight: number;
+  }> => {
+    if (typeof document === 'undefined') return [];
+    const range = document.createRange();
+    const measured: Array<{
+      order: number;
+      digit: number;
+      slot: HTMLSpanElement;
+      overlay: HTMLSpanElement;
+      rect: GlyphViewportRect;
+      relX: number;
+      relY: number;
+      relWidth: number;
+      relHeight: number;
+    }> = [];
 
-      settleDom(targetText);
+    for (let order = 0; order < digitCount; order += 1) {
+      const slot = slotRefs.current[order];
+      const textWrap = glyphTextRefs.current[order];
+      const overlay = overlayRefs.current[order];
+      if (!slot || !textWrap || !overlay) continue;
+      const textNode = textWrap.firstChild;
+      if (!textNode || textNode.nodeType !== Node.TEXT_NODE) continue;
 
-      const textNode = host.firstChild;
-      const hostRect = host.getBoundingClientRect();
-      if (!textNode || !hostRect.width || !hostRect.height) return;
+      range.selectNodeContents(textNode);
+      const digitRect = range.getBoundingClientRect();
+      const slotRect = slot.getBoundingClientRect();
+      if (digitRect.width <= 0 || digitRect.height <= 0) continue;
 
-      const computed = getComputedStyle(host);
+      const computed = getComputedStyle(slot);
       const cssWidth = Number.parseFloat(computed.width);
       const cssHeight = Number.parseFloat(computed.height);
-      const scaleX = cssWidth > 0 ? hostRect.width / cssWidth : 1;
-      const scaleY = cssHeight > 0 ? hostRect.height / cssHeight : 1;
+      const scaleX = cssWidth > 0 ? slotRect.width / cssWidth : 1;
+      const scaleY = cssHeight > 0 ? slotRect.height / cssHeight : 1;
 
-      const range = document.createRange();
-      const digits: GlyphDigitMetric[] = [];
-      for (let index = 0; index < targetText.length; index += 1) {
-        const ch = targetText[index]!;
-        if (!/\d/.test(ch)) continue;
-        range.setStart(textNode, index);
-        range.setEnd(textNode, index + 1);
-        const bounds = range.getBoundingClientRect();
-        if (bounds.width > 0 && bounds.height > 0) {
-          digits.push({
-            index,
-            digit: Number(ch),
-            x: round4((bounds.left - hostRect.left) / scaleX),
-            y: round4((bounds.top - hostRect.top) / scaleY),
-            width: round4(bounds.width / scaleX),
-            height: round4(bounds.height / scaleY),
-          });
-        }
-      }
-
-      const baseline: GlyphBaselineRect = {
-        width: round4(hostRect.width / scaleX),
-        height: round4(hostRect.height / scaleY),
-        x: round4(hostRect.left),
-        y: round4(hostRect.top),
-        scaleX: round4(scaleX),
-        scaleY: round4(scaleY),
-        digits,
+      const baseline: GlyphViewportRect = {
+        x: round4(digitRect.x),
+        y: round4(digitRect.y),
+        width: round4(digitRect.width),
+        height: round4(digitRect.height),
       };
-      host.setAttribute('data-glyph-baseline-rect', JSON.stringify(baseline));
-      setBaselineRect(baseline);
+      slot.setAttribute('data-glyph-baseline-rect', JSON.stringify(baseline));
 
-      if (!animate || reducedMotion || document.hidden || digits.length === 0) {
+      const rawDigit = Number(slot.getAttribute('data-glyph-digit') ?? '0');
+      measured.push({
+        order,
+        digit: Number.isFinite(rawDigit) ? rawDigit : 0,
+        slot,
+        overlay,
+        rect: baseline,
+        relX: round4((digitRect.left - slotRect.left) / scaleX),
+        relY: round4((digitRect.top - slotRect.top) / scaleY),
+        relWidth: round4(digitRect.width / scaleX),
+        relHeight: round4(digitRect.height / scaleY),
+      });
+    }
+
+    return measured;
+  }, [digitCount]);
+
+  const syncAndMaybeRoll = useCallback(
+    (animate: boolean) => {
+      clearOverlayAndRestoreColor();
+      const metrics = measureSlotBaselines();
+      if (
+        !animate ||
+        reducedMotion ||
+        typeof document === 'undefined' ||
+        document.hidden ||
+        metrics.length === 0
+      ) {
         return;
       }
 
-      // Build exact-rect overlay using CSS ::before pseudo-elements (zero extra visible text nodes).
-      const accessible = document.createElement('span');
-      accessible.className = 'kw-egr-sr';
-      accessible.textContent = targetText;
+      const tracks = metrics.map((item) => {
+        const turns = 12 + item.order * 2;
+        const first = (item.digit + 20 - turns) % 10;
 
-      const base = document.createElement('span');
-      base.className = 'kw-egr-base';
-      base.setAttribute('aria-hidden', 'true');
-      const digitIndexSet = new Set(digits.map((item) => item.index));
-      for (let index = 0; index < targetText.length; index += 1) {
-        const character = targetText[index]!;
-        if (digitIndexSet.has(index)) {
-          const gap = document.createElement('span');
-          gap.className = 'kw-egr-hole';
-          gap.textContent = character;
-          base.append(gap);
-        } else {
-          base.append(character);
-        }
-      }
-
-      const overlay = document.createElement('span');
-      overlay.className = 'kw-egr-display';
-      overlay.setAttribute('aria-hidden', 'true');
-
-      const tracks = digits.map((metric, order) => {
-        const turns = 12 + order * 2;
-        const first = (metric.digit + 20 - turns) % 10;
-        const slot = document.createElement('span');
-        slot.className = 'kw-egr-slot';
-        slot.style.left = `${(metric.x - 1).toFixed(4)}px`;
-        slot.style.top = `${metric.y.toFixed(4)}px`;
-        slot.style.width = `${(metric.width + 2).toFixed(4)}px`;
-        slot.style.height = `${metric.height.toFixed(4)}px`;
+        item.slot.setAttribute('data-glyph-settled', 'false');
+        item.overlay.style.left = `${(item.relX - 1).toFixed(4)}px`;
+        item.overlay.style.top = `${item.relY.toFixed(4)}px`;
+        item.overlay.style.width = `${(item.relWidth + 2).toFixed(4)}px`;
+        item.overlay.style.height = `${item.relHeight.toFixed(4)}px`;
 
         const wheel = document.createElement('span');
         wheel.className = 'kw-egr-wheel';
         for (let turn = 0; turn <= turns; turn += 1) {
           const face = document.createElement('span');
           face.setAttribute('data-digit', String((first + turn) % 10));
-          face.style.height = `${metric.height.toFixed(4)}px`;
-          face.style.lineHeight = `${metric.height.toFixed(4)}px`;
+          face.style.height = `${item.relHeight.toFixed(4)}px`;
+          face.style.lineHeight = `${item.relHeight.toFixed(4)}px`;
           face.style.paddingLeft = '1px';
           wheel.append(face);
         }
-        slot.append(wheel);
-        overlay.append(slot);
+        item.overlay.replaceChildren(wheel);
+
         return {
           wheel,
-          travel: turns * metric.height,
-          delay: order * 24,
+          travel: turns * item.relHeight,
+          delay: item.order * 24,
         };
       });
 
-      host.replaceChildren(accessible, base, overlay);
-      host.setAttribute('data-glyph-settled', 'false');
       setSettled(false);
-
       scheduleSharedReel(jobId, {
         startedAt: performance.now(),
         durationMs: safeDuration,
         tracks,
         onSettle: () => {
-          settleDom(targetText);
+          clearOverlayAndRestoreColor();
+          measureSlotBaselines();
         },
       });
     },
-    [jobId, reducedMotion, safeDuration, settleDom],
+    [clearOverlayAndRestoreColor, jobId, measureSlotBaselines, reducedMotion, safeDuration],
   );
 
   useIsomorphicLayoutEffect(() => {
-    measureAndRunReel(displayValue, rollEpoch > 0 && !reducedMotion);
+    slotRefs.current.length = digitCount;
+    glyphTextRefs.current.length = digitCount;
+    overlayRefs.current.length = digitCount;
+    syncAndMaybeRoll(rollEpoch > 0 && !reducedMotion);
     return () => {
       cancelSharedReel(jobId);
     };
-  }, [displayValue, rollEpoch, safeFontSize, tabularMono, reducedMotion, measureAndRunReel, jobId]);
+  }, [displayValue, digitCount, rollEpoch, safeFontSize, tabularMono, reducedMotion, syncAndMaybeRoll, jobId]);
 
   useEffect(() => {
-    if (typeof document === 'undefined' || !document.fonts?.ready) return;
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const remeasure = () => {
+      measureSlotBaselines();
+    };
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('scroll', remeasure, { passive: true });
     let active = true;
-    void document.fonts.ready.then(() => {
-      if (active) measureAndRunReel(displayValue, false);
-    });
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (active) remeasure();
+      });
+    }
     return () => {
       active = false;
+      window.removeEventListener('resize', remeasure);
+      window.removeEventListener('scroll', remeasure);
     };
-  }, [displayValue, measureAndRunReel]);
+  }, [measureSlotBaselines]);
 
   const handleSelectPreset = (nextVal: string) => {
     setDisplayValue(nextVal);
     setRollEpoch((n) => n + 1);
   };
 
-  const baselineJson = baselineRect ? JSON.stringify(baselineRect) : '';
-
   return (
     <section
       data-eu-id={euId}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
+      data-glyph-value={displayValue}
       className="kw-root"
       aria-label="Exact-Glyph-Rect 零畸变数字滚轮"
       style={{
@@ -397,12 +420,8 @@ export function ExactGlyphReel({
         }}
       >
         <span
-          ref={reelHostRef}
-          className="kw-egr-value"
-          data-kaiwu-glyph-reel="true"
-          data-glyph-value={displayValue}
-          data-glyph-settled={settled ? 'true' : 'false'}
-          data-glyph-baseline-rect={baselineJson}
+          className="kw-egr-readout"
+          aria-label={displayValue}
           style={{
             fontFamily: tabularMono ? 'var(--kw-font-mono)' : 'var(--kw-font-sans)',
             fontSize: `clamp(24px, 11vw, ${safeFontSize}px)`,
@@ -413,7 +432,40 @@ export function ExactGlyphReel({
             color: 'var(--kw-ink)',
           }}
         >
-          {displayValue}
+          {tokens.map((token) =>
+            token.isDigit ? (
+              <span
+                key={`d-${token.charIndex}`}
+                ref={(el) => {
+                  slotRefs.current[token.order] = el;
+                }}
+                className="kw-egr-slot-host"
+                data-kaiwu-glyph-reel="true"
+                data-glyph-digit={token.ch}
+                data-glyph-settled={settled ? 'true' : 'false'}
+              >
+                <span
+                  ref={(el) => {
+                    glyphTextRefs.current[token.order] = el;
+                  }}
+                  className="kw-egr-glyph-text"
+                >
+                  {token.ch}
+                </span>
+                <span
+                  ref={(el) => {
+                    overlayRefs.current[token.order] = el;
+                  }}
+                  className="kw-egr-overlay"
+                  aria-hidden="true"
+                />
+              </span>
+            ) : (
+              <span key={`s-${token.charIndex}`} className="kw-egr-sep">
+                {token.ch}
+              </span>
+            ),
+          )}
         </span>
       </div>
 

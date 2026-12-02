@@ -392,12 +392,16 @@ describe('@kaiwu/registry', () => {
   });
 
   it('validates all 6 harvested flagship primitives and pure engines', () => {
-    // 1. ExactGlyphReel
+    // 1. ExactGlyphReel (per-digit slot with data-kaiwu-glyph-reel and single text node)
     const reelHtml = renderToStaticMarkup(
       React.createElement(ExactGlyphReel, { value: '$148,400', reducedMotion: true }),
     );
-    expect(reelHtml).toContain('data-kaiwu-glyph-reel="true"');
-    expect(reelHtml).toContain('$148,400');
+    expect(reelHtml).toContain('data-glyph-value="$148,400"');
+    const slotMatches = reelHtml.match(/data-kaiwu-glyph-reel="true"/g) ?? [];
+    expect(slotMatches).toHaveLength(6);
+    expect(reelHtml).toContain('data-glyph-digit="1"');
+    expect(reelHtml).toContain('data-glyph-digit="8"');
+    expect(reelHtml).toContain('class="kw-egr-glyph-text">4</span>');
 
     // 2. SegmentedArcGauge
     const segArcs = computeSegmentedArcs([
