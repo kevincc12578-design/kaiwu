@@ -153,6 +153,30 @@ import { NOTHING_STYLES_CSS } from './components/nothing-dot-hud/styles.js';
 import { RAUNO_TOKENS_REQUIRED, raunoCraftLabManifest } from './components/rauno-craft-lab/manifest.js';
 import { RaunoCraftLab } from './components/rauno-craft-lab/index.js';
 import { RAUNO_STYLES_CSS } from './components/rauno-craft-lab/styles.js';
+import { AMIE_TOKENS_REQUIRED, amieCollabWorkspaceManifest } from './components/amie-collab-workspace/manifest.js';
+import { AmieCollabWorkspace } from './components/amie-collab-workspace/index.js';
+import { AMIE_STYLES_CSS } from './components/amie-collab-workspace/styles.js';
+import { WEEKSYNC_TOKENS_REQUIRED, weeksyncPaperWorkspaceManifest } from './components/weeksync-paper-workspace/manifest.js';
+import { WeeksyncPaperWorkspace } from './components/weeksync-paper-workspace/index.js';
+import { WEEKSYNC_STYLES_CSS } from './components/weeksync-paper-workspace/styles.js';
+import { DAYLIGHT_TOKENS_REQUIRED, daylightEinkWorkspaceManifest } from './components/daylight-eink-workspace/manifest.js';
+import { DaylightEinkWorkspace } from './components/daylight-eink-workspace/index.js';
+import { DAYLIGHT_STYLES_CSS } from './components/daylight-eink-workspace/styles.js';
+import { KNOB_TOKENS_REQUIRED, knobHardwareShowcaseManifest } from './components/knob-hardware-showcase/manifest.js';
+import { KnobHardwareShowcase } from './components/knob-hardware-showcase/index.js';
+import { KNOB_STYLES_CSS } from './components/knob-hardware-showcase/styles.js';
+import { NOGOOD_TOKENS_REQUIRED, nogoodBrutalSiteManifest } from './components/nogood-brutal-site/manifest.js';
+import { NogoodBrutalSite } from './components/nogood-brutal-site/index.js';
+import { NOGOOD_STYLES_CSS } from './components/nogood-brutal-site/styles.js';
+import { FLUXBEAM_TOKENS_REQUIRED, fluxbeamKinetixWorkspaceManifest } from './components/fluxbeam-kinetix-workspace/manifest.js';
+import { FluxbeamKinetixWorkspace } from './components/fluxbeam-kinetix-workspace/index.js';
+import { FLUXBEAM_STYLES_CSS } from './components/fluxbeam-kinetix-workspace/styles.js';
+import { DATA_CHARTS_TOKENS_REQUIRED, dataChartsGalleryManifest } from './components/data-charts-gallery/manifest.js';
+import { DataChartsGallery } from './components/data-charts-gallery/index.js';
+import { DATA_CHARTS_STYLES_CSS } from './components/data-charts-gallery/styles.js';
+import { LIVE_ACTIVITIES_TOKENS_REQUIRED, liveActivitiesWallManifest } from './components/live-activities-wall/manifest.js';
+import { LiveActivitiesWall } from './components/live-activities-wall/index.js';
+import { LIVE_ACTIVITIES_STYLES_CSS } from './components/live-activities-wall/styles.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -204,7 +228,49 @@ export * from './components/nothing-dot-hud/nothing-theme.js';
 export * from './components/nothing-dot-hud/nothing-data.js';
 export * from './components/rauno-craft-lab/rauno-theme.js';
 export * from './components/rauno-craft-lab/rauno-data.js';
-// Both themes define the same palette and layout helpers.
+export * from './components/amie-collab-workspace/amie-theme.js';
+export * from './components/amie-collab-workspace/amie-data.js';
+export * from './components/weeksync-paper-workspace/weeksync-theme.js';
+export * from './components/weeksync-paper-workspace/weeksync-data.js';
+export * from './components/daylight-eink-workspace/daylight-theme.js';
+export * from './components/daylight-eink-workspace/daylight-data.js';
+export * from './components/knob-hardware-showcase/knob-theme.js';
+export * from './components/knob-hardware-showcase/knob-data.js';
+export * from './components/nogood-brutal-site/nogood-theme.js';
+export * from './components/nogood-brutal-site/nogood-data.js';
+export * from './components/fluxbeam-kinetix-workspace/fluxbeam-theme.js';
+export * from './components/fluxbeam-kinetix-workspace/fluxbeam-data.js';
+export {
+  DATA_CHARTS_THEME_CSS, DATA_CHARTS_TOKENS,
+  LAYOUTS as DATA_CHARTS_LAYOUTS, PALETTES as DATA_CHARTS_PALETTES, PALETTE_IDS as DATA_CHARTS_PALETTE_IDS,
+  isLayout as isDataChartsLayout, isPalette as isDataChartsPalette,
+  type Layout as DataChartsLayout, type Palette as DataChartsPalette,
+} from './components/data-charts-gallery/data-charts-theme.js';
+export {
+  NARRATIVE as DATA_CHARTS_NARRATIVE, HOURS as DATA_CHARTS_HOURS, TOTAL as DATA_CHARTS_TOTAL, PEAK as DATA_CHARTS_PEAK,
+  thousands as formatDataChartsThousands, CONTOUR_VERTICES, AUTO_INTERVAL_MS,
+  FAMILIES as DATA_CHARTS_FAMILIES, FAMILY_IDS as DATA_CHARTS_FAMILY_IDS, FILTERS as DATA_CHARTS_FILTERS,
+  CHARTS as DATA_CHARTS_LIST, chartSpec,
+  type Family as DataChartsFamily, type Category as DataChartsCategory, type Chart as DataChartsItem, type ChartKey,
+} from './components/data-charts-gallery/data-charts-data.js';
+export {
+  LIVE_ACTIVITIES_THEME_CSS, LIVE_ACTIVITIES_TOKENS,
+  LAYOUTS as LIVE_ACTIVITIES_LAYOUTS, PALETTES as LIVE_ACTIVITIES_PALETTES, PALETTE_IDS as LIVE_ACTIVITIES_PALETTE_IDS,
+  isLayout as isLiveActivitiesLayout, isPalette as isLiveActivitiesPalette,
+  type Layout as LiveActivitiesLayout, type Palette as LiveActivitiesPalette,
+} from './components/live-activities-wall/live-activities-theme.js';
+export {
+  NARRATIVE as LIVE_ACTIVITIES_NARRATIVE, FAMILIES as LIVE_ACTIVITIES_FAMILIES, FAMILY_IDS as LIVE_ACTIVITIES_FAMILY_IDS,
+  FILTERS as LIVE_ACTIVITIES_FILTERS, ACTIVITIES as LIVE_ACTIVITIES_LIST, TRACKS as LIVE_ACTIVITIES_TRACKS,
+  ORDER as LIVE_ACTIVITIES_ORDER, STOPS as LIVE_ACTIVITIES_STOPS, CADENCE as LIVE_ACTIVITIES_CADENCE,
+  RAIN as LIVE_ACTIVITIES_RAIN, INITIAL as LIVE_ACTIVITIES_INITIAL, mmss as formatLiveActivityMmss,
+  changeTrack as changeLiveActivityTrack, advance as advanceLiveActivityTelemetry,
+  flightFraction, rideFraction, readings as liveActivityReadings, pills as liveActivityPills, snapshot as liveActivitySnapshot,
+  type Family as LiveActivitiesFamily, type Category as LiveActivitiesCategory, type Activity as LiveActivityItem,
+  type Telemetry as LiveActivitiesTelemetry,
+} from './components/live-activities-wall/live-activities-data.js';
+// Disambiguate shared helper exports across self-contained shell themes and data modules.
+export type { Route } from './components/kinetix-compute-studio/kinetix-data.js';
 export { PALETTE_IDS, LAYOUT_IDS, PALETTES, isPalette, isLayout } from './components/kinetix-compute-studio/kinetix-theme.js';
 export {
   PALETTE_IDS as UI_MOMENTS_PALETTE_IDS, LAYOUT_IDS as UI_MOMENTS_LAYOUT_IDS, PALETTES as UI_MOMENTS_PALETTES,
@@ -303,6 +369,30 @@ export {
   RAUNO_TOKENS_REQUIRED,
   RAUNO_STYLES_CSS,
   raunoCraftLabManifest,
+  AMIE_TOKENS_REQUIRED,
+  AMIE_STYLES_CSS,
+  amieCollabWorkspaceManifest,
+  WEEKSYNC_TOKENS_REQUIRED,
+  WEEKSYNC_STYLES_CSS,
+  weeksyncPaperWorkspaceManifest,
+  DAYLIGHT_TOKENS_REQUIRED,
+  DAYLIGHT_STYLES_CSS,
+  daylightEinkWorkspaceManifest,
+  KNOB_TOKENS_REQUIRED,
+  KNOB_STYLES_CSS,
+  knobHardwareShowcaseManifest,
+  NOGOOD_TOKENS_REQUIRED,
+  NOGOOD_STYLES_CSS,
+  nogoodBrutalSiteManifest,
+  FLUXBEAM_TOKENS_REQUIRED,
+  FLUXBEAM_STYLES_CSS,
+  fluxbeamKinetixWorkspaceManifest,
+  DATA_CHARTS_TOKENS_REQUIRED,
+  DATA_CHARTS_STYLES_CSS,
+  dataChartsGalleryManifest,
+  LIVE_ACTIVITIES_TOKENS_REQUIRED,
+  LIVE_ACTIVITIES_STYLES_CSS,
+  liveActivitiesWallManifest,
   computeSegmentedArcs,
   KINETIC_LOADER_MODELS,
   exportLoaderCssKeyframes,
@@ -352,6 +442,14 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   raycastCommandHudManifest,
   nothingDotHudManifest,
   raunoCraftLabManifest,
+  amieCollabWorkspaceManifest,
+  weeksyncPaperWorkspaceManifest,
+  daylightEinkWorkspaceManifest,
+  knobHardwareShowcaseManifest,
+  nogoodBrutalSiteManifest,
+  fluxbeamKinetixWorkspaceManifest,
+  dataChartsGalleryManifest,
+  liveActivitiesWallManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -398,6 +496,14 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/raycast-command-hud': RaycastCommandHud,
   '@kaiwu/nothing-dot-hud': NothingDotHud,
   '@kaiwu/rauno-craft-lab': RaunoCraftLab,
+  '@kaiwu/amie-collab-workspace': AmieCollabWorkspace,
+  '@kaiwu/weeksync-paper-workspace': WeeksyncPaperWorkspace,
+  '@kaiwu/daylight-eink-workspace': DaylightEinkWorkspace,
+  '@kaiwu/knob-hardware-showcase': KnobHardwareShowcase,
+  '@kaiwu/nogood-brutal-site': NogoodBrutalSite,
+  '@kaiwu/fluxbeam-kinetix-workspace': FluxbeamKinetixWorkspace,
+  '@kaiwu/data-charts-gallery': DataChartsGallery,
+  '@kaiwu/live-activities-wall': LiveActivitiesWall,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -425,6 +531,14 @@ export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
   '@kaiwu/raycast-command-hud': RAYCAST_STYLES_CSS,
   '@kaiwu/nothing-dot-hud': NOTHING_STYLES_CSS,
   '@kaiwu/rauno-craft-lab': RAUNO_STYLES_CSS,
+  '@kaiwu/amie-collab-workspace': AMIE_STYLES_CSS,
+  '@kaiwu/weeksync-paper-workspace': WEEKSYNC_STYLES_CSS,
+  '@kaiwu/daylight-eink-workspace': DAYLIGHT_STYLES_CSS,
+  '@kaiwu/knob-hardware-showcase': KNOB_STYLES_CSS,
+  '@kaiwu/nogood-brutal-site': NOGOOD_STYLES_CSS,
+  '@kaiwu/fluxbeam-kinetix-workspace': FLUXBEAM_STYLES_CSS,
+  '@kaiwu/data-charts-gallery': DATA_CHARTS_STYLES_CSS,
+  '@kaiwu/live-activities-wall': LIVE_ACTIVITIES_STYLES_CSS,
 };
 
 export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
@@ -521,4 +635,12 @@ export {
   RaycastCommandHud,
   NothingDotHud,
   RaunoCraftLab,
+  AmieCollabWorkspace,
+  WeeksyncPaperWorkspace,
+  DaylightEinkWorkspace,
+  KnobHardwareShowcase,
+  NogoodBrutalSite,
+  FluxbeamKinetixWorkspace,
+  DataChartsGallery,
+  LiveActivitiesWall,
 };

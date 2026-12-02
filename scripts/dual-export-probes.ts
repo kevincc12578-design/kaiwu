@@ -160,6 +160,38 @@ export const dialogLayoutProbes = {
     prefix: 'rn', reportFile: 'rauno-dual-bench.json', anchor: '#rn-hero-title', trigger: '#rn-curves-trigger',
     layouts: ['spotlight', 'compact'], legacy: dialogProbe('.rn-topbar', '#openInspectorBtn', '#inspectorDialog[open]'),
   }),
+  'v34-amie-collab': dialogLayoutProbe({
+    prefix: 'am', reportFile: 'amie-dual-bench.json', anchor: '#am-workspace-title', trigger: '#am-new-block-trigger',
+    layouts: ['planner', 'compact'], legacy: dialogProbe('.am-topbar', '#openEventBtn', '#eventDialog[open]'),
+  }),
+  'v34-weeksync-paper': dialogLayoutProbe({
+    prefix: 'ws', reportFile: 'weeksync-dual-bench.json', anchor: '#ws-workspace-title', trigger: '#ws-schedule-trigger',
+    layouts: ['days', 'compact'], legacy: dialogProbe('.paper-title', '#openNewTaskBtn', '#taskDialog[open]'),
+  }),
+  'v34-daylight-eink': dialogLayoutProbe({
+    prefix: 'dl', reportFile: 'daylight-dual-bench.json', anchor: '#dl-workspace-title', trigger: '#dl-annotate-trigger',
+    layouts: ['analytics', 'compact'], legacy: dialogProbe('.dl-topbar', '#openNoteBtn', '#dlDialog[open]'),
+  }),
+  'v34-knob-hardware': dialogLayoutProbe({
+    prefix: 'kb', reportFile: 'knob-dual-bench.json', anchor: '#kb-hero-title', trigger: '#kb-order-trigger',
+    layouts: ['specs', 'compact'], legacy: dialogProbe('#kbHeroTitle', '#kbOrderBtn', '#kbDialog[open]'),
+  }),
+  'v34-nogood-brutal': dialogLayoutProbe({
+    prefix: 'ng', reportFile: 'nogood-dual-bench.json', anchor: '#ng-hero-title', trigger: '#ng-cart-trigger',
+    layouts: ['manifesto', 'compact'], legacy: dialogProbe('#ngHeroTitle', '#ngCartBtn', '#ngDialog[open]'),
+  }),
+  'fluxbeam-kinetix': dialogLayoutProbe({
+    prefix: 'fb', reportFile: 'fluxbeam-dual-bench.json', anchor: '#fb-workspace-title', trigger: '#fb-links-trigger',
+    layouts: ['focus', 'compact'], legacy: dialogProbe('#peer-name', '#all-links', '#sheet[open]'),
+  }),
+  'v34-data-charts-12': dialogLayoutProbe({
+    prefix: 'dc', reportFile: 'data-charts-dual-bench.json', anchor: '#dc-gallery-title', trigger: '#dc-specs-trigger',
+    layouts: ['spotlight', 'compact'], legacy: dialogProbe('.dc-title', '#openInspectorBtn', '#inspectorDialog[open]'),
+  }),
+  'v34-live-activities': dialogLayoutProbe({
+    prefix: 'la', reportFile: 'live-activities-dual-bench.json', anchor: '#la-wall-title', trigger: '#la-specs-trigger',
+    layouts: ['focus', 'compact'], legacy: dialogProbe('.la-title', '#openInspectorBtn', '#inspectorDialog[open]'),
+  }),
 };
 
 export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {

@@ -44,7 +44,15 @@ const themeSelectors = {
   'v34-raycast-cmd': '#ry-theme-toggle',
   'v34-nothing-dot': '#nd-theme-toggle',
   'v34-rauno-craft': '#rn-theme-toggle',
-};
+  'v34-amie-collab': '#am-theme-toggle',
+  'v34-weeksync-paper': '#ws-theme-toggle',
+  'v34-daylight-eink': '#dl-theme-toggle',
+  'v34-knob-hardware': '#kb-theme-toggle',
+  'v34-nogood-brutal': '#ng-theme-toggle',
+  'fluxbeam-kinetix': '#fb-theme-toggle',
+  'v34-data-charts-12': '#dc-theme-toggle',
+  'v34-live-activities': '#la-theme-toggle',
+} satisfies Record<Exclude<FlagshipId, typeof veltrixId>, string>;
 
 const batch2Interactions = {
   [codeXrId]: {
@@ -395,7 +403,9 @@ async function interactiveShot(page: Page, id: FlagshipId) {
   } else if (id === codeXrId || id === havenId || id === refractId) {
     await openBatch2Dialog(page, id);
   } else {
-    await dialogLayoutProbes[id].interact(page);
+    const probe = dialogLayoutProbes[id];
+    await probe.interact(page);
+    assert.equal(await page.locator(probe.dialog).count(), 1, `${id} interactive shot requires one open dialog`);
   }
 }
 

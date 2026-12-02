@@ -1,1160 +1,1766 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-data-charts-12",
-  "revision": "v34-0001",
-  "title": "v3.4 · One Dataset 十二幅动态图谱",
+  "revision": "v36-0001",
+  "title": "One Dataset · 十二幅动态图谱",
   "activeDomains": [
     "uiux",
-    "web"
+    "web",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
   "recipeId": "tactile-editorial",
-  "rootId": "eu_L0_dc_kit",
+  "rootId": "eu_L0_dc_gallery",
+  "flagshipSemantics": {
+    "domain": "时间序列的视觉编码与数据比较",
+    "audience": "数据设计师、分析师与前端工程师",
+    "narrativeArc": [
+      "沿小时色谱阅读全天访客和晚间峰值。",
+      "切换四类图形，观察同一小时在不同编码间的轨迹。",
+      "对照单幅 JSON 规格并导出图集索引。"
+    ],
+    "artDirectionThesis": "在深靛色刻度纸上保留昼夜色谱，以单一色序连接柱、弧、点云与面积图。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 12,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L3_dc_filters",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "family_segmented_control"
+      },
+      {
+        "slotEuId": "eu_L3_dc_total",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "total_readout"
+      },
+      {
+        "slotEuId": "eu_L3_dc_counter",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "counter_readout"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "eu_L0_dc_kit",
-      "name": "One Dataset 十二幅动态图谱",
+      "id": "eu_L0_dc_gallery",
+      "name": "昼夜访客图谱",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_dc_skip_entry",
         "eu_L1_dc_header",
-        "eu_L1_dc_matrix",
-        "eu_L1_dc_taxonomy",
-        "eu_L3_dc_inspector_dialog"
+        "eu_L1_dc_stage",
+        "eu_L1_dc_index",
+        "eu_L1_dc_dialog",
+        "eu_L1_dc_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-dc-bg",
-        "atom-dc-font-body",
-        "atom-dc-font-h1",
-        "atom-dc-font-mono",
-        "atom-dc-gold",
-        "atom-dc-ink",
-        "atom-dc-muted",
-        "ev-v34-source"
+        "dc.bg",
+        "dc.ink",
+        "dc.font-body",
+        "dc.gutter",
+        "dc.gap",
+        "dc.evidence.legacy",
+        "dc.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_dc_skip_entry",
-      "name": "跳至十二幅动态图谱",
-      "level": "L1",
-      "parentId": "eu_L0_dc_kit",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
+      "assertions": [],
+      "contentBrief": {
+        "intent": "追踪同一批访客在十二种视觉编码中的位置。",
+        "domainEntities": [
+          "昼夜访客图谱",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.gallery"
       },
-      "assertions": []
+      "componentRef": {
+        "registryId": "@kaiwu/data-charts-gallery",
+        "versionRange": "^3.6.0",
+        "variant": "gallery",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "midnight-spectrum",
+          "layout": "gallery"
+        }
+      }
     },
     {
       "id": "eu_L1_dc_header",
-      "name": "顶部标题与变形模式栏",
+      "name": "图谱展馆入口",
       "level": "L1",
-      "parentId": "eu_L0_dc_kit",
+      "parentId": "eu_L0_dc_gallery",
       "childrenIds": [
-        "eu_L3_dc_nav_tabs",
-        "eu_L4_dc_mode_ctrl"
+        "eu_L2_dc_masthead",
+        "eu_L2_dc_controls"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.line",
+        "dc.font-body"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "提供数据标题、阅读方式与浏览工具。",
+        "domainEntities": [
+          "图谱展馆入口",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.header"
+      }
     },
     {
-      "id": "eu_L3_dc_nav_tabs",
-      "name": "Chart Family Filter",
+      "id": "eu_L2_dc_masthead",
+      "name": "昼夜数据标题与摘要",
       "level": "L2",
       "parentId": "eu_L1_dc_header",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.brand",
+      "role": "heading",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.title-size",
+        "dc.muted",
+        "dc.narrative.gallery_title",
+        "dc.narrative.dataset_summary"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "交代这一天的观察单位及总共十二种编码。",
+        "domainEntities": [
+          "昼夜数据标题与摘要",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.masthead"
+      }
     },
     {
-      "id": "eu_L4_dc_mode_ctrl",
-      "name": "自动变形与慢放控制栏",
+      "id": "eu_L2_dc_controls",
+      "name": "图谱播放与筛选栏",
       "level": "L2",
       "parentId": "eu_L1_dc_header",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "childrenIds": [
+        "eu_L3_dc_filters",
+        "eu_L3_dc_clock",
+        "eu_L3_dc_specs"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "toolbar",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.raised",
+        "dc.line",
+        "dc.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在图表家族、时间倍率和规格检查之间切换。",
+        "domainEntities": [
+          "图谱播放与筛选栏",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.controls"
+      }
     },
     {
-      "id": "eu_L1_dc_matrix",
-      "name": "One Dataset 12 Dynamic Charts Stage",
+      "id": "eu_L3_dc_filters",
+      "name": "编码家族筛选",
+      "level": "L3",
+      "parentId": "eu_L2_dc_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "dc.accent",
+        "dc.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按笛卡尔、极坐标、分布或层级检索图形。",
+        "domainEntities": [
+          "编码家族筛选",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.filters"
+      }
+    },
+    {
+      "id": "eu_L3_dc_clock",
+      "name": "图形变换时钟",
+      "level": "L3",
+      "parentId": "eu_L2_dc_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "dc.tempo",
+        "dc.slow-scale"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "暂停巡演或将轮廓补间与停留时间降至四分之一速度。",
+        "domainEntities": [
+          "图形变换时钟",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.clock"
+      }
+    },
+    {
+      "id": "eu_L3_dc_specs",
+      "name": "当前图表规格入口",
+      "level": "L3",
+      "parentId": "eu_L2_dc_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "dc.accent",
+        "dc.raised"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开当前图形的数据、家族与编码规格。",
+        "domainEntities": [
+          "当前图表规格入口",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.specs"
+      }
+    },
+    {
+      "id": "eu_L1_dc_stage",
+      "name": "昼夜访客编码舞台",
       "level": "L1",
-      "parentId": "eu_L0_dc_kit",
+      "parentId": "eu_L0_dc_gallery",
       "childrenIds": [
-        "eu_L1_dc_matrix__grp_1",
-        "eu_L1_dc_matrix__grp_2"
+        "eu_L2_dc_hero_morph",
+        "eu_L2_dc_matrix_band"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "narrative.stage",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.gap",
+        "dc.ease",
+        "dc.evidence.legacy"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "同步主图、图集选择与三种展览布局。",
+        "domainEntities": [
+          "昼夜访客编码舞台",
+          "小时访客"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.stage"
+      }
     },
     {
-      "id": "eu_L3_dc_c01",
-      "name": "01 · 柱状对比图 (Column)",
+      "id": "eu_L2_dc_hero_morph",
+      "name": "二十四小时轮廓变形主图",
+      "level": "L2",
+      "parentId": "eu_L1_dc_stage",
+      "childrenIds": [
+        "eu_L3_dc_plot",
+        "eu_L3_dc_total",
+        "eu_L3_dc_counter"
+      ],
+      "nodeKind": "narrative.hero",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "dc.panel",
+        "dc.radius",
+        "dc.plot-height",
+        "dc.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按小时保持数据标识及颜色，在各种编码间补间闭合轮廓。",
+        "domainEntities": [
+          "二十四小时轮廓变形主图",
+          "小时访客"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "dc.hero_morph",
+        "lockRationale": "主图的小时顺序、轮廓对应关系和标尺必须共同保持。"
+      }
+    },
+    {
+      "id": "eu_L3_dc_plot",
+      "name": "昼夜色谱与小时引线",
       "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
+      "parentId": "eu_L2_dc_hero_morph",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.chart_panel",
+      "role": "img",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.grid",
+        "dc.track",
+        "dc.ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "读取每个标记的小时、访客量和坐标引线。",
+        "domainEntities": [
+          "昼夜色谱与小时引线",
+          "小时访客"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.plot"
+      }
     },
     {
-      "id": "eu_L3_dc_c02",
-      "name": "Line",
+      "id": "eu_L3_dc_total",
+      "name": "全天访客合计",
       "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
+      "parentId": "eu_L2_dc_hero_morph",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.ink",
+        "dc.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示由二十四个小时值求和得到的总量。",
+        "domainEntities": [
+          "全天访客合计",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.total"
+      }
     },
     {
-      "id": "eu_L3_dc_c03",
-      "name": "Area",
+      "id": "eu_L3_dc_counter",
+      "name": "当前图形序号",
       "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
+      "parentId": "eu_L2_dc_hero_morph",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.font-mono",
+        "dc.muted"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按全图集编号显示当前形态和图集长度。",
+        "domainEntities": [
+          "当前图形序号",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.counter"
+      }
     },
     {
-      "id": "eu_L3_dc_c04",
-      "name": "Rose",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
+      "id": "eu_L2_dc_matrix_band",
+      "name": "十二幅独立图表索引",
+      "level": "L2",
+      "parentId": "eu_L1_dc_stage",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "narrative.specimen_grid",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "dc.panel",
+        "dc.line",
+        "dc.gap",
+        "dc.radius",
+        "dc.evidence.spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用每幅图自身的缩略图选择主图或查看单图规格。",
+        "domainEntities": [
+          "十二幅独立图表索引",
+          "小时访客"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.matrix_band",
+        "lockRationale": "每幅缩略图须复用对应真实数据轮廓并独立接入检查器。"
+      }
     },
     {
-      "id": "eu_L3_dc_c05",
-      "name": "Radial bars",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c06",
-      "name": "Donut",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c07",
-      "name": "Bubbles",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c08",
-      "name": "Beeswarm",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c09",
-      "name": "Heatmap",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c10",
-      "name": "Treemap",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c11",
-      "name": "Ranked bars",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_dc_c12",
-      "name": "Waterfall",
-      "level": "L3",
-      "parentId": "eu_L1_dc_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_dc_taxonomy",
-      "name": "Chart Family Taxonomy and Dataset Export",
+      "id": "eu_L1_dc_index",
+      "name": "图表家族与数据导出",
       "level": "L1",
-      "parentId": "eu_L0_dc_kit",
+      "parentId": "eu_L0_dc_gallery",
       "childrenIds": [
-        "eu_L4_dc_filter_export",
-        "eu_L3_dc_catalog_array"
+        "eu_L2_dc_families",
+        "eu_L2_dc_export"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "narrative.chapter",
+      "role": "contentinfo",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.gutter",
+        "dc.line"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在四个编码家族间检索并导出当前选择。",
+        "domainEntities": [
+          "图表家族与数据导出",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.index"
+      }
     },
     {
-      "id": "eu_L4_dc_filter_export",
-      "name": "4 Visualization Families · 12 Verified Chart EUs",
+      "id": "eu_L2_dc_families",
+      "name": "四种编码家族摘要",
       "level": "L2",
-      "parentId": "eu_L1_dc_taxonomy",
+      "parentId": "eu_L1_dc_index",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "narrative.comparison_deck",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.raised",
+        "dc.muted"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "比较时间、周期、分布和贡献四种数据问题。",
+        "domainEntities": [
+          "四种编码家族摘要",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.families"
+      }
     },
     {
-      "id": "eu_L3_dc_catalog_array",
-      "name": "Cartesian Time-Series",
+      "id": "eu_L2_dc_export",
+      "name": "图表目录下载",
       "level": "L2",
-      "parentId": "eu_L1_dc_taxonomy",
+      "parentId": "eu_L1_dc_index",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.accent",
+        "dc.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将当前筛选范围中的图表规格下载为 CSV。",
+        "domainEntities": [
+          "图表目录下载",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "dc.export"
+      }
     },
     {
-      "id": "eu_L3_dc_inspector_dialog",
-      "name": "图表数据详情检视弹窗",
+      "id": "eu_L1_dc_dialog",
+      "name": "图表数据规格检查器",
       "level": "L1",
-      "parentId": "eu_L0_dc_kit",
+      "parentId": "eu_L0_dc_gallery",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.panel",
+        "dc.ink",
+        "dc.font-mono",
+        "dc.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "阅读当前编码的 JSON、原始小时数据及采样数。",
+        "domainEntities": [
+          "图表数据规格检查器",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.dialog"
+      }
     },
     {
-      "id": "eu_L1_dc_matrix__grp_1",
-      "name": "图谱上组 · 笛卡尔与极坐标 (01–06)",
-      "level": "L2",
-      "parentId": "eu_L1_dc_matrix",
-      "childrenIds": [
-        "eu_L3_dc_c01",
-        "eu_L3_dc_c02",
-        "eu_L3_dc_c03",
-        "eu_L3_dc_c04",
-        "eu_L3_dc_c05",
-        "eu_L3_dc_c06"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
+      "id": "eu_L1_dc_toast",
+      "name": "图表导出回执",
+      "level": "L1",
+      "parentId": "eu_L0_dc_gallery",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
       "templateSlot": null,
-      "rendered": false,
+      "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "dc.accent",
+        "dc.accent-ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/data_charts_12_video"
+            "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_dc_matrix__grp_2",
-      "name": "图谱下组 · 分布与层级 (07–12)",
-      "level": "L2",
-      "parentId": "eu_L1_dc_matrix",
-      "childrenIds": [
-        "eu_L3_dc_c07",
-        "eu_L3_dc_c08",
-        "eu_L3_dc_c09",
-        "eu_L3_dc_c10",
-        "eu_L3_dc_c11",
-        "eu_L3_dc_c12"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/data_charts_12_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示实际导出文件的范围与记录数量。",
+        "domainEntities": [
+          "图表导出回执",
+          "小时访客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "dc.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-dc-family",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_dc_filters",
+      "targetEuId": "eu_L1_dc_stage",
+      "label": "仅显示极坐标家族的三种编码。",
+      "evidenceRef": "dc.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_dc_filters\"] button:nth-of-type(3)",
+            "action": "click",
+            "expectAttr": "data-category",
+            "expectAttrValue": "polar"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-dc-clock",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_dc_clock",
+      "targetEuId": "eu_L1_dc_stage",
+      "label": "切换为四分之一时间倍率。",
+      "evidenceRef": "dc.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#dc-slow-toggle",
+            "action": "click",
+            "expectAttr": "data-speed",
+            "expectAttrValue": "0.25x"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-dc-donut",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_dc_matrix_band",
+      "targetEuId": "eu_L2_dc_hero_morph",
+      "label": "选中环图后主图切换至第六种编码。",
+      "evidenceRef": "dc.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_dc_filters\"] button:nth-of-type(1)",
+            "action": "click",
+            "expectAttr": "aria-selected",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#dc-select-06",
+            "action": "click",
+            "expectAttr": "data-chart-id",
+            "expectAttrValue": "06"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-dc-inspect",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_dc_specs",
+      "targetEuId": "eu_L1_dc_dialog",
+      "label": "打开当前标本的 JSON 规格。",
+      "evidenceRef": "dc.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#dc-specs-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-dc-return",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_dc_dialog",
+      "targetEuId": "eu_L3_dc_specs",
+      "label": "关闭规格视图并返回原触发按钮。",
+      "evidenceRef": "dc.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#dc-specs-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#dc-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#dc-specs-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-dc-bg": {
-        "atomId": "atom-dc-bg",
-        "name": "--dc-bg",
+      "dc.bg": {
+        "atomId": "dc.bg",
+        "name": "画布底色",
         "cssVar": "--dc-bg",
-        "value": "#050508",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#0c0d16",
+            "light": "#f4f1f9"
+          },
+          "ocean-telemetry": {
+            "dark": "#07151a",
+            "light": "#eef6f5"
+          },
+          "editorial-print": {
+            "dark": "#1a1718",
+            "light": "#f3efe8"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L0_dc_gallery"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-dc-font-body": {
-        "atomId": "atom-dc-font-body",
-        "name": "--dc-font-body",
-        "cssVar": "--dc-font-body",
-        "value": "13.5px",
+      "dc.panel": {
+        "atomId": "dc.panel",
+        "name": "展板底色",
+        "cssVar": "--dc-panel",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#131522",
+            "light": "#fffcff"
+          },
+          "ocean-telemetry": {
+            "dark": "#0e2027",
+            "light": "#fcfffe"
+          },
+          "editorial-print": {
+            "dark": "#252021",
+            "light": "#fffaf3"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L2_dc_hero_morph",
+          "eu_L2_dc_matrix_band",
+          "eu_L1_dc_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-dc-font-h1": {
-        "atomId": "atom-dc-font-h1",
-        "name": "--dc-font-h1",
-        "cssVar": "--dc-font-h1",
-        "value": "clamp(22px, 2.3vw, 31px)",
+      "dc.raised": {
+        "atomId": "dc.raised",
+        "name": "浮起表面",
+        "cssVar": "--dc-raised",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#1e2030",
+            "light": "#eae5f4"
+          },
+          "ocean-telemetry": {
+            "dark": "#18313a",
+            "light": "#ddedea"
+          },
+          "editorial-print": {
+            "dark": "#332b2d",
+            "light": "#eee5db"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L2_dc_controls",
+          "eu_L3_dc_specs",
+          "eu_L2_dc_families"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-dc-font-mono": {
-        "atomId": "atom-dc-font-mono",
-        "name": "--dc-font-mono",
-        "cssVar": "--dc-font-mono",
-        "value": "11px",
+      "dc.line": {
+        "atomId": "dc.line",
+        "name": "分隔线",
+        "cssVar": "--dc-line",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#393c50",
+            "light": "#c4bcd0"
+          },
+          "ocean-telemetry": {
+            "dark": "#344f59",
+            "light": "#aac4c1"
+          },
+          "editorial-print": {
+            "dark": "#504448",
+            "light": "#c7bcb0"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L1_dc_header",
+          "eu_L2_dc_controls",
+          "eu_L2_dc_matrix_band",
+          "eu_L1_dc_index"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-dc-gold": {
-        "atomId": "atom-dc-gold",
-        "name": "--dc-gold",
-        "cssVar": "--dc-gold",
-        "value": "#fbbc52",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_dc_kit"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/data_charts_12_video"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-dc-ink": {
-        "atomId": "atom-dc-ink",
-        "name": "--dc-ink",
+      "dc.ink": {
+        "atomId": "dc.ink",
+        "name": "正文墨色",
         "cssVar": "--dc-ink",
-        "value": "#f6f7fb",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#f6f4ff",
+            "light": "#201d32"
+          },
+          "ocean-telemetry": {
+            "dark": "#ecfbfd",
+            "light": "#102f33"
+          },
+          "editorial-print": {
+            "dark": "#fff4ed",
+            "light": "#29201e"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L0_dc_gallery",
+          "eu_L3_dc_plot",
+          "eu_L3_dc_total",
+          "eu_L1_dc_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-dc-muted": {
-        "atomId": "atom-dc-muted",
-        "name": "--dc-muted",
+      "dc.muted": {
+        "atomId": "dc.muted",
+        "name": "次级墨色",
         "cssVar": "--dc-muted",
-        "value": "#7f8296",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#bfc0d1",
+            "light": "#514b62"
+          },
+          "ocean-telemetry": {
+            "dark": "#bad7db",
+            "light": "#375858"
+          },
+          "editorial-print": {
+            "dark": "#d8c5c3",
+            "light": "#584e48"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L2_dc_masthead",
+          "eu_L3_dc_counter",
+          "eu_L2_dc_families"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/data_charts_12_video"
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.accent": {
+        "atomId": "dc.accent",
+        "name": "活动标记",
+        "cssVar": "--dc-accent",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#c7b2ff",
+            "light": "#55378a"
+          },
+          "ocean-telemetry": {
+            "dark": "#88e2d8",
+            "light": "#185e58"
+          },
+          "editorial-print": {
+            "dark": "#ffbc8a",
+            "light": "#813c22"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_filters",
+          "eu_L3_dc_specs",
+          "eu_L2_dc_export",
+          "eu_L1_dc_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.accent-ink": {
+        "atomId": "dc.accent-ink",
+        "name": "活动标记前景",
+        "cssVar": "--dc-accent-ink",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#211632",
+            "light": "#ffffff"
+          },
+          "ocean-telemetry": {
+            "dark": "#092923",
+            "light": "#ffffff"
+          },
+          "editorial-print": {
+            "dark": "#321a0e",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_filters",
+          "eu_L1_dc_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.grid": {
+        "atomId": "dc.grid",
+        "name": "坐标网格",
+        "cssVar": "--dc-grid",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#303244",
+            "light": "#d9d2e4"
+          },
+          "ocean-telemetry": {
+            "dark": "#243f49",
+            "light": "#c5dcd7"
+          },
+          "editorial-print": {
+            "dark": "#44383c",
+            "light": "#d9cfc4"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.track": {
+        "atomId": "dc.track",
+        "name": "标尺轨道",
+        "cssVar": "--dc-track",
+        "value": {
+          "midnight-spectrum": {
+            "dark": "#5c5b70",
+            "light": "#a9a0b9"
+          },
+          "ocean-telemetry": {
+            "dark": "#4e7076",
+            "light": "#9fb8b3"
+          },
+          "editorial-print": {
+            "dark": "#6b5957",
+            "light": "#ae9e91"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/data_charts_12_video",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-data_charts_12_video",
+    "typography": {
+      "dc.font-body": {
+        "atomId": "dc.font-body",
+        "name": "正文字族",
+        "cssVar": "--dc-font-body",
+        "value": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+        "unit": null,
         "usedBy": [
-          "eu_L0_dc_kit"
+          "eu_L0_dc_gallery",
+          "eu_L1_dc_header"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.font-mono": {
+        "atomId": "dc.font-mono",
+        "name": "遥测等宽字族",
+        "cssVar": "--dc-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_total",
+          "eu_L3_dc_counter",
+          "eu_L2_dc_export",
+          "eu_L1_dc_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.title-size": {
+        "atomId": "dc.title-size",
+        "name": "展馆标题字号",
+        "cssVar": "--dc-title-size",
+        "value": "clamp(2.4rem, 5vw, 4.4rem)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_dc_masthead"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "dc.gutter": {
+        "atomId": "dc.gutter",
+        "name": "画布边距",
+        "cssVar": "--dc-gutter",
+        "value": "clamp(14px, 4vw, 60px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_dc_gallery",
+          "eu_L1_dc_index"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.gap": {
+        "atomId": "dc.gap",
+        "name": "标本间距",
+        "cssVar": "--dc-gap",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_dc_gallery",
+          "eu_L1_dc_stage",
+          "eu_L2_dc_matrix_band"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.radius": {
+        "atomId": "dc.radius",
+        "name": "表面圆角",
+        "cssVar": "--dc-radius",
+        "value": "18px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_dc_controls",
+          "eu_L2_dc_hero_morph",
+          "eu_L2_dc_matrix_band",
+          "eu_L1_dc_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.plot-height": {
+        "atomId": "dc.plot-height",
+        "name": "图形窗口高度",
+        "cssVar": "--dc-plot-height",
+        "value": "330px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_dc_hero_morph"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "dc.tempo": {
+        "atomId": "dc.tempo",
+        "name": "运动时长",
+        "cssVar": "--dc-tempo",
+        "value": "880ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_clock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.ease": {
+        "atomId": "dc.ease",
+        "name": "布局缓动曲线",
+        "cssVar": "--dc-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_dc_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.slow-scale": {
+        "atomId": "dc.slow-scale",
+        "name": "时间倍率",
+        "cssVar": "--dc-slow-scale",
+        "value": "1",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_dc_clock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "dc.narrative.gallery_title": {
+        "atomId": "dc.narrative.gallery_title",
+        "name": "展馆标题",
+        "cssVar": null,
+        "value": "One dataset. 12 charts.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_dc_masthead"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "dc.narrative.dataset_summary": {
+        "atomId": "dc.narrative.dataset_summary",
+        "name": "数据摘要",
+        "cssVar": null,
+        "value": "Hourly visitors across one day, seen through twelve chart forms.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_dc_masthead"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/data-charts-gallery/data-charts-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "dc.evidence.legacy": {
+        "atomId": "dc.evidence.legacy",
+        "sourceRef": "apps/workbench/templates/v34/v34-data-charts-12/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:31e1763e0514a7ad64bc86f35f45fdac1ea443928d3122bf8b63ed5ca3cb2223",
+        "usedBy": [
+          "eu_L0_dc_gallery",
+          "eu_L1_dc_stage"
+        ]
+      },
+      "dc.evidence.spec": {
+        "atomId": "dc.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:526f1a4dfea3532d1e259f25069d3e14e5c9b4e38a815250c8b843fb6a3af5be",
+        "usedBy": [
+          "eu_L0_dc_gallery",
+          "eu_L2_dc_hero_morph",
+          "eu_L2_dc_matrix_band"
         ]
       }
     }

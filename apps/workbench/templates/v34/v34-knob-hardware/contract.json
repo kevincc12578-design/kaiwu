@@ -1,687 +1,1813 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-knob-hardware",
-  "revision": "v34-0001",
-  "title": "v3.4 · KNOB 工业机械键盘发布站",
+  "revision": "v36-0001",
+  "title": "KNOB · 工业机械键盘发布站",
   "activeDomains": [
     "uiux",
-    "web"
+    "web",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
   "recipeId": "tactile-editorial",
-  "rootId": "eu_L0_kb_workspace",
+  "rootId": "eu_L0_kb_site",
+  "flagshipSemantics": {
+    "domain": "工业键盘与触觉控制器",
+    "audience": "选购低轮廓机械键盘的音乐制作人和桌面创作者",
+    "narrativeArc": [
+      "选择键盘、数字键盘、键帽或轴体。",
+      "在铝合金试用台上按键、转动编码器并查看琥珀屏读数。",
+      "按模块查阅规格并选择预购配置。"
+    ],
+    "artDirectionThesis": "电黄色标记、暖灰凹面键帽与雕刻字标围绕一台拉丝铝机身组织，琥珀点阵屏显示刚刚发生的操作。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_kb_product_lines",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "硬件产品线分段导航"
+      },
+      {
+        "slotEuId": "eu_L4_kb_lux",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "琥珀屏亮度读数"
+      },
+      {
+        "slotEuId": "eu_L4_kb_bpm",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "节拍读数"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "eu_L0_kb_workspace",
-      "name": "KNOB 工业机械键盘发布站",
+      "id": "eu_L0_kb_site",
+      "name": "KNOB 机械键盘发布站",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_kb_skip_entry",
+        "eu_L1_kb_topbar",
         "eu_L1_kb_stage",
-        "eu_L3_kb_order_dialog"
+        "eu_L1_kb_dialog",
+        "eu_L1_kb_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "narrative.stage",
+      "role": "document",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-kb-bg",
-        "atom-kb-font-body",
-        "atom-kb-font-mono",
-        "atom-kb-font-serif",
-        "atom-kb-ink",
-        "atom-kb-key-size",
-        "atom-kb-muted",
-        "atom-kb-volt",
-        "ev-v34-source"
+        "kb.bg",
+        "kb.ink",
+        "kb.font-body",
+        "kb.body-size",
+        "kb.gutter",
+        "kb.evidence.master",
+        "kb.evidence.spec",
+        "kb.evidence.source"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
+      "assertions": [],
+      "contentBrief": {
+        "intent": "陈列四条低轮廓硬件产线和可试用的键盘。",
+        "domainEntities": [
+          "KNOB 机械键盘发布站"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.site"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/knob-hardware-showcase",
+        "versionRange": "^3.6.0",
+        "variant": "showcase",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "anodized-volt",
+          "layout": "showcase"
         }
-      ]
+      }
     },
     {
-      "id": "eu_L3_kb_skip_entry",
-      "name": "跳至硬件展示主区",
+      "id": "eu_L1_kb_topbar",
+      "name": "硬件产品导航栏",
       "level": "L1",
-      "parentId": "eu_L0_kb_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
+      "parentId": "eu_L0_kb_site",
+      "childrenIds": [
+        "eu_L2_kb_product_lines",
+        "eu_L2_kb_appearance",
+        "eu_L2_kb_order_trigger"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "kb.panel",
+        "kb.line"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_kb_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在产品目录、外观设置与预购之间导航。",
+        "domainEntities": [
+          "硬件产品导航栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kb.topbar"
+      }
+    },
+    {
+      "id": "eu_L2_kb_product_lines",
+      "name": "硬件产品线",
+      "level": "L2",
+      "parentId": "eu_L1_kb_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.accent",
+        "kb.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_kb_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择键盘、数字键盘、键帽或光轴并更新机台模式。",
+        "domainEntities": [
+          "硬件产品线"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kb.product_lines"
+      }
+    },
+    {
+      "id": "eu_L2_kb_appearance",
+      "name": "展台显示设置",
+      "level": "L2",
+      "parentId": "eu_L1_kb_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.raised",
+        "kb.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_kb_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换展台色板、照明模式和陈列方式。",
+        "domainEntities": [
+          "展台显示设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kb.appearance"
+      }
+    },
+    {
+      "id": "eu_L2_kb_order_trigger",
+      "name": "键盘预购入口",
+      "level": "L2",
+      "parentId": "eu_L1_kb_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.accent",
+        "kb.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_kb_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开当前键盘的预购配置单。",
+        "domainEntities": [
+          "键盘预购入口"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kb.order_trigger"
+      }
     },
     {
       "id": "eu_L1_kb_stage",
-      "name": "硬件叙事展示主舞台",
+      "name": "工业硬件展台",
       "level": "L1",
-      "parentId": "eu_L0_kb_workspace",
+      "parentId": "eu_L0_kb_site",
       "childrenIds": [
-        "eu_L3_kb_topbar",
-        "eu_L3_kb_hardware_rig",
-        "eu_L3_kb_specs_array"
+        "eu_L2_kb_hero",
+        "eu_L2_kb_hardware_rig",
+        "eu_L2_kb_specs_band"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
+      "nodeKind": "narrative.stage",
+      "role": "main",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "kb.gap",
+        "kb.gutter",
+        "kb.ease",
+        "kb.evidence.master",
+        "kb.evidence.spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_kb_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在主机展示、模块规格和紧凑陈列之间重排。",
+        "domainEntities": [
+          "工业硬件展台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.stage"
+      }
     },
     {
-      "id": "eu_L3_kb_topbar",
-      "name": "顶部品牌与产品线栏",
+      "id": "eu_L2_kb_hero",
+      "name": "低轮廓硬件介绍",
+      "level": "L2",
+      "parentId": "eu_L1_kb_stage",
+      "childrenIds": [],
+      "nodeKind": "narrative.hero",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.muted",
+        "kb.font-serif",
+        "kb.hero-size",
+        "kb.narrative.hero_title",
+        "kb.narrative.hardware_tagline"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_kb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "展示当前产品线的标识、标题和材质说明。",
+        "domainEntities": [
+          "低轮廓硬件介绍"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "kb.hero"
+      }
+    },
+    {
+      "id": "eu_L2_kb_hardware_rig",
+      "name": "双旋钮键盘机台",
       "level": "L2",
       "parentId": "eu_L1_kb_stage",
       "childrenIds": [
-        "eu_L4_kb_mode_tabs"
+        "eu_L3_kb_key_matrix",
+        "eu_L3_kb_lcd",
+        "eu_L3_kb_encoders"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "narrative.specimen_card",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "kb.panel",
+        "kb.raised",
+        "kb.line",
+        "kb.evidence.source"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_kb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在立体机身上试按键帽并调节双旋钮。",
+        "domainEntities": [
+          "双旋钮键盘机台"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "kb.hardware_rig",
+        "lockRationale": "键帽、双旋钮与液晶屏共享同一块机身，须保持其相对安装位置。"
+      }
     },
     {
-      "id": "eu_L4_kb_mode_tabs",
-      "name": "Hardware line",
+      "id": "eu_L3_kb_key_matrix",
+      "name": "二十三键键帽阵列",
       "level": "L3",
-      "parentId": "eu_L3_kb_topbar",
+      "parentId": "eu_L2_kb_hardware_rig",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "narrative.specimen_grid",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "kb.rust",
+        "kb.key",
+        "kb.font-mono",
+        "kb.tempo"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_kb_hardware_rig"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将按下的键名发送到机身液晶屏。",
+        "domainEntities": [
+          "二十三键键帽阵列"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.key_matrix"
+      }
     },
     {
-      "id": "eu_L3_kb_hardware_rig",
-      "name": "超薄机械键盘首屏展区",
+      "id": "eu_L3_kb_lcd",
+      "name": "琥珀液晶状态屏",
+      "level": "L3",
+      "parentId": "eu_L2_kb_hardware_rig",
+      "childrenIds": [
+        "eu_L4_kb_lux",
+        "eu_L4_kb_bpm"
+      ],
+      "nodeKind": "feedback.status_bar",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.lcd",
+        "kb.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_kb_hardware_rig"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "读取当前模式、最后按键、亮度和节拍。",
+        "domainEntities": [
+          "琥珀液晶状态屏"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.lcd"
+      }
+    },
+    {
+      "id": "eu_L4_kb_lux",
+      "name": "背光亮度读数",
+      "level": "L4",
+      "parentId": "eu_L3_kb_lcd",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.lcd"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_kb_lcd"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以百分比显示亮度编码器的输出。",
+        "domainEntities": [
+          "背光亮度读数"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.lux"
+      }
+    },
+    {
+      "id": "eu_L4_kb_bpm",
+      "name": "节拍速度读数",
+      "level": "L4",
+      "parentId": "eu_L3_kb_lcd",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.lcd"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_kb_lcd"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以每分钟拍数显示节拍编码器的输出。",
+        "domainEntities": [
+          "节拍速度读数"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.bpm"
+      }
+    },
+    {
+      "id": "eu_L3_kb_encoders",
+      "name": "双滚花旋钮",
+      "level": "L3",
+      "parentId": "eu_L2_kb_hardware_rig",
+      "childrenIds": [],
+      "nodeKind": "spatial.parameter_console",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.key",
+        "kb.tempo"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_kb_hardware_rig"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用点击、方向键或滚轮调整亮度与节拍。",
+        "domainEntities": [
+          "双滚花旋钮"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.encoders"
+      }
+    },
+    {
+      "id": "eu_L2_kb_specs_band",
+      "name": "工程模块规格带",
       "level": "L2",
       "parentId": "eu_L1_kb_stage",
       "childrenIds": [
-        "eu_L4_kb_rotary_encoders"
+        "eu_L3_kb_spec_filters",
+        "eu_L3_kb_spec_cards"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "narrative.chapter",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/knob_hardware_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kb_rotary_encoders",
-      "name": "键盘机身与双旋钮互动台",
-      "level": "L3",
-      "parentId": "eu_L3_kb_hardware_rig",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/knob_hardware_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kb_specs_array",
-      "name": "工程模块与触感参数区",
-      "level": "L2",
-      "parentId": "eu_L1_kb_stage",
-      "childrenIds": [
-        "eu_L4_kb_filter_export"
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "kb.panel",
+        "kb.line",
+        "kb.gap",
+        "kb.evidence.source"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_kb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "并列比较机身、轴体、编码器和键帽。",
+        "domainEntities": [
+          "工程模块规格带"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "kb.specs_band",
+        "lockRationale": "分类控件与过滤后的规格卡须保持在同一规格带内。"
+      }
     },
     {
-      "id": "eu_L4_kb_filter_export",
-      "name": "规格参数筛选导出栏",
+      "id": "eu_L3_kb_spec_filters",
+      "name": "模块分类选择",
       "level": "L3",
-      "parentId": "eu_L3_kb_specs_array",
+      "parentId": "eu_L2_kb_specs_band",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "kb.ink",
+        "kb.accent"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_kb_specs_band"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按轴体、控制器或键帽筛选规格。",
+        "domainEntities": [
+          "模块分类选择"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kb.spec_filters"
+      }
     },
     {
-      "id": "eu_L3_kb_order_dialog",
-      "name": "Pre-Order k.no.b.1 ($439 USD)",
+      "id": "eu_L3_kb_spec_cards",
+      "name": "硬件规格卡阵",
+      "level": "L3",
+      "parentId": "eu_L2_kb_specs_band",
+      "childrenIds": [],
+      "nodeKind": "narrative.specimen_grid",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.muted",
+        "kb.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_kb_specs_band"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列出所选模块的材料、行程和机械参数。",
+        "domainEntities": [
+          "硬件规格卡阵"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.spec_cards"
+      }
+    },
+    {
+      "id": "eu_L1_kb_dialog",
+      "name": "键盘预购配置单",
       "level": "L1",
-      "parentId": "eu_L0_kb_workspace",
+      "parentId": "eu_L0_kb_site",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "kb.panel",
+        "kb.ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/knob_hardware_web"
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_kb_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "核对单价、数量和总价并保存预购清单。",
+        "domainEntities": [
+          "键盘预购配置单"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kb.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_kb_toast",
+      "name": "预购回执",
+      "level": "L1",
+      "parentId": "eu_L0_kb_site",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kb.accent",
+        "kb.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/knob-hardware-showcase/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_kb_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "反馈已保存预购清单的数量。",
+        "domainEntities": [
+          "预购回执"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "kb.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-kb-route",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_kb_product_lines",
+      "targetEuId": "eu_L2_kb_hero",
+      "label": "切到数字键盘并读取相应的产品文案。",
+      "evidenceRef": "kb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": ".kb-lines [role=\"tab\"]:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-line",
+            "expectAttrValue": "numpad"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kb-keypress",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_kb_key_matrix",
+      "targetEuId": "eu_L3_kb_lcd",
+      "label": "按下锈红退出键后液晶屏显示键名。",
+      "evidenceRef": "kb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-k=\"ESC\"]",
+            "action": "click",
+            "expectAttr": "data-key",
+            "expectAttrValue": "ESC"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kb-lux",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_kb_encoders",
+      "targetEuId": "eu_L4_kb_lux",
+      "label": "顺时针一步将初始亮度从 78% 调至 84%。",
+      "evidenceRef": "kb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#kb-lux-dial",
+            "action": "click",
+            "expectAttr": "data-glyph-value",
+            "expectAttrValue": "84%"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kb-specs",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_kb_spec_filters",
+      "targetEuId": "eu_L3_kb_spec_cards",
+      "label": "仅查看编码器规格。",
+      "evidenceRef": "kb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-filter=\"Controls\"]",
+            "action": "click",
+            "expectAttr": "data-filter",
+            "expectAttrValue": "Controls"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kb-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_kb_dialog",
+      "targetEuId": "eu_L2_kb_order_trigger",
+      "label": "打开预购单并按退出键，焦点回到预购入口。",
+      "evidenceRef": "kb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#kb-order-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#kb-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#kb-order-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-kb-bg": {
-        "atomId": "atom-kb-bg",
-        "name": "--kb-bg",
+      "kb.bg": {
+        "atomId": "kb.bg",
+        "name": "页面底色",
         "cssVar": "--kb-bg",
-        "value": "#080808",
+        "value": {
+          "anodized-volt": {
+            "dark": "#171815",
+            "light": "#e8e8dd"
+          },
+          "rust-graphite": {
+            "dark": "#211b19",
+            "light": "#efe4dc"
+          },
+          "brushed-silver": {
+            "dark": "#171c1f",
+            "light": "#e3e9e9"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L0_kb_site"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kb-font-body": {
-        "atomId": "atom-kb-font-body",
-        "name": "--kb-font-body",
-        "cssVar": "--kb-font-body",
-        "value": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+      "kb.panel": {
+        "atomId": "kb.panel",
+        "name": "面板表面",
+        "cssVar": "--kb-panel",
+        "value": {
+          "anodized-volt": {
+            "dark": "#20221e",
+            "light": "#f5f3ea"
+          },
+          "rust-graphite": {
+            "dark": "#2c2320",
+            "light": "#fcf1e9"
+          },
+          "brushed-silver": {
+            "dark": "#22292d",
+            "light": "#f5f8f7"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L1_kb_topbar",
+          "eu_L2_kb_hardware_rig",
+          "eu_L2_kb_specs_band",
+          "eu_L1_kb_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kb-font-mono": {
-        "atomId": "atom-kb-font-mono",
-        "name": "--kb-font-mono",
-        "cssVar": "--kb-font-mono",
-        "value": "ui-monospace, \"JetBrains Mono\", Consolas, monospace",
+      "kb.raised": {
+        "atomId": "kb.raised",
+        "name": "凸起面层",
+        "cssVar": "--kb-raised",
+        "value": {
+          "anodized-volt": {
+            "dark": "#2e3029",
+            "light": "#ddddd1"
+          },
+          "rust-graphite": {
+            "dark": "#392e29",
+            "light": "#e6d4c7"
+          },
+          "brushed-silver": {
+            "dark": "#323b40",
+            "light": "#d5dfe0"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L2_kb_appearance",
+          "eu_L2_kb_hardware_rig"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kb-font-serif": {
-        "atomId": "atom-kb-font-serif",
-        "name": "--kb-font-serif",
-        "cssVar": "--kb-font-serif",
-        "value": "Georgia, \"Times New Roman\", serif",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_kb_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/knob_hardware_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-kb-ink": {
-        "atomId": "atom-kb-ink",
-        "name": "--kb-ink",
+      "kb.ink": {
+        "atomId": "kb.ink",
+        "name": "正文墨色",
         "cssVar": "--kb-ink",
-        "value": "#f4f3ee",
+        "value": {
+          "anodized-volt": {
+            "dark": "#f4f1e8",
+            "light": "#1c1d18"
+          },
+          "rust-graphite": {
+            "dark": "#fff2e8",
+            "light": "#261c18"
+          },
+          "brushed-silver": {
+            "dark": "#f4f7f7",
+            "light": "#172328"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L0_kb_site",
+          "eu_L3_kb_spec_filters",
+          "eu_L1_kb_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kb-key-size": {
-        "atomId": "atom-kb-key-size",
-        "name": "--kb-key-size",
-        "cssVar": "--kb-key-size",
-        "value": "56px",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_kb_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/knob_hardware_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-kb-muted": {
-        "atomId": "atom-kb-muted",
-        "name": "--kb-muted",
+      "kb.muted": {
+        "atomId": "kb.muted",
+        "name": "次级文字",
         "cssVar": "--kb-muted",
-        "value": "#989790",
+        "value": {
+          "anodized-volt": {
+            "dark": "#c7c7b9",
+            "light": "#484a40"
+          },
+          "rust-graphite": {
+            "dark": "#d6c3b8",
+            "light": "#59453a"
+          },
+          "brushed-silver": {
+            "dark": "#c1d0d2",
+            "light": "#405257"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L2_kb_appearance",
+          "eu_L2_kb_hero",
+          "eu_L3_kb_spec_cards"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kb-volt": {
-        "atomId": "atom-kb-volt",
-        "name": "--kb-volt",
-        "cssVar": "--kb-volt",
-        "value": "#d4e600",
+      "kb.line": {
+        "atomId": "kb.line",
+        "name": "结构线",
+        "cssVar": "--kb-line",
+        "value": {
+          "anodized-volt": {
+            "dark": "#606157",
+            "light": "#858477"
+          },
+          "rust-graphite": {
+            "dark": "#796154",
+            "light": "#947563"
+          },
+          "brushed-silver": {
+            "dark": "#66777b",
+            "light": "#83969b"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L1_kb_topbar",
+          "eu_L2_kb_hardware_rig",
+          "eu_L2_kb_specs_band"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/knob_hardware_web"
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.accent": {
+        "atomId": "kb.accent",
+        "name": "操作强调色",
+        "cssVar": "--kb-accent",
+        "value": {
+          "anodized-volt": {
+            "dark": "#d4e600",
+            "light": "#d4e600"
+          },
+          "rust-graphite": {
+            "dark": "#f2a37e",
+            "light": "#94462b"
+          },
+          "brushed-silver": {
+            "dark": "#c1e5ed",
+            "light": "#28585f"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_product_lines",
+          "eu_L2_kb_order_trigger",
+          "eu_L3_kb_spec_filters",
+          "eu_L1_kb_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.accent-ink": {
+        "atomId": "kb.accent-ink",
+        "name": "强调面文字",
+        "cssVar": "--kb-accent-ink",
+        "value": {
+          "anodized-volt": {
+            "dark": "#0b0b09",
+            "light": "#0b0b09"
+          },
+          "rust-graphite": {
+            "dark": "#22100b",
+            "light": "#ffffff"
+          },
+          "brushed-silver": {
+            "dark": "#132429",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_order_trigger",
+          "eu_L1_kb_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.rust": {
+        "atomId": "kb.rust",
+        "name": "铁锈红键帽",
+        "cssVar": "--kb-rust",
+        "value": {
+          "anodized-volt": {
+            "dark": "#8b3022",
+            "light": "#8b3022"
+          },
+          "rust-graphite": {
+            "dark": "#8b3022",
+            "light": "#8b3022"
+          },
+          "brushed-silver": {
+            "dark": "#8b3022",
+            "light": "#8b3022"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kb_key_matrix"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.lcd": {
+        "atomId": "kb.lcd",
+        "name": "琥珀显示屏",
+        "cssVar": "--kb-lcd",
+        "value": {
+          "anodized-volt": {
+            "dark": "#f7bd61",
+            "light": "#f7bd61"
+          },
+          "rust-graphite": {
+            "dark": "#ffc07c",
+            "light": "#ffc07c"
+          },
+          "brushed-silver": {
+            "dark": "#efcc83",
+            "light": "#efcc83"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kb_lcd",
+          "eu_L4_kb_lux",
+          "eu_L4_kb_bpm"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.key": {
+        "atomId": "kb.key",
+        "name": "暖灰键帽",
+        "cssVar": "--kb-key",
+        "value": {
+          "anodized-volt": {
+            "dark": "#d2cec0",
+            "light": "#d2cec0"
+          },
+          "rust-graphite": {
+            "dark": "#dfcbbd",
+            "light": "#dfcbbd"
+          },
+          "brushed-silver": {
+            "dark": "#d5dadd",
+            "light": "#d5dadd"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kb_key_matrix",
+          "eu_L3_kb_encoders"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/knob_hardware_web",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-knob_hardware_web",
+    "typography": {
+      "kb.font-body": {
+        "atomId": "kb.font-body",
+        "name": "正文字族",
+        "cssVar": "--kb-font-body",
+        "value": "\"Inter\", \"Segoe UI\", sans-serif",
+        "unit": null,
         "usedBy": [
-          "eu_L0_kb_workspace"
+          "eu_L0_kb_site"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.font-serif": {
+        "atomId": "kb.font-serif",
+        "name": "衬线标题字族",
+        "cssVar": "--kb-font-serif",
+        "value": "\"Instrument Serif\", Georgia, serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.font-mono": {
+        "atomId": "kb.font-mono",
+        "name": "仪表等宽字族",
+        "cssVar": "--kb-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_product_lines",
+          "eu_L3_kb_key_matrix",
+          "eu_L3_kb_lcd",
+          "eu_L3_kb_spec_cards"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.body-size": {
+        "atomId": "kb.body-size",
+        "name": "正文字号",
+        "cssVar": "--kb-body-size",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_kb_site"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.hero-size": {
+        "atomId": "kb.hero-size",
+        "name": "主标题字号",
+        "cssVar": "--kb-hero-size",
+        "value": "clamp(2.7rem, 5.1vw, 5.35rem)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "kb.gap": {
+        "atomId": "kb.gap",
+        "name": "模块间距",
+        "cssVar": "--kb-gap",
+        "value": "clamp(12px, 1.6vw, 24px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_kb_stage",
+          "eu_L2_kb_specs_band"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.gutter": {
+        "atomId": "kb.gutter",
+        "name": "页面边距",
+        "cssVar": "--kb-gutter",
+        "value": "clamp(16px, 4.2vw, 72px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_kb_site",
+          "eu_L1_kb_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "kb.ease": {
+        "atomId": "kb.ease",
+        "name": "重排缓动曲线",
+        "cssVar": "--kb-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_kb_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.tempo": {
+        "atomId": "kb.tempo",
+        "name": "界面动效时长",
+        "cssVar": "--kb-tempo",
+        "value": "180ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kb_key_matrix",
+          "eu_L3_kb_encoders"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "kb.narrative.hero_title": {
+        "atomId": "kb.narrative.hero_title",
+        "name": "低轮廓键盘标题",
+        "cssVar": null,
+        "value": "The low-profile mechanical keyboard of your dreams.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kb.narrative.hardware_tagline": {
+        "atomId": "kb.narrative.hardware_tagline",
+        "name": "机台介绍",
+        "cssVar": null,
+        "value": "Sculpted keycaps, two programmable knobs and a live display, machined into one low-profile aluminum body.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kb_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/knob-hardware-showcase/knob-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "kb.evidence.master": {
+        "atomId": "kb.evidence.master",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:2ab43614866d0364bb7d307e23f735adc2cc3bac5208de124e1ed44573ad5427",
+        "usedBy": [
+          "eu_L0_kb_site",
+          "eu_L1_kb_stage"
+        ]
+      },
+      "kb.evidence.spec": {
+        "atomId": "kb.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:00890397b6a2f3ea81aa7e4bcd6ba54b7625977e36baf0cb785941bdcd200280",
+        "usedBy": [
+          "eu_L0_kb_site",
+          "eu_L1_kb_stage"
+        ]
+      },
+      "kb.evidence.source": {
+        "atomId": "kb.evidence.source",
+        "sourceRef": "apps/workbench/templates/v34/v34-knob-hardware/template.html",
+        "kind": "manifest_anchor",
+        "digest": "sha256:184f5f74767eaaa4a725bb2fa0a27969b4f8e0149d91d4d3295267b477238a0d",
+        "usedBy": [
+          "eu_L0_kb_site",
+          "eu_L2_kb_hardware_rig",
+          "eu_L2_kb_specs_band"
         ]
       }
     }

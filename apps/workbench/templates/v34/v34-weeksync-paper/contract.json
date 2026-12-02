@@ -1,538 +1,1228 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-weeksync-paper",
-  "revision": "v34-0001",
-  "title": "v3.4 · WeekSync 奶油纸感排班沙盒",
+  "revision": "v36-0001",
+  "title": "WeekSync 纸感团队排班台",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "pro-workbench",
   "rootId": "eu_L0_ws_workspace",
+  "flagshipSemantics": {
+    "domain": "工作室周排班与资源容量",
+    "audience": "工作室排班员、交付经理和项目成员",
+    "narrativeArc": [
+      "在纸质周表上读取成员与日期的交叉单元。",
+      "追加或移除工作块，逐人核对四十小时容量。",
+      "切换日视图或项目，比较余量并导出排班。"
+    ],
+    "artDirectionThesis": "奶油纸底、对齐的表格细线、衬线日期和三种项目色签构成可读的排班账页。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 6,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ws_route_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "workspace_navigation"
+      },
+      {
+        "slotEuId": "eu_L3_ws_hours_reel",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "project_committed_hours"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_ws_workspace",
-      "name": "WeekSync 奶油纸感排班沙盒",
+      "name": "WeekSync 纸感团队排班台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_ws_skip_entry",
         "eu_L1_ws_nav",
         "eu_L1_ws_stage",
-        "eu_L3_ws_task_dialog"
+        "eu_L1_ws_dialog",
+        "eu_L1_ws_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-ws-cream",
-        "atom-ws-font-body",
-        "atom-ws-font-head",
-        "atom-ws-font-mono",
-        "atom-ws-ink",
-        "atom-ws-muted",
-        "atom-ws-rail-w",
-        "ev-v34-source"
+        "ws.bg",
+        "ws.ink",
+        "ws.font-sans",
+        "ws.font-display",
+        "ws.evidence.master-spec",
+        "ws.evidence.legacy-template"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_ws_skip_entry",
-      "name": "跳至周排班沙盒",
-      "level": "L1",
-      "parentId": "eu_L0_ws_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按成员分配三个项目的工作块，并核对个人负荷和团队余量。",
+        "domainEntities": [
+          "WeekSync 纸感团队排班台",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.workspace"
       },
-      "assertions": []
+      "componentRef": {
+        "registryId": "@kaiwu/weeksync-paper-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "weeks",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "oat-cream",
+          "layout": "weeks"
+        }
+      }
     },
     {
       "id": "eu_L1_ws_nav",
-      "name": "Planner views",
+      "name": "工作台侧栏",
       "level": "L1",
       "parentId": "eu_L0_ws_workspace",
       "childrenIds": [
-        "eu_L3_ws_rail_dock"
+        "eu_L2_ws_route_dock"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.nav",
+      "role": "complementary",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.rail",
+        "ws.surface",
+        "ws.ink",
+        "ws.evidence.legacy-template"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在侧栏中定位当前工作视图。",
+        "domainEntities": [
+          "工作台侧栏",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.nav"
+      }
     },
     {
-      "id": "eu_L3_ws_rail_dock",
-      "name": "侧栏排班视图坞",
+      "id": "eu_L2_ws_route_dock",
+      "name": "工作视图导航",
       "level": "L2",
       "parentId": "eu_L1_ws_nav",
       "childrenIds": [
-        "eu_L4_ws_rail_proximity"
+        "eu_L3_ws_route_group"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ws.line",
+        "ws.tint",
+        "ws.accent",
+        "ws.ease",
+        "ws.duration",
+        "ws.evidence.master-spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "保存四个路由按钮的顺序、独立选区和当前页状态。",
+        "domainEntities": [
+          "工作视图导航",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_dock",
+        "lockRationale": "四个路由的层级和选区对应到工作台树，改变映射会破坏点击定位。"
+      }
     },
     {
-      "id": "eu_L4_ws_rail_proximity",
-      "name": "侧栏总工时容量标",
+      "id": "eu_L3_ws_route_group",
+      "name": "视图入口组",
       "level": "L3",
-      "parentId": "eu_L3_ws_rail_dock",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "parentId": "eu_L2_ws_route_dock",
+      "childrenIds": [
+        "eu_L4_ws_route_weeks",
+        "eu_L4_ws_route_days",
+        "eu_L4_ws_route_team",
+        "eu_L4_ws_route_notes"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将四种工作路径汇入同一个键盘导航区域。",
+        "domainEntities": [
+          "视图入口组",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_group"
+      }
+    },
+    {
+      "id": "eu_L4_ws_route_weeks",
+      "name": "Weeks 路由",
+      "level": "L4",
+      "parentId": "eu_L3_ws_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.ink",
+        "ws.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看五个工作日的完整排班。",
+        "domainEntities": [
+          "Weeks 路由",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_weeks"
+      }
+    },
+    {
+      "id": "eu_L4_ws_route_days",
+      "name": "Days 路由",
+      "level": "L4",
+      "parentId": "eu_L3_ws_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.ink",
+        "ws.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "核对单日安排。",
+        "domainEntities": [
+          "Days 路由",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_days"
+      }
+    },
+    {
+      "id": "eu_L4_ws_route_team",
+      "name": "Team 路由",
+      "level": "L4",
+      "parentId": "eu_L3_ws_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.ink",
+        "ws.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "比较三名成员的负荷。",
+        "domainEntities": [
+          "Team 路由",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_team"
+      }
+    },
+    {
+      "id": "eu_L4_ws_route_notes",
+      "name": "Notes 路由",
+      "level": "L4",
+      "parentId": "eu_L3_ws_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.ink",
+        "ws.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查阅本周的项目交接笔记。",
+        "domainEntities": [
+          "Notes 路由",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.route_notes"
+      }
     },
     {
       "id": "eu_L1_ws_stage",
-      "name": "纸感周排班主舞台",
+      "name": "主工作区",
       "level": "L1",
       "parentId": "eu_L0_ws_workspace",
       "childrenIds": [
-        "eu_L3_ws_week_header",
-        "eu_L3_ws_planner_grid",
-        "eu_L3_ws_summary_cards"
+        "eu_L2_ws_topbar",
+        "eu_L2_ws_planner",
+        "eu_L2_ws_capacity"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
-      "templateSlot": null,
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.gap",
+        "ws.ease",
+        "ws.evidence.master-spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "根据所选布局重排工作区，并保持编辑状态。",
+        "domainEntities": [
+          "主工作区",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.stage"
+      }
     },
     {
-      "id": "eu_L3_ws_week_header",
-      "name": "Week 48 · 23–29 Nov",
+      "id": "eu_L2_ws_topbar",
+      "name": "工作台标题栏",
       "level": "L2",
       "parentId": "eu_L1_ws_stage",
       "childrenIds": [
-        "eu_L4_ws_days_weeks"
+        "eu_L3_ws_dialog_trigger"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.surface",
+        "ws.muted",
+        "ws.narrative.workspace_title",
+        "ws.narrative.week_summary"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示工作区标题与摘要，并提供色板、模式和布局选择。",
+        "domainEntities": [
+          "工作台标题栏",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.topbar"
+      }
     },
     {
-      "id": "eu_L4_ws_days_weeks",
-      "name": "日/周粒度与排程操作栏",
+      "id": "eu_L3_ws_dialog_trigger",
+      "name": "排程任务入口",
       "level": "L3",
-      "parentId": "eu_L3_ws_week_header",
+      "parentId": "eu_L2_ws_topbar",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.primary",
+        "ws.on-primary"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开排程任务表单并接收归还的键盘焦点。",
+        "domainEntities": [
+          "排程任务入口",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.dialog_trigger"
+      }
+    },
+    {
+      "id": "eu_L2_ws_planner",
+      "name": "工作周计划",
+      "level": "L2",
+      "parentId": "eu_L1_ws_stage",
+      "childrenIds": [
+        "eu_L3_ws_view_switch",
+        "eu_L3_ws_project_filter",
+        "eu_L3_ws_planner_grid"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.surface",
+        "ws.line",
+        "ws.radius"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看团队本周工作日与各项目工作块。",
+        "domainEntities": [
+          "工作周计划",
+          "工作室周排班与资源容量"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.planner"
+      }
+    },
+    {
+      "id": "eu_L3_ws_view_switch",
+      "name": "日周粒度切换",
+      "level": "L3",
+      "parentId": "eu_L2_ws_planner",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.tint",
+        "ws.primary",
+        "ws.on-primary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在当日工作单与五日排班之间切换。",
+        "domainEntities": [
+          "日周粒度切换",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.view_switch"
+      }
+    },
+    {
+      "id": "eu_L3_ws_project_filter",
+      "name": "项目筛选与导出",
+      "level": "L3",
+      "parentId": "eu_L2_ws_planner",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.primary",
+        "ws.on-primary",
+        "ws.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按项目过滤排班并导出匹配的工作块。",
+        "domainEntities": [
+          "项目筛选与导出",
+          "工作室周排班与资源容量"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ws.project_filter"
+      }
     },
     {
       "id": "eu_L3_ws_planner_grid",
-      "name": "成员周排班网格",
-      "level": "L2",
-      "parentId": "eu_L1_ws_stage",
+      "name": "成员排班矩阵",
+      "level": "L3",
+      "parentId": "eu_L2_ws_planner",
       "childrenIds": [
-        "eu_L4_ws_hours_calc"
+        "eu_L4_ws_schedule_rows"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.timeline_board",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ws.line",
+        "ws.ink",
+        "ws.inset",
+        "ws.evidence.legacy-template"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "交叉定位成员、工作日和每周四十小时负荷。",
+        "domainEntities": [
+          "成员排班矩阵",
+          "工作室周排班与资源容量"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ws.planner_grid",
+        "lockRationale": "固定成员与工作日的对应关系，确保增删始终作用于正确的排班格。"
+      }
     },
     {
-      "id": "eu_L4_ws_hours_calc",
-      "name": "周负荷统计列",
-      "level": "L3",
+      "id": "eu_L4_ws_schedule_rows",
+      "name": "成员工作块",
+      "level": "L4",
       "parentId": "eu_L3_ws_planner_grid",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.feed_list",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.accent",
+        "ws.positive",
+        "ws.warning",
+        "ws.tint",
+        "ws.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "增删项目工时，读回该成员的剩余容量或超额。",
+        "domainEntities": [
+          "成员工作块",
+          "工作室周排班与资源容量"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.schedule_rows"
+      }
     },
     {
-      "id": "eu_L3_ws_summary_cards",
-      "name": "92h / 120h",
+      "id": "eu_L2_ws_capacity",
+      "name": "工作室容量汇总",
       "level": "L2",
       "parentId": "eu_L1_ws_stage",
       "childrenIds": [
-        "eu_L4_ws_filter_export"
+        "eu_L3_ws_hours_reel",
+        "eu_L3_ws_buffer_card",
+        "eu_L3_ws_blocks_card"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.footer",
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.surface",
+        "ws.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "对照筛选后的总工时、排程余量与块数。",
+        "domainEntities": [
+          "工作室容量汇总",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.capacity"
+      }
     },
     {
-      "id": "eu_L4_ws_filter_export",
-      "name": "项目筛选与汇总工具栏",
+      "id": "eu_L3_ws_hours_reel",
+      "name": "已排工时",
       "level": "L3",
-      "parentId": "eu_L3_ws_summary_cards",
+      "parentId": "eu_L2_ws_capacity",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.ink",
+        "ws.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "合计当前项目范围内已排入日程的小时数。",
+        "domainEntities": [
+          "已排工时",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "focal",
+        "dataBindingKey": "ws.hours_reel"
+      }
     },
     {
-      "id": "eu_L3_ws_task_dialog",
-      "name": "Add Paper Time Block",
+      "id": "eu_L3_ws_buffer_card",
+      "name": "可用容量",
+      "level": "L3",
+      "parentId": "eu_L2_ws_capacity",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.positive",
+        "ws.inset"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "从一百二十小时周容量中扣除所选项目工时。",
+        "domainEntities": [
+          "可用容量",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.buffer_card"
+      }
+    },
+    {
+      "id": "eu_L3_ws_blocks_card",
+      "name": "已排工作块",
+      "level": "L3",
+      "parentId": "eu_L2_ws_capacity",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.accent",
+        "ws.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "统计当前项目筛选范围的工作块数量。",
+        "domainEntities": [
+          "已排工作块",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.blocks_card"
+      }
+    },
+    {
+      "id": "eu_L1_ws_dialog",
+      "name": "排程任务弹窗",
       "level": "L1",
       "parentId": "eu_L0_ws_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ws.surface",
+        "ws.line",
+        "ws.ink",
+        "ws.radius",
+        "ws.evidence.master-spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/weeksync_paper_web"
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "填写并提交排程任务表单，关闭时返回触发按钮。",
+        "domainEntities": [
+          "排程任务弹窗",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ws.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_ws_toast",
+      "name": "操作结果通知",
+      "level": "L1",
+      "parentId": "eu_L0_ws_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ws.surface",
+        "ws.ink",
+        "ws.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+            "packages/registry/src/components/weeksync-paper-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "向使用者播报最近一次操作及其结果。",
+        "domainEntities": [
+          "操作结果通知",
+          "工作室周排班与资源容量"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ws.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-ws-add-four-hours",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ws_schedule_rows",
+      "targetEuId": "eu_L3_ws_hours_reel",
+      "label": "给 Mia 的周一新增四小时并更新总工时。",
+      "evidenceRef": "ws.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-add-member=\"mia\"][data-add-day=\"0\"]",
+            "action": "click",
+            "expectAttr": "data-glyph-value",
+            "expectAttrValue": "96h"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ws-project-core",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_ws_project_filter",
+      "targetEuId": "eu_L4_ws_schedule_rows",
+      "label": "仅显示 Core 项目的工作块。",
+      "evidenceRef": "ws.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ws-filter-core",
+            "action": "click",
+            "expectAttr": "data-filter",
+            "expectAttrValue": "Core"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ws-day-route",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_ws_route_days",
+      "targetEuId": "eu_L1_ws_stage",
+      "label": "切换到单日排班表。",
+      "evidenceRef": "ws.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": ".kw-rg-dock-route[data-route=\"days\"]",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "days"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ws-open-dialog",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_ws_dialog_trigger",
+      "targetEuId": "eu_L1_ws_dialog",
+      "label": "进入排程任务表单。",
+      "evidenceRef": "ws.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ws-schedule-trigger",
+            "action": "click",
+            "expectAttr": "open",
+            "expectAttrValue": ""
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ws-restore-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ws_dialog",
+      "targetEuId": "eu_L3_ws_dialog_trigger",
+      "label": "用 Escape 关闭表单，将焦点归还给原始触发控件。",
+      "evidenceRef": "ws.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ws-schedule-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ws-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ws-schedule-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-ws-cream": {
-        "atomId": "atom-ws-cream",
-        "name": "--ws-cream",
-        "cssVar": "--ws-cream",
-        "value": "#f8f7f3",
+      "ws.bg": {
+        "atomId": "ws.bg",
+        "name": "画布背景",
+        "cssVar": "--ws-bg",
+        "value": {
+          "oat-cream": {
+            "light": "#eee9db",
+            "dark": "#20241d"
+          },
+          "sage-linen": {
+            "light": "#e9f0e3",
+            "dark": "#19251f"
+          },
+          "charcoal-vellum": {
+            "light": "#efeee9",
+            "dark": "#1e2021"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_ws_workspace"
@@ -542,223 +1232,778 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-font-body": {
-        "atomId": "atom-ws-font-body",
-        "name": "--ws-font-body",
-        "cssVar": "--ws-font-body",
-        "value": "\"Inter\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+      "ws.surface": {
+        "atomId": "ws.surface",
+        "name": "纸面底色",
+        "cssVar": "--ws-surface",
+        "value": {
+          "oat-cream": {
+            "light": "#fffbed",
+            "dark": "#2c3027"
+          },
+          "sage-linen": {
+            "light": "#f8fcf2",
+            "dark": "#24332b"
+          },
+          "charcoal-vellum": {
+            "light": "#fdfcf6",
+            "dark": "#272a2a"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L1_ws_nav",
+          "eu_L2_ws_topbar",
+          "eu_L2_ws_planner",
+          "eu_L2_ws_capacity",
+          "eu_L1_ws_dialog",
+          "eu_L1_ws_toast"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-font-head": {
-        "atomId": "atom-ws-font-head",
-        "name": "--ws-font-head",
-        "cssVar": "--ws-font-head",
-        "value": "\"Georgia\", \"Newsreader\", serif",
+      "ws.inset": {
+        "atomId": "ws.inset",
+        "name": "嵌入区底色",
+        "cssVar": "--ws-inset",
+        "value": {
+          "oat-cream": {
+            "light": "#f8f3e7",
+            "dark": "#33382e"
+          },
+          "sage-linen": {
+            "light": "#eff5e9",
+            "dark": "#2a3a31"
+          },
+          "charcoal-vellum": {
+            "light": "#f4f3eb",
+            "dark": "#303332"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L3_ws_planner_grid",
+          "eu_L3_ws_buffer_card"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-font-mono": {
-        "atomId": "atom-ws-font-mono",
-        "name": "--ws-font-mono",
-        "cssVar": "--ws-font-mono",
-        "value": "ui-monospace, \"IBM Plex Mono\", Consolas, monospace",
+      "ws.tint": {
+        "atomId": "ws.tint",
+        "name": "选中区底色",
+        "cssVar": "--ws-tint",
+        "value": {
+          "oat-cream": {
+            "light": "#e6ead7",
+            "dark": "#3d4637"
+          },
+          "sage-linen": {
+            "light": "#dfe8d7",
+            "dark": "#354a3e"
+          },
+          "charcoal-vellum": {
+            "light": "#dedfd6",
+            "dark": "#393d39"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L2_ws_route_dock",
+          "eu_L3_ws_view_switch",
+          "eu_L4_ws_schedule_rows"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-ink": {
-        "atomId": "atom-ws-ink",
-        "name": "--ws-ink",
+      "ws.line": {
+        "atomId": "ws.line",
+        "name": "分隔线",
+        "cssVar": "--ws-line",
+        "value": {
+          "oat-cream": {
+            "light": "#d1caba",
+            "dark": "#535d4a"
+          },
+          "sage-linen": {
+            "light": "#bdcdbc",
+            "dark": "#4f6756"
+          },
+          "charcoal-vellum": {
+            "light": "#c6c7bc",
+            "dark": "#535650"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_route_dock",
+          "eu_L2_ws_planner",
+          "eu_L3_ws_planner_grid",
+          "eu_L1_ws_dialog",
+          "eu_L1_ws_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.ink": {
+        "atomId": "ws.ink",
+        "name": "正文墨色",
         "cssVar": "--ws-ink",
-        "value": "#2b2a27",
+        "value": {
+          "oat-cream": {
+            "light": "#25291e",
+            "dark": "#faf7e9"
+          },
+          "sage-linen": {
+            "light": "#1c3029",
+            "dark": "#f4f9ed"
+          },
+          "charcoal-vellum": {
+            "light": "#292b28",
+            "dark": "#faf7eb"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L0_ws_workspace",
+          "eu_L1_ws_nav",
+          "eu_L3_ws_route_group",
+          "eu_L4_ws_route_weeks",
+          "eu_L4_ws_route_days",
+          "eu_L4_ws_route_team",
+          "eu_L4_ws_route_notes",
+          "eu_L3_ws_planner_grid",
+          "eu_L3_ws_hours_reel",
+          "eu_L1_ws_dialog",
+          "eu_L1_ws_toast"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-muted": {
-        "atomId": "atom-ws-muted",
-        "name": "--ws-muted",
+      "ws.muted": {
+        "atomId": "ws.muted",
+        "name": "辅助文字",
         "cssVar": "--ws-muted",
-        "value": "#6c6960",
+        "value": {
+          "oat-cream": {
+            "light": "#4c5040",
+            "dark": "#d8d8c5"
+          },
+          "sage-linen": {
+            "light": "#40574b",
+            "dark": "#ccdfcf"
+          },
+          "charcoal-vellum": {
+            "light": "#4d514c",
+            "dark": "#d9d8cd"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L2_ws_topbar",
+          "eu_L3_ws_project_filter",
+          "eu_L3_ws_blocks_card"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ws-rail-w": {
-        "atomId": "atom-ws-rail-w",
-        "name": "--ws-rail-w",
-        "cssVar": "--ws-rail-w",
-        "value": "74px",
+      "ws.primary": {
+        "atomId": "ws.primary",
+        "name": "主操作底色",
+        "cssVar": "--ws-primary",
+        "value": {
+          "oat-cream": {
+            "light": "#344d3d",
+            "dark": "#c8d9b7"
+          },
+          "sage-linen": {
+            "light": "#295147",
+            "dark": "#b9dbc9"
+          },
+          "charcoal-vellum": {
+            "light": "#384139",
+            "dark": "#dcdfcf"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ws_workspace"
+          "eu_L3_ws_dialog_trigger",
+          "eu_L3_ws_view_switch",
+          "eu_L3_ws_project_filter"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/weeksync_paper_web"
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.on-primary": {
+        "atomId": "ws.on-primary",
+        "name": "主操作文字",
+        "cssVar": "--ws-on-primary",
+        "value": {
+          "oat-cream": {
+            "light": "#ffffff",
+            "dark": "#1d2a1e"
+          },
+          "sage-linen": {
+            "light": "#ffffff",
+            "dark": "#1d3027"
+          },
+          "charcoal-vellum": {
+            "light": "#ffffff",
+            "dark": "#262a27"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ws_dialog_trigger",
+          "eu_L3_ws_view_switch",
+          "eu_L3_ws_project_filter"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.accent": {
+        "atomId": "ws.accent",
+        "name": "焦点强调",
+        "cssVar": "--ws-accent",
+        "value": {
+          "oat-cream": {
+            "light": "#2e4d38",
+            "dark": "#c6ddaF"
+          },
+          "sage-linen": {
+            "light": "#245343",
+            "dark": "#bcebcf"
+          },
+          "charcoal-vellum": {
+            "light": "#39483a",
+            "dark": "#d5ddc6"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_route_dock",
+          "eu_L4_ws_route_weeks",
+          "eu_L4_ws_route_days",
+          "eu_L4_ws_route_team",
+          "eu_L4_ws_route_notes",
+          "eu_L4_ws_schedule_rows",
+          "eu_L3_ws_blocks_card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.positive": {
+        "atomId": "ws.positive",
+        "name": "可用容量色",
+        "cssVar": "--ws-positive",
+        "value": {
+          "oat-cream": {
+            "light": "#37533b",
+            "dark": "#c5e6ac"
+          },
+          "sage-linen": {
+            "light": "#2d5332",
+            "dark": "#c3e5b1"
+          },
+          "charcoal-vellum": {
+            "light": "#385443",
+            "dark": "#bbdfb6"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ws_schedule_rows",
+          "eu_L3_ws_buffer_card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.warning": {
+        "atomId": "ws.warning",
+        "name": "超额警示色",
+        "cssVar": "--ws-warning",
+        "value": {
+          "oat-cream": {
+            "light": "#8e2528",
+            "dark": "#ffc2ae"
+          },
+          "sage-linen": {
+            "light": "#872a26",
+            "dark": "#ffc4b2"
+          },
+          "charcoal-vellum": {
+            "light": "#882a38",
+            "dark": "#ffb8c1"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ws_schedule_rows"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/weeksync_paper_web",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-weeksync_paper_web",
+    "typography": {
+      "ws.font-sans": {
+        "atomId": "ws.font-sans",
+        "name": "界面字体",
+        "cssVar": "--ws-font-sans",
+        "value": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+        "unit": null,
         "usedBy": [
           "eu_L0_ws_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.font-display": {
+        "atomId": "ws.font-display",
+        "name": "标题字体",
+        "cssVar": "--ws-font-display",
+        "value": "\"Spectral\", Georgia, serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ws_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.font-mono": {
+        "atomId": "ws.font-mono",
+        "name": "数字字体",
+        "cssVar": "--ws-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ws_schedule_rows",
+          "eu_L3_ws_hours_reel"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ws.radius": {
+        "atomId": "ws.radius",
+        "name": "面板圆角",
+        "cssVar": "--ws-radius",
+        "value": "9px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_planner",
+          "eu_L2_ws_capacity",
+          "eu_L1_ws_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.gap": {
+        "atomId": "ws.gap",
+        "name": "面板间距",
+        "cssVar": "--ws-gap",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ws_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.rail": {
+        "atomId": "ws.rail",
+        "name": "导航宽度",
+        "cssVar": "--ws-rail",
+        "value": "62px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ws_nav"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ws.ease": {
+        "atomId": "ws.ease",
+        "name": "重排缓动",
+        "cssVar": "--ws-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_route_dock",
+          "eu_L1_ws_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.duration": {
+        "atomId": "ws.duration",
+        "name": "控件过渡时长",
+        "cssVar": "--ws-duration",
+        "value": "180ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_route_dock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ws.narrative.workspace_title": {
+        "atomId": "ws.narrative.workspace_title",
+        "name": "工作台标题",
+        "cssVar": null,
+        "value": "WeekSync Studio",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ws.narrative.week_summary": {
+        "atomId": "ws.narrative.week_summary",
+        "name": "工作区摘要",
+        "cssVar": null,
+        "value": "Week 48 · 23–29 November",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ws_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/weeksync-paper-workspace/weeksync-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "ws.evidence.master-spec": {
+        "atomId": "ws.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:2ab43614866d0364bb7d307e23f735adc2cc3bac5208de124e1ed44573ad5427",
+        "usedBy": [
+          "eu_L0_ws_workspace",
+          "eu_L2_ws_route_dock",
+          "eu_L1_ws_stage",
+          "eu_L1_ws_dialog"
+        ]
+      },
+      "ws.evidence.legacy-template": {
+        "atomId": "ws.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-weeksync-paper/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:89cdc6a509f2f5874a964843d4375449de2161d7d109352685985c3ad6e1f96b",
+        "usedBy": [
+          "eu_L0_ws_workspace",
+          "eu_L1_ws_nav",
+          "eu_L3_ws_planner_grid"
         ]
       }
     }

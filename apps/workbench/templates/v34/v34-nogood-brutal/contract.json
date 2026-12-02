@@ -1,623 +1,1806 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-nogood-brutal",
-  "revision": "v34-0001",
-  "title": "v3.4 · NoGood 酸性绿新粗野网格站",
+  "revision": "v36-0001",
+  "title": "NoGood · 阿姆斯特丹独立插画商店",
   "activeDomains": [
     "uiux",
-    "web"
+    "web",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
-  "recipeId": "pro-workbench",
-  "rootId": "eu_L0_ng_workspace",
+  "recipeId": "tactile-editorial",
+  "rootId": "eu_L0_ng_site",
+  "flagshipSemantics": {
+    "domain": "独立插画、广播与限量出版",
+    "audience": "关注反文化插画、合成器录音与自出版印本的读者",
+    "narrativeArc": [
+      "从独立印刷通讯进入作品与手稿。",
+      "在护目镜图版旁接通电台并筛选工作室日志。",
+      "将限量专著加入购物车并核对金额。"
+    ],
+    "artDirectionThesis": "以粗黑网格固定荧光纸、朱红书封和护目镜分色图版，硬直角与巨幅黑体还原独立印刷物的纸面秩序。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ng_routes",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "工作室栏目分段导航"
+      },
+      {
+        "slotEuId": "eu_L3_ng_cart_total",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "专著金额滚轮"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "eu_L0_ng_workspace",
-      "name": "NoGood 酸性绿新粗野网格站",
+      "id": "eu_L0_ng_site",
+      "name": "NoGood 独立插画工作室",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_ng_skip_entry",
+        "eu_L1_ng_topbar",
         "eu_L1_ng_stage",
-        "eu_L3_ng_cart_dialog"
+        "eu_L1_ng_dialog",
+        "eu_L1_ng_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "narrative.stage",
+      "role": "document",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-ng-acid",
-        "atom-ng-font-body",
-        "atom-ng-font-display",
-        "atom-ng-font-mono",
-        "atom-ng-ink",
-        "atom-ng-nav-h",
-        "ev-v34-source"
+        "ng.bg",
+        "ng.ink",
+        "ng.font-body",
+        "ng.body-size",
+        "ng.evidence.master",
+        "ng.evidence.spec",
+        "ng.evidence.source"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
+      "assertions": [],
+      "contentBrief": {
+        "intent": "连接工作室作品、艺术书商店与电台。",
+        "domainEntities": [
+          "NoGood 独立插画工作室"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.site"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/nogood-brutal-site",
+        "versionRange": "^3.6.0",
+        "variant": "bento",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "acid-signal",
+          "layout": "bento"
         }
-      ]
+      }
     },
     {
-      "id": "eu_L3_ng_skip_entry",
-      "name": "跳至新粗野主画布",
+      "id": "eu_L1_ng_topbar",
+      "name": "工作室刊头",
       "level": "L1",
-      "parentId": "eu_L0_ng_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
+      "parentId": "eu_L0_ng_site",
+      "childrenIds": [
+        "eu_L2_ng_ticker",
+        "eu_L2_ng_routes",
+        "eu_L2_ng_radio",
+        "eu_L2_ng_cart",
+        "eu_L2_ng_appearance"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ng.panel",
+        "ng.line",
+        "ng.rule"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ng_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "提供版面导航、电台控制和购物袋。",
+        "domainEntities": [
+          "工作室刊头"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.topbar"
+      }
+    },
+    {
+      "id": "eu_L2_ng_ticker",
+      "name": "限量印本新闻条",
+      "level": "L2",
+      "parentId": "eu_L1_ng_topbar",
+      "childrenIds": [],
+      "nodeKind": "feedback.status_bar",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.accent",
+        "ng.font-mono",
+        "ng.tempo"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在黑底荧光字条中播报印本发行信息。",
+        "domainEntities": [
+          "限量印本新闻条"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.ticker"
+      }
+    },
+    {
+      "id": "eu_L2_ng_routes",
+      "name": "工作室栏目导航",
+      "level": "L2",
+      "parentId": "eu_L1_ng_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.accent",
+        "ng.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换作品、速写、商店、介绍和近况。",
+        "domainEntities": [
+          "工作室栏目导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.routes"
+      }
+    },
+    {
+      "id": "eu_L2_ng_radio",
+      "name": "工作室电台开关",
+      "level": "L2",
+      "parentId": "eu_L1_ng_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.shop",
+        "ng.shop-ink",
+        "ng.font-mono",
+        "ng.narrative.radio_banner"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "启停合成器节目并显示播出状态。",
+        "domainEntities": [
+          "工作室电台开关"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.radio"
+      }
+    },
+    {
+      "id": "eu_L2_ng_cart",
+      "name": "艺术书购物袋",
+      "level": "L2",
+      "parentId": "eu_L1_ng_topbar",
+      "childrenIds": [
+        "eu_L3_ng_cart_total"
+      ],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.panel",
+        "ng.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "读取书款合计并打开购物袋。",
+        "domainEntities": [
+          "艺术书购物袋"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.cart"
+      }
+    },
+    {
+      "id": "eu_L3_ng_cart_total",
+      "name": "购物车金额",
+      "level": "L3",
+      "parentId": "eu_L2_ng_cart",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ng_cart"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以欧元显示购物袋中所有专著的总价。",
+        "domainEntities": [
+          "购物车金额"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.cart_total"
+      }
+    },
+    {
+      "id": "eu_L2_ng_appearance",
+      "name": "刊物版式设置",
+      "level": "L2",
+      "parentId": "eu_L1_ng_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.raised",
+        "ng.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择印刷色板、纸面亮度与版式。",
+        "domainEntities": [
+          "刊物版式设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.appearance"
+      }
     },
     {
       "id": "eu_L1_ng_stage",
-      "name": "新粗野视觉主画布",
+      "name": "插画与出版展台",
       "level": "L1",
-      "parentId": "eu_L0_ng_workspace",
+      "parentId": "eu_L0_ng_site",
       "childrenIds": [
-        "eu_L3_ng_marquee_nav",
-        "eu_L3_ng_artwork_hero",
-        "eu_L3_ng_system_log"
+        "eu_L2_ng_artwork_hero",
+        "eu_L2_ng_shop_card",
+        "eu_L2_ng_system_log"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
+      "nodeKind": "narrative.stage",
+      "role": "main",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ng.rule",
+        "ng.gutter",
+        "ng.ease",
+        "ng.evidence.master",
+        "ng.evidence.spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ng_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将图版、商店和日志重排为三套编辑版式。",
+        "domainEntities": [
+          "插画与出版展台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.stage"
+      }
     },
     {
-      "id": "eu_L3_ng_marquee_nav",
-      "name": "顶部跑马灯与导航区",
+      "id": "eu_L2_ng_artwork_hero",
+      "name": "护目镜插画主版",
       "level": "L2",
       "parentId": "eu_L1_ng_stage",
       "childrenIds": [
-        "eu_L4_ng_route_links"
+        "eu_L3_ng_visor",
+        "eu_L3_ng_manifesto"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "narrative.hero",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ng.line",
+        "ng.paper",
+        "ng.rule",
+        "ng.evidence.source"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ng_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "并置分色护目镜插画与当前栏目的主张。",
+        "domainEntities": [
+          "护目镜插画主版"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "ng.artwork_hero",
+        "lockRationale": "矢量插画和创作宣言构成同一幅印刷跨版。"
+      }
     },
     {
-      "id": "eu_L4_ng_route_links",
-      "name": "NoGood sections",
+      "id": "eu_L3_ng_visor",
+      "name": "赛博护目镜分色图版",
       "level": "L3",
-      "parentId": "eu_L3_ng_marquee_nav",
+      "parentId": "eu_L2_ng_artwork_hero",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "narrative.specimen_card",
+      "role": "figure",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ng.accent",
+        "ng.paper"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ng_artwork_hero"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "呈现镜片反光、护壳刻线及镜带结构。",
+        "domainEntities": [
+          "赛博护目镜分色图版"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.visor"
+      }
     },
     {
-      "id": "eu_L3_ng_artwork_hero",
-      "name": "复古科技插画宣言首屏",
+      "id": "eu_L3_ng_manifesto",
+      "name": "当期创作宣言",
+      "level": "L3",
+      "parentId": "eu_L2_ng_artwork_hero",
+      "childrenIds": [],
+      "nodeKind": "narrative.manifesto",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.font-display",
+        "ng.hero-size",
+        "ng.narrative.hero_title"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ng_artwork_hero"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "随栏目的选择切换标题与工作室文字。",
+        "domainEntities": [
+          "当期创作宣言"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.manifesto"
+      }
+    },
+    {
+      "id": "eu_L2_ng_shop_card",
+      "name": "朱红艺术书商店",
+      "level": "L2",
+      "parentId": "eu_L1_ng_stage",
+      "childrenIds": [],
+      "nodeKind": "narrative.specimen_card",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ng.shop",
+        "ng.shop-ink",
+        "ng.evidence.source"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ng_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列出限量专著、单价并提供快速加购。",
+        "domainEntities": [
+          "朱红艺术书商店"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "ng.shop_card",
+        "lockRationale": "书封、欧元售价与加购入口必须保持为连续的朱红色卡。"
+      }
+    },
+    {
+      "id": "eu_L2_ng_system_log",
+      "name": "工作室系统日志",
       "level": "L2",
       "parentId": "eu_L1_ng_stage",
       "childrenIds": [
-        "eu_L4_ng_radio_toggle"
+        "eu_L3_ng_log_filters",
+        "eu_L3_ng_log_rows"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_ng_radio_toggle",
-      "name": "电台音频流开关条",
-      "level": "L3",
-      "parentId": "eu_L3_ng_artwork_hero",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ng_system_log",
-      "name": "NOGOOD VOL. 1",
-      "level": "L2",
-      "parentId": "eu_L1_ng_stage",
-      "childrenIds": [
-        "eu_L4_ng_filter_export"
+      "atomRefs": [
+        "ng.panel",
+        "ng.line"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.aside",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ng_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按记录类型检索节点、印本和声音更新。",
+        "domainEntities": [
+          "工作室系统日志"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.system_log"
+      }
     },
     {
-      "id": "eu_L4_ng_filter_export",
-      "name": "系统日志筛选工具栏",
+      "id": "eu_L3_ng_log_filters",
+      "name": "系统日志分类",
       "level": "L3",
-      "parentId": "eu_L3_ng_system_log",
+      "parentId": "eu_L2_ng_system_log",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ng.accent",
+        "ng.accent-ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ng_system_log"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择全部、节点、商店或音频记录。",
+        "domainEntities": [
+          "系统日志分类"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ng.log_filters"
+      }
     },
     {
-      "id": "eu_L3_ng_cart_dialog",
-      "name": "CART // CHECKOUT",
+      "id": "eu_L3_ng_log_rows",
+      "name": "日志记录列表",
+      "level": "L3",
+      "parentId": "eu_L2_ng_system_log",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.muted",
+        "ng.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ng_system_log"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列出所选类别的台站、版本或库存记录。",
+        "domainEntities": [
+          "日志记录列表"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.log_rows"
+      }
+    },
+    {
+      "id": "eu_L1_ng_dialog",
+      "name": "购物袋明细",
       "level": "L1",
-      "parentId": "eu_L0_ng_workspace",
+      "parentId": "eu_L0_ng_site",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ng.panel",
+        "ng.ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nogood_brutal_web"
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ng_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看专著数量、小计并修改购物袋。",
+        "domainEntities": [
+          "购物袋明细"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ng.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_ng_toast",
+      "name": "商店与电台回执",
+      "level": "L1",
+      "parentId": "eu_L0_ng_site",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ng.accent",
+        "ng.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/nogood-brutal-site/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ng_site"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "反馈加购、移除和电台操作结果。",
+        "domainEntities": [
+          "商店与电台回执"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ng.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-ng-route",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_ng_routes",
+      "targetEuId": "eu_L3_ng_manifesto",
+      "label": "切换到速写栏目并读取创作手记。",
+      "evidenceRef": "ng.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": ".ng-routes [role=\"tab\"]:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "sketchbook"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ng-broadcast",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ng_radio",
+      "targetEuId": "eu_L2_ng_radio",
+      "label": "接通录音室的合成器广播。",
+      "evidenceRef": "ng.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ng-radio",
+            "action": "click",
+            "expectAttr": "aria-pressed",
+            "expectAttrValue": "true"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ng-cart",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ng_shop_card",
+      "targetEuId": "eu_L3_ng_cart_total",
+      "label": "加入一册艺术书后购物袋显示七十欧元。",
+      "evidenceRef": "ng.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ng-quick-add",
+            "action": "click",
+            "expectAttr": "data-glyph-value",
+            "expectAttrValue": "€70.00"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ng-filter",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_ng_log_filters",
+      "targetEuId": "eu_L3_ng_log_rows",
+      "label": "只显示音频归档记录。",
+      "evidenceRef": "ng.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-filter=\"Audio\"]",
+            "action": "click",
+            "expectAttr": "data-filter",
+            "expectAttrValue": "Audio"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ng-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ng_dialog",
+      "targetEuId": "eu_L2_ng_cart",
+      "label": "退出购物袋时将焦点归还购物袋按钮。",
+      "evidenceRef": "ng.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ng-cart-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ng-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "data-state",
+            "expectAttrValue": "closed"
+          },
+          {
+            "selector": "#ng-cart-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-ng-acid": {
-        "atomId": "atom-ng-acid",
-        "name": "--ng-acid",
-        "cssVar": "--ng-acid",
-        "value": "#c7f544",
+      "ng.bg": {
+        "atomId": "ng.bg",
+        "name": "页面底色",
+        "cssVar": "--ng-bg",
+        "value": {
+          "acid-signal": {
+            "dark": "#25291c",
+            "light": "#d9ee9e"
+          },
+          "risograph-paper": {
+            "dark": "#272127",
+            "light": "#e3cbac"
+          },
+          "obsidian-acid": {
+            "dark": "#121416",
+            "light": "#d0d7cb"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L0_ng_site"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ng-font-body": {
-        "atomId": "atom-ng-font-body",
-        "name": "--ng-font-body",
-        "cssVar": "--ng-font-body",
-        "value": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+      "ng.panel": {
+        "atomId": "ng.panel",
+        "name": "面板表面",
+        "cssVar": "--ng-panel",
+        "value": {
+          "acid-signal": {
+            "dark": "#1d2118",
+            "light": "#f0f1df"
+          },
+          "risograph-paper": {
+            "dark": "#322a30",
+            "light": "#f7e8d1"
+          },
+          "obsidian-acid": {
+            "dark": "#1d2222",
+            "light": "#e6eadd"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L1_ng_topbar",
+          "eu_L2_ng_cart",
+          "eu_L2_ng_system_log",
+          "eu_L1_ng_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ng-font-display": {
-        "atomId": "atom-ng-font-display",
-        "name": "--ng-font-display",
-        "cssVar": "--ng-font-display",
-        "value": "clamp(30px, 3.3vw, 46px)",
+      "ng.raised": {
+        "atomId": "ng.raised",
+        "name": "凸起面层",
+        "cssVar": "--ng-raised",
+        "value": {
+          "acid-signal": {
+            "dark": "#343a29",
+            "light": "#dfe7c5"
+          },
+          "risograph-paper": {
+            "dark": "#443540",
+            "light": "#ecdbc0"
+          },
+          "obsidian-acid": {
+            "dark": "#2b302f",
+            "light": "#d6dfcc"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L2_ng_appearance"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ng-font-mono": {
-        "atomId": "atom-ng-font-mono",
-        "name": "--ng-font-mono",
-        "cssVar": "--ng-font-mono",
-        "value": "ui-monospace, \"JetBrains Mono\", Consolas, monospace",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_ng_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-ng-ink": {
-        "atomId": "atom-ng-ink",
-        "name": "--ng-ink",
+      "ng.ink": {
+        "atomId": "ng.ink",
+        "name": "正文墨色",
         "cssVar": "--ng-ink",
-        "value": "#0b0b0a",
+        "value": {
+          "acid-signal": {
+            "dark": "#f2f7dc",
+            "light": "#10120b"
+          },
+          "risograph-paper": {
+            "dark": "#fff2e7",
+            "light": "#211a1a"
+          },
+          "obsidian-acid": {
+            "dark": "#f0f7ea",
+            "light": "#171c16"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L0_ng_site",
+          "eu_L2_ng_cart",
+          "eu_L1_ng_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ng-nav-h": {
-        "atomId": "atom-ng-nav-h",
-        "name": "--ng-nav-h",
-        "cssVar": "--ng-nav-h",
-        "value": "58px",
+      "ng.muted": {
+        "atomId": "ng.muted",
+        "name": "次级文字",
+        "cssVar": "--ng-muted",
+        "value": {
+          "acid-signal": {
+            "dark": "#ced9b1",
+            "light": "#394027"
+          },
+          "risograph-paper": {
+            "dark": "#dfc8ce",
+            "light": "#544336"
+          },
+          "obsidian-acid": {
+            "dark": "#c9d5c3",
+            "light": "#404c3e"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L2_ng_appearance",
+          "eu_L3_ng_log_rows"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nogood_brutal_web"
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.line": {
+        "atomId": "ng.line",
+        "name": "结构线",
+        "cssVar": "--ng-line",
+        "value": {
+          "acid-signal": {
+            "dark": "#080a07",
+            "light": "#0b0b0a"
+          },
+          "risograph-paper": {
+            "dark": "#100c10",
+            "light": "#0b0b0a"
+          },
+          "obsidian-acid": {
+            "dark": "#030504",
+            "light": "#0b0b0a"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ng_topbar",
+          "eu_L2_ng_artwork_hero",
+          "eu_L2_ng_system_log"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.accent": {
+        "atomId": "ng.accent",
+        "name": "操作强调色",
+        "cssVar": "--ng-accent",
+        "value": {
+          "acid-signal": {
+            "dark": "#c7f544",
+            "light": "#c7f544"
+          },
+          "risograph-paper": {
+            "dark": "#ffbca8",
+            "light": "#ffba88"
+          },
+          "obsidian-acid": {
+            "dark": "#d7ff65",
+            "light": "#ddff88"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_ticker",
+          "eu_L2_ng_routes",
+          "eu_L3_ng_visor",
+          "eu_L3_ng_log_filters",
+          "eu_L1_ng_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.accent-ink": {
+        "atomId": "ng.accent-ink",
+        "name": "强调面文字",
+        "cssVar": "--ng-accent-ink",
+        "value": {
+          "acid-signal": {
+            "dark": "#11150b",
+            "light": "#10120b"
+          },
+          "risograph-paper": {
+            "dark": "#301b1b",
+            "light": "#28180f"
+          },
+          "obsidian-acid": {
+            "dark": "#151d0c",
+            "light": "#162112"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_routes",
+          "eu_L3_ng_log_filters",
+          "eu_L1_ng_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.shop": {
+        "atomId": "ng.shop",
+        "name": "朱红印刷面",
+        "cssVar": "--ng-shop",
+        "value": {
+          "acid-signal": {
+            "dark": "#c92a1b",
+            "light": "#c92a1b"
+          },
+          "risograph-paper": {
+            "dark": "#c92a1b",
+            "light": "#c92a1b"
+          },
+          "obsidian-acid": {
+            "dark": "#c92a1b",
+            "light": "#c92a1b"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_radio",
+          "eu_L2_ng_shop_card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.shop-ink": {
+        "atomId": "ng.shop-ink",
+        "name": "商店白墨",
+        "cssVar": "--ng-shop-ink",
+        "value": {
+          "acid-signal": {
+            "dark": "#ffffff",
+            "light": "#ffffff"
+          },
+          "risograph-paper": {
+            "dark": "#ffffff",
+            "light": "#ffffff"
+          },
+          "obsidian-acid": {
+            "dark": "#ffffff",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_radio",
+          "eu_L2_ng_shop_card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.paper": {
+        "atomId": "ng.paper",
+        "name": "插画纸面",
+        "cssVar": "--ng-paper",
+        "value": {
+          "acid-signal": {
+            "dark": "#e3e0cf",
+            "light": "#e9e6d6"
+          },
+          "risograph-paper": {
+            "dark": "#f1dfc6",
+            "light": "#eee0ce"
+          },
+          "obsidian-acid": {
+            "dark": "#c5cfbe",
+            "light": "#e0e4d8"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_artwork_hero",
+          "eu_L3_ng_visor"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/nogood_brutal_web",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-nogood_brutal_web",
+    "typography": {
+      "ng.font-body": {
+        "atomId": "ng.font-body",
+        "name": "正文字族",
+        "cssVar": "--ng-font-body",
+        "value": "\"Archivo Narrow\", \"Arial Narrow\", Arial, sans-serif",
+        "unit": null,
         "usedBy": [
-          "eu_L0_ng_workspace"
+          "eu_L0_ng_site"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.font-display": {
+        "atomId": "ng.font-display",
+        "name": "刊头字族",
+        "cssVar": "--ng-font-display",
+        "value": "\"Archivo Black\", Impact, \"Arial Black\", sans-serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ng_manifesto"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.font-mono": {
+        "atomId": "ng.font-mono",
+        "name": "仪表等宽字族",
+        "cssVar": "--ng-font-mono",
+        "value": "\"Space Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_ticker",
+          "eu_L2_ng_radio",
+          "eu_L3_ng_cart_total",
+          "eu_L3_ng_log_rows"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.body-size": {
+        "atomId": "ng.body-size",
+        "name": "正文字号",
+        "cssVar": "--ng-body-size",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ng_site"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.hero-size": {
+        "atomId": "ng.hero-size",
+        "name": "主标题字号",
+        "cssVar": "--ng-hero-size",
+        "value": "clamp(2.5rem, 4.25vw, 4.8rem)",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ng_manifesto"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ng.rule": {
+        "atomId": "ng.rule",
+        "name": "硬网格线宽",
+        "cssVar": "--ng-rule",
+        "value": "1.5px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ng_topbar",
+          "eu_L1_ng_stage",
+          "eu_L2_ng_artwork_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.gutter": {
+        "atomId": "ng.gutter",
+        "name": "页面边距",
+        "cssVar": "--ng-gutter",
+        "value": "clamp(12px, 3vw, 52px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ng_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ng.ease": {
+        "atomId": "ng.ease",
+        "name": "重排缓动曲线",
+        "cssVar": "--ng-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ng_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.tempo": {
+        "atomId": "ng.tempo",
+        "name": "界面动效时长",
+        "cssVar": "--ng-tempo",
+        "value": "30s",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_ticker"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ng.narrative.hero_title": {
+        "atomId": "ng.narrative.hero_title",
+        "name": "插画宣言标题",
+        "cssVar": null,
+        "value": "Retro tech. Open web. Counterculture.",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ng_manifesto"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ng.narrative.radio_banner": {
+        "atomId": "ng.narrative.radio_banner",
+        "name": "电台名称",
+        "cssVar": null,
+        "value": "NOGOOD RADIO",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ng_radio"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nogood-brutal-site/nogood-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "ng.evidence.master": {
+        "atomId": "ng.evidence.master",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:2ab43614866d0364bb7d307e23f735adc2cc3bac5208de124e1ed44573ad5427",
+        "usedBy": [
+          "eu_L0_ng_site",
+          "eu_L1_ng_stage"
+        ]
+      },
+      "ng.evidence.spec": {
+        "atomId": "ng.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:00890397b6a2f3ea81aa7e4bcd6ba54b7625977e36baf0cb785941bdcd200280",
+        "usedBy": [
+          "eu_L0_ng_site",
+          "eu_L1_ng_stage"
+        ]
+      },
+      "ng.evidence.source": {
+        "atomId": "ng.evidence.source",
+        "sourceRef": "apps/workbench/templates/v34/v34-nogood-brutal/template.html",
+        "kind": "manifest_anchor",
+        "digest": "sha256:11d7c5ba4777c7cb5acf09c1a734580827d556da5c1314f153e5ce1bf0dde202",
+        "usedBy": [
+          "eu_L0_ng_site",
+          "eu_L2_ng_artwork_hero",
+          "eu_L2_ng_shop_card"
         ]
       }
     }

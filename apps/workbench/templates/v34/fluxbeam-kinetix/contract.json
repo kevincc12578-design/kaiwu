@@ -1,1665 +1,1908 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "fluxbeam-kinetix",
-  "revision": "v35-0001",
+  "revision": "v36-0001",
   "title": "FluxBeam · 暗金光路",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
-  "recipeId": "tactile-editorial",
-  "rootId": "fb.app",
+  "recipeId": "pro-workbench",
+  "rootId": "eu_L0_fb_workspace",
+  "flagshipSemantics": {
+    "domain": "跨设备会话和局域网文件收发",
+    "audience": "在电脑、手机和平板间交接资料的设计与工程人员",
+    "narrativeArc": [
+      "选择本机视角和对端设备，读取对应的会话。",
+      "借助双端耦合器观察消息发送与文件流进度。",
+      "从链接书架回到原消息并复制资料路径。"
+    ],
+    "artDirectionThesis": "以金属铭牌、暗色细格和双端透镜构成局域网光路仪器，光束的起止位置与设备角色和传输方向一致。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_fb_route_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "设备会话导航"
+      },
+      {
+        "slotEuId": "eu_L3_fb_link_count",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "会话链接计数"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "fb.app",
-      "name": "FluxBeam 跨设备工作台",
+      "id": "eu_L0_fb_workspace",
+      "name": "暗金光路工作台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "fb.shell",
-        "fb.rail",
-        "fb.stage",
-        "fb.overlays"
+        "eu_L1_fb_topbar",
+        "eu_L1_fb_stage",
+        "eu_L1_fb_dialog",
+        "eu_L1_fb_toast"
       ],
-      "nodeKind": "product",
-      "role": "product",
-      "templateSlot": null,
+      "nodeKind": "workspace.shell",
+      "role": "application",
+      "templateSlot": "slot-root",
       "rendered": true,
-      "mutable": "LOCKED",
+      "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "ink",
-        "paper",
-        "ui"
+        "fb.bg",
+        "fb.ink",
+        "fb.font-body",
+        "fb.body-size",
+        "fb.gutter",
+        "fb.evidence.master",
+        "fb.evidence.spec",
+        "fb.evidence.source"
       ],
       "epistemic": {
-        "origin": "inferred",
+        "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
-            "3.5.0"
+            "GN-01",
+            "UI-04"
           ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.shell",
-      "name": "应用工具栏",
-      "level": "L1",
-      "parentId": "fb.app",
-      "childrenIds": [
-        "fb.brand",
-        "fb.tabs",
-        "fb.role"
-      ],
-      "nodeKind": "territory",
-      "role": "toolbar",
-      "templateSlot": "intro_shell",
-      "rendered": true,
-      "mutable": "LOCKED",
-      "atomRefs": [
-        "panel",
-        "line"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.brand",
-      "name": "FluxBeam 标记",
-      "level": "L2",
-      "parentId": "fb.shell",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "wordmark",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "honey"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.tabs",
-      "name": "消息和文件",
-      "level": "L2",
-      "parentId": "fb.shell",
-      "childrenIds": [
-        "fb.tab.files"
-      ],
-      "nodeKind": "region",
-      "role": "route_switch",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "tile",
-        "spring"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.tab.files",
-      "name": "文件入口",
-      "level": "L3",
-      "parentId": "fb.tabs",
-      "childrenIds": [],
-      "nodeKind": "component",
-      "role": "file_tab",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "snap"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.role",
-      "name": "本机视角",
-      "level": "L2",
-      "parentId": "fb.shell",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "local_identity",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "soft"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.rail",
-      "name": "设备栏",
-      "level": "L1",
-      "parentId": "fb.app",
-      "childrenIds": [
-        "fb.devices",
-        "fb.local"
-      ],
-      "nodeKind": "territory",
-      "role": "device_navigation",
-      "templateSlot": "nav_dock",
-      "rendered": true,
-      "mutable": "LOCKED",
-      "atomRefs": [
-        "rail",
-        "panel"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.devices",
-      "name": "设备列表区",
-      "level": "L2",
-      "parentId": "fb.rail",
-      "childrenIds": [
-        "fb.device.array"
-      ],
-      "nodeKind": "region",
-      "role": "peers",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "gutter"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.device.array",
-      "name": "设备会话列表",
-      "level": "L3",
-      "parentId": "fb.devices",
-      "childrenIds": [
-        "fb.device.alt"
-      ],
-      "nodeKind": "component",
-      "role": "peer_array",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "radius"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.device.alt",
-      "name": "另一台设备",
-      "level": "L4",
-      "parentId": "fb.device.array",
-      "childrenIds": [],
-      "nodeKind": "feature",
-      "role": "peer_option",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "tint"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.local",
-      "name": "当前设备标识",
-      "level": "L2",
-      "parentId": "fb.rail",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "local_device",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "dim"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.stage",
-      "name": "会话工作区",
-      "level": "L1",
-      "parentId": "fb.app",
-      "childrenIds": [
-        "fb.head",
-        "fb.body"
-      ],
-      "nodeKind": "territory",
-      "role": "work_area",
-      "templateSlot": "main_stage",
-      "rendered": true,
-      "mutable": "LOCKED",
-      "atomRefs": [
-        "ink"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.head",
-      "name": "当前会话与设备路径",
-      "level": "L2",
-      "parentId": "fb.stage",
-      "childrenIds": [
-        "fb.identity",
-        "fb.optics",
-        "fb.links.open"
-      ],
-      "nodeKind": "region",
-      "role": "conversation_header",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "panel"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.identity",
-      "name": "会话对象",
-      "level": "L3",
-      "parentId": "fb.head",
-      "childrenIds": [],
-      "nodeKind": "component",
-      "role": "peer_identity",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "paper"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.optics",
-      "name": "收发端光路图",
-      "level": "L3",
-      "parentId": "fb.head",
-      "childrenIds": [],
-      "nodeKind": "component",
-      "role": "endpoint_diagram",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "honey",
-        "aperture"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.links.open",
-      "name": "查看全部链接",
-      "level": "L3",
-      "parentId": "fb.head",
-      "childrenIds": [],
-      "nodeKind": "component",
-      "role": "link_drawer_button",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "snap"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.body",
-      "name": "会话内容",
-      "level": "L2",
-      "parentId": "fb.stage",
-      "childrenIds": [
-        "fb.chat",
-        "fb.files",
-        "fb.shelf"
-      ],
-      "nodeKind": "region",
-      "role": "content_area",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "gutter"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.chat",
-      "name": "消息页",
-      "level": "L3",
-      "parentId": "fb.body",
-      "childrenIds": [
-        "fb.timeline",
-        "fb.compose"
-      ],
-      "nodeKind": "component",
-      "role": "message_view",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "paper"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.timeline",
-      "name": "消息记录",
-      "level": "L4",
-      "parentId": "fb.chat",
-      "childrenIds": [],
-      "nodeKind": "feature",
-      "role": "message_array",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "soft"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.compose",
-      "name": "消息编辑器",
-      "level": "L4",
-      "parentId": "fb.chat",
-      "childrenIds": [
-        "fb.compose.input",
-        "fb.compose.send"
-      ],
-      "nodeKind": "feature",
-      "role": "composer",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "line",
-        "radius"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.compose.input",
-      "name": "消息正文",
-      "level": "L5",
-      "parentId": "fb.compose",
-      "childrenIds": [],
-      "nodeKind": "atom",
-      "role": "message_input",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ui"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": [],
-      "fsm": {
-        "initial": "empty",
-        "states": [
-          "empty",
-          "ready"
+      "contentBrief": {
+        "intent": "统合局域网设备的消息、文件与会话资料。",
+        "domainEntities": [
+          "暗金光路工作台"
         ],
-        "transitions": [
-          {
-            "on": "input",
-            "target": "ready",
-            "causalEdge": "TRIGGERS_STATE",
-            "targetEuId": "fb.compose"
-          }
-        ]
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.workspace"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/fluxbeam-kinetix-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "split",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "honey-obsidian",
+          "layout": "split"
+        }
       }
     },
     {
-      "id": "fb.compose.send",
-      "name": "发送消息",
-      "level": "L5",
-      "parentId": "fb.compose",
-      "childrenIds": [],
-      "nodeKind": "atom",
-      "role": "send_button",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "honey",
-        "snap"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.files",
-      "name": "文件页",
-      "level": "L3",
-      "parentId": "fb.body",
-      "childrenIds": [
-        "fb.queue"
-      ],
-      "nodeKind": "component",
-      "role": "file_view",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "flow"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.queue",
-      "name": "文件队列",
-      "level": "L4",
-      "parentId": "fb.files",
-      "childrenIds": [],
-      "nodeKind": "feature",
-      "role": "transfer_array",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "mint"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.shelf",
-      "name": "会话链接索引",
-      "level": "L3",
-      "parentId": "fb.body",
-      "childrenIds": [
-        "fb.shelf.array"
-      ],
-      "nodeKind": "component",
-      "role": "link_index",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "panel"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.shelf.array",
-      "name": "链接条目",
-      "level": "L4",
-      "parentId": "fb.shelf",
-      "childrenIds": [],
-      "nodeKind": "feature",
-      "role": "link_array",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "mono"
-      ],
-      "epistemic": {
-        "origin": "inferred",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
-          ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
-          "ruleRevRefs": [
-            "3.5.0"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "fb.overlays",
-      "name": "浮层",
+      "id": "eu_L1_fb_topbar",
+      "name": "光路工作台顶栏",
       "level": "L1",
-      "parentId": "fb.app",
+      "parentId": "eu_L0_fb_workspace",
       "childrenIds": [
-        "fb.sheet",
-        "fb.notice"
+        "eu_L2_fb_views",
+        "eu_L2_fb_host"
       ],
-      "nodeKind": "territory",
-      "role": "overlay_host",
-      "templateSlot": "auxiliary_overlay",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.panel",
+        "fb.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_fb_workspace"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换消息与文件、调整本机视角和显示方式。",
+        "domainEntities": [
+          "光路工作台顶栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.topbar"
+      }
+    },
+    {
+      "id": "eu_L2_fb_views",
+      "name": "消息文件视图",
+      "level": "L2",
+      "parentId": "eu_L1_fb_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.ink",
+        "fb.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_fb_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择当前设备会话的消息流或文件队列。",
+        "domainEntities": [
+          "消息文件视图"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.views"
+      }
+    },
+    {
+      "id": "eu_L2_fb_host",
+      "name": "本机视角",
+      "level": "L2",
+      "parentId": "eu_L1_fb_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.raised",
+        "fb.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_fb_topbar"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在电脑和手机身份之间切换发送方向。",
+        "domainEntities": [
+          "本机视角"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.host"
+      }
+    },
+    {
+      "id": "eu_L1_fb_stage",
+      "name": "设备会话主舞台",
+      "level": "L1",
+      "parentId": "eu_L0_fb_workspace",
+      "childrenIds": [
+        "eu_L2_fb_route_dock",
+        "eu_L2_fb_optics_hero",
+        "eu_L2_fb_chat_panel",
+        "eu_L2_fb_link_shelf"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.gap",
+        "fb.gutter",
+        "fb.ease",
+        "fb.evidence.master",
+        "fb.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_fb_workspace"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "编排设备导航、光学图、会话和链接书架。",
+        "domainEntities": [
+          "设备会话主舞台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.stage"
+      }
+    },
+    {
+      "id": "eu_L2_fb_route_dock",
+      "name": "我的设备导航",
+      "level": "L2",
+      "parentId": "eu_L1_fb_stage",
+      "childrenIds": [
+        "eu_L3_fb_devices"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.panel",
+        "fb.radius"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_fb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以折射导航切换查看本机与对端设备。",
+        "domainEntities": [
+          "我的设备导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.route_dock"
+      }
+    },
+    {
+      "id": "eu_L3_fb_devices",
+      "name": "配对设备目录",
+      "level": "L3",
+      "parentId": "eu_L2_fb_route_dock",
+      "childrenIds": [
+        "eu_L4_fb_route_pc",
+        "eu_L4_fb_route_phone",
+        "eu_L4_fb_route_pad"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_fb_route_dock"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "提供电脑、手机和平板三个设备入口。",
+        "domainEntities": [
+          "配对设备目录"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.devices"
+      }
+    },
+    {
+      "id": "eu_L4_fb_route_pc",
+      "name": "Windows 工作站",
+      "level": "L4",
+      "parentId": "eu_L3_fb_devices",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_fb_devices"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开与 Windows 工作站的会话。",
+        "domainEntities": [
+          "Windows 工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.route_pc"
+      }
+    },
+    {
+      "id": "eu_L4_fb_route_phone",
+      "name": "我的手机",
+      "level": "L4",
+      "parentId": "eu_L3_fb_devices",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_fb_devices"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开与手机的消息与文件。",
+        "domainEntities": [
+          "我的手机"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.route_phone"
+      }
+    },
+    {
+      "id": "eu_L4_fb_route_pad",
+      "name": "随身平板",
+      "level": "L4",
+      "parentId": "eu_L3_fb_devices",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_fb_devices"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查阅平板会话的资料与配对状态。",
+        "domainEntities": [
+          "随身平板"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.route_pad"
+      }
+    },
+    {
+      "id": "eu_L2_fb_optics_hero",
+      "name": "双端耦合光路图",
+      "level": "L2",
+      "parentId": "eu_L1_fb_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "LOCKED",
       "atomRefs": [
-        "out"
+        "fb.beam",
+        "fb.glass",
+        "fb.signal",
+        "fb.title-size",
+        "fb.tempo",
+        "fb.narrative.workspace_title",
+        "fb.evidence.source"
       ],
       "epistemic": {
-        "origin": "inferred",
+        "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
+          "parentRefs": [
+            "eu_L1_fb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
-            "3.5.0"
+            "GN-01",
+            "UI-04"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以三十三条射线和双端镜环显示收发方向。",
+        "domainEntities": [
+          "双端耦合光路图"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "fb.optics_hero",
+        "lockRationale": "两端各十环的耦合器和射线必须共享光轴与传输方向。"
+      }
     },
     {
-      "id": "fb.sheet",
-      "name": "设备或链接面板",
+      "id": "eu_L2_fb_chat_panel",
+      "name": "设备会话面板",
       "level": "L2",
-      "parentId": "fb.overlays",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "dialog",
+      "parentId": "eu_L1_fb_stage",
+      "childrenIds": [
+        "eu_L3_fb_timeline",
+        "eu_L3_fb_composer",
+        "eu_L3_fb_queue"
+      ],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
       "templateSlot": null,
-      "rendered": false,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "fb.panel",
+        "fb.gap",
+        "fb.radius",
+        "fb.evidence.source"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_fb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在选定设备对内组织消息录入和文件收发。",
+        "domainEntities": [
+          "设备会话面板"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "fb.chat_panel",
+        "lockRationale": "消息流、当前草稿和文件队列必须属于相同的设备会话。"
+      }
+    },
+    {
+      "id": "eu_L3_fb_timeline",
+      "name": "会话消息记录",
+      "level": "L3",
+      "parentId": "eu_L2_fb_chat_panel",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "log",
+      "templateSlot": null,
+      "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "radius"
+        "fb.raised",
+        "fb.muted"
       ],
       "epistemic": {
-        "origin": "inferred",
+        "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
+          "parentRefs": [
+            "eu_L2_fb_chat_panel"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
-            "3.5.0"
+            "GN-01",
+            "UI-04"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "阅读、折叠和复制发件人与接收人的消息。",
+        "domainEntities": [
+          "会话消息记录"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.timeline"
+      }
     },
     {
-      "id": "fb.notice",
-      "name": "操作反馈",
-      "level": "L2",
-      "parentId": "fb.overlays",
+      "id": "eu_L3_fb_composer",
+      "name": "消息发送栏",
+      "level": "L3",
+      "parentId": "eu_L2_fb_chat_panel",
       "childrenIds": [],
-      "nodeKind": "region",
+      "nodeKind": "chrome.action",
+      "role": "form",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.accent",
+        "fb.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_fb_chat_panel"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "保存分设备草稿并提交到当前对端。",
+        "domainEntities": [
+          "消息发送栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.composer"
+      }
+    },
+    {
+      "id": "eu_L3_fb_queue",
+      "name": "流式文件队列",
+      "level": "L3",
+      "parentId": "eu_L2_fb_chat_panel",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.accent",
+        "fb.glass"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_fb_chat_panel"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示实际已读字节、传输进度与可领取文件。",
+        "domainEntities": [
+          "流式文件队列"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.queue"
+      }
+    },
+    {
+      "id": "eu_L2_fb_link_shelf",
+      "name": "会话链接书架",
+      "level": "L2",
+      "parentId": "eu_L1_fb_stage",
+      "childrenIds": [
+        "eu_L3_fb_link_count",
+        "eu_L3_fb_links_trigger"
+      ],
+      "nodeKind": "workbench.report_panel",
+      "role": "complementary",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.panel",
+        "fb.line",
+        "fb.narrative.link_summary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_fb_stage"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "归集当前双方消息中的站内资料路径。",
+        "domainEntities": [
+          "会话链接书架"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.link_shelf"
+      }
+    },
+    {
+      "id": "eu_L3_fb_link_count",
+      "name": "已归集链接数",
+      "level": "L3",
+      "parentId": "eu_L2_fb_link_shelf",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
       "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "soft"
+        "fb.accent",
+        "fb.font-mono"
       ],
       "epistemic": {
-        "origin": "inferred",
+        "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-            "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-            "FluxBeam/apps/desktop/src/messageLinks.ts"
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "fluxbeam-cross-device-design",
+          "parentRefs": [
+            "eu_L2_fb_link_shelf"
+          ],
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
-            "3.5.0"
+            "GN-01",
+            "UI-04"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "随会话切换与消息发送更新链接总数。",
+        "domainEntities": [
+          "已归集链接数"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.link_count"
+      }
+    },
+    {
+      "id": "eu_L3_fb_links_trigger",
+      "name": "全部链接入口",
+      "level": "L3",
+      "parentId": "eu_L2_fb_link_shelf",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_fb_link_shelf"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开可溯源的会话链接目录。",
+        "domainEntities": [
+          "全部链接入口"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "fb.links_trigger"
+      }
+    },
+    {
+      "id": "eu_L1_fb_dialog",
+      "name": "全部会话链接",
+      "level": "L1",
+      "parentId": "eu_L0_fb_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.panel",
+        "fb.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_fb_workspace"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "从完整资料目录回到对应原消息。",
+        "domainEntities": [
+          "全部会话链接"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "fb.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_fb_toast",
+      "name": "设备操作回执",
+      "level": "L1",
+      "parentId": "eu_L0_fb_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "fb.accent",
+        "fb.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+            "packages/registry/src/components/fluxbeam-kinetix-workspace/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_fb_workspace"
+          ],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "反馈消息复制、文件交接与路径归集结果。",
+        "domainEntities": [
+          "设备操作回执"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "fb.toast"
+      }
     }
   ],
   "edges": [
     {
-      "edgeId": "fb.tab-files",
+      "edgeId": "edge-fb-device",
       "edgeType": "FILTERS_VIEW",
-      "sourceEuId": "fb.tab.files",
-      "targetEuId": "fb.files",
-      "label": "切换到当前设备的文件队列",
-      "evidenceRef": null
+      "sourceEuId": "eu_L4_fb_route_pad",
+      "targetEuId": "eu_L2_fb_optics_hero",
+      "label": "选择随身平板后，光路终端切换到平板。",
+      "evidenceRef": "fb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-route=\"pad\"]",
+            "action": "click",
+            "expectAttr": "data-peer",
+            "expectAttrValue": "pad"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "fb.see-links",
+      "edgeId": "edge-fb-files",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_fb_views",
+      "targetEuId": "eu_L2_fb_chat_panel",
+      "label": "切至文件视图并显示设备对的文件队列。",
+      "evidenceRef": "fb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": ".fb-views [role=\"tab\"]:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-view",
+            "expectAttrValue": "files"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-fb-identity",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_fb_host",
+      "targetEuId": "eu_L2_fb_optics_hero",
+      "label": "从手机视角读取到电脑的反向光路。",
+      "evidenceRef": "fb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#fb-host-phone",
+            "action": "click",
+            "expectAttr": "data-host",
+            "expectAttrValue": "phone"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-fb-send",
       "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "fb.links.open",
-      "targetEuId": "fb.sheet",
-      "label": "展开会话全部链接",
-      "evidenceRef": null
+      "sourceEuId": "eu_L3_fb_composer",
+      "targetEuId": "eu_L3_fb_timeline",
+      "label": "发送站内资料路径并更新消息记录。",
+      "evidenceRef": "fb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#fb-draft",
+            "action": "input",
+            "inputValue": "请核对 kinetix.lan/share/01",
+            "expectAttr": "data-state",
+            "expectAttrValue": "ready"
+          },
+          {
+            "selector": "#fb-send",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "sent"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "fb.return-to-links",
+      "edgeId": "edge-fb-focus",
       "edgeType": "RESTORES_FOCUS",
-      "sourceEuId": "fb.sheet",
-      "targetEuId": "fb.links.open",
-      "label": "关闭后回到链接入口",
-      "evidenceRef": null
-    },
-    {
-      "edgeId": "fb.select-peer",
-      "edgeType": "FILTERS_VIEW",
-      "sourceEuId": "fb.device.alt",
-      "targetEuId": "fb.identity",
-      "label": "切换到另一台设备的会话",
-      "evidenceRef": null
-    },
-    {
-      "edgeId": "fb.write-message",
-      "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "fb.compose.input",
-      "targetEuId": "fb.compose",
-      "label": "编辑正文后解锁发送",
-      "evidenceRef": null
-    },
-    {
-      "edgeId": "fb.switch-role",
-      "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "fb.role",
-      "targetEuId": "fb.sheet",
-      "label": "选择 Windows 或 Android 视角",
-      "evidenceRef": null
-    },
-    {
-      "edgeId": "fb.optical-tone",
-      "edgeType": "SHARES_TOKEN",
-      "sourceEuId": "fb.optics",
-      "targetEuId": "fb.compose.send",
-      "label": "会话光路与发送动作共用琥珀色",
-      "evidenceRef": null
+      "sourceEuId": "eu_L1_fb_dialog",
+      "targetEuId": "eu_L3_fb_links_trigger",
+      "label": "按退出键关闭链接目录并回到入口。",
+      "evidenceRef": "fb.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#fb-links-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#fb-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#fb-links-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
     "surface": {
-      "ink": {
-        "atomId": "ink",
-        "name": "底色",
-        "cssVar": "--fb-ink",
-        "value": "#101110",
+      "fb.bg": {
+        "atomId": "fb.bg",
+        "name": "页面底色",
+        "cssVar": "--fb-bg",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#131310",
+            "light": "#ece7d8"
+          },
+          "mint-graphite": {
+            "dark": "#111917",
+            "light": "#e6efe8"
+          },
+          "warm-parchment": {
+            "dark": "#221c19",
+            "light": "#f4ead8"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.app",
-          "fb.stage"
+          "eu_L0_fb_workspace"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "panel": {
-        "atomId": "panel",
-        "name": "设备栏与工具面",
+      "fb.panel": {
+        "atomId": "fb.panel",
+        "name": "面板表面",
         "cssVar": "--fb-panel",
-        "value": "#181917",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#1c1d18",
+            "light": "#faf6e9"
+          },
+          "mint-graphite": {
+            "dark": "#1a2521",
+            "light": "#f4faf4"
+          },
+          "warm-parchment": {
+            "dark": "#302820",
+            "light": "#fff6e4"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.shell",
-          "fb.rail",
-          "fb.head",
-          "fb.shelf"
+          "eu_L1_fb_topbar",
+          "eu_L2_fb_route_dock",
+          "eu_L2_fb_chat_panel",
+          "eu_L2_fb_link_shelf",
+          "eu_L1_fb_dialog"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "tile": {
-        "atomId": "tile",
-        "name": "控件表面",
-        "cssVar": "--fb-tile",
-        "value": "#242521",
+      "fb.raised": {
+        "atomId": "fb.raised",
+        "name": "凸起面层",
+        "cssVar": "--fb-raised",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#2b2b23",
+            "light": "#e7dfcc"
+          },
+          "mint-graphite": {
+            "dark": "#27372e",
+            "light": "#d8e8dc"
+          },
+          "warm-parchment": {
+            "dark": "#40352b",
+            "light": "#eaddc5"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.tabs"
+          "eu_L2_fb_host",
+          "eu_L3_fb_timeline"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "line": {
-        "atomId": "line",
-        "name": "分隔线",
-        "cssVar": "--fb-line",
-        "value": "#363833",
+      "fb.ink": {
+        "atomId": "fb.ink",
+        "name": "正文墨色",
+        "cssVar": "--fb-ink",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#f7f1df",
+            "light": "#25251c"
+          },
+          "mint-graphite": {
+            "dark": "#eef9ec",
+            "light": "#1a2c23"
+          },
+          "warm-parchment": {
+            "dark": "#fff3df",
+            "light": "#32281e"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.shell",
-          "fb.compose"
+          "eu_L0_fb_workspace",
+          "eu_L2_fb_views",
+          "eu_L4_fb_route_pc",
+          "eu_L4_fb_route_phone",
+          "eu_L4_fb_route_pad",
+          "eu_L1_fb_dialog"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "paper": {
-        "atomId": "paper",
-        "name": "正文",
-        "cssVar": "--fb-paper",
-        "value": "#f3f1e8",
-        "unit": null,
-        "usedBy": [
-          "fb.app",
-          "fb.identity",
-          "fb.chat"
-        ],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
-            ],
-            "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
-            "ruleRevRefs": [
-              "3.5.0"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "soft": {
-        "atomId": "soft",
-        "name": "辅助文字",
-        "cssVar": "--fb-soft",
-        "value": "#b7b8aa",
-        "unit": null,
-        "usedBy": [
-          "fb.role",
-          "fb.timeline",
-          "fb.notice"
-        ],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
-            ],
-            "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
-            "ruleRevRefs": [
-              "3.5.0"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "dim": {
-        "atomId": "dim",
+      "fb.muted": {
+        "atomId": "fb.muted",
         "name": "次级文字",
-        "cssVar": "--fb-dim",
-        "value": "#989b90",
+        "cssVar": "--fb-muted",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#c8c4b1",
+            "light": "#554d39"
+          },
+          "mint-graphite": {
+            "dark": "#c0d3c4",
+            "light": "#365443"
+          },
+          "warm-parchment": {
+            "dark": "#ddcab1",
+            "light": "#5c4933"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.local"
+          "eu_L2_fb_host",
+          "eu_L3_fb_timeline",
+          "eu_L3_fb_links_trigger"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "honey": {
-        "atomId": "honey",
-        "name": "琥珀主色",
-        "cssVar": "--fb-honey",
-        "value": "#f4bd72",
+      "fb.line": {
+        "atomId": "fb.line",
+        "name": "结构线",
+        "cssVar": "--fb-line",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#49483c",
+            "light": "#948a71"
+          },
+          "mint-graphite": {
+            "dark": "#4c6557",
+            "light": "#849e8d"
+          },
+          "warm-parchment": {
+            "dark": "#6d5a46",
+            "light": "#ab9070"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.brand",
-          "fb.optics",
-          "fb.compose.send"
+          "eu_L1_fb_topbar",
+          "eu_L3_fb_devices",
+          "eu_L2_fb_link_shelf"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "tint": {
-        "atomId": "tint",
-        "name": "琥珀底色",
-        "cssVar": "--fb-tint",
-        "value": "#342b20",
+      "fb.accent": {
+        "atomId": "fb.accent",
+        "name": "操作强调色",
+        "cssVar": "--fb-accent",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#f0c877",
+            "light": "#63450d"
+          },
+          "mint-graphite": {
+            "dark": "#a7e6c3",
+            "light": "#24573e"
+          },
+          "warm-parchment": {
+            "dark": "#f4cf9c",
+            "light": "#674423"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.device.alt"
+          "eu_L2_fb_views",
+          "eu_L3_fb_composer",
+          "eu_L3_fb_queue",
+          "eu_L3_fb_link_count",
+          "eu_L1_fb_toast"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "mint": {
-        "atomId": "mint",
-        "name": "完成状态",
-        "cssVar": "--fb-mint",
-        "value": "#a0d7b1",
+      "fb.accent-ink": {
+        "atomId": "fb.accent-ink",
+        "name": "强调面文字",
+        "cssVar": "--fb-accent-ink",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#2a1e0d",
+            "light": "#fff9e8"
+          },
+          "mint-graphite": {
+            "dark": "#152c1f",
+            "light": "#f4fcf5"
+          },
+          "warm-parchment": {
+            "dark": "#302013",
+            "light": "#fff6e5"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "fb.queue"
+          "eu_L3_fb_composer",
+          "eu_L1_fb_toast"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.beam": {
+        "atomId": "fb.beam",
+        "name": "光束线色",
+        "cssVar": "--fb-beam",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#f3c66d",
+            "light": "#775315"
+          },
+          "mint-graphite": {
+            "dark": "#96e2c0",
+            "light": "#296346"
+          },
+          "warm-parchment": {
+            "dark": "#f2c78d",
+            "light": "#79542b"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_optics_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.glass": {
+        "atomId": "fb.glass",
+        "name": "耦合器表面",
+        "cssVar": "--fb-glass",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#383122",
+            "light": "#d7c7a0"
+          },
+          "mint-graphite": {
+            "dark": "#263b33",
+            "light": "#c0dccc"
+          },
+          "warm-parchment": {
+            "dark": "#433329",
+            "light": "#dbc3a4"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_optics_hero",
+          "eu_L3_fb_queue"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.signal": {
+        "atomId": "fb.signal",
+        "name": "配对状态色",
+        "cssVar": "--fb-signal",
+        "value": {
+          "honey-obsidian": {
+            "dark": "#b7dfad",
+            "light": "#325c31"
+          },
+          "mint-graphite": {
+            "dark": "#c6e5a8",
+            "light": "#2e6036"
+          },
+          "warm-parchment": {
+            "dark": "#cfdfaf",
+            "light": "#445b28"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_optics_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "typography": {
-      "ui": {
-        "atomId": "ui",
-        "name": "界面字体",
-        "cssVar": "--fb-ui",
-        "value": "Inter, \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"PingFang SC\", sans-serif",
+      "fb.font-body": {
+        "atomId": "fb.font-body",
+        "name": "正文字族",
+        "cssVar": "--fb-font-body",
+        "value": "\"Inter\", \"Microsoft YaHei\", \"PingFang SC\", sans-serif",
         "unit": null,
         "usedBy": [
-          "fb.app",
-          "fb.compose.input"
+          "eu_L0_fb_workspace"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-01"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "mono": {
-        "atomId": "mono",
-        "name": "技术字符",
-        "cssVar": "--fb-mono",
-        "value": "\"Cascadia Mono\", Consolas, monospace",
+      "fb.font-mono": {
+        "atomId": "fb.font-mono",
+        "name": "仪表等宽字族",
+        "cssVar": "--fb-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
         "unit": null,
         "usedBy": [
-          "fb.shelf.array"
+          "eu_L3_fb_link_count"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-01"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.body-size": {
+        "atomId": "fb.body-size",
+        "name": "正文字号",
+        "cssVar": "--fb-body-size",
+        "value": "15px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_fb_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.title-size": {
+        "atomId": "fb.title-size",
+        "name": "工作台标题字号",
+        "cssVar": "--fb-title-size",
+        "value": "clamp(1.8rem, 3vw, 3rem)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_optics_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "layout": {
-      "rail": {
-        "atomId": "rail",
-        "name": "设备栏宽",
-        "cssVar": "--fb-rail",
-        "value": "clamp(208px, 18.5vw, 270px)",
+      "fb.gap": {
+        "atomId": "fb.gap",
+        "name": "模块间距",
+        "cssVar": "--fb-gap",
+        "value": "clamp(10px, 1.3vw, 20px)",
         "unit": null,
         "usedBy": [
-          "fb.rail"
+          "eu_L1_fb_stage",
+          "eu_L2_fb_chat_panel"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-01"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "gutter": {
-        "atomId": "gutter",
-        "name": "内容边距",
+      "fb.gutter": {
+        "atomId": "fb.gutter",
+        "name": "页面边距",
         "cssVar": "--fb-gutter",
-        "value": "clamp(18px, 2.2vw, 36px)",
+        "value": "clamp(12px, 3vw, 48px)",
         "unit": null,
         "usedBy": [
-          "fb.devices",
-          "fb.body"
+          "eu_L0_fb_workspace",
+          "eu_L1_fb_stage"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-01"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "radius": {
-        "atomId": "radius",
-        "name": "组件圆角",
+      "fb.radius": {
+        "atomId": "fb.radius",
+        "name": "面板圆角",
         "cssVar": "--fb-radius",
         "value": "14px",
         "unit": null,
         "usedBy": [
-          "fb.device.array",
-          "fb.compose",
-          "fb.sheet"
+          "eu_L2_fb_route_dock",
+          "eu_L2_fb_chat_panel"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "V-01"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "motion": {
-      "snap": {
-        "atomId": "snap",
-        "name": "反馈时长",
-        "cssVar": "--fb-snap",
-        "value": "150ms",
+      "fb.ease": {
+        "atomId": "fb.ease",
+        "name": "重排缓动曲线",
+        "cssVar": "--fb-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
         "unit": null,
         "usedBy": [
-          "fb.tab.files",
-          "fb.links.open",
-          "fb.compose.send"
+          "eu_L1_fb_stage"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "flow": {
-        "atomId": "flow",
-        "name": "切换时长",
-        "cssVar": "--fb-flow",
-        "value": "310ms",
+      "fb.tempo": {
+        "atomId": "fb.tempo",
+        "name": "界面动效时长",
+        "cssVar": "--fb-tempo",
+        "value": "760ms",
         "unit": null,
         "usedBy": [
-          "fb.files"
+          "eu_L2_fb_optics_hero"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "3.5.0"
+              "GN-03",
+              "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "aperture": {
-        "atomId": "aperture",
-        "name": "光路展开",
-        "cssVar": "--fb-aperture",
-        "value": "720ms",
-        "unit": null,
-        "usedBy": [
-          "fb.optics"
-        ],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
-            ],
-            "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
-            "ruleRevRefs": [
-              "3.5.0"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "out": {
-        "atomId": "out",
-        "name": "减速曲线",
-        "cssVar": "--fb-out",
-        "value": "cubic-bezier(.18,.82,.18,1)",
-        "unit": null,
-        "usedBy": [
-          "fb.overlays"
-        ],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
-            ],
-            "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
-            "ruleRevRefs": [
-              "3.5.0"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "spring": {
-        "atomId": "spring",
-        "name": "弹性曲线",
-        "cssVar": "--fb-spring",
-        "value": "cubic-bezier(.23,1.23,.38,1)",
-        "unit": null,
-        "usedBy": [
-          "fb.tabs"
-        ],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-kinetix-studio/contract.json",
-              "FluxBeam/apps/desktop/src/components/MessagesView.tsx",
-              "FluxBeam/apps/desktop/src/messageLinks.ts"
-            ],
-            "parentRefs": [],
-            "operatorRef": "fluxbeam-cross-device-design",
-            "ruleRevRefs": [
-              "3.5.0"
-            ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "spatial3d": {},
-    "narrative": {},
-    "evidence": {}
+    "narrative": {
+      "fb.narrative.workspace_title": {
+        "atomId": "fb.narrative.workspace_title",
+        "name": "光路工作区标题",
+        "cssVar": null,
+        "value": "暗金光路",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_optics_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "fb.narrative.link_summary": {
+        "atomId": "fb.narrative.link_summary",
+        "name": "会话链接书架标题",
+        "cssVar": null,
+        "value": "会话链接",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_fb_link_shelf"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/fluxbeam-kinetix-workspace/fluxbeam-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "fb.evidence.master": {
+        "atomId": "fb.evidence.master",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:2ab43614866d0364bb7d307e23f735adc2cc3bac5208de124e1ed44573ad5427",
+        "usedBy": [
+          "eu_L0_fb_workspace",
+          "eu_L1_fb_stage"
+        ]
+      },
+      "fb.evidence.spec": {
+        "atomId": "fb.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_02_brand-optics.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:00890397b6a2f3ea81aa7e4bcd6ba54b7625977e36baf0cb785941bdcd200280",
+        "usedBy": [
+          "eu_L0_fb_workspace",
+          "eu_L1_fb_stage"
+        ]
+      },
+      "fb.evidence.source": {
+        "atomId": "fb.evidence.source",
+        "sourceRef": "apps/workbench/templates/v34/fluxbeam-kinetix/template.html",
+        "kind": "manifest_anchor",
+        "digest": "sha256:34d932c8f66644f5f90c4abc609b0b7a71f8edaf75a034bc187f3f9c638caa15",
+        "usedBy": [
+          "eu_L0_fb_workspace",
+          "eu_L2_fb_optics_hero",
+          "eu_L2_fb_chat_panel"
+        ]
+      }
+    }
   },
   "opaqueArtifactRefs": [],
   "unresolvedRegions": [],
