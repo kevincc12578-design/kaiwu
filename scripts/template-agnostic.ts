@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
+export const compilerTemplateIdentifiers = /veltrix|talmo|edith|quadrupole|kinetic[-_]?loaders|\bWEBGL_REGISTRY_IDS\b/i;
+export const engineTemplateIdentifiers = /veltrix|talmo|edith|quadrupole|kinetic[-_]?loaders|--(?:vx|tm|ed|qp|kl)-/i;
+
 export async function assertTemplateAgnostic(repoRoot: string, dirs: readonly string[], disallowed: RegExp) {
   const violations: string[] = [];
   for (const dir of dirs) {
