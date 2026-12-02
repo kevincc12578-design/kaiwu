@@ -9,7 +9,7 @@ import type {
 } from '@kaiwu/core-contracts';
 import type { GateContext } from '../general-rules.js';
 import { evaluateTracked } from '../integrity.js';
-import { activeRuleIds, hasProbe } from '../model.js';
+import { activeRuleIds, hasProbe, matchesVisualReview, observationMatchesTier } from '../model.js';
 import type { PackIndex, RuleIndex } from '../model.js';
 import { classifyFalsification } from './falsify.js';
 import { deriveVerdictsAndPermissions, summarizeRuleResults, witnessSigningPayload } from './verify-witness.js';
@@ -41,12 +41,18 @@ function scopedObservation(input: AdmitInput, contractHash: string, visualContra
   const parsed = RuntimeObservationSchema.safeParse(input.observation);
   if (!parsed.success) return missing('Malformed runtime observation.');
   const observation = parsed.data;
-  const reused = input.adjudicationTier === 'tier0_readjudicate';
+  const tier = input.adjudicationTier ?? 'tier2_full';
+  const reused = tier === 'tier0_readjudicate';
   if (observation.artifactHash !== input.artifactHash || (!reused && observation.contractHash !== contractHash)) {
     return missing('Observation hashes do not match this contract and artifact.');
   }
-  if (reused && (!input.reusedObservationFromRev || input.reusedObservationFromRev === input.contract.revision)) {
-    return missing('Tier 0 requires the revision that supplied the reused observation.');
+  if (!observationMatchesTier(observation, tier)) return missing('Observation probe provenance does not match this tier.');
+  if (reused) {
+    const sourceRevision = input.reusedObservationFromRev;
+    if (!sourceRevision || (sourceRevision === input.contract.revision &&
+        (observation.contractHash !== contractHash || !matchesVisualReview(input.visualReview, input.artifactHash, visualContractHash)))) {
+      return missing('Tier 0 requires the source revision of a full observation or a matching current visual review.');
+    }
   }
   const { observationHash, collectorAttestation } = observation;
   if (!observationHash || !collectorAttestation || observationHash !== computeObservationCoreHash(observation)) {
@@ -86,6 +92,11 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Ad
   const visualContractHash = computeVisualContractHash(contract);
   const policy = loadKaiwuPolicy(input.policyId);
   const { observation, gap } = scopedObservation(input, contractHash, visualContractHash);
+  // Existing domain evaluators read executedProbes to find available measurements.
+  // Keep this evaluation view separate from the signed record of fresh executions.
+  const evaluationObservation = observation?.reusedProbes?.length
+    ? { ...observation, executedProbes: [...new Set([...observation.executedProbes, ...observation.reusedProbes])] }
+    : observation;
   const active = activeRuleIds(contract, packs);
   const applicableProbes = new Set<ProbeCapability>();
   const incompleteProbeRuleIds: string[] = [];
@@ -101,24 +112,26 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Ad
     let result: RuleEvaluationResult;
     try {
       const overrides = policy.policy.thresholdOverrides[ruleId];
-      const policyThresholds = ruleId === 'UI-03'
-        ? { min_causal_edges: policy.policy.minCausalEdgesForFlagship, ...overrides }
-        : overrides;
+      let policyThresholds = overrides;
+      if (ruleId === 'UI-03') policyThresholds = { min_causal_edges: policy.policy.minCausalEdgesForFlagship, ...overrides };
+      if (ruleId === 'V-01') policyThresholds = {
+        ...overrides, ...policy.policy.visualBudgetsByBranch[contract.primaryBranch],
+      };
       const context: Omit<GateContext, 'thresholds' | 'recordThresholdRead'> = rule.domain === 'general'
-        ? { contract, observation, coverage: input.coverage, packs, applicableProbes, incompleteProbeRuleIds,
+        ? { contract, observation: evaluationObservation, coverage: input.coverage, packs, applicableProbes, incompleteProbeRuleIds,
           expectedBaseLockedDigest: input.expectedBaseLockedDigest }
-        : { contract: structuredClone(contract), observation: structuredClone(observation), coverage: structuredClone(input.coverage) };
+        : { contract: structuredClone(contract), observation: structuredClone(evaluationObservation), coverage: structuredClone(input.coverage) };
       const configuredRule = policyThresholds ? { ...rule, thresholds: { ...rule.thresholds, ...policyThresholds } } : rule;
       result = evaluateTracked(configuredRule, context);
     } catch (error) {
       return unknown(`Rule evaluator error: ${String(error)}`);
     }
     if (result.verdict !== 'NOT_APPLICABLE') {
-      const missing = rule.requiredProbes.filter((probe) => !hasProbe(observation, probe));
+      const missing = rule.requiredProbes.filter((probe) => !hasProbe(evaluationObservation, probe));
       if (missing.length > 0) return unknown(`Probes have no execution evidence: ${missing.join(', ')}.`, result.thresholdsUsed);
     }
     result.falsificationTarget = result.verdict === 'PASS' ? null :
-      classifyFalsification({ ruleResult: result, contract, observation }, rule, true).target;
+      classifyFalsification({ ruleResult: result, contract, observation: evaluationObservation }, rule, true).target;
     return result;
   }
 
@@ -153,6 +166,8 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Ad
     policyId: policy.policy.id, visualContractHash, adjudicationTier,
     baseObservationTier: observation ? 'tier2_full' : 'none',
     reusedObservationFromRev: adjudicationTier === 'tier0_readjudicate' ? input.reusedObservationFromRev ?? null : null,
+    reusedProbes: adjudicationTier === 'tier1_partial' ? observation?.reusedProbes ?? [] : [],
+    parentObservationHash: adjudicationTier === 'tier1_partial' ? observation?.reusedFromObservationHash ?? null : null,
     observationHash: observation?.observationHash ?? null,
     collectorAttestation: observation?.collectorAttestation ?? null,
     visualReview: input.visualReview ? VisualReviewRecordSchema.parse(input.visualReview) : null,

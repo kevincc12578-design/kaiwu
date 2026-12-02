@@ -7,7 +7,7 @@ import type {
   AdjudicatedWitness, EUContractGraph, EngineeringVerdict, LoadedPolicy, PolicyId, RuleEvaluationResult,
   RuntimeObservation, ScopedProofWitness,
 } from '@kaiwu/core-contracts';
-import { activeRuleIds, confirmedAtRevision } from '../model.js';
+import { activeRuleIds, confirmedAtRevision, matchesVisualReview, observationMatchesTier } from '../model.js';
 
 export interface VerifyWitnessInput {
   witness: ScopedProofWitness;
@@ -61,7 +61,7 @@ export function summarizeRuleResults(ruleResults: RuleEvaluationResult[]): Adjud
 }
 
 type VerdictInput = Pick<WitnessCore, 'artifactHash' | 'visualContractHash' | 'visualReview' | 'adjudicationTier' |
-  'baseObservationTier' | 'ruleResults' | 'coverage'> & {
+  'baseObservationTier' | 'ruleResults' | 'coverage'> & Partial<Pick<WitnessCore, 'reusedProbes' | 'parentObservationHash'>> & {
   contract: EUContractGraph;
   policy: LoadedPolicy['policy'];
   hasVerifiedObservation: boolean;
@@ -70,7 +70,7 @@ type VerdictInput = Pick<WitnessCore, 'artifactHash' | 'visualContractHash' | 'v
 
 export function deriveVerdictsAndPermissions({
   contract, artifactHash, visualContractHash, visualReview, adjudicationTier, baseObservationTier,
-  ruleResults, coverage, policy, hasVerifiedObservation, hasWitnessAttestation,
+  ruleResults, coverage, policy, hasVerifiedObservation, hasWitnessAttestation, reusedProbes, parentObservationHash,
 }: VerdictInput): Pick<AdjudicatedWitness, 'engineering' | 'visual' | 'permissions' | 'admission'> {
   const summary = summarizeRuleResults(ruleResults);
   const passed = new Set(ruleResults.filter(({ verdict }) => verdict === 'PASS').map(({ ruleId }) => ruleId));
@@ -82,13 +82,12 @@ export function deriveVerdictsAndPermissions({
       activeRuleIds(contract, new Map()).some((id) => !complete.has(id))
       ? 'UNKNOWN'
       : 'PASS';
-  const visual = visualReview?.artifactHash === artifactHash && visualReview.visualContractHash === visualContractHash
-    ? visualReview.status
-    : 'PENDING';
+  const visual = matchesVisualReview(visualReview, artifactHash, visualContractHash) ? visualReview.status : 'PENDING';
   const assumptionsClosed = contract.assumptions.every((item) => confirmedAtRevision(item, contract.revision));
   const preview = hasVerifiedObservation && passed.has('GN-01') && passed.has('GN-05');
   const stagingShare = preview && engineering === 'PASS' && hasWitnessAttestation;
   const productionExport = stagingShare && baseObservationTier === 'tier2_full' && adjudicationTier !== 'tier1_partial' &&
+    !reusedProbes?.length && parentObservationHash == null &&
     (!policy.requireZeroOpenAssumptionsForExport || assumptionsClosed) && visual !== 'REJECTED' &&
     (!policy.requireVisualSignoffForExport || visual === 'SIGNED_OFF');
   return {
@@ -130,9 +129,11 @@ export function verifyWitness(input: VerifyWitnessInput): VerifyWitnessResult {
   }
 
   const reused = witness.adjudicationTier === 'tier0_readjudicate';
-  if (reused ? !witness.reusedObservationFromRev || witness.reusedObservationFromRev === witness.snapshotRevision :
-    witness.reusedObservationFromRev !== null) {
-    add('REVISION_MISMATCH', 'The claimed observation reuse does not identify a prior revision.');
+  const reviewingCurrentRevision = reused && witness.reusedObservationFromRev === witness.snapshotRevision;
+  if (reused ? !witness.reusedObservationFromRev || (reviewingCurrentRevision &&
+      (observation?.contractHash !== contractHash || !matchesVisualReview(witness.visualReview, input.artifactHash, visualContractHash)))
+    : witness.reusedObservationFromRev !== null) {
+    add('REVISION_MISMATCH', 'The source revision does not match the claimed full observation reuse.');
   }
 
   let hasVerifiedObservation = false;
@@ -144,7 +145,10 @@ export function verifyWitness(input: VerifyWitnessInput): VerifyWitnessResult {
       const matches = observation.observationHash === witness.observationHash &&
         computeObservationCoreHash(observation) === witness.observationHash &&
         observation.artifactHash === witness.artifactHash && observation.verifierRev === witness.verifierRev &&
-        (reused || observation.contractHash === contractHash) && hashCanonical(observation.env) === hashCanonical(witness.env);
+        (reused || observation.contractHash === contractHash) && hashCanonical(observation.env) === hashCanonical(witness.env) &&
+        observationMatchesTier(observation, witness.adjudicationTier) &&
+        hashCanonical(observation.reusedProbes ?? []) === hashCanonical(witness.reusedProbes) &&
+        (observation.reusedFromObservationHash ?? null) === witness.parentObservationHash;
       if (!matches) add('OBSERVATION_HASH_MISMATCH', 'The observation does not match the signed runtime evidence.');
       if (witness.collectorAttestation) {
         const verified = verifyCanonicalSignature(
@@ -157,7 +161,8 @@ export function verifyWitness(input: VerifyWitnessInput): VerifyWitnessResult {
         hasVerifiedObservation = matches && sameAttestation && verified.ok;
       }
     }
-  } else if (reused || witness.observationHash !== null || witness.collectorAttestation !== null || observation !== null) {
+  } else if (reused || witness.observationHash !== null || witness.collectorAttestation !== null || observation !== null ||
+      witness.reusedProbes.length > 0 || witness.parentObservationHash !== null) {
     add('OBSERVATION_HASH_MISMATCH', 'The witness has no authenticated base observation.');
   }
 

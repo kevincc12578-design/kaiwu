@@ -18,6 +18,10 @@ export { computeVisualContractHash, computeObservationCoreHash } from '@kaiwu/co
 export { deriveVerdictsAndPermissions, verifyWitness } from './operators/verify-witness.js';
 export type { VerifyWitnessInput, VerifyWitnessResult } from './operators/verify-witness.js';
 export type { AdmitInput } from './operators/admit.js';
+export * from './operators/patch-guard.js';
+export * from './operators/locked-geometry.js';
+export * from './operators/patch-circuit-breaker.js';
+export * from './operators/reuse-planner.js';
 
 export interface KernelEngine {
   registerDomainPack(pack: DomainPack): void;
