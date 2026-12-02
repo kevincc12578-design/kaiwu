@@ -1,4 +1,4 @@
-import type { ViewportMeasurement } from '@kaiwu/core-contracts';
+import type { LockedGeometrySnapshot, ViewportMeasurement, VisualCompositionProbe, VisualContrastProbe } from '@kaiwu/core-contracts';
 
 export interface BrowserWebGLSnapshot {
   activeContexts: number;
@@ -21,6 +21,9 @@ export interface BrowserProbe {
     roles: Array<[string, string]>,
     forbiddenPhrases: readonly string[],
   ): ViewportMeasurement;
+  measureVisualComposition(viewport: ViewportMeasurement['viewport']): VisualCompositionProbe;
+  measureVisualContrast(): VisualContrastProbe;
+  measureLockedGeometry(viewport: ViewportMeasurement['viewport'], lockedEuIds: string[]): Omit<LockedGeometrySnapshot, 'sentinelDigest'>;
   webglSnapshot(): BrowserWebGLSnapshot;
   setStageHidden(hidden: boolean): void;
   measureProjection(): Array<{ id: string; drift: number | null }>;
@@ -208,6 +211,188 @@ export function installBrowserProbe() {
   function visibleBox(element: Element) {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && isPainted(element);
+  }
+
+  function documentSize() {
+    return {
+      docWidth: Math.max(document.documentElement.scrollWidth, document.body?.scrollWidth ?? 0),
+      docHeight: Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight ?? 0),
+    };
+  }
+
+  function* visibleTextNodes() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const element = node.parentElement;
+      const text = node.textContent?.trim();
+      if (!element || !text || element.closest('[aria-hidden="true"],[hidden],script,style,template,noscript') || !isPainted(element)) continue;
+      const { width, height } = element.getBoundingClientRect();
+      if (width <= 1 && height <= 1 && getComputedStyle(element).display !== 'contents') continue;
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((rect) => rect.width > 0 && rect.height > 0)) yield { text, element };
+    }
+  }
+
+  function measureVisualComposition(viewport: ViewportMeasurement['viewport']): VisualCompositionProbe {
+    const viewportHeight = window.innerHeight;
+    const { docHeight } = documentSize();
+    const header = document.querySelector('header, [role="banner"], [data-eu-role="banner"]');
+    const headerHeight = header && visibleBox(header) ? header.getBoundingClientRect().height : 0;
+    const clippedTextEuIds = new Set<string>();
+    const checked = new Set<Element>();
+    for (const { element } of visibleTextNodes()) {
+      for (let container: Element | null = element; container && !checked.has(container); container = container.parentElement) {
+        checked.add(container);
+        const euId = container.closest('[data-eu-id]')?.getAttribute('data-eu-id');
+        if (!euId) break;
+        const style = getComputedStyle(container);
+        if (style.textOverflow === 'ellipsis') continue;
+        const { width, height } = container.getBoundingClientRect();
+        if (width <= 1 && height <= 1) continue;
+        const mayClip = (overflow: string) => overflow === 'hidden' || overflow === 'clip';
+        if ((mayClip(style.overflowY) && container.scrollHeight > container.clientHeight + 2) ||
+            (mayClip(style.overflowX) && container.scrollWidth > container.clientWidth + 2)) clippedTextEuIds.add(euId);
+      }
+    }
+    let zeroSizeInteractiveCount = 0;
+    const controls = document.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[role="button"],[role="tab"]');
+    for (const control of controls) {
+      if (control.closest('[hidden],[inert]') || !isPainted(control)) continue;
+      const { width, height } = control.getBoundingClientRect();
+      if (width === 0 || height === 0) zeroSizeInteractiveCount++;
+    }
+    return {
+      viewport, viewportHeight, docHeight, headerHeight, headerRatio: headerHeight / viewportHeight,
+      firstFoldDocRatio: docHeight / viewportHeight, clippedTextEuIds: [...clippedTextEuIds], zeroSizeInteractiveCount,
+    };
+  }
+
+  type Rgba = [red: number, green: number, blue: number, alpha: number];
+  const transparent: Rgba = [0, 0, 0, 0];
+  const pageWhite: Rgba = [255, 255, 255, 1];
+
+  function parseSrgb(value: string): Rgba | null {
+    if (value === 'transparent') return transparent;
+    const srgb = /^color\(srgb\s+(.+)\)$/i.exec(value)?.[1];
+    const inner = srgb ?? /^rgba?\((.+)\)$/i.exec(value)?.[1];
+    if (!inner) return null;
+    const channels = inner.trim().split(/[\s,/]+/);
+    if (channels.length !== 3 && channels.length !== 4) return null;
+    function channel(part: string, maximum: number, scale = 1) {
+      const raw = part.endsWith('%') ? Number(part.slice(0, -1)) * maximum / 100 : Number(part) * scale;
+      return Number.isFinite(raw) ? Math.min(maximum, Math.max(0, raw)) : NaN;
+    }
+    const [red, green, blue, alpha = '1'] = channels;
+    const scale = srgb ? 255 : 1;
+    const rgba: Rgba = [channel(red!, 255, scale), channel(green!, 255, scale), channel(blue!, 255, scale), channel(alpha, 1)];
+    return rgba.every(Number.isFinite) ? rgba : null;
+  }
+
+  function composite(above: Rgba, below: Rgba): Rgba {
+    const uncovered = below[3] * (1 - above[3]);
+    const alpha = above[3] + uncovered;
+    if (alpha === 0) return transparent;
+    return [
+      (above[0] * above[3] + below[0] * uncovered) / alpha,
+      (above[1] * above[3] + below[1] * uncovered) / alpha,
+      (above[2] * above[3] + below[2] * uncovered) / alpha,
+      alpha,
+    ];
+  }
+
+  function contrastColors(element: Element, color: Rgba, fontSize: number) {
+    let foreground = color;
+    let background = transparent;
+    let opacity = 1;
+    for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor);
+      const layerOpacity = Number(style.opacity);
+      opacity *= layerOpacity;
+      if (opacity < 0.05) return null;
+      if (background[3] < 1 && fontSize < 12 && style.backgroundImage.includes('gradient(')) return null;
+      const fill = parseSrgb(style.backgroundColor) ?? transparent;
+      foreground = composite(foreground, fill);
+      background = composite(background, fill);
+      foreground = [foreground[0], foreground[1], foreground[2], foreground[3] * layerOpacity];
+      background = [background[0], background[1], background[2], background[3] * layerOpacity];
+    }
+    return { foreground: composite(foreground, pageWhite), background: composite(background, pageWhite) };
+  }
+
+  function luminance([red, green, blue]: Rgba) {
+    function linear(channel: number) {
+      const s = channel / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    }
+    return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+  }
+
+  function formatRgb(color: Rgba) {
+    return `rgb(${color.slice(0, 3).map((value) => Number(value.toFixed(2))).join(', ')})`;
+  }
+
+  function measureVisualContrast(): VisualContrastProbe {
+    const violations: VisualContrastProbe['violations'] = [];
+    let checkedNodes = 0;
+    let minObservedRatio: number | null = null;
+    for (const { text, element } of visibleTextNodes()) {
+      const style = getComputedStyle(element);
+      const fontSize = Number.parseFloat(style.fontSize);
+      const color = parseSrgb(style.color);
+      if (!color || color[3] === 0) continue;
+      const colors = contrastColors(element, color, fontSize);
+      if (!colors) continue;
+      const ink = luminance(colors.foreground);
+      const surface = luminance(colors.background);
+      const ratio = (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
+      checkedNodes++;
+      minObservedRatio = Math.min(minObservedRatio ?? ratio, ratio);
+      const isLargeText = fontSize >= 24 || (fontSize >= 18.66 && Number(style.fontWeight) >= 700);
+      const required = isLargeText ? 3 : 4.5;
+      if (ratio < required && violations.length < 25) {
+        violations.push({
+          euId: element.closest('[data-eu-id]')?.getAttribute('data-eu-id') ?? '',
+          textPreview: text.replace(/\s+/g, ' ').slice(0, 80), ratio, required, isLargeText,
+          foreground: formatRgb(colors.foreground), background: formatRgb(colors.background),
+        });
+      }
+      if (checkedNodes === 250) break;
+    }
+    return { checkedNodes, minObservedRatio, violations };
+  }
+
+  function measureLockedGeometry(viewport: ViewportMeasurement['viewport'], lockedEuIds: string[]): Omit<LockedGeometrySnapshot, 'sentinelDigest'> {
+    const round = (coordinate: number) => Number(coordinate.toFixed(2));
+    const rectOf = ({ x, y, width, height }: DOMRect) => ({ x: round(x), y: round(y), width: round(width), height: round(height) });
+    const locked = new Map<string, Element | null>(lockedEuIds.map((id) => [id, null]));
+    const bound = new Set<string>();
+    for (const element of document.querySelectorAll('[data-eu-id]')) {
+      const euId = element.getAttribute('data-eu-id')!;
+      if (!locked.has(euId)) continue;
+      locked.set(euId, bound.has(euId) ? null : element);
+      bound.add(euId);
+    }
+    const lockedNodes: LockedGeometrySnapshot['lockedNodes'] = [];
+    for (const [euId, element] of locked) {
+      if (!element) continue;
+      const box = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const hit = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2)[0];
+      lockedNodes.push({ euId, rect: rectOf(box), hitTestable: visibleBox(element) && !!hit && element.contains(hit),
+        styleSignature: [style.color, style.backgroundColor, style.fontSize, style.lineHeight, style.fontWeight,
+          style.display, style.visibility, style.opacity, style.zIndex].join('|') });
+    }
+    const scrollAnchors = Array.from(document.querySelectorAll('[data-scroll-chapter]'), (element, index) => {
+      const { top, height } = element.getBoundingClientRect();
+      const id = element.getAttribute('data-scroll-chapter') || element.closest('[data-eu-id]')?.getAttribute('data-eu-id') || String(index);
+      return { id, top: round(top + window.scrollY), height: round(height) };
+    });
+    const proxies = Array.from(document.querySelectorAll('[data-eu-3d-proxy]'), (element, index) => ({
+      id: element.getAttribute('data-eu-3d-proxy') || element.getAttribute('data-eu-id') || String(index),
+      rect: rectOf(element.getBoundingClientRect()),
+    }));
+    return { viewport, ...documentSize(), lockedNodes, scrollAnchors, proxies };
   }
 
   function hasBackground(style: CSSStyleDeclaration) {
@@ -511,6 +696,9 @@ export function installBrowserProbe() {
     return { observedEvents: eventTimes.length, fallbackVisible: fallbackMs !== null, fallbackMs };
   }
 
-  const probe: BrowserProbe = { measureViewport, webglSnapshot, setStageHidden, measureProjection, measureMotion, triggerContextLost };
+  const probe: BrowserProbe = {
+    measureViewport, measureVisualComposition, measureVisualContrast, measureLockedGeometry,
+    webglSnapshot, setStageHidden, measureProjection, measureMotion, triggerContextLost,
+  };
   Object.defineProperty(window, '__KAIWU_PROBE__', { value: Object.freeze(probe) });
 }

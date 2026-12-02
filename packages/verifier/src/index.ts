@@ -1,12 +1,13 @@
 import { execFile, fork, type ChildProcess } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { access, mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, EUContractGraphSchema,
-  RuntimeObservationSchema, type EUContractGraph, type RuntimeObservation,
+  RuntimeObservationSchema, type EUContractGraph, type ProbeCapability, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
 import { ensureTrustRoot, readTrustRootPublicKey, resolveTrustRootDir, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
 import { localPath, resolveLocalChromiumPath } from './chromium.js';
@@ -24,6 +25,9 @@ export interface VerifyRunOptions {
   timeoutMs?: number;
   executablePath?: string;
   includeKitSliderExtremes?: boolean;
+  shotsDir?: string;
+  selectedProbes?: ProbeCapability[];
+  baseObservation?: RuntimeObservation | null;
 }
 
 export interface VerifierRunner {
@@ -40,6 +44,30 @@ function workerEnvironment(scratch: string): NodeJS.ProcessEnv {
     if (process.env[name] !== undefined) env[name] = process.env[name];
   }
   return env;
+}
+
+function containsPath(directory: string, path: string) {
+  const fromDirectory = relative(directory, path);
+  return fromDirectory !== '..' && !fromDirectory.startsWith('..' + sep) && !isAbsolute(fromDirectory);
+}
+
+async function writableShotsDir(path: string | undefined, trustRootDir: string) {
+  if (path === undefined) return undefined;
+  try {
+    const trustRoot = await realpath(trustRootDir);
+    const directory = localPath(path);
+    const safe = (candidate: string) => !candidate.includes('*') &&
+      !containsPath(candidate, trustRoot) && !containsPath(trustRoot, candidate);
+    if (!safe(directory)) return undefined;
+    await mkdir(directory, { recursive: true });
+    const canonical = await realpath(directory);
+    if (!safe(canonical)) return undefined;
+    await access(canonical, constants.W_OK);
+    return canonical;
+  } catch {
+    // An unavailable review destination does not prevent engineering collection.
+    return undefined;
+  }
 }
 
 async function terminateWorker(child: ChildProcess, browserPid: number | undefined) {
@@ -82,6 +110,14 @@ function observeChild(
           if (observation.schemaVersion !== fallback.schemaVersion || observation.contractHash !== fallback.contractHash ||
               observation.artifactHash !== fallback.artifactHash || observation.verifierRev !== VERIFIER_REV) {
             throw new Error('Worker observation does not match this verification run');
+          }
+          if (observation.reusedFromObservationHash != null || observation.reusedProbes?.length) {
+            const selected = new Set<string>(options.selectedProbes);
+            if (!selected.size || !observation.reusedProbes?.length || !observation.reusedFromObservationHash ||
+                observation.reusedFromObservationHash !== options.baseObservation?.observationHash ||
+                observation.reusedProbes.some((probe) => selected.has(probe))) {
+              throw new Error('Worker probe reuse does not match the requested parent observation and probe selection');
+            }
           }
           const attestation = observation.collectorAttestation;
           if (!attestation || attestation.keyId !== trustRoot.keyId || attestation.signedAt !== observation.observedAt ||
@@ -134,9 +170,10 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
   let scratch: string | undefined;
   try {
     const { trustRootDir, keyId, publicKeyPem } = ensureTrustRoot(localPath(resolveTrustRootDir(input.trustRootDir)));
+    const shotsDir = await writableShotsDir(input.shotsDir, trustRootDir);
     const options: VerifyRunOptions = {
       ...input,
-      trustRootDir,
+      trustRootDir, shotsDir,
       artifactDir: localPath(input.artifactDir),
       sourceDir: input.sourceDir === undefined ? undefined : localPath(input.sourceDir),
       executablePath: input.executablePath === undefined ? resolveLocalChromiumPath() : localPath(input.executablePath),
@@ -148,6 +185,7 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
       cwd: scratch,
       env: workerEnvironment(scratch),
       execArgv: ['--permission', '--allow-fs-read=*', '--allow-fs-write=' + scratch,
+        ...(shotsDir === undefined ? [] : ['--allow-fs-write=' + shotsDir]),
         '--allow-child-process', '--allow-worker', '--import', loader],
       silent: true,
       windowsHide: true,
