@@ -1,6 +1,8 @@
 export * from './hash.js';
 export * from './epistemic.js';
 export * from './contract.js';
+export { RAW_EU_ID_NAME_PATTERN, findRawEuDisplayNameViolations } from './eu-level.js';
+export type { RawEuDisplayNameViolation } from './eu-level.js';
 export * from './semantics.js';
 export * from './witness.js';
 export * from './domain-pack.js';

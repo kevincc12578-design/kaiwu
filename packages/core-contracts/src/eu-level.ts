@@ -71,3 +71,34 @@ export function euLevelViolationsByIndex({ rootId, nodes }: LevelGraph): Map<num
 export function findEuLevelViolations(graph: LevelGraph): EuLevelViolation[] {
   return [...euLevelViolationsByIndex(graph).values()];
 }
+
+export interface RawEuDisplayNameViolation {
+  euId: string;
+  name: string;
+  message: string;
+}
+
+export const RAW_EU_ID_NAME_PATTERN = /\beu_L\d+_[a-zA-Z0-9_]+/;
+
+export function findRawEuDisplayNameViolations(
+  graph: Pick<EUContractGraph, 'nodes'>,
+): RawEuDisplayNameViolation[] {
+  const violations: RawEuDisplayNameViolation[] = [];
+  for (const node of graph.nodes) {
+    const trimmed = node.name.trim();
+    if (trimmed.length === 0) {
+      violations.push({
+        euId: node.id,
+        name: node.name,
+        message: `EU "${node.id}" display name must not be empty`,
+      });
+    } else if (RAW_EU_ID_NAME_PATTERN.test(trimmed)) {
+      violations.push({
+        euId: node.id,
+        name: node.name,
+        message: `EU "${node.id}" display name "${node.name}" must be human-readable instead of a raw eu_L* identifier`,
+      });
+    }
+  }
+  return violations;
+}
