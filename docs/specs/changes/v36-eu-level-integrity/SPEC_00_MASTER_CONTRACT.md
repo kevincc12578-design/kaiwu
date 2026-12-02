@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 全仓 EU 层级严格连续性治理与内核防线封堵（`v36-eu-level-integrity`）
 
 > **变更 ID**：`v36-eu-level-integrity`  
-> **状态**：Proposed（待用户审阅拍板）  
+> **状态**：Done（已合入 `master@2d962fa`，3 路 Codex 全绿、10/10 门禁与实拍验收通过，于 2026-12-02 归档）  
 > **目标仓**：`D:\orca库\开物v3.6`（保持版本 `3.6.0-phase3` 补丁修复，完成后全仓 32 套模板 + 内核 + 语义审计 + 前端 100% 严密对齐）
 
 ---
