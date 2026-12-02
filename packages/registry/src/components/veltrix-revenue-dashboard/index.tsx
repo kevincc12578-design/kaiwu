@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import {
   cancelFlipAnimations,
   captureChildRects,
@@ -55,6 +56,16 @@ export interface VeltrixRevenueDashboardProps {
   theme?: VeltrixThemeMode | string;
   reducedMotion?: boolean;
   lowGpu?: boolean;
+  semanticContent?: SemanticContentPayload;
+}
+
+function readNarrativeString(
+  semanticContent: SemanticContentPayload | undefined,
+  key: string,
+  fallback: string,
+): string {
+  const raw = semanticContent?.narrativeAtoms?.[key];
+  return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : fallback;
 }
 
 function downloadCsv(
@@ -86,8 +97,20 @@ export function VeltrixRevenueDashboard({
   theme: themeProp = 'dark',
   reducedMotion: reducedMotionProp,
   lowGpu = false,
+  semanticContent,
 }: VeltrixRevenueDashboardProps): React.ReactElement {
   const reducedMotion = useReducedMotion(reducedMotionProp);
+  const narrativeBrand = readNarrativeString(semanticContent, 'vx.narrative.brand', 'Veltrix');
+  const narrativeHeroTitle = readNarrativeString(
+    semanticContent,
+    'vx.narrative.hero_title',
+    'Total net MRR',
+  );
+  const narrativePeriodInsight = readNarrativeString(
+    semanticContent,
+    'vx.narrative.period_insight',
+    '',
+  );
 
   const initialPalette: VeltrixPaletteId = isVeltrixPaletteId(paletteProp) ? paletteProp : 'ember';
   const initialLayout: VeltrixLayoutId = isVeltrixLayoutId(layoutProp) ? layoutProp : 'classic';
@@ -218,6 +241,18 @@ export function VeltrixRevenueDashboard({
     if (reducedMotion) cancelFlipAnimations(dashboardRef.current);
   }, [reducedMotion]);
 
+  // Reflect contract-driven narrative overrides in visible headings without altering default layout geometry.
+  useIsomorphicLayoutEffect(() => {
+    const brandSpan = topbarRef.current?.querySelector<HTMLSpanElement>('.vx-brand > span');
+    if (brandSpan && brandSpan.textContent !== narrativeBrand) {
+      brandSpan.textContent = narrativeBrand;
+    }
+    const heroHeading = dashboardRef.current?.querySelector<HTMLElement>('#vx-hero-title');
+    if (heroHeading && heroHeading.textContent !== narrativeHeroTitle) {
+      heroHeading.textContent = narrativeHeroTitle;
+    }
+  }, [narrativeBrand, narrativeHeroTitle]);
+
   const period = VELTRIX_PERIODS[range];
 
   useEffect(() => {
@@ -294,6 +329,9 @@ export function VeltrixRevenueDashboard({
         data-eu-role="application"
         data-eu-mutable="SLOT_ONLY"
         data-low-gpu={String(Boolean(lowGpu))}
+        data-semantic-brand={narrativeBrand}
+        data-semantic-hero={narrativeHeroTitle}
+        aria-description={narrativePeriodInsight || undefined}
       >
         <VeltrixTopbar
           topbarRef={topbarRef}

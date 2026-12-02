@@ -22,7 +22,7 @@
         "eu_L1_tm_toast",
         "eu_L1_tm_book_dialog"
       ],
-      "nodeKind": "uiux.workspace",
+      "nodeKind": "workspace.shell",
       "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
@@ -66,7 +66,19 @@
           "boardMode": "timeline"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Self-contained architectural studio scheduling workspace integrating @kaiwu/theme-engine, @kaiwu/layout-engine FLIP transitions, and @kaiwu/dependency-gantt-board.",
+        "domainEntities": [
+          "StudioWorkspace",
+          "ResourceSchedule",
+          "StudioPalette"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "talmo.workspace.root",
+        "upgradeNotes": "Upgraded to v3.6 deep semantics with explicit slotComposition binding to @kaiwu/dependency-gantt-board and contract-driven studio narrative metadata."
+      }
     },
     {
       "id": "eu_L1_tm_header",
@@ -80,7 +92,7 @@
         "eu_L2_tm_theme_toggle",
         "eu_L2_tm_book_trigger"
       ],
-      "nodeKind": "uiux.header",
+      "nodeKind": "chrome.topbar",
       "role": "banner",
       "templateSlot": null,
       "rendered": true,
@@ -111,7 +123,17 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Single-row studio navigation masthead uniting brand wordmark, view switcher, instant search, dark/light toggle, and Book Session CTA.",
+        "domainEntities": [
+          "StudioMasthead",
+          "GlobalControls"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "talmo.header"
+      }
     },
     {
       "id": "eu_L2_tm_brand",
@@ -119,7 +141,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_header",
       "childrenIds": [],
-      "nodeKind": "uiux.brand",
+      "nodeKind": "chrome.brand",
       "role": "brand",
       "templateSlot": null,
       "rendered": true,
@@ -128,7 +150,9 @@
         "tm.invert-bg",
         "tm.invert-ink",
         "tm.font-display",
-        "tm.radius-pill"
+        "tm.radius-pill",
+        "tm.narrative.studio_name",
+        "tm.narrative.studio_caption"
       ],
       "epistemic": {
         "origin": "observed",
@@ -150,7 +174,16 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Contract-driven studio name and practice discipline caption anchored in the top-left header.",
+        "domainEntities": [
+          "StudioBrandIdentity"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "talmo.narrative.brand"
+      }
     },
     {
       "id": "eu_L2_tm_view_tabs",
@@ -158,7 +191,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_header",
       "childrenIds": [],
-      "nodeKind": "uiux.navigation",
+      "nodeKind": "chrome.nav",
       "role": "navigation",
       "templateSlot": null,
       "rendered": true,
@@ -191,7 +224,16 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Segmented FLIP navigation toggling Studio floor overview, 5-day Planner board, and 6/12-week Studio Reports.",
+        "domainEntities": [
+          "StudioViewTabs"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "talmo.view"
+      }
     },
     {
       "id": "eu_L2_tm_search",
@@ -199,7 +241,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_header",
       "childrenIds": [],
-      "nodeKind": "uiux.search",
+      "nodeKind": "chrome.search",
       "role": "search",
       "templateSlot": null,
       "rendered": true,
@@ -253,7 +295,16 @@
           }
         ]
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Keyboard-accessible (\"/\" / Cmd+K) session search filtering topics, projects, owners, and statuses in real time.",
+        "domainEntities": [
+          "SessionSearchQuery"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "talmo.search.query"
+      }
     },
     {
       "id": "eu_L2_tm_theme_toggle",
@@ -261,7 +312,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_header",
       "childrenIds": [],
-      "nodeKind": "uiux.action",
+      "nodeKind": "chrome.action",
       "role": "button",
       "templateSlot": null,
       "rendered": true,
@@ -315,7 +366,16 @@
           }
         ]
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Light/dark architectural drafting paper surface switcher updating html[data-theme] smoothly across all palettes.",
+        "domainEntities": [
+          "ThemeModeSwitch"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "talmo.theme"
+      }
     },
     {
       "id": "eu_L2_tm_book_trigger",
@@ -323,7 +383,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_header",
       "childrenIds": [],
-      "nodeKind": "uiux.action",
+      "nodeKind": "chrome.action",
       "role": "button",
       "templateSlot": null,
       "rendered": true,
@@ -368,7 +428,16 @@
           }
         ]
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Primary high-contrast CTA launching the focus-trapped Book Session modal dialog.",
+        "domainEntities": [
+          "BookSessionTrigger"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "talmo.book.trigger"
+      }
     },
     {
       "id": "eu_L1_tm_stage",
@@ -381,7 +450,7 @@
         "eu_L2_tm_next_up",
         "eu_L2_tm_reports_panel"
       ],
-      "nodeKind": "uiux.stage",
+      "nodeKind": "workbench.stage",
       "role": "main",
       "templateSlot": null,
       "rendered": true,
@@ -394,7 +463,8 @@
         "tm.font-sans",
         "tm.font-display",
         "tm.font-mono",
-        "tm.ease"
+        "tm.ease",
+        "tm.narrative.planner_tagline"
       ],
       "epistemic": {
         "origin": "observed",
@@ -416,7 +486,16 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Main FLIP-coordinated studio stage uniting KPI metrics, Gantt/Agenda schedule board, Next Up panel, and financial delivery reports.",
+        "domainEntities": [
+          "StudioMainStage"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "talmo.stage"
+      }
     },
     {
       "id": "eu_L2_tm_kpi_strip",
@@ -424,7 +503,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_stage",
       "childrenIds": [],
-      "nodeKind": "uiux.metrics",
+      "nodeKind": "workbench.kpi_strip",
       "role": "region",
       "templateSlot": null,
       "rendered": true,
@@ -459,7 +538,19 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Four-card studio health strip displaying booked weekly hours with inverse capacity meter, open review tasks, uploaded files, and 3-week studio fees.",
+        "domainEntities": [
+          "WeeklyCapacity",
+          "OpenTasks",
+          "StudioFees"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "talmo.kpi.strip",
+        "lockRationale": "Locked studio KPI strip provides the invariant weekly capacity and invoicing anchor above the timeline floor."
+      }
     },
     {
       "id": "eu_L2_tm_planner_board",
@@ -467,7 +558,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_stage",
       "childrenIds": [],
-      "nodeKind": "uiux.timeline",
+      "nodeKind": "workbench.timeline_board",
       "role": "region",
       "templateSlot": null,
       "rendered": true,
@@ -506,7 +597,18 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Interactive @kaiwu/dependency-gantt-board supporting drag-to-shift cascading dependency updates, discipline filtering, and Timeline/Agenda mode FLIP.",
+        "domainEntities": [
+          "DependencyGanttBoard",
+          "StudioSession",
+          "DependencyEdge"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "talmo.planner.board"
+      }
     },
     {
       "id": "eu_L2_tm_next_up",
@@ -514,7 +616,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_stage",
       "childrenIds": [],
-      "nodeKind": "uiux.agenda",
+      "nodeKind": "workbench.inspector_panel",
       "role": "complementary",
       "templateSlot": null,
       "rendered": true,
@@ -550,7 +652,18 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Inverse-contrast personal agenda panel spotlighting upcoming reviews, cascading +15m delay action, and open team capacity windows.",
+        "domainEntities": [
+          "UpcomingAgenda",
+          "TeamAvailability"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "talmo.nextUp.panel",
+        "lockRationale": "Locked Next Up inverse card anchors the right-column visual balance and keeps imminent architectural critiques actionable at a glance."
+      }
     },
     {
       "id": "eu_L2_tm_reports_panel",
@@ -558,7 +671,7 @@
       "level": "L2",
       "parentId": "eu_L1_tm_stage",
       "childrenIds": [],
-      "nodeKind": "uiux.reports",
+      "nodeKind": "workbench.report_panel",
       "role": "region",
       "templateSlot": null,
       "rendered": true,
@@ -576,7 +689,8 @@
         "tm.font-mono",
         "tm.radius-card",
         "tm.radius-pill",
-        "tm.ease"
+        "tm.ease",
+        "tm.narrative.reports_tagline"
       ],
       "epistemic": {
         "origin": "observed",
@@ -598,7 +712,17 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Interactive 6-week and 12-week studio delivery & fee charts comparing billable utilization, on-time milestones, and invoiced revenue.",
+        "domainEntities": [
+          "DeliveryReport",
+          "FeeSeries"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "talmo.reports.panel"
+      }
     },
     {
       "id": "eu_L1_tm_toast",
@@ -606,7 +730,7 @@
       "level": "L1",
       "parentId": "eu_L0_tm_workspace",
       "childrenIds": [],
-      "nodeKind": "uiux.feedback",
+      "nodeKind": "feedback.toast",
       "role": "status",
       "templateSlot": null,
       "rendered": true,
@@ -640,7 +764,16 @@
           "baseSnapshotRev": "v35-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Floating action toast summarizing cascading session shifts and new bookings with one-click Undo history restoration.",
+        "domainEntities": [
+          "ScheduleUndoToast"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "talmo.feedback.toast"
+      }
     },
     {
       "id": "eu_L1_tm_book_dialog",
@@ -648,7 +781,7 @@
       "level": "L1",
       "parentId": "eu_L0_tm_workspace",
       "childrenIds": [],
-      "nodeKind": "uiux.dialog",
+      "nodeKind": "overlay.dialog",
       "role": "dialog",
       "templateSlot": null,
       "rendered": true,
@@ -701,7 +834,16 @@
           }
         ]
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "Native modal dialog for booking new studio sessions across days, staff, and disciplines with validation and Escape focus restoration.",
+        "domainEntities": [
+          "BookSessionDialog"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "talmo.book.dialog"
+      }
     }
   ],
   "edges": [
@@ -1305,7 +1447,108 @@
       }
     },
     "spatial3d": {},
-    "narrative": {},
+    "narrative": {
+      "tm.narrative.studio_name": {
+        "atomId": "tm.narrative.studio_name",
+        "name": "建筑工作室名称",
+        "cssVar": null,
+        "value": "Talmo",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_tm_brand"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "tm.narrative.studio_caption": {
+        "atomId": "tm.narrative.studio_caption",
+        "name": "工作室专业领域副标",
+        "cssVar": null,
+        "value": "Architecture Studio",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_tm_brand"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "tm.narrative.planner_tagline": {
+        "atomId": "tm.narrative.planner_tagline",
+        "name": "排程周标语",
+        "cssVar": null,
+        "value": "Week of 16 November · Linked sessions move together",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_tm_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "tm.narrative.reports_tagline": {
+        "atomId": "tm.narrative.reports_tagline",
+        "name": "报表视图导语",
+        "cssVar": null,
+        "value": "Hours, delivery and fees across the studio",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_tm_reports_panel"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
     "evidence": {
       "ev-master-spec": {
         "atomId": "ev-master-spec",
@@ -1320,5 +1563,31 @@
   },
   "opaqueArtifactRefs": [],
   "unresolvedRegions": [],
-  "assumptions": []
+  "assumptions": [],
+  "flagshipSemantics": {
+    "domain": "Architecture Studio Capacity Planning & Cascading Dependency Scheduling",
+    "audience": "Architecture principals, studio producers, and interdisciplinary design leads",
+    "narrativeArc": [
+      "Warm drafting-paper topbar pairs studio wordmark, Studio/Planner/Reports FLIP tabs, live session search, dual theme toggle, and Book Session launcher",
+      "Locked studio KPI strip anchors weekly booked hours, capacity utilization bar, open review tasks, file drops, and 3-week invoiced fees",
+      "Interactive Dependency Gantt Board supports cascading drag shifts with cubic-bezier dependency connectors across 57 studio sessions",
+      "Locked Next Up focus panel highlights Maren upcoming reviews with one-click cascading delay and team availability gaps",
+      "Reports view and focus-trapped Book Session modal complete closed-loop studio resource planning with undoable history"
+    ],
+    "artDirectionThesis": "Tactile Nordic architectural drafting aesthetic: four studio paper-and-ink palettes (Studio Sage, Blueprint Cobalt, Terracotta Clay, Graphite Mono) across light/dark dual mode, crisp hairline time grids, inverse focus cards, and WAAPI FLIP view choreography.",
+    "contentQualityBar": {
+      "minInteractiveFlows": 4,
+      "minDistinctStates": 4,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_tm_planner_board",
+        "primitiveId": "@kaiwu/dependency-gantt-board",
+        "role": "cascading_dependency_schedule_board"
+      }
+    ]
+  }
 }

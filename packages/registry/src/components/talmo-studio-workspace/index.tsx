@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import {
   cancelFlipAnimations,
   captureChildRects,
@@ -65,6 +66,16 @@ export interface TalmoStudioWorkspaceProps {
   boardMode?: TalmoBoardMode | string;
   reducedMotion?: boolean;
   lowGpu?: boolean;
+  semanticContent?: SemanticContentPayload;
+}
+
+function readNarrativeString(
+  semanticContent: SemanticContentPayload | undefined,
+  key: string,
+  fallback: string,
+): string {
+  const raw = semanticContent?.narrativeAtoms?.[key];
+  return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : fallback;
 }
 
 const PEOPLE_BY_ID = new Map(TALMO_PEOPLE.map((person) => [person.id, person]));
@@ -78,8 +89,25 @@ export function TalmoStudioWorkspace({
   boardMode: boardModeProp = 'timeline',
   reducedMotion: reducedMotionProp,
   lowGpu = false,
+  semanticContent,
 }: TalmoStudioWorkspaceProps): React.ReactElement {
   const reducedMotion = useReducedMotion(reducedMotionProp);
+  const studioName = readNarrativeString(semanticContent, 'tm.narrative.studio_name', 'Talmo');
+  const studioCaption = readNarrativeString(
+    semanticContent,
+    'tm.narrative.studio_caption',
+    'Architecture Studio',
+  );
+  const plannerTagline = readNarrativeString(
+    semanticContent,
+    'tm.narrative.planner_tagline',
+    'Week of 16 November · Linked sessions move together',
+  );
+  const reportsTagline = readNarrativeString(
+    semanticContent,
+    'tm.narrative.reports_tagline',
+    'Hours, delivery and fees across the studio',
+  );
 
   const initialTheme: TalmoThemeMode = isTalmoThemeMode(themeProp) ? themeProp : 'light';
   const initialPalette: TalmoPaletteId = isTalmoPaletteId(paletteProp) ? paletteProp : 'studio-sage';
@@ -431,8 +459,8 @@ export function TalmoStudioWorkspace({
     view === 'studio'
       ? `Tuesday, 17 November · ${marenUpcoming.length} ${marenUpcoming.length === 1 ? 'session' : 'sessions'} left for Maren`
       : view === 'planner'
-        ? 'Week of 16 November · Linked sessions move together'
-        : 'Hours, delivery and fees across the studio';
+        ? plannerTagline
+        : reportsTagline;
 
   const weekStampText = useMemo(() => {
     if (view !== 'reports') return '16–20 November 2026';
@@ -460,8 +488,8 @@ export function TalmoStudioWorkspace({
               </svg>
             </span>
             <span>
-              <span className="tm-brand-word">Talmo</span>
-              <span className="tm-brand-caption">Architecture Studio</span>
+              <span className="tm-brand-word">{studioName}</span>
+              <span className="tm-brand-caption">{studioCaption}</span>
             </span>
           </div>
 
