@@ -1,8 +1,8 @@
 ---
 name: kaiwu-workbench
 description: >-
-  开物 v3.6（Kaiwu Adaptive-EU Design Engine）标准使用指南、双旗舰双轨开发、10 工具 kaiwu-mcp 协同、
-  20 枚活体组件原语与单 WebGL2 预算分级空间旗舰重构 SOP。
+  开物 v3.6（Kaiwu Adaptive-EU Design Engine）标准使用指南、8 套双轨旗舰开发、10 工具 kaiwu-mcp 协同、
+  27 枚活体组件与单 WebGL2 预算分级空间旗舰重构 SOP。
   当用户要求使用“开物”或“Kaiwu”解析/重构网页、打造空间叙事 3D/WebGL 官网旗舰、开发双轨 React+离线 HTML 工作台、
   应用 Exact-Glyph-Rect 零畸变数字滚轮、调用 kaiwu-mcp 工具或启动 v3.6 工作台（4360/4361）回检时，必须激活本技能。
 ---
@@ -18,7 +18,10 @@ description: >-
 | **开物 v3.5（只读历史仓）** | `D:\orca库\开物v3.5\开物v3.5` | 历史控制域 `4350`，预览 `4351`。用于历史实现与实拍对照，严禁修改。 |
 | **开物 v3.4 / v3.3（只读参考仓）** | `D:\gemini库\开物v3.3` | 历史工作台 `4340`。用于参考解析器、静图、录屏和历史案例，严禁修改。 |
 
-v3.6 从 `apps/workbench/templates/v34/manifest.json` 单源读取 32 套模板，其双轨旗舰为 `flagship-veltrix-revenue` 和 `flagship-talmo-studio`（`v36-dual`）。两种交付从同一份 EU 契约和 20 枚活体组件编译为可移植 React 源码与离线单文件 HTML。独立 `@kaiwu/theme-engine` 和 `@kaiwu/layout-engine` 提供主题和布局能力，`kaiwu-mcp` 提供 10 项 Stdio 工具。
+v3.6 从 `apps/workbench/templates/v34/manifest.json` 单源读取 32 套模板，其中 8 套为 `v36-dual` 双轨旗舰。两条轨道共用同一份 EU 契约与 27 枚活体组件的注册表，交付可移植 React 源码和离线单文件 HTML。独立 `@kaiwu/theme-engine` 和 `@kaiwu/layout-engine` 提供主题和布局能力，`kaiwu-mcp` 提供 10 项 Stdio 工具。
+
+- 原有五套双轨旗舰为 `flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`。后三套壳层为 `@kaiwu/edith-swarm-monitor`、`@kaiwu/quadrupole-field-stage`、`@kaiwu/kinetic-loaders-gallery`。
+- Batch 2 将 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm` 升格为双轨旗舰。壳层 `@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace` 共享 `@kaiwu/refractive-glass-dock`，分别绑定 8、9、9 个独立 L4 侧栏路由。
 
 空间流体、WebGL 舞台与动效按 [空间旗舰 SOP](references/spatial-flagship-sop.md) 执行。
 
@@ -26,7 +29,7 @@ v3.6 从 `apps/workbench/templates/v34/manifest.json` 单源读取 32 套模板�
 
 ## 工程铁律
 
-1. **先建契约树后写视觉。** 冻结 `EUContractGraph` 的 L0–L4、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。
+1. **先建契约树后写视觉。** `EUContractGraph` 保持 L0–L5 逐级连续、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。`pnpm check:arch` 执行 19 项架构守卫，要求 32 套模板的 EU 展示名中 `eu_L*_` 裸 ID 为 0。
 2. **局部 CSS 和可回滚的锁区保护。** 固定五层 `@layer reset, tokens, base-layout, patch-eu, locked-eu-guard`。为开放 EU 提交 `stylePatches`，由 AST 审计生成 `@scope ([data-eu-id="…"]) to ([data-eu-mutable="LOCKED"])`。用 1440 / 768 / 390 三断点真机对比锁区几何，有漂移即拒绝落盘。三轮失败或连续两轮同签名触发熔断并保留最后通过的修订。
 3. **复用独立引擎。** 主题、布局、组件参数、预算级别进入契约或 registry 元数据。两条导出轨道复用同一份语义与行为声明。编译器及引擎内禁止按旗舰 ID 开特判。
 4. **一画布一 WebGL2 Context。** Stage 0 `shader_single_pass` 用全屏大三角形和透明视窗，Stage 1 `instanced_mesh` 合批实例化网格。按 `spatialBudgetsByTier` 验证预算、代理投影、隐藏停绘和资源回收。Context 丢失或 Low GPU 时在 `<20ms` 切换 SVG，减弱动效时定格逐像素画面。
@@ -52,7 +55,7 @@ v3.6 从 `apps/workbench/templates/v34/manifest.json` 单源读取 32 套模板�
 ## 标准执行流
 
 1. 有原站、参考图或录屏时先做测绘。采集 1440 / 768 / 390 断点、关键分段和可交互状态，记录 DOM、几何、色带与证据来源。先用清单巡检模板和组件，再冻结契约与验收条款。
-2. 根据契约组织两条导出轨道，执行 AST 检查、锁区几何对照和实际交互回放。重大变更在隔离分支施工，双旗舰原始 `template.html` 保留作对照基准。
-3. 运行 `pnpm verify:template <projectId> --shots-dir <截图目录>` 采集实证。用 `pnpm sign:manifest` 更新授权范围内的模板 Witness，用 `pnpm bench:dual` 测量 Vanilla、React CSR 与预渲染的首帧、首交互和 FLIP。集成跑 `pnpm verify:gate` 与 `pnpm verify:gate:mcp`，并按变更范围回归历史门禁。
+2. 根据契约组织两条导出轨道，执行 AST 检查、锁区几何对照和实际交互回放。重大变更在隔离分支施工，8 套旗舰的原始 `template.html` 用作冻结对照基准。
+3. 运行 `pnpm verify:template <projectId> --shots-dir <截图目录>` 采集实证。用 `pnpm sign:manifest` 签发双产物 Witness，用 `pnpm bench:dual` 单次采集 8 套旗舰的 Vanilla、React CSR 与预渲染首帧、首交互和 FLIP 数据。集成跑 `pnpm verify:gate` 与 `pnpm verify:gate:mcp`，并按变更范围回归历史门禁。
 4. 用 `pnpm workbench` 启动 `4360/4361`，核查控制域健康、项目清单、预览和真实交互。自动化使用动态端口，与常驻会话并存。
 5. 从主仓执行 `pnpm bump:version <ver> --sync` 同步全仓版本、内置 Skill 和本机宿主。仅刷新宿主运行 `pnpm sync:integrations`，先比较可用 `--check` 或 `--dry-run`。集成分支的宿主验证使用临时配置路径。

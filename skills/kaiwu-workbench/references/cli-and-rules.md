@@ -33,8 +33,8 @@
 
 | 工具 | 请求 | 结果与证据 |
 | --- | --- | --- |
-| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 20）、`recipes`（全量 2）。 |
-| `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。读取清单 `apps/workbench/templates/v34/manifest.json`。 |
+| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 27）、`recipes`（全量 2）。 |
+| `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板，其中 8 套为 `v36-dual`。 |
 | `kaiwu_project_inspect` | `projectId` | `version`、`source`（`stored` / `template`）、`projectId`、`revision`、`format`、`title`、`primaryBranch`、`activeDomains`、`lockedEuIds`、`euCount`、`openAssumptionsCount`、`contentDigest?`、`latestWitness`、`witnessVerifiedOffline`、`permissions`、`capabilities`。 |
 | `kaiwu_contract_lift` | `manifest`、`draftContract` | `contract`、`coverage`、`activatedRuleIds`、`obligationsMissing`。 |
 | `kaiwu_contract_patch` | `ChangeInputEU`，含 `projectId`、`expectedBaseRevision`、`writeSet` 与 `stylePatches?` | 原有 `SparseDeltaLedger` 含 `nextRevision`，成功写入样式时可有 `scopedPatchDigest`、`lockedGeometryVerified`。规则失败与熔断以错误码回报。 |
@@ -44,22 +44,28 @@
 | `kaiwu_assumptions_manage` | `projectId`、`expectedRevision`、`action`（`confirm` / `confirm_all` / `reset`）、`assumptionId?` | `assumptions`、`admission`、`witness`。已验观测仍适用时支持 Tier 0 重裁。 |
 | `kaiwu_visual_review_signoff` | `projectId`、`reviewer`、`decision`（`approved` / `rejected`）、`notes?`、`shotsChecked` | `visualReview`、`admission`、`witness`、`witnessVerifiedOffline`、`permissions`。核对最新 `artifactHash` 和 `visualContractHash`。 |
 
-## 3. 组件注册 ID
+## 3. 27 枚活体组件与 8 套双轨旗舰
 
 | 组件 | 组件 |
 | --- | --- |
 | `@kaiwu/adaptive-workbench-shell` | `@kaiwu/bento-reveal-grid` |
-| `@kaiwu/command-palette` | `@kaiwu/cylinder-3d-carousel` |
-| `@kaiwu/data-metric-card` | `@kaiwu/dependency-gantt-board` |
+| `@kaiwu/code-xr-workspace` | `@kaiwu/command-palette` |
+| `@kaiwu/cylinder-3d-carousel` | `@kaiwu/data-metric-card` |
+| `@kaiwu/dependency-gantt-board` | `@kaiwu/edith-swarm-monitor` |
 | `@kaiwu/exact-glyph-reel` | `@kaiwu/filter-table-panel` |
-| `@kaiwu/halo-gain-dial` | `@kaiwu/industrial-kinetic-loaders` |
+| `@kaiwu/halo-gain-dial` | `@kaiwu/haven-admin-workspace` |
+| `@kaiwu/industrial-kinetic-loaders` | `@kaiwu/kinetic-loaders-gallery` |
 | `@kaiwu/kinetic-micro-pack` | `@kaiwu/lifting-bookmark-deck` |
-| `@kaiwu/magnetic-folder-card` | `@kaiwu/rounded-stacked-bars` |
-| `@kaiwu/scroll-story-hero` | `@kaiwu/segmented-arc-gauge` |
-| `@kaiwu/single-pass-webgl2-stage` | `@kaiwu/synced-prism-stage` |
-| `@kaiwu/talmo-studio-workspace` | `@kaiwu/veltrix-revenue-dashboard` |
+| `@kaiwu/magnetic-folder-card` | `@kaiwu/quadrupole-field-stage` |
+| `@kaiwu/refract-crm-workspace` | `@kaiwu/refractive-glass-dock` |
+| `@kaiwu/rounded-stacked-bars` | `@kaiwu/scroll-story-hero` |
+| `@kaiwu/segmented-arc-gauge` | `@kaiwu/single-pass-webgl2-stage` |
+| `@kaiwu/synced-prism-stage` | `@kaiwu/talmo-studio-workspace` |
+| `@kaiwu/veltrix-revenue-dashboard` | |
 
 Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空间级别从组件 manifest 或 `kaiwu_registry_search` 读取。
+
+`v36-dual` 包括 `flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`，以及 Batch 2 折光玻璃旗舰 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm`。
 
 ## 4. CLI
 
@@ -69,10 +75,10 @@ Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空�
 | `node packages/mcp-server/src/cli.ts mcp` | 启动 Stdio MCP。另有 `registry list`、`templates list`、`add <slug> --out <dir>`、`verify --contract <file> --artifact <dir>` 子命令。 |
 | `pnpm verify:template <projectId> --shots-dir <dir>` | 对单个模板隔离实测并保存截图。 |
 | `pnpm verify:witness <bundle>` | 用已有信任根离线验签。 |
-| `pnpm sign:manifest` | 双轨取证签发模板 Witness 并更新 manifest 引用。 |
-| `pnpm bench:dual` | 双旗舰 Vanilla / CSR / prerender 的真机基准。 |
-| `pnpm verify:gate` / `pnpm verify:gate:mcp` | Phase 2 实机门禁与十工具 Stdio 端到端门禁。历史回归用 `pnpm verify:gate:w12` 和 `pnpm verify:gate:w34`。 |
-| `pnpm check:arch` | 模板单源、模块边界、全仓版本锚点、内置技能与 MCP 工具契约。 |
+| `pnpm sign:manifest` | 为 8 套双轨旗舰取证签发 Ed25519 Witness，并更新 manifest 引用。 |
+| `pnpm bench:dual` | 单次运行采集 8 套旗舰的 Vanilla / CSR / prerender 真机基准。 |
+| `pnpm verify:gate` / `pnpm verify:gate:mcp` | Rebirth 与 Batch 2 双产物实机门禁和十工具 Stdio 端到端门禁。历史回归用 `pnpm verify:gate:w12`、`pnpm verify:gate:w34` 和 `pnpm verify:gate:p2`。 |
+| `pnpm check:arch` | 执行 19 项架构守卫，覆盖模板单源、32 套 EU 层级连续性及 0 个裸 `eu_L*_` 展示名、模块边界、零模板特判、版本锚点、内置技能、MCP 工具和旗舰语义健康。 |
 | `pnpm bump:version --check` | 检查根清单、所有 workspace 包、`KAIWU_VERSION` 与 Skill 版本锚点。 |
 | `pnpm bump:version <ver> --sync` | 原子更新各版本文件后同步 Antigravity、Codex CLI 与宿主技能。 |
 | `pnpm sync:integrations [--check\|--dry-run]` | 独立检查、预演或同步宿主，沙箱用 `--antigravity-mcp`、`--codex-config`、`--skills-dir` 指定路径。 |

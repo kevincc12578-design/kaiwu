@@ -12,7 +12,9 @@ import { writeStandalone, type ArtifactInput } from '../scripts/dual-artifact-ev
 import { flagshipProbes, measureFlagshipFlip } from '../scripts/dual-export-probes.js';
 import type { GateEnvironment } from './v36-gate-entrypoints.js';
 import { withArtifactPage } from './v36-phase2-browser.js';
-import { edithId, kineticId, quadrupoleId, talmoId, veltrixId, type FlagshipId } from './v36-rebirth-flagships.js';
+import {
+  codeXrId, edithId, havenId, kineticId, quadrupoleId, refractId, talmoId, veltrixId, type FlagshipId,
+} from './v36-rebirth-flagships.js';
 
 const edithStage = '[data-eu-id="eu_L1_ed_stage"]';
 const edithInspector = '[data-eu-id="eu_L1_ed_inspector"] [role="dialog"]';
@@ -23,7 +25,43 @@ const themeSelectors = {
   [quadrupoleId]: '#qp-theme-toggle',
   [kineticId]: 'button[data-eu-id="eu_L2_kl_theme_btn"]',
   [talmoId]: 'button[data-eu-id="eu_L2_tm_theme_toggle"]',
+  [codeXrId]: '#cx-theme-toggle',
+  [havenId]: '#hv-theme-toggle',
+  [refractId]: '#rf-theme-toggle',
 };
+
+const batch2Interactions = {
+  [codeXrId]: {
+    routeDock: '[data-eu-id="eu_L2_cx_route_dock"]',
+    routeIds: [
+      'eu_L4_cx_route_dashboard', 'eu_L4_cx_route_analytics', 'eu_L4_cx_route_team', 'eu_L4_cx_route_schedule',
+      'eu_L4_cx_route_media', 'eu_L4_cx_route_inbox', 'eu_L4_cx_route_activity', 'eu_L4_cx_route_settings',
+    ],
+    trigger: '[data-eu-id="eu_L2_cx_search_orb"]',
+    dialog: 'dialog[data-eu-id="eu_L1_cx_dialog"][open]',
+  },
+  [havenId]: {
+    routeDock: '[data-eu-id="eu_L2_hv_route_dock"]',
+    routeIds: [
+      'eu_L4_hv_route_overview', 'eu_L4_hv_route_search', 'eu_L4_hv_route_orders',
+      'eu_L4_hv_route_products', 'eu_L4_hv_route_customers', 'eu_L4_hv_route_apps',
+      'eu_L4_hv_route_messages', 'eu_L4_hv_route_calendar', 'eu_L4_hv_route_analytics',
+    ],
+    trigger: '[data-eu-id="eu_L3_hv_settings_btn"]',
+    dialog: 'dialog[data-eu-id="eu_L1_hv_dialog"][open]',
+  },
+  [refractId]: {
+    routeDock: '[data-eu-id="eu_L2_rf_route_dock"]',
+    routeIds: [
+      'eu_L4_rf_route_overview', 'eu_L4_rf_route_inbox', 'eu_L4_rf_route_calendar', 'eu_L4_rf_route_tasks',
+      'eu_L4_rf_route_pipeline', 'eu_L4_rf_route_leads', 'eu_L4_rf_route_contacts', 'eu_L4_rf_route_quotes',
+      'eu_L4_rf_route_reports',
+    ],
+    trigger: '[data-eu-id="eu_L3_rf_cmd_trigger"]',
+    dialog: 'dialog[data-eu-id="eu_L1_rf_dialog"][open]',
+  },
+} as const;
+type Batch2FlagshipId = keyof typeof batch2Interactions;
 
 async function checkEscapeFocus(page: Page, dialog: Locator, opener: Locator) {
   const tabbable = dialog.locator('button, a[href], input, select, textarea, [tabindex]').filter({ visible: true });
@@ -139,6 +177,52 @@ export async function checkKineticInteractions(browser: Browser, artifact: Artif
   return `18 live SVGs and 18 still frames, three WAAPI layouts, parsed 64-frame CSS and transpiled React export ${snippetHash}`;
 }
 
+async function openBatch2Dialog(page: Page, id: Batch2FlagshipId) {
+  const selectors = batch2Interactions[id];
+  const opener = page.locator(selectors.trigger);
+  const dialog = page.locator(selectors.dialog);
+  await opener.click();
+  await dialog.waitFor();
+  return { opener, dialog };
+}
+
+async function checkBatch2Interactions(browser: Browser, artifact: ArtifactInput, id: Batch2FlagshipId) {
+  const { routeDock, routeIds } = batch2Interactions[id];
+  return withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    await open();
+    const buttons = page.locator(`${routeDock} button[data-route]`);
+    await buttons.first().waitFor();
+    assert.deepEqual(await buttons.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-eu-id'))),
+      routeIds, `${id} sidebar route EU IDs and order`);
+    const active = buttons.and(page.locator('[aria-current="page"]'));
+    const [defaultRoute, ...otherRoutes] = routeIds;
+    assert.equal(await active.getAttribute('data-eu-id'), defaultRoute, `${id} default route`);
+    // Click the default route last so every click changes the active route.
+    for (const euId of [...otherRoutes, defaultRoute]) {
+      const button = buttons.and(page.locator(`[data-eu-id="${euId}"]`));
+      await button.click();
+      await button.and(active).waitFor();
+      assert.equal(await active.count(), 1, `${id} expected only ${euId} to be active`);
+    }
+    await measureFlagshipFlip(page, id);
+    const { opener, dialog } = await openBatch2Dialog(page, id);
+    await checkEscapeFocus(page, dialog, opener);
+    return `${routeIds.length} L4 route activations, three WAAPI layouts and dialog focus trap and restoration`;
+  }, { reducedMotion: 'no-preference' });
+}
+
+export function checkCodeXrInteractions(browser: Browser, artifact: ArtifactInput) {
+  return checkBatch2Interactions(browser, artifact, codeXrId);
+}
+
+export function checkHavenInteractions(browser: Browser, artifact: ArtifactInput) {
+  return checkBatch2Interactions(browser, artifact, havenId);
+}
+
+export function checkRefractInteractions(browser: Browser, artifact: ArtifactInput) {
+  return checkBatch2Interactions(browser, artifact, refractId);
+}
+
 const shotSpecs = [
   ['1440_default', 1440, 900], ['1440_interactive', 1440, 900], ['1440_alt_theme', 1440, 900],
   ['768_tablet', 768, 1024], ['390_mobile', 390, 844],
@@ -157,9 +241,11 @@ async function interactiveShot(page: Page, id: FlagshipId) {
     await page.locator('dialog[data-eu-id="eu_L1_qp_spec_dialog"][open]').waitFor();
   } else if (id === kineticId) {
     await flagshipProbes[id]!.interact(page);
-  } else {
+  } else if (id === talmoId) {
     await page.locator('button[data-eu-id="eu_L2_tm_book_trigger"]').click();
     await page.locator('[data-eu-id="eu_L1_tm_book_dialog"]').waitFor();
+  } else {
+    await openBatch2Dialog(page, id);
   }
 }
 

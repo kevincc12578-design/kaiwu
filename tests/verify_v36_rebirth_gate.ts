@@ -7,7 +7,10 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium, type Browser } from 'playwright-core';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource } from '../apps/workbench/server/v34-templates.js';
-import { auditContractSemantics, EUContractGraphSchema, KAIWU_VERSION, sha256Hex, type EUContractGraph } from '../packages/core-contracts/src/index.js';
+import {
+  auditContractSemantics, EUContractGraphSchema, findRawEuDisplayNameViolations, KAIWU_VERSION, sha256Hex,
+  type EUContractGraph,
+} from '../packages/core-contracts/src/index.js';
 import { readTrustRootPublicKey } from '../packages/core-contracts/src/node-signing.js';
 import { ProjectInspectResultSchema, RegistrySearchResultSchema, TemplatesListResultSchema } from '../packages/mcp-server/src/runtime.js';
 import { resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
@@ -18,19 +21,25 @@ import { legacyState } from './v36-legacy-evidence.js';
 import { withArtifactPage } from './v36-phase2-browser.js';
 import { checkBenchmark } from './v36-phase2-flagships.js';
 import {
-  allFlagshipIds, loadFlagship, checkFlagshipPair, checkLockedGeometry, checkPublishedWitnesses,
-  edithId, kineticId, quadrupoleId, rebuiltFlagshipIds, veltrixId, type FlagshipId,
+  allFlagshipIds, batch2FlagshipIds, loadFlagship, checkFlagshipPair, checkLockedGeometry, checkPublishedWitnesses,
+  codeXrId, edithId, havenId, kineticId, quadrupoleId, rebuiltFlagshipIds, refractId, veltrixId, type FlagshipId,
 } from './v36-rebirth-flagships.js';
-import { checkEdithInteractions, checkKineticInteractions, captureFlagshipShots } from './v36-rebirth-browser.js';
+import {
+  captureFlagshipShots, checkCodeXrInteractions, checkEdithInteractions, checkHavenInteractions,
+  checkKineticInteractions, checkRefractInteractions,
+} from './v36-rebirth-browser.js';
 import { checkQuadrupoleStages } from './v36-rebirth-spatial.js';
 
-// Digests of the five frozen HTML sources with Git's canonical LF line endings.
+// Digests of the eight frozen HTML sources with Git's canonical LF line endings.
 const frozenTemplateSha256: Record<FlagshipId, string> = {
   'flagship-edith-monitor': '47a6305a47ddf7bdc516d537fea78054197a68b497b143f53b309840b9fd5625',
   'flagship-kinetic-loaders-18': 'f82ace4e774d572305f834b4667d14b451371fd9bd214804840af2881a394927',
   'flagship-quadrupole-field': '2a29da5aa0cc7d6c5317ffe5b5851744689a845c7cba9e725eee286c7df173b6',
   'flagship-talmo-studio': '50d47dc12353c561cafa5e750f1e2b8a9ccd2aa9937347486a653dd343614284',
   'flagship-veltrix-revenue': '7cd71f0218a0f3ef0289f24d10c89aefdcb646150d23d63542e3ccde1e08f241',
+  'v34-code-xr': 'b65439ec51c10f110ea2c55ba46e4571121e591daab5f78f8fac76447f5c1df4',
+  'v34-haven-admin': '2dc631a3182f5662a94137248cb584e033607dd122d6dcd4532d11362e875de3',
+  'v34-refract-crm': 'c014f3ccbc6441d784dae593dd034432d5ee369e8fd3cf4fc6fd7bf5ebd5bcee',
 };
 
 async function readBaselines() {
@@ -65,7 +74,7 @@ function checkSemantics() {
   assert.equal(entries.length, 32);
   assert.deepEqual(entries.map(({ sortOrder }) => sortOrder), entries.map((_, index) => index + 1));
   const dual = entries.filter(({ format }) => format === 'v36-dual');
-  assert.equal(dual.length, 5);
+  assert.equal(dual.length, 8);
   assert.deepEqual(dual.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
   const { contract } = loadFlagship(quadrupoleId);
   const lock = contract.nodes.findIndex(({ mutable }) => mutable === 'LOCKED');
@@ -92,6 +101,8 @@ function checkSemantics() {
   for (const entry of entries) {
     const flagshipId = allFlagshipIds.find((id) => id === entry.projectId);
     const graph = flagshipId ? loadFlagship(flagshipId).contract : parseTemplateContract(entry, readTemplateSource(entry).contractJson);
+    const displayNameViolations = findRawEuDisplayNameViolations(graph);
+    assert.equal(displayNameViolations.length, 0, `${entry.projectId} EU display name violations: ${JSON.stringify(displayNameViolations)}`);
     const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
     const invalidLevels = graph.nodes.filter(({ id, level, parentId }) => {
       if (id === graph.rootId) return parentId !== null || level !== 'L0';
@@ -106,7 +117,7 @@ function checkSemantics() {
       assert.equal(health.ok, true, flagshipId);
     }
   }
-  return 'Zero EU level violations in 32 templates including five dual flagships scoring 100/100. Six counterexamples rejected at their exact schema paths';
+  return 'Zero EU level and display name violations in 32 templates. Eight dual flagships scored 100/100. Six counterexamples rejected at their exact schema paths';
 }
 
 async function checkNarrative(environment: GateEnvironment, getBrowser: () => Promise<Browser>) {
@@ -114,6 +125,7 @@ async function checkNarrative(environment: GateEnvironment, getBrowser: () => Pr
   for (const [id, titleKey, insightKey, titleText, insightText] of [
     [edithId, 'ed.narrative.title', 'ed.narrative.verdict_banner', 'Swarm telemetry', 'Agent review reduced confidence drift'],
     [veltrixId, 'vx.narrative.hero_title', 'vx.narrative.period_insight', 'Revenue briefing', 'Annual renewals led recurring revenue'],
+    [codeXrId, 'cx.narrative.greeting_title', 'cx.narrative.sprint_summary', 'Refractive studio brief', 'Sprint 24 closed ahead of forecast'],
   ] as const) {
     const { contract } = loadFlagship(id);
     const draft = structuredClone(contract);
@@ -142,7 +154,7 @@ async function checkNarrative(environment: GateEnvironment, getBrowser: () => Pr
       throw new Error(`${id} ${target} did not visibly render both narrative atoms`, { cause: error });
     }
   }
-  return 'Only narrative atom values changed. Edith and Veltrix rendered the new title and insight in both rebuilt browser artifacts';
+  return 'Only narrative atom values changed. Edith, Veltrix and Code XR rendered the new title and insight in both rebuilt browser artifacts';
 }
 
 async function checkScaffolds(build: (id: FlagshipId) => Promise<ArtifactInput>) {
@@ -154,7 +166,7 @@ async function checkScaffolds(build: (id: FlagshipId) => Promise<ArtifactInput>)
     assert.ok(path.isAbsolute(relative) || relative.startsWith(`..${path.sep}`), `${id} built inside the monorepo`);
     assert.match(await readFile(path.join(artifactDir, 'index.html'), 'utf8'), /<script[^>]+type="module"/, id);
   }
-  return 'Compiler source is template-neutral. Five detached projects passed tsc --noEmit and Vite with zero workspace imports';
+  return 'Compiler source is template-neutral. Eight detached projects passed tsc --noEmit and Vite with zero workspace imports';
 }
 
 async function checkMcp(environment: GateEnvironment) {
@@ -181,17 +193,17 @@ async function checkMcp(environment: GateEnvironment) {
     await client.connect(transport, { timeout: 30_000 });
     assert.equal(client.getServerVersion()?.version, KAIWU_VERSION);
     const registry = RegistrySearchResultSchema.parse(await call('kaiwu_registry_search', {}));
-    assert.equal(registry.components.length, 23);
-    const componentIds = new Set(registry.components.map(({ id }) => id));
-    assert.equal(componentIds.size, 23);
-    for (const id of rebuiltFlagshipIds) {
+    assert.equal(registry.components.length, 27);
+    const componentsById = new Map(registry.components.map((component) => [component.id, component]));
+    assert.equal(componentsById.size, 27);
+    for (const id of [...rebuiltFlagshipIds, ...batch2FlagshipIds]) {
       const { contract } = loadFlagship(id);
       const shell = contract.nodes.find(({ id }) => id === contract.rootId)?.componentRef?.registryId;
-      assert.ok(shell && componentIds.has(shell), `${id} missing its registered shell`);
+      assert.ok(shell && componentsById.get(shell)?.shellMeta?.selfContained, `${id} missing its registered shell`);
     }
     const dual = TemplatesListResultSchema.parse(await call('kaiwu_templates_list', { format: 'v36-dual' }));
-    assert.equal(dual.totalCount, 5);
-    assert.equal(dual.templates.length, 5);
+    assert.equal(dual.totalCount, 8);
+    assert.equal(dual.templates.length, 8);
     assert.deepEqual(dual.templates.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
     for (const id of allFlagshipIds) {
       const info = ProjectInspectResultSchema.parse(await call('kaiwu_project_inspect', { projectId: id }));
@@ -208,8 +220,18 @@ async function checkMcp(environment: GateEnvironment) {
     await client.close();
   }
   assert.equal(transport.pid, null, 'Stdio child leaked');
-  return 'Live MCP Stdio returned 23 components and five 100/100 projects with Tier 2 Ed25519 proofs verified using only the public key';
+  return 'Live MCP Stdio returned 27 components and eight 100/100 projects with Tier 2 Ed25519 proofs verified using only the public key';
 }
+
+type InteractionCheck = (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>;
+const interactionGates: readonly [number: number, id: FlagshipId, check: InteractionCheck, minimumDriftPx?: number][] = [
+  [5, edithId, checkEdithInteractions],
+  [6, quadrupoleId, checkQuadrupoleStages],
+  [7, kineticId, checkKineticInteractions],
+  [11, codeXrId, checkCodeXrInteractions, 100],
+  [12, havenId, checkHavenInteractions, 100],
+  [13, refractId, checkRefractInteractions, 100],
+];
 
 async function main() {
   const initial = await readBaselines().then((snapshot) => ({ snapshot }), (error: unknown) => ({ error }));
@@ -220,6 +242,7 @@ async function main() {
   const builds = new Map<FlagshipId, Promise<ArtifactInput>>();
   const offlineBuilds = new Map<FlagshipId, Promise<ArtifactInput>>();
   let browser: Browser | undefined;
+  const total = 13;
   let passed = 0;
   function build(id: FlagshipId) {
     if (!builds.has(id)) builds.set(id, buildDualReact(loadFlagship(id).contract, scratch));
@@ -259,24 +282,21 @@ async function main() {
       }
     });
     await gate(4, () => checkScaffolds(build));
-    for (const [number, id] of [[5, edithId], [6, quadrupoleId], [7, kineticId]] as const) {
+    for (const [number, id, check, minimumDriftPx] of interactionGates) {
       await gate(number, async () => {
         await closeBrowser();
         const pair = await checkFlagshipPair(environment, id, await offline(id), await build(id));
-        const checks: Record<typeof id, (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>> = {
-          [edithId]: checkEdithInteractions, [quadrupoleId]: checkQuadrupoleStages, [kineticId]: checkKineticInteractions,
-        };
         let offlineEvidence: string;
         let reactEvidence: string;
         try {
           const activeBrowser = await getBrowser();
-          offlineEvidence = await checks[id](activeBrowser, pair.offline.artifact, pair.contract, pair.offline.proof);
-          reactEvidence = await checks[id](activeBrowser, pair.react.artifact, pair.contract, pair.react.proof);
+          offlineEvidence = await check(activeBrowser, pair.offline.artifact, pair.contract, pair.offline.proof);
+          reactEvidence = await check(activeBrowser, pair.react.artifact, pair.contract, pair.react.proof);
         } finally {
           await closeBrowser();
         }
         if (id === kineticId) assert.equal(reactEvidence, offlineEvidence, 'Code export differs across products');
-        await checkLockedGeometry(environment, pair.contract);
+        await checkLockedGeometry(environment, pair.contract, minimumDriftPx);
         await checkPublishedWitnesses(id, pair);
         return `${id} · dual Tier 2 replay and offline Ed25519 witnesses · locked drift rejected · ${offlineEvidence} / ${reactEvidence}`;
       });
@@ -295,8 +315,8 @@ async function main() {
         assert.match(runId ?? '', /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i, `${id} needs a current benchmark run`);
         runIds.add(runId!);
       }
-      assert.equal(runIds.size, 1, 'Run pnpm bench:dual for the complete five-template matrix in one invocation');
-      return 'Five reports from one Chromium run verified against freshly rebuilt hashes, three samples per variant and all budgets';
+      assert.equal(runIds.size, 1, 'Run pnpm bench:dual for the complete eight-template matrix in one invocation');
+      return 'Eight reports from one Chromium run verified against freshly rebuilt hashes, three samples per variant and all budgets';
     });
     await gate(10, async () => {
       const paths: string[] = [];
@@ -312,7 +332,7 @@ async function main() {
         }
       }
       assert.deepEqual(failures, [], `Visual evidence failed. Available directories: ${paths.join(', ')}`);
-      return `Five states per flagship and three legacy baselines verified and written to ${paths.join(', ')}`;
+      return `Five states for each of ${paths.length} flagships, with legacy comparisons where configured, verified and written to ${paths.join(', ')}`;
     });
   } finally {
     try {
@@ -324,10 +344,10 @@ async function main() {
   await gate(1, async () => {
     if ('error' in initial) throw initial.error;
     assert.deepEqual(await readBaselines(), initial.snapshot);
-    return 'Three historical sources and five frozen HTML files matched before/after SHA-256 and Git baselines';
+    return 'Three historical sources and eight frozen HTML files matched before/after SHA-256 and Git baselines';
   });
-  console.log(`Rebirth gates: ${passed}/10 PASSED`);
-  if (passed !== 10) process.exitCode = 1;
+  console.log(`Rebirth gates: ${passed}/${total} PASSED`);
+  if (passed !== total) process.exitCode = 1;
 }
 
 void main().catch((error: unknown) => {

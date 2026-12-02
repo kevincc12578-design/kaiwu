@@ -9,12 +9,14 @@ import {
 } from '@kaiwu/core-contracts';
 import {
   ART_DIRECTION_RECIPES,
+  CODE_XR_STYLES_CSS,
   COMPONENT_EXPORTS,
   DependencyGanttBoard,
   EDITH_STYLES_CSS,
   EDITH_TOKENS_REQUIRED,
   EdithSwarmMonitor,
   ExactGlyphReel,
+  HAVEN_STYLES_CSS,
   IndustrialKineticLoaders,
   KINETIC_GALLERY_TOKENS_REQUIRED,
   KINETIC_LOADERS_GALLERY_STYLES_CSS,
@@ -23,6 +25,7 @@ import {
   QUADRUPOLE_STYLES_CSS,
   QUADRUPOLE_TOKENS_REQUIRED,
   QuadrupoleFieldStage,
+  REFRACT_STYLES_CSS,
   REGISTRY_MANIFESTS,
   RoundedStackedBars,
   SELF_CONTAINED_SHELL_IDS,
@@ -87,6 +90,10 @@ const EXPECTED_IDS = [
   '@kaiwu/edith-swarm-monitor',
   '@kaiwu/quadrupole-field-stage',
   '@kaiwu/kinetic-loaders-gallery',
+  '@kaiwu/refractive-glass-dock',
+  '@kaiwu/code-xr-workspace',
+  '@kaiwu/haven-admin-workspace',
+  '@kaiwu/refract-crm-workspace',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -210,10 +217,11 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 23 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(23);
+  it('registers all 27 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(27);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(23);
+    expect(new Set(ids).size).toBe(27);
+    expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
       const manifest = getComponentManifest(expectedId);
@@ -255,7 +263,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 23 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 27 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -274,13 +282,17 @@ describe('@kaiwu/registry', () => {
     }
   });
 
-  it('exports generalized shell style bundles and self-contained shell metadata for all 5 v36-dual flagships', () => {
+  it('exports generalized shell style bundles and self-contained shell metadata for all 8 v36-dual flagships', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/edith-swarm-monitor')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/quadrupole-field-stage')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/kinetic-loaders-gallery')).toBe(true);
-    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(5);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/code-xr-workspace')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/haven-admin-workspace')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/refract-crm-workspace')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(8);
+    expect(Object.keys(SHELL_STYLE_BUNDLES).sort()).toEqual([...SELF_CONTAINED_SHELL_IDS].sort());
 
     expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
     expect(SHELL_STYLE_BUNDLES['@kaiwu/talmo-studio-workspace']).toBe(TALMO_STYLES_CSS);
@@ -326,6 +338,38 @@ describe('@kaiwu/registry', () => {
     expect(klBundle?.layered).toBe(true);
     expect(klBundle?.defaultHtmlAttrs['data-theme']).toBe('light');
     expect(klBundle?.defaultHtmlAttrs['data-palette']).toBe('swiss-paper');
+
+    const htmlAttrMap = { theme: 'data-theme', palette: 'data-palette', layout: 'data-layout' };
+    expect(getShellStyleBundle('@kaiwu/code-xr-workspace')).toEqual({
+      componentId: '@kaiwu/code-xr-workspace',
+      styleId: 'kaiwu-code-xr-styles',
+      styleFilename: 'code-xr.css',
+      css: CODE_XR_STYLES_CSS,
+      layered: true,
+      htmlLang: 'zh-CN',
+      htmlAttrMap,
+      defaultHtmlAttrs: { 'data-theme': 'light', 'data-palette': 'terracotta-glass', 'data-layout': 'studio' },
+    });
+    expect(getShellStyleBundle('@kaiwu/haven-admin-workspace')).toEqual({
+      componentId: '@kaiwu/haven-admin-workspace',
+      styleId: 'kaiwu-haven-styles',
+      styleFilename: 'haven.css',
+      css: HAVEN_STYLES_CSS,
+      layered: true,
+      htmlLang: 'en',
+      htmlAttrMap,
+      defaultHtmlAttrs: { 'data-theme': 'dark', 'data-palette': 'glacier-glass', 'data-layout': 'bento' },
+    });
+    expect(getShellStyleBundle('@kaiwu/refract-crm-workspace')).toEqual({
+      componentId: '@kaiwu/refract-crm-workspace',
+      styleId: 'kaiwu-refract-styles',
+      styleFilename: 'refract.css',
+      css: REFRACT_STYLES_CSS,
+      layered: true,
+      htmlLang: 'en',
+      htmlAttrMap,
+      defaultHtmlAttrs: { 'data-theme': 'dark', 'data-palette': 'prism-amber', 'data-layout': 'pipeline' },
+    });
 
     expect(getShellStyleBundle('@kaiwu/data-metric-card')).toBeUndefined();
   });
