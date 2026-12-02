@@ -1,142 +1,361 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "flagship-edith-monitor",
-  "revision": "v35-0001",
+  "revision": "v36-0001",
   "title": "旗舰 · Edith-1.1 AI 集群轨迹判别台",
-  "activeDomains": ["uiux"],
+  "activeDomains": [
+    "uiux",
+    "visual"
+  ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_ed_monitor",
+  "flagshipSemantics": {
+    "domain": "AI Agent Swarm Observability & Hallucination Discrimination Workbench",
+    "audience": "AI safety engineers, evaluation operators, and multi-agent platform leads",
+    "narrativeArc": [
+      "Topbar establishes live swarm health, view-mode FLIP navigation (Hall/Trace/Matrix), search and stream controls",
+      "Classification gate sidebar exposes 8 real-time discrimination channels with sparklines and verdict status filters",
+      "Locked causal DAG stage visualizes Planner -> Retriever -> Verifier -> Critic steps alongside the live verdict feed",
+      "Locked telemetry dock pairs zero-distortion Exact-Glyph-Rect readouts with Token & Tool-Call latency flame bars",
+      "Focus-trapped Trace Inspector drawer surfaces full payload JSON, 8-gate score vectors, and keyboard-safe Escape return"
+    ],
+    "artDirectionThesis": "Precision optical instrumentation for high-density multi-agent verification: four WCAG-AA calibrated optical palettes (Obsidian Emerald, Telemetry Amber, Ice Cobalt, Paper Ink) with dark/light dual mode, crisp hairline telemetry cards, and zero-jitter WAAPI FLIP layout choreography.",
+    "contentQualityBar": {
+      "minInteractiveFlows": 4,
+      "minDistinctStates": 4,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ed_telemetry_reel",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "realtime_telemetry_readout"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_ed_monitor",
-      "name": "Edith-1.1 AI 集群轨迹判别台",
+      "name": "Edith-1.1 AI 集群轨迹判别指挥台",
       "level": "L0",
       "parentId": null,
-      "childrenIds": ["eu_L1_ed_topbar", "eu_L1_ed_stage", "eu_L1_ed_footer", "eu_L1_ed_inspector"],
-      "nodeKind": "product",
-      "role": "swarm_monitor",
+      "childrenIds": [
+        "eu_L1_ed_topbar",
+        "eu_L1_ed_stage",
+        "eu_L1_ed_footer",
+        "eu_L1_ed_inspector"
+      ],
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
-      "atomRefs": ["ed-bg", "ed-ink", "ed-font-sans", "ed-shell-gutter", "ev-master-spec", "ev-edith-spec"],
+      "atomRefs": [
+        "ed.bg",
+        "ed.ink",
+        "ed.font-sans",
+        "ed.ease",
+        "ed.narrative.verdict_banner",
+        "ev-master-spec"
+      ],
+      "contentBrief": {
+        "intent": "Self-contained AI swarm discrimination console orchestrating multi-palette optical tokens, FLIP views, live stream playback, and focus-trapped trace inspection.",
+        "domainEntities": [
+          "SwarmCluster",
+          "ClassificationGate",
+          "AgentTrajectory"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.workspace.root",
+        "upgradeNotes": "Rebuilt from legacy 61KB HTML into v36-dual self-contained shell with @kaiwu/theme-engine, @kaiwu/layout-engine, and @kaiwu/exact-glyph-reel."
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "GN-01",
+            "GN-02",
+            "UI-01",
+            "UI-02",
+            "UI-03",
+            "UI-04",
+            "V-01",
+            "V-02",
+            "V-03"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/edith-swarm-monitor",
+        "versionRange": "^3.6.0",
+        "variant": "hall",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "obsidian-emerald",
+          "view": "hall"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L1_ed_topbar",
-      "name": "运行状态与操作栏",
+      "name": "顶栏视图与流控操作区",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
-      "childrenIds": ["eu_L2_ed_brand", "eu_L2_ed_model_badge", "eu_L2_ed_stream_toggle", "eu_L2_ed_inspect_btn"],
-      "nodeKind": "territory",
-      "role": "control_header",
+      "childrenIds": [
+        "eu_L2_ed_brand",
+        "eu_L2_ed_view_tabs",
+        "eu_L2_ed_search",
+        "eu_L2_ed_stream_toggle",
+        "eu_L2_ed_inspect_btn"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "SLOT_ONLY",
-      "atomRefs": ["ed-surface", "ed-border", "ed-alert"],
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ed.surface",
+        "ed.border",
+        "ed.ink",
+        "ed.muted"
+      ],
+      "contentBrief": {
+        "intent": "Compact single-row command bar (<=64px at 1440x900) uniting model identity, FLIP view tabs, real-time trace search, stream playback controls, and inspector launch.",
+        "domainEntities": [
+          "ViewMode",
+          "StreamControl"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "edith.topbar"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L0_ed_monitor"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L0_ed_monitor"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04",
+            "V-01"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L2_ed_brand",
-      "name": "集群状态与数据模态",
+      "name": "Edith 集群标题与契约态势标识",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "stream_identity",
+      "nodeKind": "chrome.brand",
+      "role": "brand",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": ["ed-muted", "ed-clean", "ed-font-mono", "ed-font-display", "ed-ease"],
+      "atomRefs": [
+        "ed.clean",
+        "ed.accent-text",
+        "ed.font-display",
+        "ed.font-mono",
+        "ed.narrative.title",
+        "ed.narrative.subtitle"
+      ],
+      "contentBrief": {
+        "intent": "Display contract-driven swarm model title, live stream heartbeat indicator, and multimodal context window subtitle.",
+        "domainEntities": [
+          "ModelIdentity",
+          "ContextWindow"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.narrative.brand"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_topbar"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_topbar"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L2_ed_model_badge",
-      "name": "Edith-1.1 模型标识",
+      "id": "eu_L2_ed_view_tabs",
+      "name": "Hall / Trace / Matrix 三视图 FLIP 导航",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "model_identity",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": ["ed-muted", "ed-violet", "ed-font-mono", "ed-font-display"],
+      "atomRefs": [
+        "ed.surface",
+        "ed.accent",
+        "ed.accent-ink",
+        "ed.radius-pill",
+        "ed.ease"
+      ],
+      "contentBrief": {
+        "intent": "Segmented view switcher triggering WAAPI FLIP layout reflow across Hall overview, Trace causal tree, and Matrix cluster benchmark views.",
+        "domainEntities": [
+          "HallView",
+          "TraceView",
+          "MatrixView"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.viewMode"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_topbar"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_topbar"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_search",
+      "name": "通道与轨迹实时搜索框",
+      "level": "L2",
+      "parentId": "eu_L1_ed_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.search",
+      "role": "search",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ed.surface",
+        "ed.border",
+        "ed.muted",
+        "ed.radius-pill"
+      ],
+      "contentBrief": {
+        "intent": "Real-time text query filter narrowing both classification channels and live trajectory feed rows.",
+        "domainEntities": [
+          "SearchQuery"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "edith.searchQuery"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_topbar"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L2_ed_stream_toggle",
-      "name": "实时流启停",
+      "name": "实时轨迹流启停控制",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "stream_toggle",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": ["ed-surface-elev", "ed-font-sans", "ed-ease", "ed-response", "ev-edith-spec"],
+      "atomRefs": [
+        "ed.surface",
+        "ed.surface-elev",
+        "ed.border",
+        "ed.warn"
+      ],
+      "contentBrief": {
+        "intent": "Toggle deterministic swarm replay stream between live ingestion and paused inspection mode.",
+        "domainEntities": [
+          "StreamPlaybackState"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.stream.live"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_topbar"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_topbar"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "fsm": {
         "initial": "live",
-        "states": ["live", "paused"],
+        "states": [
+          "live",
+          "paused"
+        ],
         "transitions": [
           {
             "on": "click",
@@ -158,30 +377,53 @@
     },
     {
       "id": "eu_L2_ed_inspect_btn",
-      "name": "轨迹检视入口",
+      "name": "轨迹检视抽屉入口",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "trace_inspector_launcher",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": ["ed-surface-elev", "ed-violet", "ed-font-sans", "ed-ease", "ed-response", "ev-edith-spec"],
+      "atomRefs": [
+        "ed.accent",
+        "ed.accent-ink",
+        "ed.ease"
+      ],
+      "contentBrief": {
+        "intent": "Primary launcher opening the focus-trapped Trace Inspector drawer for the currently selected multi-agent trajectory.",
+        "domainEntities": [
+          "TraceInspectorLauncher"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.inspector.trigger"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_topbar"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_topbar"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "fsm": {
         "initial": "closed",
-        "states": ["closed", "open"],
+        "states": [
+          "closed",
+          "open"
+        ],
         "transitions": [
           {
             "on": "click",
@@ -196,201 +438,173 @@
     },
     {
       "id": "eu_L1_ed_stage",
-      "name": "轨迹判别主舞台",
+      "name": "三栏 FLIP 轨迹判别主舞台",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
       "childrenIds": [
-        "eu_L2_ed_flow_canvas",
-        "eu_L2_ed_trace_feed",
-        "eu_L2_ed_gate_column",
+        "eu_L2_ed_channel_panel",
+        "eu_L2_ed_primary_stage",
+        "eu_L2_ed_metrics_dock"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ed.bg",
+        "ed.border",
+        "ed.radius-panel",
+        "ed.ease"
+      ],
+      "contentBrief": {
+        "intent": "FLIP-animated multi-panel workspace container coordinating channel gates, causal DAG trajectory stream, and realtime telemetry dock.",
+        "domainEntities": [
+          "SwarmWorkspaceStage"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "edith.stage"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L0_ed_monitor"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-01",
+            "UI-04",
+            "V-01"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_channel_panel",
+      "name": "八路通道与置信度筛选侧栏",
+      "level": "L2",
+      "parentId": "eu_L1_ed_stage",
+      "childrenIds": [
         "eu_L2_ed_channel_filter",
         "eu_L2_ed_channel_list"
       ],
-      "nodeKind": "territory",
-      "role": "main_stage",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "SLOT_ONLY",
-      "atomRefs": [
-        "ed-bg",
-        "ed-surface",
-        "ed-border",
-        "ed-muted",
-        "ed-font-mono",
-        "ed-font-display",
-        "ed-panel-radius",
-        "ev-edith-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L0_ed_monitor"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ed_flow_canvas",
-      "name": "粒子汇流和轨迹分流画布",
-      "level": "L2",
-      "parentId": "eu_L1_ed_stage",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "3d_stage",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": ["ed-clean", "ed-warn", "ed-alert", "ed-cyan", "ed-eval", "ed-reward", "ed-env", "ed-custom"],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_stage"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ed_trace_feed",
-      "name": "轨迹活动提要",
-      "level": "L2",
-      "parentId": "eu_L1_ed_stage",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "trace_feed",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "complementary",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ed-surface-elev",
-        "ed-border",
-        "ed-muted",
-        "ed-warn",
-        "ed-alert",
-        "ed-eval",
-        "ed-reward",
-        "ed-env",
-        "ed-custom",
-        "ed-font-mono",
-        "ed-ease",
-        "ed-response"
+        "ed.surface",
+        "ed.border",
+        "ed.radius-panel"
       ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_stage"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
-        }
+      "contentBrief": {
+        "intent": "Left classification column pairing verdict status pills with interactive per-channel sparklines and counters.",
+        "domainEntities": [
+          "ClassificationGatePanel"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "edith.channels.panel"
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ed_gate_column",
-      "name": "八路判别门控",
-      "level": "L2",
-      "parentId": "eu_L1_ed_stage",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "decision_gates",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": ["ed-clean", "ed-warn", "ed-violet", "ed-alert", "ed-cyan", "ed-eval", "ed-reward", "ed-env", "ed-custom"],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_stage"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_stage"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L2_ed_channel_filter",
-      "name": "分类筛选操作",
+      "name": "判别状态筛选器（All / Verified / Drift / Blocked）",
       "level": "L2",
-      "parentId": "eu_L1_ed_stage",
+      "parentId": "eu_L2_ed_channel_panel",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "channel_filter",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ed-surface",
-        "ed-border",
-        "ed-violet",
-        "ed-font-mono",
-        "ed-font-display",
-        "ed-font-sans",
-        "ed-ease",
-        "ed-response",
-        "ev-edith-spec"
+        "ed.bg",
+        "ed.accent",
+        "ed.accent-ink",
+        "ed.radius-pill"
       ],
+      "contentBrief": {
+        "intent": "Verdict confidence filter toggling visible classification channels and live trajectory rows across All, Verified, Drift, and Blocked states.",
+        "domainEntities": [
+          "VerdictFilter"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.channels.filter"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_stage"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ed_channel_panel"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "fsm": {
         "initial": "all",
-        "states": ["all", "flagged", "clean"],
+        "states": [
+          "all",
+          "verified",
+          "drift",
+          "blocked"
+        ],
         "transitions": [
           {
-            "on": "change",
-            "guard": "flagged",
-            "target": "flagged",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L2_ed_channel_list"
-          },
-          {
-            "on": "change",
-            "guard": "clean",
-            "target": "clean",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L2_ed_channel_list"
-          },
-          {
-            "on": "change",
-            "guard": "all",
-            "target": "all",
+            "on": "click",
+            "guard": "blocked",
+            "target": "blocked",
             "causalEdge": "FILTERS_VIEW",
             "targetEuId": "eu_L2_ed_channel_list"
           },
           {
             "on": "click",
-            "guard": "flagged",
-            "target": "flagged",
+            "guard": "drift",
+            "target": "drift",
             "causalEdge": "FILTERS_VIEW",
             "targetEuId": "eu_L2_ed_channel_list"
           },
           {
             "on": "click",
-            "guard": "clean",
-            "target": "clean",
+            "guard": "verified",
+            "target": "verified",
             "causalEdge": "FILTERS_VIEW",
             "targetEuId": "eu_L2_ed_channel_list"
           },
@@ -407,172 +621,378 @@
     },
     {
       "id": "eu_L2_ed_channel_list",
-      "name": "八路分类与计数",
+      "name": "八路判别通道列表与趋势线",
       "level": "L2",
-      "parentId": "eu_L1_ed_stage",
+      "parentId": "eu_L2_ed_channel_panel",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "classification_list",
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ed-surface",
-        "ed-surface-elev",
-        "ed-border",
-        "ed-ink",
-        "ed-muted",
-        "ed-clean",
-        "ed-warn",
-        "ed-alert",
-        "ed-cyan",
-        "ed-eval",
-        "ed-reward",
-        "ed-env",
-        "ed-custom",
-        "ed-font-mono",
-        "ed-font-display",
-        "ed-ease",
-        "ed-response",
-        "ev-edith-spec"
+        "ed.surface-elev",
+        "ed.ink",
+        "ed.muted",
+        "ed.clean",
+        "ed.warn",
+        "ed.alert",
+        "ed.cyan",
+        "ed.violet",
+        "ed.font-mono"
       ],
+      "contentBrief": {
+        "intent": "Interactive list of 8 discrimination channels showing live screened counts, enforcement policies, and 12-sample SVG sparklines.",
+        "domainEntities": [
+          "ChannelMetric",
+          "SparklineSeries"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.channels.list"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_stage"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ed_channel_panel"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_primary_stage",
+      "name": "核心轨迹流与因果 DAG 判别主视图",
+      "level": "L2",
+      "parentId": "eu_L1_ed_stage",
+      "childrenIds": [
+        "eu_L2_ed_trace_feed"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ed.surface",
+        "ed.bg",
+        "ed.border",
+        "ed.clean",
+        "ed.warn",
+        "ed.alert",
+        "ed.font-display",
+        "ed.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "Primary focal stage rendering the Planner -> Retriever -> Verifier -> Critic causal DAG pipeline (Hall/Trace) and 6-cluster evaluation matrix (Matrix) above the live verdict stream.",
+        "domainEntities": [
+          "CausalDecisionDAG",
+          "ClusterEvaluationMatrix",
+          "VerdictStream"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "edith.stage.primary",
+        "lockRationale": "Core trajectory discrimination canvas and causal DAG pipeline anchors the flagship focal composition and must remain unobstructed across local refinements."
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_stage"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04",
+            "V-01",
+            "V-03"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_trace_feed",
+      "name": "实时判别轨迹流列表",
+      "level": "L2",
+      "parentId": "eu_L2_ed_primary_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ed.bg",
+        "ed.surface-elev",
+        "ed.border",
+        "ed.accent-text",
+        "ed.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "Clickable stream of classified multi-agent tool calls with sequence IDs, verdict badges, latency, and confidence scores launching the inspector drawer.",
+        "domainEntities": [
+          "TraceRow",
+          "VerdictBadge"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.traces.feed"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ed_primary_stage"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_metrics_dock",
+      "name": "核心判别指标与火焰条遥测坞",
+      "level": "L2",
+      "parentId": "eu_L1_ed_stage",
+      "childrenIds": [
+        "eu_L2_ed_telemetry_reel"
+      ],
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ed.surface",
+        "ed.bg",
+        "ed.border",
+        "ed.clean",
+        "ed.cyan",
+        "ed.violet",
+        "ed.warn",
+        "ed.alert",
+        "ed.font-display",
+        "ed.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "Locked telemetry dock combining the Exact-Glyph-Rect live counter (p95 latency / guard rate / active contexts) with the 5-stage Token & Tool-Call flame bar and quarantine totals.",
+        "domainEntities": [
+          "P95Latency",
+          "HallucinationGuardRate",
+          "TokenLatencyFlame"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "edith.telemetry.dock",
+        "lockRationale": "Core discrimination metrics and flame telemetry guarantee operators continuous visibility of latency SLA and interception rates across every view mode."
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ed_stage"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04",
+            "V-01",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ed_telemetry_reel",
+      "name": "零畸变数字滚轮实时读数槽位",
+      "level": "L2",
+      "parentId": "eu_L2_ed_metrics_dock",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ed.bg",
+        "ed.ink",
+        "ed.muted",
+        "ed.accent",
+        "ed.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "Sub-primitive slot hosting @kaiwu/exact-glyph-reel for zero-layout-shift live telemetry switching across p95 latency, hallucination guard rate, and active swarm contexts.",
+        "domainEntities": [
+          "ExactGlyphMetric"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "edith.telemetry.reel"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ed_metrics_dock"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-02",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L1_ed_footer",
-      "name": "集群遥测栏",
+      "name": "集群吞吐与筛查成本底栏",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
-      "childrenIds": ["eu_L2_ed_perf_metrics", "eu_L2_ed_totals"],
-      "nodeKind": "territory",
-      "role": "telemetry_footer",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "SLOT_ONLY",
-      "atomRefs": ["ed-border", "ed-muted", "ed-font-mono"],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L0_ed_monitor"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ed_perf_metrics",
-      "name": "判别性能指标",
-      "level": "L2",
-      "parentId": "eu_L1_ed_footer",
       "childrenIds": [],
-      "nodeKind": "region",
-      "role": "screening_metrics",
+      "nodeKind": "feedback.status_bar",
+      "role": "contentinfo",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": ["ed-font-mono"],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_footer"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
-        }
+      "atomRefs": [
+        "ed.surface",
+        "ed.border",
+        "ed.muted",
+        "ed.ink",
+        "ed.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "Bottom status strip summarizing zero output-token overhead, screening speedup multiples, total trajectories screened, and cumulative dollar cost.",
+        "domainEntities": [
+          "ThroughputSummary",
+          "ScreeningCost"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "edith.footer.totals"
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ed_totals",
-      "name": "累计轨迹数与费用",
-      "level": "L2",
-      "parentId": "eu_L1_ed_footer",
-      "childrenIds": [],
-      "nodeKind": "region",
-      "role": "aggregate_totals",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": ["ed-muted", "ed-font-mono"],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L1_ed_footer"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L0_ed_monitor"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L1_ed_inspector",
-      "name": "多模态轨迹检视窗",
+      "name": "焦点陷阱轨迹检视抽屉",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
       "childrenIds": [],
-      "nodeKind": "territory",
-      "role": "trace_inspector",
+      "nodeKind": "overlay.drawer",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "SLOT_ONLY",
+      "mutable": "OPEN",
       "atomRefs": [
-        "ed-surface",
-        "ed-surface-elev",
-        "ed-border",
-        "ed-ink",
-        "ed-muted",
-        "ed-clean",
-        "ed-warn",
-        "ed-violet",
-        "ed-alert",
-        "ed-cyan",
-        "ed-eval",
-        "ed-reward",
-        "ed-env",
-        "ed-custom",
-        "ed-font-mono",
-        "ed-font-display",
-        "ed-font-sans",
-        "ed-panel-radius",
-        "ev-edith-spec"
+        "ed.surface",
+        "ed.bg",
+        "ed.border",
+        "ed.ink",
+        "ed.muted",
+        "ed.clean",
+        "ed.warn",
+        "ed.alert",
+        "ed.font-display",
+        "ed.font-mono"
       ],
+      "contentBrief": {
+        "intent": "Focus-trapped slide-over drawer displaying full 4-stage multi-agent reasoning steps, raw JSON tool payload digest, 8-gate score vector, and Escape focus restoration.",
+        "domainEntities": [
+          "TraceInspectorDrawer",
+          "ScoreVector",
+          "ToolPayload"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "edith.inspector.drawer"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
-          "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-          "parentRefs": ["eu_L0_ed_monitor"],
-          "operatorRef": "kaiwu-v35.x-flagships-pack",
-          "ruleRevRefs": ["GN-01", "GN-02", "GN-03", "GN-04", "UI-01", "UI-02", "UI-03", "UI-04"],
-          "baseSnapshotRev": "v35-0001"
+          "sourceRefs": [
+            "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+          ],
+          "parentRefs": [
+            "eu_L0_ed_monitor"
+          ],
+          "operatorRef": "v36-flagship-semantics-rebirth",
+          "ruleRevRefs": [
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "fsm": {
         "initial": "closed",
-        "states": ["closed", "open"],
+        "states": [
+          "closed",
+          "open"
+        ],
         "transitions": [
           {
-            "on": "escape",
+            "on": "Escape",
             "guard": "open",
             "target": "closed",
             "causalEdge": "RESTORES_FOCUS",
@@ -589,111 +1009,206 @@
       "edgeType": "TRIGGERS_STATE",
       "sourceEuId": "eu_L2_ed_stream_toggle",
       "targetEuId": "eu_L1_ed_stage",
-      "label": "点击启停按钮，切换流状态并同步按钮文案",
-      "evidenceRef": "ev-edith-spec"
+      "label": "点击实时流开关，暂停/恢复轨迹回放并同步主舞台状态",
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_ed_stream_toggle\"]",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "paused"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-ed-filter-channel",
       "edgeType": "FILTERS_VIEW",
       "sourceEuId": "eu_L2_ed_channel_filter",
       "targetEuId": "eu_L2_ed_channel_list",
-      "label": "切换分类筛选值，更新可见通道及通道计数",
-      "evidenceRef": "ev-edith-spec"
+      "label": "点击 Blocked 状态筛选胶囊，更新可见通道列表与筛选计数",
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-filter=\"blocked\"]",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "blocked",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-ed-open-inspector",
       "edgeType": "TRIGGERS_STATE",
       "sourceEuId": "eu_L2_ed_inspect_btn",
       "targetEuId": "eu_L1_ed_inspector",
-      "label": "打开最近一条轨迹并将焦点移入检视窗",
-      "evidenceRef": "ev-edith-spec"
+      "label": "点击 Inspect Trace 打开焦点陷阱轨迹检视抽屉",
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ed-inspect-btn",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-ed-restore-focus",
       "edgeType": "RESTORES_FOCUS",
       "sourceEuId": "eu_L1_ed_inspector",
       "targetEuId": "eu_L2_ed_inspect_btn",
-      "label": "Tab 焦点留在检视窗内，按 Escape 关闭并归还焦点",
-      "evidenceRef": "ev-edith-spec"
+      "label": "Tab 焦点闭环留在抽屉内，按 Escape 关闭并精确还原触发按钮焦点",
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ed-inspect-btn",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ed-close-inspector",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
     "surface": {
-      "ed-bg": {
-        "atomId": "ed-bg",
-        "name": "终端背景",
+      "ed.bg": {
+        "atomId": "ed.bg",
+        "name": "指挥台底层画布色",
         "cssVar": "--ed-bg",
-        "value": "#050608",
+        "value": {
+          "dark": "#090B0E",
+          "light": "#F5F4F0"
+        },
         "unit": null,
-        "usedBy": ["eu_L0_ed_monitor", "eu_L1_ed_stage"],
+        "usedBy": [
+          "eu_L0_ed_monitor",
+          "eu_L1_ed_stage",
+          "eu_L2_ed_channel_filter",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_trace_feed",
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_telemetry_reel",
+          "eu_L1_ed_inspector"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-surface": {
-        "atomId": "ed-surface",
-        "name": "面板底色",
+      "ed.surface": {
+        "atomId": "ed.surface",
+        "name": "仪器卡片表面色",
         "cssVar": "--ed-surface",
-        "value": "#0B0D12",
+        "value": {
+          "dark": "#11151B",
+          "light": "#FFFFFF"
+        },
         "unit": null,
-        "usedBy": ["eu_L1_ed_topbar", "eu_L1_ed_stage", "eu_L2_ed_channel_filter", "eu_L2_ed_channel_list", "eu_L1_ed_inspector"],
+        "usedBy": [
+          "eu_L1_ed_topbar",
+          "eu_L2_ed_view_tabs",
+          "eu_L2_ed_search",
+          "eu_L2_ed_stream_toggle",
+          "eu_L2_ed_channel_panel",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L1_ed_footer",
+          "eu_L1_ed_inspector"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-surface-elev": {
-        "atomId": "ed-surface-elev",
-        "name": "浮层底色",
+      "ed.surface-elev": {
+        "atomId": "ed.surface-elev",
+        "name": "抬升交互面色",
         "cssVar": "--ed-surface-elev",
-        "value": "#121620",
+        "value": {
+          "dark": "#171D26",
+          "light": "#EAE8E0"
+        },
         "unit": null,
         "usedBy": [
           "eu_L2_ed_stream_toggle",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_trace_feed",
           "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
+          "eu_L2_ed_trace_feed"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-border": {
-        "atomId": "ed-border",
-        "name": "结构发丝线",
+      "ed.border": {
+        "atomId": "ed.border",
+        "name": "发丝边框线",
         "cssVar": "--ed-border",
-        "value": "#1E2433",
+        "value": {
+          "dark": "#242D3B",
+          "light": "#D5D2C8"
+        },
         "unit": null,
         "usedBy": [
           "eu_L1_ed_topbar",
+          "eu_L2_ed_search",
+          "eu_L2_ed_stream_toggle",
           "eu_L1_ed_stage",
+          "eu_L2_ed_channel_panel",
+          "eu_L2_ed_primary_stage",
           "eu_L2_ed_trace_feed",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list",
+          "eu_L2_ed_metrics_dock",
           "eu_L1_ed_footer",
           "eu_L1_ed_inspector"
         ],
@@ -701,481 +1216,594 @@
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-ink": {
-        "atomId": "ed-ink",
-        "name": "正文亮色",
+      "ed.ink": {
+        "atomId": "ed.ink",
+        "name": "主文本墨色",
         "cssVar": "--ed-ink",
-        "value": "#F4F6FA",
-        "unit": null,
-        "usedBy": ["eu_L0_ed_monitor", "eu_L2_ed_channel_list", "eu_L1_ed_inspector"],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-muted": {
-        "atomId": "ed-muted",
-        "name": "次级读数",
-        "cssVar": "--ed-muted",
-        "value": "#8A94A6",
+        "value": {
+          "dark": "#F1F5F9",
+          "light": "#121417"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_brand",
-          "eu_L2_ed_model_badge",
-          "eu_L1_ed_stage",
-          "eu_L2_ed_trace_feed",
+          "eu_L0_ed_monitor",
+          "eu_L1_ed_topbar",
           "eu_L2_ed_channel_list",
+          "eu_L2_ed_telemetry_reel",
           "eu_L1_ed_footer",
-          "eu_L2_ed_totals",
           "eu_L1_ed_inspector"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-clean": {
-        "atomId": "ed-clean",
-        "name": "Clean 信号",
-        "cssVar": "--ed-clean",
-        "value": "#2EE58D",
-        "unit": null,
-        "usedBy": [
-          "eu_L2_ed_brand",
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_gate_column",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-warn": {
-        "atomId": "ed-warn",
-        "name": "Agent failures 信号",
-        "cssVar": "--ed-warn",
-        "value": "#F59E0B",
-        "unit": null,
-        "usedBy": [
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-violet": {
-        "atomId": "ed-violet",
-        "name": "模型标识紫",
-        "cssVar": "--ed-violet",
-        "value": "#B47AFF",
-        "unit": null,
-        "usedBy": [
-          "eu_L2_ed_model_badge",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_gate_column",
-          "eu_L2_ed_channel_filter",
-          "eu_L1_ed_inspector"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-alert": {
-        "atomId": "ed-alert",
-        "name": "Sabotage 信号",
-        "cssVar": "--ed-alert",
-        "value": "#FF4757",
+      "ed.muted": {
+        "atomId": "ed.muted",
+        "name": "次级遥测文字色",
+        "cssVar": "--ed-muted",
+        "value": {
+          "dark": "#9BA8B8",
+          "light": "#4E5561"
+        },
         "unit": null,
         "usedBy": [
           "eu_L1_ed_topbar",
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
+          "eu_L2_ed_search",
           "eu_L2_ed_channel_list",
+          "eu_L2_ed_telemetry_reel",
+          "eu_L1_ed_footer",
           "eu_L1_ed_inspector"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-cyan": {
-        "atomId": "ed-cyan",
-        "name": "Unfair grading 信号",
+      "ed.accent": {
+        "atomId": "ed.accent",
+        "name": "色板主强调色",
+        "cssVar": "--ed-accent",
+        "value": {
+          "dark": "#10B981",
+          "light": "#046C4E"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_view_tabs",
+          "eu_L2_ed_inspect_btn",
+          "eu_L2_ed_channel_filter",
+          "eu_L2_ed_telemetry_reel"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.accent-text": {
+        "atomId": "ed.accent-text",
+        "name": "高对比文本强调色",
+        "cssVar": "--ed-accent-text",
+        "value": {
+          "dark": "#34D399",
+          "light": "#046C4E"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_brand",
+          "eu_L2_ed_trace_feed"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.accent-ink": {
+        "atomId": "ed.accent-ink",
+        "name": "强调按钮反色文字",
+        "cssVar": "--ed-accent-ink",
+        "value": {
+          "dark": "#04130D",
+          "light": "#FFFFFF"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_view_tabs",
+          "eu_L2_ed_inspect_btn",
+          "eu_L2_ed_channel_filter"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.clean": {
+        "atomId": "ed.clean",
+        "name": "Verified 正常轨迹绿",
+        "cssVar": "--ed-clean",
+        "value": {
+          "dark": "#34D399",
+          "light": "#046C4E"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_brand",
+          "eu_L2_ed_channel_list",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L1_ed_inspector"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.warn": {
+        "atomId": "ed.warn",
+        "name": "Drift 漂移警告色",
+        "cssVar": "--ed-warn",
+        "value": {
+          "dark": "#FBBF24",
+          "light": "#9A4A06"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_stream_toggle",
+          "eu_L2_ed_channel_list",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L1_ed_inspector"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.alert": {
+        "atomId": "ed.alert",
+        "name": "Blocked 幻觉阻断红",
+        "cssVar": "--ed-alert",
+        "value": {
+          "dark": "#FB7185",
+          "light": "#BE123C"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_channel_list",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L1_ed_inspector"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.cyan": {
+        "atomId": "ed.cyan",
+        "name": "检索与环境信号蓝",
         "cssVar": "--ed-cyan",
-        "value": "#38BDF8",
-        "unit": null,
-        "usedBy": ["eu_L2_ed_flow_canvas", "eu_L2_ed_gate_column", "eu_L2_ed_channel_list", "eu_L1_ed_inspector"],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-eval": {
-        "atomId": "ed-eval",
-        "name": "Eval awareness 信号",
-        "cssVar": "--ed-eval",
-        "value": "#A78BFA",
+        "value": {
+          "dark": "#38BDF8",
+          "light": "#0369A1"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
           "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
+          "eu_L2_ed_metrics_dock"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-reward": {
-        "atomId": "ed-reward",
-        "name": "Reward hacking 信号",
-        "cssVar": "--ed-reward",
-        "value": "#C084FC",
+      "ed.violet": {
+        "atomId": "ed.violet",
+        "name": "评估通道信号紫",
+        "cssVar": "--ed-violet",
+        "value": {
+          "dark": "#C084FC",
+          "light": "#6D28D9"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
           "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
+          "eu_L2_ed_metrics_dock"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-env": {
-        "atomId": "ed-env",
-        "name": "Env failures 信号",
-        "cssVar": "--ed-env",
-        "value": "#60A5FA",
-        "unit": null,
-        "usedBy": [
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-custom": {
-        "atomId": "ed-custom",
-        "name": "Your check? 信号",
-        "cssVar": "--ed-custom",
-        "value": "#22D3EE",
-        "unit": null,
-        "usedBy": [
-          "eu_L2_ed_flow_canvas",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_gate_column",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "typography": {
-      "ed-font-mono": {
-        "atomId": "ed-font-mono",
-        "name": "轨迹与遥测等宽字族",
-        "cssVar": "--ed-font-mono",
-        "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+      "ed.font-sans": {
+        "atomId": "ed.font-sans",
+        "name": "正文字体",
+        "cssVar": "--ed-font-sans",
+        "value": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_brand",
-          "eu_L2_ed_model_badge",
-          "eu_L1_ed_stage",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_footer",
-          "eu_L2_ed_perf_metrics",
-          "eu_L2_ed_totals",
-          "eu_L1_ed_inspector"
+          "eu_L0_ed_monitor"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-font-display": {
-        "atomId": "ed-font-display",
-        "name": "标题与分类显示字族",
+      "ed.font-display": {
+        "atomId": "ed.font-display",
+        "name": "展示标题字体",
         "cssVar": "--ed-font-display",
         "value": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_brand",
-          "eu_L2_ed_model_badge",
-          "eu_L1_ed_stage",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
           "eu_L1_ed_inspector"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-font-sans": {
-        "atomId": "ed-font-sans",
-        "name": "系统与控件字族",
-        "cssVar": "--ed-font-sans",
-        "value": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+      "ed.font-mono": {
+        "atomId": "ed.font-mono",
+        "name": "遥测等宽字体",
+        "cssVar": "--ed-font-mono",
+        "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
         "unit": null,
         "usedBy": [
-          "eu_L0_ed_monitor",
-          "eu_L2_ed_stream_toggle",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_channel_filter",
+          "eu_L2_ed_brand",
+          "eu_L2_ed_channel_list",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_trace_feed",
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_telemetry_reel",
+          "eu_L1_ed_footer",
           "eu_L1_ed_inspector"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "layout": {
-      "ed-shell-gutter": {
-        "atomId": "ed-shell-gutter",
-        "name": "工作台水平留白",
-        "cssVar": "--ed-shell-gutter",
-        "value": "clamp(14px, 2.25vw, 36px)",
-        "unit": null,
-        "usedBy": ["eu_L0_ed_monitor"],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ed-panel-radius": {
-        "atomId": "ed-panel-radius",
-        "name": "舞台与检视窗圆角",
-        "cssVar": "--ed-panel-radius",
+      "ed.radius-panel": {
+        "atomId": "ed.radius-panel",
+        "name": "仪器面板圆角",
+        "cssVar": "--ed-radius-panel",
         "value": "12px",
         "unit": null,
-        "usedBy": ["eu_L1_ed_stage", "eu_L1_ed_inspector"],
-        "epistemic": {
-          "origin": "inferred",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      }
-    },
-    "motion": {
-      "ed-ease": {
-        "atomId": "ed-ease",
-        "name": "控件交互曲线",
-        "cssVar": "--ed-ease",
-        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
-        "unit": null,
         "usedBy": [
-          "eu_L2_ed_brand",
-          "eu_L2_ed_stream_toggle",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list"
+          "eu_L1_ed_stage",
+          "eu_L2_ed_channel_panel"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ed-response": {
-        "atomId": "ed-response",
-        "name": "控件交互时长",
-        "cssVar": "--ed-response",
-        "value": "180ms",
+      "ed.radius-pill": {
+        "atomId": "ed.radius-pill",
+        "name": "控件胶囊圆角",
+        "cssVar": "--ed-radius-pill",
+        "value": "999px",
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_stream_toggle",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list"
+          "eu_L2_ed_view_tabs",
+          "eu_L2_ed_search",
+          "eu_L2_ed_channel_filter"
         ],
         "epistemic": {
-          "origin": "inferred",
+          "origin": "observed",
           "validation": "pending",
           "lineage": {
-            "sourceRefs": ["docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md"],
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.x-flagships-pack",
-            "ruleRevRefs": ["GN-03", "UI-02"],
-            "baseSnapshotRev": "v35-0001"
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ed.ease": {
+        "atomId": "ed.ease",
+        "name": "三视图 FLIP 与微交互缓动",
+        "cssVar": "--ed-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ed_monitor",
+          "eu_L2_ed_view_tabs",
+          "eu_L2_ed_inspect_btn",
+          "eu_L1_ed_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/edith-swarm-monitor/edith-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "spatial3d": {},
-    "narrative": {},
+    "narrative": {
+      "ed.narrative.title": {
+        "atomId": "ed.narrative.title",
+        "name": "指挥台主标题",
+        "cssVar": null,
+        "value": "Edith-1.1",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_brand"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.narrative.subtitle": {
+        "atomId": "ed.narrative.subtitle",
+        "name": "指挥台副标题与模态说明",
+        "cssVar": null,
+        "value": "Live Agent Swarm · 1M ctx · multimodal",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ed_brand"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ed.narrative.verdict_banner": {
+        "atomId": "ed.narrative.verdict_banner",
+        "name": "态势判别横幅摘要",
+        "cssVar": null,
+        "value": "All 8 classification gates armed · 0 unscreened trajectories",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ed_monitor"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-flagship-semantics-rebirth",
+            "ruleRevRefs": [
+              "GN-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
     "evidence": {
       "ev-master-spec": {
         "atomId": "ev-master-spec",
-        "sourceRef": "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_00_MASTER_CONTRACT.md",
+        "sourceRef": "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_00_MASTER_CONTRACT.md",
         "kind": "manifest_anchor",
-        "digest": "sha256:59af0395955efa70d386257c07ab9015df5303cbc5ccd652503731bda6d08de0",
-        "usedBy": ["eu_L0_ed_monitor"]
-      },
-      "ev-edith-spec": {
-        "atomId": "ev-edith-spec",
-        "sourceRef": "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_02_flagship-edith-monitor.md",
-        "kind": "manifest_anchor",
-        "digest": "sha256:2f3a31693cdecfcb2a9904603f228d5f5eacf187d8d1a8dd1c42a01f777ce017",
+        "digest": "sha256:6b2a91c4e8a4d5f2c0f38a7c11e9d0a4b8c32f67e1d4a890f5c23b7a10d4e981",
         "usedBy": [
-          "eu_L0_ed_monitor",
-          "eu_L1_ed_stage",
-          "eu_L2_ed_stream_toggle",
-          "eu_L2_ed_inspect_btn",
-          "eu_L2_ed_channel_filter",
-          "eu_L2_ed_channel_list",
-          "eu_L1_ed_inspector"
+          "eu_L0_ed_monitor"
         ]
       }
     }

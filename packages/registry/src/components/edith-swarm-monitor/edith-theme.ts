@@ -1,0 +1,273 @@
+import {
+  applyDocumentThemeState,
+  buildThemeCss,
+  isThemeMode,
+  type ThemeConfig,
+  type ThemeMode,
+  type ThemePaletteDefinition,
+} from '@kaiwu/theme-engine';
+
+export type EdithPaletteId =
+  | 'obsidian-emerald'
+  | 'telemetry-amber'
+  | 'ice-cobalt'
+  | 'paper-ink';
+
+export type EdithThemeMode = ThemeMode;
+
+export interface EdithPaletteMeta {
+  readonly id: EdithPaletteId;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly darkBg: string;
+  readonly darkSurface: string;
+  readonly darkSurfaceElev: string;
+  readonly darkBorder: string;
+  readonly darkAccent: string;
+  readonly darkAccentText: string;
+  readonly darkAccentInk: string;
+  readonly lightBg: string;
+  readonly lightSurface: string;
+  readonly lightSurfaceElev: string;
+  readonly lightBorder: string;
+  readonly lightAccent: string;
+  readonly lightAccentText: string;
+  readonly lightAccentInk: string;
+  readonly swatch: string;
+}
+
+export const EDITH_PALETTE_ORDER: readonly EdithPaletteId[] = [
+  'obsidian-emerald',
+  'telemetry-amber',
+  'ice-cobalt',
+  'paper-ink',
+] as const;
+
+export const EDITH_PALETTES: Readonly<Record<EdithPaletteId, EdithPaletteMeta>> = {
+  'obsidian-emerald': {
+    id: 'obsidian-emerald',
+    label: 'Obsidian Emerald',
+    shortLabel: 'Emerald',
+    darkBg: '#090B0E',
+    darkSurface: '#11151B',
+    darkSurfaceElev: '#171D26',
+    darkBorder: '#242D3B',
+    darkAccent: '#10B981',
+    darkAccentText: '#34D399',
+    darkAccentInk: '#04130D',
+    lightBg: '#F4F6F5',
+    lightSurface: '#FFFFFF',
+    lightSurfaceElev: '#E8ECEA',
+    lightBorder: '#CFD8D4',
+    lightAccent: '#046C4E',
+    lightAccentText: '#046C4E',
+    lightAccentInk: '#FFFFFF',
+    swatch: '#10B981',
+  },
+  'telemetry-amber': {
+    id: 'telemetry-amber',
+    label: 'Telemetry Amber',
+    shortLabel: 'Amber',
+    darkBg: '#0C0A07',
+    darkSurface: '#15120D',
+    darkSurfaceElev: '#1E1A13',
+    darkBorder: '#332C20',
+    darkAccent: '#F59E0B',
+    darkAccentText: '#FBBF24',
+    darkAccentInk: '#140E04',
+    lightBg: '#F7F4EE',
+    lightSurface: '#FFFFFF',
+    lightSurfaceElev: '#EFE9DD',
+    lightBorder: '#DCD2BF',
+    lightAccent: '#9A4A06',
+    lightAccentText: '#9A4A06',
+    lightAccentInk: '#FFFFFF',
+    swatch: '#F59E0B',
+  },
+  'ice-cobalt': {
+    id: 'ice-cobalt',
+    label: 'Ice Cobalt',
+    shortLabel: 'Cobalt',
+    darkBg: '#080C12',
+    darkSurface: '#101723',
+    darkSurfaceElev: '#162030',
+    darkBorder: '#24344D',
+    darkAccent: '#38BDF8',
+    darkAccentText: '#7DD3FC',
+    darkAccentInk: '#06131F',
+    lightBg: '#F2F5FA',
+    lightSurface: '#FFFFFF',
+    lightSurfaceElev: '#E5ECF6',
+    lightBorder: '#C9D6E8',
+    lightAccent: '#1D4ED8',
+    lightAccentText: '#1D4ED8',
+    lightAccentInk: '#FFFFFF',
+    swatch: '#38BDF8',
+  },
+  'paper-ink': {
+    id: 'paper-ink',
+    label: 'Paper Ink',
+    shortLabel: 'Paper',
+    darkBg: '#0C0D10',
+    darkSurface: '#14161B',
+    darkSurfaceElev: '#1C1F26',
+    darkBorder: '#2B303B',
+    darkAccent: '#CBD5E1',
+    darkAccentText: '#E2E8F0',
+    darkAccentInk: '#0F172A',
+    lightBg: '#F5F4F0',
+    lightSurface: '#FFFFFF',
+    lightSurfaceElev: '#EAE8E0',
+    lightBorder: '#D5D2C8',
+    lightAccent: '#181C22',
+    lightAccentText: '#181C22',
+    lightAccentInk: '#FFFFFF',
+    swatch: '#64748B',
+  },
+};
+
+function toPaletteDef(meta: EdithPaletteMeta): ThemePaletteDefinition<EdithPaletteId> {
+  return {
+    id: meta.id,
+    label: meta.label,
+    swatches: [meta.darkAccent, meta.lightAccent],
+    tokens: {
+      '--ed-bg': meta.darkBg,
+      '--ed-surface': meta.darkSurface,
+      '--ed-surface-elev': meta.darkSurfaceElev,
+      '--ed-border': meta.darkBorder,
+      '--ed-accent': meta.darkAccent,
+      '--ed-accent-text': meta.darkAccentText,
+      '--ed-accent-ink': meta.darkAccentInk,
+    },
+  };
+}
+
+export const EDITH_THEME_CONFIG: ThemeConfig<EdithPaletteId> = {
+  defaultMode: 'dark',
+  defaultPalette: 'obsidian-emerald',
+  colorProperties: [
+    { name: '--ed-bg', initialValue: '#090B0E' },
+    { name: '--ed-surface', initialValue: '#11151B' },
+    { name: '--ed-surface-elev', initialValue: '#171D26' },
+    { name: '--ed-border', initialValue: '#242D3B' },
+    { name: '--ed-ink', initialValue: '#F1F5F9' },
+    { name: '--ed-muted', initialValue: '#9BA8B8' },
+    { name: '--ed-accent', initialValue: '#10B981' },
+    { name: '--ed-accent-text', initialValue: '#34D399' },
+    { name: '--ed-accent-ink', initialValue: '#04130D' },
+    { name: '--ed-clean', initialValue: '#34D399' },
+    { name: '--ed-warn', initialValue: '#FBBF24' },
+    { name: '--ed-alert', initialValue: '#FB7185' },
+    { name: '--ed-cyan', initialValue: '#38BDF8' },
+    { name: '--ed-violet', initialValue: '#C084FC' },
+  ],
+  staticTokens: {
+    '--ed-font-sans': '"Inter", "Noto Sans SC", system-ui, sans-serif',
+    '--ed-font-display': '"Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif',
+    '--ed-font-mono': '"JetBrains Mono", "Noto Sans SC", ui-monospace, monospace',
+    '--ed-radius-panel': '12px',
+    '--ed-radius-pill': '999px',
+    '--ed-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
+  },
+  modes: {
+    dark: {
+      '--ed-bg': '#090B0E',
+      '--ed-surface': '#11151B',
+      '--ed-surface-elev': '#171D26',
+      '--ed-border': '#242D3B',
+      '--ed-ink': '#F1F5F9',
+      '--ed-muted': '#9BA8B8',
+      '--ed-clean': '#34D399',
+      '--ed-warn': '#FBBF24',
+      '--ed-alert': '#FB7185',
+      '--ed-cyan': '#38BDF8',
+      '--ed-violet': '#C084FC',
+    },
+    light: {
+      '--ed-bg': '#F5F4F0',
+      '--ed-surface': '#FFFFFF',
+      '--ed-surface-elev': '#EAE8E0',
+      '--ed-border': '#D5D2C8',
+      '--ed-ink': '#121417',
+      '--ed-muted': '#4E5561',
+      '--ed-clean': '#046C4E',
+      '--ed-warn': '#9A4A06',
+      '--ed-alert': '#BE123C',
+      '--ed-cyan': '#0369A1',
+      '--ed-violet': '#6D28D9',
+    },
+  },
+  palettes: {
+    'obsidian-emerald': toPaletteDef(EDITH_PALETTES['obsidian-emerald']),
+    'telemetry-amber': toPaletteDef(EDITH_PALETTES['telemetry-amber']),
+    'ice-cobalt': toPaletteDef(EDITH_PALETTES['ice-cobalt']),
+    'paper-ink': toPaletteDef(EDITH_PALETTES['paper-ink']),
+  },
+  paletteOrder: EDITH_PALETTE_ORDER,
+  compoundOverrides: [
+    ...EDITH_PALETTE_ORDER.map((id) => {
+      const meta = EDITH_PALETTES[id];
+      return {
+        selector: `html[data-theme="light"][data-palette="${id}"]`,
+        tokens: {
+          '--ed-bg': meta.lightBg,
+          '--ed-surface': meta.lightSurface,
+          '--ed-surface-elev': meta.lightSurfaceElev,
+          '--ed-border': meta.lightBorder,
+          '--ed-accent': meta.lightAccent,
+          '--ed-accent-text': meta.lightAccentText,
+          '--ed-accent-ink': meta.lightAccentInk,
+        },
+      };
+    }),
+    ...EDITH_PALETTE_ORDER.map((id) => {
+      const meta = EDITH_PALETTES[id];
+      return {
+        selector: `html[data-theme="dark"][data-palette="${id}"]`,
+        tokens: {
+          '--ed-bg': meta.darkBg,
+          '--ed-surface': meta.darkSurface,
+          '--ed-surface-elev': meta.darkSurfaceElev,
+          '--ed-border': meta.darkBorder,
+          '--ed-accent': meta.darkAccent,
+          '--ed-accent-text': meta.darkAccentText,
+          '--ed-accent-ink': meta.darkAccentInk,
+        },
+      };
+    }),
+  ],
+  transitionDurationMs: 320,
+  transitionEasing: 'var(--ed-ease)',
+  wrapInTokensLayer: true,
+  includeReducedMotionGuard: true,
+};
+
+export function isEdithPaletteId(value: unknown): value is EdithPaletteId {
+  return typeof value === 'string' && Object.hasOwn(EDITH_PALETTES, value);
+}
+
+export function isEdithThemeMode(value: unknown): value is EdithThemeMode {
+  return isThemeMode(value);
+}
+
+export function buildEdithThemeCss(): string {
+  return buildThemeCss(EDITH_THEME_CONFIG);
+}
+
+export function applyEdithDocumentTheme(
+  doc: Document | null | undefined,
+  options: {
+    theme?: EdithThemeMode;
+    palette?: EdithPaletteId;
+    view?: string;
+  },
+): void {
+  applyDocumentThemeState(doc, {
+    theme: options.theme,
+    palette: options.palette,
+    attrs: {
+      'data-view': options.view,
+    },
+  });
+}
