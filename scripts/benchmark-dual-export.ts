@@ -170,7 +170,8 @@ async function main() {
   const executablePath = resolveLocalChromiumPath();
   assert.ok(executablePath, 'Local Chromium is required');
   const benchmarkRunId = randomUUID();
-  const batchSize = 8;
+  // Restart Chromium every 4 templates (<= 8 spec ceiling) to keep SwiftShader frame pacing clean across 15-32 templates.
+  const batchSize = 4;
   const errors: unknown[] = [];
   for (let start = 0; start < entries.length; start += batchSize) {
     const browser = await chromium.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
