@@ -190,6 +190,10 @@ export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
     legacy: {
       anchor: '#workspace',
       async interact(page) {
+        if (await page.locator('#opening:not([hidden])').count()) {
+          await page.keyboard.press('Escape');
+          await page.locator('#opening[hidden]').waitFor({ state: 'attached' });
+        }
         await page.locator('.rail-toggle').click();
         return visibleResponse(page, '#workspace.collapsed');
       },
