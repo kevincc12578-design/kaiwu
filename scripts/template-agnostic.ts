@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-export const compilerTemplateIdentifiers = /veltrix|talmo|edith|quadrupole|kinetic[-_]?loaders|code[-_]?xr|haven|refract|\bWEBGL_REGISTRY_IDS\b/i;
-export const engineTemplateIdentifiers = /veltrix|talmo|edith|quadrupole|kinetic[-_]?loaders|code[-_]?xr|haven|refract|--(?:vx|tm|ed|qp|kl|cx|hv|rf)-/i;
+const flagshipIdentifiers = /veltrix|talmo|edith|quadrupole|kinetic[-_]?loaders|code[-_]?xr|haven|refract|defined[-_]?aurora|kevin[-_]?fde|atelier[-_]?os|kinetix[-_]?compute|aether[-_]?spatial|scrolltide|ui[-_]?moments|kinetix[-_]?studio|spatial[-_]?editorial|--(?:df|kf|at|kx|ae|st|um)-/;
+export const compilerTemplateIdentifiers = new RegExp(`${flagshipIdentifiers.source}|\\bWEBGL_REGISTRY_IDS\\b`, 'i');
+export const engineTemplateIdentifiers = new RegExp(`${flagshipIdentifiers.source}|--(?:vx|tm|ed|qp|kl|cx|hv|rf)-`, 'i');
 
 export async function assertTemplateAgnostic(repoRoot: string, dirs: readonly string[], disallowed: RegExp) {
   const violations: string[] = [];

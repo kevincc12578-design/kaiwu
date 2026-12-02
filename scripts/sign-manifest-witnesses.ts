@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import {
   DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource,
 } from '../apps/workbench/server/v34-templates.js';
@@ -11,21 +12,42 @@ import {
   buildDualReact, buildDualStandalone, collectArtifactProof, requireEquivalentReplay,
 } from './dual-artifact-evidence.js';
 
-async function publishJson(filename: string, data: unknown) {
-  const temporary = `${filename}.${randomUUID()}.tmp`;
+async function publishJson(filename: string, data: unknown, expectedContents?: string) {
+  // A shared pending filename serializes the manifest comparison and replacement across signers.
+  const temporary = expectedContents === undefined ? `${filename}.${randomUUID()}.tmp` : `${filename}.lock`;
+  const writer = await open(temporary, 'wx');
   try {
-    await writeFile(temporary, JSON.stringify(data, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+    try {
+      await writer.writeFile(JSON.stringify(data, null, 2) + '\n', 'utf8');
+    } finally {
+      await writer.close();
+    }
+    if (expectedContents !== undefined) {
+      assert.equal(await readFile(filename, 'utf8'), expectedContents, 'Manifest changed while publishing proofs');
+    }
     await rename(temporary, filename);
-  } finally {
+  } catch (error) {
     await rm(temporary, { force: true });
+    throw error;
   }
 }
 
 async function main() {
+  const { values } = parseArgs({ options: { project: { type: 'string' } } });
   const manifestPath = path.join(DEFAULT_TEMPLATE_ROOT, 'manifest.json');
   const original = await readFile(manifestPath, 'utf8');
   const manifest = JSON.parse(original) as { templates: Array<{ projectId: string; witnessFile?: string | null }> };
-  const dualEntries = loadTemplateManifestEntries().filter((entry) => entry.format === 'v36-dual');
+  const entries = loadTemplateManifestEntries();
+  const requested = values.project?.split(',').map((id) => id.trim());
+  const dualEntries = requested === undefined
+    ? entries.filter((entry) => entry.format === 'v36-dual')
+    : [...new Set(requested)].map((id) => {
+      assert.ok(id, '--project requires a non-empty ID for each comma-separated entry');
+      const entry = entries.find(({ projectId }) => projectId === id);
+      assert.ok(entry, `Unknown template: ${id}`);
+      assert.equal(entry.format, 'v36-dual', `Not a v36-dual template: ${id}`);
+      return entry;
+    });
   assert.ok(dualEntries.length, 'No v36-dual template entries to sign');
   const kernel = createWitnessKernel();
   kernel.assertIntegrity();
@@ -52,10 +74,11 @@ async function main() {
       const filename = 'witness.json';
       await publishJson(path.join(DEFAULT_TEMPLATE_ROOT, entry.projectId, filename), bundle);
       manifest.templates.find(({ projectId }) => projectId === entry.projectId)!.witnessFile = filename;
+    }
+    await publishJson(manifestPath, manifest, original);
+    for (const { entry, bundle } of collected) {
       console.log(`[PASS] ${entry.projectId} · two Tier 2 proofs · ${bundle.witness.witnessAttestation?.keyId}`);
     }
-    assert.equal(await readFile(manifestPath, 'utf8'), original, 'Manifest changed while publishing proofs');
-    await publishJson(manifestPath, manifest);
   } finally {
     await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
   }

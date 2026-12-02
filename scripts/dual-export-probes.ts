@@ -60,7 +60,70 @@ async function restoreDefaultRoute(page: Page, selector: string) {
   await active.waitFor();
 }
 
+function dialogProbe(anchor: string, trigger: string, dialog: string) {
+  return {
+    anchor, trigger, dialog,
+    async interact(page: Page) {
+      await page.locator(trigger).click();
+      return visibleResponse(page, dialog);
+    },
+  };
+}
+
+function phaseAProbe(config: {
+  prefix: string; reportFile: string; anchor: string; trigger: string;
+  layouts: readonly string[]; legacy: ReturnType<typeof dialogProbe>;
+}) {
+  const { prefix, reportFile, anchor, trigger, layouts, legacy } = config;
+  const stage = `[data-eu-id="eu_L1_${prefix}_stage"]`;
+  const dialog = `dialog[data-eu-id="eu_L1_${prefix}_dialog"][open]`;
+  return {
+    ...dialogProbe(anchor, trigger, dialog), stage, reportFile, legacy, legacyFlip: false,
+    async prepareFlip(page: Page) {
+      const modal = page.locator(dialog);
+      if (await modal.isVisible()) await page.keyboard.press('Escape');
+      await modal.waitFor({ state: 'hidden' });
+    },
+    flipSteps: layouts.map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: stage, stateScope: stage,
+      attribute: 'data-layout', value,
+    })),
+  };
+}
+
+export const phaseAProbes = {
+  'v34-defined-aurora': phaseAProbe({
+    prefix: 'df', reportFile: 'aurora-dual-bench.json', anchor: '#df-hero-title', trigger: '#df-lab-trigger',
+    layouts: ['matrix', 'compact', 'editorial'], legacy: dialogProbe('#masthead', '#openNavDrawerBtn', '#navDrawer[open]'),
+  }),
+  'flagship-kevin-fde': phaseAProbe({
+    prefix: 'kf', reportFile: 'kevin-dual-bench.json', anchor: '#kf-hero-title', trigger: '#kf-lab-trigger',
+    layouts: ['matrix', 'compact', 'chronicle'], legacy: dialogProbe('#masthead', '#open-command', '#field-command[open]'),
+  }),
+  'flagship-atelier-os': phaseAProbe({
+    prefix: 'at', reportFile: 'atelier-dual-bench.json', anchor: '#at-workspace-title', trigger: '#at-cmd-trigger',
+    layouts: ['focus', 'compact', 'studio'], legacy: dialogProbe('.topbar', '#command-trigger', '#atelier-dialog[open]'),
+  }),
+  'flagship-kinetix-studio': phaseAProbe({
+    prefix: 'kx', reportFile: 'kinetix-dual-bench.json', anchor: '#kx-studio-title', trigger: '#kx-cmd-trigger',
+    layouts: ['focus', 'compact', 'telemetry'], legacy: dialogProbe('.topbar', '#open-command', '#command-dialog[open]'),
+  }),
+  'flagship-spatial-editorial': phaseAProbe({
+    prefix: 'ae', reportFile: 'aether-dual-bench.json', anchor: '#ae-hero-title', trigger: '#ae-cmd-trigger',
+    layouts: ['matrix', 'compact', 'monograph'], legacy: dialogProbe('.studio-nav', '#command-trigger', '#command-dialog[open]'),
+  }),
+  'flagship-scrolltide-3d': phaseAProbe({
+    prefix: 'st', reportFile: 'scrolltide-dual-bench.json', anchor: '#st-studio-title', trigger: '#st-jsx-trigger',
+    layouts: ['focus', 'compact', 'gallery'], legacy: dialogProbe('.top-bar', 'button[data-jsx="all"]', '#jsx-modal[open]'),
+  }),
+  'v34-ui-moments-36': phaseAProbe({
+    prefix: 'um', reportFile: 'ui-moments-dual-bench.json', anchor: '#um-gallery-title', trigger: '#um-specs-trigger',
+    layouts: ['spotlight', 'compact', 'matrix'], legacy: dialogProbe('.um-topbar', '#openInspectorBtn', '#inspectorDialog[open]'),
+  }),
+};
+
 export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
+  ...phaseAProbes,
   'flagship-veltrix-revenue': {
     reportFile: 'veltrix-dual-bench.json',
     anchor: veltrixAnchor,

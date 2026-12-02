@@ -33,8 +33,8 @@
 
 | 工具 | 请求 | 结果与证据 |
 | --- | --- | --- |
-| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 27）、`recipes`（全量 2）。 |
-| `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板，其中 8 套为 `v36-dual`。 |
+| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 34）、`recipes`（全量 2）。 |
+| `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板，其中 15 套为 `v36-dual`。 |
 | `kaiwu_project_inspect` | `projectId` | `version`、`source`（`stored` / `template`）、`projectId`、`revision`、`format`、`title`、`primaryBranch`、`activeDomains`、`lockedEuIds`、`euCount`、`openAssumptionsCount`、`contentDigest?`、`latestWitness`、`witnessVerifiedOffline`、`permissions`、`capabilities`。 |
 | `kaiwu_contract_lift` | `manifest`、`draftContract` | `contract`、`coverage`、`activatedRuleIds`、`obligationsMissing`。 |
 | `kaiwu_contract_patch` | `ChangeInputEU`，含 `projectId`、`expectedBaseRevision`、`writeSet` 与 `stylePatches?` | 原有 `SparseDeltaLedger` 含 `nextRevision`，成功写入样式时可有 `scopedPatchDigest`、`lockedGeometryVerified`。规则失败与熔断以错误码回报。 |
@@ -44,7 +44,7 @@
 | `kaiwu_assumptions_manage` | `projectId`、`expectedRevision`、`action`（`confirm` / `confirm_all` / `reset`）、`assumptionId?` | `assumptions`、`admission`、`witness`。已验观测仍适用时支持 Tier 0 重裁。 |
 | `kaiwu_visual_review_signoff` | `projectId`、`reviewer`、`decision`（`approved` / `rejected`）、`notes?`、`shotsChecked` | `visualReview`、`admission`、`witness`、`witnessVerifiedOffline`、`permissions`。核对最新 `artifactHash` 和 `visualContractHash`。 |
 
-## 3. 27 枚活体组件与 8 套双轨旗舰
+## 3. 34 枚活体组件与 15 套双轨旗舰
 
 | 组件 | 组件 |
 | --- | --- |
@@ -61,11 +61,18 @@
 | `@kaiwu/rounded-stacked-bars` | `@kaiwu/scroll-story-hero` |
 | `@kaiwu/segmented-arc-gauge` | `@kaiwu/single-pass-webgl2-stage` |
 | `@kaiwu/synced-prism-stage` | `@kaiwu/talmo-studio-workspace` |
-| `@kaiwu/veltrix-revenue-dashboard` | |
+| `@kaiwu/veltrix-revenue-dashboard` | `@kaiwu/defined-aurora-stage` |
+| `@kaiwu/kevin-fde-chronicle` | `@kaiwu/atelier-os-workspace` |
+| `@kaiwu/kinetix-compute-studio` | `@kaiwu/aether-spatial-editorial` |
+| `@kaiwu/scrolltide-tactile-studio` | `@kaiwu/ui-moments-matrix` |
 
 Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空间级别从组件 manifest 或 `kaiwu_registry_search` 读取。
 
-`v36-dual` 包括 `flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`，以及 Batch 2 折光玻璃旗舰 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm`。
+全部 15 套旗舰均已升格为 `v36-dual`。
+
+- 首席旗舰 `v34-defined-aurora` 使用 `flagship_strict_v36`，其双产物各验 18 条规则。
+- 9 套原创旗舰为 `flagship-kevin-fde`、`flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`、`flagship-atelier-os`、`flagship-kinetix-studio`、`flagship-spatial-editorial`。
+- 5 套经典旗舰为 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm`、`flagship-scrolltide-3d`、`v34-ui-moments-36`。
 
 ## 4. CLI
 
@@ -75,9 +82,9 @@ Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空�
 | `node packages/mcp-server/src/cli.ts mcp` | 启动 Stdio MCP。另有 `registry list`、`templates list`、`add <slug> --out <dir>`、`verify --contract <file> --artifact <dir>` 子命令。 |
 | `pnpm verify:template <projectId> --shots-dir <dir>` | 对单个模板隔离实测并保存截图。 |
 | `pnpm verify:witness <bundle>` | 用已有信任根离线验签。 |
-| `pnpm sign:manifest` | 为 8 套双轨旗舰取证签发 Ed25519 Witness，并更新 manifest 引用。 |
-| `pnpm bench:dual` | 单次运行采集 8 套旗舰的 Vanilla / CSR / prerender 真机基准。 |
-| `pnpm verify:gate` / `pnpm verify:gate:mcp` | Rebirth 与 Batch 2 双产物实机门禁和十工具 Stdio 端到端门禁。历史回归用 `pnpm verify:gate:w12`、`pnpm verify:gate:w34` 和 `pnpm verify:gate:p2`。 |
+| `pnpm sign:manifest` | 为 15 套双轨旗舰各自的 HTML 与 React 产物取证签发 Ed25519 Witness，并更新 manifest 引用。加 `--project <id1,id2>` 仅签发指定项目。 |
+| `pnpm bench:dual` | 单次采集 15 套旗舰的 Vanilla / CSR / prerender 真机基准，每个 Chromium 实例最多测 8 套，报告共享 `benchmarkRunId`。 |
+| `pnpm verify:gate` / `pnpm verify:gate:mcp` | Rebirth 的 20 项门禁覆盖 Phase A 双产物、交互、锁区拒收与验签。MCP 门禁验证十工具 Stdio 协议。历史回归用 `pnpm verify:gate:w12`、`pnpm verify:gate:w34` 和 `pnpm verify:gate:p2`。 |
 | `pnpm check:arch` | 执行 19 项架构守卫，覆盖模板单源、32 套 EU 层级连续性及 0 个裸 `eu_L*_` 展示名、模块边界、零模板特判、版本锚点、内置技能、MCP 工具和旗舰语义健康。 |
 | `pnpm bump:version --check` | 检查根清单、所有 workspace 包、`KAIWU_VERSION` 与 Skill 版本锚点。 |
 | `pnpm bump:version <ver> --sync` | 原子更新各版本文件后同步 Antigravity、Codex CLI 与宿主技能。 |

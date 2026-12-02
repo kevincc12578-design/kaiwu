@@ -105,6 +105,27 @@ import {
 } from './components/refract-crm-workspace/manifest.js';
 import { RefractCrmWorkspace } from './components/refract-crm-workspace/index.js';
 import { REFRACT_STYLES_CSS } from './components/refract-crm-workspace/styles.js';
+import { AURORA_TOKENS_REQUIRED, definedAuroraStageManifest } from './components/defined-aurora-stage/manifest.js';
+import { DefinedAuroraStage } from './components/defined-aurora-stage/index.js';
+import { AURORA_STYLES_CSS } from './components/defined-aurora-stage/styles.js';
+import { KEVIN_TOKENS_REQUIRED, kevinFdeChronicleManifest } from './components/kevin-fde-chronicle/manifest.js';
+import { KevinFdeChronicle } from './components/kevin-fde-chronicle/index.js';
+import { KEVIN_STYLES_CSS } from './components/kevin-fde-chronicle/styles.js';
+import { ATELIER_TOKENS_REQUIRED, atelierOsWorkspaceManifest } from './components/atelier-os-workspace/manifest.js';
+import { AtelierOsWorkspace } from './components/atelier-os-workspace/index.js';
+import { ATELIER_STYLES_CSS } from './components/atelier-os-workspace/styles.js';
+import { KINETIX_TOKENS_REQUIRED, kinetixComputeStudioManifest } from './components/kinetix-compute-studio/manifest.js';
+import { KinetixComputeStudio } from './components/kinetix-compute-studio/index.js';
+import { KINETIX_STYLES_CSS } from './components/kinetix-compute-studio/styles.js';
+import { AETHER_TOKENS_REQUIRED, aetherSpatialEditorialManifest } from './components/aether-spatial-editorial/manifest.js';
+import { AetherSpatialEditorial } from './components/aether-spatial-editorial/index.js';
+import { AETHER_STYLES_CSS } from './components/aether-spatial-editorial/styles.js';
+import { SCROLLTIDE_TOKENS_REQUIRED, scrolltideTactileStudioManifest } from './components/scrolltide-tactile-studio/manifest.js';
+import { ScrolltideTactileStudio } from './components/scrolltide-tactile-studio/index.js';
+import { SCROLLTIDE_STYLES_CSS } from './components/scrolltide-tactile-studio/styles.js';
+import { UI_MOMENTS_TOKENS_REQUIRED, uiMomentsMatrixManifest } from './components/ui-moments-matrix/manifest.js';
+import { UiMomentsMatrix } from './components/ui-moments-matrix/index.js';
+import { UI_MOMENTS_STYLES_CSS } from './components/ui-moments-matrix/styles.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -124,6 +145,26 @@ export * from './components/haven-admin-workspace/haven-theme.js';
 export * from './components/haven-admin-workspace/haven-data.js';
 export * from './components/refract-crm-workspace/refract-theme.js';
 export * from './components/refract-crm-workspace/refract-data.js';
+export * from './components/defined-aurora-stage/aurora-theme.js';
+export * from './components/defined-aurora-stage/aurora-data.js';
+export * from './components/kevin-fde-chronicle/kevin-theme.js';
+export * from './components/kevin-fde-chronicle/kevin-data.js';
+export * from './components/atelier-os-workspace/atelier-theme.js';
+export * from './components/atelier-os-workspace/atelier-data.js';
+export * from './components/kinetix-compute-studio/kinetix-theme.js';
+export * from './components/kinetix-compute-studio/kinetix-data.js';
+export * from './components/aether-spatial-editorial/aether-theme.js';
+export * from './components/aether-spatial-editorial/aether-data.js';
+export * from './components/scrolltide-tactile-studio/scrolltide-theme.js';
+export * from './components/scrolltide-tactile-studio/scrolltide-data.js';
+export * from './components/ui-moments-matrix/ui-moments-theme.js';
+export * from './components/ui-moments-matrix/ui-moments-data.js';
+// Both themes define the same palette and layout helpers.
+export { PALETTE_IDS, LAYOUT_IDS, PALETTES, isPalette, isLayout } from './components/kinetix-compute-studio/kinetix-theme.js';
+export {
+  PALETTE_IDS as UI_MOMENTS_PALETTE_IDS, LAYOUT_IDS as UI_MOMENTS_LAYOUT_IDS, PALETTES as UI_MOMENTS_PALETTES,
+  isPalette as isUiMomentsPalette, isLayout as isUiMomentsLayout,
+} from './components/ui-moments-matrix/ui-moments-theme.js';
 
 export interface ShellStyleBundle {
   readonly componentId: string;
@@ -169,6 +210,27 @@ export {
   REFRACT_TOKENS_REQUIRED,
   REFRACT_STYLES_CSS,
   refractCrmWorkspaceManifest,
+  AURORA_TOKENS_REQUIRED,
+  AURORA_STYLES_CSS,
+  definedAuroraStageManifest,
+  KEVIN_TOKENS_REQUIRED,
+  KEVIN_STYLES_CSS,
+  kevinFdeChronicleManifest,
+  ATELIER_TOKENS_REQUIRED,
+  ATELIER_STYLES_CSS,
+  atelierOsWorkspaceManifest,
+  KINETIX_TOKENS_REQUIRED,
+  KINETIX_STYLES_CSS,
+  kinetixComputeStudioManifest,
+  AETHER_TOKENS_REQUIRED,
+  AETHER_STYLES_CSS,
+  aetherSpatialEditorialManifest,
+  SCROLLTIDE_TOKENS_REQUIRED,
+  SCROLLTIDE_STYLES_CSS,
+  scrolltideTactileStudioManifest,
+  UI_MOMENTS_TOKENS_REQUIRED,
+  UI_MOMENTS_STYLES_CSS,
+  uiMomentsMatrixManifest,
   computeSegmentedArcs,
   KINETIC_LOADER_MODELS,
   exportLoaderCssKeyframes,
@@ -202,6 +264,13 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   codeXrWorkspaceManifest,
   havenAdminWorkspaceManifest,
   refractCrmWorkspaceManifest,
+  definedAuroraStageManifest,
+  kevinFdeChronicleManifest,
+  atelierOsWorkspaceManifest,
+  kinetixComputeStudioManifest,
+  aetherSpatialEditorialManifest,
+  scrolltideTactileStudioManifest,
+  uiMomentsMatrixManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -232,6 +301,13 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/code-xr-workspace': CodeXrWorkspace,
   '@kaiwu/haven-admin-workspace': HavenAdminWorkspace,
   '@kaiwu/refract-crm-workspace': RefractCrmWorkspace,
+  '@kaiwu/defined-aurora-stage': DefinedAuroraStage,
+  '@kaiwu/kevin-fde-chronicle': KevinFdeChronicle,
+  '@kaiwu/atelier-os-workspace': AtelierOsWorkspace,
+  '@kaiwu/kinetix-compute-studio': KinetixComputeStudio,
+  '@kaiwu/aether-spatial-editorial': AetherSpatialEditorial,
+  '@kaiwu/scrolltide-tactile-studio': ScrolltideTactileStudio,
+  '@kaiwu/ui-moments-matrix': UiMomentsMatrix,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -243,6 +319,13 @@ export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
   '@kaiwu/code-xr-workspace': CODE_XR_STYLES_CSS,
   '@kaiwu/haven-admin-workspace': HAVEN_STYLES_CSS,
   '@kaiwu/refract-crm-workspace': REFRACT_STYLES_CSS,
+  '@kaiwu/defined-aurora-stage': AURORA_STYLES_CSS,
+  '@kaiwu/kevin-fde-chronicle': KEVIN_STYLES_CSS,
+  '@kaiwu/atelier-os-workspace': ATELIER_STYLES_CSS,
+  '@kaiwu/kinetix-compute-studio': KINETIX_STYLES_CSS,
+  '@kaiwu/aether-spatial-editorial': AETHER_STYLES_CSS,
+  '@kaiwu/scrolltide-tactile-studio': SCROLLTIDE_STYLES_CSS,
+  '@kaiwu/ui-moments-matrix': UI_MOMENTS_STYLES_CSS,
 };
 
 export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
@@ -323,4 +406,11 @@ export {
   CodeXrWorkspace,
   HavenAdminWorkspace,
   RefractCrmWorkspace,
+  DefinedAuroraStage,
+  KevinFdeChronicle,
+  AtelierOsWorkspace,
+  KinetixComputeStudio,
+  AetherSpatialEditorial,
+  ScrolltideTactileStudio,
+  UiMomentsMatrix,
 };
