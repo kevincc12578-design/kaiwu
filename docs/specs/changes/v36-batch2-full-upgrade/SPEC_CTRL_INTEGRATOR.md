@@ -1,6 +1,6 @@
 # SPEC_CTRL_INTEGRATOR · 管控与验收总管指令书（`v36-batch2-full-upgrade`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（集成分支 `48845a5` 已快进合入 `main`，Wave 1+2 全部 7 路施工分支与管控分支均已清理）
 - **Role**: 管控与验收总管（`ctrl-v36-batch2-full` · Antigravity）
 - **Master Spec**: `docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md`
 - **Verify Gate**: `docs/specs/changes/v36-batch2-full-upgrade/SPEC_VERIFY_GATE.md`

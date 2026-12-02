@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 Batch 2 全量升级总契约（`v36-batch2-full-upgrade`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `48845a5`，14/14 门禁实测全绿，8/8 `v36-dual` 100/100 语义与双产物 Ed25519 签发通过，全仓 32 模板 0 裸名）
 - **Owner**: Orca Master（架构总设计师）
 - **Version Baseline**: `3.6.0-phase3`（保持主版本号 `3.6.0-phase3` 不漂移，所有 `checkVersionConsistency` 18 处标记维持一致）
 - **Scope**: 方案 2 · 全量升级（全仓 32 套模板语义名与 EU 树 UI 六档色阶治理 + Batch 2 三套经典折光玻璃侧栏旗舰全量升格为 `v36-dual` 双轨全语义旗舰）
