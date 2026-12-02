@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 开物 v3.6 第二批（Wave 3 + Wave 4）总契约
 
 - **Change Slug**: `v36-wave3-4`
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `dba808bb144ba424f270e97ac589b41fb292aa90`，`typecheck` 14/14、`test` 13/13、`build` 0 错、`check:arch` 0 错、`sign:manifest` 通过、`bench:dual` CSR FLIP p95 `7.3ms`、`verify:gate:w12` 14/14、`verify:gate` 12/12 PASSED、4 态截图肉眼终审通过、`4360/4361` 实机核验通过）
 - **Base Commit**: `master@89b3324`（已完成 `v36-wave1-2` 14/14 全绿基线）
 - **Target Repo**: `D:\orca库\开物v3.6`（端口 `4360 / 4361`，全仓门禁动态 `port: 0`）
 - **Architecture Reference**: [KAIWU_V36_ARCHITECTURE.md](../../../KAIWU_V36_ARCHITECTURE.md)

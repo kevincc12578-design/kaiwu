@@ -1,7 +1,7 @@
 # SPEC_VERIFY_GATE — 开物 v3.6 第二批（Wave 3 + Wave 4）自动化验收与实拍门禁清单
 
 - **Change Slug**: `v36-wave3-4`
-- **Status**: `In-Progress`
+- **Status**: `Done`（全绿实测：`typecheck` 14/14、`test` 13/13、`build` 1.40s、`check:arch` 0 错、`sign:manifest` 通过、`bench:dual` 通过、`verify:gate:w12` 14/14、`verify:gate` 12/12 PASSED、Master & 管控总管双人肉眼审图通过、`4360/4361` 常驻入口核验通过）
 - **执行主体**：管控与验收总管 `ctrl-v36-wave3-4` 在集成分支合入全部 4 路并更新根 `package.json` + `pnpm install` 后**统一执行一次**，留存真实命令输出与 Veltrix 多态截图审图结论回报 Master。
 
 ---

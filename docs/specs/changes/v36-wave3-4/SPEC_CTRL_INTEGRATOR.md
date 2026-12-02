@@ -1,7 +1,7 @@
 # SPEC_CTRL_INTEGRATOR — 管控与验收总管指令书（`ctrl-v36-wave3-4`）
 
 - **Change Slug**: `v36-wave3-4`
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `dba808bb144ba424f270e97ac589b41fb292aa90`，4 路互斥分支零冲突合入并全部释放清理）
 - **你的角色**：**管控与验收总管（PM + 集成工程师 + QA 门禁官）**，运行于 `ctrl-v36-wave3-4` 独立可视化集成分支。
 - **核心边界**：你不代写 4 路主体业务代码，不擅自修改 `SPEC_00_MASTER_CONTRACT.md` 冻结契约；专职并发调度、快验防越界、按序合入、解决少量跨包胶水、跑完完整 `SPEC_VERIFY_GATE.md`（含实拍视觉检查 Veltrix 路线 B 双产物截图！）并清理下级分支后回报 Master。
 
