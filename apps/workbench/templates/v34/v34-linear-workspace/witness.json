@@ -1,0 +1,4065 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "v34-linear-workspace",
+    "revision": "v36-0001",
+    "title": "Linear 等轴测研发工作台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "pro-workbench",
+    "rootId": "eu_L0_ln_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_ln_workspace",
+        "name": "Linear 等轴测研发工作台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_ln_nav",
+          "eu_L1_ln_stage",
+          "eu_L1_ln_dialog",
+          "eu_L1_ln_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "ln.bg",
+          "ln.ink",
+          "ln.font-sans",
+          "ln.evidence.master-spec",
+          "ln.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/linear-issue-workspace",
+          "versionRange": "^3.6.0",
+          "variant": "split",
+          "paramOverrides": {
+            "theme": "dark",
+            "palette": "obsidian-indigo",
+            "layout": "split"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在同一周期核对议题队列、引擎拓扑和代码差异。",
+          "domainEntities": [
+            "研发议题与代码审查",
+            "工程视图"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_ln_nav",
+        "name": "左侧磁吸导轨",
+        "level": "L1",
+        "parentId": "eu_L0_ln_workspace",
+        "childrenIds": [
+          "eu_L2_ln_route_dock"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "complementary",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.rail",
+          "ln.evidence.legacy-template",
+          "ln.surface",
+          "ln.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "承载研发路由图标并响应指针的邻近放大。",
+          "domainEntities": [
+            "研发路由",
+            "图标",
+            "指针位置"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.nav"
+        }
+      },
+      {
+        "id": "eu_L2_ln_route_dock",
+        "name": "研发路由导航",
+        "level": "L2",
+        "parentId": "eu_L1_ln_nav",
+        "childrenIds": [
+          "eu_L3_ln_route_group"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "ln.raised",
+          "ln.line",
+          "ln.accent",
+          "ln.duration",
+          "ln.evidence.master-spec",
+          "ln.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "以四枚独立按钮定位工程视图，并标明当前选择。",
+          "domainEntities": [
+            "活跃议题",
+            "等轴架构",
+            "代码审查",
+            "迭代周期"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.dock",
+          "lockRationale": "保持四个图标的点击锚点与相邻感应距离，使路由与语义选区稳定对应。"
+        }
+      },
+      {
+        "id": "eu_L3_ln_route_group",
+        "name": "工程视图",
+        "level": "L3",
+        "parentId": "eu_L2_ln_route_dock",
+        "childrenIds": [
+          "eu_L4_ln_route_issues",
+          "eu_L4_ln_route_isometric",
+          "eu_L4_ln_route_diff",
+          "eu_L4_ln_route_cycles"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组织活跃议题、等轴架构、代码审查、迭代周期四个入口。",
+          "domainEntities": [
+            "活跃议题",
+            "等轴架构",
+            "代码审查",
+            "迭代周期"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.group"
+        }
+      },
+      {
+        "id": "eu_L4_ln_route_issues",
+        "name": "活跃议题按钮",
+        "level": "L4",
+        "parentId": "eu_L3_ln_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.ink",
+          "ln.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换到迭代议题，核对当前状态与优先级。",
+          "domainEntities": [
+            "活跃议题按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.issues"
+        }
+      },
+      {
+        "id": "eu_L4_ln_route_isometric",
+        "name": "等轴架构按钮",
+        "level": "L4",
+        "parentId": "eu_L3_ln_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.ink",
+          "ln.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "定位架构卡，查看三层引擎之间的数据流。",
+          "domainEntities": [
+            "等轴架构按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.isometric"
+        }
+      },
+      {
+        "id": "eu_L4_ln_route_diff",
+        "name": "代码审查按钮",
+        "level": "L4",
+        "parentId": "eu_L3_ln_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.ink",
+          "ln.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "定位差异面板，比较修改前后的代码。",
+          "domainEntities": [
+            "代码审查按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.diff"
+        }
+      },
+      {
+        "id": "eu_L4_ln_route_cycles",
+        "name": "迭代周期按钮",
+        "level": "L4",
+        "parentId": "eu_L3_ln_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.ink",
+          "ln.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "定位周期进度与议题完成度。",
+          "domainEntities": [
+            "迭代周期按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.cycles"
+        }
+      },
+      {
+        "id": "eu_L1_ln_stage",
+        "name": "主工作舞台",
+        "level": "L1",
+        "parentId": "eu_L0_ln_workspace",
+        "childrenIds": [
+          "eu_L2_ln_topbar",
+          "eu_L2_ln_architecture",
+          "eu_L2_ln_issues",
+          "eu_L2_ln_review",
+          "eu_L2_ln_cycle"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": "primary_surface",
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.gap",
+          "ln.ease",
+          "ln.evidence.master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在三种布局间重排研发议题与代码审查的业务面板。",
+          "domainEntities": [
+            "活跃议题",
+            "等轴架构",
+            "代码审查",
+            "迭代周期"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.stage"
+        }
+      },
+      {
+        "id": "eu_L2_ln_topbar",
+        "name": "工作台标题栏",
+        "level": "L2",
+        "parentId": "eu_L1_ln_stage",
+        "childrenIds": [
+          "eu_L3_ln_dialog_trigger",
+          "eu_L3_ln_route_switch"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.raised",
+          "ln.muted",
+          "ln.narrative.workspace_title",
+          "ln.narrative.cycle_summary"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "显示周期工作区标题并提供色板、模式与布局选择。",
+          "domainEntities": [
+            "周期工作区标题",
+            "界面外观",
+            "布局"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.topbar"
+        }
+      },
+      {
+        "id": "eu_L3_ln_dialog_trigger",
+        "name": "新建议题入口",
+        "level": "L3",
+        "parentId": "eu_L2_ln_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.primary",
+          "ln.on-primary"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "输入议题标题并加入当前迭代队首。",
+          "domainEntities": [
+            "Create New Issue"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.dialog.trigger"
+        }
+      },
+      {
+        "id": "eu_L3_ln_route_switch",
+        "name": "工程视图分段切换",
+        "level": "L3",
+        "parentId": "eu_L2_ln_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "tablist",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.accent",
+          "ln.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "与导轨同步切换议题、拓扑、代码及周期。",
+          "domainEntities": [
+            "工程视图分段切换"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ln.route.switch"
+        }
+      },
+      {
+        "id": "eu_L2_ln_architecture",
+        "name": "系统架构区",
+        "level": "L2",
+        "parentId": "eu_L1_ln_stage",
+        "childrenIds": [
+          "eu_L3_ln_isometric_card"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "安排架构标题、脉冲速率与拓扑视图。",
+          "domainEntities": [
+            "事件总线",
+            "调度器",
+            "渲染器"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.architecture"
+        }
+      },
+      {
+        "id": "eu_L3_ln_isometric_card",
+        "name": "等轴拓扑图卡",
+        "level": "L3",
+        "parentId": "eu_L2_ln_architecture",
+        "childrenIds": [
+          "eu_L4_ln_topology"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "figure",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "ln.surface",
+          "ln.inset",
+          "ln.line",
+          "ln.radius",
+          "ln.ease",
+          "ln.duration",
+          "ln.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "呈现输入、引擎和输出三个菱形节点与数据流。",
+          "domainEntities": [
+            "输入层",
+            "引擎层",
+            "输出层"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "ln.isometric.card",
+          "lockRationale": "稳定三个引擎节点的相对几何关系，保留脉冲路径与节点的映射。"
+        }
+      },
+      {
+        "id": "eu_L4_ln_topology",
+        "name": "数据流脉冲路径",
+        "level": "L4",
+        "parentId": "eu_L3_ln_isometric_card",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "img",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.accent",
+          "ln.secondary",
+          "ln.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按选定倍率显示沿拓扑连线运行的脉冲。",
+          "domainEntities": [
+            "连接线",
+            "脉冲倍率"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.topology"
+        }
+      },
+      {
+        "id": "eu_L2_ln_issues",
+        "name": "迭代议题区域",
+        "level": "L2",
+        "parentId": "eu_L1_ln_stage",
+        "childrenIds": [
+          "eu_L3_ln_issue_queue"
+        ],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按状态筛选迭代中的议题并导出当前集合。",
+          "domainEntities": [
+            "迭代编号",
+            "状态筛选",
+            "议题导出"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.issues"
+        }
+      },
+      {
+        "id": "eu_L3_ln_issue_queue",
+        "name": "活跃议题队列",
+        "level": "L3",
+        "parentId": "eu_L2_ln_issues",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "list",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.inset",
+          "ln.muted",
+          "ln.positive",
+          "ln.warning",
+          "ln.evidence.legacy-template",
+          "ln.ink",
+          "ln.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "点击议题可在进行中与已完成两态间切换。",
+          "domainEntities": [
+            "议题编号",
+            "议题标题",
+            "进行中",
+            "已完成"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.issue.queue"
+        }
+      },
+      {
+        "id": "eu_L2_ln_review",
+        "name": "代码变更区域",
+        "level": "L2",
+        "parentId": "eu_L1_ln_stage",
+        "childrenIds": [
+          "eu_L3_ln_diff_card"
+        ],
+        "nodeKind": "workbench.report_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组合差异主题、比较模式和文件内容。",
+          "domainEntities": [
+            "基线版本",
+            "工作区版本"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.review"
+        }
+      },
+      {
+        "id": "eu_L3_ln_diff_card",
+        "name": "代码差异检视器",
+        "level": "L3",
+        "parentId": "eu_L2_ln_review",
+        "childrenIds": [
+          "eu_L4_ln_diff_view"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择并排或合并视图并应用代码配色。",
+          "domainEntities": [
+            "并排",
+            "合并",
+            "配色"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.diff.card"
+        }
+      },
+      {
+        "id": "eu_L4_ln_diff_view",
+        "name": "代码增删行",
+        "level": "L4",
+        "parentId": "eu_L3_ln_diff_card",
+        "childrenIds": [],
+        "nodeKind": "workbench.report_panel",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.font-mono",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按行号和增删标记对比动效配置。",
+          "domainEntities": [
+            "文件",
+            "行号",
+            "新增行",
+            "删除行"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.diff.view"
+        }
+      },
+      {
+        "id": "eu_L2_ln_cycle",
+        "name": "迭代完成度",
+        "level": "L2",
+        "parentId": "eu_L1_ln_stage",
+        "childrenIds": [
+          "eu_L3_ln_cycle_reel"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "展示议题计数、智能分拣状态与周期进度。",
+          "domainEntities": [
+            "本期议题",
+            "分拣状态"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.cycle"
+        }
+      },
+      {
+        "id": "eu_L3_ln_cycle_reel",
+        "name": "周期进度滚轮",
+        "level": "L3",
+        "parentId": "eu_L2_ln_cycle",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.font-mono",
+          "ln.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "随议题状态变更计算迭代完成百分比。",
+          "domainEntities": [
+            "完成数",
+            "总数",
+            "完成率"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ln.cycle.reel"
+        }
+      },
+      {
+        "id": "eu_L1_ln_dialog",
+        "name": "新建议题弹窗",
+        "level": "L1",
+        "parentId": "eu_L0_ln_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.ink",
+          "ln.radius",
+          "ln.evidence.master-spec",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "输入议题标题并加入当前迭代队首。",
+          "domainEntities": [
+            "Create New Issue",
+            "返回焦点"
+          ],
+          "density": "editorial",
+          "visualPriority": "secondary",
+          "dataBindingKey": "ln.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_ln_toast",
+        "name": "操作结果通知",
+        "level": "L1",
+        "parentId": "eu_L0_ln_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ln.surface",
+          "ln.ink",
+          "ln.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-linear-workspace/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "公布最近一次提交或文件导出的结果。",
+          "domainEntities": [
+            "提交状态",
+            "导出结果"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "ln.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-ln-route-diff",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L4_ln_route_diff",
+        "targetEuId": "eu_L1_ln_stage",
+        "label": "切换审查路由，主舞台指向代码差异。",
+        "evidenceRef": "ln.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-route=\"diff\"].kw-rg-dock-route",
+              "action": "click",
+              "expectAttr": "data-route",
+              "expectAttrValue": "diff"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ln-isometric-card",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_ln_isometric_card",
+        "targetEuId": "eu_L4_ln_topology",
+        "label": "提高脉冲速率，更新拓扑上的数据流。",
+        "evidenceRef": "ln.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ln-pulse",
+              "action": "click",
+              "expectAttr": "data-pulse",
+              "expectAttrValue": "2.5"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ln-diff-card",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_ln_diff_card",
+        "targetEuId": "eu_L4_ln_diff_view",
+        "label": "将左右差异合并成一列增删序列。",
+        "evidenceRef": "ln.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ln-diff-mode",
+              "action": "click",
+              "expectAttr": "data-mode",
+              "expectAttrValue": "unified"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ln-open-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_ln_dialog_trigger",
+        "targetEuId": "eu_L1_ln_dialog",
+        "label": "从标题栏进入模态操作。",
+        "evidenceRef": "ln.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ln-new-issue-trigger",
+              "action": "click",
+              "expectAttr": "open",
+              "expectAttrValue": ""
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ln-return-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_ln_dialog",
+        "targetEuId": "eu_L3_ln_dialog_trigger",
+        "label": "按 Escape 关闭弹窗，将键盘焦点归还给触发按钮。",
+        "evidenceRef": "ln.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ln-new-issue-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#ln-dialog-close",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            },
+            {
+              "selector": "#ln-new-issue-trigger:focus",
+              "action": "keypress",
+              "key": "Shift",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "ln.bg": {
+          "atomId": "ln.bg",
+          "name": "工作台背景",
+          "cssVar": "--ln-bg",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#f3f4fb",
+              "dark": "#101116"
+            },
+            "nord-frost": {
+              "light": "#edf4f5",
+              "dark": "#101921"
+            },
+            "paper-graphite": {
+              "light": "#f3f3ef",
+              "dark": "#171817"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ln_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.surface": {
+          "atomId": "ln.surface",
+          "name": "面板表面",
+          "cssVar": "--ln-surface",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#ffffff",
+              "dark": "#191b23"
+            },
+            "nord-frost": {
+              "light": "#fbfefe",
+              "dark": "#19252e"
+            },
+            "paper-graphite": {
+              "light": "#fffffb",
+              "dark": "#202220"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_topbar",
+            "eu_L3_ln_isometric_card",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_nav",
+            "eu_L2_ln_architecture",
+            "eu_L2_ln_issues",
+            "eu_L2_ln_review",
+            "eu_L3_ln_diff_card",
+            "eu_L2_ln_cycle",
+            "eu_L1_ln_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.raised": {
+          "atomId": "ln.raised",
+          "name": "控件底色",
+          "cssVar": "--ln-raised",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#eef0fa",
+              "dark": "#242733"
+            },
+            "nord-frost": {
+              "light": "#e6eff2",
+              "dark": "#24323d"
+            },
+            "paper-graphite": {
+              "light": "#eeeee8",
+              "dark": "#2a2d29"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_route_dock",
+            "eu_L2_ln_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.inset": {
+          "atomId": "ln.inset",
+          "name": "图表底板",
+          "cssVar": "--ln-inset",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#f7f7fb",
+              "dark": "#12141b"
+            },
+            "nord-frost": {
+              "light": "#f3f9fa",
+              "dark": "#121c25"
+            },
+            "paper-graphite": {
+              "light": "#f7f7f1",
+              "dark": "#191b18"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_isometric_card",
+            "eu_L3_ln_issue_queue"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.line": {
+          "atomId": "ln.line",
+          "name": "分隔边线",
+          "cssVar": "--ln-line",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#ced2e3",
+              "dark": "#373b4c"
+            },
+            "nord-frost": {
+              "light": "#c4d6db",
+              "dark": "#3a5260"
+            },
+            "paper-graphite": {
+              "light": "#cdcec6",
+              "dark": "#45483f"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_isometric_card",
+            "eu_L2_ln_architecture",
+            "eu_L2_ln_issues",
+            "eu_L2_ln_review",
+            "eu_L3_ln_diff_card",
+            "eu_L4_ln_diff_view",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.ink": {
+          "atomId": "ln.ink",
+          "name": "正文墨色",
+          "cssVar": "--ln-ink",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#1b2036",
+              "dark": "#f3f4fb"
+            },
+            "nord-frost": {
+              "light": "#152633",
+              "dark": "#f0f8fa"
+            },
+            "paper-graphite": {
+              "light": "#20221f",
+              "dark": "#f6f5ec"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_nav",
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_route_group",
+            "eu_L4_ln_route_issues",
+            "eu_L4_ln_route_isometric",
+            "eu_L4_ln_route_diff",
+            "eu_L4_ln_route_cycles",
+            "eu_L3_ln_issue_queue",
+            "eu_L3_ln_cycle_reel",
+            "eu_L1_ln_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.muted": {
+          "atomId": "ln.muted",
+          "name": "次要正文",
+          "cssVar": "--ln-muted",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#49516b",
+              "dark": "#b7bcd0"
+            },
+            "nord-frost": {
+              "light": "#435761",
+              "dark": "#b4ced9"
+            },
+            "paper-graphite": {
+              "light": "#494e47",
+              "dark": "#cacdbf"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_topbar",
+            "eu_L3_ln_issue_queue",
+            "eu_L3_ln_route_switch"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.primary": {
+          "atomId": "ln.primary",
+          "name": "主操作底色",
+          "cssVar": "--ln-primary",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#4c58c9",
+              "dark": "#4c58c9"
+            },
+            "nord-frost": {
+              "light": "#25506a",
+              "dark": "#30566f"
+            },
+            "paper-graphite": {
+              "light": "#3c4448",
+              "dark": "#474c47"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_dialog_trigger"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.on-primary": {
+          "atomId": "ln.on-primary",
+          "name": "主操作文字",
+          "cssVar": "--ln-on-primary",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#ffffff",
+              "dark": "#ffffff"
+            },
+            "nord-frost": {
+              "light": "#ffffff",
+              "dark": "#ffffff"
+            },
+            "paper-graphite": {
+              "light": "#ffffff",
+              "dark": "#ffffff"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_dialog_trigger"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.accent": {
+          "atomId": "ln.accent",
+          "name": "强调文字与图线",
+          "cssVar": "--ln-accent",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#3546a1",
+              "dark": "#abb5ff"
+            },
+            "nord-frost": {
+              "light": "#28536d",
+              "dark": "#9dddee"
+            },
+            "paper-graphite": {
+              "light": "#374651",
+              "dark": "#c3ced9"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_route_dock",
+            "eu_L4_ln_topology",
+            "eu_L4_ln_route_issues",
+            "eu_L4_ln_route_isometric",
+            "eu_L4_ln_route_diff",
+            "eu_L4_ln_route_cycles",
+            "eu_L3_ln_route_switch",
+            "eu_L2_ln_cycle"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.positive": {
+          "atomId": "ln.positive",
+          "name": "完成状态色",
+          "cssVar": "--ln-positive",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#146345",
+              "dark": "#8be3bc"
+            },
+            "nord-frost": {
+              "light": "#176052",
+              "dark": "#98dec9"
+            },
+            "paper-graphite": {
+              "light": "#31634a",
+              "dark": "#acdbab"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_issue_queue"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.warning": {
+          "atomId": "ln.warning",
+          "name": "待办状态色",
+          "cssVar": "--ln-warning",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#804319",
+              "dark": "#f2bf79"
+            },
+            "nord-frost": {
+              "light": "#75451a",
+              "dark": "#f2c888"
+            },
+            "paper-graphite": {
+              "light": "#704722",
+              "dark": "#e7c893"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_issue_queue"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.secondary": {
+          "atomId": "ln.secondary",
+          "name": "对照序列色",
+          "cssVar": "--ln-secondary",
+          "value": {
+            "obsidian-indigo": {
+              "light": "#66448c",
+              "dark": "#d4b1f4"
+            },
+            "nord-frost": {
+              "light": "#584781",
+              "dark": "#c9b7ed"
+            },
+            "paper-graphite": {
+              "light": "#5b506c",
+              "dark": "#d4bddc"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L4_ln_topology"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "ln.font-sans": {
+          "atomId": "ln.font-sans",
+          "name": "界面字体",
+          "cssVar": "--ln-font-sans",
+          "value": "\"Inter\", \"Segoe UI\", system-ui, sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ln_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.font-mono": {
+          "atomId": "ln.font-mono",
+          "name": "数值等宽字体",
+          "cssVar": "--ln-font-mono",
+          "value": "\"Cascadia Mono\", Consolas, ui-monospace, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_cycle_reel",
+            "eu_L4_ln_topology",
+            "eu_L3_ln_issue_queue",
+            "eu_L4_ln_diff_view"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "ln.radius": {
+          "atomId": "ln.radius",
+          "name": "面板圆角",
+          "cssVar": "--ln-radius",
+          "value": "12px",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ln_isometric_card",
+            "eu_L1_ln_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.gap": {
+          "atomId": "ln.gap",
+          "name": "面板间距",
+          "cssVar": "--ln-gap",
+          "value": "16px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ln_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.rail": {
+          "atomId": "ln.rail",
+          "name": "侧栏宽度",
+          "cssVar": "--ln-rail",
+          "value": "60px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ln_nav"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "ln.ease": {
+          "atomId": "ln.ease",
+          "name": "动效曲线",
+          "cssVar": "--ln-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ln_stage",
+            "eu_L3_ln_isometric_card"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.duration": {
+          "atomId": "ln.duration",
+          "name": "控件过渡时长",
+          "cssVar": "--ln-duration",
+          "value": "220ms",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_isometric_card"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "ln.narrative.workspace_title": {
+          "atomId": "ln.narrative.workspace_title",
+          "name": "周期工作区标题",
+          "cssVar": null,
+          "value": "KAI / Cycle 42",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ln.narrative.cycle_summary": {
+          "atomId": "ln.narrative.cycle_summary",
+          "name": "迭代主题摘要",
+          "cssVar": null,
+          "value": "Engine architecture and sprint delivery",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ln_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/linear-issue-workspace/linear-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "ln.evidence.master-spec": {
+          "atomId": "ln.evidence.master-spec",
+          "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+          "usedBy": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_stage",
+            "eu_L2_ln_route_dock",
+            "eu_L1_ln_dialog"
+          ]
+        },
+        "ln.evidence.legacy-template": {
+          "atomId": "ln.evidence.legacy-template",
+          "sourceRef": "apps/workbench/templates/v34/v34-linear-workspace/template.html",
+          "kind": "ast_static",
+          "digest": "sha256:e72c9d409180f8159b641c094de129796ec6ff49f3d76e188dd8bb45d5b98513",
+          "usedBy": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_nav",
+            "eu_L3_ln_isometric_card",
+            "eu_L3_ln_issue_queue"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "研发议题与代码审查",
+      "audience": "研发工程师、架构负责人和迭代经理",
+      "narrativeArc": [
+        "从工具侧栏或分段标签进入本次迭代的四个工作视图。",
+        "读出等轴引擎拓扑，切换脉冲速率并比较代码差异。",
+        "创建并推进议题，跟踪完成度并导出当前队列。"
+      ],
+      "artDirectionThesis": "细密的等轴网格、分层的靛蓝菱面与并列代码栏使数据流和修改方向可读。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 6,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_ln_route_dock",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "engineering_navigation"
+        },
+        {
+          "slotEuId": "eu_L3_ln_cycle_reel",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "cycle_completion"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:268e551868172a46de3a2dd8db25e7e01eea58585aaec89ff12b2e485889e8a5",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "v34-linear-workspace/a8310cbd-7d36-4378-9aba-7669f2e3882f@sha256:da7a7a3d55f3e35f9f54645f6dd5e267f2b83a511bc4670d97728c193404dc47",
+    "observedAt": "2026-12-02T17:30:35.073Z",
+    "contractHash": "sha256:a2615918eaf8cb25817a2b747746a7601be0a2578b0cd4620afbbad55b11db6f",
+    "artifactHash": "sha256:268e551868172a46de3a2dd8db25e7e01eea58585aaec89ff12b2e485889e8a5",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_ln_dialog",
+        "eu_L1_ln_stage",
+        "eu_L1_ln_toast",
+        "eu_L2_ln_architecture",
+        "eu_L2_ln_cycle",
+        "eu_L2_ln_issues",
+        "eu_L2_ln_review",
+        "eu_L2_ln_topbar",
+        "eu_L3_ln_dialog_trigger",
+        "eu_L3_ln_diff_card",
+        "eu_L3_ln_isometric_card",
+        "eu_L3_ln_issue_queue",
+        "eu_L4_ln_diff_view",
+        "eu_L4_ln_topology"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ln_workspace",
+          "eu_L1_ln_nav",
+          "eu_L2_ln_route_dock",
+          "eu_L3_ln_route_group",
+          "eu_L4_ln_route_issues",
+          "eu_L4_ln_route_isometric",
+          "eu_L4_ln_route_diff",
+          "eu_L4_ln_route_cycles",
+          "eu_L1_ln_stage",
+          "eu_L2_ln_topbar",
+          "eu_L3_ln_route_switch",
+          "eu_L3_ln_dialog_trigger",
+          "eu_L2_ln_architecture",
+          "eu_L3_ln_isometric_card",
+          "eu_L4_ln_topology",
+          "eu_L2_ln_issues",
+          "eu_L3_ln_issue_queue",
+          "eu_L2_ln_review",
+          "eu_L3_ln_diff_card",
+          "eu_L4_ln_diff_view",
+          "eu_L2_ln_cycle",
+          "eu_L3_ln_cycle_reel",
+          "eu_L1_ln_dialog",
+          "eu_L1_ln_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 75,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ln-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#101116"
+          },
+          "--ln-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#191b23"
+          },
+          "--ln-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#242733"
+          },
+          "--ln-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#12141b"
+          },
+          "--ln-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#373b4c"
+          },
+          "--ln-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f3f4fb"
+          },
+          "--ln-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#b7bcd0"
+          },
+          "--ln-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#4c58c9"
+          },
+          "--ln-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--ln-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#abb5ff"
+          },
+          "--ln-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8be3bc"
+          },
+          "--ln-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2bf79"
+          },
+          "--ln-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#d4b1f4"
+          },
+          "--ln-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          "--ln-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--ln-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--ln-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--ln-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "60px"
+          },
+          "--ln-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ln-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "220ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ln_workspace",
+          "eu_L1_ln_nav",
+          "eu_L2_ln_route_dock",
+          "eu_L3_ln_route_group",
+          "eu_L4_ln_route_issues",
+          "eu_L4_ln_route_isometric",
+          "eu_L4_ln_route_diff",
+          "eu_L4_ln_route_cycles",
+          "eu_L1_ln_stage",
+          "eu_L2_ln_topbar",
+          "eu_L3_ln_route_switch",
+          "eu_L3_ln_dialog_trigger",
+          "eu_L2_ln_architecture",
+          "eu_L3_ln_isometric_card",
+          "eu_L4_ln_topology",
+          "eu_L2_ln_issues",
+          "eu_L3_ln_issue_queue",
+          "eu_L2_ln_review",
+          "eu_L3_ln_diff_card",
+          "eu_L4_ln_diff_view",
+          "eu_L2_ln_cycle",
+          "eu_L3_ln_cycle_reel",
+          "eu_L1_ln_dialog",
+          "eu_L1_ln_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 75,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ln-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#101116"
+          },
+          "--ln-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#191b23"
+          },
+          "--ln-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#242733"
+          },
+          "--ln-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#12141b"
+          },
+          "--ln-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#373b4c"
+          },
+          "--ln-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f3f4fb"
+          },
+          "--ln-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#b7bcd0"
+          },
+          "--ln-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#4c58c9"
+          },
+          "--ln-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--ln-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#abb5ff"
+          },
+          "--ln-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8be3bc"
+          },
+          "--ln-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2bf79"
+          },
+          "--ln-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#d4b1f4"
+          },
+          "--ln-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          "--ln-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--ln-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--ln-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--ln-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "60px"
+          },
+          "--ln-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ln-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "220ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ln_workspace",
+          "eu_L1_ln_nav",
+          "eu_L2_ln_route_dock",
+          "eu_L3_ln_route_group",
+          "eu_L4_ln_route_issues",
+          "eu_L4_ln_route_isometric",
+          "eu_L4_ln_route_diff",
+          "eu_L4_ln_route_cycles",
+          "eu_L1_ln_stage",
+          "eu_L2_ln_topbar",
+          "eu_L3_ln_route_switch",
+          "eu_L3_ln_dialog_trigger",
+          "eu_L2_ln_architecture",
+          "eu_L3_ln_isometric_card",
+          "eu_L4_ln_topology",
+          "eu_L2_ln_issues",
+          "eu_L3_ln_issue_queue",
+          "eu_L2_ln_review",
+          "eu_L3_ln_diff_card",
+          "eu_L4_ln_diff_view",
+          "eu_L2_ln_cycle",
+          "eu_L3_ln_cycle_reel",
+          "eu_L1_ln_dialog",
+          "eu_L1_ln_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 75,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ln-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#101116"
+          },
+          "--ln-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#191b23"
+          },
+          "--ln-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#242733"
+          },
+          "--ln-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#12141b"
+          },
+          "--ln-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#373b4c"
+          },
+          "--ln-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f3f4fb"
+          },
+          "--ln-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#b7bcd0"
+          },
+          "--ln-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#4c58c9"
+          },
+          "--ln-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--ln-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#abb5ff"
+          },
+          "--ln-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8be3bc"
+          },
+          "--ln-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2bf79"
+          },
+          "--ln-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#d4b1f4"
+          },
+          "--ln-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+          },
+          "--ln-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--ln-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--ln-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--ln-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "60px"
+          },
+          "--ln-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ln-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "220ms"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-ln-route-diff",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ln-isometric-card",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ln-diff-card",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ln-open-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ln-return-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 3,
+          "stepsPassed": 3
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_ln_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_ln_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L1_ln_stage",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L1_ln_stage",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.799999999999955
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 900,
+        "headerHeight": 60,
+        "headerRatio": 0.06666666666666667,
+        "firstFoldDocRatio": 1,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1264,
+        "headerHeight": 95.78125,
+        "headerRatio": 0.093536376953125,
+        "firstFoldDocRatio": 1.234375,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1382,
+        "headerHeight": 184.78125,
+        "headerRatio": 0.21893513033175355,
+        "firstFoldDocRatio": 1.6374407582938388,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 69,
+      "minObservedRatio": 5.921166339030769,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 900,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ln_route_dock",
+            "rect": {
+              "x": 29.59,
+              "y": 81.59,
+              "width": 44,
+              "height": 180
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ln_isometric_card",
+            "rect": {
+              "x": 97.59,
+              "y": 97.59,
+              "width": 749.56,
+              "height": 392.89
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:a0b1ef208e4be2e7fd2c1402f116c6866b7eda6e29fc523090aa5ab74924b081"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1264,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ln_route_dock",
+            "rect": {
+              "x": 20,
+              "y": 76,
+              "width": 44,
+              "height": 180
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ln_isometric_card",
+            "rect": {
+              "x": 88,
+              "y": 123.78,
+              "width": 668,
+              "height": 291.44
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:365f2262ddb44c275fa2b061be1bf055d34e75249e1817faceea0254010d9900"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1382,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ln_route_dock",
+            "rect": {
+              "x": 12,
+              "y": 64,
+              "width": 36,
+              "height": 180
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ln_isometric_card",
+            "rect": {
+              "x": 59,
+              "y": 202.78,
+              "width": 323,
+              "height": 219.25
+            },
+            "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:9ce1ce31fb91ed61c59bd8d5ecf07ec7b20a38a0dceb0d7efaf1ccaf1ab3e819"
+      }
+    ],
+    "observationHash": "sha256:97ea19d2d5e95da5d9206f716e592b48e3651b0e68aa5028c064b6840b372aff",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:74481a4e0d973ae744d05656672254ff06394aa11440066381a330da91328b36",
+      "signature": "Ku52tI0B_1O6vO6GefYpBBNDWc6_BAfZHfCZSNo2MAF9N15tCmqVC9Qin1y5ksQYWSvVNbPy12oHIRnQ2__3Dw",
+      "signedAt": "2026-12-02T17:30:35.073Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-02T17:30:35.073Z",
+    "projectId": "v34-linear-workspace",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:a2615918eaf8cb25817a2b747746a7601be0a2578b0cd4620afbbad55b11db6f",
+    "artifactHash": "sha256:268e551868172a46de3a2dd8db25e7e01eea58585aaec89ff12b2e485889e8a5",
+    "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=5/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=2",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:06741c55e65b2855c0d68ca6e2a728c37f0736a4fd731182c3419d1633f90609",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.06666666666666667/0.1, doc_ratio=1/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 69 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:da7a7a3d55f3e35f9f54645f6dd5e267f2b83a511bc4670d97728c193404dc47",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:97ea19d2d5e95da5d9206f716e592b48e3651b0e68aa5028c064b6840b372aff",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:74481a4e0d973ae744d05656672254ff06394aa11440066381a330da91328b36",
+      "signature": "Ku52tI0B_1O6vO6GefYpBBNDWc6_BAfZHfCZSNo2MAF9N15tCmqVC9Qin1y5ksQYWSvVNbPy12oHIRnQ2__3Dw",
+      "signedAt": "2026-12-02T17:30:35.073Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:af56f4ed883d22a3a9d7722d521dddfc3ec5e19aa409fc93379fb3971cd9adef",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:af56f4ed883d22a3a9d7722d521dddfc3ec5e19aa409fc93379fb3971cd9adef",
+      "signature": "vIKLI3vwg2qel1LLRrsr1DHBUHlKuNRPrvysCAbS_7kVJvslma-vJn2AugBfClZWYnfJmc5dhxvgvsqsb_4rCA",
+      "signedAt": "2026-12-02T17:30:42.128Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:8f408de71ca22949cb6519662e64686478c796112e973c9bfbe48b5bf42ed60c",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "v34-linear-workspace/3f3939e2-9c8e-4a53-b0b3-0a4d241b4d45@sha256:da7a7a3d55f3e35f9f54645f6dd5e267f2b83a511bc4670d97728c193404dc47",
+      "observedAt": "2026-12-02T17:30:44.898Z",
+      "contractHash": "sha256:a2615918eaf8cb25817a2b747746a7601be0a2578b0cd4620afbbad55b11db6f",
+      "artifactHash": "sha256:8f408de71ca22949cb6519662e64686478c796112e973c9bfbe48b5bf42ed60c",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_ln_dialog",
+          "eu_L1_ln_stage",
+          "eu_L1_ln_toast",
+          "eu_L2_ln_architecture",
+          "eu_L2_ln_cycle",
+          "eu_L2_ln_issues",
+          "eu_L2_ln_review",
+          "eu_L2_ln_topbar",
+          "eu_L3_ln_dialog_trigger",
+          "eu_L3_ln_diff_card",
+          "eu_L3_ln_isometric_card",
+          "eu_L3_ln_issue_queue",
+          "eu_L4_ln_diff_view",
+          "eu_L4_ln_topology"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_nav",
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_route_group",
+            "eu_L4_ln_route_issues",
+            "eu_L4_ln_route_isometric",
+            "eu_L4_ln_route_diff",
+            "eu_L4_ln_route_cycles",
+            "eu_L1_ln_stage",
+            "eu_L2_ln_topbar",
+            "eu_L3_ln_route_switch",
+            "eu_L3_ln_dialog_trigger",
+            "eu_L2_ln_architecture",
+            "eu_L3_ln_isometric_card",
+            "eu_L4_ln_topology",
+            "eu_L2_ln_issues",
+            "eu_L3_ln_issue_queue",
+            "eu_L2_ln_review",
+            "eu_L3_ln_diff_card",
+            "eu_L4_ln_diff_view",
+            "eu_L2_ln_cycle",
+            "eu_L3_ln_cycle_reel",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 75,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ln-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#101116"
+            },
+            "--ln-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#191b23"
+            },
+            "--ln-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#242733"
+            },
+            "--ln-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#12141b"
+            },
+            "--ln-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#373b4c"
+            },
+            "--ln-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f3f4fb"
+            },
+            "--ln-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#b7bcd0"
+            },
+            "--ln-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#4c58c9"
+            },
+            "--ln-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--ln-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#abb5ff"
+            },
+            "--ln-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8be3bc"
+            },
+            "--ln-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2bf79"
+            },
+            "--ln-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#d4b1f4"
+            },
+            "--ln-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+            },
+            "--ln-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--ln-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--ln-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--ln-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "60px"
+            },
+            "--ln-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ln-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".22s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_nav",
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_route_group",
+            "eu_L4_ln_route_issues",
+            "eu_L4_ln_route_isometric",
+            "eu_L4_ln_route_diff",
+            "eu_L4_ln_route_cycles",
+            "eu_L1_ln_stage",
+            "eu_L2_ln_topbar",
+            "eu_L3_ln_route_switch",
+            "eu_L3_ln_dialog_trigger",
+            "eu_L2_ln_architecture",
+            "eu_L3_ln_isometric_card",
+            "eu_L4_ln_topology",
+            "eu_L2_ln_issues",
+            "eu_L3_ln_issue_queue",
+            "eu_L2_ln_review",
+            "eu_L3_ln_diff_card",
+            "eu_L4_ln_diff_view",
+            "eu_L2_ln_cycle",
+            "eu_L3_ln_cycle_reel",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 75,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ln-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#101116"
+            },
+            "--ln-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#191b23"
+            },
+            "--ln-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#242733"
+            },
+            "--ln-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#12141b"
+            },
+            "--ln-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#373b4c"
+            },
+            "--ln-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f3f4fb"
+            },
+            "--ln-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#b7bcd0"
+            },
+            "--ln-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#4c58c9"
+            },
+            "--ln-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--ln-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#abb5ff"
+            },
+            "--ln-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8be3bc"
+            },
+            "--ln-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2bf79"
+            },
+            "--ln-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#d4b1f4"
+            },
+            "--ln-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+            },
+            "--ln-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--ln-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--ln-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--ln-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "60px"
+            },
+            "--ln-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ln-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".22s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ln_workspace",
+            "eu_L1_ln_nav",
+            "eu_L2_ln_route_dock",
+            "eu_L3_ln_route_group",
+            "eu_L4_ln_route_issues",
+            "eu_L4_ln_route_isometric",
+            "eu_L4_ln_route_diff",
+            "eu_L4_ln_route_cycles",
+            "eu_L1_ln_stage",
+            "eu_L2_ln_topbar",
+            "eu_L3_ln_route_switch",
+            "eu_L3_ln_dialog_trigger",
+            "eu_L2_ln_architecture",
+            "eu_L3_ln_isometric_card",
+            "eu_L4_ln_topology",
+            "eu_L2_ln_issues",
+            "eu_L3_ln_issue_queue",
+            "eu_L2_ln_review",
+            "eu_L3_ln_diff_card",
+            "eu_L4_ln_diff_view",
+            "eu_L2_ln_cycle",
+            "eu_L3_ln_cycle_reel",
+            "eu_L1_ln_dialog",
+            "eu_L1_ln_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 75,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ln-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#101116"
+            },
+            "--ln-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#191b23"
+            },
+            "--ln-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#242733"
+            },
+            "--ln-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#12141b"
+            },
+            "--ln-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#373b4c"
+            },
+            "--ln-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f3f4fb"
+            },
+            "--ln-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#b7bcd0"
+            },
+            "--ln-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#4c58c9"
+            },
+            "--ln-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--ln-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#abb5ff"
+            },
+            "--ln-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8be3bc"
+            },
+            "--ln-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2bf79"
+            },
+            "--ln-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#d4b1f4"
+            },
+            "--ln-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Segoe UI\", system-ui, sans-serif"
+            },
+            "--ln-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Cascadia Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--ln-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--ln-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--ln-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "60px"
+            },
+            "--ln-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ln-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".22s"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-ln-route-diff",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ln-isometric-card",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ln-diff-card",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ln-open-dialog",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ln-return-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 3,
+            "stepsPassed": 3
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_ln_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_ln_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L1_ln_stage",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L1_ln_stage",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.700000000000045
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 900,
+          "headerHeight": 60,
+          "headerRatio": 0.06666666666666667,
+          "firstFoldDocRatio": 1,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1264,
+          "headerHeight": 95.78125,
+          "headerRatio": 0.093536376953125,
+          "firstFoldDocRatio": 1.234375,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1363,
+          "headerHeight": 184.78125,
+          "headerRatio": 0.21893513033175355,
+          "firstFoldDocRatio": 1.6149289099526067,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 69,
+        "minObservedRatio": 5.921166339030769,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 900,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ln_route_dock",
+              "rect": {
+                "x": 29.59,
+                "y": 81.59,
+                "width": 44,
+                "height": 180
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ln_isometric_card",
+              "rect": {
+                "x": 97.59,
+                "y": 97.59,
+                "width": 749.56,
+                "height": 392.89
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:a0b1ef208e4be2e7fd2c1402f116c6866b7eda6e29fc523090aa5ab74924b081"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1264,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ln_route_dock",
+              "rect": {
+                "x": 20,
+                "y": 76,
+                "width": 44,
+                "height": 180
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ln_isometric_card",
+              "rect": {
+                "x": 88,
+                "y": 123.78,
+                "width": 668,
+                "height": 291.44
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:365f2262ddb44c275fa2b061be1bf055d34e75249e1817faceea0254010d9900"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1363,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ln_route_dock",
+              "rect": {
+                "x": 12,
+                "y": 64,
+                "width": 36,
+                "height": 180
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ln_isometric_card",
+              "rect": {
+                "x": 59,
+                "y": 202.78,
+                "width": 323,
+                "height": 219.25
+              },
+              "styleSignature": "rgb(243, 244, 251)|rgb(25, 27, 35)|14px|20.3px|500|block|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:ce8d4a2af2ee8d311a07d60c1e821e871d90a9aca35f2687718a51bcbc1d595d"
+        }
+      ],
+      "observationHash": "sha256:c6b7161abbcfb7442373e03e8a92f9379e51b9652d22fdc84b6d0881b2eecb99",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:3cb6c5d121e8a1f9cb5982daa0e54a9a0ed0be034ece0afa75e499184950df28",
+        "signature": "ArpQHHLFG1WXIiURwY61C5KlFq8JpO3q-uEx3n_CoNOlOeKCDxdH4fQUHHu4sT03bNNl834uDPUW_SMs-cIDAA",
+        "signedAt": "2026-12-02T17:30:44.898Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-02T17:30:44.898Z",
+      "projectId": "v34-linear-workspace",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:a2615918eaf8cb25817a2b747746a7601be0a2578b0cd4620afbbad55b11db6f",
+      "artifactHash": "sha256:8f408de71ca22949cb6519662e64686478c796112e973c9bfbe48b5bf42ed60c",
+      "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=5/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=2",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:06741c55e65b2855c0d68ca6e2a728c37f0736a4fd731182c3419d1633f90609",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.06666666666666667/0.1, doc_ratio=1/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 69 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:da7a7a3d55f3e35f9f54645f6dd5e267f2b83a511bc4670d97728c193404dc47",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:c6b7161abbcfb7442373e03e8a92f9379e51b9652d22fdc84b6d0881b2eecb99",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:3cb6c5d121e8a1f9cb5982daa0e54a9a0ed0be034ece0afa75e499184950df28",
+        "signature": "ArpQHHLFG1WXIiURwY61C5KlFq8JpO3q-uEx3n_CoNOlOeKCDxdH4fQUHHu4sT03bNNl834uDPUW_SMs-cIDAA",
+        "signedAt": "2026-12-02T17:30:44.898Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:0965562d9939f2ea24ddf14a91b270551559bc7cfbaa74fd0f66be9083fcc3f7",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:0965562d9939f2ea24ddf14a91b270551559bc7cfbaa74fd0f66be9083fcc3f7",
+        "signature": "kRXAdN3ovyL9HNt-J4nkOplLm9W1HAPIBh3GNDt4Nu8N1n9nXEc07D7fHNGxwYr3vV9zFaYIZNgFIL0TwK_9Ag",
+        "signedAt": "2026-12-02T17:30:50.726Z"
+      }
+    }
+  }
+}
