@@ -2,12 +2,15 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_FORBIDDEN_PHRASES,
   EUContractGraphSchema,
   type EUContractGraph,
+  type SemanticContentPayload,
 } from '@kaiwu/core-contracts';
+import { COMPONENT_EXPORTS } from '@kaiwu/registry';
 import { createCompilerService } from '../src/index.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -19,13 +22,15 @@ const TALMO_CONTRACT_PATH = path.join(
   REPO_ROOT,
   'apps/workbench/templates/v34/flagship-talmo-studio/contract.json',
 );
+const narrativeHeadingId = 'test_narrative_heading';
+const workspaceImport = /\b(?:from\s*|import\s*\(?\s*|require\s*\(\s*)['"]@kaiwu\//;
 
 function expectPortableSources(files: ReadonlyArray<{ path: string; content: string }>) {
   expect(files.map((f) => f.path)).toEqual(expect.arrayContaining([
     'src/engines/theme-engine.ts', 'src/engines/layout-engine.ts',
   ]));
   for (const file of files) {
-    expect(file.content, `${file.path} leaked a workspace import`).not.toMatch(/\bfrom\s*['"]@kaiwu\//);
+    expect(file.content, `${file.path} leaked a workspace import`).not.toMatch(workspaceImport);
   }
 }
 
@@ -182,6 +187,18 @@ async function loadVeltrixContractForCompiler(): Promise<{
   return { raw, parsed: EUContractGraphSchema.parse(compat) };
 }
 
+async function loadNarrativeShellFixture() {
+  const contract = EUContractGraphSchema.parse(JSON.parse(await readFile(TALMO_CONTRACT_PATH, 'utf8')));
+  const root = contract.nodes.find(({ id }) => id === contract.rootId)!;
+  const atom = {
+    atomId: narrativeHeadingId, name: 'Heading', cssVar: null, value: 'Original headline', unit: null,
+    usedBy: [root.id], epistemic: root.epistemic,
+  };
+  root.atomRefs.push(narrativeHeadingId);
+  contract.atoms.narrative[narrativeHeadingId] = atom;
+  return { contract, atom, shellId: root.componentRef!.registryId };
+}
+
 describe('@kaiwu/compiler', () => {
   const compiler = createCompilerService();
 
@@ -229,6 +246,7 @@ describe('@kaiwu/compiler', () => {
     expect(prod1.artifactHash).toBe(prod2.artifactHash);
     expect(prod1.artifactHash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(prod1.files.find((f) => f.path === 'src/lib/preview-bridge.ts')).toBeUndefined();
+    expect(prod1.files.find((f) => f.path === 'src/lib/semantic-content.ts')).toBeUndefined();
     expect(prod1.files.find((f) => f.path === 'tsconfig.json')).toBeDefined();
     expect(prod1.files.find((f) => f.path === 'vite.config.ts')).toBeDefined();
 
@@ -277,6 +295,47 @@ describe('@kaiwu/compiler', () => {
 
     for (const phrase of DEFAULT_FORBIDDEN_PHRASES) {
       expect(build1.html).not.toContain(phrase);
+    }
+  });
+
+  it('generates a portable shell prop from the latest narrative atoms', async () => {
+    const { contract, atom } = await loadNarrativeShellFixture();
+    for (const headline of ['Original headline', 'Revised headline']) {
+      atom.value = headline;
+      const scaffold = await compiler.compileProjectScaffold(contract);
+      const files = new Map(scaffold.files.map(({ path, content }) => [path, content]));
+      const semanticSource = files.get('src/lib/semantic-content.ts');
+      expect(semanticSource).toBeDefined();
+      const json = semanticSource?.match(/^export const SEMANTIC_CONTENT = ([\s\S]+) as const;\s*$/)?.[1];
+      expect(JSON.parse(json!)).toMatchObject({
+        title: contract.title, narrativeAtoms: { [narrativeHeadingId]: headline },
+      });
+      expect(files.get('src/App.tsx')).toContain("import { SEMANTIC_CONTENT } from './lib/semantic-content.js';");
+      expect(files.get('src/App.tsx')).toContain('semanticContent={SEMANTIC_CONTENT}');
+      expectPortableSources(scaffold.files);
+      const { dependencies } = JSON.parse(files.get('package.json')!);
+      expect(Object.keys(dependencies).some((name) => name.startsWith('@kaiwu/'))).toBe(false);
+    }
+  });
+
+  it('prerenders revised narrative atoms through the offline runtime shell prop', async () => {
+    const { contract, atom, shellId } = await loadNarrativeShellFixture();
+    const originalShell = COMPONENT_EXPORTS[shellId]!;
+    // Observe the compiler-provided prop independently of the registered shell's copy.
+    COMPONENT_EXPORTS[shellId] = ({ semanticContent }: { semanticContent?: SemanticContentPayload }) => {
+      const heading = semanticContent?.narrativeAtoms[narrativeHeadingId];
+      return createElement('p', { 'data-narrative-probe': '' }, typeof heading === 'string' ? heading : '');
+    };
+
+    try {
+      for (const headline of ['Original headline', 'Revised headline']) {
+        atom.value = headline;
+        const { html } = await compiler.buildSingleFileHtml({ contract, renderMode: 'prerender', fontMode: 'none' });
+        expect(html.match(/<p data-narrative-probe="">([^<]*)<\/p>/)?.[1]).toBe(headline);
+        expect(html).not.toMatch(workspaceImport);
+      }
+    } finally {
+      COMPONENT_EXPORTS[shellId] = originalShell;
     }
   });
 

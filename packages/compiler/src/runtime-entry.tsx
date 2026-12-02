@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import {
   DEFAULT_CONTROL_PORT,
+  extractSemanticContent,
   KAIWU_PROTOCOL_VERSION,
   type EUContractGraph,
   type EUContractNode,
@@ -126,6 +127,7 @@ export function KaiwuRuntimeApp({
   components?: Record<string, React.ComponentType<any>>;
 }): React.ReactElement {
   const { contract } = payload;
+  const semanticContent = useMemo(() => extractSemanticContent(contract), [contract]);
   const [paramsByEu, setParamsByEu] = useState<
     Record<string, Record<string, number | string | boolean>>
   >(payload.paramOverridesByEuId ?? {});
@@ -343,6 +345,7 @@ export function KaiwuRuntimeApp({
             explicitOverrideTheme === 'light' || explicitOverrideTheme === 'dark'
               ? explicitOverrideTheme
               : theme;
+          mergedProps.semanticContent = semanticContent;
           return <Component key={node.id} {...mergedProps} />;
         }
 

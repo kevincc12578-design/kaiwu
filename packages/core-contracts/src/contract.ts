@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AssumptionRecordSchema, EpistemicStateSchema } from './epistemic.js';
+import { ContentBriefSchema, FlagshipSemanticsSchema, getFlagshipNodeIssues } from './semantics.js';
 
 export const EULevelSchema = z.enum(['L0', 'L1', 'L2', 'L3', 'L4', 'L5']);
 export type EULevel = z.infer<typeof EULevelSchema>;
@@ -114,6 +115,7 @@ export const EUContractNodeSchema = z.object({
   spatial: SpatialContractSchema.optional(),
   componentRef: ComponentRefContractSchema.optional(),
   assertions: z.array(NodeAssertionSchema),
+  contentBrief: ContentBriefSchema.optional(),
 });
 export type EUContractNode = z.infer<typeof EUContractNodeSchema>;
 
@@ -198,6 +200,7 @@ const graphObject = z.object({
   opaqueArtifactRefs: z.array(z.string()),
   unresolvedRegions: z.array(UnresolvedRegionSchema),
   assumptions: z.array(AssumptionRecordSchema),
+  flagshipSemantics: FlagshipSemanticsSchema.optional(),
 });
 
 const refinedGraph = graphObject.superRefine((graph, ctx) => {
@@ -227,6 +230,16 @@ const refinedGraph = graphObject.superRefine((graph, ctx) => {
         if (!node || (section !== 'evidence' && !node.atomRefs.includes(id))) {
           issue(['atoms', section, id, 'usedBy', i], `EU ${euId} must exist and reference atom ${id} when required.`);
         }
+      }
+    }
+  }
+  if (graph.schemaVersion === '3.6.0' && graph.flagshipSemantics) {
+    for (const [index, node] of graph.nodes.entries()) {
+      for (const { path, message } of getFlagshipNodeIssues(node, index)) issue(path, message);
+    }
+    for (const [index, { slotEuId }] of graph.flagshipSemantics.slotComposition.entries()) {
+      if (!nodes.get(slotEuId)?.rendered) {
+        issue(['flagshipSemantics', 'slotComposition', index, 'slotEuId'], `Slot ${slotEuId} must name a rendered EU.`);
       }
     }
   }
