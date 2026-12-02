@@ -84,8 +84,8 @@ async function writePrimitiveHtml(scratch: string, html: string) {
 }
 
 export async function checkPrimitiveExtremes(environment: GateEnvironment, browser: Browser) {
-  assert.equal(REGISTRY_MANIFESTS.length, 20);
-  assert.equal(new Set(REGISTRY_MANIFESTS.map(({ id }) => id)).size, 20);
+  assert.ok(REGISTRY_MANIFESTS.length >= 20);
+  assert.equal(new Set(REGISTRY_MANIFESTS.map(({ id }) => id)).size, REGISTRY_MANIFESTS.length);
   assert.ok(getComponentManifest('@kaiwu/talmo-studio-workspace'));
   const options = { viewport: mobile };
   const baselineContract = componentContract(glyphId);
@@ -134,7 +134,7 @@ export async function checkPrimitiveExtremes(environment: GateEnvironment, brows
     }
   }
   assert.deepEqual(failures, [], 'Primitive failures at 390×844');
-  return '20 unique registry entries and 18 real mobile renders with zero overflow, forbidden text, external requests, errors or styles leaking into the host';
+  return `${REGISTRY_MANIFESTS.length} unique registry entries and 18 real mobile renders with zero overflow, forbidden text, external requests, errors or styles leaking into the host`;
 }
 
 async function installGlyphProbe(page: Page) {

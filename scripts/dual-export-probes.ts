@@ -4,6 +4,7 @@ import type { Page } from 'playwright-core';
 interface FlipStep {
   trigger: string;
   scope: string;
+  stateScope?: string;
   attribute: string;
   value: string;
 }
@@ -12,6 +13,7 @@ interface FlagshipProbe {
   reportFile: string;
   anchor: string;
   legacyFlip: boolean;
+  legacy?: { anchor: string; interact(page: Page): Promise<number> };
   interact(page: Page): Promise<number>;
   prepareFlip?(page: Page): Promise<void>;
   flipSteps: readonly FlipStep[];
@@ -25,6 +27,24 @@ declare global {
 
 const veltrixAnchor = '[data-eu-id="eu_L2_vx_hero_mrr"]';
 const talmoTheme = '[data-eu-id="eu_L2_tm_theme_toggle"]';
+const edithStage = '[data-eu-id="eu_L1_ed_stage"]';
+const edithStream = 'button[data-eu-id="eu_L2_ed_stream_toggle"]';
+const quadrupoleSpec = '[data-eu-id="eu_L1_qp_spec_dialog"]';
+const quadrupoleTuning = '.qp-tuning-stage';
+const kineticCatalog = '#kl-catalog';
+const kineticDrawer = '[data-eu-id="eu_L1_kl_inspector"]';
+
+async function visibleResponse(page: Page, selector: string) {
+  const stamp = await page.waitForFunction((target) => {
+    const element = document.querySelector(target);
+    return element?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? performance.now() : false;
+  }, selector);
+  try {
+    return await stamp.jsonValue() as number;
+  } finally {
+    await stamp.dispose();
+  }
+}
 
 export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
   'flagship-veltrix-revenue': {
@@ -78,43 +98,121 @@ export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
       { trigger: '#plan-mode button[data-mode="agenda"]', scope: '[data-eu-id="eu_L1_tm_stage"]', attribute: 'data-board-mode', value: 'agenda' },
     ],
   },
+  'flagship-edith-monitor': {
+    reportFile: 'edith-dual-bench.json',
+    anchor: '#ed-brand-title',
+    legacyFlip: false,
+    legacy: {
+      anchor: '#routing-stage',
+      async interact(page) {
+        await page.locator('#stream-toggle').click();
+        return visibleResponse(page, '#routing-stage[data-state="paused"]');
+      },
+    },
+    async interact(page) {
+      await page.locator(edithStream).click();
+      return visibleResponse(page, `${edithStage}[data-state="paused"]`);
+    },
+    flipSteps: ['trace', 'matrix', 'hall'].map((value) => ({
+      trigger: `button[data-view-choice="${value}"]`, scope: edithStage, stateScope: edithStage,
+      attribute: 'data-view', value,
+    })),
+  },
+  'flagship-quadrupole-field': {
+    reportFile: 'quadrupole-dual-bench.json',
+    anchor: '#qp-hero-heading',
+    legacyFlip: false,
+    legacy: {
+      anchor: '#aperture-title',
+      async interact(page) {
+        await page.getByRole('button', { name: 'Specs', exact: true }).click();
+        return visibleResponse(page, '#field-spec[open]');
+      },
+    },
+    async interact(page) {
+      await page.locator('#qp-spec-trigger').click();
+      return visibleResponse(page, `dialog${quadrupoleSpec}[open]`);
+    },
+    async prepareFlip(page) {
+      const dialog = page.locator(quadrupoleSpec);
+      if (await dialog.isVisible()) await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      await page.locator('button[data-layout-choice="matrix"]').scrollIntoViewIfNeeded();
+    },
+    flipSteps: ['matrix', 'split'].map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: quadrupoleTuning, stateScope: quadrupoleTuning,
+      attribute: 'data-layout', value,
+    })),
+  },
+  'flagship-kinetic-loaders-18': {
+    reportFile: 'kinetic-loaders-dual-bench.json',
+    anchor: '#kl-gallery-title',
+    legacyFlip: false,
+    legacy: {
+      anchor: '[data-eu-id="eu_L2_kl_brand"]',
+      async interact(page) {
+        await page.locator('button[data-category="mechanics"]').click();
+        return visibleResponse(page, '[data-category="mechanics"] [data-group="mechanics"]:not([hidden])');
+      },
+    },
+    async interact(page) {
+      await page.locator(`${kineticCatalog} button[data-loader-id="01"]`).click();
+      return visibleResponse(page, `${kineticDrawer}[data-state="open"] [role="dialog"]`);
+    },
+    async prepareFlip(page) {
+      const drawer = page.locator(kineticDrawer);
+      if (await drawer.isVisible()) await page.keyboard.press('Escape');
+      await drawer.waitFor({ state: 'hidden' });
+    },
+    flipSteps: ['compare', 'blueprint', 'matrix'].map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: kineticCatalog,
+      attribute: 'data-layout', value,
+    })),
+  },
 };
 
 async function measureFlip(page: Page, step: FlipStep): Promise<number[]> {
-  assert.notEqual(await page.locator('html').getAttribute(step.attribute), step.value, 'FLIP needs a different starting layout');
+  const stateScope = step.stateScope ?? 'html';
+  assert.notEqual(await page.locator(stateScope).first().getAttribute(step.attribute), step.value, 'FLIP needs a different starting layout');
   await page.evaluate(`(() => {
-    const step = ${JSON.stringify(step)};
+    const step = ${JSON.stringify({ ...step, stateScope })};
     window.__kaiwuBenchFlip = new Promise((resolve, reject) => {
+      let raf;
+      const deadline = setTimeout(() => {
+        document.removeEventListener('click', onClick, true);
+        cancelAnimationFrame(raf);
+        reject(new Error('No complete WAAPI FLIP observed for ' + step.trigger));
+      }, 2500);
       const onClick = (event) => {
         if (!(event.target instanceof Element) || !event.target.closest(step.trigger)) return;
         document.removeEventListener('click', onClick, true);
         const started = performance.now();
+        const previousAnimations = new Set(document.getAnimations());
         const frames = [];
         let last = started;
         const tick = (now) => {
           const scope = document.querySelector(step.scope);
           const active = document.getAnimations().some((animation) => {
             if (!(animation.playState === 'running' || animation.pending) ||
+                previousAnimations.has(animation) ||
                 animation instanceof CSSAnimation || animation instanceof CSSTransition ||
                 !(animation.effect instanceof KeyframeEffect) ||
-                !scope?.contains(animation.effect.target)) return false;
+                !scope?.contains(animation.effect.target) ||
+                !Number.isFinite(animation.effect.getComputedTiming().activeDuration)) return false;
             return animation.effect.getKeyframes().some((frame) =>
               typeof frame.transform === 'string' && frame.transform !== 'none');
           });
-          if (document.documentElement.getAttribute(step.attribute) === step.value && active) {
+          if (document.querySelector(step.stateScope)?.getAttribute(step.attribute) === step.value && active) {
             if (now > last) frames.push(now - last);
             last = Math.max(last, now);
           } else if (frames.length) {
+            clearTimeout(deadline);
             resolve(frames);
             return;
           }
-          if (now - started > 2000) {
-            reject(new Error('No complete WAAPI FLIP observed for ' + step.trigger));
-            return;
-          }
-          requestAnimationFrame(tick);
+          raf = requestAnimationFrame(tick);
         };
-        requestAnimationFrame(tick);
+        raf = requestAnimationFrame(tick);
       };
       document.addEventListener('click', onClick, true);
     });
@@ -123,7 +221,7 @@ async function measureFlip(page: Page, step: FlipStep): Promise<number[]> {
   await page.locator(step.trigger).click();
   const frames = await page.evaluate(() => window.__kaiwuBenchFlip!);
   assert.ok(frames.length >= 3, `Only ${frames.length} WAAPI FLIP frames for ${step.trigger}`);
-  assert.equal(await page.locator('html').getAttribute(step.attribute), step.value);
+  assert.equal(await page.locator(stateScope).first().getAttribute(step.attribute), step.value);
   return frames;
 }
 

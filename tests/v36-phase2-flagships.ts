@@ -8,10 +8,10 @@ import {
 } from '../apps/workbench/server/index.js';
 import { renderDualStandalone } from '../apps/workbench/server/dual-project-runner.js';
 import {
-  DEFAULT_TEMPLATE_ROOT, getTemplateManifestEntry, parseTemplateContract, readTemplateSource,
+  DEFAULT_TEMPLATE_ROOT, getTemplateManifestEntry, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource,
 } from '../apps/workbench/server/v34-templates.js';
 import {
-  computeVisualContractHash, EUContractGraphSchema, hashCanonical, RuntimeObservationSchema, ScopedProofWitnessSchema,
+  computeVisualContractHash, EUContractGraphSchema, hashCanonical, KAIWU_VERSION, RuntimeObservationSchema, ScopedProofWitnessSchema,
   SESSION_HEADER_NAME, sha256Hex, type EUContractGraph,
 } from '../packages/core-contracts/src/index.js';
 import { injectInlineFonts } from '../packages/fonts/src/index.js';
@@ -20,7 +20,7 @@ import { createVerifierRunner } from '../packages/verifier/src/index.js';
 import { waitForFrames } from '../packages/verifier/src/interactions.js';
 import { buildDualStandalone, collectArtifactProof, requireEquivalentReplay, type ArtifactInput } from '../scripts/dual-artifact-evidence.js';
 import { flagshipProbes, measureFlagshipFlip } from '../scripts/dual-export-probes.js';
-import { assertTemplateAgnostic } from '../scripts/template-agnostic.js';
+import { assertTemplateAgnostic, compilerTemplateIdentifiers, engineTemplateIdentifiers } from '../scripts/template-agnostic.js';
 import { assertInternalResources, withArtifactPage, withLocalPage } from './v36-phase2-browser.js';
 import type { GateEnvironment } from './v36-gate-entrypoints.js';
 import { editFor } from './v36-wave34-workbench.js';
@@ -70,7 +70,7 @@ async function waitForFiniteMotion(page: Page) {
 }
 
 export async function checkSharedEngines(environment: GateEnvironment, browser: Browser) {
-  await assertTemplateAgnostic(environment.repoRoot, ['packages/theme-engine/src', 'packages/layout-engine/src'], /\b(?:veltrix|talmo)\b|--(?:vx|tm)-/i);
+  await assertTemplateAgnostic(environment.repoRoot, ['packages/theme-engine/src', 'packages/layout-engine/src'], engineTemplateIdentifiers);
   const running = await startWorkbenchServers({ controlPort: 0, previewPort: 0, deps: createBackend(environment, 'phase2-engine-store') });
   try {
     const ports = [running.controlUrl, running.previewOrigin].map((url) => Number(new URL(url).port));
@@ -79,15 +79,18 @@ export async function checkSharedEngines(environment: GateEnvironment, browser: 
     const response = await fetch(`${running.controlUrl}/api/v1/health`);
     assert.equal(response.status, 200);
     const { data: health } = await response.json();
-    assert.equal(health.version, '3.6.0-phase2');
+    assert.equal(health.version, KAIWU_VERSION);
     assert.equal(health.registeredRules, 20);
-    assert.equal(health.registryCount, 20);
+    assert.ok(Number.isInteger(health.registryCount) && health.registryCount >= 20);
     const projectsResponse = await callControl(running, '/projects');
     assert.equal(projectsResponse.status, 200);
     const { data: { projects } } = await projectsResponse.json() as { data: { projects: ProjectListItem[] } };
     assert.equal(projects.length, 32);
-    assert.equal(projects.filter(({ format }) => format === 'legacy-html').length, 30);
-    assert.deepEqual(projects.filter(({ format }) => format === 'v36-dual').map(({ projectId }) => projectId).sort(), [...flagshipIds].sort());
+    const formats = ({ projectId, format }: Pick<ProjectListItem, 'projectId' | 'format'>) => `${projectId}:${format}`;
+    assert.deepEqual(projects.map(formats).sort(), loadTemplateManifestEntries().map(formats).sort());
+    const dual = projects.filter(({ format }) => format === 'v36-dual');
+    assert.ok(dual.length >= 2);
+    for (const id of flagshipIds) assert.ok(dual.some(({ projectId }) => projectId === id), id);
 
     for (const [id, property, palette, initialMode] of [
       [veltrixId, '--vx-accent', 'glacier', 'dark'], [talmoId, '--tm-accent', 'blueprint-cobalt', 'light'],
@@ -139,7 +142,7 @@ export async function checkSharedEngines(environment: GateEnvironment, browser: 
 }
 
 export async function checkStandaloneScaffolds(environment: GateEnvironment, build: BuildReact) {
-  await assertTemplateAgnostic(environment.repoRoot, ['packages/compiler/src'], /veltrix|talmo|WEBGL_REGISTRY_IDS/i);
+  await assertTemplateAgnostic(environment.repoRoot, ['packages/compiler/src'], compilerTemplateIdentifiers);
   for (const id of flagshipIds) {
     const { contract } = flagship(id);
     const { sourceDir, artifactDir } = await build(contract);
@@ -174,13 +177,14 @@ interface BenchSample {
   externalRequests: string[];
 }
 
-async function checkBenchmark(environment: GateEnvironment, id: string) {
+export async function checkBenchmark(environment: GateEnvironment, id: string, chromiumVersion?: string) {
   const { contract } = flagship(id);
   const probe = flagshipProbes[id]!;
   const report = JSON.parse(await readFile(path.join(environment.repoRoot, '.kaiwu-data/benchmarks', probe.reportFile), 'utf8'));
   assert.equal(report.projectId, id);
   assert.equal(report.contractRevision, contract.revision);
   assert.match(report.chromiumVersion, /^\d+(?:\.\d+){3}$/);
+  if (chromiumVersion !== undefined) assert.equal(report.chromiumVersion, chromiumVersion);
   assert.equal(new Date(report.recordedAt).toISOString(), report.recordedAt);
   assert.deepEqual(report.viewport, { width: 1440, height: 900, deviceScaleFactor: 1 });
   assert.deepEqual(report.budget, { firstPaintMs: 2_000, firstInteractiveMs: 2_500, flipP95FrameMs: 40 });
@@ -217,6 +221,7 @@ async function checkBenchmark(environment: GateEnvironment, id: string) {
     assert.equal(run.flipP95FrameMs, flipSupported ? nearestRank(samples.flatMap(({ flipFramesMs }) => flipFramesMs), 0.95) : null, description);
     assert.ok(run.firstPaintMs <= 2_000 && run.firstInteractiveMs <= 2_500 && (!flipSupported || run.flipP95FrameMs <= 40), description);
   }
+  return report.benchmarkRunId as string | undefined;
 }
 
 async function replayScheduleEdit(browser: Browser, artifact: ArtifactInput) {

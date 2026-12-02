@@ -69,14 +69,14 @@ async function checkTools(client: Client) {
     }
   }
   assert.equal(client.getServerVersion()?.version, KAIWU_VERSION);
-  assert.equal(KAIWU_VERSION, '3.6.0-phase2');
-  return 'Real Stdio initialized at 3.6.0-phase2 with 10 tools and discoverable input schemas';
+  assert.equal(KAIWU_VERSION, checkVersionConsistency(repoRoot).expectedVersion);
+  return `Real Stdio initialized at ${KAIWU_VERSION} with 10 tools and discoverable input schemas`;
 }
 
 async function checkCatalogs(client: Client) {
   const registry = RegistrySearchResultSchema.parse(await callTool(client, 'kaiwu_registry_search', {}));
-  assert.equal(registry.components.length, 20);
-  assert.equal(new Set(registry.components.map(({ id }) => id)).size, 20);
+  assert.ok(registry.components.length >= 20);
+  assert.equal(new Set(registry.components.map(({ id }) => id)).size, registry.components.length);
   assert.deepEqual(registry.recipes.map(({ id }) => id).sort(), ['pro-workbench', 'tactile-editorial']);
   const manifest = JSON.parse(await readFile(path.join(templatesRoot, 'manifest.json'), 'utf8'));
   const templates = await callTool(client, 'kaiwu_templates_list', {});
@@ -86,11 +86,12 @@ async function checkCatalogs(client: Client) {
   assert.equal(templates.templates.length, 32);
   assert.deepEqual(templates.templates, manifest.templates);
   const dual = await callTool(client, 'kaiwu_templates_list', { format: 'v36-dual' });
-  assert.equal(dual.totalCount, 2);
   assert.ok(Array.isArray(dual.templates));
-  assert.ok(dual.templates.every(({ format }) => format === 'v36-dual'));
-  assert.deepEqual(dual.templates.map(({ projectId }) => projectId).sort(), [talmoId, veltrixId]);
-  return '20 distinct components, 2 recipes and 32 manifest entries, including both v36-dual flagships';
+  assert.ok(dual.templates.length >= 2);
+  assert.equal(dual.totalCount, dual.templates.length);
+  assert.deepEqual(dual.templates, templates.templates.filter(({ format }) => format === 'v36-dual'));
+  for (const id of [talmoId, veltrixId]) assert.ok(dual.templates.some(({ projectId }) => projectId === id), id);
+  return `${registry.components.length} distinct components, 2 recipes and 32 manifest entries, including ${dual.totalCount} v36-dual flagships`;
 }
 
 async function checkInspectAndWitness(client: Client, scratch: string, store: Store) {

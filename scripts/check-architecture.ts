@@ -3,9 +3,10 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
+import { auditFlagshipSemantics } from './audit-flagship-semantics.js';
 import { checkVersionConsistency } from './bump-version.js';
 import { expectedMcpToolNames } from './mcp-tool-contract.js';
-import { assertTemplateAgnostic } from './template-agnostic.js';
+import { assertTemplateAgnostic, compilerTemplateIdentifiers, engineTemplateIdentifiers } from './template-agnostic.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const serverDir = path.join(repoRoot, 'apps', 'workbench', 'server');
@@ -64,12 +65,12 @@ async function checkModuleSizes() {
 }
 
 async function checkCompilerTemplateAgnostic() {
-  await assertTemplateAgnostic(repoRoot, ['packages/compiler/src'], /\b(?:veltrix|talmo|VELTRIX_REGISTRY_ID|WEBGL_REGISTRY_IDS)\b/i);
+  await assertTemplateAgnostic(repoRoot, ['packages/compiler/src'], compilerTemplateIdentifiers);
   console.log('[PASS] Compiler uses template-neutral registry metadata');
 }
 
 async function checkEnginesTemplateAgnostic() {
-  await assertTemplateAgnostic(repoRoot, ['packages/theme-engine/src', 'packages/layout-engine/src'], /\b(?:veltrix|talmo)\b|--(?:vx|tm)-/i);
+  await assertTemplateAgnostic(repoRoot, ['packages/theme-engine/src', 'packages/layout-engine/src'], engineTemplateIdentifiers);
   console.log('[PASS] Theme and layout engines contain no template identifiers');
 }
 
@@ -98,9 +99,20 @@ async function checkMcpToolRegistration() {
   console.log('[PASS] MCP tool registration matches all 10 names');
 }
 
+function checkFlagshipSemantics() {
+  const { strictCount, strictFailures, ok } = auditFlagshipSemantics();
+  assert.ok(strictCount > 0, 'Expected v36-dual flagships to audit');
+  const failures = strictFailures.map(({ projectId, error, health }) => {
+    const issues = health?.issues.map(({ code, path }) => `${code} (${path})`).join(', ');
+    return `${projectId}: ${error ?? `${health?.score ?? 0}/100 · ${issues}`}`;
+  });
+  assert.ok(ok, `Flagship semantic health gate failed:\n${failures.join('\n')}`);
+  console.log(`[PASS] All ${strictCount} v36-dual flagships scored 100/100 for semantic health`);
+}
+
 for (const check of [
   checkManifest, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
-  checkVersionAndBuiltinSkill, checkMcpToolRegistration,
+  checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics,
 ]) {
   try {
     await check();

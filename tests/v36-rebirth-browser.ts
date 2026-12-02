@@ -1,0 +1,251 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import type { Browser, Locator, Page } from 'playwright-core';
+import ts from 'typescript';
+import { DEFAULT_TEMPLATE_ROOT } from '../apps/workbench/server/v34-templates.js';
+import { buildSingleFileHtml } from '../packages/compiler/src/index.js';
+import { computeVisualContractHash, hashCanonical, sha256Hex, type EUContractGraph } from '../packages/core-contracts/src/index.js';
+import { injectInlineFonts } from '../packages/fonts/src/index.js';
+import { waitForFrames } from '../packages/verifier/src/interactions.js';
+import { writeStandalone, type ArtifactInput } from '../scripts/dual-artifact-evidence.js';
+import { flagshipProbes, measureFlagshipFlip } from '../scripts/dual-export-probes.js';
+import type { GateEnvironment } from './v36-gate-entrypoints.js';
+import { withArtifactPage } from './v36-phase2-browser.js';
+import { edithId, kineticId, quadrupoleId, talmoId, veltrixId, type FlagshipId } from './v36-rebirth-flagships.js';
+
+const edithStage = '[data-eu-id="eu_L1_ed_stage"]';
+const edithInspector = '[data-eu-id="eu_L1_ed_inspector"] [role="dialog"]';
+const kineticInspector = '#kl-inspector-drawer';
+const specimenCards = '#kl-catalog button[data-loader-id]';
+const themeSelectors = {
+  [edithId]: 'button[aria-label^="Switch to "][aria-label$=" theme"]',
+  [quadrupoleId]: '#qp-theme-toggle',
+  [kineticId]: 'button[data-eu-id="eu_L2_kl_theme_btn"]',
+  [talmoId]: 'button[data-eu-id="eu_L2_tm_theme_toggle"]',
+};
+
+async function checkEscapeFocus(page: Page, dialog: Locator, opener: Locator) {
+  const tabbable = dialog.locator('button, a[href], input, select, textarea, [tabindex]').filter({ visible: true });
+  const stops = await tabbable.evaluateAll((nodes) => nodes.filter((node) =>
+    node instanceof HTMLElement && node.tabIndex >= 0 && !node.matches(':disabled')).map((node) => nodes.indexOf(node)));
+  assert.ok(stops.length >= 2, 'Expected multiple focus boundaries');
+  const first = tabbable.nth(stops[0]!);
+  const last = tabbable.nth(stops.at(-1)!);
+  await first.evaluate((node) => (node as HTMLElement).focus());
+  await page.keyboard.press('Shift+Tab');
+  assert.equal(await last.evaluate((node) => document.activeElement === node), true);
+  await page.keyboard.press('Tab');
+  assert.equal(await first.evaluate((node) => document.activeElement === node), true);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await opener.and(page.locator(':focus')).waitFor({ state: 'visible', timeout: 1_500 });
+}
+
+export async function checkEdithInteractions(browser: Browser, artifact: ArtifactInput) {
+  return withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    await open();
+    await page.locator(edithStage + '[data-state="live"]').waitFor();
+    await flagshipProbes[edithId]!.interact(page);
+    const channels = page.locator('#ed-channel-list button[data-channel-key]');
+    const initialCount = await channels.count();
+    assert.ok(initialCount > 1);
+    const drift = page.locator('button[data-filter="drift"]');
+    await drift.click();
+    await page.locator('[data-eu-id="eu_L2_ed_channel_filter"][data-state="drift"]').waitFor();
+    assert.equal(await drift.getAttribute('aria-pressed'), 'true');
+    assert.ok(await channels.count() > 0 && await channels.count() < initialCount, 'The confidence filter did not narrow the channel list');
+    await page.locator('button[data-filter="all"]').click();
+    assert.equal(await channels.count(), initialCount);
+    await page.locator('button[data-eu-id="eu_L2_ed_stream_toggle"]').click();
+    await page.locator(edithStage + '[data-state="live"]').waitFor();
+    await measureFlagshipFlip(page, edithId);
+    const opener = page.locator('button[data-eu-id="eu_L2_ed_inspect_btn"]');
+    const dialog = page.locator(edithInspector);
+    await opener.click();
+    await dialog.waitFor();
+    assert.match(await dialog.getByRole('heading').first().innerText(), /trace inspector/i);
+    await checkEscapeFocus(page, dialog, opener);
+    return 'stream pause/resume, Drift filter, three WAAPI views and Trace Inspector keyboard loop';
+  }, { reducedMotion: 'no-preference' });
+}
+
+function specimenSvgs(page: Page) {
+  return page.locator(`${specimenCards} svg:has([data-part])`);
+}
+
+async function requireSpecimenSet(page: Page) {
+  const specimens = specimenSvgs(page);
+  await specimens.first().waitFor();
+  const ids = await specimens.evaluateAll((elements) => elements.map((svg) => svg.closest('button')?.getAttribute('data-loader-id')));
+  assert.deepEqual(ids.sort(), Array.from({ length: 18 }, (_, index) => String(index + 1).padStart(2, '0')));
+  assert.equal(await specimens.filter({ visible: true }).count(), 18);
+  return specimens;
+}
+
+export async function checkKineticInteractions(browser: Browser, artifact: ArtifactInput, contract: EUContractGraph) {
+  assert.ok(contract.nodes.every(({ nodeKind }) => nodeKind !== 'region.semantic'));
+  const snippetHash = await withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    await open();
+    const specimens = await requireSpecimenSet(page);
+    const before = await specimens.evaluateAll((nodes) => nodes.map((node) => node.outerHTML));
+    await waitForFrames(page, 6);
+    assert.notDeepEqual(await specimens.evaluateAll((nodes) => nodes.map((node) => node.outerHTML)), before, 'Live SVG specimens did not move');
+    await measureFlagshipFlip(page, kineticId);
+    const opener = page.locator(`${specimenCards}[data-loader-id="01"]`);
+    const drawer = page.locator(kineticInspector);
+    await opener.click();
+    await drawer.waitFor();
+    assert.match(await drawer.getByRole('heading').first().innerText(), /^01\s*·/);
+    const code = drawer.locator('pre');
+    await drawer.getByRole('tab', { name: '64-Frame CSS', exact: true }).click();
+    const css = await code.innerText();
+    assert.match(css, /@keyframes/);
+    assert.doesNotMatch(css, /<script\b|\bjavascript\s*:|@import\b|\burl\s*\(/i);
+    const frames = await page.evaluate((text) => {
+      const style = new CSSStyleSheet();
+      style.replaceSync(text);
+      return Array.from(style.cssRules).flatMap((rule) => rule instanceof CSSKeyframesRule ? [
+        Array.from(rule.cssRules).flatMap((frame) => frame instanceof CSSKeyframeRule && frame.style.length > 0 ? [frame.keyText] : []),
+      ] : []);
+    }, css);
+    // The 64 time intervals include a closing keyframe at 100% for a seamless loop.
+    assert.ok(frames.some((keys) => new Set(keys).size === 65 && keys[0] === '0%' && keys.at(-1) === '100%'),
+      'No valid CSS animation contains all 64 intervals');
+    await drawer.getByRole('tab', { name: 'React 19 JSX', exact: true }).click();
+    const jsx = await code.innerText();
+    assert.match(jsx, /export\s+function\s+KineticLoader01\b/);
+    assert.match(jsx, /<svg\b/);
+    const { outputText, diagnostics } = ts.transpileModule(jsx, {
+      fileName: 'specimen.tsx', reportDiagnostics: true, compilerOptions: {
+        jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022,
+      },
+    });
+    assert.deepEqual(diagnostics, []);
+    assert.match(outputText, /jsx(?:s)?\("svg"/);
+    await checkEscapeFocus(page, drawer, opener);
+    return hashCanonical({ css, jsx });
+  }, { reducedMotion: 'no-preference' });
+  await withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    await open();
+    await page.locator('[data-loader-mode="still"]').waitFor();
+    const specimens = await requireSpecimenSet(page);
+    const readPose = () => specimens.evaluateAll((nodes) => nodes.map((node) => node.outerHTML));
+    const pose = await readPose();
+    await waitForFrames(page, 8);
+    assert.deepEqual(await readPose(), pose, 'A reduced-motion specimen changed its SVG pose');
+    assert.equal(await page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length), 0);
+  }, { reducedMotion: 'reduce' });
+  return `18 live SVGs and 18 still frames, three WAAPI layouts, parsed 64-frame CSS and transpiled React export ${snippetHash}`;
+}
+
+const shotSpecs = [
+  ['1440_default', 1440, 900], ['1440_interactive', 1440, 900], ['1440_alt_theme', 1440, 900],
+  ['768_tablet', 768, 1024], ['390_mobile', 390, 844],
+] as const;
+
+async function interactiveShot(page: Page, id: FlagshipId) {
+  if (id === veltrixId) {
+    await flagshipProbes[id]!.prepareFlip!(page);
+  } else if (id === edithId) {
+    await page.locator('button[data-eu-id="eu_L2_ed_inspect_btn"]').click();
+    await page.locator(edithInspector).waitFor();
+  } else if (id === quadrupoleId) {
+    await page.locator('button[data-tier-choice="instanced_mesh"]').click();
+    await page.locator('button[data-tier-choice="instanced_mesh"][aria-pressed="true"]').waitFor();
+    await page.locator('#qp-spec-trigger').click();
+    await page.locator('dialog[data-eu-id="eu_L1_qp_spec_dialog"][open]').waitFor();
+  } else if (id === kineticId) {
+    await flagshipProbes[id]!.interact(page);
+  } else {
+    await page.locator('button[data-eu-id="eu_L2_tm_book_trigger"]').click();
+    await page.locator('[data-eu-id="eu_L1_tm_book_dialog"]').waitFor();
+  }
+}
+
+export async function captureFlagshipShots(environment: GateEnvironment, browser: Browser, id: FlagshipId,
+  contract: EUContractGraph, artifact: ArtifactInput,
+) {
+  const probe = flagshipProbes[id]!;
+  const legacy = probe.legacy;
+  const capture = async (page: Page, label: string, width: number, height: number) => {
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await waitForFrames(page, 3);
+    const image = await page.screenshot({ type: 'png', scale: 'css' });
+    return { image, label, file: `${label}.png`, width, height, sha256: sha256Hex(image) };
+  };
+  const captures = await withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    const result = [];
+    for (const [label, width, height] of shotSpecs) {
+      await page.setViewportSize({ width, height });
+      await open();
+      await page.locator(probe.anchor).waitFor();
+      if (label === '1440_interactive') await interactiveShot(page, id);
+      if (label === '1440_alt_theme') {
+        const initial = await page.locator('html').getAttribute('data-theme');
+        assert.ok(initial === 'light' || initial === 'dark', `${id} did not apply an initial theme`);
+        const alternate = initial === 'light' ? 'dark' : 'light';
+        if (id === veltrixId) {
+          const compiled = await buildSingleFileHtml({ contract, fontMode: 'inline', includeBridge: false, mode: alternate });
+          const alternateArtifact = await writeStandalone(environment.scratch, compiled.html, compiled.artifactHash);
+          result.push(await withArtifactPage(browser, alternateArtifact.artifactDir, async (alternatePage, openAlternate) => {
+            await openAlternate();
+            await alternatePage.locator(probe.anchor).waitFor();
+            assert.equal(await alternatePage.locator('html').getAttribute('data-theme'), alternate);
+            assert.equal(await alternatePage.locator('html').evaluate((node) => getComputedStyle(node).colorScheme), alternate);
+            return capture(alternatePage, label, width, height);
+          }, { viewport: { width, height } }));
+          continue;
+        }
+        await page.locator(themeSelectors[id]).click();
+        await page.waitForFunction((mode) => document.documentElement.dataset.theme === mode &&
+          getComputedStyle(document.documentElement).colorScheme === mode, alternate);
+      }
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.equal(overflow, 0, `${id} ${label} overflow`);
+      result.push(await capture(page, label, width, height));
+    }
+    return result;
+  }, { reducedMotion: 'no-preference' });
+
+  let legacyEvidence: { sourceSha256: string; renderHash: string } | undefined;
+  if (legacy) {
+    const bytes = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, id, 'template.html'));
+    const { html } = await injectInlineFonts(bytes.toString('utf8'));
+    const comparison = await writeStandalone(environment.scratch, html, hashCanonical(html));
+    legacyEvidence = { sourceSha256: sha256Hex(bytes), renderHash: comparison.artifactHash };
+    captures.push(await withArtifactPage(browser, comparison.artifactDir, async (page, open) => {
+      await open();
+      await page.locator(legacy.anchor).waitFor();
+      return capture(page, 'legacy_1440', 1440, 900);
+    }, { viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }));
+  }
+
+  const archive = path.join(environment.repoRoot, '.kaiwu-data', 'visual-review', id);
+  await mkdir(archive, { recursive: true });
+  const shotsDir = await mkdtemp(path.join(archive, 'rebirth-'));
+  try {
+    assert.equal(new Set(captures.map(({ sha256 }) => sha256)).size, legacy ? 6 : 5, `${id} repeated a screenshot`);
+    for (const { image, file } of captures) await writeFile(path.join(shotsDir, file), image, { flag: 'wx' });
+    const report = {
+      projectId: id, artifactHash: artifact.artifactHash, visualContractHash: computeVisualContractHash(contract),
+      observedAt: new Date().toISOString(), controlActivated: true, ...(legacyEvidence && { legacy: legacyEvidence }),
+      shots: captures.map(({ image: _image, ...metadata }) => metadata),
+    };
+    const reportPath = path.join(shotsDir, 'visual-report.json');
+    await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+    assert.deepEqual(JSON.parse(await readFile(reportPath, 'utf8')), report);
+    assert.deepEqual((await readdir(shotsDir)).sort(), ['visual-report.json', ...report.shots.map(({ file }) => file)].sort());
+    for (const { file, width, height, sha256 } of report.shots) {
+      const png = await readFile(path.join(shotsDir, file));
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+      assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height], file);
+      assert.equal(sha256Hex(png), sha256, file);
+    }
+    return shotsDir;
+  } catch (error) {
+    await rm(shotsDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
+    throw error;
+  }
+}

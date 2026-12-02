@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -31,6 +32,7 @@ function percentile(values: number[], ratio: number) {
 
 async function measure(browser: Browser, origin: string, projectId: string, variant: Variant) {
   const probe = flagshipProbes[projectId]!;
+  const variantProbe = variant === 'legacy-vanilla' ? probe.legacy ?? probe : probe;
   const { deviceScaleFactor, ...size } = viewport;
   const context = await browser.newContext({
     viewport: size, deviceScaleFactor, reducedMotion: 'no-preference', serviceWorkers: 'block',
@@ -52,11 +54,12 @@ async function measure(browser: Browser, origin: string, projectId: string, vari
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.addInitScript({
       content: `(() => {
-        const selector = ${JSON.stringify(probe.anchor)};
+        const selector = ${JSON.stringify(variantProbe.anchor)};
         const firstFold = () => {
           const element = document.querySelector(selector);
           const rect = element?.getBoundingClientRect();
-          if (rect?.height > 0 && rect.top < innerHeight && element.checkVisibility({ checkVisibilityCSS: true })) {
+          if (rect && rect.width > 0 && rect.height > 0 && rect.top < innerHeight && rect.bottom > 0 &&
+              rect.left < innerWidth && rect.right > 0 && element.checkVisibility({ visibilityProperty: true })) {
             requestAnimationFrame(() => { window.__kaiwuBenchFirstFold = performance.now(); });
             return;
           }
@@ -68,7 +71,7 @@ async function measure(browser: Browser, origin: string, projectId: string, vari
     const response = await page.goto(`${origin}/${variant}.html`, { waitUntil: 'commit' });
     assert.ok(response?.ok(), `Could not load ${projectId} ${variant}`);
     await page.waitForFunction(() => Boolean(window.__kaiwuBenchFirstFold));
-    const firstInteractiveMs = await probe.interact(page);
+    const firstInteractiveMs = await variantProbe.interact(page);
     const flipSupported = variant !== 'legacy-vanilla' || probe.legacyFlip;
     const flipFramesMs = flipSupported ? await measureFlagshipFlip(page, projectId) : [];
     const firstPaintMs = await page.evaluate(() => {
@@ -81,7 +84,7 @@ async function measure(browser: Browser, origin: string, projectId: string, vari
   }
 }
 
-async function benchmark(browser: Browser, entry: TemplateManifestEntry) {
+async function benchmark(browser: Browser, entry: TemplateManifestEntry, benchmarkRunId: string) {
   const id = entry.projectId;
   const probe = flagshipProbes[id];
   assert.ok(probe, `Missing benchmark probe configuration for ${id}`);
@@ -137,7 +140,7 @@ async function benchmark(browser: Browser, entry: TemplateManifestEntry) {
     const report = path.join(repoRoot, '.kaiwu-data', 'benchmarks', probe.reportFile);
     await mkdir(path.dirname(report), { recursive: true });
     await writeFile(report, JSON.stringify({
-      projectId: id, contractRevision: contract.revision, chromiumVersion: browser.version(), recordedAt: new Date().toISOString(),
+      projectId: id, contractRevision: contract.revision, benchmarkRunId, chromiumVersion: browser.version(), recordedAt: new Date().toISOString(),
       viewport, budget, measurements,
     }, null, 2) + '\n');
 
@@ -166,12 +169,13 @@ async function main() {
   assert.ok(entries.length, values.project === undefined ? 'No v36-dual templates' : `Not a v36-dual project: ${values.project}`);
   const executablePath = resolveLocalChromiumPath();
   assert.ok(executablePath, 'Local Chromium is required');
-  const browser = await chromium.launch({ executablePath, headless: true });
+  const browser = await chromium.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
+  const benchmarkRunId = randomUUID();
   try {
     const errors = [];
     for (const entry of entries) {
       try {
-        await benchmark(browser, entry);
+        await benchmark(browser, entry, benchmarkRunId);
       } catch (error) {
         errors.push(error);
       }
