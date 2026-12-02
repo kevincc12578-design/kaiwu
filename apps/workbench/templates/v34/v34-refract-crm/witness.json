@@ -1,0 +1,4991 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "v34-refract-crm",
+    "revision": "v36-0001",
+    "title": "旗舰 · Refract 液态玻璃 CRM 工作台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "tactile-editorial",
+    "rootId": "eu_L0_rf_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_rf_workspace",
+        "name": "Refract 液态玻璃 CRM 工作台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_rf_nav_dock",
+          "eu_L1_rf_stage",
+          "eu_L1_rf_dialog",
+          "eu_L1_rf_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "rf.bg",
+          "rf.bg-slat",
+          "rf.ink",
+          "rf.font-sans",
+          "rf.ease",
+          "rf.motion-ms",
+          "ev-refract-master"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_06_refract-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/refract-crm-workspace",
+          "versionRange": "^3.6.0",
+          "variant": "pipeline",
+          "paramOverrides": {
+            "theme": "dark",
+            "palette": "prism-amber",
+            "layout": "pipeline"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "统一销售视图、折光色板与键盘命令入口，托管侧栏、舞台和全局反馈。",
+          "domainEntities": [
+            "SalesWorkspace",
+            "ThemePalette"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_rf_nav_dock",
+        "name": "左侧液态色散磁吸侧栏",
+        "level": "L1",
+        "parentId": "eu_L0_rf_workspace",
+        "childrenIds": [
+          "eu_L2_rf_brand_head",
+          "eu_L2_rf_route_dock",
+          "eu_L2_rf_sidebar_footer"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.dock-bg",
+          "rf.dock-border",
+          "rf.ink",
+          "rf.muted",
+          "rf.cyan",
+          "rf.coral",
+          "rf.radius-card",
+          "rf.motion-ms"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L0_rf_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按工作区、销售与洞察组织九条路由，并在展开和磁吸收起态维持同一激活路由。",
+          "domainEntities": [
+            "SalesNavigation",
+            "DockPhysics"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.nav_dock"
+        }
+      },
+      {
+        "id": "eu_L2_rf_brand_head",
+        "name": "侧栏棱镜品牌与折叠头",
+        "level": "L2",
+        "parentId": "eu_L1_rf_nav_dock",
+        "childrenIds": [
+          "eu_L3_rf_brand_prism",
+          "eu_L3_rf_rail_collapse"
+        ],
+        "nodeKind": "chrome.brand",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_nav_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "把 Refract 品牌与导航开合操作放在同一侧栏顶部。",
+          "domainEntities": [
+            "BrandIdentity",
+            "RailMode"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.brand_head"
+        }
+      },
+      {
+        "id": "eu_L3_rf_brand_prism",
+        "name": "Refract CRM 品牌标识",
+        "level": "L3",
+        "parentId": "eu_L2_rf_brand_head",
+        "childrenIds": [],
+        "nodeKind": "chrome.brand",
+        "role": "brand",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.accent",
+          "rf.accent-ink",
+          "rf.coral"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_brand_head"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "用棱镜纹章和 Refract 字标标识销售工作区。",
+          "domainEntities": [
+            "BrandIdentity"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.brand_prism"
+        }
+      },
+      {
+        "id": "eu_L3_rf_rail_collapse",
+        "name": "侧栏收起展开键",
+        "level": "L3",
+        "parentId": "eu_L2_rf_brand_head",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_brand_head"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在完整标签与磁吸图标栏之间切换，保留所有路由入口。",
+          "domainEntities": [
+            "RailMode"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.rail_collapse"
+        }
+      },
+      {
+        "id": "eu_L2_rf_route_dock",
+        "name": "九路销售路由磁吸坞",
+        "level": "L2",
+        "parentId": "eu_L1_rf_nav_dock",
+        "childrenIds": [
+          "eu_L3_rf_grp_workspace",
+          "eu_L3_rf_grp_sales",
+          "eu_L3_rf_grp_insights"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "rf.dock-border",
+          "rf.surface-elevated",
+          "rf.accent",
+          "rf.ink",
+          "rf.motion-ms"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_nav_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "呈现三组可直接定位到独立语义节点的销售路由。",
+          "domainEntities": [
+            "RouteGroup",
+            "ActiveRoute",
+            "RouteBadge"
+          ],
+          "density": "dense_data",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_dock",
+          "lockRationale": "九条路由的位置、分组和点击边界是工作台选择 L4 节点的稳定依据，锁定路由坞的几何范围以防局部样式修改造成位移或遮挡。"
+        }
+      },
+      {
+        "id": "eu_L3_rf_grp_workspace",
+        "name": "工作区协作路由组",
+        "level": "L3",
+        "parentId": "eu_L2_rf_route_dock",
+        "childrenIds": [
+          "eu_L4_rf_route_overview",
+          "eu_L4_rf_route_inbox",
+          "eu_L4_rf_route_calendar",
+          "eu_L4_rf_route_tasks"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.muted",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_route_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "汇总总览、收件箱、销售日程和跟进任务四条协作路由。",
+          "domainEntities": [
+            "RouteGroup",
+            "SalesWorkflow"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.grp_workspace"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_overview",
+        "name": "总览",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_workspace",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "回到 KPI、营收、拨号台、重点商机与今日任务的总览。",
+          "domainEntities": [
+            "Overview"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_overview"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_inbox",
+        "name": "收件箱",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_workspace",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent",
+          "rf.accent-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开客户对话，并实时展示待阅读的对话数。",
+          "domainEntities": [
+            "Conversation",
+            "UnreadCount"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_inbox"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_calendar",
+        "name": "日程安排",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_workspace",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开五日销售日程，按日期查看会议与客户跟进。",
+          "domainEntities": [
+            "SalesSchedule"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_calendar"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_tasks",
+        "name": "跟进任务",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_workspace",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.surface-elevated"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开全部跟进任务，并以角标显示未完成数。",
+          "domainEntities": [
+            "SalesTask",
+            "PendingCount"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_tasks"
+        }
+      },
+      {
+        "id": "eu_L3_rf_grp_sales",
+        "name": "销售管线路由组",
+        "level": "L3",
+        "parentId": "eu_L2_rf_route_dock",
+        "childrenIds": [
+          "eu_L4_rf_route_pipeline",
+          "eu_L4_rf_route_leads",
+          "eu_L4_rf_route_contacts",
+          "eu_L4_rf_route_quotes"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.muted",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_route_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "汇总商机管线、线索池、客户联系人与报价单四条执行路由。",
+          "domainEntities": [
+            "RouteGroup",
+            "SalesPipeline"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.grp_sales"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_pipeline",
+        "name": "商机管线",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_sales",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_sales"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "进入商机管线，按 Qualified、Proposal、Negotiation 三个销售阶段查看及移动商机。",
+          "domainEntities": [
+            "Opportunity",
+            "PipelineStage"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_pipeline"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_leads",
+        "name": "线索池",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_sales",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.surface-elevated"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_sales"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开六条线索的定级队列，角标与待定级数量同步。",
+          "domainEntities": [
+            "SalesLead",
+            "UnqualifiedCount"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_leads"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_contacts",
+        "name": "客户联系人",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_sales",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_sales"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开客户联系人名录并定位任意客户的外呼操作。",
+          "domainEntities": [
+            "CustomerContact"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_contacts"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_quotes",
+        "name": "报价单",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_sales",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_sales"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开客户报价单并管理草稿和已发送状态。",
+          "domainEntities": [
+            "SalesQuote",
+            "QuoteStatus"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_quotes"
+        }
+      },
+      {
+        "id": "eu_L3_rf_grp_insights",
+        "name": "洞察报表路由组",
+        "level": "L3",
+        "parentId": "eu_L2_rf_route_dock",
+        "childrenIds": [
+          "eu_L4_rf_route_reports"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.muted",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_route_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "为销售洞察提供独立的营收报表入口。",
+          "domainEntities": [
+            "RouteGroup",
+            "RevenueReport"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.grp_insights"
+        }
+      },
+      {
+        "id": "eu_L4_rf_route_reports",
+        "name": "营收报表",
+        "level": "L4",
+        "parentId": "eu_L3_rf_grp_insights",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_grp_insights"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开营收对比图和期间明细，共用当前营收周期。",
+          "domainEntities": [
+            "RevenueReport",
+            "RevenuePeriod"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.route_reports"
+        }
+      },
+      {
+        "id": "eu_L2_rf_sidebar_footer",
+        "name": "侧栏配额与销售主管底栏",
+        "level": "L2",
+        "parentId": "eu_L1_rf_nav_dock",
+        "childrenIds": [
+          "eu_L3_rf_quota_card",
+          "eu_L3_rf_profile_row"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.dock-bg",
+          "rf.dock-border",
+          "rf.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_nav_dock"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在侧栏底部并列呈现季度配额与销售负责人身份。",
+          "domainEntities": [
+            "Quota",
+            "SalesAccount"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.sidebar_footer"
+        }
+      },
+      {
+        "id": "eu_L3_rf_quota_card",
+        "name": "Q4 销售配额进度卡",
+        "level": "L3",
+        "parentId": "eu_L2_rf_sidebar_footer",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.accent",
+          "rf.cyan",
+          "rf.coral",
+          "rf.font-mono",
+          "rf.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_sidebar_footer"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "展示 Q4 销售配额 92% 及已签约金额对目标金额的进度。",
+          "domainEntities": [
+            "Quota",
+            "ClosedRevenue"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.quota_card"
+        }
+      },
+      {
+        "id": "eu_L3_rf_profile_row",
+        "name": "销售负责人账户栏",
+        "level": "L3",
+        "parentId": "eu_L2_rf_sidebar_footer",
+        "childrenIds": [],
+        "nodeKind": "chrome.brand",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.muted",
+          "rf.surface-elevated",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_sidebar_footer"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "显示 Leah Moreno 的首字母头像、姓名及销售负责人职务。",
+          "domainEntities": [
+            "SalesAccount"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.profile_row"
+        }
+      },
+      {
+        "id": "eu_L1_rf_stage",
+        "name": "液态色散主工作舞台",
+        "level": "L1",
+        "parentId": "eu_L0_rf_workspace",
+        "childrenIds": [
+          "eu_L2_rf_topbar",
+          "eu_L2_rf_kpi_strip",
+          "eu_L2_rf_mid_band",
+          "eu_L2_rf_bottom_band"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": "primary_surface",
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.bg",
+          "rf.ink",
+          "rf.ease",
+          "rf.motion-ms"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L0_rf_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "渲染当前销售视图，并通过 WAAPI FLIP 让总览区块在三套布局间真实迁移。",
+          "domainEntities": [
+            "WorkspaceRoute",
+            "LayoutPreset",
+            "SalesDashboard"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.stage"
+        }
+      },
+      {
+        "id": "eu_L2_rf_topbar",
+        "name": "标题检索与商机顶栏",
+        "level": "L2",
+        "parentId": "eu_L1_rf_stage",
+        "childrenIds": [
+          "eu_L3_rf_greeting",
+          "eu_L3_rf_cmd_trigger",
+          "eu_L3_rf_top_actions"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface",
+          "rf.border",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_stage"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在紧凑顶栏并置视图标题、配额摘要、命令检索和工作区控制。",
+          "domainEntities": [
+            "StageHeading",
+            "WorkspacePreferences"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.topbar"
+        }
+      },
+      {
+        "id": "eu_L3_rf_greeting",
+        "name": "当前视图标题与配额摘要",
+        "level": "L3",
+        "parentId": "eu_L2_rf_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.brand",
+        "role": "heading",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.ink",
+          "rf.muted",
+          "rf.font-sans",
+          "rf.narrative.stage_title",
+          "rf.narrative.quota_summary"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_topbar"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在总览中直接渲染 stage_title 和 quota_summary 两颗可编辑叙事原子。",
+          "domainEntities": [
+            "StageTitle",
+            "QuotaSummary"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.greeting"
+        }
+      },
+      {
+        "id": "eu_L3_rf_cmd_trigger",
+        "name": "全局命令检索框",
+        "level": "L3",
+        "parentId": "eu_L2_rf_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.search",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.muted",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_topbar"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "点击或使用 Ctrl/Cmd+K 打开全局命令面板，关闭后归还焦点。",
+          "domainEntities": [
+            "CommandPalette",
+            "KeyboardShortcut"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.cmd_trigger"
+        }
+      },
+      {
+        "id": "eu_L3_rf_top_actions",
+        "name": "主题布局与新建商机栏",
+        "level": "L3",
+        "parentId": "eu_L2_rf_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.accent",
+          "rf.accent-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_topbar"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换明暗、三套色板和三种布局，并打开新建商机表单。",
+          "domainEntities": [
+            "ThemeMode",
+            "ThemePalette",
+            "LayoutPreset",
+            "Opportunity"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.top_actions"
+        }
+      },
+      {
+        "id": "eu_L2_rf_kpi_strip",
+        "name": "销售业绩四联指标卡",
+        "level": "L2",
+        "parentId": "eu_L1_rf_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.kpi_strip",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface",
+          "rf.border",
+          "rf.ink",
+          "rf.muted",
+          "rf.cyan",
+          "rf.coral",
+          "rf.success",
+          "rf.font-mono",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_stage"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "用四枚精确字形滚轮显示赢单、管线价值、赢率与线索数，并给赢率配进度弧。",
+          "domainEntities": [
+            "WonRevenue",
+            "OpenPipeline",
+            "WinRate",
+            "LeadCount"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.kpi_strip"
+        }
+      },
+      {
+        "id": "eu_L2_rf_mid_band",
+        "name": "营收面积图与拨号台中区",
+        "level": "L2",
+        "parentId": "eu_L1_rf_stage",
+        "childrenIds": [
+          "eu_L3_rf_revenue_chart",
+          "eu_L3_rf_call_desk"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface",
+          "rf.border",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_stage"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组织营收趋势和客户外呼台两张可操作卡片。",
+          "domainEntities": [
+            "RevenuePanel",
+            "CallDesk"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.mid_band"
+        }
+      },
+      {
+        "id": "eu_L3_rf_revenue_chart",
+        "name": "营收与目标双线面积图卡",
+        "level": "L3",
+        "parentId": "eu_L2_rf_mid_band",
+        "childrenIds": [
+          "eu_L4_rf_rev_filter"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "rf.surface",
+          "rf.surface-elevated",
+          "rf.border",
+          "rf.ink",
+          "rf.muted",
+          "rf.cyan",
+          "rf.coral",
+          "rf.success",
+          "rf.font-mono",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_mid_band"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "比较实际闭单营收与目标，保留同一周期的汇总、双线面积图及 CSV 导出。",
+          "domainEntities": [
+            "RevenueSeries",
+            "RevenueTarget",
+            "RevenuePeriod"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "refract.revenue_chart",
+          "lockRationale": "营收图是销售总览的量化基准。锁定卡片整体几何位置和边界，保证双线面积图和周期控件在局部样式修改后仍可直接比较。"
+        }
+      },
+      {
+        "id": "eu_L4_rf_rev_filter",
+        "name": "营收周期分段与导出栏",
+        "level": "L4",
+        "parentId": "eu_L3_rf_revenue_chart",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.muted",
+          "rf.accent",
+          "rf.motion-ms"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_revenue_chart"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择 7D、30D 或 12M 以刷新营收曲线，并导出所选期间的 CSV。",
+          "domainEntities": [
+            "RevenuePeriod",
+            "CsvExport"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.rev_filter"
+        }
+      },
+      {
+        "id": "eu_L3_rf_call_desk",
+        "name": "客户外呼拨号台",
+        "level": "L3",
+        "parentId": "eu_L2_rf_mid_band",
+        "childrenIds": [
+          "eu_L4_rf_dialer_ctrl"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface",
+          "rf.border",
+          "rf.ink",
+          "rf.muted",
+          "rf.success",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_mid_band"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "展示当前联系人、商机与外呼进度，并联动联系人目录跳转。",
+          "domainEntities": [
+            "CustomerContact",
+            "SalesCall"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.call_desk"
+        }
+      },
+      {
+        "id": "eu_L4_rf_dialer_ctrl",
+        "name": "客户切换与通话控制条",
+        "level": "L4",
+        "parentId": "eu_L3_rf_call_desk",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.accent",
+          "rf.accent-ink",
+          "rf.success"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_call_desk"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换三位客户、开始或结束通话，并更新已完成通话数。",
+          "domainEntities": [
+            "ContactQueue",
+            "CallStatus",
+            "CompletedCallCount"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.dialer_ctrl"
+        }
+      },
+      {
+        "id": "eu_L2_rf_bottom_band",
+        "name": "重点商机与今日任务底区",
+        "level": "L2",
+        "parentId": "eu_L1_rf_stage",
+        "childrenIds": [
+          "eu_L3_rf_hot_deals",
+          "eu_L3_rf_today_tasks"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface",
+          "rf.border",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L1_rf_stage"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "把重点商机和今日待办并列呈现为销售行动区。",
+          "domainEntities": [
+            "Opportunity",
+            "SalesTask"
+          ],
+          "density": "editorial",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.bottom_band"
+        }
+      },
+      {
+        "id": "eu_L3_rf_hot_deals",
+        "name": "高意向重点商机卡",
+        "level": "L3",
+        "parentId": "eu_L2_rf_bottom_band",
+        "childrenIds": [
+          "eu_L4_rf_pipeline_route"
+        ],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.border",
+          "rf.ink",
+          "rf.muted",
+          "rf.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_bottom_band"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按赢单概率排序展示最高的三条商机、当前阶段和金额。",
+          "domainEntities": [
+            "Opportunity",
+            "WinProbability"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.hot_deals"
+        }
+      },
+      {
+        "id": "eu_L4_rf_pipeline_route",
+        "name": "进入商机管线入口",
+        "level": "L4",
+        "parentId": "eu_L3_rf_hot_deals",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L3_rf_hot_deals"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "从重点商机直接跳转到三列商机管线。",
+          "domainEntities": [
+            "WorkspaceRoute",
+            "SalesPipeline"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "refract.pipeline_route"
+        }
+      },
+      {
+        "id": "eu_L3_rf_today_tasks",
+        "name": "今日跟进任务勾选卡",
+        "level": "L3",
+        "parentId": "eu_L2_rf_bottom_band",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.ink",
+          "rf.muted",
+          "rf.accent",
+          "rf.coral"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L2_rf_bottom_band"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "勾选当日任务并同步全部任务的完成比例和侧栏未完成角标。",
+          "domainEntities": [
+            "SalesTask",
+            "CompletionProgress"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.today_tasks"
+        }
+      },
+      {
+        "id": "eu_L1_rf_dialog",
+        "name": "命令面板与新建商机弹窗",
+        "level": "L1",
+        "parentId": "eu_L0_rf_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.bg",
+          "rf.border",
+          "rf.ink",
+          "rf.muted",
+          "rf.accent",
+          "rf.accent-ink",
+          "rf.cyan",
+          "rf.coral",
+          "rf.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L0_rf_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "承载命令过滤和新建商机表单，保持双向 Tab 焦点循环与 Escape 返回。",
+          "domainEntities": [
+            "CommandPalette",
+            "OpportunityForm",
+            "FocusReturn"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "refract.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_rf_toast",
+        "name": "CRM 实时操作提示条",
+        "level": "L1",
+        "parentId": "eu_L0_rf_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rf.surface-elevated",
+          "rf.border",
+          "rf.ink",
+          "rf.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+            ],
+            "parentRefs": [
+              "eu_L0_rf_workspace"
+            ],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-01",
+              "V-01"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "以常驻礼貌级别实时状态区域反馈导出、通话记录和新建商机。",
+          "domainEntities": [
+            "ActionFeedback"
+          ],
+          "density": "ambient",
+          "visualPriority": "secondary",
+          "dataBindingKey": "refract.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "rf-collapse-dock",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_rf_rail_collapse",
+        "targetEuId": "eu_L1_rf_nav_dock",
+        "label": "点击折叠键将完整侧栏切换为磁吸图标栏。",
+        "evidenceRef": "ev-refract-master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L3_rf_rail_collapse\"]",
+              "action": "click",
+              "expectAttr": "data-collapsed",
+              "expectAttrValue": "true"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "rf-open-sales-pipeline",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L4_rf_route_pipeline",
+        "targetEuId": "eu_L1_rf_stage",
+        "label": "点选侧栏商机管线，主舞台显示三个销售阶段。",
+        "evidenceRef": "ev-refract-master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L4_rf_route_pipeline\"]",
+              "action": "click",
+              "expectAttr": "data-state",
+              "expectAttrValue": "pipeline",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "rf-filter-revenue-period",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L4_rf_rev_filter",
+        "targetEuId": "eu_L3_rf_revenue_chart",
+        "label": "将营收周期从 12M 切到 30D 并刷新图表与汇总。",
+        "evidenceRef": "ev-refract-master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rf-revenue-filters button[role=\"tab\"]:nth-of-type(2)",
+              "action": "click",
+              "expectAttr": "data-range",
+              "expectAttrValue": "30D",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "rf-open-command-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_rf_cmd_trigger",
+        "targetEuId": "eu_L1_rf_dialog",
+        "label": "点击命令检索入口打开可即时过滤的命令面板。",
+        "evidenceRef": "ev-refract-master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rf-cmd-trigger",
+              "action": "click",
+              "expectAttr": "data-state",
+              "expectAttrValue": "open"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "rf-restore-command-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_rf_dialog",
+        "targetEuId": "eu_L3_rf_cmd_trigger",
+        "label": "在命令输入框按 Escape 关闭弹窗并将焦点归还命令入口。",
+        "evidenceRef": "ev-refract-master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rf-cmd-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#rf-command-input",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "data-focused",
+              "expectAttrValue": "true"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "rf.bg": {
+          "atomId": "rf.bg",
+          "name": "工作区背景深色",
+          "cssVar": "--rf-bg",
+          "value": {
+            "dark": "#221814",
+            "light": "#F5EFE9",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#101D25",
+                "light": "#ECF5F7"
+              },
+              "linen-coral": {
+                "dark": "#291E21",
+                "light": "#F9EEEA"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_stage",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.bg-slat": {
+          "atomId": "rf.bg-slat",
+          "name": "光影百叶亮端色",
+          "cssVar": "--rf-bg-slat",
+          "value": {
+            "dark": "#4F3A2D",
+            "light": "#EAD5C5",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#305668",
+                "light": "#CAE4EB"
+              },
+              "linen-coral": {
+                "dark": "#59403E",
+                "light": "#EED2CB"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rf_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.surface": {
+          "atomId": "rf.surface",
+          "name": "液态玻璃卡片底色",
+          "cssVar": "--rf-surface",
+          "value": {
+            "dark": "rgba(34, 27, 24, 0.86)",
+            "light": "#FFFDFB",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "rgba(17, 33, 43, 0.90)",
+                "light": "#F9FDFF"
+              },
+              "linen-coral": {
+                "dark": "rgba(42, 30, 33, 0.91)",
+                "light": "#FFFDFB"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rf_topbar",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_call_desk",
+            "eu_L2_rf_bottom_band"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.surface-elevated": {
+          "atomId": "rf.surface-elevated",
+          "name": "抬升交互面色",
+          "cssVar": "--rf-surface-elevated",
+          "value": {
+            "dark": "#3B2D27",
+            "light": "#F5E9DF",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#223E4D",
+                "light": "#E0EFF4"
+              },
+              "linen-coral": {
+                "dark": "#462F34",
+                "light": "#F6E7E3"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rf_route_dock",
+            "eu_L4_rf_route_tasks",
+            "eu_L4_rf_route_leads",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_profile_row",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L3_rf_top_actions",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L3_rf_hot_deals",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.border": {
+          "atomId": "rf.border",
+          "name": "玻璃卡片细边线",
+          "cssVar": "--rf-border",
+          "value": {
+            "dark": "#73584B",
+            "light": "#CFB4A6",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#527587",
+                "light": "#A5C1CF"
+              },
+              "linen-coral": {
+                "dark": "#78585D",
+                "light": "#D3B5B2"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rf_topbar",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_call_desk",
+            "eu_L2_rf_bottom_band",
+            "eu_L3_rf_hot_deals",
+            "eu_L1_rf_dialog",
+            "eu_L1_rf_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.ink": {
+          "atomId": "rf.ink",
+          "name": "主文字墨色",
+          "cssVar": "--rf-ink",
+          "value": {
+            "dark": "#F7F3EF",
+            "light": "#1F1714",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#EEF8FC",
+                "light": "#152630"
+              },
+              "linen-coral": {
+                "dark": "#FCF2F0",
+                "light": "#291B20"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_brand_head",
+            "eu_L3_rf_rail_collapse",
+            "eu_L2_rf_route_dock",
+            "eu_L4_rf_route_overview",
+            "eu_L4_rf_route_inbox",
+            "eu_L4_rf_route_calendar",
+            "eu_L4_rf_route_tasks",
+            "eu_L4_rf_route_pipeline",
+            "eu_L4_rf_route_leads",
+            "eu_L4_rf_route_contacts",
+            "eu_L4_rf_route_quotes",
+            "eu_L4_rf_route_reports",
+            "eu_L3_rf_profile_row",
+            "eu_L1_rf_stage",
+            "eu_L3_rf_greeting",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L3_rf_top_actions",
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L3_rf_call_desk",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L3_rf_hot_deals",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog",
+            "eu_L1_rf_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.muted": {
+          "atomId": "rf.muted",
+          "name": "次级文字墨色",
+          "cssVar": "--rf-muted",
+          "value": {
+            "dark": "#D7C6BA",
+            "light": "#60473E",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#C8DCE5",
+                "light": "#365464"
+              },
+              "linen-coral": {
+                "dark": "#E0C8C2",
+                "light": "#604248"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_brand_head",
+            "eu_L3_rf_grp_workspace",
+            "eu_L3_rf_grp_sales",
+            "eu_L3_rf_grp_insights",
+            "eu_L2_rf_sidebar_footer",
+            "eu_L3_rf_profile_row",
+            "eu_L3_rf_greeting",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L3_rf_call_desk",
+            "eu_L3_rf_hot_deals",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.accent": {
+          "atomId": "rf.accent",
+          "name": "当前色板强调色",
+          "cssVar": "--rf-accent",
+          "value": {
+            "dark": "#FF9B7B",
+            "light": "#983A23",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#8BDEFA",
+                "light": "#075773"
+              },
+              "linen-coral": {
+                "dark": "#FFA48E",
+                "light": "#873A46"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rf_brand_prism",
+            "eu_L3_rf_rail_collapse",
+            "eu_L2_rf_route_dock",
+            "eu_L4_rf_route_overview",
+            "eu_L4_rf_route_inbox",
+            "eu_L4_rf_route_calendar",
+            "eu_L4_rf_route_pipeline",
+            "eu_L4_rf_route_contacts",
+            "eu_L4_rf_route_quotes",
+            "eu_L4_rf_route_reports",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_top_actions",
+            "eu_L4_rf_rev_filter",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.accent-ink": {
+          "atomId": "rf.accent-ink",
+          "name": "强调面反色文字",
+          "cssVar": "--rf-accent-ink",
+          "value": {
+            "dark": "#221814",
+            "light": "#FFFFFF",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#10242D",
+                "light": "#FFFFFF"
+              },
+              "linen-coral": {
+                "dark": "#2A1C20",
+                "light": "#FFFFFF"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rf_brand_prism",
+            "eu_L4_rf_route_inbox",
+            "eu_L3_rf_top_actions",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.cyan": {
+          "atomId": "rf.cyan",
+          "name": "左青光学内晕与目标线",
+          "cssVar": "--rf-cyan",
+          "value": {
+            "dark": "#38BDF8",
+            "light": "#08647C",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#6EDBFF",
+                "light": "#086078"
+              },
+              "linen-coral": {
+                "dark": "#8AD6DF",
+                "light": "#08617A"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L3_rf_quota_card",
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.coral": {
+          "atomId": "rf.coral",
+          "name": "右珊瑚光学内晕与营收线",
+          "cssVar": "--rf-coral",
+          "value": {
+            "dark": "#FF6B3D",
+            "light": "#A53C25",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#FF8D75",
+                "light": "#9C402F"
+              },
+              "linen-coral": {
+                "dark": "#FF8B75",
+                "light": "#A0403E"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L3_rf_brand_prism",
+            "eu_L3_rf_quota_card",
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.success": {
+          "atomId": "rf.success",
+          "name": "正向指标与通话状态色",
+          "cssVar": "--rf-success",
+          "value": {
+            "dark": "#83E6AC",
+            "light": "#175C3A",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#85E5BE",
+                "light": "#155B44"
+              },
+              "linen-coral": {
+                "dark": "#99E5B1",
+                "light": "#215C3C"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_call_desk",
+            "eu_L4_rf_dialer_ctrl"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.dock-bg": {
+          "atomId": "rf.dock-bg",
+          "name": "磁吸侧栏折光表面",
+          "cssVar": "--rf-dock-bg",
+          "value": {
+            "dark": "rgba(41, 29, 24, 0.94)",
+            "light": "#FFF6EE",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "rgba(18, 36, 46, 0.95)",
+                "light": "#F1F9FB"
+              },
+              "linen-coral": {
+                "dark": "rgba(47, 32, 36, 0.95)",
+                "light": "#FFF5F1"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_sidebar_footer"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.dock-border": {
+          "atomId": "rf.dock-border",
+          "name": "磁吸侧栏外边线",
+          "cssVar": "--rf-dock-border",
+          "value": {
+            "dark": "#836655",
+            "light": "#CAAB9C",
+            "palettes": {
+              "cyan-quartz": {
+                "dark": "#527D90",
+                "light": "#A6C5D1"
+              },
+              "linen-coral": {
+                "dark": "#886668",
+                "light": "#CFB0AF"
+              }
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_route_dock",
+            "eu_L2_rf_sidebar_footer"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "rf.font-sans": {
+          "atomId": "rf.font-sans",
+          "name": "工作台界面字体",
+          "cssVar": "--rf-font-sans",
+          "value": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rf_workspace",
+            "eu_L3_rf_greeting"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.font-mono": {
+          "atomId": "rf.font-mono",
+          "name": "数字与期间标签等宽字体",
+          "cssVar": "--rf-font-mono",
+          "value": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rf_grp_workspace",
+            "eu_L3_rf_grp_sales",
+            "eu_L3_rf_grp_insights",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_profile_row",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L2_rf_kpi_strip",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_hot_deals"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "rf.radius-card": {
+          "atomId": "rf.radius-card",
+          "name": "液态玻璃卡片圆角",
+          "cssVar": "--rf-radius-card",
+          "value": 20,
+          "unit": "px",
+          "usedBy": [
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_topbar",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L3_rf_call_desk",
+            "eu_L2_rf_bottom_band",
+            "eu_L1_rf_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.radius-pill": {
+          "atomId": "rf.radius-pill",
+          "name": "配额与状态胶囊圆角",
+          "cssVar": "--rf-radius-pill",
+          "value": 999,
+          "unit": "px",
+          "usedBy": [
+            "eu_L3_rf_quota_card",
+            "eu_L1_rf_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "rf.ease": {
+          "atomId": "rf.ease",
+          "name": "布局与玻璃过渡缓动",
+          "cssVar": "--rf-ease",
+          "value": "cubic-bezier(0.18, 0.82, 0.24, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.motion-ms": {
+          "atomId": "rf.motion-ms",
+          "name": "布局 FLIP 与玻璃过渡时长",
+          "cssVar": "--rf-motion-ms",
+          "value": 360,
+          "unit": "ms",
+          "usedBy": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_route_dock",
+            "eu_L1_rf_stage",
+            "eu_L4_rf_rev_filter"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/refract-crm-workspace/refract-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "rf.narrative.stage_title": {
+          "atomId": "rf.narrative.stage_title",
+          "name": "销售总览主标题",
+          "cssVar": null,
+          "value": "Refract Revenue Pipeline",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rf_greeting"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_06_refract-dual.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "rf.narrative.quota_summary": {
+          "atomId": "rf.narrative.quota_summary",
+          "name": "销售总览季度配额摘要",
+          "cssVar": null,
+          "value": "Q4 quota 92% · $386k closed of $420k target",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rf_greeting"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_06_refract-dual.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-batch2-full-upgrade",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "ev-refract-master": {
+          "atomId": "ev-refract-master",
+          "sourceRef": "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:0086b96bdecbb0c6e9dcdef2509099efef6bf607b1dbee1d61a9718acd57e77e",
+          "usedBy": [
+            "eu_L0_rf_workspace"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "B2B 销售营收运营与客户关系管理",
+      "audience": "负责配额、商机推进和客户跟进的销售主管与销售团队",
+      "narrativeArc": [
+        "棱镜品牌和配额进度确立 Q4 销售态势，九条磁吸路由直达对应工作视图。",
+        "总览以四枚精确字形指标交代赢单、开放管线、赢率和线索新增。",
+        "锁区营收图以实线、虚线和面积层对照闭单与目标，拨号台处理当前联系人及通话记录。",
+        "商机阶段和任务队列承接当天动作，未读、待定级和待办数量回流侧栏。",
+        "命令检索与新建商机共用键盘弹窗，三种布局按当前工作任务调整舞台重心。"
+      ],
+      "artDirectionThesis": "以暖棕百叶光影、玻璃卡片左青右珊瑚内晕和指针光斑还原 Refract 的液态折光。三套色板各有深浅模式，主舞台在管线、聚焦与紧凑布局间通过 WAAPI FLIP 真实迁移。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 4,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L1_rf_nav_dock",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "sales_route_dock"
+        },
+        {
+          "slotEuId": "eu_L2_rf_kpi_strip",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "pipeline_kpi_readouts"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:bd8e0dc9486a4debddb3429801781d3d6979537d9dba902ba5fa9d83018580af",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "v34-refract-crm/7ee2a0e0-e1ec-4d08-bc2e-18676a87f1a7@sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+    "observedAt": "2026-12-02T11:41:30.660Z",
+    "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
+    "artifactHash": "sha256:bd8e0dc9486a4debddb3429801781d3d6979537d9dba902ba5fa9d83018580af",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_rf_dialog",
+        "eu_L1_rf_stage",
+        "eu_L1_rf_toast",
+        "eu_L2_rf_bottom_band",
+        "eu_L2_rf_kpi_strip",
+        "eu_L2_rf_mid_band",
+        "eu_L2_rf_topbar",
+        "eu_L3_rf_brand_prism",
+        "eu_L3_rf_call_desk",
+        "eu_L3_rf_cmd_trigger",
+        "eu_L3_rf_greeting",
+        "eu_L3_rf_hot_deals",
+        "eu_L3_rf_profile_row",
+        "eu_L3_rf_quota_card",
+        "eu_L3_rf_rail_collapse",
+        "eu_L3_rf_today_tasks",
+        "eu_L3_rf_top_actions",
+        "eu_L4_rf_dialer_ctrl",
+        "eu_L4_rf_pipeline_route"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rf_workspace",
+          "eu_L1_rf_nav_dock",
+          "eu_L2_rf_brand_head",
+          "eu_L3_rf_brand_prism",
+          "eu_L3_rf_rail_collapse",
+          "eu_L2_rf_route_dock",
+          "eu_L3_rf_grp_workspace",
+          "eu_L4_rf_route_overview",
+          "eu_L4_rf_route_inbox",
+          "eu_L4_rf_route_calendar",
+          "eu_L4_rf_route_tasks",
+          "eu_L3_rf_grp_sales",
+          "eu_L4_rf_route_pipeline",
+          "eu_L4_rf_route_leads",
+          "eu_L4_rf_route_contacts",
+          "eu_L4_rf_route_quotes",
+          "eu_L3_rf_grp_insights",
+          "eu_L4_rf_route_reports",
+          "eu_L2_rf_sidebar_footer",
+          "eu_L3_rf_quota_card",
+          "eu_L3_rf_profile_row",
+          "eu_L1_rf_stage",
+          "eu_L2_rf_topbar",
+          "eu_L3_rf_greeting",
+          "eu_L3_rf_cmd_trigger",
+          "eu_L3_rf_top_actions",
+          "eu_L2_rf_kpi_strip",
+          "eu_L2_rf_mid_band",
+          "eu_L3_rf_revenue_chart",
+          "eu_L4_rf_rev_filter",
+          "eu_L3_rf_call_desk",
+          "eu_L4_rf_dialer_ctrl",
+          "eu_L2_rf_bottom_band",
+          "eu_L3_rf_hot_deals",
+          "eu_L4_rf_pipeline_route",
+          "eu_L3_rf_today_tasks",
+          "eu_L1_rf_dialog",
+          "eu_L1_rf_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 135,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rf-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-bg-slat": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(79, 58, 45)"
+          },
+          "--rf-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+          },
+          "--rf-surface-elevated": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(59, 45, 39)"
+          },
+          "--rf-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(115, 88, 75)"
+          },
+          "--rf-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(247, 243, 239)"
+          },
+          "--rf-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(215, 198, 186)"
+          },
+          "--rf-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 155, 123)"
+          },
+          "--rf-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-cyan": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(56, 189, 248)"
+          },
+          "--rf-coral": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 107, 61)"
+          },
+          "--rf-success": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 230, 172)"
+          },
+          "--rf-dock-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+          },
+          "--rf-dock-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 102, 85)"
+          },
+          "--rf-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+          },
+          "--rf-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+          },
+          "--rf-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--rf-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--rf-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.18, 0.82, 0.24, 1)"
+          },
+          "--rf-motion-ms": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "360ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rf_workspace",
+          "eu_L1_rf_nav_dock",
+          "eu_L2_rf_brand_head",
+          "eu_L3_rf_brand_prism",
+          "eu_L3_rf_rail_collapse",
+          "eu_L2_rf_route_dock",
+          "eu_L3_rf_grp_workspace",
+          "eu_L4_rf_route_overview",
+          "eu_L4_rf_route_inbox",
+          "eu_L4_rf_route_calendar",
+          "eu_L4_rf_route_tasks",
+          "eu_L3_rf_grp_sales",
+          "eu_L4_rf_route_pipeline",
+          "eu_L4_rf_route_leads",
+          "eu_L4_rf_route_contacts",
+          "eu_L4_rf_route_quotes",
+          "eu_L3_rf_grp_insights",
+          "eu_L4_rf_route_reports",
+          "eu_L2_rf_sidebar_footer",
+          "eu_L3_rf_quota_card",
+          "eu_L3_rf_profile_row",
+          "eu_L1_rf_stage",
+          "eu_L2_rf_topbar",
+          "eu_L3_rf_greeting",
+          "eu_L3_rf_cmd_trigger",
+          "eu_L3_rf_top_actions",
+          "eu_L2_rf_kpi_strip",
+          "eu_L2_rf_mid_band",
+          "eu_L3_rf_revenue_chart",
+          "eu_L4_rf_rev_filter",
+          "eu_L3_rf_call_desk",
+          "eu_L4_rf_dialer_ctrl",
+          "eu_L2_rf_bottom_band",
+          "eu_L3_rf_hot_deals",
+          "eu_L4_rf_pipeline_route",
+          "eu_L3_rf_today_tasks",
+          "eu_L1_rf_dialog",
+          "eu_L1_rf_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 117,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rf-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-bg-slat": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(79, 58, 45)"
+          },
+          "--rf-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+          },
+          "--rf-surface-elevated": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(59, 45, 39)"
+          },
+          "--rf-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(115, 88, 75)"
+          },
+          "--rf-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(247, 243, 239)"
+          },
+          "--rf-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(215, 198, 186)"
+          },
+          "--rf-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 155, 123)"
+          },
+          "--rf-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-cyan": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(56, 189, 248)"
+          },
+          "--rf-coral": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 107, 61)"
+          },
+          "--rf-success": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 230, 172)"
+          },
+          "--rf-dock-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+          },
+          "--rf-dock-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 102, 85)"
+          },
+          "--rf-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+          },
+          "--rf-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+          },
+          "--rf-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--rf-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--rf-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.18, 0.82, 0.24, 1)"
+          },
+          "--rf-motion-ms": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "360ms"
+          }
+        },
+        "occludedTextEuIds": [
+          "eu_L0_rf_workspace"
+        ]
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rf_workspace",
+          "eu_L1_rf_nav_dock",
+          "eu_L2_rf_brand_head",
+          "eu_L3_rf_brand_prism",
+          "eu_L3_rf_rail_collapse",
+          "eu_L2_rf_route_dock",
+          "eu_L3_rf_grp_workspace",
+          "eu_L4_rf_route_overview",
+          "eu_L4_rf_route_inbox",
+          "eu_L4_rf_route_calendar",
+          "eu_L4_rf_route_tasks",
+          "eu_L3_rf_grp_sales",
+          "eu_L4_rf_route_pipeline",
+          "eu_L4_rf_route_leads",
+          "eu_L4_rf_route_contacts",
+          "eu_L4_rf_route_quotes",
+          "eu_L3_rf_grp_insights",
+          "eu_L4_rf_route_reports",
+          "eu_L2_rf_sidebar_footer",
+          "eu_L3_rf_quota_card",
+          "eu_L3_rf_profile_row",
+          "eu_L1_rf_stage",
+          "eu_L2_rf_topbar",
+          "eu_L3_rf_greeting",
+          "eu_L3_rf_cmd_trigger",
+          "eu_L3_rf_top_actions",
+          "eu_L2_rf_kpi_strip",
+          "eu_L2_rf_mid_band",
+          "eu_L3_rf_revenue_chart",
+          "eu_L4_rf_rev_filter",
+          "eu_L3_rf_call_desk",
+          "eu_L4_rf_dialer_ctrl",
+          "eu_L2_rf_bottom_band",
+          "eu_L3_rf_hot_deals",
+          "eu_L4_rf_pipeline_route",
+          "eu_L3_rf_today_tasks",
+          "eu_L1_rf_dialog",
+          "eu_L1_rf_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 120,
+        "interactiveControlCount": 29,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rf-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-bg-slat": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(79, 58, 45)"
+          },
+          "--rf-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+          },
+          "--rf-surface-elevated": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(59, 45, 39)"
+          },
+          "--rf-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(115, 88, 75)"
+          },
+          "--rf-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(247, 243, 239)"
+          },
+          "--rf-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(215, 198, 186)"
+          },
+          "--rf-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 155, 123)"
+          },
+          "--rf-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(34, 24, 20)"
+          },
+          "--rf-cyan": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(56, 189, 248)"
+          },
+          "--rf-coral": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 107, 61)"
+          },
+          "--rf-success": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 230, 172)"
+          },
+          "--rf-dock-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+          },
+          "--rf-dock-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(131, 102, 85)"
+          },
+          "--rf-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+          },
+          "--rf-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+          },
+          "--rf-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--rf-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--rf-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.18, 0.82, 0.24, 1)"
+          },
+          "--rf-motion-ms": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "360ms"
+          }
+        },
+        "occludedTextEuIds": [
+          "eu_L0_rf_workspace",
+          "eu_L3_rf_brand_prism"
+        ]
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "rf-collapse-dock",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "rf-open-sales-pipeline",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "rf-filter-revenue-period",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "rf-open-command-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "rf-restore-command-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 2,
+          "stepsPassed": 2
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_rf_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_rf_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L1_rf_stage",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L1_rf_stage",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.700000000000045
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 900,
+        "headerHeight": 67.296875,
+        "headerRatio": 0.07477430555555556,
+        "firstFoldDocRatio": 1,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1119,
+        "headerHeight": 104.171875,
+        "headerRatio": 0.1017303466796875,
+        "firstFoldDocRatio": 1.0927734375,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 2014,
+        "headerHeight": 192.171875,
+        "headerRatio": 0.22769179502369669,
+        "firstFoldDocRatio": 2.3862559241706163,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 92,
+      "minObservedRatio": 6.429315890195896,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 900,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rf_route_dock",
+            "rect": {
+              "x": 31,
+              "y": 93,
+              "width": 196,
+              "height": 470.17
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rf_revenue_chart",
+            "rect": {
+              "x": 254,
+              "y": 230.48,
+              "width": 754.75,
+              "height": 344.22
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:24d072278dc48620cbc56c8c810b6dde475b5cd1c5c4d4b89aa5fc7cf6488ca0"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1119,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rf_route_dock",
+            "rect": {
+              "x": 17,
+              "y": 116,
+              "width": 164.72,
+              "height": 400
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rf_revenue_chart",
+            "rect": {
+              "x": 198.72,
+              "y": 386.55,
+              "width": 357.25,
+              "height": 406
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:f160096c533b4cb42369d188e23daa21f8f018871f0ce139eaf4bfface39f343"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 2014,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rf_route_dock",
+            "rect": {
+              "x": 19,
+              "y": 76.3,
+              "width": 210.69,
+              "height": 42
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rf_revenue_chart",
+            "rect": {
+              "x": 10,
+              "y": 852.22,
+              "width": 370,
+              "height": 378.22
+            },
+            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:a7c0ea90f5efdd0de6193116f2ebf2e0454bd3c225d1ea5c397f64f28beedc8b"
+      }
+    ],
+    "observationHash": "sha256:b55819dcf8881cfb139445f494dbaa0881bcefcb5fe90c983069b00e1752e18f",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:92d10ed2dad15de360ce33830663fa2d7237b139637557415c412cbc4d655123",
+      "signature": "GCz5ZnZtbVZ05yoXGxPBLpoPhrlthu1V1VJvKXno-anT6ehCMll-3pSKdjfx-KIQXMdZRHOhAvRx13y8hRd8DQ",
+      "signedAt": "2026-12-02T11:41:30.660Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-02T11:41:30.660Z",
+    "projectId": "v34-refract-crm",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
+    "artifactHash": "sha256:bd8e0dc9486a4debddb3429801781d3d6979537d9dba902ba5fa9d83018580af",
+    "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=4/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=2",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:ae5434a6a8008bcf3ee66f72d5438b61d681365a574209b3f5b801d02507ba2f",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.07477430555555556/0.1, doc_ratio=1/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 92 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:b55819dcf8881cfb139445f494dbaa0881bcefcb5fe90c983069b00e1752e18f",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:92d10ed2dad15de360ce33830663fa2d7237b139637557415c412cbc4d655123",
+      "signature": "GCz5ZnZtbVZ05yoXGxPBLpoPhrlthu1V1VJvKXno-anT6ehCMll-3pSKdjfx-KIQXMdZRHOhAvRx13y8hRd8DQ",
+      "signedAt": "2026-12-02T11:41:30.660Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:8d7b416168e87a9fda82733338aceeb83035019c4424616c28594d743575adf3",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:8d7b416168e87a9fda82733338aceeb83035019c4424616c28594d743575adf3",
+      "signature": "TfBNFhcX1CTt4pfzvgAFWRU9EA5SNCZ0W6x6kfC6tnbP4B0T19Jww5voFHHQrwTYCbLprVRNYRW18fm7r7TPCA",
+      "signedAt": "2026-12-02T11:41:36.839Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:0cb46360cf69e636cadbab2fa881ad806b9af8798b5f3e17a02285520fd75d2f",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "v34-refract-crm/dec15008-5f31-493b-a557-3032907d8bcb@sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+      "observedAt": "2026-12-02T11:41:38.995Z",
+      "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
+      "artifactHash": "sha256:0cb46360cf69e636cadbab2fa881ad806b9af8798b5f3e17a02285520fd75d2f",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_rf_dialog",
+          "eu_L1_rf_stage",
+          "eu_L1_rf_toast",
+          "eu_L2_rf_bottom_band",
+          "eu_L2_rf_kpi_strip",
+          "eu_L2_rf_mid_band",
+          "eu_L2_rf_topbar",
+          "eu_L3_rf_brand_prism",
+          "eu_L3_rf_call_desk",
+          "eu_L3_rf_cmd_trigger",
+          "eu_L3_rf_greeting",
+          "eu_L3_rf_hot_deals",
+          "eu_L3_rf_profile_row",
+          "eu_L3_rf_quota_card",
+          "eu_L3_rf_rail_collapse",
+          "eu_L3_rf_today_tasks",
+          "eu_L3_rf_top_actions",
+          "eu_L4_rf_dialer_ctrl",
+          "eu_L4_rf_pipeline_route"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_brand_head",
+            "eu_L3_rf_brand_prism",
+            "eu_L3_rf_rail_collapse",
+            "eu_L2_rf_route_dock",
+            "eu_L3_rf_grp_workspace",
+            "eu_L4_rf_route_overview",
+            "eu_L4_rf_route_inbox",
+            "eu_L4_rf_route_calendar",
+            "eu_L4_rf_route_tasks",
+            "eu_L3_rf_grp_sales",
+            "eu_L4_rf_route_pipeline",
+            "eu_L4_rf_route_leads",
+            "eu_L4_rf_route_contacts",
+            "eu_L4_rf_route_quotes",
+            "eu_L3_rf_grp_insights",
+            "eu_L4_rf_route_reports",
+            "eu_L2_rf_sidebar_footer",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_profile_row",
+            "eu_L1_rf_stage",
+            "eu_L2_rf_topbar",
+            "eu_L3_rf_greeting",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L3_rf_top_actions",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L3_rf_call_desk",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L2_rf_bottom_band",
+            "eu_L3_rf_hot_deals",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog",
+            "eu_L1_rf_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 135,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rf-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-bg-slat": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(79, 58, 45)"
+            },
+            "--rf-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            },
+            "--rf-surface-elevated": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(59, 45, 39)"
+            },
+            "--rf-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(115, 88, 75)"
+            },
+            "--rf-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(247, 243, 239)"
+            },
+            "--rf-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(215, 198, 186)"
+            },
+            "--rf-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 155, 123)"
+            },
+            "--rf-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-cyan": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(56, 189, 248)"
+            },
+            "--rf-coral": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 107, 61)"
+            },
+            "--rf-success": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 230, 172)"
+            },
+            "--rf-dock-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            },
+            "--rf-dock-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 102, 85)"
+            },
+            "--rf-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+            },
+            "--rf-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+            },
+            "--rf-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--rf-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--rf-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.18, .82, .24, 1)"
+            },
+            "--rf-motion-ms": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".36s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_brand_head",
+            "eu_L3_rf_brand_prism",
+            "eu_L3_rf_rail_collapse",
+            "eu_L2_rf_route_dock",
+            "eu_L3_rf_grp_workspace",
+            "eu_L4_rf_route_overview",
+            "eu_L4_rf_route_inbox",
+            "eu_L4_rf_route_calendar",
+            "eu_L4_rf_route_tasks",
+            "eu_L3_rf_grp_sales",
+            "eu_L4_rf_route_pipeline",
+            "eu_L4_rf_route_leads",
+            "eu_L4_rf_route_contacts",
+            "eu_L4_rf_route_quotes",
+            "eu_L3_rf_grp_insights",
+            "eu_L4_rf_route_reports",
+            "eu_L2_rf_sidebar_footer",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_profile_row",
+            "eu_L1_rf_stage",
+            "eu_L2_rf_topbar",
+            "eu_L3_rf_greeting",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L3_rf_top_actions",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L3_rf_call_desk",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L2_rf_bottom_band",
+            "eu_L3_rf_hot_deals",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog",
+            "eu_L1_rf_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 117,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rf-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-bg-slat": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(79, 58, 45)"
+            },
+            "--rf-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            },
+            "--rf-surface-elevated": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(59, 45, 39)"
+            },
+            "--rf-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(115, 88, 75)"
+            },
+            "--rf-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(247, 243, 239)"
+            },
+            "--rf-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(215, 198, 186)"
+            },
+            "--rf-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 155, 123)"
+            },
+            "--rf-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-cyan": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(56, 189, 248)"
+            },
+            "--rf-coral": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 107, 61)"
+            },
+            "--rf-success": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 230, 172)"
+            },
+            "--rf-dock-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            },
+            "--rf-dock-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 102, 85)"
+            },
+            "--rf-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+            },
+            "--rf-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+            },
+            "--rf-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--rf-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--rf-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.18, .82, .24, 1)"
+            },
+            "--rf-motion-ms": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".36s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rf_workspace",
+            "eu_L1_rf_nav_dock",
+            "eu_L2_rf_brand_head",
+            "eu_L3_rf_brand_prism",
+            "eu_L3_rf_rail_collapse",
+            "eu_L2_rf_route_dock",
+            "eu_L3_rf_grp_workspace",
+            "eu_L4_rf_route_overview",
+            "eu_L4_rf_route_inbox",
+            "eu_L4_rf_route_calendar",
+            "eu_L4_rf_route_tasks",
+            "eu_L3_rf_grp_sales",
+            "eu_L4_rf_route_pipeline",
+            "eu_L4_rf_route_leads",
+            "eu_L4_rf_route_contacts",
+            "eu_L4_rf_route_quotes",
+            "eu_L3_rf_grp_insights",
+            "eu_L4_rf_route_reports",
+            "eu_L2_rf_sidebar_footer",
+            "eu_L3_rf_quota_card",
+            "eu_L3_rf_profile_row",
+            "eu_L1_rf_stage",
+            "eu_L2_rf_topbar",
+            "eu_L3_rf_greeting",
+            "eu_L3_rf_cmd_trigger",
+            "eu_L3_rf_top_actions",
+            "eu_L2_rf_kpi_strip",
+            "eu_L2_rf_mid_band",
+            "eu_L3_rf_revenue_chart",
+            "eu_L4_rf_rev_filter",
+            "eu_L3_rf_call_desk",
+            "eu_L4_rf_dialer_ctrl",
+            "eu_L2_rf_bottom_band",
+            "eu_L3_rf_hot_deals",
+            "eu_L4_rf_pipeline_route",
+            "eu_L3_rf_today_tasks",
+            "eu_L1_rf_dialog",
+            "eu_L1_rf_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 120,
+          "interactiveControlCount": 29,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rf-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-bg-slat": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(79, 58, 45)"
+            },
+            "--rf-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            },
+            "--rf-surface-elevated": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(59, 45, 39)"
+            },
+            "--rf-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(115, 88, 75)"
+            },
+            "--rf-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(247, 243, 239)"
+            },
+            "--rf-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(215, 198, 186)"
+            },
+            "--rf-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 155, 123)"
+            },
+            "--rf-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(34, 24, 20)"
+            },
+            "--rf-cyan": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(56, 189, 248)"
+            },
+            "--rf-coral": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 107, 61)"
+            },
+            "--rf-success": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 230, 172)"
+            },
+            "--rf-dock-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            },
+            "--rf-dock-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(131, 102, 85)"
+            },
+            "--rf-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI Variable\", \"Inter\", system-ui, sans-serif"
+            },
+            "--rf-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", \"Cascadia Code\", ui-monospace, monospace"
+            },
+            "--rf-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--rf-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--rf-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.18, .82, .24, 1)"
+            },
+            "--rf-motion-ms": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".36s"
+            }
+          },
+          "occludedTextEuIds": [
+            "eu_L3_rf_brand_prism"
+          ]
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "rf-collapse-dock",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "rf-open-sales-pipeline",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "rf-filter-revenue-period",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "rf-open-command-dialog",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "rf-restore-command-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 2,
+            "stepsPassed": 2
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_rf_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_rf_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L1_rf_stage",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L1_rf_stage",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.700000000000045
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 900,
+          "headerHeight": 67.296875,
+          "headerRatio": 0.07477430555555556,
+          "firstFoldDocRatio": 1,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1204,
+          "headerHeight": 104.171875,
+          "headerRatio": 0.1017303466796875,
+          "firstFoldDocRatio": 1.17578125,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 2014,
+          "headerHeight": 192.171875,
+          "headerRatio": 0.22769179502369669,
+          "firstFoldDocRatio": 2.3862559241706163,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 92,
+        "minObservedRatio": 6.429315890195896,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 900,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rf_route_dock",
+              "rect": {
+                "x": 31,
+                "y": 93,
+                "width": 196,
+                "height": 470.17
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rf_revenue_chart",
+              "rect": {
+                "x": 254,
+                "y": 230.48,
+                "width": 754.75,
+                "height": 344.22
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:24d072278dc48620cbc56c8c810b6dde475b5cd1c5c4d4b89aa5fc7cf6488ca0"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1138,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rf_route_dock",
+              "rect": {
+                "x": 17,
+                "y": 116,
+                "width": 164.81,
+                "height": 400
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rf_revenue_chart",
+              "rect": {
+                "x": 198.81,
+                "y": 386.55,
+                "width": 357.19,
+                "height": 406
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:e64a7de20c5710aebc75afd501191c76b06f2cc218a814c8b04ae65abfa26615"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 2014,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rf_route_dock",
+              "rect": {
+                "x": 19,
+                "y": 76.3,
+                "width": 210.75,
+                "height": 42
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rf_revenue_chart",
+              "rect": {
+                "x": 10,
+                "y": 852.22,
+                "width": 370,
+                "height": 378.22
+              },
+              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:7f309b719a064f73edeee62178cd7c906d1471f7983ecfbe8c38f808c8d83a5f"
+        }
+      ],
+      "observationHash": "sha256:20a93c2cb9eff1981b91931d318daef6ea916c3fe816138f33e2c7b333bc164a",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:e37c231e416515166789efa8760d6d384a80ba64fb73fb336e5f52d62785ef53",
+        "signature": "n8bOYEoqvw7JXvK6lDtPnP23AvqjX03ZtdxmDuopaPJkAl6lOq_ycZp3VqQQg0pdQaAQxRSPUC0b487gpWvxDA",
+        "signedAt": "2026-12-02T11:41:38.995Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-02T11:41:38.995Z",
+      "projectId": "v34-refract-crm",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
+      "artifactHash": "sha256:0cb46360cf69e636cadbab2fa881ad806b9af8798b5f3e17a02285520fd75d2f",
+      "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=4/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=2",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:ae5434a6a8008bcf3ee66f72d5438b61d681365a574209b3f5b801d02507ba2f",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.07477430555555556/0.1, doc_ratio=1/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 92 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:20a93c2cb9eff1981b91931d318daef6ea916c3fe816138f33e2c7b333bc164a",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:e37c231e416515166789efa8760d6d384a80ba64fb73fb336e5f52d62785ef53",
+        "signature": "n8bOYEoqvw7JXvK6lDtPnP23AvqjX03ZtdxmDuopaPJkAl6lOq_ycZp3VqQQg0pdQaAQxRSPUC0b487gpWvxDA",
+        "signedAt": "2026-12-02T11:41:38.995Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:e56ac22f170934f3bb89941ed898d3fe7b452c905c5fd7cfc09108af09bc7288",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:e56ac22f170934f3bb89941ed898d3fe7b452c905c5fd7cfc09108af09bc7288",
+        "signature": "bWi1ywFH1UEunNPjHVKVPQ1TWmgqhWmvrw0DZlLMU3Thff8cY_C9uh4jn8fe8Y-E9xgYGbl6leQcNarZT3rLBA",
+        "signedAt": "2026-12-02T11:41:44.750Z"
+      }
+    }
+  }
+}
