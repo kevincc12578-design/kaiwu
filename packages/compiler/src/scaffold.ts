@@ -7,6 +7,8 @@ import {
   type EUContractNode,
 } from '@kaiwu/core-contracts';
 import {
+  ART_DIRECTION_RECIPES,
+  VELTRIX_STYLES_CSS,
   generateRecipeCss,
   getComponentManifest,
 } from '@kaiwu/registry';
@@ -18,6 +20,35 @@ export interface ExportResult {
   artifactHash: string;
 }
 
+export interface CompileProjectScaffoldOptions {
+  includeBridge?: boolean;
+  scopedPatchCss?: string;
+}
+
+const VELTRIX_REGISTRY_ID = '@kaiwu/veltrix-revenue-dashboard';
+const SELF_CONTAINED_SHELL_IDS = new Set([VELTRIX_REGISTRY_ID]);
+
+const KNOWN_DEP_VERSIONS: Record<string, string> = {
+  react: '^19.0.0',
+  'react-dom': '^19.0.0',
+  'lucide-react': '^0.483.0',
+  motion: '^12.5.0',
+  three: '^0.174.0',
+  '@react-three/fiber': '^9.1.0',
+};
+
+function escapeHtmlText(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function escapeHtmlAttr(value: string): string {
+  return escapeHtmlText(value).replace(/'/g, '&#39;');
+}
+
 function toPascalCase(slug: string): string {
   return slug
     .split('-')
@@ -26,34 +57,71 @@ function toPascalCase(slug: string): string {
     .join('');
 }
 
-function collectContractCssVars(contract: EUContractGraph): string {
+function collectContractCssVars(contract: EUContractGraph, layered: boolean): string {
   const sections = ['surface', 'typography', 'layout', 'motion', 'spatial3d', 'narrative'] as const;
   const declarations: string[] = [];
   const references: string[] = [];
   let idx = 0;
   for (const section of sections) {
-    const entries = Object.values(contract.atoms[section]);
+    const entries = Object.values(contract.atoms[section]).sort((a, b) =>
+      a.atomId.localeCompare(b.atomId),
+    );
     for (const entry of entries) {
       if (!entry.cssVar || !entry.cssVar.startsWith('--')) continue;
+      // Never JSON.stringify object-valued theme maps into invalid CSS declarations.
+      if (typeof entry.value !== 'string' && typeof entry.value !== 'number') continue;
       const val =
-        typeof entry.value === 'object'
-          ? JSON.stringify(entry.value)
-          : entry.unit && typeof entry.value === 'number'
-            ? `${entry.value}${entry.unit}`
-            : String(entry.value);
+        entry.unit && typeof entry.value === 'number'
+          ? `${entry.value}${entry.unit}`
+          : String(entry.value);
       declarations.push(`  ${entry.cssVar}: ${val};`);
       references.push(`  --kw-atom-ref-${idx}: var(${entry.cssVar});`);
       idx += 1;
     }
   }
   if (declarations.length === 0) return '';
-  return [
-    '\n/* Contract Atom Variables */',
+  const body = [
     ':root {',
     ...declarations,
     '}',
     '.kw-contract-stage {',
     ...references,
+    '}',
+  ].join('\n');
+
+  if (!layered) {
+    return `\n/* Contract Atom Variables */\n${body}`;
+  }
+  return `\n@layer tokens {\n${body
+    .split('\n')
+    .map((line) => `  ${line}`)
+    .join('\n')}\n}`;
+}
+
+function buildLayeredRecipeTokensCss(
+  recipeId: EUContractGraph['recipeId'],
+  mode: 'light' | 'dark',
+): string {
+  const recipe = ART_DIRECTION_RECIPES[recipeId];
+  const formatDecls = (tokens: Record<string, string>) =>
+    Object.entries(tokens)
+      .map(([key, value]) => `    ${key}: ${value};`)
+      .join('\n');
+
+  return [
+    '@layer tokens {',
+    '  :root {',
+    formatDecls(recipe.modes[mode]),
+    `    --kw-ease-standard: ${recipe.motion.easingStandard};`,
+    `    --kw-dur-fast: ${recipe.motion.durationFastMs}ms;`,
+    `    --kw-dur-base: ${recipe.motion.durationBaseMs}ms;`,
+    '  }',
+    '  [data-kw-mode="light"] {',
+    formatDecls(recipe.modes.light),
+    '  }',
+    '  [data-kw-mode="dark"] {',
+    formatDecls(recipe.modes.dark),
+    '  }',
     '}',
   ].join('\n');
 }
@@ -149,20 +217,29 @@ function generateNodeJsx(
   node: EUContractNode,
   nodeMap: Map<string, EUContractNode>,
   indent: string,
+  includeBridge: boolean,
 ): string {
   if (!node.rendered) return '';
-
-  const childLines = node.childrenIds
-    .map((cid) => nodeMap.get(cid))
-    .filter((c): c is EUContractNode => Boolean(c && c.rendered))
-    .map((c) => generateNodeJsx(c, nodeMap, indent + '  '))
-    .filter(Boolean);
 
   if (node.componentRef) {
     const manifest = getComponentManifest(node.componentRef.registryId);
     if (manifest) {
       const compName = toPascalCase(manifest.slug);
-      const propsExpr = `{...(${JSON.stringify(node.componentRef.paramOverrides)})} {...(paramOverrides[${JSON.stringify(node.id)}] ?? {})} euId={${JSON.stringify(node.id)}} reducedMotion={simulation.reducedMotion} lowGpu={simulation.lowGpu}`;
+      const baseProps = JSON.stringify(node.componentRef.paramOverrides);
+      const propsExpr = includeBridge
+        ? `{...(${baseProps})} {...(paramOverrides[${JSON.stringify(node.id)}] ?? {})} euId={${JSON.stringify(node.id)}} reducedMotion={simulation.reducedMotion} lowGpu={simulation.lowGpu}`
+        : `{...(${baseProps})} euId={${JSON.stringify(node.id)}}`;
+
+      if (SELF_CONTAINED_SHELL_IDS.has(manifest.id)) {
+        return `${indent}<${compName} ${propsExpr} />`;
+      }
+
+      const childLines = node.childrenIds
+        .map((cid) => nodeMap.get(cid))
+        .filter((c): c is EUContractNode => Boolean(c && c.rendered))
+        .map((c) => generateNodeJsx(c, nodeMap, indent + '  ', includeBridge))
+        .filter(Boolean);
+
       if (childLines.length > 0 && manifest.slug === 'adaptive-workbench-shell') {
         return `${indent}<${compName} ${propsExpr}>\n${childLines.join('\n')}\n${indent}</${compName}>`;
       }
@@ -170,44 +247,62 @@ function generateNodeJsx(
     }
   }
 
+  const childLines = node.childrenIds
+    .map((cid) => nodeMap.get(cid))
+    .filter((c): c is EUContractNode => Boolean(c && c.rendered))
+    .map((c) => generateNodeJsx(c, nodeMap, indent + '  ', includeBridge))
+    .filter(Boolean);
+
   if (childLines.length === 0) {
-    return `${indent}<section data-eu-id={${JSON.stringify(node.id)}} data-eu-role={${JSON.stringify(node.role)}} style={{ padding: 12, borderRadius: 'var(--kw-radius-md)', border: '1px solid var(--kw-border)', background: 'var(--kw-surface)' }}>${JSON.stringify(node.name)}</section>`;
+    return `${indent}<section data-eu-id={${JSON.stringify(node.id)}} data-eu-role={${JSON.stringify(node.role)}} data-eu-mutable={${JSON.stringify(node.mutable)}} style={{ padding: 12, borderRadius: 'var(--kw-radius-md)', border: '1px solid var(--kw-border)', background: 'var(--kw-surface)' }}>${JSON.stringify(node.name)}</section>`;
   }
 
-  return `${indent}<div data-eu-id={${JSON.stringify(node.id)}} data-eu-role={${JSON.stringify(node.role)}} style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', maxWidth: '100%' }}>\n${childLines.join('\n')}\n${indent}</div>`;
+  return `${indent}<div data-eu-id={${JSON.stringify(node.id)}} data-eu-role={${JSON.stringify(node.role)}} data-eu-mutable={${JSON.stringify(node.mutable)}} style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', maxWidth: '100%' }}>\n${childLines.join('\n')}\n${indent}</div>`;
 }
 
-export async function compileProjectScaffold(
-  rawContract: EUContractGraph,
-): Promise<ExportResult> {
-  const contract = EUContractGraphSchema.parse(rawContract);
-  const componentIds = Array.from(
-    new Set(
-      contract.nodes
-        .map((n) => n.componentRef?.registryId)
-        .filter((id): id is string => Boolean(id && getComponentManifest(id))),
-    ),
-  ).sort();
+function buildAppSource(input: {
+  imports: string[];
+  rootJsx: string;
+  defaultMode: 'light' | 'dark';
+  hasVeltrix: boolean;
+  includeBridge: boolean;
+}): string {
+  const { imports, rootJsx, defaultMode, hasVeltrix, includeBridge } = input;
+  const stagePadding = hasVeltrix ? 0 : 16;
 
-  const installed = await installComponents({
-    componentIds,
-    recipeId: contract.recipeId,
-  });
+  if (!includeBridge) {
+    if (hasVeltrix) {
+      return `import React from 'react';
+${imports.join('\n')}
 
-  const defaultMode = contract.recipeId === 'tactile-editorial' ? 'dark' : 'light';
-  const baseCss = generateRecipeCss(contract.recipeId, defaultMode);
-  const atomCss = collectContractCssVars(contract);
+export function App(): React.ReactElement {
+  return (
+    <div className="kw-root kw-contract-stage" style={{ minHeight: '100vh', width: '100%', padding: 0 }}>
+${rootJsx}
+    </div>
+  );
+}
 
-  const nodeMap = new Map(contract.nodes.map((n) => [n.id, n]));
-  const rootNode = nodeMap.get(contract.rootId) ?? contract.nodes[0]!;
+export default App;
+`;
+    }
 
-  const imports = componentIds.map((id) => {
-    const manifest = getComponentManifest(id)!;
-    const compName = toPascalCase(manifest.slug);
-    return `import { ${compName} } from './components/${manifest.slug}/index.js';`;
-  });
+    return `import React from 'react';
+${imports.join('\n')}
 
-  const appSource = `import React, { useEffect, useState } from 'react';
+export function App(): React.ReactElement {
+  return (
+    <div className="kw-root kw-contract-stage" data-kw-mode=${JSON.stringify(defaultMode)} style={{ minHeight: '100vh', padding: ${stagePadding} }}>
+${rootJsx}
+    </div>
+  );
+}
+
+export default App;
+`;
+  }
+
+  return `import React, { useEffect, useState } from 'react';
 ${imports.join('\n')}
 import { attachPreviewBridge } from './lib/preview-bridge.js';
 
@@ -247,18 +342,85 @@ export function App(): React.ReactElement {
   }, []);
 
   return (
-    <div className="kw-root kw-contract-stage" data-kw-mode={simulation.theme} data-kw-reduced-motion={String(simulation.reducedMotion)} style={{ minHeight: '100vh', padding: 16 }}>
-${generateNodeJsx(rootNode, nodeMap, '      ')}
+    <div className="kw-root kw-contract-stage" data-kw-mode={simulation.theme} data-kw-reduced-motion={String(simulation.reducedMotion)} style={{ minHeight: '100vh', padding: ${stagePadding} }}>
+${rootJsx}
     </div>
   );
 }
 
 export default App;
 `;
+}
+
+export async function compileProjectScaffold(
+  rawContract: EUContractGraph,
+  options: CompileProjectScaffoldOptions = {},
+): Promise<ExportResult> {
+  const contract = EUContractGraphSchema.parse(rawContract);
+  const includeBridge = options.includeBridge ?? false;
+  const scopedPatchCss = options.scopedPatchCss?.trim() ?? '';
+
+  const componentIds = Array.from(
+    new Set(
+      contract.nodes
+        .map((n) => n.componentRef?.registryId)
+        .filter((id): id is string => Boolean(id && getComponentManifest(id))),
+    ),
+  ).sort();
+
+  const hasVeltrix = componentIds.includes(VELTRIX_REGISTRY_ID);
+
+  const installed = await installComponents({
+    componentIds,
+    recipeId: contract.recipeId,
+  });
+
+  const nodeMap = new Map(contract.nodes.map((n) => [n.id, n]));
+  const rootNode = nodeMap.get(contract.rootId) ?? contract.nodes[0]!;
+  const rootParams = rootNode.componentRef?.paramOverrides ?? {};
+
+  const defaultMode: 'light' | 'dark' =
+    rootParams.theme === 'light' || rootParams.theme === 'dark'
+      ? rootParams.theme
+      : contract.recipeId === 'tactile-editorial'
+        ? 'dark'
+        : 'light';
+  const initialPalette =
+    typeof rootParams.palette === 'string' && rootParams.palette.trim()
+      ? rootParams.palette.trim()
+      : 'ember';
+  const initialLayout =
+    typeof rootParams.layout === 'string' && rootParams.layout.trim()
+      ? rootParams.layout.trim()
+      : 'classic';
+
+  const imports = componentIds.map((id) => {
+    const manifest = getComponentManifest(id)!;
+    const compName = toPascalCase(manifest.slug);
+    return `import { ${compName} } from './components/${manifest.slug}/index.js';`;
+  });
+
+  const rootJsx = generateNodeJsx(rootNode, nodeMap, '      ', includeBridge);
+  const appSource = buildAppSource({
+    imports,
+    rootJsx,
+    defaultMode,
+    hasVeltrix,
+    includeBridge,
+  });
+
+  const mainStyleImports: string[] = [];
+  if (hasVeltrix) {
+    mainStyleImports.push("import './styles/veltrix.css';");
+  }
+  mainStyleImports.push("import './styles/kaiwu-tokens.css';");
+  if (scopedPatchCss) {
+    mainStyleImports.push("import './styles/kaiwu-patch.css';");
+  }
 
   const mainSource = `import React from 'react';
 import { createRoot } from 'react-dom/client';
-import './styles/kaiwu-tokens.css';
+${mainStyleImports.join('\n')}
 import { App } from './App.js';
 
 const rootEl = document.getElementById('root');
@@ -267,12 +429,16 @@ if (rootEl) {
 }
 `;
 
+  const htmlTag = hasVeltrix
+    ? `<html lang="en" data-theme="${defaultMode}" data-palette="${escapeHtmlAttr(initialPalette)}" data-layout="${escapeHtmlAttr(initialLayout)}">`
+    : '<html lang="zh-CN">';
+
   const indexHtml = `<!doctype html>
-<html lang="zh-CN">
+${htmlTag}
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${contract.title}</title>
+    <title>${escapeHtmlText(contract.title)}</title>
   </head>
   <body>
     <div id="root"></div>
@@ -281,28 +447,104 @@ if (rootEl) {
 </html>
 `;
 
+  const devDependencies: Record<string, string> = {
+    '@types/react': '^19.0.10',
+    '@types/react-dom': '^19.0.4',
+    '@vitejs/plugin-react': '^4.3.4',
+    typescript: '^5.8.2',
+    vite: '^6.2.2',
+  };
+  if (installed.npmDependencies.includes('three')) {
+    devDependencies['@types/three'] = '^0.174.0';
+  }
+
   const pkgJson = JSON.stringify(
     {
       name: contract.projectId,
       version: '0.1.0',
       private: true,
       type: 'module',
-      dependencies: Object.fromEntries(installed.npmDependencies.map((d) => [d, 'latest'])),
+      scripts: {
+        dev: 'vite',
+        build: 'vite build',
+        typecheck: 'tsc --noEmit',
+      },
+      dependencies: Object.fromEntries(
+        installed.npmDependencies.map((dep) => [dep, KNOWN_DEP_VERSIONS[dep] ?? 'latest']),
+      ),
+      devDependencies,
     },
     null,
     2,
   );
 
+  const tsconfigJson = JSON.stringify(
+    {
+      compilerOptions: {
+        target: 'ES2022',
+        lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        jsx: 'react-jsx',
+        strict: true,
+        noUncheckedIndexedAccess: true,
+        isolatedModules: true,
+        esModuleInterop: true,
+        skipLibCheck: true,
+        noEmit: true,
+      },
+      include: ['src'],
+    },
+    null,
+    2,
+  );
+
+  const viteConfigSource = `import { defineConfig } from 'vite';
+
+export default defineConfig({
+  base: './',
+  esbuild: {
+    jsx: 'automatic',
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    sourcemap: false,
+  },
+});
+`;
+
+  const tokensCss = hasVeltrix
+    ? buildLayeredRecipeTokensCss(contract.recipeId, defaultMode) +
+      collectContractCssVars(contract, true) +
+      '\n'
+    : generateRecipeCss(contract.recipeId, defaultMode) +
+      collectContractCssVars(contract, false) +
+      '\n';
+
   const fileMap = new Map<string, string>();
   fileMap.set('package.json', pkgJson + '\n');
+  fileMap.set('tsconfig.json', tsconfigJson + '\n');
+  fileMap.set('vite.config.ts', viteConfigSource);
   fileMap.set('index.html', indexHtml);
   fileMap.set('src/main.tsx', mainSource);
   fileMap.set('src/App.tsx', appSource);
-  fileMap.set('src/lib/preview-bridge.ts', buildPreviewBridgeSource(contract.revision));
-  fileMap.set('src/styles/kaiwu-tokens.css', baseCss + atomCss + '\n');
+  fileMap.set('src/styles/kaiwu-tokens.css', tokensCss);
+
+  if (hasVeltrix) {
+    fileMap.set('src/styles/veltrix.css', VELTRIX_STYLES_CSS + '\n');
+  }
+  if (scopedPatchCss) {
+    fileMap.set('src/styles/kaiwu-patch.css', scopedPatchCss + '\n');
+  }
+  if (includeBridge) {
+    fileMap.set('src/lib/preview-bridge.ts', buildPreviewBridgeSource(contract.revision));
+  }
 
   for (const f of installed.files) {
     if (f.path === 'styles/kaiwu-tokens.css') continue;
+    // Exclude registry manifest metadata files so exported apps stay 100% free of @kaiwu/core-contracts.
+    if (/^components\/[^/]+\/manifest\.ts$/.test(f.path)) continue;
     fileMap.set(`src/${f.path}`, f.content);
   }
 

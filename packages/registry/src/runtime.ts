@@ -32,8 +32,25 @@ import { bentoRevealGridManifest } from './components/bento-reveal-grid/manifest
 import { BentoRevealGrid } from './components/bento-reveal-grid/index.js';
 import { adaptiveWorkbenchShellManifest } from './components/adaptive-workbench-shell/manifest.js';
 import { AdaptiveWorkbenchShell } from './components/adaptive-workbench-shell/index.js';
+import {
+  VELTRIX_TOKENS_REQUIRED,
+  veltrixRevenueDashboardManifest,
+} from './components/veltrix-revenue-dashboard/manifest.js';
+import { VeltrixRevenueDashboard } from './components/veltrix-revenue-dashboard/index.js';
+import { VELTRIX_STYLES_CSS } from './components/veltrix-revenue-dashboard/styles.js';
 
-export { ART_DIRECTION_RECIPES, generateRecipeCss, getSharedWebGLManager };
+export * from './internal/theme-engine.js';
+export * from './internal/layout-engine.js';
+export * from './internal/veltrix-metrics.js';
+
+export {
+  ART_DIRECTION_RECIPES,
+  generateRecipeCss,
+  getSharedWebGLManager,
+  VELTRIX_TOKENS_REQUIRED,
+  VELTRIX_STYLES_CSS,
+  veltrixRevenueDashboardManifest,
+};
 
 export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   commandPaletteManifest,
@@ -48,6 +65,7 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   scrollStoryHeroManifest,
   bentoRevealGridManifest,
   adaptiveWorkbenchShellManifest,
+  veltrixRevenueDashboardManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -63,6 +81,7 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/scroll-story-hero': ScrollStoryHero,
   '@kaiwu/bento-reveal-grid': BentoRevealGrid,
   '@kaiwu/adaptive-workbench-shell': AdaptiveWorkbenchShell,
+  '@kaiwu/veltrix-revenue-dashboard': VeltrixRevenueDashboard,
 };
 
 export function normalizeComponentId(idOrSlug: string): string {
@@ -105,4 +124,5 @@ export {
   ScrollStoryHero,
   BentoRevealGrid,
   AdaptiveWorkbenchShell,
+  VeltrixRevenueDashboard,
 };

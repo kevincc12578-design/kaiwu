@@ -1,10 +1,11 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "flagship-veltrix-revenue",
-  "revision": "v35-0001",
+  "revision": "v36-0001",
   "title": "旗舰 · Veltrix 营收主题化驾驶舱",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
@@ -46,9 +47,23 @@
           "ruleRevRefs": [
             "GN-01",
             "GN-02",
-            "UI-04"
+            "UI-04",
+            "V-01",
+            "V-02",
+            "V-03"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/veltrix-revenue-dashboard",
+        "versionRange": "^3.6.0",
+        "variant": "classic",
+        "paramOverrides": {
+          "palette": "ember",
+          "layout": "classic",
+          "range": "30D",
+          "theme": "dark"
         }
       },
       "assertions": []
@@ -526,7 +541,7 @@
       "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
+      "mutable": "LOCKED",
       "atomRefs": [
         "vx.hero-from",
         "vx.hero-mid",
@@ -572,7 +587,7 @@
       "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
+      "mutable": "LOCKED",
       "atomRefs": [
         "vx.surface",
         "vx.surface-elev",
@@ -881,7 +896,18 @@
       "sourceEuId": "eu_L2_vx_range_tabs",
       "targetEuId": "eu_L2_vx_hero_mrr",
       "label": "切换时间范围，驱动净 MRR 及同一范围的营收指标",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-range=\"7D\"]",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "7D",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-vx-filter-movements",
@@ -897,7 +923,17 @@
       "sourceEuId": "eu_L2_vx_customize_btn",
       "targetEuId": "eu_L1_vx_customize_dialog",
       "label": "展开定制面板并将焦点移入面板",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#vx-customize",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-vx-customize-focus",

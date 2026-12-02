@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import {
   DEFAULT_CONTROL_PORT,
   KAIWU_PROTOCOL_VERSION,
@@ -11,15 +11,18 @@ import {
   getSharedWebGLManager,
 } from '@kaiwu/registry';
 
-interface BootstrapPayload {
+export interface BootstrapPayload {
   contract: EUContractGraph;
   paramOverridesByEuId: Record<string, Record<string, number | string | boolean>>;
   mode: 'light' | 'dark';
   lowGpu: boolean;
+  includeBridge?: boolean;
+  controlOrigin?: string;
 }
 
 const KAIWU_PROTO = KAIWU_PROTOCOL_VERSION;
-const CONTROL_ORIGIN = ['http:', '', `127.0.0.1:${DEFAULT_CONTROL_PORT}`].join('/');
+const DEFAULT_CONTROL_ORIGIN = ['http:', '', `127.0.0.1:${DEFAULT_CONTROL_PORT}`].join('/');
+const SELF_CONTAINED_SHELL_IDS = new Set(['@kaiwu/veltrix-revenue-dashboard']);
 
 function findEuElement(euId: string): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-eu-id]'));
@@ -43,6 +46,7 @@ function GenericFsmContainer({
     <section
       data-eu-id={node.id}
       data-eu-role={node.role}
+      data-eu-mutable={node.mutable}
       data-fsm-state={currentState}
       style={{
         display: 'flex',
@@ -114,30 +118,72 @@ function GenericFsmContainer({
   );
 }
 
-function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.ReactElement {
+export function KaiwuRuntimeApp({
+  payload,
+  components = COMPONENT_EXPORTS,
+}: {
+  payload: BootstrapPayload;
+  components?: Record<string, React.ComponentType<any>>;
+}): React.ReactElement {
   const { contract } = payload;
-  const [paramsByEu, setParamsByEu] = useState<Record<string, Record<string, number | string | boolean>>>(
-    payload.paramOverridesByEuId ?? {},
-  );
+  const [paramsByEu, setParamsByEu] = useState<
+    Record<string, Record<string, number | string | boolean>>
+  >(payload.paramOverridesByEuId ?? {});
   const [theme, setTheme] = useState<'light' | 'dark'>(payload.mode);
-  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [lowGpu, setLowGpu] = useState<boolean>(Boolean(payload.lowGpu));
+  const simThemeChangedRef = useRef(false);
 
   const nodeMap = useMemo(
     () => new Map(contract.nodes.map((node) => [node.id, node])),
     [contract.nodes],
   );
 
+  const rootNode = nodeMap.get(contract.rootId) ?? contract.nodes[0];
+  const isFullBleed = Boolean(
+    rootNode?.componentRef && SELF_CONTAINED_SHELL_IDS.has(rootNode.componentRef.registryId),
+  );
+
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      const attrReduced =
+        document.documentElement.getAttribute('data-reduced-motion') === 'true' ||
+        document.documentElement.getAttribute('data-kw-reduced-motion') === 'true';
+      setReducedMotion(mq.matches || attrReduced);
+    };
+    sync();
+    mq.addEventListener?.('change', sync);
+    const observer =
+      typeof MutationObserver !== 'undefined' ? new MutationObserver(sync) : null;
+    observer?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-reduced-motion', 'data-kw-reduced-motion'],
+    });
+    return () => {
+      mq.removeEventListener?.('change', sync);
+      observer?.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
     document.documentElement.setAttribute('data-kw-mode', theme);
     document.documentElement.setAttribute('data-kw-reduced-motion', String(reducedMotion));
+    if (simThemeChangedRef.current) {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
   }, [theme, reducedMotion]);
 
-  // Listen to MessageChannel handshake & typed frames from Control Server (127.0.0.1:4360)
+  // Only initialize MessageChannel preview bridge when explicitly enabled (includeBridge: true).
   useEffect(() => {
+    if (payload.includeBridge !== true || typeof window === 'undefined') {
+      return;
+    }
+
+    const rawOrigin = payload.controlOrigin?.trim() || DEFAULT_CONTROL_ORIGIN;
+    const controlOrigin = rawOrigin === '*' ? DEFAULT_CONTROL_ORIGIN : rawOrigin.replace(/\/+$/, '');
     let port: MessagePort | null = null;
 
     const sendTelemetry = () => {
@@ -170,14 +216,17 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
           [msg.euId]: { ...(prev[msg.euId] ?? {}), ...msg.params },
         }));
       } else if (msg.type === 'SET_SIMULATION') {
-        if (msg.theme === 'light' || msg.theme === 'dark') setTheme(msg.theme);
+        if (msg.theme === 'light' || msg.theme === 'dark') {
+          simThemeChangedRef.current = true;
+          setTheme(msg.theme);
+        }
         if (typeof msg.reducedMotion === 'boolean') setReducedMotion(msg.reducedMotion);
         if (typeof msg.lowGpu === 'boolean') setLowGpu(msg.lowGpu);
       }
     };
 
     const onWindowMessage = (event: MessageEvent) => {
-      if (event.origin !== CONTROL_ORIGIN) return;
+      if (event.origin !== controlOrigin) return;
       const msg = event.data;
       if (!msg || typeof msg !== 'object' || msg.proto !== KAIWU_PROTO || msg.type !== 'HANDSHAKE_INIT') {
         return;
@@ -192,8 +241,6 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
       sendTelemetry();
     };
 
-    // In strict sandbox iframes without allow-same-origin, window.origin is opaque "null".
-    // Proactively initiate MessageChannel handshake to exact CONTROL_ORIGIN without using "*".
     let sandboxRetryTimer: number | null = null;
     const initiateSandboxHandshake = (attempt: number) => {
       if (port || window.origin !== 'null' || !window.parent || window.parent === window) return;
@@ -211,7 +258,7 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
         port.start();
         window.parent.postMessage(
           { proto: KAIWU_PROTO, rev: contract.revision, type: 'HANDSHAKE_ACK' },
-          CONTROL_ORIGIN,
+          controlOrigin,
           [ch.port2],
         );
       } catch {
@@ -258,29 +305,51 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
       window.removeEventListener('kaiwu:set-params', onCustomSetParams);
       port?.close();
     };
-  }, [contract.revision]);
+  }, [contract.revision, payload.includeBridge, payload.controlOrigin]);
 
   const renderedIds = new Set<string>();
+
+  const markSubtreeRendered = (childrenIds: readonly string[]) => {
+    const stack = [...childrenIds];
+    while (stack.length > 0) {
+      const childId = stack.pop()!;
+      if (renderedIds.has(childId)) continue;
+      renderedIds.add(childId);
+      const child = nodeMap.get(childId);
+      if (child) stack.push(...child.childrenIds);
+    }
+  };
 
   const renderNode = (nodeId: string): React.ReactNode => {
     const node = nodeMap.get(nodeId);
     if (!node || !node.rendered || renderedIds.has(node.id)) return null;
     renderedIds.add(node.id);
 
-    const renderedChildren = node.childrenIds
-      .map((cid) => renderNode(cid))
-      .filter((el) => el !== null);
-
     if (node.componentRef) {
-      const Component = COMPONENT_EXPORTS[node.componentRef.registryId];
+      const Component = components[node.componentRef.registryId];
       if (Component) {
-        const mergedProps = {
+        const mergedProps: Record<string, unknown> = {
           ...(node.componentRef.paramOverrides ?? {}),
           ...(paramsByEu[node.id] ?? {}),
           euId: node.id,
           reducedMotion,
           lowGpu,
         };
+
+        if (SELF_CONTAINED_SHELL_IDS.has(node.componentRef.registryId)) {
+          markSubtreeRendered(node.childrenIds);
+          const explicitOverrideTheme = paramsByEu[node.id]?.theme;
+          mergedProps.theme =
+            explicitOverrideTheme === 'light' || explicitOverrideTheme === 'dark'
+              ? explicitOverrideTheme
+              : theme;
+          return <Component key={node.id} {...mergedProps} />;
+        }
+
+        const renderedChildren = node.childrenIds
+          .map((cid) => renderNode(cid))
+          .filter((el) => el !== null);
+
         if (node.componentRef.registryId === '@kaiwu/adaptive-workbench-shell' && renderedChildren.length > 0) {
           return (
             <Component key={node.id} {...mergedProps}>
@@ -300,6 +369,10 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
       }
     }
 
+    const renderedChildren = node.childrenIds
+      .map((cid) => renderNode(cid))
+      .filter((el) => el !== null);
+
     return (
       <GenericFsmContainer key={node.id} node={node}>
         {renderedChildren.length > 0 ? renderedChildren : undefined}
@@ -307,7 +380,6 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
     );
   };
 
-  // Render root tree first, then any detached rendered nodes so every rendered EU binds exactly once
   const rootTree = renderNode(contract.rootId);
   const extraNodes = contract.nodes
     .filter((n) => n.rendered && !renderedIds.has(n.id))
@@ -323,10 +395,10 @@ function KaiwuRuntimeApp({ payload }: { payload: BootstrapPayload }): React.Reac
         minHeight: '100vh',
         width: '100%',
         maxWidth: '100%',
-        padding: 16,
+        padding: isFullBleed ? 0 : 16,
         display: 'flex',
         flexDirection: 'column',
-        gap: 16,
+        gap: isFullBleed ? 0 : 16,
       }}
     >
       {rootTree}
@@ -341,14 +413,20 @@ function mount(): void {
   if (!dataEl || !rootEl) return;
   try {
     const payload = JSON.parse(dataEl.textContent || '{}') as BootstrapPayload;
-    createRoot(rootEl).render(<KaiwuRuntimeApp payload={payload} />);
+    if (rootEl.childElementCount > 0) {
+      hydrateRoot(rootEl, <KaiwuRuntimeApp payload={payload} />);
+    } else {
+      createRoot(rootEl).render(<KaiwuRuntimeApp payload={payload} />);
+    }
   } catch (err) {
     console.error('[kaiwu-runtime] failed to mount payload', err);
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', mount, { once: true });
-} else {
-  mount();
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount, { once: true });
+  } else {
+    mount();
+  }
 }
