@@ -36,6 +36,8 @@ interface FlatTreeRow {
   expanded: boolean;
 }
 
+const EU_LEVEL_ORDER = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5'] as const;
+
 const EU_LEVEL_LABELS: Record<EUContractNode['level'], string> = {
   L0: '产品',
   L1: '分区',
@@ -240,6 +242,20 @@ export function LeftExplorer(props: LeftExplorerProps) {
               </div>
             </div>
 
+            {/* L0~L5 语义层级色阶图例 */}
+            <div className="kw-eu-legend" aria-label="EU 层级色阶说明">
+              {EU_LEVEL_ORDER.map((lv) => (
+                <span
+                  key={lv}
+                  className="kw-eu-level kw-mono text-[9.5px] font-semibold px-1 py-0.25 rounded border"
+                  data-level={lv}
+                  title={`${lv} · ${EU_LEVEL_LABELS[lv]}`}
+                >
+                  {lv} {EU_LEVEL_LABELS[lv]}
+                </span>
+              ))}
+            </div>
+
             {/* L0~L5 投影树 */}
             <div className="kw-scroll flex-1 p-2" role="tree" aria-label="EU 语义投影树">
               {flatRows.map((row, idx) => {
@@ -289,12 +305,19 @@ export function LeftExplorer(props: LeftExplorerProps) {
                       className="kw-eu-level kw-mono min-w-6 text-center text-[10px] font-semibold px-1 rounded border shrink-0"
                       data-level={level}
                       data-level-mismatch={mismatch ? 'true' : undefined}
-                      title={mismatch ? `EU 等级异常：深度 ${row.depth}，实际 ${level}，预期 ${expectedLevel}` : `${level} · ${EU_LEVEL_LABELS[level]}`}
+                      title={
+                        mismatch
+                          ? `EU 等级异常：深度 ${row.depth}，实际 ${level}，预期 ${expectedLevel} | ${row.node.nodeKind} | ${row.node.id}`
+                          : `${level} · ${EU_LEVEL_LABELS[level]} | ${row.node.nodeKind} | ${row.node.id}`
+                      }
                     >
                       {mismatch ? `${level}≠${expectedLevel}` : level}
                     </span>
 
-                    <span className="truncate flex-1 font-medium" title={`${row.node.name} (${row.node.id})`}>
+                    <span
+                      className="truncate flex-1 font-medium"
+                      title={`${row.node.name} · ${row.node.nodeKind} (${row.node.id})`}
+                    >
                       {row.node.name}
                     </span>
 
