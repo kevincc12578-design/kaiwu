@@ -1,467 +1,1276 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "flagship-kevin-fde",
-  "revision": "v35-0004",
-  "title": "旗舰 · 王凯诚 FDE 个人主页与项目集",
+  "revision": "v36-0001",
+  "title": "Kevin Wang · 制造现场工程档案",
   "activeDomains": [
     "uiux",
     "web",
-    "3d"
+    "3d",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_kf_site",
+  "flagshipSemantics": {
+    "domain": "制造现场成形仿真与工业软件交付",
+    "audience": "工程团队、制造业务负责人和 FDE 招聘团队",
+    "narrativeArc": [
+      "由磁流体工程场进入王凯诚的个人简介。",
+      "用五项战报与四项量化指标说明项目成果。",
+      "从教育与工作经历读懂工程方法。",
+      "替换冲压工况或操作三层模具台账，核对结果和审计记录。",
+      "通过八角管公差装置浏览专业能力，获取完整履历。"
+    ],
+    "artDirectionThesis": "曜金与钴蓝描绘冲压磁流和公差轮廓，暗色铸锻台与浅色蓝图共用细线标尺和工程字阶。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 9,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L0_kf_site",
+        "primitiveId": "@kaiwu/kevin-fde-chronicle",
+        "role": "五章工程档案与共享工程场"
+      },
+      {
+        "slotEuId": "eu_L4_kf_time",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "平均求解时长"
+      },
+      {
+        "slotEuId": "eu_L4_kf_requirements",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "模具业务需求与验收项"
+      },
+      {
+        "slotEuId": "eu_L4_kf_reduction",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "寻模与异常停机耗时降幅"
+      },
+      {
+        "slotEuId": "eu_L4_kf_batch",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "非标改型件校核批次"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_kf_site",
-      "name": "旗舰 · 王凯诚 FDE 个人主页与项目集",
+      "name": "王凯诚的制造现场工程档案",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_kf_skip_entry",
-        "eu_L3_kf_topbar",
-        "eu_L1_kf_main",
-        "eu_L3_kf_cmd_drawer",
-        "eu_L3_kf_dossier_dialog",
-        "eu_L3_kf_detail_dialog",
-        "eu_L3_kf_footer"
+        "eu_L1_kf_hud",
+        "eu_L1_kf_stage",
+        "eu_L1_kf_dialog",
+        "eu_L1_kf_toast"
       ],
-      "nodeKind": "document.site",
+      "nodeKind": "narrative.stage",
       "role": "document",
       "templateSlot": "slot-root",
-      "rendered": false,
+      "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-ink",
-        "atom-kf-font-display",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
+        "kf.token.bg",
+        "kf.token.ink",
+        "kf.token.font-body",
+        "kf.token.gutter",
+        "kf.token.ease",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04",
-            "WB-01",
-            "WB-02",
-            "S3D-01",
-            "S3D-02",
-            "S3D-03",
-            "S3D-04"
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "minEuBindingCoverage": 1,
-            "maxNonAllowedBitmapRatio": 0,
-            "maxDefensiveMicrocopyHits": 0
-          }
-        },
-        {
-          "ruleId": "WB-02",
-          "params": {
-            "maxOccludedTextEus": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_kf_skip_entry",
-      "name": "跳至主内容",
-      "level": "L1",
-      "parentId": "eu_L0_kf_site",
-      "childrenIds": [],
-      "nodeKind": "navigation.skip",
-      "role": "link",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ev-kf-master-contract"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L0_kf_site"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
+      "contentBrief": {
+        "intent": "介绍材料成型、结构设计和现场软件交付的工作与项目。",
+        "domainEntities": [
+          "王凯诚",
+          "FDE",
+          "制造现场"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.site"
       },
-      "assertions": []
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/kevin-fde-chronicle",
+        "versionRange": "^3.6.0",
+        "variant": "chronicle",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "cobalt-gold",
+          "layout": "chronicle"
+        }
+      }
     },
     {
-      "id": "eu_L3_kf_topbar",
-      "name": "kevin.fde 固定导航",
+      "id": "eu_L1_kf_hud",
+      "name": "档案导航与视图设置",
       "level": "L1",
       "parentId": "eu_L0_kf_site",
       "childrenIds": [
-        "eu_L4_kf_brand_mark",
-        "eu_L4_kf_cmd_trigger"
+        "eu_L2_kf_lab_trigger"
       ],
-      "nodeKind": "navigation.masthead",
+      "nodeKind": "chrome.topbar",
       "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-ink",
-        "atom-kf-dim",
-        "atom-kf-line",
-        "atom-kf-cyan",
-        "atom-kf-font-mono",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
+        "kf.token.surface",
+        "kf.token.muted",
+        "kf.token.line",
+        "kf.token.accent",
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
             "eu_L0_kf_site"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "切换工程图纸的明暗、色板和章节编排，并进入个人履历。",
+        "domainEntities": [
+          "色板",
+          "布局"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kf.hud"
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_kf_brand_mark",
-      "name": "王凯诚署名",
+      "id": "eu_L2_kf_lab_trigger",
+      "name": "视觉实验与履历入口",
       "level": "L2",
-      "parentId": "eu_L3_kf_topbar",
+      "parentId": "eu_L1_kf_hud",
       "childrenIds": [],
-      "nodeKind": "navigation.home",
-      "role": "link",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-forge",
-        "atom-kf-font-mono",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_topbar"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_cmd_trigger",
-      "name": "打开 Aether Forge Field Lab",
-      "level": "L2",
-      "parentId": "eu_L3_kf_topbar",
-      "childrenIds": [],
-      "nodeKind": "control.menu",
+      "nodeKind": "chrome.action",
       "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-steel-elev",
-        "atom-kf-line-strong",
-        "atom-kf-cyan",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
+        "kf.token.accent",
+        "kf.token.radius",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
-            "eu_L3_kf_topbar"
+            "eu_L1_kf_hud"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [],
-      "fsm": {
-        "initial": "closed",
-        "states": [
-          "closed",
-          "open"
+      "contentBrief": {
+        "intent": "打开 Visual Lab 并记住键盘操作的起点。",
+        "domainEntities": [
+          "Visual Lab",
+          "完整履历"
         ],
-        "transitions": [
-          {
-            "on": "click",
-            "target": "open",
-            "causalEdge": "TRIGGERS_STATE",
-            "targetEuId": "eu_L3_kf_cmd_drawer"
-          }
-        ]
-      }
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kf.lab_trigger"
+      },
+      "assertions": []
     },
     {
-      "id": "eu_L1_kf_main",
-      "name": "空间叙事主舞台",
+      "id": "eu_L1_kf_stage",
+      "name": "五章工程项目集",
       "level": "L1",
       "parentId": "eu_L0_kf_site",
       "childrenIds": [
-        "eu_L3_kf_hero",
-        "eu_L3_kf_fem_band",
-        "eu_L3_kf_operations",
-        "eu_L3_kf_timeline",
-        "eu_L3_kf_compass_band",
-        "eu_L3_kf_spatial_lab",
-        "eu_L3_kf_deploy_cta"
+        "eu_L2_kf_hero",
+        "eu_L2_kf_reports",
+        "eu_L2_kf_career",
+        "eu_L2_kf_sandbox",
+        "eu_L2_kf_instruments"
       ],
-      "nodeKind": "document.narrative",
+      "nodeKind": "narrative.stage",
       "role": "main",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-frame-pad",
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract"
+        "kf.token.gutter",
+        "kf.token.ease",
+        "kf.token.bg",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
             "eu_L0_kf_site"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "WB-01",
-          "params": {
-            "monotonic": true,
-            "finalProgress": 1
-          }
-        }
-      ]
+      "contentBrief": {
+        "intent": "按滚动路径编排项目、履历、回弹估算与能力剖面。",
+        "domainEntities": [
+          "工程战报",
+          "编年履历",
+          "工程沙盒"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.stage"
+      },
+      "assertions": []
     },
     {
-      "id": "eu_L3_kf_hero",
-      "name": "Forge the AI Frontier",
+      "id": "eu_L2_kf_hero",
+      "name": "工程师个人简介",
       "level": "L2",
-      "parentId": "eu_L1_kf_main",
+      "parentId": "eu_L1_kf_stage",
       "childrenIds": [
-        "eu_L4_kf_stress_canvas",
-        "eu_L4_kf_hero_frame",
-        "eu_L4_kf_hero_telemetry"
+        "eu_L3_kf_field"
       ],
-      "nodeKind": "chapter.hero",
+      "nodeKind": "narrative.hero",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "kf.token.font-display",
+        "kf.token.ink",
+        "kf.token.muted",
+        "kf.token.accent",
+        "kf.narrative.hero_title",
+        "kf.narrative.mission_summary",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_kf_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "将王凯诚的工程方向和项目入口与磁流体工程场并置。",
+        "domainEntities": [
+          "材料成型",
+          "AI 应用"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "kf.narrative.hero_title",
+        "lockRationale": "简介与磁流体展窗共享首屏构图，保持叙事锚点及工程场坐标稳定。"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_field",
+      "name": "冲压磁流体与半调工程场",
+      "level": "L3",
+      "parentId": "eu_L2_kf_hero",
+      "childrenIds": [],
+      "nodeKind": "spatial.webgl_stage",
+      "role": "img",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.midnight",
+        "kf.token.cobalt",
+        "kf.token.cyan",
+        "kf.token.ice",
+        "kf.token.gold",
+        "kf.token.gold-light",
+        "kf.token.corona",
+        "kf.token.twilight",
+        "kf.spatial.field_budget",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_hero"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "S3D-01",
+            "S3D-02",
+            "S3D-03",
+            "S3D-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "将八色磁流体的流线随滚动逐步溶解为工程半调网点。",
+        "domainEntities": [
+          "磁流体",
+          "半调网点",
+          "全屏三角形"
+        ],
+        "density": "ambient",
+        "visualPriority": "focal",
+        "dataBindingKey": "kf.field"
+      },
+      "assertions": [],
+      "spatial": {
+        "tier": "SCROLL_STAGE_3D",
+        "renderBudgetTier": "shader_single_pass",
+        "a11yMirror": true,
+        "maxDrawCalls": 1,
+        "maxTriangles": 1,
+        "scrollAnchor": {
+          "chapterId": "forge",
+          "range": [
+            0,
+            0.22
+          ],
+          "drive": "css-scroll"
+        }
+      }
+    },
+    {
+      "id": "eu_L2_kf_reports",
+      "name": "五项工程战报",
+      "level": "L2",
+      "parentId": "eu_L1_kf_stage",
+      "childrenIds": [
+        "eu_L3_kf_filters",
+        "eu_L3_kf_cases",
+        "eu_L3_kf_metrics"
+      ],
+      "nodeKind": "narrative.chapter",
       "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
+        "kf.token.font-display",
+        "kf.token.ink",
+        "kf.token.line",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_kf_main"
+            "eu_L1_kf_stage"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "呈现制造现场的五个项目及可复核的工作成果。",
+        "domainEntities": [
+          "Soltigua",
+          "AutoForm R13",
+          "座椅开关"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.reports"
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_kf_stress_canvas",
-      "name": "苍穹熔金单画布流体与半调场",
+      "id": "eu_L3_kf_filters",
+      "name": "工程战报领域筛选",
       "level": "L3",
-      "parentId": "eu_L3_kf_hero",
+      "parentId": "eu_L2_kf_reports",
       "childrenIds": [],
-      "nodeKind": "canvas.spatial",
-      "role": "3d_stage",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-forge",
-        "atom-kf-amber",
-        "atom-kf-cyan",
-        "atom-kf-cobalt",
-        "atom-kf-single-pass",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
+        "kf.token.accent",
+        "kf.token.font-body",
+        "kf.token.ease",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md",
-            "apps/workbench/templates/v34/v34-defined-aurora/template.html"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
-            "eu_L3_kf_hero"
+            "eu_L2_kf_reports"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "S3D-01",
-          "params": {
-            "maxActiveContexts": 1
-          }
-        },
-        {
-          "ruleId": "S3D-02",
-          "params": {
-            "maxDrawCalls": 1,
-            "maxTriangles": 1,
-            "maxUndisposedResourcesDelta": 0,
-            "pauseWhenHidden": true
-          }
-        },
-        {
-          "ruleId": "S3D-04",
-          "params": {
-            "maxFallbackMs": 15,
-            "requireReducedMotion": true
-          }
-        }
+      "contentBrief": {
+        "intent": "按仿真、交付、结构设计和 AI 工作流筛选项目。",
+        "domainEntities": [
+          "项目领域",
+          "可见数量"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.filters"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_cases",
+      "name": "工程项目与成果清单",
+      "level": "L3",
+      "parentId": "eu_L2_kf_reports",
+      "childrenIds": [],
+      "nodeKind": "narrative.specimen_grid",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.surface",
+        "kf.token.line",
+        "kf.token.muted",
+        "kf.token.radius",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_reports"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "展开每个项目的技术路线与工作成果。",
+        "domainEntities": [
+          "法兰起皱",
+          "模具流转",
+          "耐久验证"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.cases"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_metrics",
+      "name": "四项生产实践指标",
+      "level": "L3",
+      "parentId": "eu_L2_kf_reports",
+      "childrenIds": [
+        "eu_L4_kf_time",
+        "eu_L4_kf_requirements",
+        "eu_L4_kf_reduction",
+        "eu_L4_kf_batch"
+      ],
+      "nodeKind": "workbench.kpi_strip",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "kf.token.ink",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_reports"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "对照求解时长、模具需求、停机改善与校核件数。",
+        "domainEntities": [
+          "实测时间",
+          "试运行",
+          "批量校核"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.metrics"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_kf_time",
+      "name": "平均求解时长",
+      "level": "L4",
+      "parentId": "eu_L3_kf_metrics",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_kf_metrics"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "显示三次连续求解的平均耗时。",
+        "domainEntities": [
+          "AutoForm R13"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.time"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/exact-glyph-reel",
+        "versionRange": "^3.6.0",
+        "variant": "engineering-readout",
+        "paramOverrides": {
+          "value": "4.7 min",
+          "showControls": true,
+          "compact": true
+        }
+      }
+    },
+    {
+      "id": "eu_L4_kf_requirements",
+      "name": "模具业务需求与验收项",
+      "level": "L4",
+      "parentId": "eu_L3_kf_metrics",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_kf_metrics"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "显示模具建档、领用、流转和维修业务需求及验收项。",
+        "domainEntities": [
+          "模具管理"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.requirements"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/exact-glyph-reel",
+        "versionRange": "^3.6.0",
+        "variant": "engineering-readout",
+        "paramOverrides": {
+          "value": "58+",
+          "showControls": true,
+          "compact": true
+        }
+      }
+    },
+    {
+      "id": "eu_L4_kf_reduction",
+      "name": "寻模与异常停机耗时降幅",
+      "level": "L4",
+      "parentId": "eu_L3_kf_metrics",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_kf_metrics"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "显示试运行期间的现场寻模与停机时间改善幅度。",
+        "domainEntities": [
+          "异常停机"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.reduction"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/exact-glyph-reel",
+        "versionRange": "^3.6.0",
+        "variant": "engineering-readout",
+        "paramOverrides": {
+          "value": "84%",
+          "showControls": true,
+          "compact": true
+        }
+      }
+    },
+    {
+      "id": "eu_L4_kf_batch",
+      "name": "非标改型件校核批次",
+      "level": "L4",
+      "parentId": "eu_L3_kf_metrics",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_kf_metrics"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "显示完成校核的非标抱箍改型件数量。",
+        "domainEntities": [
+          "圆抱箍"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.batch"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/exact-glyph-reel",
+        "versionRange": "^3.6.0",
+        "variant": "engineering-readout",
+        "paramOverrides": {
+          "value": "148",
+          "showControls": true,
+          "compact": true
+        }
+      }
+    },
+    {
+      "id": "eu_L2_kf_career",
+      "name": "教育与工作编年履历",
+      "level": "L2",
+      "parentId": "eu_L1_kf_stage",
+      "childrenIds": [
+        "eu_L3_kf_principles"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-display",
+        "kf.token.line",
+        "kf.token.muted",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_kf_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "按时间呈现华中科技大学、上海毅赫、江苏国强与 FDE 职业方向。",
+        "domainEntities": [
+          "材料成型",
+          "汽车结构",
+          "成形仿真",
+          "FDE"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.career"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_principles",
+      "name": "四项工程交付原则",
+      "level": "L3",
+      "parentId": "eu_L2_kf_career",
+      "childrenIds": [],
+      "nodeKind": "narrative.manifesto",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.accent",
+        "kf.token.surface",
+        "kf.token.radius",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_career"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "切换工艺优先、流程自动化、现场验证与敏捷原型的实践说明。",
+        "domainEntities": [
+          "现场验证",
+          "工程原则"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.principles"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_kf_sandbox",
+      "name": "成形估算与台账工程沙盒",
+      "level": "L2",
+      "parentId": "eu_L1_kf_stage",
+      "childrenIds": [
+        "eu_L3_kf_omega",
+        "eu_L3_kf_ledger"
+      ],
+      "nodeKind": "spatial.parameter_console",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "kf.token.surface",
+        "kf.token.line",
+        "kf.token.radius",
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_kf_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "在回弹参数与三层领用台账之间切换，检视工况或审计明细。",
+        "domainEntities": [
+          "压边力",
+          "屈服强度",
+          "补偿角",
+          "模具台账"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.sandbox",
+        "lockRationale": "回弹模型与工况输入、结论及台账面板须保持连续的文档位置。"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_omega",
+      "name": "Ω 抱箍冲压回弹曲面",
+      "level": "L3",
+      "parentId": "eu_L2_kf_sandbox",
+      "childrenIds": [],
+      "nodeKind": "spatial.dom_proxy",
+      "role": "img",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.cobalt",
+        "kf.token.cyan",
+        "kf.token.gold",
+        "kf.token.ice",
+        "kf.spatial.field_budget",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_sandbox"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "S3D-01",
+            "S3D-02",
+            "S3D-03",
+            "S3D-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "把残余角、压边力及屈服强度映射到薄壳的法兰抬升与应变带。",
+        "domainEntities": [
+          "Ω 抱箍",
+          "残余回弹角",
+          "减薄率"
+        ],
+        "density": "ambient",
+        "visualPriority": "focal",
+        "dataBindingKey": "kf.omega"
+      },
+      "assertions": [],
       "spatial": {
-        "tier": "SCROLL_STAGE_3D",
+        "tier": "DOM_SYNCED_3D",
+        "renderBudgetTier": "shader_single_pass",
         "a11yMirror": true,
         "maxDrawCalls": 1,
         "maxTriangles": 1,
+        "maxSyncDriftPx": 0.5,
         "scrollAnchor": {
-          "chapterId": "ch-forge",
+          "chapterId": "sandbox",
           "range": [
-            0,
+            0.6,
+            0.86
+          ],
+          "drive": "css-scroll"
+        }
+      }
+    },
+    {
+      "id": "eu_L3_kf_ledger",
+      "name": "模具三层领退台账",
+      "level": "L3",
+      "parentId": "eu_L2_kf_sandbox",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "tabpanel",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-mono",
+        "kf.token.line",
+        "kf.token.accent",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_sandbox"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "关联型号、版本和实物编号，逐笔记录领用、重复扣库、超量退料与归还。",
+        "domainEntities": [
+          "GQ-OCT-088",
+          "REV-C3",
+          "M-0417"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.ledger"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_kf_instruments",
+      "name": "八角管公差与工程能力",
+      "level": "L2",
+      "parentId": "eu_L1_kf_stage",
+      "childrenIds": [
+        "eu_L3_kf_gauge"
+      ],
+      "nodeKind": "narrative.chapter",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.font-display",
+        "kf.token.line",
+        "kf.token.muted",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_kf_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "按结构仿真、AI 开发和现场交付切换分析仪与技术清单。",
+        "domainEntities": [
+          "八角扭力管",
+          "公差",
+          "能力维度"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.instruments"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_kf_gauge",
+      "name": "八角扭力管公差分析仪",
+      "level": "L3",
+      "parentId": "eu_L2_kf_instruments",
+      "childrenIds": [],
+      "nodeKind": "spatial.dom_proxy",
+      "role": "img",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "kf.token.cobalt",
+        "kf.token.ice",
+        "kf.token.gold-light",
+        "kf.token.twilight",
+        "kf.spatial.field_budget",
+        "ev-kf-mother",
+        "ev-kf-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_kf_instruments"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "S3D-01",
+            "S3D-02",
+            "S3D-03",
+            "S3D-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "按能力维度呈现双层八角截面、对照轮廓与径向刻度。",
+        "domainEntities": [
+          "八角管",
+          "公差环",
+          "游标"
+        ],
+        "density": "ambient",
+        "visualPriority": "focal",
+        "dataBindingKey": "kf.gauge"
+      },
+      "assertions": [],
+      "spatial": {
+        "tier": "DOM_SYNCED_3D",
+        "renderBudgetTier": "shader_single_pass",
+        "a11yMirror": true,
+        "maxDrawCalls": 1,
+        "maxTriangles": 1,
+        "maxSyncDriftPx": 0.5,
+        "scrollAnchor": {
+          "chapterId": "instruments",
+          "range": [
+            0.86,
             1
           ],
           "drive": "css-scroll"
@@ -469,2001 +1278,1073 @@
       }
     },
     {
-      "id": "eu_L4_kf_hero_frame",
-      "name": "Kevin Wang",
-      "level": "L3",
-      "parentId": "eu_L3_kf_hero",
-      "childrenIds": [],
-      "nodeKind": "panel.hero",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-ink",
-        "atom-kf-muted",
-        "atom-kf-line",
-        "atom-kf-line-strong",
-        "atom-kf-forge",
-        "atom-kf-font-display",
-        "atom-kf-hero-size",
-        "atom-kf-frame-pad",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-fde-resume",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_hero"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_hero_telemetry",
-      "name": "Forward Deployed Engineer",
-      "level": "L3",
-      "parentId": "eu_L3_kf_hero",
-      "childrenIds": [],
-      "nodeKind": "content.role",
-      "role": "paragraph",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-muted",
-        "atom-kf-font-mono",
-        "ev-kf-fde-resume",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_hero"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_fem_band",
-      "name": "苍穹熔金半调溶解",
-      "level": "L2",
-      "parentId": "eu_L1_kf_main",
+      "id": "eu_L1_kf_dialog",
+      "name": "视觉实验室与完整履历",
+      "level": "L1",
+      "parentId": "eu_L0_kf_site",
       "childrenIds": [
-        "eu_L4_kf_fem_manifesto"
+        "eu_L2_kf_gpu"
       ],
-      "nodeKind": "chapter.transition",
-      "role": "region",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-cyan",
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
+        "kf.token.surface",
+        "kf.token.ink",
+        "kf.token.radius",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_kf_main"
+            "eu_L0_kf_site"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_fem_manifesto",
-      "name": "The Factory Floor, Redefined by Agents.",
-      "level": "L3",
-      "parentId": "eu_L3_kf_fem_band",
-      "childrenIds": [],
-      "nodeKind": "content.statement",
-      "role": "heading",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-ink",
-        "atom-kf-muted",
-        "atom-kf-font-display",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_fem_band"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_operations",
-      "name": "五场 FDE 前线战报",
-      "level": "L2",
-      "parentId": "eu_L1_kf_main",
-      "childrenIds": [
-        "eu_L4_kf_ops_filter",
-        "eu_L4_kf_ops_grid",
-        "eu_L4_kf_ops_milestone",
-        "eu_L4_kf_stack_matrix"
-      ],
-      "nodeKind": "chapter.portfolio",
-      "role": "region",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-font-display",
-        "atom-kf-frame-pad",
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L1_kf_main"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_ops_filter",
-      "name": "战例领域筛选",
-      "level": "L3",
-      "parentId": "eu_L3_kf_operations",
-      "childrenIds": [],
-      "nodeKind": "control.sector-filter",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-line-strong",
-        "atom-kf-cyan",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_operations"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [],
-      "fsm": {
-        "initial": "all",
-        "states": [
-          "all",
-          "filtered"
+      "contentBrief": {
+        "intent": "调节工程场并下载包含履历、项目与联系方式的 Markdown 或 JSON 文件。",
+        "domainEntities": [
+          "Visual Lab",
+          "履历导出",
+          "剪贴板"
         ],
-        "transitions": [
-          {
-            "on": "click",
-            "target": "filtered",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L4_kf_ops_grid"
-          }
-        ]
-      }
-    },
-    {
-      "id": "eu_L4_kf_ops_grid",
-      "name": "五场实绩演义索引",
-      "level": "L3",
-      "parentId": "eu_L3_kf_operations",
-      "childrenIds": [],
-      "nodeKind": "editorial.operations-index",
-      "role": "list",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-steel-elev",
-        "atom-kf-ink",
-        "atom-kf-muted",
-        "atom-kf-dim",
-        "atom-kf-line",
-        "atom-kf-forge",
-        "atom-kf-amber",
-        "atom-kf-cyan",
-        "atom-kf-cobalt",
-        "atom-kf-font-mono",
-        "atom-kf-gap",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-mechanical-resume",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_operations"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "kf.dialog"
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_kf_ops_milestone",
-      "name": "148 款连跑 · 演义",
-      "level": "L3",
-      "parentId": "eu_L3_kf_operations",
-      "childrenIds": [],
-      "nodeKind": "content.milestone",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-ink",
-        "atom-kf-font-display",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_operations"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "maxGlyphRectDeltaPx": 0.05,
-            "requireReducedMotion": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L4_kf_stack_matrix",
-      "name": "十二项工程技术栈",
-      "level": "L3",
-      "parentId": "eu_L3_kf_operations",
-      "childrenIds": [],
-      "nodeKind": "collection.technology",
-      "role": "list",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-muted",
-        "atom-kf-gap",
-        "ev-kf-master-contract",
-        "ev-kf-fde-resume",
-        "ev-kf-mechanical-resume"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_operations"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_timeline",
-      "name": "瑞士编年履历与技术栈",
+      "id": "eu_L2_kf_gpu",
+      "name": "工程场渲染方式",
       "level": "L2",
-      "parentId": "eu_L1_kf_main",
-      "childrenIds": [
-        "eu_L4_kf_career_track"
-      ],
-      "nodeKind": "section.timeline",
-      "role": "region",
+      "parentId": "eu_L1_kf_dialog",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-font-display",
-        "atom-kf-frame-pad",
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
+        "kf.token.accent",
+        "kf.token.font-mono",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_kf_main"
+            "eu_L1_kf_dialog"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "模拟 GPU 失联，随时在工程场和 SVG 剖面间切换。",
+        "domainEntities": [
+          "GPU 失联",
+          "矢量剖面"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kf.gpu"
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_kf_career_track",
-      "name": "履历与战绩交替网格",
-      "level": "L3",
-      "parentId": "eu_L3_kf_timeline",
-      "childrenIds": [],
-      "nodeKind": "collection.timeline",
-      "role": "list",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-ink",
-        "atom-kf-muted",
-        "atom-kf-line",
-        "atom-kf-cyan",
-        "atom-kf-font-mono",
-        "ev-kf-master-contract",
-        "ev-kf-fde-resume",
-        "ev-kf-mechanical-resume"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_timeline"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "maxGlyphRectDeltaPx": 0.05,
-            "requireReducedMotion": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_kf_compass_band",
-      "name": "FDE 工程罗盘",
-      "level": "L2",
-      "parentId": "eu_L1_kf_main",
-      "childrenIds": [
-        "eu_L4_kf_compass_pillars"
-      ],
-      "nodeKind": "chapter.approach",
-      "role": "region",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-cobalt",
-        "atom-kf-cyan",
-        "atom-kf-amber",
-        "atom-kf-scroll-windows",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L1_kf_main"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_compass_pillars",
-      "name": "四项工程方法论",
-      "level": "L3",
-      "parentId": "eu_L3_kf_compass_band",
-      "childrenIds": [],
-      "nodeKind": "control.pillars",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-amber",
-        "atom-kf-line",
-        "atom-kf-muted",
-        "atom-kf-frame-pad",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_compass_band"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_spatial_lab",
-      "name": "半调工程球体与八芒工程罗盘",
-      "level": "L2",
-      "parentId": "eu_L1_kf_main",
-      "childrenIds": [
-        "eu_L4_kf_springback_stage",
-        "eu_L4_kf_metrics_strip",
-        "eu_L4_kf_agent_orbit"
-      ],
-      "nodeKind": "chapter.spatial",
-      "role": "region",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-font-display",
-        "atom-kf-frame-pad",
-        "atom-kf-scroll-windows",
-        "ev-kf-master-contract",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L1_kf_main"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_springback_stage",
-      "name": "旋转半调球面神经网格",
-      "level": "L3",
-      "parentId": "eu_L3_kf_spatial_lab",
-      "childrenIds": [],
-      "nodeKind": "spatial.sphere",
-      "role": "img",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-dim",
-        "atom-kf-line",
-        "atom-kf-line-strong",
-        "atom-kf-forge",
-        "atom-kf-amber",
-        "atom-kf-cyan",
-        "atom-kf-font-mono",
-        "atom-kf-single-pass",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md",
-            "apps/workbench/templates/v34/v34-defined-aurora/template.html"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_spatial_lab"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "S3D-03",
-          "params": {
-            "targetDriftPx": 0.1
-          }
-        }
-      ],
-      "spatial": {
-        "tier": "DOM_SYNCED_3D",
-        "a11yMirror": true,
-        "maxDrawCalls": 1,
-        "maxTriangles": 1,
-        "maxSyncDriftPx": 0.1
-      }
-    },
-    {
-      "id": "eu_L4_kf_metrics_strip",
-      "name": "58+ 模具管理铁律",
-      "level": "L3",
-      "parentId": "eu_L3_kf_spatial_lab",
-      "childrenIds": [],
-      "nodeKind": "content.milestone",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel-elev",
-        "atom-kf-ink",
-        "atom-kf-line",
-        "atom-kf-amber",
-        "atom-kf-font-mono",
-        "atom-kf-gap",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_spatial_lab"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "maxGlyphRectDeltaPx": 0.05,
-            "requireReducedMotion": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L4_kf_agent_orbit",
-      "name": "旋转八芒星工程罗盘",
-      "level": "L3",
-      "parentId": "eu_L3_kf_spatial_lab",
-      "childrenIds": [],
-      "nodeKind": "spatial.compass",
-      "role": "img",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-dim",
-        "atom-kf-line",
-        "atom-kf-line-strong",
-        "atom-kf-forge",
-        "atom-kf-amber",
-        "atom-kf-cyan",
-        "atom-kf-cobalt",
-        "atom-kf-font-mono",
-        "atom-kf-ease-mech",
-        "atom-kf-single-pass",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md",
-            "apps/workbench/templates/v34/v34-defined-aurora/template.html"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_spatial_lab"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "S3D-03",
-          "params": {
-            "targetDriftPx": 0.1
-          }
-        }
-      ],
-      "spatial": {
-        "tier": "DOM_SYNCED_3D",
-        "a11yMirror": true,
-        "maxDrawCalls": 1,
-        "maxTriangles": 1,
-        "maxSyncDriftPx": 0.1
-      }
-    },
-    {
-      "id": "eu_L3_kf_deploy_cta",
-      "name": "驻场任务与直连通道",
-      "level": "L2",
-      "parentId": "eu_L1_kf_main",
-      "childrenIds": [
-        "eu_L4_kf_deploy_panel"
-      ],
-      "nodeKind": "section.deploy",
-      "role": "region",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ev-kf-master-contract",
-        "atom-kf-scroll-windows",
-        "atom-kf-cyan",
-        "atom-kf-amber"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L1_kf_main"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_kf_deploy_panel",
-      "name": "驻场邀请与联系方式",
-      "level": "L3",
-      "parentId": "eu_L3_kf_deploy_cta",
-      "childrenIds": [],
-      "nodeKind": "contact.deployment",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-steel-elev",
-        "atom-kf-ink",
-        "atom-kf-line",
-        "atom-kf-forge",
-        "atom-kf-font-mono",
-        "atom-kf-frame-pad",
-        "atom-kf-gap",
-        "atom-kf-ease-mech",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-fde-resume"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L3_kf_deploy_cta"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_cmd_drawer",
-      "name": "Aether Forge Field Lab",
+      "id": "eu_L1_kf_toast",
+      "name": "工程操作结果通知",
       "level": "L1",
       "parentId": "eu_L0_kf_site",
       "childrenIds": [],
-      "nodeKind": "overlay.field-console",
-      "role": "dialog",
+      "nodeKind": "feedback.toast",
+      "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-steel-elev",
-        "atom-kf-line-strong",
-        "atom-kf-amber",
-        "atom-kf-cyan",
-        "atom-kf-frame-pad",
-        "atom-kf-gap",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec",
-        "atom-kf-font-mono",
-        "atom-kf-ease-mech"
+        "kf.token.surface",
+        "kf.token.ink",
+        "kf.token.line",
+        "ev-kf-mother",
+        "ev-kf-spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
             "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
           ],
           "parentRefs": [
             "eu_L0_kf_site"
           ],
-          "operatorRef": "kaiwu-v35.aether-forge",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "UI-04",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0002"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_dossier_dialog",
-      "name": "FDE 战情履历",
-      "level": "L1",
-      "parentId": "eu_L0_kf_site",
-      "childrenIds": [],
-      "nodeKind": "overlay.dossier",
-      "role": "dialog",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-muted",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-fde-resume",
-        "ev-kf-mechanical-resume"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L0_kf_site"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_detail_dialog",
-      "name": "战例复盘与驻场评估书",
-      "level": "L1",
-      "parentId": "eu_L0_kf_site",
-      "childrenIds": [],
-      "nodeKind": "overlay.operation-detail",
-      "role": "dialog",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-steel",
-        "atom-kf-steel-elev",
-        "atom-kf-muted",
-        "atom-kf-line-strong",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L0_kf_site"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_kf_footer",
-      "name": "页脚导航与 KEVIN WANG 矢量字标",
-      "level": "L1",
-      "parentId": "eu_L0_kf_site",
-      "childrenIds": [],
-      "nodeKind": "navigation.footer",
-      "role": "contentinfo",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "atom-kf-obsidian",
-        "atom-kf-dim",
-        "atom-kf-line",
-        "atom-kf-forge",
-        "atom-kf-font-display",
-        "atom-kf-frame-pad",
-        "ev-kf-master-contract",
-        "ev-kf-construction-spec",
-        "ev-kf-aether-forge-spec"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-            "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
-            "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-          ],
-          "parentRefs": [
-            "eu_L0_kf_site"
-          ],
-          "operatorRef": "kaiwu-v35.aether-forge",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0002"
-        }
+      "contentBrief": {
+        "intent": "报告复制联系方式与导出履历的结果。",
+        "domainEntities": [
+          "导出反馈",
+          "复制结果"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "kf.toast"
       },
       "assertions": []
     }
   ],
   "edges": [
     {
-      "edgeId": "edge-kf-scroll-stress",
-      "edgeType": "DRIVES_SCROLL_PROGRESS",
-      "sourceEuId": "eu_L1_kf_main",
-      "targetEuId": "eu_L4_kf_stress_canvas",
-      "label": "页面滚动推动七章进度，丝绸流体溶解为以宣言为中心的半调点阵。",
-      "evidenceRef": "ev-kf-aether-forge-spec"
-    },
-    {
-      "edgeId": "edge-kf-sync-springback",
-      "edgeType": "SYNCS_3D_PROXY",
-      "sourceEuId": "eu_L4_kf_stress_canvas",
-      "targetEuId": "eu_L4_kf_springback_stage",
-      "label": "同一画布按 DOM 视窗定位旋转半调球面。",
-      "evidenceRef": "ev-kf-aether-forge-spec"
-    },
-    {
-      "edgeId": "edge-kf-sync-orbit",
-      "edgeType": "SYNCS_3D_PROXY",
-      "sourceEuId": "eu_L4_kf_stress_canvas",
-      "targetEuId": "eu_L4_kf_agent_orbit",
-      "label": "同一画布按 DOM 视窗定位八芒星罗盘。",
-      "evidenceRef": "ev-kf-aether-forge-spec"
-    },
-    {
-      "edgeId": "edge-kf-filter-ops",
+      "edgeId": "edge-kf-report-filter",
       "edgeType": "FILTERS_VIEW",
-      "sourceEuId": "eu_L4_kf_ops_filter",
-      "targetEuId": "eu_L4_kf_ops_grid",
-      "label": "筛选标签改变可见战例、战例数量和 data-active-sector。",
-      "evidenceRef": "ev-kf-construction-spec"
+      "sourceEuId": "eu_L3_kf_filters",
+      "targetEuId": "eu_L3_kf_cases",
+      "label": "切换领域后核对项目集合并恢复五项。",
+      "evidenceRef": "ev-kf-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-sector=\"simulation\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "2"
+          },
+          {
+            "selector": "[data-sector=\"structure\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "1"
+          },
+          {
+            "selector": "[data-sector=\"all\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "5"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "edge-kf-toggle-cmd",
+      "edgeId": "edge-kf-sandbox-ledger",
       "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "eu_L4_kf_cmd_trigger",
-      "targetEuId": "eu_L3_kf_cmd_drawer",
-      "label": "2×2 点阵菜单展开全屏 Field Lab 并聚焦关闭键。",
-      "evidenceRef": "ev-kf-aether-forge-spec"
+      "sourceEuId": "eu_L2_kf_sandbox",
+      "targetEuId": "eu_L3_kf_ledger",
+      "label": "切到台账，核对锁定、两项拦截和归还，再返回成形面板。",
+      "evidenceRef": "ev-kf-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-sb-tab=\"mold\"]",
+            "action": "click",
+            "expectAttr": "aria-selected",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "[data-mold-op=\"checkout\"]",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "checked-out"
+          },
+          {
+            "selector": "[data-mold-op=\"dup-deduct\"]",
+            "action": "click",
+            "expectAttr": "data-audit",
+            "expectAttrValue": "duplicate"
+          },
+          {
+            "selector": "[data-mold-op=\"over-return\"]",
+            "action": "click",
+            "expectAttr": "data-audit",
+            "expectAttrValue": "over-return"
+          },
+          {
+            "selector": "[data-mold-op=\"checkin\"]",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "in-stock"
+          },
+          {
+            "selector": "[data-sb-tab=\"forming\"]",
+            "action": "click",
+            "expectAttr": "aria-selected",
+            "expectAttrValue": "true"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "edge-kf-dossier-focus",
+      "edgeId": "edge-kf-lab-open",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_kf_lab_trigger",
+      "targetEuId": "eu_L1_kf_dialog",
+      "label": "视觉实验与履历按钮打开弹窗。",
+      "evidenceRef": "ev-kf-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#kf-lab-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kf-gpu-loss",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_kf_gpu",
+      "targetEuId": "eu_L3_kf_field",
+      "label": "在实验室切换矢量工程剖面并恢复工程场。",
+      "evidenceRef": "ev-kf-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#kf-lab-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#kf-gpu-toggle",
+            "action": "click",
+            "expectAttr": "data-gpu-fallback",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#kf-gpu-toggle",
+            "action": "click",
+            "expectAttr": "data-gpu-fallback",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-kf-restore-focus",
       "edgeType": "RESTORES_FOCUS",
-      "sourceEuId": "eu_L3_kf_dossier_dialog",
-      "targetEuId": "eu_L4_kf_hero_frame",
-      "label": "Escape 退出履历并归还焦点至 Read FDE Dossier。",
-      "evidenceRef": "ev-kf-construction-spec"
+      "sourceEuId": "eu_L1_kf_dialog",
+      "targetEuId": "eu_L2_kf_lab_trigger",
+      "label": "Escape 关闭弹窗并将焦点归还给触发者。",
+      "evidenceRef": "ev-kf-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#kf-lab-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#kf-lab-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
     "surface": {
-      "atom-kf-obsidian": {
-        "atomId": "atom-kf-obsidian",
-        "name": "纯黑建筑切口",
-        "cssVar": "--kf-obsidian",
-        "value": "#000000",
+      "kf.token.bg": {
+        "atomId": "kf.token.bg",
+        "name": "铸锻底色",
+        "cssVar": "--kf-bg",
+        "value": "#0a101a",
         "unit": null,
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
         "usedBy": [
           "eu_L0_kf_site",
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_hero_frame",
-          "eu_L3_kf_operations",
-          "eu_L3_kf_timeline",
-          "eu_L4_kf_compass_pillars",
-          "eu_L3_kf_footer"
-        ]
-      },
-      "atom-kf-steel": {
-        "atomId": "atom-kf-steel",
-        "name": "深空控制台",
-        "cssVar": "--kf-steel",
-        "value": "#05070c",
-        "unit": null,
+          "eu_L1_kf_stage"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_stack_matrix",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_dossier_dialog",
-          "eu_L3_kf_detail_dialog"
-        ]
+        }
       },
-      "atom-kf-steel-elev": {
-        "atomId": "atom-kf-steel-elev",
-        "name": "午夜悬浮表面",
-        "cssVar": "--kf-steel-elev",
-        "value": "#101624",
+      "kf.token.surface": {
+        "atomId": "kf.token.surface",
+        "name": "工程纸面",
+        "cssVar": "--kf-surface",
+        "value": "#101a28",
         "unit": null,
+        "usedBy": [
+          "eu_L1_kf_hud",
+          "eu_L3_kf_cases",
+          "eu_L3_kf_principles",
+          "eu_L2_kf_sandbox",
+          "eu_L1_kf_dialog",
+          "eu_L1_kf_toast"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_cmd_trigger",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_detail_dialog"
-        ]
+        }
       },
-      "atom-kf-ink": {
-        "atomId": "atom-kf-ink",
-        "name": "纯白",
+      "kf.token.ink": {
+        "atomId": "kf.token.ink",
+        "name": "正文油墨",
         "cssVar": "--kf-ink",
-        "value": "#ffffff",
+        "value": "#f1f3ed",
         "unit": null,
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
         "usedBy": [
           "eu_L0_kf_site",
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_fem_manifesto",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_ops_milestone",
-          "eu_L4_kf_career_track",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_deploy_panel"
-        ]
+          "eu_L2_kf_hero",
+          "eu_L2_kf_reports",
+          "eu_L3_kf_metrics",
+          "eu_L1_kf_dialog",
+          "eu_L1_kf_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
       },
-      "atom-kf-muted": {
-        "atomId": "atom-kf-muted",
-        "name": "冷银灰",
+      "kf.token.muted": {
+        "atomId": "kf.token.muted",
+        "name": "说明油墨",
         "cssVar": "--kf-muted",
-        "value": "#9ca8bc",
+        "value": "#b2c1cf",
         "unit": null,
+        "usedBy": [
+          "eu_L1_kf_hud",
+          "eu_L2_kf_hero",
+          "eu_L3_kf_cases",
+          "eu_L2_kf_career",
+          "eu_L2_kf_instruments"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_hero_telemetry",
-          "eu_L4_kf_fem_manifesto",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_stack_matrix",
-          "eu_L4_kf_career_track",
-          "eu_L4_kf_compass_pillars",
-          "eu_L3_kf_dossier_dialog",
-          "eu_L3_kf_detail_dialog"
-        ]
+        }
       },
-      "atom-kf-dim": {
-        "atomId": "atom-kf-dim",
-        "name": "深银灰",
-        "cssVar": "--kf-dim",
-        "value": "#79869b",
-        "unit": null,
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
-        "usedBy": [
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_footer"
-        ]
-      },
-      "atom-kf-line": {
-        "atomId": "atom-kf-line",
-        "name": "发丝线",
+      "kf.token.line": {
+        "atomId": "kf.token.line",
+        "name": "制图边线",
         "cssVar": "--kf-line",
-        "value": "#1f2533",
+        "value": "#354455",
         "unit": null,
+        "usedBy": [
+          "eu_L1_kf_hud",
+          "eu_L2_kf_reports",
+          "eu_L3_kf_cases",
+          "eu_L2_kf_career",
+          "eu_L2_kf_sandbox",
+          "eu_L3_kf_ledger",
+          "eu_L2_kf_instruments",
+          "eu_L1_kf_toast"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_career_track",
-          "eu_L4_kf_compass_pillars",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_footer"
-        ]
+        }
       },
-      "atom-kf-line-strong": {
-        "atomId": "atom-kf-line-strong",
-        "name": "按钮框",
-        "cssVar": "--kf-line-strong",
-        "value": "#465066",
+      "kf.token.accent": {
+        "atomId": "kf.token.accent",
+        "name": "选中标引",
+        "cssVar": "--kf-accent",
+        "value": "#ffd97d",
         "unit": null,
+        "usedBy": [
+          "eu_L1_kf_hud",
+          "eu_L2_kf_lab_trigger",
+          "eu_L2_kf_hero",
+          "eu_L3_kf_filters",
+          "eu_L3_kf_principles",
+          "eu_L3_kf_ledger",
+          "eu_L2_kf_gpu"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_cmd_trigger",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_detail_dialog"
-        ]
+        }
       },
-      "atom-kf-forge": {
-        "atomId": "atom-kf-forge",
-        "name": "日冕炽橙红",
-        "cssVar": "--kf-forge",
-        "value": "#ff4c1e",
+      "kf.token.midnight": {
+        "atomId": "kf.token.midnight",
+        "name": "磁流底层",
+        "cssVar": "--kf-midnight",
+        "value": "#06133b",
         "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_brand_mark",
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_footer"
-        ]
+        }
       },
-      "atom-kf-amber": {
-        "atomId": "atom-kf-amber",
-        "name": "香槟熔金",
-        "cssVar": "--kf-amber",
-        "value": "#f7b944",
-        "unit": null,
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
-        "usedBy": [
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_ops_grid",
-          "eu_L3_kf_compass_band",
-          "eu_L4_kf_compass_pillars",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_deploy_cta",
-          "eu_L3_kf_cmd_drawer"
-        ]
-      },
-      "atom-kf-cyan": {
-        "atomId": "atom-kf-cyan",
-        "name": "极光冰青",
-        "cssVar": "--kf-cyan",
-        "value": "#2ce3ff",
-        "unit": null,
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
-        "usedBy": [
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_cmd_trigger",
-          "eu_L4_kf_stress_canvas",
-          "eu_L3_kf_fem_band",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_career_track",
-          "eu_L3_kf_compass_band",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_deploy_cta",
-          "eu_L3_kf_cmd_drawer"
-        ]
-      },
-      "atom-kf-cobalt": {
-        "atomId": "atom-kf-cobalt",
-        "name": "深海电靛",
+      "kf.token.cobalt": {
+        "atomId": "kf.token.cobalt",
+        "name": "钴蓝流面",
         "cssVar": "--kf-cobalt",
         "value": "#1348f5",
         "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_omega",
+          "eu_L3_kf_gauge"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
+        }
+      },
+      "kf.token.cyan": {
+        "atomId": "kf.token.cyan",
+        "name": "青色等应变带",
+        "cssVar": "--kf-cyan",
+        "value": "#2ce3ff",
+        "unit": null,
         "usedBy": [
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_ops_grid",
-          "eu_L3_kf_compass_band",
-          "eu_L4_kf_agent_orbit"
-        ]
+          "eu_L3_kf_field",
+          "eu_L3_kf_omega"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kf.token.ice": {
+        "atomId": "kf.token.ice",
+        "name": "冰白高光",
+        "cssVar": "--kf-ice",
+        "value": "#7cf3ff",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_omega",
+          "eu_L3_kf_gauge"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kf.token.gold": {
+        "atomId": "kf.token.gold",
+        "name": "金色折弯带",
+        "cssVar": "--kf-gold",
+        "value": "#f7b944",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_omega"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kf.token.gold-light": {
+        "atomId": "kf.token.gold-light",
+        "name": "浅金反射",
+        "cssVar": "--kf-gold-light",
+        "value": "#ffd97d",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_gauge"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kf.token.corona": {
+        "atomId": "kf.token.corona",
+        "name": "热应力峰",
+        "cssVar": "--kf-corona",
+        "value": "#ff4c1e",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "kf.token.twilight": {
+        "atomId": "kf.token.twilight",
+        "name": "靛紫过渡",
+        "cssVar": "--kf-twilight",
+        "value": "#5c2be2",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_gauge"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
       }
     },
     "typography": {
-      "atom-kf-font-display": {
-        "atomId": "atom-kf-font-display",
-        "name": "电影海报展示字族",
+      "kf.token.font-display": {
+        "atomId": "kf.token.font-display",
+        "name": "拉丁标题字族",
         "cssVar": "--kf-font-display",
-        "value": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+        "value": "\"Barlow Condensed\", \"Arial Narrow\", \"Microsoft YaHei\", sans-serif",
         "unit": null,
+        "usedBy": [
+          "eu_L2_kf_hero",
+          "eu_L2_kf_reports",
+          "eu_L2_kf_career",
+          "eu_L2_kf_instruments"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
+        }
+      },
+      "kf.token.font-body": {
+        "atomId": "kf.token.font-body",
+        "name": "中西文正文字族",
+        "cssVar": "--kf-font-body",
+        "value": "\"Inter\", \"Microsoft YaHei\", system-ui, sans-serif",
+        "unit": null,
         "usedBy": [
           "eu_L0_kf_site",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_fem_manifesto",
-          "eu_L3_kf_operations",
-          "eu_L4_kf_ops_milestone",
-          "eu_L3_kf_timeline",
-          "eu_L3_kf_spatial_lab",
-          "eu_L3_kf_footer"
-        ]
+          "eu_L3_kf_filters"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
       },
-      "atom-kf-font-mono": {
-        "atomId": "atom-kf-font-mono",
-        "name": "读数等宽字族",
+      "kf.token.font-mono": {
+        "atomId": "kf.token.font-mono",
+        "name": "仪器等宽字族",
         "cssVar": "--kf-font-mono",
-        "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+        "value": "\"IBM Plex Mono\", Consolas, \"Microsoft YaHei\", monospace",
         "unit": null,
+        "usedBy": [
+          "eu_L1_kf_hud",
+          "eu_L3_kf_metrics",
+          "eu_L4_kf_time",
+          "eu_L4_kf_requirements",
+          "eu_L4_kf_reduction",
+          "eu_L4_kf_batch",
+          "eu_L2_kf_sandbox",
+          "eu_L3_kf_ledger",
+          "eu_L2_kf_gpu"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_brand_mark",
-          "eu_L4_kf_hero_telemetry",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_career_track",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer"
-        ]
-      },
-      "atom-kf-hero-size": {
-        "atomId": "atom-kf-hero-size",
-        "name": "首屏主标题字阶",
-        "cssVar": "--kf-hero-size",
-        "value": "clamp(40px, 4.4vw, 64px)",
-        "unit": "px",
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        },
-        "usedBy": [
-          "eu_L4_kf_hero_frame"
-        ]
+        }
       }
     },
     "layout": {
-      "atom-kf-frame-pad": {
-        "atomId": "atom-kf-frame-pad",
-        "name": "非对称黑窗左侧流体留白",
-        "cssVar": "--kf-frame-pad",
-        "value": "clamp(240px, 31vw, 456px)",
-        "unit": "px",
+      "kf.token.gutter": {
+        "atomId": "kf.token.gutter",
+        "name": "页边装订留白",
+        "cssVar": "--kf-gutter",
+        "value": "clamp(16px, 4.5vw, 76px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_kf_site",
+          "eu_L1_kf_stage"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L1_kf_main",
-          "eu_L4_kf_hero_frame",
-          "eu_L3_kf_operations",
-          "eu_L3_kf_timeline",
-          "eu_L4_kf_compass_pillars",
-          "eu_L3_kf_spatial_lab",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_footer"
-        ]
+        }
       },
-      "atom-kf-gap": {
-        "atomId": "atom-kf-gap",
-        "name": "黑窗右侧细缝与网格基准",
-        "cssVar": "--kf-gap",
-        "value": "20px",
-        "unit": "px",
+      "kf.token.radius": {
+        "atomId": "kf.token.radius",
+        "name": "仪表面板圆角",
+        "cssVar": "--kf-radius",
+        "value": "6px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_kf_lab_trigger",
+          "eu_L3_kf_cases",
+          "eu_L3_kf_principles",
+          "eu_L2_kf_sandbox",
+          "eu_L1_kf_dialog"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_stack_matrix",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer"
-        ]
+        }
       }
     },
     "motion": {
-      "atom-kf-ease-mech": {
-        "atomId": "atom-kf-ease-mech",
-        "name": "减速入镜缓动",
-        "cssVar": "--kf-ease-mech",
+      "kf.token.ease": {
+        "atomId": "kf.token.ease",
+        "name": "仪器控制缓动",
+        "cssVar": "--kf-ease",
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
         "unit": null,
+        "usedBy": [
+          "eu_L0_kf_site",
+          "eu_L1_kf_stage",
+          "eu_L3_kf_filters"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_cmd_trigger",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer"
-        ]
+        }
       }
     },
     "spatial3d": {
-      "atom-kf-single-pass": {
-        "atomId": "atom-kf-single-pass",
-        "name": "融合管线上限与矢量降级",
+      "kf.spatial.field_budget": {
+        "atomId": "kf.spatial.field_budget",
+        "name": "共享工程场单 Pass 预算",
         "cssVar": null,
         "value": {
           "contexts": 1,
           "drawCalls": 1,
           "triangles": 1,
-          "resourceDelta": 0,
-          "maxProxyDriftPx": 0.1,
-          "contextLossFallbackMs": 15
+          "projectionDriftPx": 0.5
         },
         "unit": null,
+        "usedBy": [
+          "eu_L3_kf_field",
+          "eu_L3_kf_omega",
+          "eu_L3_kf_gauge"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md",
-              "apps/workbench/templates/v34/v34-defined-aurora/template.html"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
-              "S3D-01",
-              "S3D-02",
-              "S3D-03",
-              "S3D-04"
+              "GN-03",
+              "S3D-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
-        "usedBy": [
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit"
-        ]
+        }
       }
     },
     "narrative": {
-      "atom-kf-scroll-windows": {
-        "atomId": "atom-kf-scroll-windows",
-        "name": "七章节单调滚动窗口",
+      "kf.narrative.hero_title": {
+        "atomId": "kf.narrative.hero_title",
+        "name": "首页叙事主标题",
         "cssVar": null,
-        "value": {
-          "ch-forge": [
-            0,
-            0.13
-          ],
-          "ch-fem": [
-            0.035,
-            0.24
-          ],
-          "ch-ops": [
-            0.15,
-            0.58
-          ],
-          "ch-timeline": [
-            0.53,
-            0.72
-          ],
-          "ch-compass": [
-            0.65,
-            0.82
-          ],
-          "ch-spatial": [
-            0.71,
-            0.95
-          ],
-          "ch-deploy": [
-            0.88,
-            0.99
-          ]
-        },
+        "value": "Kevin Wang\nEngineering Meets AI",
         "unit": null,
+        "usedBy": [
+          "eu_L2_kf_hero"
+        ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
-              "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md"
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.aether-forge",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
-              "WB-01"
+              "GN-03",
+              "UI-02"
             ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
-        },
+        }
+      },
+      "kf.narrative.mission_summary": {
+        "atomId": "kf.narrative.mission_summary",
+        "name": "制造现场工作摘要",
+        "cssVar": null,
+        "value": "王凯诚 · 聚焦制造现场的成形仿真自动化、结构设计与 AI 应用落地。",
+        "unit": null,
         "usedBy": [
-          "eu_L1_kf_main",
-          "eu_L3_kf_hero",
-          "eu_L3_kf_fem_band",
-          "eu_L3_kf_operations",
-          "eu_L3_kf_timeline",
-          "eu_L3_kf_compass_band",
-          "eu_L3_kf_spatial_lab",
-          "eu_L3_kf_deploy_cta"
-        ]
+          "eu_L2_kf_hero"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
       }
     },
     "evidence": {
-      "ev-kf-master-contract": {
-        "atomId": "ev-kf-master-contract",
-        "sourceRef": "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_00_MASTER_CONTRACT.md",
+      "ev-kf-mother": {
+        "atomId": "ev-kf-mother",
+        "sourceRef": "apps/workbench/templates/v34/flagship-kevin-fde/template.html",
         "kind": "manifest_anchor",
-        "digest": "sha256:6acf4ca12910357610447668a58ebc7f54d10a74800b2ba75d69234989fce864",
+        "digest": "sha256:5cfb014743b7fee77db9273c4747a1ff4483c0941eb7b8a5983f2e244910f274",
         "usedBy": [
           "eu_L0_kf_site",
-          "eu_L3_kf_skip_entry",
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_brand_mark",
-          "eu_L4_kf_cmd_trigger",
-          "eu_L1_kf_main",
-          "eu_L3_kf_hero",
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_hero_frame",
-          "eu_L3_kf_fem_band",
-          "eu_L3_kf_operations",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_ops_milestone",
-          "eu_L4_kf_stack_matrix",
-          "eu_L3_kf_timeline",
-          "eu_L4_kf_career_track",
-          "eu_L3_kf_spatial_lab",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_deploy_cta",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_dossier_dialog",
-          "eu_L3_kf_detail_dialog",
-          "eu_L3_kf_footer"
+          "eu_L1_kf_hud",
+          "eu_L2_kf_lab_trigger",
+          "eu_L1_kf_stage",
+          "eu_L2_kf_hero",
+          "eu_L3_kf_field",
+          "eu_L2_kf_reports",
+          "eu_L3_kf_filters",
+          "eu_L3_kf_cases",
+          "eu_L3_kf_metrics",
+          "eu_L4_kf_time",
+          "eu_L4_kf_requirements",
+          "eu_L4_kf_reduction",
+          "eu_L4_kf_batch",
+          "eu_L2_kf_career",
+          "eu_L3_kf_principles",
+          "eu_L2_kf_sandbox",
+          "eu_L3_kf_omega",
+          "eu_L3_kf_ledger",
+          "eu_L2_kf_instruments",
+          "eu_L3_kf_gauge",
+          "eu_L1_kf_dialog",
+          "eu_L2_kf_gpu",
+          "eu_L1_kf_toast"
         ]
       },
-      "ev-kf-construction-spec": {
-        "atomId": "ev-kf-construction-spec",
-        "sourceRef": "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_AGENT_01_flagship-kevin-fde.md",
+      "ev-kf-spec": {
+        "atomId": "ev-kf-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_02_kevin-dual.md",
         "kind": "manifest_anchor",
-        "digest": "sha256:900de4e345d5777139398d254d0adda4b5f8b3b4405737cce5e7a6997e59993a",
-        "usedBy": [
-          "eu_L3_kf_hero",
-          "eu_L4_kf_stress_canvas",
-          "eu_L3_kf_fem_band",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_metrics_strip",
-          "eu_L4_kf_agent_orbit",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_dossier_dialog",
-          "eu_L3_kf_detail_dialog",
-          "eu_L3_kf_footer"
-        ]
-      },
-      "ev-kf-fde-resume": {
-        "atomId": "ev-kf-fde-resume",
-        "sourceRef": "D:/2026.11/简历/王凯诚_FDE求职简历.pdf",
-        "kind": "manifest_anchor",
-        "digest": "sha256:41feffd5e2ac5c43ad942c47773315d0deafe9f4f87ebdcdf6bb01fe4790fecb",
-        "usedBy": [
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_hero_telemetry",
-          "eu_L4_kf_stack_matrix",
-          "eu_L4_kf_career_track",
-          "eu_L4_kf_deploy_panel",
-          "eu_L3_kf_dossier_dialog"
-        ]
-      },
-      "ev-kf-mechanical-resume": {
-        "atomId": "ev-kf-mechanical-resume",
-        "sourceRef": "D:/2026.11/简历/王凯诚_机械工程师简历.pdf",
-        "kind": "manifest_anchor",
-        "digest": "sha256:681180dc6ad2c884fd38ca0daf55871916890cf60fe30dc286277ca8860f25cd",
-        "usedBy": [
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_stack_matrix",
-          "eu_L4_kf_career_track",
-          "eu_L3_kf_dossier_dialog"
-        ]
-      },
-      "ev-kf-aether-forge-spec": {
-        "atomId": "ev-kf-aether-forge-spec",
-        "sourceRef": "docs/specs/changes/kaiwu-v35-kevin-fde-flagship/SPEC_V3_AETHER_FORGE.md",
-        "kind": "manifest_anchor",
-        "digest": "sha256:7e85505117165bfbe6dfd697c845a1326bb7ebd8b5edf0a2e045a5886e9e6802",
+        "digest": "sha256:8ea48b074223bd7f1e0cddbbcf9ca6a879bb2c17f1a9db46928384e5dab08e65",
         "usedBy": [
           "eu_L0_kf_site",
-          "eu_L3_kf_topbar",
-          "eu_L4_kf_brand_mark",
-          "eu_L4_kf_cmd_trigger",
-          "eu_L3_kf_hero",
-          "eu_L4_kf_stress_canvas",
-          "eu_L4_kf_hero_frame",
-          "eu_L4_kf_hero_telemetry",
-          "eu_L3_kf_fem_band",
-          "eu_L4_kf_fem_manifesto",
-          "eu_L3_kf_operations",
-          "eu_L4_kf_ops_filter",
-          "eu_L4_kf_ops_grid",
-          "eu_L4_kf_ops_milestone",
-          "eu_L3_kf_timeline",
-          "eu_L3_kf_compass_band",
-          "eu_L4_kf_compass_pillars",
-          "eu_L3_kf_spatial_lab",
-          "eu_L4_kf_springback_stage",
-          "eu_L4_kf_agent_orbit",
-          "eu_L3_kf_cmd_drawer",
-          "eu_L3_kf_detail_dialog",
-          "eu_L3_kf_footer"
+          "eu_L1_kf_hud",
+          "eu_L2_kf_lab_trigger",
+          "eu_L1_kf_stage",
+          "eu_L2_kf_hero",
+          "eu_L3_kf_field",
+          "eu_L2_kf_reports",
+          "eu_L3_kf_filters",
+          "eu_L3_kf_cases",
+          "eu_L3_kf_metrics",
+          "eu_L4_kf_time",
+          "eu_L4_kf_requirements",
+          "eu_L4_kf_reduction",
+          "eu_L4_kf_batch",
+          "eu_L2_kf_career",
+          "eu_L3_kf_principles",
+          "eu_L2_kf_sandbox",
+          "eu_L3_kf_omega",
+          "eu_L3_kf_ledger",
+          "eu_L2_kf_instruments",
+          "eu_L3_kf_gauge",
+          "eu_L1_kf_dialog",
+          "eu_L2_kf_gpu",
+          "eu_L1_kf_toast"
         ]
       }
     }

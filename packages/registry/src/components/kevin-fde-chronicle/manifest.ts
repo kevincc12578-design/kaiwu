@@ -1,0 +1,61 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const KEVIN_TOKENS_REQUIRED = [
+  '--kf-bg',
+  '--kf-surface',
+  '--kf-ink',
+  '--kf-muted',
+  '--kf-line',
+  '--kf-accent',
+  '--kf-midnight',
+  '--kf-cobalt',
+  '--kf-cyan',
+  '--kf-ice',
+  '--kf-gold',
+  '--kf-gold-light',
+  '--kf-corona',
+  '--kf-twilight',
+  '--kf-font-display',
+  '--kf-font-body',
+  '--kf-font-mono',
+  '--kf-gutter',
+  '--kf-radius',
+  '--kf-ease',
+] as const;
+
+export const kevinFdeChronicleManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/kevin-fde-chronicle',
+  slug: 'kevin-fde-chronicle',
+  name: 'Kevin FDE Chronicle',
+  version: '3.6.0',
+  category: 'tactile-3d',
+  spatialTier: 'DOM_SYNCED_3D',
+  description: '王凯诚的现场工程档案，包含五项工程实绩、成形回弹与模具领退沙盒，以及同一 WebGL2 工程场中的两台三维仪器。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: ['@kaiwu/exact-glyph-reel'],
+  tokensRequired: ['--kw-bg', '--kw-surface', '--kw-surface-elevated', '--kw-ink', '--kw-ink-muted',
+    '--kw-border', '--kw-accent', '--kw-accent-ink', '--kw-radius-sm', '--kw-radius-md', '--kw-radius-lg',
+    '--kw-font-sans', '--kw-font-mono'],
+  controls: [
+    { key: 'theme', label: '图纸明暗', type: 'select', options: ['dark', 'light'], defaultValue: 'dark' },
+    { key: 'palette', label: '工程场色板', type: 'select', options: ['cobalt-gold', 'obsidian-cyan', 'warm-copper', 'midnight-indigo'], defaultValue: 'cobalt-gold' },
+    { key: 'layout', label: '章节排布', type: 'select', options: ['chronicle', 'matrix', 'compact'], defaultValue: 'chronicle' },
+  ],
+  physicsPresets: {
+    snappy: { theme: 'dark', palette: 'cobalt-gold', layout: 'chronicle' },
+    'heavy-glass': { theme: 'dark', palette: 'obsidian-cyan', layout: 'matrix' },
+    silk: { theme: 'light', palette: 'midnight-indigo', layout: 'compact' },
+  },
+  degradation: {
+    reducedMotion: '冻结流场与仪器角度，工况、滚动或尺寸变化时重绘静态帧。',
+    lowGpu: '切换已挂载的磁流等值线、Ω 回弹剖面和八角管公差线框。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'WB-01', 'WB-02', 'S3D-01', 'S3D-02', 'S3D-03', 'S3D-04', 'V-01', 'V-02', 'V-03'],
+  defaultEuRole: 'document',
+  shellMeta: {
+    selfContained: true, styleId: 'kaiwu-kevin-styles', styleFilename: 'kevin.css', layered: true, htmlLang: 'zh-CN',
+    htmlAttrMap: { theme: 'data-theme', palette: 'data-palette', layout: 'data-layout' },
+    defaultHtmlAttrs: { 'data-theme': 'dark', 'data-palette': 'cobalt-gold', 'data-layout': 'chronicle' },
+  },
+});
