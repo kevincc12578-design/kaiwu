@@ -1,5 +1,6 @@
-import { ViewportMeasurementSchema } from '@kaiwu/core-contracts';
+import { Sha256DigestSchema, ViewportMeasurementSchema } from '@kaiwu/core-contracts';
 import type {
+  AdjudicationTier,
   AssumptionRecord,
   CausalEdgeType,
   DomainId,
@@ -8,6 +9,7 @@ import type {
   ProbeCapability,
   RegisteredRule,
   RuntimeObservation,
+  VisualReviewRecord,
   ViewportMeasurement,
 } from '@kaiwu/core-contracts';
 
@@ -20,7 +22,16 @@ export const DOMAIN_RULE_IDS: Readonly<Record<DomainId, readonly string[]>> = {
   web: ['WB-01', 'WB-02'],
   '3d': ['S3D-01', 'S3D-02', 'S3D-03', 'S3D-04'],
   kit: ['KT-01', 'KT-02'],
+  visual: ['V-01', 'V-02', 'V-03'],
 };
+
+export const TIER1_FRESH_PROBES = [
+  'static-ast', 'viewport-layout', 'token-computed', 'visual-composition', 'visual-contrast', 'locked-geometry',
+] as const satisfies readonly ProbeCapability[];
+export const TIER1_REUSABLE_PROBES = [
+  'fsm-replay', 'keyboard-focus', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
+] as const satisfies readonly ProbeCapability[];
+const reusableProbes = new Set<string>(TIER1_REUSABLE_PROBES);
 
 export type PackIndex = ReadonlyMap<DomainId, DomainPack>;
 export type RuleIndex = ReadonlyMap<string, RegisteredRule>;
@@ -42,6 +53,24 @@ export function hasProbe(observation: RuntimeObservation | null, probe: ProbeCap
   return observation !== null &&
     observation.executedProbes.includes(probe) &&
     !observation.missingProbes.includes(probe);
+}
+
+export function hasProbeReuse(observation: RuntimeObservation): boolean {
+  return Boolean(observation.reusedProbes?.length || observation.reusedFromObservationHash != null);
+}
+
+export function observationMatchesTier(observation: RuntimeObservation, tier: AdjudicationTier): boolean {
+  if (tier !== 'tier1_partial') return !hasProbeReuse(observation);
+  const probes = observation.reusedProbes ?? [];
+  const parentHash = observation.reusedFromObservationHash;
+  return Sha256DigestSchema.safeParse(parentHash).success && parentHash !== observation.observationHash &&
+    new Set(probes).size === probes.length && probes.every((probe) => reusableProbes.has(probe) && !observation.missingProbes.includes(probe));
+}
+
+export function matchesVisualReview(
+  review: VisualReviewRecord | null | undefined, artifactHash: string, visualContractHash: string,
+): review is VisualReviewRecord {
+  return review?.artifactHash === artifactHash && review.visualContractHash === visualContractHash;
 }
 
 export function completeViewports(observation: RuntimeObservation): ViewportMeasurement[] | null {

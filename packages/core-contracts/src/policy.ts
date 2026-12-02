@@ -1,10 +1,26 @@
 import { z } from 'zod';
 import presets from '../policies/kaiwu-policies.json' with { type: 'json' };
+import { BranchIdSchema } from './contract.js';
+import type { BranchId } from './contract.js';
 import { hashCanonical } from './hash.js';
 import { KAIWU_VERSION } from './protocol.js';
 
 export const PolicyIdSchema = z.enum(['standard_v36', 'flagship_strict_v36']);
 export type PolicyId = z.infer<typeof PolicyIdSchema>;
+
+export const VisualCompositionBudgetSchema = z.object({
+  max_header_ratio: z.number().positive().max(1),
+  max_first_fold_doc_ratio: z.number().positive(),
+});
+export type VisualCompositionBudget = z.infer<typeof VisualCompositionBudgetSchema>;
+
+const visualBudgetsByBranch = z.record(BranchIdSchema, VisualCompositionBudgetSchema).default({
+  APP_WORKBENCH: { max_header_ratio: 0.10, max_first_fold_doc_ratio: 1.45 },
+  NARRATIVE_SITE: { max_header_ratio: 0.25, max_first_fold_doc_ratio: 25 },
+  SPATIAL_3D: { max_header_ratio: 0.25, max_first_fold_doc_ratio: 25 },
+  WIDGET_ASSET: { max_header_ratio: 0.30, max_first_fold_doc_ratio: 4 },
+}).refine((budgets): budgets is Record<BranchId, VisualCompositionBudget> =>
+  BranchIdSchema.options.every((branch) => Object.hasOwn(budgets, branch)), 'Every branch needs a visual composition budget.');
 
 export const KaiwuPolicySchema = z.object({
   id: PolicyIdSchema,
@@ -14,6 +30,7 @@ export const KaiwuPolicySchema = z.object({
   requireZeroOpenAssumptionsForExport: z.boolean(),
   minCausalEdgesForFlagship: z.number().int().min(0),
   thresholdOverrides: z.record(z.record(z.union([z.number(), z.boolean()]))),
+  visualBudgetsByBranch,
 });
 export type KaiwuPolicy = z.infer<typeof KaiwuPolicySchema>;
 

@@ -4,18 +4,20 @@ import { basename, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   AdmissionStatusSchema, BranchIdSchema, computeObservationCoreHash, computeVisualContractHash, DomainIdSchema,
-  EngineeringVerdictSchema, EUContractGraphSchema, hashCanonical, PermissionsSchema, PolicyIdSchema, ProjectIdSchema,
-  RuntimeObservationSchema, ScopedProofWitnessSchema, Sha256DigestSchema, sha256Hex, VisualReviewStatusSchema,
+  EngineeringVerdictSchema, EUContractGraphSchema, hashCanonical, loadKaiwuPolicy, PermissionsSchema, PolicyIdSchema, ProjectIdSchema,
+  RuntimeObservationSchema, ScopedProofWitnessSchema, Sha256DigestSchema, sha256Hex, VisualReviewRecordSchema, VisualReviewStatusSchema,
 } from '@kaiwu/core-contracts';
-import type { AdjudicatedWitness, EUContractGraph, RuntimeObservation, ScopedProofWitness } from '@kaiwu/core-contracts';
+import type { AdjudicatedWitness, EUContractGraph, RuntimeObservation, ScopedProofWitness, VisualReviewRecord } from '@kaiwu/core-contracts';
 import { z } from 'zod';
-import { confirmedAtRevision } from './model.js';
+import { confirmedAtRevision, matchesVisualReview, observationMatchesTier } from './model.js';
+import { deriveVerdictsAndPermissions, witnessSigningPayload } from './operators/verify-witness.js';
 
 export { createNodeSigningHooks } from './node-signing-bridge.js';
 
-type Latest = { contract: EUContractGraph; witness: AdjudicatedWitness | null };
+type Latest = { contract: EUContractGraph; witness: AdjudicatedWitness | null; visualReview?: VisualReviewRecord };
 export type ReAdjudicate = (
   nextContract: EUContractGraph, cachedObservation: RuntimeObservation | null, prevWitness: ScopedProofWitness | null,
+  visualReview?: VisualReviewRecord,
 ) => Promise<ScopedProofWitness | null>;
 
 export interface AssumptionUpdate {
@@ -24,6 +26,12 @@ export interface AssumptionUpdate {
   action: 'confirm' | 'confirm_all' | 'reset';
   assumptionId?: string;
   reAdjudicate?: ReAdjudicate;
+}
+
+export interface VisualReviewUpdate {
+  projectId: string;
+  expectedRevision: string;
+  review: VisualReviewRecord;
 }
 
 export interface NodeRevisionStore {
@@ -36,6 +44,7 @@ export interface NodeRevisionStore {
   saveContentDigest(projectId: string, digest: string): Promise<void>;
   invalidateWitnessAtomic(projectId: string, reason: string): Promise<void>;
   updateAssumptionsAtomic(input: AssumptionUpdate, reAdjudicate?: ReAdjudicate): Promise<Latest>;
+  updateVisualReviewAtomic(input: VisualReviewUpdate, reAdjudicate: ReAdjudicate): Promise<Latest>;
 }
 
 const staleLockMs = 30_000;
@@ -57,6 +66,7 @@ export type ProjectSummary = z.output<typeof SummarySchema>;
 const IndexSchema = SummarySchema.extend({
   contractHash: Sha256DigestSchema, witnessHash: Sha256DigestSchema.nullable(),
   witnessInvalidationReason: z.string().optional(),
+  visualReview: VisualReviewRecordSchema.optional(),
 });
 type Index = z.infer<typeof IndexSchema>;
 const SnapshotSchema = z.object({ contract: EUContractGraphSchema, baseRevision: z.string().min(1).nullable() });
@@ -263,13 +273,19 @@ async function readContract(project: string, index: Index): Promise<EUContractGr
 
 async function readLatest(project: string, index: Index): Promise<Latest> {
   const contract = await readContract(project, index);
-  if (!index.witnessHash) return { contract, witness: null };
+  const review = index.visualReview;
+  if (review && review.visualContractHash !== computeVisualContractHash(contract)) {
+    throw storeError('CORRUPT_INDEX', 'The visual review is not scoped to the saved visual contract.');
+  }
+  const storedReview = review ? { visualReview: review } : {};
+  if (!index.witnessHash) return { contract, witness: null, ...storedReview };
   const raw = await readJson(witnessPath(project, index.witnessHash));
   const parsed = ScopedProofWitnessSchema.safeParse(raw);
-  if (!parsed.success || hashCanonical(raw) !== index.witnessHash || !boundWitness(parsed.data, contract)) {
+  if (!parsed.success || hashCanonical(raw) !== index.witnessHash || !boundWitness(parsed.data, contract) ||
+      (review && (review.artifactHash !== parsed.data.artifactHash || hashCanonical(review) !== hashCanonical(parsed.data.visualReview)))) {
     throw storeError('CORRUPT_WITNESS', `Witness is not bound to ${index.projectId} at ${index.revision}.`);
   }
-  return { contract, witness: parsed.data };
+  return { contract, witness: parsed.data, ...storedReview };
 }
 
 function openCount(contract: EUContractGraph): number {
@@ -285,6 +301,7 @@ async function writeWitness(project: string, witness: AdjudicatedWitness) {
 
 async function publishContract(
   project: string, contract: EUContractGraph, previous: Index | null, updatedAt: string, witness: AdjudicatedWitness | null = null,
+  visualReview?: VisualReviewRecord,
 ): Promise<void> {
   const revisions = join(project, 'revisions');
   await mkdir(revisions, { recursive: true });
@@ -303,27 +320,38 @@ async function publishContract(
     contentDigest: previous?.contentDigest, policyId: previous?.policyId ?? 'standard_v36', ...witnessFields,
     projectId: contract.projectId, title: contract.title, revision: contract.revision,
     primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
-    openAssumptions: openCount(contract), updatedAt, contractHash,
+    openAssumptions: openCount(contract), updatedAt, contractHash, visualReview,
+    ...(visualReview ? { visual: visualReview.status } : {}),
   };
   // Publishing this lightweight pointer makes the complete immutable snapshot visible to readers.
   await writeJsonAtomic(join(project, 'index.json'), index);
 }
 
+function fullWitness(witness: AdjudicatedWitness | null): witness is AdjudicatedWitness & { observationHash: string } {
+  return witness?.baseObservationTier === 'tier2_full' && witness.adjudicationTier !== 'tier1_partial' &&
+    !witness.reusedProbes.length && witness.parentObservationHash === null &&
+    Boolean(witness.observationHash && witness.collectorAttestation && witness.witnessAttestation);
+}
+
 async function reuseWitness(
   next: EUContractGraph, cached: RuntimeObservation | null, previous: AdjudicatedWitness | null, reAdjudicate: ReAdjudicate,
+  visualReview?: VisualReviewRecord,
 ): Promise<AdjudicatedWitness | null> {
-  const result = await reAdjudicate(structuredClone(next), structuredClone(cached), structuredClone(previous));
-  if (!result || !previous?.witnessAttestation || !cached?.collectorAttestation) return null;
+  const result = await reAdjudicate(structuredClone(next), structuredClone(cached), structuredClone(previous), structuredClone(visualReview));
+  if (!result || !fullWitness(previous) || !cached?.collectorAttestation || !observationMatchesTier(cached, 'tier0_readjudicate')) return null;
   const witness = ScopedProofWitnessSchema.parse(result);
-  if (!boundWitness(witness, next) || witness.adjudicationTier !== 'tier0_readjudicate' ||
-      witness.baseObservationTier !== 'tier2_full' || !witness.witnessAttestation ||
+  const { witnessAttestation, witnessId, ...core } = witness;
+  if (!boundWitness(witness, next) || witness.adjudicationTier !== 'tier0_readjudicate' || !fullWitness(witness) ||
       witness.observationHash !== previous.observationHash || witness.observationHash !== cached.observationHash ||
       witness.artifactHash !== previous.artifactHash || witness.artifactHash !== cached.artifactHash ||
-      witness.visualContractHash !== previous.visualContractHash || witness.ruleSetRev !== previous.ruleSetRev ||
+      witness.visualContractHash !== previous.visualContractHash || witness.ruleSetRev !== previous.ruleSetRev || witness.policyId !== previous.policyId ||
       witness.engineering !== previous.engineering || hashCanonical(witness.coverage) !== hashCanonical(previous.coverage) ||
       hashCanonical(witness.collectorAttestation) !== hashCanonical(cached.collectorAttestation) ||
+      witnessAttestation?.keyId !== cached.collectorAttestation.keyId ||
+      witnessAttestation.payloadHash !== witnessId || hashCanonical(witnessSigningPayload(core)) !== witnessId ||
       !witness.reusedObservationFromRev ||
-      ![previous.snapshotRevision, previous.reusedObservationFromRev].includes(witness.reusedObservationFromRev)) {
+      ![previous.snapshotRevision, previous.reusedObservationFromRev].includes(witness.reusedObservationFromRev) ||
+      (visualReview && hashCanonical(witness.visualReview) !== hashCanonical(visualReview))) {
     return null;
   }
   return witness;
@@ -355,7 +383,7 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         try {
           const index = await readIndex(projectPath(id), id);
           if (!index) return null;
-          const { contractHash, witnessHash, witnessInvalidationReason, ...summary } = index;
+          const { contractHash, witnessHash, witnessInvalidationReason, visualReview, ...summary } = index;
           return summary;
         } catch {
           return corruptSummary(id);
@@ -396,8 +424,14 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         }
         const contract = await readContract(project, index);
         if (!boundWitness(witness, contract)) throw storeError('REVISION_CONFLICT', 'Witness assumption revision is stale.');
+        const savedReview = matchesVisualReview(index.visualReview, witness.artifactHash, witness.visualContractHash) ? index.visualReview : undefined;
+        if (savedReview && (hashCanonical(savedReview) !== hashCanonical(witness.visualReview) || savedReview.status !== witness.visual ||
+            (savedReview.status === 'REJECTED' && witness.permissions.productionExport))) {
+          throw storeError('VISUAL_REVIEW_SCOPE_MISMATCH', 'The witness does not carry the current visual review.');
+        }
+        const visualReview = matchesVisualReview(witness.visualReview, witness.artifactHash, witness.visualContractHash) ? witness.visualReview : undefined;
         await writeJsonAtomic(join(project, 'index.json'), {
-          ...index, ...await writeWitness(project, witness), updatedAt: new Date().toISOString(),
+          ...index, ...await writeWitness(project, witness), visualReview, updatedAt: new Date().toISOString(),
         });
       });
     },
@@ -448,7 +482,7 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         const index = await readIndex(project, projectId);
         if (!index) return;
         await writeJsonAtomic(join(project, 'index.json'), {
-          ...index, ...noWitness, witnessInvalidationReason: reason, updatedAt: new Date().toISOString(),
+          ...index, ...noWitness, visualReview: undefined, witnessInvalidationReason: reason, updatedAt: new Date().toISOString(),
         });
       });
     },
@@ -481,9 +515,47 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         };
         const previous = latest.witness;
         const cached = reAdjudicate && previous?.observationHash ? await readObservation(project, previous.observationHash) : null;
-        const witness = reAdjudicate ? await reuseWitness(next, cached, previous, reAdjudicate) : null;
-        await publishContract(project, next, index, updatedAt, witness);
-        return { contract: next, witness };
+        const review = latest.visualReview;
+        const witness = reAdjudicate ? await reuseWitness(next, cached, previous, reAdjudicate, review) : null;
+        await publishContract(project, next, index, updatedAt, witness, review);
+        return { contract: next, witness, ...(review ? { visualReview: review } : {}) };
+      });
+    },
+
+    async updateVisualReviewAtomic({ projectId, expectedRevision, review: input }, reAdjudicate) {
+      const project = projectPath(projectId);
+      const review = VisualReviewRecordSchema.parse(input);
+      return withWriter(project, async () => {
+        const index = await readIndex(project, projectId);
+        if (!index || index.revision !== expectedRevision) {
+          throw storeError('REVISION_CONFLICT', 'Visual review requires the current saved revision.');
+        }
+        const { contract, witness: previous } = await readLatest(project, index);
+        const artifactHash = previous?.artifactHash ?? index.visualReview?.artifactHash;
+        if (!artifactHash || !matchesVisualReview(review, artifactHash, computeVisualContractHash(contract))) {
+          throw storeError('VISUAL_REVIEW_SCOPE_MISMATCH', 'Visual review must identify the current artifact and visual contract.');
+        }
+        const cached = fullWitness(previous) ? await readObservation(project, previous.observationHash) : null;
+        let witness: AdjudicatedWitness | null = null;
+        if (previous && cached?.collectorAttestation && cached.artifactHash === artifactHash &&
+            observationMatchesTier(cached, 'tier0_readjudicate')) {
+          const candidate = await reuseWitness(contract, cached, previous, reAdjudicate, review);
+          if (candidate && hashCanonical(candidate.ruleResults) === hashCanonical(previous.ruleResults)) {
+            const { engineering, visual, permissions, admission } = candidate;
+            const derived = deriveVerdictsAndPermissions({
+              ...candidate, contract, policy: loadKaiwuPolicy(candidate.policyId).policy,
+              hasVerifiedObservation: true, hasWitnessAttestation: true,
+            });
+            if (hashCanonical({ engineering, visual, permissions, admission }) === hashCanonical(derived)) witness = candidate;
+          }
+        }
+        const witnessFields = witness ? await writeWitness(project, witness) : { ...noWitness, visual: review.status };
+        await writeJsonAtomic(join(project, 'index.json'), {
+          ...index, ...witnessFields, visualReview: review,
+          witnessInvalidationReason: witness ? undefined : 'visual_review_requires_full_observation',
+          updatedAt: new Date().toISOString(),
+        });
+        return { contract, witness, visualReview: review };
       });
     },
   };

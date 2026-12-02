@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
+  ChangeInputEUSchema,
   DEFAULT_FORBIDDEN_PHRASES,
   EUContractGraphSchema,
   hashCanonical,
+  KAIWU_VERSION,
+  loadKaiwuPolicy,
   ParentToPreviewMessageSchema,
   PHYSICS_PRESETS,
 } from '../src/index.js';
@@ -68,6 +71,33 @@ function graphFixture(): EUContractGraph {
 }
 
 describe('graph contract', () => {
+  it('accepts the visual domain and defaults older change payloads to the patch agent', () => {
+    const graph = { ...graphFixture(), activeDomains: ['uiux', 'visual'] };
+    expect(EUContractGraphSchema.parse(graph).activeDomains).toEqual(['uiux', 'visual']);
+    expect(ChangeInputEUSchema.parse({
+      projectId: graph.projectId, expectedBaseRevision: 'rev-1', writeSet: [],
+      impactRefs: [], advisoryReferences: [], nodePatches: [], atomPatches: [],
+    })).toMatchObject({ actorRole: 'patch_agent', stylePatches: [], edgePatches: [] });
+    expect(KAIWU_VERSION).toBe('3.6.0-phase1');
+  });
+
+  it('loads complete branch budgets for each policy and protects the stored preset from mutation', () => {
+    const standard = loadKaiwuPolicy();
+    const strict = loadKaiwuPolicy('flagship_strict_v36');
+    expect(standard.policy.visualBudgetsByBranch).toEqual({
+      APP_WORKBENCH: { max_header_ratio: 0.10, max_first_fold_doc_ratio: 1.45 },
+      NARRATIVE_SITE: { max_header_ratio: 0.25, max_first_fold_doc_ratio: 25 },
+      SPATIAL_3D: { max_header_ratio: 0.25, max_first_fold_doc_ratio: 25 },
+      WIDGET_ASSET: { max_header_ratio: 0.30, max_first_fold_doc_ratio: 4 },
+    });
+    expect(strict.policy.visualBudgetsByBranch).toEqual({
+      ...standard.policy.visualBudgetsByBranch,
+      APP_WORKBENCH: { max_header_ratio: 0.10, max_first_fold_doc_ratio: 1.25 },
+    });
+    standard.policy.visualBudgetsByBranch.APP_WORKBENCH.max_first_fold_doc_ratio = 20;
+    expect(loadKaiwuPolicy().policy.visualBudgetsByBranch.APP_WORKBENCH.max_first_fold_doc_ratio).toBe(1.45);
+  });
+
   it('accepts a 64-character ID and one-way evidence from a legacy template', () => {
     expect(EUContractGraphSchema.parse(graphFixture())).toMatchObject({ schemaVersion: '3.5.0', rootId: 'root' });
   });

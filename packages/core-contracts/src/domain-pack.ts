@@ -12,7 +12,10 @@ export type ProbeCapability =
   | 'webgl-budget'
   | 'webgl-context-loss'
   | 'reduced-motion'
-  | 'kit-extremes';
+  | 'kit-extremes'
+  | 'visual-composition'
+  | 'visual-contrast'
+  | 'locked-geometry';
 
 export interface RuleEvaluationContext {
   contract: EUContractGraph;

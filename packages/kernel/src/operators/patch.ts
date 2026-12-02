@@ -1,16 +1,19 @@
-import { EUContractGraphSchema, EUContractNodeSchema, hashCanonical } from '@kaiwu/core-contracts';
-import type { ChangeInputEU, EUContractGraph, EUContractNode, EpistemicState, SparseDeltaLedger } from '@kaiwu/core-contracts';
+import { CausalEdgeSchema, EUContractGraphSchema, EUContractNodeSchema, hashCanonical } from '@kaiwu/core-contracts';
+import type { CausalEdge, ChangeInputEU, EUContractGraph, EUContractNode, EpistemicState, SparseDeltaLedger } from '@kaiwu/core-contracts';
 import { ATOM_SECTIONS, confirmedAtRevision } from '../model.js';
+import { auditAndScopeStylePatch } from './patch-guard.js';
 
 export type PatchResult = {
   ok: true;
   nextContract: EUContractGraph;
+  scopedPatchCss?: string;
   deltaLedger: SparseDeltaLedger;
   impactedNodeIds: string[];
   invalidatedAssumptionIds: string[];
 } | {
   ok: false;
-  code: 'REVISION_CONFLICT' | 'LOCKED_NODE_VIOLATION' | 'OPAQUE_REGION_VIOLATION' | 'WRITE_SET_OUT_OF_BOUNDS';
+  code: 'REVISION_CONFLICT' | 'LOCKED_NODE_VIOLATION' | 'OPAQUE_REGION_VIOLATION' | 'WRITE_SET_OUT_OF_BOUNDS' |
+    'ASSERTION_TAMPER_FORBIDDEN' | 'STYLE_PATCH_FORBIDDEN';
   message: string;
   violatedIds: string[];
 };
@@ -49,8 +52,29 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
   const scopeFailure = (message: string, ...ids: string[]) => failure('WRITE_SET_OUT_OF_BOUNDS', message, ...ids);
 
   if (Object.hasOwn(change, 'opaqueArtifactRefs')) return opaqueFailure('opaqueArtifactRefs');
-  const next = structuredClone(base);
   const before = new Map(base.nodes.map((node) => [node.id, node]));
+  const actorRole = change.actorRole ?? 'patch_agent';
+  const edgePatches = change.edgePatches ?? [];
+  if (actorRole !== 'gate_admin' && actorRole !== 'human') {
+    const tamper = (id: string) => failure('ASSERTION_TAMPER_FORBIDDEN', 'Only the gate administrator or a human may edit existing gate expectations.', id);
+    const removedNodes = new Set<string>();
+    for (const { nodeId, op, partial } of change.nodePatches) {
+      if (op === 'update' && partial && (Object.hasOwn(partial, 'assertions') || Object.hasOwn(partial, 'fsm'))) {
+        return tamper(nodeId);
+      }
+      if (op === 'remove') {
+        const node = before.get(nodeId);
+        if (node && (node.assertions.length > 0 || node.fsm)) return tamper(nodeId);
+        removedNodes.add(nodeId);
+      }
+    }
+    const editedEdge = edgePatches.find(({ op }) => op === 'update' || op === 'remove');
+    if (editedEdge) return tamper(editedEdge.edgeId);
+    const lostEdge = base.edges.find(({ sourceEuId, targetEuId }) => removedNodes.has(sourceEuId) || removedNodes.has(targetEuId));
+    if (lostEdge) return tamper(lostEdge.edgeId);
+  }
+
+  const next = structuredClone(base);
   const nodes = new Map(next.nodes.map((node) => [node.id, node]));
   if (nodes.size !== base.nodes.length) return scopeFailure('Duplicate EU identifiers prevent a scoped update.');
   const writes = new Set<string>();
@@ -210,9 +234,8 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
     if (node.atomRefs.some((ref) => editedAtoms.has(ref) && changed.has(ref))) impacted.add(node.id);
   }
 
-  const lostEdges = base.edges.filter((edge) => removed.has(edge.sourceEuId) || removed.has(edge.targetEuId));
-  for (const edge of lostEdges) {
-    const endpoints = [before.get(edge.sourceEuId), before.get(edge.targetEuId)];
+  function protectedEdge(edge: CausalEdge): PatchFailure | undefined {
+    const endpoints = [nodes.get(edge.sourceEuId) ?? before.get(edge.sourceEuId), nodes.get(edge.targetEuId) ?? before.get(edge.targetEuId)];
     const protectedEndpoint = endpoints.find((endpoint) => endpoint && endpoint.mutable !== 'OPEN');
     if (protectedEndpoint) return lockedFailure(protectedEndpoint.id);
     const refs = endpoints.flatMap((endpoint) => endpoint ? opaqueRefs(endpoint) : []);
@@ -220,11 +243,77 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
       return opaqueFailure(edge.edgeId, ...refs);
     }
   }
+
+  const editedEdges = new Set<string>();
+  const edgeImpact = (edge: CausalEdge) => {
+    impacted.add(edge.sourceEuId);
+    impacted.add(edge.targetEuId);
+  };
+  for (const { op, edgeId, edge } of edgePatches) {
+    if (opaque.has(edgeId) || edgeId === 'opaqueArtifactRefs') return opaqueFailure(edgeId);
+    const existingEdges = next.edges.filter((candidate) => candidate.edgeId === edgeId);
+    if (!writeSet.has(edgeId) || editedEdges.has(edgeId) || existingEdges.length > 1) {
+      return scopeFailure('Each edited edge must have a unique ID in the writeSet.', edgeId);
+    }
+    editedEdges.add(edgeId);
+    const existing = existingEdges[0];
+    if (op === 'add' ? existing : !existing) return scopeFailure('The edge operation conflicts with an existing edge ID.', edgeId);
+    const protectedExisting = existing && protectedEdge(existing);
+    if (protectedExisting) return protectedExisting;
+    if (op === 'remove') {
+      next.edges = next.edges.filter((candidate) => candidate.edgeId !== edgeId);
+      edgeImpact(existing!);
+      continue;
+    }
+    const parsed = CausalEdgeSchema.safeParse(edge);
+    if (!parsed.success || parsed.data.edgeId !== edgeId ||
+        !nodes.has(parsed.data.sourceEuId) || !nodes.has(parsed.data.targetEuId)) {
+      return scopeFailure('An edge write requires a matching ID and two existing EUs.', edgeId);
+    }
+    const replacement = parsed.data;
+    const protectedReplacement = protectedEdge(replacement);
+    if (protectedReplacement) return protectedReplacement;
+    if (!existing) {
+      next.edges.push(replacement);
+      derived.add(edgeId);
+      edgeImpact(replacement);
+    } else if (hashCanonical(existing) !== hashCanonical(replacement)) {
+      next.edges[next.edges.indexOf(existing)] = replacement;
+      changed.add(edgeId);
+      edgeImpact(existing);
+      edgeImpact(replacement);
+    }
+  }
+  for (const edge of next.edges) {
+    if (!removed.has(edge.sourceEuId) && !removed.has(edge.targetEuId)) continue;
+    const protection = protectedEdge(edge);
+    if (protection) return protection;
+    edgeImpact(edge);
+  }
   next.nodes = [...nodes.values()];
   next.edges = next.edges.filter((edge) => !removed.has(edge.sourceEuId) && !removed.has(edge.targetEuId));
+
+  const scopedStyles: string[] = [];
+  for (const style of change.stylePatches ?? []) {
+    const { targetEuId } = style;
+    const audit = auditAndScopeStylePatch({ contract: next, ...style });
+    if (!audit.ok) {
+      return failure('STYLE_PATCH_FORBIDDEN', audit.violations.map(({ code, detail }) => code + ' ' + detail).join(', '), targetEuId);
+    }
+    const target = nodes.get(targetEuId)!;
+    const refs = opaqueRefs(target);
+    if (refs.length > 0) return opaqueFailure(targetEuId, ...refs);
+    if (!writeSet.has(targetEuId)) return scopeFailure('A style patch target must belong to the writeSet.', targetEuId);
+    scopedStyles.push(audit.scopedCss);
+    impacted.add(targetEuId);
+    changed.add(targetEuId);
+    downgradeValidation(target);
+  }
+  const scopedPatchCss = scopedStyles.length > 0 ? scopedStyles.join('\n') : undefined;
   const graphCheck = EUContractGraphSchema.safeParse(next);
   if (!graphCheck.success) return scopeFailure(graphCheck.error.issues[0]!.message, ...impacted);
-  const lostIds = [...removed, ...lostEdges.map((edge) => edge.edgeId)];
+  const remainingEdgeIds = new Set(next.edges.map(({ edgeId }) => edgeId));
+  const lostIds = [...removed, ...base.edges.filter(({ edgeId }) => !remainingEdgeIds.has(edgeId)).map(({ edgeId }) => edgeId)];
   const invalidatedAssumptionIds: string[] = [];
   if (impacted.size > 0 || changed.size > 0) {
     for (const ref of change.impactRefs) {
@@ -237,7 +326,7 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
       neighbors.add(to);
       dependencyLinks.set(from, neighbors);
     };
-    for (const edge of base.edges) {
+    for (const edge of [...base.edges, ...next.edges]) {
       link(edge.sourceEuId, edge.targetEuId);
       link(edge.targetEuId, edge.sourceEuId);
       if (change.impactRefs.includes(edge.edgeId)) {
@@ -255,7 +344,7 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
     for (const euId of impacted) {
       for (const related of dependencyLinks.get(euId) ?? []) impacted.add(related);
     }
-    next.revision = hashCanonical({ contract: next, impacted: [...impacted].sort() });
+    next.revision = hashCanonical({ contract: next, impacted: [...impacted].sort(), scopedPatchCss });
     next.assumptions = next.assumptions.map((assumption) => {
       const reset = impacted.has(assumption.euId) || !confirmedAtRevision(assumption, base.revision);
       if (reset && assumption.status === 'confirmed') invalidatedAssumptionIds.push(assumption.assumptionId);
@@ -276,5 +365,8 @@ export function patch(base: EUContractGraph, change: ChangeInputEU): PatchResult
     preservedLockedIds: base.nodes.filter((node) => node.mutable === 'LOCKED' && !unresolvedIds.has(node.id)).map((node) => node.id),
     opaquePreservedRefs: [...next.opaqueArtifactRefs],
   };
-  return { ok: true, nextContract: next, deltaLedger, impactedNodeIds: [...impacted], invalidatedAssumptionIds };
+  return {
+    ok: true, nextContract: next, deltaLedger, impactedNodeIds: [...impacted], invalidatedAssumptionIds,
+    ...(scopedPatchCss === undefined ? {} : { scopedPatchCss }),
+  };
 }

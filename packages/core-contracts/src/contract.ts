@@ -10,7 +10,7 @@ export type Mutability = z.infer<typeof MutabilitySchema>;
 export const SpatialTierSchema = z.enum(['2D', 'CSS_3D', 'DOM_SYNCED_3D', 'SCROLL_STAGE_3D']);
 export type SpatialTier = z.infer<typeof SpatialTierSchema>;
 
-export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit']);
+export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit', 'visual']);
 export type DomainId = z.infer<typeof DomainIdSchema>;
 
 export const BranchIdSchema = z.enum([
@@ -231,6 +231,15 @@ const refinedGraph = graphObject.superRefine((graph, ctx) => {
 export const EUContractGraphSchema = Object.assign(refinedGraph, { shape: graphObject.shape });
 export type EUContractGraph = z.infer<typeof EUContractGraphSchema>;
 
+export const PatchActorRoleSchema = z.enum(['patch_agent', 'gate_admin', 'human']);
+export type PatchActorRole = z.infer<typeof PatchActorRoleSchema>;
+
+export const StylePatchSchema = z.object({
+  targetEuId: z.string().min(1),
+  css: z.string().min(1).max(32_768),
+});
+export type StylePatch = z.infer<typeof StylePatchSchema>;
+
 export const ChangeInputEUSchema = z.object({
   projectId: ProjectIdSchema,
   expectedBaseRevision: z.string().min(1),
@@ -269,8 +278,15 @@ export const ChangeInputEUSchema = z.object({
       value: z.union([z.string(), z.number(), z.boolean(), z.record(z.unknown())]),
     }),
   ),
+  actorRole: PatchActorRoleSchema.default('patch_agent'),
+  stylePatches: z.array(StylePatchSchema).default([]),
+  edgePatches: z.array(z.object({
+    op: z.enum(['add', 'update', 'remove']),
+    edgeId: z.string().min(1),
+    edge: CausalEdgeSchema.optional(),
+  })).default([]),
 });
-export type ChangeInputEU = z.infer<typeof ChangeInputEUSchema>;
+export type ChangeInputEU = z.input<typeof ChangeInputEUSchema>;
 
 export const SparseDeltaLedgerSchema = z.object({
   baseRevision: z.string().min(1),

@@ -112,6 +112,63 @@ export const KitSliderProbeResultSchema = z.object({
 });
 export type KitSliderProbeResult = z.infer<typeof KitSliderProbeResultSchema>;
 
+export const VisualCompositionProbeSchema = z.object({
+  viewport: ViewportMeasurementSchema.shape.viewport,
+  viewportHeight: z.number().positive(),
+  docHeight: z.number().nonnegative(),
+  headerHeight: z.number().nonnegative(),
+  headerRatio: z.number().nonnegative(),
+  firstFoldDocRatio: z.number().nonnegative(),
+  clippedTextEuIds: z.array(z.string()),
+  zeroSizeInteractiveCount: z.number().int().nonnegative(),
+});
+export type VisualCompositionProbe = z.infer<typeof VisualCompositionProbeSchema>;
+
+export const ContrastViolationSchema = z.object({
+  euId: z.string(),
+  textPreview: z.string(),
+  ratio: z.number().nonnegative(),
+  required: z.number().positive(),
+  isLargeText: z.boolean(),
+  foreground: z.string(),
+  background: z.string(),
+});
+export type ContrastViolation = z.infer<typeof ContrastViolationSchema>;
+
+export const VisualContrastProbeSchema = z.object({
+  checkedNodes: z.number().int().nonnegative(),
+  minObservedRatio: z.number().nonnegative().nullable(),
+  violations: z.array(ContrastViolationSchema),
+});
+export type VisualContrastProbe = z.infer<typeof VisualContrastProbeSchema>;
+
+export const ElementRectSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+});
+export type ElementRect = z.infer<typeof ElementRectSchema>;
+
+export const LockedNodeSentinelSchema = z.object({
+  euId: z.string(),
+  rect: ElementRectSchema,
+  styleSignature: z.string(),
+  hitTestable: z.boolean(),
+});
+export type LockedNodeSentinel = z.infer<typeof LockedNodeSentinelSchema>;
+
+export const LockedGeometrySnapshotSchema = z.object({
+  viewport: ViewportMeasurementSchema.shape.viewport,
+  docWidth: z.number().nonnegative(),
+  docHeight: z.number().nonnegative(),
+  lockedNodes: z.array(LockedNodeSentinelSchema),
+  scrollAnchors: z.array(z.object({ id: z.string(), top: z.number(), height: z.number() })),
+  proxies: z.array(z.object({ id: z.string(), rect: ElementRectSchema })),
+  sentinelDigest: Sha256DigestSchema,
+});
+export type LockedGeometrySnapshot = z.infer<typeof LockedGeometrySnapshotSchema>;
+
 export const RuntimeObservationSchema = z.object({
   schemaVersion: z.enum(['3.5.0', '3.6.0']),
   observationId: z.string().min(1),
@@ -140,6 +197,12 @@ export const RuntimeObservationSchema = z.object({
   scroll: ScrollProbeResultSchema.nullable(),
   webgl: WebGLProbeResultSchema.nullable(),
   kitProbes: z.array(KitSliderProbeResultSchema),
+  visualComposition: z.array(VisualCompositionProbeSchema).optional(),
+  visualContrast: VisualContrastProbeSchema.nullable().optional(),
+  lockedGeometry: z.array(LockedGeometrySnapshotSchema).optional(),
+  reusedProbes: z.array(z.string()).optional(),
+  reusedFromObservationHash: z.string().nullable().optional(),
+  visualShots: z.array(z.object({ label: z.string(), file: z.string(), sha256: z.string() })).optional(),
   observationHash: Sha256DigestSchema.optional(),
   collectorAttestation: AttestationSignatureSchema.optional(),
 });
@@ -221,6 +284,8 @@ export const ScopedProofWitnessSchema = z.object({
   adjudicationTier: AdjudicationTierSchema.default('tier2_full'),
   baseObservationTier: z.enum(['tier2_full', 'none']).default('none'),
   reusedObservationFromRev: z.string().nullable().default(null),
+  reusedProbes: z.array(z.string()).default([]),
+  parentObservationHash: Sha256DigestSchema.nullable().default(null),
   collectorAttestation: AttestationSignatureSchema.nullable().default(null),
   witnessAttestation: AttestationSignatureSchema.nullable().default(null),
   visualReview: VisualReviewRecordSchema.nullable().default(null),

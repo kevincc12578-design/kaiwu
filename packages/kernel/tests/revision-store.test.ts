@@ -2,12 +2,13 @@ import { mkdir, mkdtemp, readFile, rm, utimes, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashCanonical, sha256Hex } from '@kaiwu/core-contracts';
+import type { VisualReviewRecord } from '@kaiwu/core-contracts';
 import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
 import { describe, expect, it } from 'vitest';
 import { computeVisualContractHash, createKernel, verifyWitness } from '../src/index.js';
 import { createNodeRevisionStore } from '../src/node-store.js';
 import type { NodeRevisionStore } from '../src/node-store.js';
-import { ARTIFACT, assumption, contract, signedObservation, signingFixture } from './fixtures.js';
+import { ARTIFACT, TIME, assumption, contract, observed, signedObservation, signingFixture } from './fixtures.js';
 
 const kernel = createKernel([createUiuxDomainPack()]);
 const project = () => ({ ...contract(), activeDomains: ['uiux' as const] });
@@ -133,5 +134,94 @@ describe('observation persistence and approval', () => {
     expect((await store.getLatest(projectId))?.witness).toMatchObject({
       schemaVersion: '3.5.0', witnessId: 'legacy-proof', visualContractHash: '', permissions: { productionExport: false },
     });
+  }));
+});
+
+function visualReview(graph: ReturnType<typeof project>, status: VisualReviewRecord['status']): VisualReviewRecord {
+  return {
+    reviewId: 'review-' + status, artifactHash: ARTIFACT, visualContractHash: computeVisualContractHash(graph),
+    status, reviewer: 'reviewer', reviewedAt: TIME, notes: '',
+  };
+}
+
+describe('atomic visual review', () => {
+  it('re-adjudicates the same artifact and updates signed export permissions from the cached full observation', () => withStore(async (store, root) => {
+    const graph = project();
+    const observation = signedObservation(graph);
+    const original = kernel.admit({ contract: graph, observation, artifactHash: ARTIFACT, ...signingFixture });
+    await store.saveContractAtomic(graph, null);
+    await store.saveObservationAtomic(graph.projectId, observation);
+    await store.saveWitnessAtomic(original);
+    const base = { projectId: graph.projectId, expectedRevision: graph.revision };
+    await expect(store.updateVisualReviewAtomic({ ...base, review: visualReview(graph, 'REJECTED') }, async () => {
+      throw new Error('signing unavailable');
+    })).rejects.toThrow('signing unavailable');
+    expect((await store.getLatest(graph.projectId))?.witness).toEqual(original);
+    for (const [status, productionExport] of [['REJECTED', false], ['SIGNED_OFF', true]] as const) {
+      const review = visualReview(graph, status);
+      const updated = await store.updateVisualReviewAtomic({ ...base, review }, async (next, cached, prior, currentReview) => {
+        expect(cached).toEqual(observation);
+        expect(currentReview).toEqual(review);
+        return kernel.admit({
+          contract: next, observation: cached, artifactHash: ARTIFACT, ...signingFixture,
+          adjudicationTier: 'tier0_readjudicate',
+          reusedObservationFromRev: prior?.reusedObservationFromRev ?? prior?.snapshotRevision,
+          visualReview: currentReview,
+        });
+      });
+      expect(updated.contract.revision).toBe(graph.revision);
+      expect(updated.witness).toMatchObject({
+        engineering: 'PASS', visual: status, visualReview: review, observationHash: observation.observationHash,
+        adjudicationTier: 'tier0_readjudicate', permissions: { productionExport },
+      });
+      expect(updated.witness!.witnessId).not.toBe(original.witnessId);
+      expect(verifyWitness({
+        witness: updated.witness!, contract: updated.contract, artifactHash: ARTIFACT, observation, publicKeyPem: signingFixture.publicKeyPem,
+      })).toEqual({ ok: true, errors: [] });
+      expect((await createNodeRevisionStore(root).getLatest(graph.projectId))?.witness).toEqual(updated.witness);
+      expect(await store.listSummaries()).toMatchObject([{ visual: status, permissions: { productionExport } }]);
+    }
+  }));
+
+  it('rejects a stale review scope and persists an in-scope review with export blocked when the observation is missing', () => withStore(async (store, root) => {
+    const graph = project();
+    const witness = kernel.admit({ contract: graph, observation: signedObservation(graph), artifactHash: ARTIFACT, ...signingFixture });
+    await store.saveContractAtomic(graph, null);
+    await store.saveWitnessAtomic(witness);
+    const base = { projectId: graph.projectId, expectedRevision: graph.revision };
+    const review = visualReview(graph, 'REJECTED');
+    const offline = async () => { throw new Error('The callback must not run without cached full evidence.'); };
+    await expect(store.updateVisualReviewAtomic({ ...base, expectedRevision: 'other', review }, offline))
+      .rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+    for (const field of ['artifactHash', 'visualContractHash'] as const) {
+      await expect(store.updateVisualReviewAtomic({ ...base, review: { ...review, [field]: hashCanonical('different') } }, offline))
+        .rejects.toMatchObject({ code: 'VISUAL_REVIEW_SCOPE_MISMATCH' });
+    }
+    expect((await store.getLatest(graph.projectId))?.witness).toEqual(witness);
+    const updated = await store.updateVisualReviewAtomic({ ...base, review }, offline);
+    expect(updated).toMatchObject({ contract: graph, witness: null });
+    expect(await createNodeRevisionStore(root).getLatest(graph.projectId)).toMatchObject({ contract: graph, witness: null, visualReview: review });
+    expect(await store.listSummaries()).toMatchObject([{ visual: 'REJECTED', permissions: { productionExport: false } }]);
+    await expect(store.saveWitnessAtomic(witness)).rejects.toMatchObject({ code: 'VISUAL_REVIEW_SCOPE_MISMATCH' });
+  }));
+
+  it('keeps a review pending full proof when the saved witness used partial collection', () => withStore(async (store) => {
+    const graph = project();
+    const observation = signedObservation(graph, {
+      ...observed(graph), reusedProbes: ['fsm-replay'], reusedFromObservationHash: hashCanonical('previous full observation'),
+    });
+    const partial = kernel.admit({
+      contract: graph, observation, artifactHash: ARTIFACT, adjudicationTier: 'tier1_partial', ...signingFixture,
+    });
+    expect(partial.engineering).toBe('PASS');
+    await store.saveContractAtomic(graph, null);
+    await store.saveObservationAtomic(graph.projectId, observation);
+    await store.saveWitnessAtomic(partial);
+    const review = visualReview(graph, 'SIGNED_OFF');
+    const updated = await store.updateVisualReviewAtomic({
+      projectId: graph.projectId, expectedRevision: graph.revision, review,
+    }, async () => { throw new Error('Partial evidence cannot be re-adjudicated for export.'); });
+    expect(updated).toMatchObject({ contract: graph, witness: null, visualReview: review });
+    expect(await store.listSummaries()).toMatchObject([{ visual: 'SIGNED_OFF', permissions: { productionExport: false } }]);
   }));
 });

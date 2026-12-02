@@ -77,7 +77,7 @@ function slotAndProbeIntegrity({ contract, observation, packs, applicableProbes,
     const pack = packs?.get(id);
     return pack ? [pack] : [];
   });
-  const branchPacks = activePacks.filter((pack) => pack.branch === contract.primaryBranch);
+  const branchPacks = activePacks.filter((pack) => pack.id !== 'visual');
   const slots = new Map<string, EUContractNode>();
   const invalidSlots = new Set<string>();
   for (const node of contract.nodes) {
@@ -103,7 +103,8 @@ function slotAndProbeIntegrity({ contract, observation, packs, applicableProbes,
     }
   }
 
-  const branchMismatch = branchPacks.length === 0 && activePacks.length === activeDomains.length;
+  const branchMismatch = branchPacks.length > 0 && activePacks.length === activeDomains.length &&
+    !branchPacks.some((pack) => pack.branch === contract.primaryBranch);
   if (branchMismatch || invalidSlots.size > 0 || missingSlots.length > 0) {
     return {
       verdict: 'FAIL', metric: `slots=${slots.size}`,
