@@ -52,6 +52,17 @@ export const ParamSliderSchemaDef = z.object({
 });
 export type ParamSliderSchema = z.infer<typeof ParamSliderSchemaDef>;
 
+export const ShellMetaSchema = z.object({
+  selfContained: z.boolean(),
+  styleId: z.string().min(1),
+  styleFilename: z.string().min(1),
+  layered: z.boolean(),
+  htmlLang: z.string().min(1).default('en'),
+  htmlAttrMap: z.record(z.string().min(1)).default({}),
+  defaultHtmlAttrs: z.record(z.string()).default({}),
+});
+export type ShellMeta = z.infer<typeof ShellMetaSchema>;
+
 export const ComponentManifestSchema = z.object({
   id: z.string().regex(/^@kaiwu\/[a-z0-9-]+$/),
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -72,6 +83,7 @@ export const ComponentManifestSchema = z.object({
   }),
   assertions: z.array(z.string().min(1)),
   defaultEuRole: z.string().min(1),
+  shellMeta: ShellMetaSchema.optional(),
 });
 export type ComponentManifest = z.infer<typeof ComponentManifestSchema>;
 

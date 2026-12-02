@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashCanonical, ScopedProofWitnessSchema } from '@kaiwu/core-contracts';
-import type { EUContractGraph, RuleEvaluationResult, RuntimeObservation, SourceManifest } from '@kaiwu/core-contracts';
+import type { EUContractGraph, PolicyId, RuleEvaluationResult, RuntimeObservation, SourceManifest } from '@kaiwu/core-contracts';
 import { create3dDomainPack } from '@kaiwu/domain-3d';
 import { createKitDomainPack } from '@kaiwu/domain-kit';
 import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
@@ -308,6 +308,73 @@ describe('four-value admission', () => {
     });
     expect(strict.ruleSetRev).not.toBe(standard.ruleSetRev);
     expect(strict.permissions.productionExport).toBe(false);
+  });
+});
+
+describe('S3D-02 budget tiers', () => {
+  function evaluateFrame(graph: EUContractGraph, draws: number, policyId: PolicyId) {
+    const observation = observed(graph);
+    observation.webgl!.maxDrawCallsPerFrame = draws;
+    return kernel.admit({
+      contract: graph, observation: signedObservation(graph, observation), artifactHash: ARTIFACT, policyId,
+      ...signingFixture,
+    }).ruleResults.find(({ ruleId }) => ruleId === 'S3D-02');
+  }
+
+  it('keeps legacy default and strict thresholds without an explicit tier', () => {
+    const graph = contract();
+    expect(evaluateFrame(graph, 60, 'standard_v36')).toMatchObject({
+      verdict: 'PASS', metric: expect.stringContaining('draw_calls=60/60,'),
+    });
+    expect(evaluateFrame(graph, 61, 'standard_v36')).toMatchObject({ verdict: 'FAIL' });
+    expect(evaluateFrame(graph, 5, 'flagship_strict_v36')).toMatchObject({
+      verdict: 'FAIL', metric: expect.stringContaining('draw_calls=5/4,'),
+    });
+  });
+
+  it.each([
+    ['shader_single_pass', 4, 'PASS', 'PASS'],
+    ['shader_single_pass', 5, 'FAIL', 'FAIL'],
+    ['instanced_mesh', 16, 'PASS', 'PASS'],
+    ['instanced_mesh', 24, 'PASS', 'PASS'],
+    ['instanced_mesh', 25, 'PASS', 'FAIL'],
+    ['instanced_mesh', 32, 'PASS', 'FAIL'],
+    ['instanced_mesh', 33, 'FAIL', 'FAIL'],
+  ] as const)('checks %s at %i draw calls against both policies', (tier, draws, standard, strict) => {
+    const graph = contract();
+    graph.nodes[2]!.spatial!.renderBudgetTier = tier;
+    expect(evaluateFrame(graph, draws, 'standard_v36')?.verdict).toBe(standard);
+    expect(evaluateFrame(graph, draws, 'flagship_strict_v36')?.verdict).toBe(strict);
+  });
+
+  it('chooses the mesh budget when rendered GPU nodes declare different tiers', () => {
+    const graph = contract();
+    graph.nodes[2]!.spatial!.renderBudgetTier = 'shader_single_pass';
+    graph.nodes[3]!.rendered = true;
+    graph.nodes[3]!.spatial = { tier: 'SCROLL_STAGE_3D', a11yMirror: true, renderBudgetTier: 'instanced_mesh' };
+    expect(evaluateFrame(graph, 24, 'flagship_strict_v36')).toMatchObject({
+      verdict: 'PASS', metric: expect.stringContaining('draw_calls=24/24,'),
+    });
+  });
+
+  it('ignores tiers declared on unrendered GPU nodes and rendered CSS 3D nodes', () => {
+    const graph = contract();
+    graph.nodes[2]!.spatial!.renderBudgetTier = 'shader_single_pass';
+    graph.nodes[3]!.spatial = { tier: 'SCROLL_STAGE_3D', a11yMirror: true, renderBudgetTier: 'instanced_mesh' };
+    graph.nodes[1]!.spatial = { tier: 'CSS_3D', a11yMirror: true, renderBudgetTier: 'instanced_mesh' };
+    expect(evaluateFrame(graph, 5, 'standard_v36')).toMatchObject({
+      verdict: 'FAIL', metric: expect.stringContaining('draw_calls=5/4,'),
+    });
+  });
+
+  it('still applies an individual node limit below the tier budget', () => {
+    const graph = contract();
+    const stage = graph.nodes[2]!.spatial!;
+    stage.renderBudgetTier = 'instanced_mesh';
+    stage.maxDrawCalls = 12;
+    expect(evaluateFrame(graph, 13, 'standard_v36')).toMatchObject({
+      verdict: 'FAIL', metric: expect.stringContaining('draw_calls=13/12,'),
+    });
   });
 });
 

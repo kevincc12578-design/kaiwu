@@ -5,7 +5,7 @@ import {
 } from '@kaiwu/core-contracts';
 import type {
   AdjudicatedWitness, AdjudicationTier, AttestationSignature, CoverageReport, EUContractGraph, PolicyId,
-  ProbeCapability, RuleEvaluationResult, RuntimeObservation, VisualReviewRecord,
+  ProbeCapability, RenderBudgetTier, RuleEvaluationResult, RuntimeObservation, VisualReviewRecord,
 } from '@kaiwu/core-contracts';
 import type { GateContext } from '../general-rules.js';
 import { evaluateTracked } from '../integrity.js';
@@ -85,6 +85,16 @@ function signWitness(input: AdmitInput, core: WitnessCore, witnessId: string): A
   }
 }
 
+function resolveSpatialBudgetTier(contract: EUContractGraph): RenderBudgetTier | null {
+  let tier: RenderBudgetTier | null = null;
+  for (const { rendered, spatial } of contract.nodes) {
+    if (!rendered || (spatial?.tier !== 'DOM_SYNCED_3D' && spatial?.tier !== 'SCROLL_STAGE_3D')) continue;
+    if (spatial.renderBudgetTier === 'instanced_mesh') return 'instanced_mesh';
+    if (spatial.renderBudgetTier === 'shader_single_pass') tier = 'shader_single_pass';
+  }
+  return tier;
+}
+
 export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): AdjudicatedWitness {
   const { artifactHash } = input;
   const contract = EUContractGraphSchema.parse(input.contract);
@@ -117,6 +127,10 @@ export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): Ad
       if (ruleId === 'V-01') policyThresholds = {
         ...overrides, ...policy.policy.visualBudgetsByBranch[contract.primaryBranch],
       };
+      if (ruleId === 'S3D-02') {
+        const tier = resolveSpatialBudgetTier(contract);
+        if (tier) policyThresholds = { ...overrides, ...policy.policy.spatialBudgetsByTier[tier] };
+      }
       const context: Omit<GateContext, 'thresholds' | 'recordThresholdRead'> = rule.domain === 'general'
         ? { contract, observation: evaluationObservation, coverage: input.coverage, packs, applicableProbes, incompleteProbeRuleIds,
           expectedBaseLockedDigest: input.expectedBaseLockedDigest }
