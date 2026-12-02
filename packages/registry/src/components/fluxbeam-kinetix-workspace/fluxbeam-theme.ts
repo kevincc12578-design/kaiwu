@@ -1,0 +1,118 @@
+import { buildThemeCss } from '@kaiwu/theme-engine';
+
+export const FLUXBEAM_LAYOUTS = {
+  "split": "分栏",
+  "focus": "专注",
+  "compact": "紧凑"
+} as const;
+
+export const FLUXBEAM_PALETTES = {
+  'honey-obsidian': {
+    id: 'honey-obsidian', label: '黑曜蜂蜜',
+    tokens: {
+      '--fb-bg': '#131310',
+      '--fb-panel': '#1c1d18',
+      '--fb-raised': '#2b2b23',
+      '--fb-ink': '#f7f1df',
+      '--fb-muted': '#c8c4b1',
+      '--fb-line': '#49483c',
+      '--fb-accent': '#f0c877',
+      '--fb-accent-ink': '#2a1e0d',
+      '--fb-beam': '#f3c66d',
+      '--fb-glass': '#383122',
+      '--fb-signal': '#b7dfad',
+    },
+    light: {
+      '--fb-bg': '#ece7d8',
+      '--fb-panel': '#faf6e9',
+      '--fb-raised': '#e7dfcc',
+      '--fb-ink': '#25251c',
+      '--fb-muted': '#554d39',
+      '--fb-line': '#948a71',
+      '--fb-accent': '#63450d',
+      '--fb-accent-ink': '#fff9e8',
+      '--fb-beam': '#775315',
+      '--fb-glass': '#d7c7a0',
+      '--fb-signal': '#325c31',
+    },
+  },
+  'mint-graphite': {
+    id: 'mint-graphite', label: '薄荷石墨',
+    tokens: {
+      '--fb-bg': '#111917',
+      '--fb-panel': '#1a2521',
+      '--fb-raised': '#27372e',
+      '--fb-ink': '#eef9ec',
+      '--fb-muted': '#c0d3c4',
+      '--fb-line': '#4c6557',
+      '--fb-accent': '#a7e6c3',
+      '--fb-accent-ink': '#152c1f',
+      '--fb-beam': '#96e2c0',
+      '--fb-glass': '#263b33',
+      '--fb-signal': '#c6e5a8',
+    },
+    light: {
+      '--fb-bg': '#e6efe8',
+      '--fb-panel': '#f4faf4',
+      '--fb-raised': '#d8e8dc',
+      '--fb-ink': '#1a2c23',
+      '--fb-muted': '#365443',
+      '--fb-line': '#849e8d',
+      '--fb-accent': '#24573e',
+      '--fb-accent-ink': '#f4fcf5',
+      '--fb-beam': '#296346',
+      '--fb-glass': '#c0dccc',
+      '--fb-signal': '#2e6036',
+    },
+  },
+  'warm-parchment': {
+    id: 'warm-parchment', label: '暖色羊皮纸',
+    tokens: {
+      '--fb-bg': '#221c19',
+      '--fb-panel': '#302820',
+      '--fb-raised': '#40352b',
+      '--fb-ink': '#fff3df',
+      '--fb-muted': '#ddcab1',
+      '--fb-line': '#6d5a46',
+      '--fb-accent': '#f4cf9c',
+      '--fb-accent-ink': '#302013',
+      '--fb-beam': '#f2c78d',
+      '--fb-glass': '#433329',
+      '--fb-signal': '#cfdfaf',
+    },
+    light: {
+      '--fb-bg': '#f4ead8',
+      '--fb-panel': '#fff6e4',
+      '--fb-raised': '#eaddc5',
+      '--fb-ink': '#32281e',
+      '--fb-muted': '#5c4933',
+      '--fb-line': '#ab9070',
+      '--fb-accent': '#674423',
+      '--fb-accent-ink': '#fff6e5',
+      '--fb-beam': '#79542b',
+      '--fb-glass': '#dbc3a4',
+      '--fb-signal': '#445b28',
+    },
+  },
+} as const;
+
+export const FLUXBEAM_THEME_CSS = buildThemeCss({
+  defaultMode: 'dark', defaultPalette: 'honey-obsidian',
+  modes: { dark: {}, light: FLUXBEAM_PALETTES['honey-obsidian'].light },
+  palettes: FLUXBEAM_PALETTES,
+  compoundOverrides: Object.values(FLUXBEAM_PALETTES).map((palette) => ({
+    selector: `html[data-theme="light"][data-palette="${palette.id}"]`, tokens: palette.light,
+  })),
+  colorProperties: [], transitionDurationMs: 0,
+  staticTokens: {
+    '--fb-font-body': "\"Inter\", \"Microsoft YaHei\", \"PingFang SC\", sans-serif",
+    '--fb-font-mono': "\"IBM Plex Mono\", Consolas, monospace",
+    '--fb-body-size': "15px",
+    '--fb-title-size': "clamp(1.8rem, 3vw, 3rem)",
+    '--fb-gap': "clamp(10px, 1.3vw, 20px)",
+    '--fb-gutter': "clamp(12px, 3vw, 48px)",
+    '--fb-radius': "14px",
+    '--fb-ease': "cubic-bezier(0.22, 1, 0.36, 1)",
+    '--fb-tempo': "760ms",
+  },
+});
