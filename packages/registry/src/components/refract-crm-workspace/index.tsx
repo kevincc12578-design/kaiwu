@@ -363,7 +363,7 @@ export function RefractCrmWorkspace({
     if (!first) return;
     const duration = stage.ownerDocument.defaultView?.getComputedStyle(stage).getPropertyValue('--rf-motion-ms');
     playFlipFromRects(stage, first, {
-      durationMs: Number.parseFloat(duration ?? '') || REFRACT_MOTION_MS,
+      durationMs: Math.max(460, Number.parseFloat(duration ?? '') || REFRACT_MOTION_MS),
       easingCssVar: '--rf-ease',
       reducedMotion,
     });
