@@ -1,10 +1,11 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-haven-admin",
-  "revision": "v35-0002",
+  "revision": "v36-0001",
   "title": "旗舰 · Haven 空间玻璃管理台",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
@@ -12,601 +13,1298 @@
   "nodes": [
     {
       "id": "eu_L0_hv_workspace",
-      "name": "旗舰 · Haven 空间玻璃管理台",
+      "name": "Haven 空间玻璃管理台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_hv_skip_entry",
-        "eu_L1_hv_nav",
+        "eu_L1_hv_nav_rail",
         "eu_L1_hv_stage",
-        "eu_L3_hv_quick_dialog"
+        "eu_L1_hv_dialog",
+        "eu_L1_hv_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "atom-hv-glass-window",
-        "atom-hv-glass-card",
-        "atom-hv-blue",
-        "atom-hv-mint",
-        "atom-hv-font-metric",
-        "atom-hv-font-title",
-        "atom-hv-font-body",
-        "atom-hv-font-caption",
-        "atom-hv-rail-w",
-        "atom-hv-radius",
-        "atom-hv-gap",
-        "atom-hv-dur-rail",
-        "atom-hv-dur-tab",
-        "atom-hv-dur-dial",
-        "atom-hv-ease",
-        "ev-v34-haven",
-        "atom-hv-dur-reveal"
+        "hv.room-from",
+        "hv.room-to",
+        "hv.glass-window",
+        "hv.border",
+        "hv.ink",
+        "hv.font-sans",
+        "hv.dock-w",
+        "hv.radius",
+        "hv.gap",
+        "hv.ease",
+        "ev-haven-master-spec",
+        "ev-haven-template-baseline"
       ],
+      "contentBrief": {
+        "intent": "组织九路工作视图、商业概览以及可回放的审批、目标和排班流程。",
+        "domainEntities": [
+          "运营工作台",
+          "业务域"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.workspace"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-haven-admin/template.html"
           ],
           "parentRefs": [],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_hv_skip_entry",
-      "name": "跳至工作区",
-      "level": "L1",
-      "parentId": "eu_L0_hv_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ev-v34-haven"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
-          ],
-          "parentRefs": [
-            "eu_L0_hv_workspace"
-          ],
-          "operatorRef": "v35.flagship.restore",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
+      "componentRef": {
+        "registryId": "@kaiwu/haven-admin-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "bento",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "glacier-glass",
+          "layout": "bento"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L1_hv_nav",
-      "name": "视图导航",
+      "id": "eu_L1_hv_nav_rail",
+      "name": "左侧空间图标磁吸导轨",
       "level": "L1",
       "parentId": "eu_L0_hv_workspace",
       "childrenIds": [
-        "eu_L3_hv_rail_dock"
+        "eu_L2_hv_route_dock",
+        "eu_L2_hv_rail_utilities"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.aside",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-font-caption",
-        "ev-v34-haven"
+        "hv.accent",
+        "hv.accent-ink",
+        "hv.dock-bg",
+        "hv.dock-w",
+        "hv.radius",
+        "ev-haven-template-baseline"
       ],
+      "contentBrief": {
+        "intent": "以 68px 磨砂图标导轨承载三个路由组及目标设置和重置入口。",
+        "domainEntities": [
+          "图标导航",
+          "应用路由"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.nav_rail"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-haven-admin/template.html"
           ],
           "parentRefs": [
             "eu_L0_hv_workspace"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_hv_rail_dock",
-      "name": "图标导轨",
+      "id": "eu_L2_hv_route_dock",
+      "name": "九路图标导航导轨区",
       "level": "L2",
-      "parentId": "eu_L1_hv_nav",
+      "parentId": "eu_L1_hv_nav_rail",
       "childrenIds": [
-        "eu_L4_hv_rail_proximity"
+        "eu_L3_hv_grp_core",
+        "eu_L3_hv_grp_commerce",
+        "eu_L3_hv_grp_collab"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
+      "mutable": "LOCKED",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-dur-rail",
-        "atom-hv-ease",
-        "ev-v34-haven"
+        "hv.dock-bg",
+        "hv.dock-border",
+        "hv.dock-active-bg",
+        "hv.dock-backplate-bg",
+        "ev-haven-master-spec"
       ],
+      "contentBrief": {
+        "intent": "以高斯近场磁吸背板组织九个独立可定位路由，保持当前路径选中态。",
+        "domainEntities": [
+          "磁吸导航坞",
+          "路由选择"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_dock",
+        "lockRationale": "锁定路由组的几何、顺序与九个点击热区，保证磁吸衰减和图标到独立 L4 节点的定位一致。"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L1_hv_nav"
+            "eu_L1_hv_nav_rail"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
             "GN-02",
-            "GN-03",
-            "GN-04",
             "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
+            "UI-03"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_hv_rail_proximity",
-      "name": "导轨邻近放大",
+      "id": "eu_L3_hv_grp_core",
+      "name": "核心运营导航组",
       "level": "L3",
-      "parentId": "eu_L3_hv_rail_dock",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "parentId": "eu_L2_hv_route_dock",
+      "childrenIds": [
+        "eu_L4_hv_route_overview",
+        "eu_L4_hv_route_search",
+        "eu_L4_hv_route_orders"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "atom-hv-blue",
-        "atom-hv-dur-rail",
-        "atom-hv-ease",
-        "ev-v34-haven"
+        "hv.dock-border"
       ],
+      "contentBrief": {
+        "intent": "顺序展示首页总览、全局检索和订单履约三个入口。",
+        "domainEntities": [
+          "核心运营导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.grp_core"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L3_hv_rail_dock"
+            "eu_L2_hv_route_dock"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_overview",
+      "name": "首页总览",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_core",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "返回全局商业概览，恢复季度目标、营收审批与实时遥测工作视图。",
+        "domainEntities": [
+          "概览路由"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_overview"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_core"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_search",
+      "name": "全局检索",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_core",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "打开按名称、编号和记录类型过滤的跨业务检索。",
+        "domainEntities": [
+          "检索路由"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_search"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_core"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_orders",
+      "name": "订单履约",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_core",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "切换至订单工作视图，按履约状态筛选并编辑订单状态。",
+        "domainEntities": [
+          "履约订单"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_orders"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_core"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_grp_commerce",
+      "name": "商业目录导航组",
+      "level": "L3",
+      "parentId": "eu_L2_hv_route_dock",
+      "childrenIds": [
+        "eu_L4_hv_route_products",
+        "eu_L4_hv_route_customers",
+        "eu_L4_hv_route_apps"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.dock-border"
+      ],
+      "contentBrief": {
+        "intent": "顺序承载产品目录、客户健康和集成模块入口。",
+        "domainEntities": [
+          "商业目录导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.grp_commerce"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_route_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_products",
+      "name": "产品目录",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_commerce",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "展示产品目录和 SKU，允许启用或暂停各产品。",
+        "domainEntities": [
+          "产品目录",
+          "SKU"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_products"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_commerce"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_customers",
+      "name": "客户健康",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_commerce",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "筛选客户健康状态并展开账户活动记录。",
+        "domainEntities": [
+          "客户账户",
+          "健康分"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_customers"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_commerce"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_apps",
+      "name": "集成模块",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_commerce",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "进入独立集成模块开关列表，更新各模块的启用状态。",
+        "domainEntities": [
+          "集成模块"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_apps"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_commerce"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_grp_collab",
+      "name": "协同分析导航组",
+      "level": "L3",
+      "parentId": "eu_L2_hv_route_dock",
+      "childrenIds": [
+        "eu_L4_hv_route_messages",
+        "eu_L4_hv_route_calendar",
+        "eu_L4_hv_route_analytics"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.dock-border"
+      ],
+      "contentBrief": {
+        "intent": "顺序承载收件箱、团队周历与深度分析，展示未读数。",
+        "domainEntities": [
+          "协同分析导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.grp_collab"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_route_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_messages",
+      "name": "消息收件箱",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_collab",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "打开收件箱并将逐条阅读或全部已读操作同步至导航角标。",
+        "domainEntities": [
+          "消息会话",
+          "未读计数"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_messages"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_collab"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_calendar",
+      "name": "团队日程",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_collab",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "打开团队周历，查阅并调整排班与 Focus Shield 时段。",
+        "domainEntities": [
+          "团队排班",
+          "Focus Shield"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_calendar"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_collab"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_route_analytics",
+      "name": "深度分析",
+      "level": "L4",
+      "parentId": "eu_L3_hv_grp_collab",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "在周、月、季度之间切换商业营收、留存、回收期与成交率。",
+        "domainEntities": [
+          "营收分析",
+          "留存"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.route_analytics"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L3_hv_grp_collab"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_hv_rail_utilities",
+      "name": "导轨底部工具区",
+      "level": "L2",
+      "parentId": "eu_L1_hv_nav_rail",
+      "childrenIds": [
+        "eu_L3_hv_settings_btn",
+        "eu_L3_hv_reset_btn"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.dock-bg"
+      ],
+      "contentBrief": {
+        "intent": "在导轨末端聚合目标设置与会话重置两个快捷键。",
+        "domainEntities": [
+          "运营工具"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.rail_utilities"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L1_hv_nav_rail"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_settings_btn",
+      "name": "快捷目标设置键",
+      "level": "L3",
+      "parentId": "eu_L2_hv_rail_utilities",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "打开季度目标编辑表单，并接收弹窗关闭后的键盘焦点。",
+        "domainEntities": [
+          "季度目标",
+          "焦点归还"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.settings_btn"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_rail_utilities"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_reset_btn",
+      "name": "重置会话状态键",
+      "level": "L3",
+      "parentId": "eu_L2_hv_rail_utilities",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "contentBrief": {
+        "intent": "重置业务读数、未读、排班、路线和外观至当前配置的初始状态。",
+        "domainEntities": [
+          "会话状态"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.reset_btn"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_rail_utilities"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L1_hv_stage",
-      "name": "主工作区",
+      "name": "空间玻璃三列工作舞台",
       "level": "L1",
       "parentId": "eu_L0_hv_workspace",
       "childrenIds": [
-        "eu_L3_hv_nav_tabs",
-        "eu_L3_hv_team_card",
-        "eu_L3_hv_target_dial",
-        "eu_L2_hv_commercial_metrics",
-        "eu_L3_hv_live_kpis_fold",
-        "eu_L3_hv_call_player"
+        "eu_L2_hv_topbar",
+        "eu_L2_hv_col_target",
+        "eu_L2_hv_col_commercial",
+        "eu_L2_hv_col_telemetry"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
-      "templateSlot": null,
+      "nodeKind": "workbench.stage",
+      "role": "region",
+      "templateSlot": "primary_surface",
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger"
+        "hv.glass-window",
+        "hv.ink",
+        "hv.gap",
+        "hv.ease",
+        "ev-haven-master-spec"
       ],
+      "contentBrief": {
+        "intent": "承载全局域切换、路由工作视图及三列布局 FLIP 重排。",
+        "domainEntities": [
+          "业务域",
+          "工作视图",
+          "布局"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.stage"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L0_hv_workspace"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_hv_nav_tabs",
-      "name": "业务总览栏",
+      "id": "eu_L2_hv_topbar",
+      "name": "业务域标签与操作顶栏",
       "level": "L2",
       "parentId": "eu_L1_hv_stage",
       "childrenIds": [
-        "eu_L4_hv_tab_switch"
+        "eu_L3_hv_domain_tabs",
+        "eu_L3_hv_top_actions"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ev-v34-haven",
-        "atom-hv-dur-reveal"
+        "hv.border",
+        "hv.ink",
+        "hv.muted",
+        "hv.font-sans",
+        "hv.narrative.stage_title",
+        "hv.narrative.target_summary"
       ],
+      "contentBrief": {
+        "intent": "呈现契约直驱标题与摘要、业务域分段和外观控制。",
+        "domainEntities": [
+          "叙事原子",
+          "业务域"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.topbar"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L1_hv_stage"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_hv_tab_switch",
-      "name": "业务分类选项卡",
+      "id": "eu_L3_hv_domain_tabs",
+      "name": "业务领域滑动标签组",
       "level": "L3",
-      "parentId": "eu_L3_hv_nav_tabs",
+      "parentId": "eu_L2_hv_topbar",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "ev-v34-haven"
+        "hv.dock-border",
+        "hv.dock-active-bg"
       ],
+      "contentBrief": {
+        "intent": "键盘和指针均可切换四个业务域并同步目标、营收、待审批请求和遥测值。",
+        "domainEntities": [
+          "业务领域",
+          "营收"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.domain_tabs"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L3_hv_nav_tabs"
+            "eu_L2_hv_topbar"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "fsm": {
-        "initial": "Overview",
-        "states": [
-          "Overview",
-          "Sales",
-          "Marketing",
-          "Support"
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_top_actions",
+      "name": "主题布局与快捷操作栏",
+      "level": "L3",
+      "parentId": "eu_L2_hv_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.accent",
+        "hv.dock-active-bg",
+        "hv.ease"
+      ],
+      "contentBrief": {
+        "intent": "即时切换三色板、深浅主题和三种布局，并展示当前账户身份。",
+        "domainEntities": [
+          "主题",
+          "色板",
+          "布局",
+          "账户"
         ],
-        "transitions": [
-          {
-            "on": "ArrowRight",
-            "guard": "activeDomain=Overview",
-            "target": "Sales",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L3_hv_target_dial"
-          },
-          {
-            "on": "ArrowRight",
-            "guard": "activeDomain=Sales",
-            "target": "Marketing",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L3_hv_target_dial"
-          },
-          {
-            "on": "ArrowRight",
-            "guard": "activeDomain=Marketing",
-            "target": "Support",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L3_hv_target_dial"
-          },
-          {
-            "on": "ArrowRight",
-            "guard": "activeDomain=Support",
-            "target": "Overview",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L3_hv_target_dial"
-          }
-        ]
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.top_actions"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_topbar"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_hv_col_target",
+      "name": "团队与季度目标左列",
+      "level": "L2",
+      "parentId": "eu_L1_hv_stage",
+      "childrenIds": [
+        "eu_L3_hv_team_card",
+        "eu_L3_hv_target_dial"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.gap"
+      ],
+      "contentBrief": {
+        "intent": "在独立可重排列中组合在线团队与季度达成表盘。",
+        "domainEntities": [
+          "在线团队",
+          "季度目标"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.col_target"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L1_hv_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_team_card",
-      "name": "团队在线状态",
-      "level": "L2",
-      "parentId": "eu_L1_hv_stage",
+      "name": "在线协作团队卡",
+      "level": "L3",
+      "parentId": "eu_L2_hv_col_target",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-font-title",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger"
+        "hv.glass-card",
+        "hv.muted",
+        "hv.positive",
+        "hv.font-sans",
+        "hv.radius",
+        "ev-haven-template-baseline"
       ],
+      "contentBrief": {
+        "intent": "用矢量头像及在线状态列出四名协作成员。",
+        "domainEntities": [
+          "团队成员",
+          "在线状态"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "haven.team_card"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L1_hv_stage"
+            "eu_L2_hv_col_target"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_target_dial",
-      "name": "季度目标表盘",
-      "level": "L2",
-      "parentId": "eu_L1_hv_stage",
+      "name": "季度目标进度表盘卡",
+      "level": "L3",
+      "parentId": "eu_L2_hv_col_target",
       "childrenIds": [
+        "eu_L4_hv_dial_gauge",
         "eu_L4_hv_dial_controls"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.focal_metric",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "hv.glass-card",
+        "hv.border",
+        "hv.accent",
+        "hv.radius",
+        "hv.ease",
+        "ev-haven-master-spec"
+      ],
+      "contentBrief": {
+        "intent": "以环形仪表、数字滚轮和预测外环呈现当前业务域的季度完成率。",
+        "domainEntities": [
+          "季度目标",
+          "达成率",
+          "预测"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "haven.target_dial",
+        "lockRationale": "锁定内外环几何、刻度与零畸变读数的对齐，步进及预测开关仍可交互。"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_col_target"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "GN-02",
+            "UI-01",
+            "UI-03"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_hv_dial_gauge",
+      "name": "36 刻度环形进度仪表",
+      "level": "L4",
+      "parentId": "eu_L3_hv_target_dial",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-font-title",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.ink",
+        "hv.muted",
+        "hv.accent",
+        "hv.font-sans"
       ],
+      "contentBrief": {
+        "intent": "结合 36 刻度环形仪表与可访问的百分比读数，驱动精确字形滚动。",
+        "domainEntities": [
+          "百分比滚轮",
+          "环形仪表"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "haven.dial_gauge"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L1_hv_stage"
+            "eu_L3_hv_target_dial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L4_hv_dial_controls",
-      "name": "目标进度与预测",
-      "level": "L3",
+      "name": "目标步进与预测开关",
+      "level": "L4",
       "parentId": "eu_L3_hv_target_dial",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-font-metric",
-        "atom-hv-font-caption",
-        "atom-hv-dur-dial",
-        "atom-hv-ease",
-        "ev-v34-haven"
+        "hv.muted",
+        "hv.accent",
+        "hv.accent-ink",
+        "hv.ease"
       ],
+      "contentBrief": {
+        "intent": "将当前目标每次增减四个百分点，或切换预测外环显示。",
+        "domainEntities": [
+          "目标步进",
+          "预测开关"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.dial_controls"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L3_hv_target_dial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L2_hv_commercial_metrics",
-      "name": "营收与销售概览",
+      "id": "eu_L2_hv_col_commercial",
+      "name": "营收审批与销量中列",
       "level": "L2",
       "parentId": "eu_L1_hv_stage",
       "childrenIds": [
@@ -615,559 +1313,675 @@
         "eu_L3_hv_approvals",
         "eu_L3_hv_sales_bars"
       ],
-      "nodeKind": "region.array_group",
-      "role": "group",
+      "nodeKind": "workbench.stage",
+      "role": "region",
       "templateSlot": null,
-      "rendered": false,
+      "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ev-v34-haven"
+        "hv.gap"
       ],
+      "contentBrief": {
+        "intent": "组合营收、线索、审批和销售，并在运营布局中将审批置于首位。",
+        "domainEntities": [
+          "商业营收",
+          "审批队列"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.col_commercial"
+      },
       "epistemic": {
-        "origin": "inferred",
-        "validation": "verified",
+        "origin": "observed",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L1_hv_stage"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_revenue_area",
-      "name": "营收趋势",
+      "name": "营收趋势面积曲线卡",
       "level": "L3",
-      "parentId": "eu_L2_hv_commercial_metrics",
+      "parentId": "eu_L2_hv_col_commercial",
       "childrenIds": [
         "eu_L4_hv_rev_range"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-mint",
-        "atom-hv-font-metric",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.glass-card",
+        "hv.border",
+        "hv.muted",
+        "hv.accent",
+        "hv.positive",
+        "hv.radius"
       ],
+      "contentBrief": {
+        "intent": "以当前业务域与周期的总额、目标和面积曲线呈现营收走向。",
+        "domainEntities": [
+          "营收",
+          "营收周期"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "haven.revenue_area"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L2_hv_commercial_metrics"
+            "eu_L2_hv_col_commercial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L4_hv_rev_range",
-      "name": "营收周期选择",
+      "name": "营收周期分段器",
       "level": "L4",
       "parentId": "eu_L3_hv_revenue_area",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "atom-hv-font-caption",
-        "ev-v34-haven"
+        "hv.dock-border",
+        "hv.dock-active-bg"
       ],
+      "contentBrief": {
+        "intent": "在 Today、Week 和 Month 三种营收口径间切换读数与曲线。",
+        "domainEntities": [
+          "营收周期筛选"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.rev_range"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L3_hv_revenue_area"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_new_leads",
-      "name": "新增线索",
+      "name": "新增线索迷你柱卡",
       "level": "L3",
-      "parentId": "eu_L2_hv_commercial_metrics",
+      "parentId": "eu_L2_hv_col_commercial",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-mint",
-        "atom-hv-font-metric",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.glass-card",
+        "hv.accent",
+        "hv.positive",
+        "hv.radius"
       ],
+      "contentBrief": {
+        "intent": "显示业务域的本周新增线索、增幅与迷你柱状趋势。",
+        "domainEntities": [
+          "新增线索"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "haven.new_leads"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L2_hv_commercial_metrics"
+            "eu_L2_hv_col_commercial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_approvals",
-      "name": "审批队列",
+      "name": "待办审批队列卡",
       "level": "L3",
-      "parentId": "eu_L2_hv_commercial_metrics",
+      "parentId": "eu_L2_hv_col_commercial",
       "childrenIds": [
         "eu_L4_hv_approve_action"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-font-metric",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger"
+        "hv.glass-card",
+        "hv.border",
+        "hv.muted",
+        "hv.radius",
+        "hv.ease"
       ],
+      "contentBrief": {
+        "intent": "展示当前域下一条待审批请求和剩余数量，处理完毕后显示空队列。",
+        "domainEntities": [
+          "审批请求",
+          "待审计数"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.approvals"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L2_hv_commercial_metrics"
+            "eu_L2_hv_col_commercial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L4_hv_approve_action",
-      "name": "审批操作",
+      "name": "审批通过驳回操作栏",
       "level": "L4",
       "parentId": "eu_L3_hv_approvals",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ev-v34-haven"
+        "hv.accent",
+        "hv.accent-ink"
       ],
+      "contentBrief": {
+        "intent": "逐条通过或驳回当前请求，并推进队列及待审数量。",
+        "domainEntities": [
+          "审批决定"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.approve_action"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L3_hv_approvals"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_sales_bars",
-      "name": "销售柱状图",
+      "name": "七日销售额柱状图卡",
       "level": "L3",
-      "parentId": "eu_L2_hv_commercial_metrics",
+      "parentId": "eu_L2_hv_col_commercial",
       "childrenIds": [
         "eu_L4_hv_sales_filter"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-font-title",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.glass-card",
+        "hv.muted",
+        "hv.accent",
+        "hv.radius",
+        "hv.ease"
       ],
+      "contentBrief": {
+        "intent": "以星期分桶比较同一统计周期的七日销售额。",
+        "domainEntities": [
+          "销售柱状图",
+          "星期分桶"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "haven.sales_bars"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L2_hv_commercial_metrics"
+            "eu_L2_hv_col_commercial"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L4_hv_sales_filter",
-      "name": "销售周期选择",
+      "name": "销售周期分段器",
       "level": "L4",
       "parentId": "eu_L3_hv_sales_bars",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "atom-hv-muted",
-        "atom-hv-font-caption",
-        "ev-v34-haven"
+        "hv.dock-border",
+        "hv.dock-active-bg"
       ],
+      "contentBrief": {
+        "intent": "切换周、月、年销售周期，更新七个星期分桶的数值。",
+        "domainEntities": [
+          "销售周期"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.sales_filter"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L3_hv_sales_bars"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_hv_live_kpis_fold",
-      "name": "实时 KPI 与开关",
+      "id": "eu_L2_hv_col_telemetry",
+      "name": "实时遥测与语音右列",
       "level": "L2",
       "parentId": "eu_L1_hv_stage",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "childrenIds": [
+        "eu_L3_hv_live_kpis",
+        "eu_L3_hv_call_player"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-mint",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.gap"
       ],
+      "contentBrief": {
+        "intent": "在可重排第三列中组合四项遥测卡与客户通话。",
+        "domainEntities": [
+          "遥测",
+          "客户通话"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.col_telemetry"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L1_hv_stage"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_hv_live_kpis",
+      "name": "2x2 实时 KPI 开关矩阵",
+      "level": "L3",
+      "parentId": "eu_L2_hv_col_telemetry",
+      "childrenIds": [],
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.glass-card",
+        "hv.border",
+        "hv.muted",
+        "hv.accent",
+        "hv.positive",
+        "hv.radius",
+        "hv.gap",
+        "hv.ease"
+      ],
+      "contentBrief": {
+        "intent": "用四个独立开关启停客户、商机、活跃用户、待办工单的读数与趋势显示。",
+        "domainEntities": [
+          "客户数",
+          "商机额",
+          "活跃用户",
+          "工单"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "haven.live_kpis"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L2_hv_col_telemetry"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L3_hv_call_player",
-      "name": "Discovery Call 播放器",
-      "level": "L2",
-      "parentId": "eu_L1_hv_stage",
+      "name": "客户访谈波形播放器",
+      "level": "L3",
+      "parentId": "eu_L2_hv_col_telemetry",
       "childrenIds": [
         "eu_L4_hv_wave_playback"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-glass-card",
-        "atom-hv-font-title",
-        "atom-hv-font-caption",
-        "atom-hv-radius",
-        "atom-hv-dur-tab",
-        "ev-v34-haven",
-        "atom-hv-dur-arrive",
-        "atom-hv-stagger",
-        "atom-hv-dur-chart"
+        "hv.glass-card",
+        "hv.border",
+        "hv.muted",
+        "hv.radius",
+        "hv.ease",
+        "ev-haven-template-baseline"
       ],
+      "contentBrief": {
+        "intent": "播放 Northwind 访谈要点的离线语音摘要，展示与音轨匹配的波形和文字稿。",
+        "domainEntities": [
+          "通话摘要",
+          "音轨"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.call_player"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
-            "eu_L1_hv_stage"
+            "eu_L2_hv_col_telemetry"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
       "id": "eu_L4_hv_wave_playback",
-      "name": "波形与播放控制",
-      "level": "L3",
+      "name": "波形拖拽与倍速控制条",
+      "level": "L4",
       "parentId": "eu_L3_hv_call_player",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-muted",
-        "atom-hv-mint",
-        "ev-v34-haven"
+        "hv.accent",
+        "hv.accent-ink"
       ],
+      "contentBrief": {
+        "intent": "使用指针、方向键或前后跳转控制音轨，支持暂停及 1、1.5、2 倍速。",
+        "domainEntities": [
+          "波形定位",
+          "倍速"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.wave_playback"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L3_hv_call_player"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_hv_quick_dialog",
-      "name": "工作区操作对话框",
+      "id": "eu_L1_hv_dialog",
+      "name": "目标订单与日程弹窗",
       "level": "L1",
       "parentId": "eu_L0_hv_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "atom-hv-ink",
-        "ev-v34-haven"
+        "hv.glass-window",
+        "hv.ink",
+        "hv.muted",
+        "hv.accent-ink",
+        "hv.danger",
+        "hv.radius",
+        "ev-haven-master-spec"
       ],
+      "contentBrief": {
+        "intent": "共用可键盘操作的模态表单编辑季度目标、订单状态与团队排班。",
+        "domainEntities": [
+          "目标编辑器",
+          "订单编辑器",
+          "排班编辑器"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "haven.dialog"
+      },
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/haven_admin_web",
-            "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
           ],
           "parentRefs": [
             "eu_L0_hv_workspace"
           ],
-          "operatorRef": "v35.flagship.restore",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "GN-04",
-            "UI-01",
-            "UI-02",
             "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_hv_toast",
+      "name": "管理台状态反馈提示条",
+      "level": "L1",
+      "parentId": "eu_L0_hv_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "hv.glass-window",
+        "hv.ink",
+        "hv.ease"
+      ],
+      "contentBrief": {
+        "intent": "播报审批、会话重置与编辑结果，供可见反馈和辅助技术读取。",
+        "domainEntities": [
+          "状态反馈"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "haven.toast"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md"
+          ],
+          "parentRefs": [
+            "eu_L0_hv_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
@@ -1175,864 +1989,901 @@
   ],
   "edges": [
     {
-      "edgeId": "hv-open-target-dialog",
-      "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "eu_L3_hv_team_card",
-      "targetEuId": "eu_L3_hv_quick_dialog",
-      "label": "打开目标编辑",
-      "evidenceRef": "ev-v34-haven"
+      "edgeId": "edge-hv-domain-revenue",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_hv_domain_tabs",
+      "targetEuId": "eu_L3_hv_revenue_area",
+      "label": "切换 Sales 业务域，重算全局读数并更新营收卡",
+      "evidenceRef": "ev-haven-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_hv_domain_tabs\"] button[role=\"tab\"]:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "sales",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
-      "edgeId": "hv-restore-target-focus",
-      "edgeType": "RESTORES_FOCUS",
-      "sourceEuId": "eu_L3_hv_quick_dialog",
-      "targetEuId": "eu_L3_hv_team_card",
-      "label": "关闭对话框后归还团队操作按钮焦点",
-      "evidenceRef": "ev-v34-haven"
+      "edgeId": "edge-hv-orders-route",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_hv_route_orders",
+      "targetEuId": "eu_L1_hv_stage",
+      "label": "从磁吸导轨进入订单履约视图",
+      "evidenceRef": "ev-haven-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L4_hv_route_orders\"]",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "orders",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
-      "edgeId": "hv-toggle-forecast",
-      "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "eu_L3_hv_target_dial",
-      "targetEuId": "eu_L4_hv_dial_controls",
-      "label": "切换表盘预测",
-      "evidenceRef": "ev-v34-haven"
-    },
-    {
-      "edgeId": "hv-advance-approvals",
+      "edgeId": "edge-hv-advance-approval",
       "edgeType": "TRIGGERS_STATE",
       "sourceEuId": "eu_L4_hv_approve_action",
       "targetEuId": "eu_L3_hv_approvals",
-      "label": "审批后推进队列",
-      "evidenceRef": "ev-v34-haven"
+      "label": "通过当前请求，队列进入下一条并将待审数减为 2",
+      "evidenceRef": "ev-haven-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#hv-approve",
+            "action": "click",
+            "expectAttr": "data-pending",
+            "expectAttrValue": "2",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
-      "edgeId": "hv-magnify-nearby-rail",
-      "edgeType": "MODULATES_NEIGHBOR",
-      "sourceEuId": "eu_L4_hv_rail_proximity",
-      "targetEuId": "eu_L3_hv_rail_dock",
-      "label": "导轨随指针邻近放大",
-      "evidenceRef": "ev-v34-haven"
+      "edgeId": "edge-hv-open-target-editor",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_hv_settings_btn",
+      "targetEuId": "eu_L1_hv_dialog",
+      "label": "从导轨设置键打开目标编辑弹窗并聚焦输入框",
+      "evidenceRef": "ev-haven-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#hv-settings-btn",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "hv-filter-business-domain",
-      "edgeType": "FILTERS_VIEW",
-      "sourceEuId": "eu_L4_hv_tab_switch",
-      "targetEuId": "eu_L3_hv_target_dial",
-      "label": "切换业务分类更新目标视图",
-      "evidenceRef": "ev-v34-haven"
+      "edgeId": "edge-hv-return-settings-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_hv_dialog",
+      "targetEuId": "eu_L3_hv_settings_btn",
+      "label": "按 Escape 关闭目标编辑弹窗并将焦点精确归还设置键",
+      "evidenceRef": "ev-haven-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#hv-settings-btn",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#hv-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
     "surface": {
-      "atom-hv-ink": {
-        "atomId": "atom-hv-ink",
-        "name": "--hv-ink",
-        "cssVar": "--hv-ink",
-        "value": "#f7f8fc",
+      "hv.room-from": {
+        "atomId": "hv.room-from",
+        "name": "空间房间近端暖灰",
+        "cssVar": "--hv-room-from",
+        "value": {
+          "dark": "#4E4C4A",
+          "light": "#B4BFCB"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L4_hv_rail_proximity",
-          "eu_L4_hv_tab_switch",
-          "eu_L3_hv_target_dial",
-          "eu_L4_hv_rev_range",
-          "eu_L4_hv_sales_filter",
-          "eu_L3_hv_quick_dialog"
+          "eu_L0_hv_workspace"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-muted": {
-        "atomId": "atom-hv-muted",
-        "name": "--hv-muted",
-        "cssVar": "--hv-muted",
-        "value": "rgba(244, 246, 250, 0.84)",
+      "hv.room-to": {
+        "atomId": "hv.room-to",
+        "name": "空间房间远端暖灰",
+        "cssVar": "--hv-room-to",
+        "value": {
+          "dark": "#6D6A64",
+          "light": "#D8D6CE"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L4_hv_rail_proximity",
-          "eu_L3_hv_rail_dock",
-          "eu_L4_hv_tab_switch",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player",
-          "eu_L4_hv_dial_controls",
-          "eu_L4_hv_rev_range",
-          "eu_L4_hv_sales_filter",
-          "eu_L3_hv_sales_bars",
-          "eu_L4_hv_wave_playback"
+          "eu_L0_hv_workspace"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-glass-window": {
-        "atomId": "atom-hv-glass-window",
-        "name": "--hv-glass-window",
+      "hv.glass-window": {
+        "atomId": "hv.glass-window",
+        "name": "磨砂整窗底色",
         "cssVar": "--hv-glass-window",
-        "value": "rgba(42, 40, 38, 0.79)",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_hv_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "GN-04",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-hv-glass-card": {
-        "atomId": "atom-hv-glass-card",
-        "name": "--hv-glass-card",
-        "cssVar": "--hv-glass-card",
-        "value": "rgba(53, 51, 49, 0.63)",
+        "value": {
+          "dark": "rgba(30,29,28,0.88)",
+          "light": "#EEF2F6"
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_hv_workspace",
+          "eu_L1_hv_stage",
+          "eu_L1_hv_dialog",
+          "eu_L1_hv_toast"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.glass-card": {
+        "atomId": "hv.glass-card",
+        "name": "玻璃卡片底色",
+        "cssVar": "--hv-glass-card",
+        "value": {
+          "dark": "rgba(42,41,40,0.84)",
+          "light": "#FFFFFF"
+        },
+        "unit": null,
+        "usedBy": [
           "eu_L3_hv_team_card",
           "eu_L3_hv_target_dial",
           "eu_L3_hv_revenue_area",
           "eu_L3_hv_new_leads",
           "eu_L3_hv_approvals",
           "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
+          "eu_L3_hv_live_kpis",
           "eu_L3_hv_call_player"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-blue": {
-        "atomId": "atom-hv-blue",
-        "name": "--hv-blue",
-        "cssVar": "--hv-blue",
-        "value": "#3b82f6",
+      "hv.border": {
+        "atomId": "hv.border",
+        "name": "玻璃面板轮廓",
+        "cssVar": "--hv-border",
+        "value": {
+          "dark": "#FFFFFF38",
+          "light": "#A2B1C3"
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_hv_workspace",
-          "eu_L4_hv_rail_proximity"
+          "eu_L2_hv_topbar",
+          "eu_L3_hv_target_dial",
+          "eu_L3_hv_revenue_area",
+          "eu_L3_hv_approvals",
+          "eu_L3_hv_live_kpis",
+          "eu_L3_hv_call_player"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-mint": {
-        "atomId": "atom-hv-mint",
-        "name": "--hv-mint",
-        "cssVar": "--hv-mint",
-        "value": "#7af1ac",
+      "hv.ink": {
+        "atomId": "hv.ink",
+        "name": "高对比前景墨色",
+        "cssVar": "--hv-ink",
+        "value": {
+          "dark": "#F7F8FC",
+          "light": "#111827"
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_hv_workspace",
+          "eu_L1_hv_stage",
+          "eu_L2_hv_topbar",
+          "eu_L4_hv_dial_gauge",
+          "eu_L1_hv_dialog",
+          "eu_L1_hv_toast"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.muted": {
+        "atomId": "hv.muted",
+        "name": "辅助读数文字",
+        "cssVar": "--hv-muted",
+        "value": {
+          "dark": "#C9D0DA",
+          "light": "#43536A"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_hv_topbar",
+          "eu_L3_hv_team_card",
+          "eu_L4_hv_dial_gauge",
+          "eu_L4_hv_dial_controls",
+          "eu_L3_hv_revenue_area",
+          "eu_L3_hv_approvals",
+          "eu_L3_hv_sales_bars",
+          "eu_L3_hv_live_kpis",
+          "eu_L3_hv_call_player",
+          "eu_L1_hv_dialog"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.accent": {
+        "atomId": "hv.accent",
+        "name": "冰川强调与图表颜色",
+        "cssVar": "--hv-accent",
+        "value": {
+          "dark": "#60A5FA",
+          "light": "#21559A"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_hv_nav_rail",
+          "eu_L3_hv_top_actions",
+          "eu_L3_hv_target_dial",
+          "eu_L4_hv_dial_gauge",
+          "eu_L4_hv_dial_controls",
           "eu_L3_hv_revenue_area",
           "eu_L3_hv_new_leads",
-          "eu_L3_hv_live_kpis_fold",
+          "eu_L4_hv_approve_action",
+          "eu_L3_hv_sales_bars",
+          "eu_L3_hv_live_kpis",
           "eu_L4_hv_wave_playback"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-font-metric": {
-        "atomId": "atom-hv-font-metric",
-        "name": "--hv-font-metric",
-        "cssVar": "--hv-font-metric",
-        "value": "clamp(26px, 2.5vw, 36px)",
+      "hv.accent-ink": {
+        "atomId": "hv.accent-ink",
+        "name": "强调底色反白文字",
+        "cssVar": "--hv-accent-ink",
+        "value": {
+          "dark": "#081326",
+          "light": "#FFFFFF"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace",
+          "eu_L1_hv_nav_rail",
           "eu_L4_hv_dial_controls",
+          "eu_L4_hv_approve_action",
+          "eu_L4_hv_wave_playback",
+          "eu_L1_hv_dialog"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.positive": {
+        "atomId": "hv.positive",
+        "name": "在线与增长状态色",
+        "cssVar": "--hv-positive",
+        "value": {
+          "dark": "#8BE7BD",
+          "light": "#196349"
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_hv_team_card",
           "eu_L3_hv_revenue_area",
           "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals"
+          "eu_L3_hv_live_kpis"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-font-title": {
-        "atomId": "atom-hv-font-title",
-        "name": "--hv-font-title",
-        "cssVar": "--hv-font-title",
-        "value": "16px",
+      "hv.danger": {
+        "atomId": "hv.danger",
+        "name": "排班表单错误色",
+        "cssVar": "--hv-danger",
+        "value": {
+          "dark": "#FFB4BA",
+          "light": "#9A2342"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_sales_bars",
-          "eu_L3_hv_call_player"
+          "eu_L1_hv_dialog"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-font-body": {
-        "atomId": "atom-hv-font-body",
-        "name": "--hv-font-body",
-        "cssVar": "--hv-font-body",
-        "value": "13.5px",
+      "hv.dock-bg": {
+        "atomId": "hv.dock-bg",
+        "name": "磁吸导轨玻璃底色",
+        "cssVar": "--hv-dock-bg",
+        "value": {
+          "dark": "rgba(47,47,49,0.86)",
+          "light": "#E8EEF5"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace"
+          "eu_L1_hv_nav_rail",
+          "eu_L2_hv_route_dock",
+          "eu_L2_hv_rail_utilities"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-font-caption": {
-        "atomId": "atom-hv-font-caption",
-        "name": "--hv-font-caption",
-        "cssVar": "--hv-font-caption",
-        "value": "11px",
+      "hv.dock-border": {
+        "atomId": "hv.dock-border",
+        "name": "磁吸坞边界与分组线",
+        "cssVar": "--hv-dock-border",
+        "value": {
+          "dark": "#C3D7F64D",
+          "light": "#AABBD0"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L1_hv_nav",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player",
-          "eu_L4_hv_dial_controls",
+          "eu_L2_hv_route_dock",
+          "eu_L3_hv_grp_core",
+          "eu_L3_hv_grp_commerce",
+          "eu_L3_hv_grp_collab",
+          "eu_L3_hv_domain_tabs",
           "eu_L4_hv_rev_range",
           "eu_L4_hv_sales_filter"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-rail-w": {
-        "atomId": "atom-hv-rail-w",
-        "name": "--hv-rail-w",
-        "cssVar": "--hv-rail-w",
-        "value": "68px",
+      "hv.dock-active-bg": {
+        "atomId": "hv.dock-active-bg",
+        "name": "当前路由与分段高亮底色",
+        "cssVar": "--hv-dock-active-bg",
+        "value": {
+          "dark": "#43566B",
+          "light": "#D3E4F7"
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace"
+          "eu_L2_hv_route_dock",
+          "eu_L3_hv_domain_tabs",
+          "eu_L3_hv_top_actions",
+          "eu_L4_hv_rev_range",
+          "eu_L4_hv_sales_filter"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-radius": {
-        "atomId": "atom-hv-radius",
-        "name": "--hv-radius",
-        "cssVar": "--hv-radius",
-        "value": "22px",
+      "hv.dock-backplate-bg": {
+        "atomId": "hv.dock-backplate-bg",
+        "name": "磁吸图标棱面背板",
+        "cssVar": "--hv-dock-backplate-bg",
+        "value": "radial-gradient(ellipse at 50% 0%, #DCEEFF72, #72B7FF26 65%, transparent)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_hv_route_dock"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "hv.font-sans": {
+        "atomId": "hv.font-sans",
+        "name": "正文与滚轮字体",
+        "cssVar": "--hv-font-sans",
+        "value": "\"Segoe UI Variable\", Inter, system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_hv_workspace",
+          "eu_L2_hv_topbar",
+          "eu_L3_hv_team_card",
+          "eu_L4_hv_dial_gauge"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "hv.dock-w": {
+        "atomId": "hv.dock-w",
+        "name": "桌面导轨宽度",
+        "cssVar": "--hv-dock-w",
+        "value": "68px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_hv_workspace",
+          "eu_L1_hv_nav_rail"
+        ],
+        "epistemic": {
+          "origin": "inferred",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.radius": {
+        "atomId": "hv.radius",
+        "name": "玻璃卡片圆角",
+        "cssVar": "--hv-radius",
+        "value": "20px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_hv_workspace",
+          "eu_L1_hv_nav_rail",
           "eu_L3_hv_team_card",
           "eu_L3_hv_target_dial",
           "eu_L3_hv_revenue_area",
           "eu_L3_hv_new_leads",
           "eu_L3_hv_approvals",
           "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player"
+          "eu_L3_hv_live_kpis",
+          "eu_L3_hv_call_player",
+          "eu_L1_hv_dialog"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-hv-gap": {
-        "atomId": "atom-hv-gap",
-        "name": "--hv-gap",
+      "hv.gap": {
+        "atomId": "hv.gap",
+        "name": "桌面三列与卡片间距",
         "cssVar": "--hv-gap",
         "value": "14px",
         "unit": null,
         "usedBy": [
-          "eu_L0_hv_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "GN-04",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-hv-dur-rail": {
-        "atomId": "atom-hv-dur-rail",
-        "name": "--hv-dur-rail",
-        "cssVar": "--hv-dur-rail",
-        "value": "320ms",
-        "unit": null,
-        "usedBy": [
           "eu_L0_hv_workspace",
-          "eu_L4_hv_rail_proximity",
-          "eu_L3_hv_rail_dock"
+          "eu_L1_hv_stage",
+          "eu_L2_hv_col_target",
+          "eu_L2_hv_col_commercial",
+          "eu_L2_hv_col_telemetry",
+          "eu_L3_hv_live_kpis"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
-      },
-      "atom-hv-dur-tab": {
-        "atomId": "atom-hv-dur-tab",
-        "name": "--hv-dur-tab",
-        "cssVar": "--hv-dur-tab",
-        "value": "220ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "GN-04",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-hv-dur-dial": {
-        "atomId": "atom-hv-dur-dial",
-        "name": "--hv-dur-dial",
-        "cssVar": "--hv-dur-dial",
-        "value": "360ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L4_hv_dial_controls"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.restore",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "GN-04",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-hv-ease": {
-        "atomId": "atom-hv-ease",
-        "name": "--hv-ease",
+      }
+    },
+    "motion": {
+      "hv.ease": {
+        "atomId": "hv.ease",
+        "name": "布局 FLIP 与玻璃微交互缓动",
         "cssVar": "--hv-ease",
         "value": "cubic-bezier(0.18, 0.82, 0.24, 1)",
         "unit": null,
         "usedBy": [
           "eu_L0_hv_workspace",
-          "eu_L4_hv_rail_proximity",
-          "eu_L3_hv_rail_dock",
-          "eu_L4_hv_dial_controls"
+          "eu_L1_hv_stage",
+          "eu_L3_hv_top_actions",
+          "eu_L3_hv_target_dial",
+          "eu_L4_hv_dial_controls",
+          "eu_L3_hv_approvals",
+          "eu_L3_hv_sales_bars",
+          "eu_L3_hv_live_kpis",
+          "eu_L3_hv_call_player",
+          "eu_L1_hv_toast"
         ],
         "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
+          "origin": "inferred",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/haven_admin_web",
-              "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace"
+              "packages/registry/src/components/haven-admin-workspace/haven-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v35.flagship.motion",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "GN-04",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        }
-      }
-    },
-    "typography": {},
-    "layout": {},
-    "motion": {
-      "atom-hv-dur-reveal": {
-        "atomId": "atom-hv-dur-reveal",
-        "name": "--hv-dur-reveal",
-        "cssVar": "--hv-dur-reveal",
-        "value": "540ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_hv_workspace",
-          "eu_L3_hv_nav_tabs"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/v34-haven-admin/template.html",
-              "docs/specs/changes/kaiwu-v35-motion-and-new-flagships/SPEC_00_MASTER_CONTRACT.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.motion",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        }
-      },
-      "atom-hv-dur-arrive": {
-        "atomId": "atom-hv-dur-arrive",
-        "name": "--hv-dur-arrive",
-        "cssVar": "--hv-dur-arrive",
-        "value": "520ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L1_hv_stage",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/v34-haven-admin/template.html",
-              "docs/specs/changes/kaiwu-v35-motion-and-new-flagships/SPEC_00_MASTER_CONTRACT.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.motion",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        }
-      },
-      "atom-hv-stagger": {
-        "atomId": "atom-hv-stagger",
-        "name": "--hv-stagger",
-        "cssVar": "--hv-stagger",
-        "value": "55ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L1_hv_stage",
-          "eu_L3_hv_team_card",
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/v34-haven-admin/template.html",
-              "docs/specs/changes/kaiwu-v35-motion-and-new-flagships/SPEC_00_MASTER_CONTRACT.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.motion",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
-          }
-        }
-      },
-      "atom-hv-dur-chart": {
-        "atomId": "atom-hv-dur-chart",
-        "name": "--hv-dur-chart",
-        "cssVar": "--hv-dur-chart",
-        "value": "580ms",
-        "unit": null,
-        "usedBy": [
-          "eu_L3_hv_target_dial",
-          "eu_L3_hv_revenue_area",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_sales_bars",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/v34-haven-admin/template.html",
-              "docs/specs/changes/kaiwu-v35-motion-and-new-flagships/SPEC_00_MASTER_CONTRACT.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v35.flagship.motion",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0002"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "spatial3d": {},
-    "narrative": {},
+    "narrative": {
+      "hv.narrative.stage_title": {
+        "atomId": "hv.narrative.stage_title",
+        "name": "工作台主标题",
+        "cssVar": null,
+        "value": "Haven Spatial Operations",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_hv_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+              "packages/registry/src/components/haven-admin-workspace/haven-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "hv.narrative.target_summary": {
+        "atomId": "hv.narrative.target_summary",
+        "name": "季度目标与遥测摘要",
+        "cssVar": null,
+        "value": "Quarterly telemetry aligned across 4 commercial streams",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_hv_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+              "packages/registry/src/components/haven-admin-workspace/haven-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
     "evidence": {
-      "ev-v34-haven": {
-        "atomId": "ev-v34-haven",
-        "sourceRef": "apps/workbench/templates/v34/v34-haven-admin/template.html#workspace",
-        "kind": "runtime_dom",
-        "digest": "sha256:42e595f2cc446fa3695058c6c7ef9f44bb24fd094b7c4b3beba3df17bbd40f79",
+      "ev-haven-master-spec": {
+        "atomId": "ev-haven-master-spec",
+        "sourceRef": "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:0086b96bdecbb0c6e9dcdef2509099efef6bf607b1dbee1d61a9718acd57e77e",
         "usedBy": [
           "eu_L0_hv_workspace",
-          "eu_L3_hv_skip_entry",
-          "eu_L1_hv_nav",
-          "eu_L3_hv_rail_dock",
-          "eu_L4_hv_rail_proximity",
+          "eu_L2_hv_route_dock",
           "eu_L1_hv_stage",
-          "eu_L3_hv_nav_tabs",
-          "eu_L4_hv_tab_switch",
-          "eu_L3_hv_team_card",
           "eu_L3_hv_target_dial",
-          "eu_L4_hv_dial_controls",
-          "eu_L2_hv_commercial_metrics",
-          "eu_L3_hv_revenue_area",
-          "eu_L4_hv_rev_range",
-          "eu_L3_hv_new_leads",
-          "eu_L3_hv_approvals",
-          "eu_L4_hv_approve_action",
-          "eu_L3_hv_sales_bars",
-          "eu_L4_hv_sales_filter",
-          "eu_L3_hv_live_kpis_fold",
-          "eu_L3_hv_call_player",
-          "eu_L4_hv_wave_playback",
-          "eu_L3_hv_quick_dialog"
+          "eu_L1_hv_dialog"
+        ]
+      },
+      "ev-haven-template-baseline": {
+        "atomId": "ev-haven-template-baseline",
+        "sourceRef": "apps/workbench/templates/v34/v34-haven-admin/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:2dc631a3182f5662a94137248cb584e033607dd122d6dcd4532d11362e875de3",
+        "usedBy": [
+          "eu_L0_hv_workspace",
+          "eu_L1_hv_nav_rail",
+          "eu_L3_hv_team_card",
+          "eu_L3_hv_call_player"
         ]
       }
     }
   },
   "opaqueArtifactRefs": [],
   "unresolvedRegions": [],
-  "assumptions": []
+  "assumptions": [],
+  "flagshipSemantics": {
+    "domain": "商业运营、履约与客户协作",
+    "audience": "营收运营负责人、销售及客户成功团队、支持与排班协调员",
+    "narrativeArc": [
+      "从空间导轨切入总览、检索、履约、目录和协同九个工作视图，未读变化同步至独立路由角标。",
+      "以契约直驱标题和摘要明确季度目标与四个业务域的经营口径。",
+      "先读在线团队及季度目标，再通过营收面积曲线与销售柱状图定位变化，逐条处理审批。",
+      "在实时遥测开关与离线通话要点播放器之间核验关键指标和客户反馈。",
+      "通过弹窗编辑目标、订单和排班，按 Escape 返回对应触发器。"
+    ],
+    "artDirectionThesis": "用暖灰空间渐变、深炭磨砂整窗和冰蓝棱面追光形成空间层次。三套色板均支持深浅双模，三列以真实位移在 Bento、Focus、Ops 之间重排。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 5,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L1_hv_nav_rail",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "magnetic_icon_navigation"
+      },
+      {
+        "slotEuId": "eu_L3_hv_target_dial",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "quarterly_attainment_readout"
+      }
+    ]
+  }
 }
