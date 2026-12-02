@@ -31,8 +31,13 @@ export const phaseBFlagshipIds = [
   'v34-poolsuite-os', 'v34-axiom-hud', 'v34-resend-dev',
   'v34-raycast-cmd', 'v34-nothing-dot', 'v34-rauno-craft',
 ] as const;
+export const phaseCFlagshipIds = [
+  'v34-amie-collab', 'v34-weeksync-paper', 'v34-daylight-eink', 'v34-knob-hardware',
+  'v34-nogood-brutal', 'fluxbeam-kinetix', 'v34-data-charts-12', 'v34-live-activities',
+] as const;
 export const allFlagshipIds = [
-  ...flagshipIds, ...rebuiltFlagshipIds, ...batch2FlagshipIds, ...phaseAFlagshipIds, ...phaseBFlagshipIds,
+  ...flagshipIds, ...rebuiltFlagshipIds, ...batch2FlagshipIds,
+  ...phaseAFlagshipIds, ...phaseBFlagshipIds, ...phaseCFlagshipIds,
 ] as const;
 export type FlagshipId = typeof allFlagshipIds[number];
 
@@ -44,6 +49,9 @@ const ruleCounts: Record<FlagshipId, number> = {
   'v34-linear-workspace': 12, 'v34-screen-studio': 12, 'v34-family-fluid': 12,
   'v34-poolsuite-os': 12, 'v34-axiom-hud': 12, 'v34-resend-dev': 12,
   'v34-raycast-cmd': 12, 'v34-nothing-dot': 12, 'v34-rauno-craft': 12,
+  'v34-amie-collab': 12, 'v34-weeksync-paper': 12, 'v34-daylight-eink': 12,
+  'v34-knob-hardware': 14, 'v34-nogood-brutal': 14, 'fluxbeam-kinetix': 12,
+  'v34-data-charts-12': 14, 'v34-live-activities': 14,
 };
 
 export function loadFlagship(id: FlagshipId) {

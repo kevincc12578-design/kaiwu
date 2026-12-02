@@ -41,6 +41,22 @@ import {
   NOTHING_TOKENS_REQUIRED,
   RAUNO_STYLES_CSS,
   RAUNO_TOKENS_REQUIRED,
+  AMIE_STYLES_CSS,
+  AMIE_TOKENS_REQUIRED,
+  WEEKSYNC_STYLES_CSS,
+  WEEKSYNC_TOKENS_REQUIRED,
+  DAYLIGHT_STYLES_CSS,
+  DAYLIGHT_TOKENS_REQUIRED,
+  KNOB_STYLES_CSS,
+  KNOB_TOKENS_REQUIRED,
+  NOGOOD_STYLES_CSS,
+  NOGOOD_TOKENS_REQUIRED,
+  FLUXBEAM_STYLES_CSS,
+  FLUXBEAM_TOKENS_REQUIRED,
+  DATA_CHARTS_STYLES_CSS,
+  DATA_CHARTS_TOKENS_REQUIRED,
+  LIVE_ACTIVITIES_STYLES_CSS,
+  LIVE_ACTIVITIES_TOKENS_REQUIRED,
   CODE_XR_STYLES_CSS,
   COMPONENT_EXPORTS,
   DependencyGanttBoard,
@@ -142,6 +158,14 @@ const EXPECTED_IDS = [
   '@kaiwu/raycast-command-hud',
   '@kaiwu/nothing-dot-hud',
   '@kaiwu/rauno-craft-lab',
+  '@kaiwu/amie-collab-workspace',
+  '@kaiwu/weeksync-paper-workspace',
+  '@kaiwu/daylight-eink-workspace',
+  '@kaiwu/knob-hardware-showcase',
+  '@kaiwu/nogood-brutal-site',
+  '@kaiwu/fluxbeam-kinetix-workspace',
+  '@kaiwu/data-charts-gallery',
+  '@kaiwu/live-activities-wall',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -265,10 +289,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 43 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(43);
+  it('registers all 51 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(51);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(43);
+    expect(new Set(ids).size).toBe(51);
     expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
@@ -311,7 +335,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 43 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 51 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -328,9 +352,9 @@ describe('@kaiwu/registry', () => {
         }
       }
     }
-  }, 35_000);
+  }, 45_000);
 
-  it('exports generalized shell style bundles and self-contained shell metadata for all 24 v36-dual flagships', () => {
+  it('exports generalized shell style bundles and self-contained shell metadata for all 32 v36-dual flagships', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/edith-swarm-monitor')).toBe(true);
@@ -339,7 +363,7 @@ describe('@kaiwu/registry', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/code-xr-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/haven-admin-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/refract-crm-workspace')).toBe(true);
-    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(24);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(32);
     expect(Object.keys(SHELL_STYLE_BUNDLES).sort()).toEqual([...SELF_CONTAINED_SHELL_IDS].sort());
 
     expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
@@ -452,6 +476,22 @@ describe('@kaiwu/registry', () => {
         'en', 'dark', 'nothing-red', 'matrix'],
       ['@kaiwu/rauno-craft-lab', 'rauno', RAUNO_STYLES_CSS, RAUNO_TOKENS_REQUIRED,
         'en', 'dark', 'amber-craft', 'lab'],
+      ['@kaiwu/amie-collab-workspace', 'amie', AMIE_STYLES_CSS, AMIE_TOKENS_REQUIRED,
+        'en', 'light', 'coral-paper', 'split'],
+      ['@kaiwu/weeksync-paper-workspace', 'weeksync', WEEKSYNC_STYLES_CSS, WEEKSYNC_TOKENS_REQUIRED,
+        'en', 'light', 'oat-cream', 'weeks'],
+      ['@kaiwu/daylight-eink-workspace', 'daylight', DAYLIGHT_STYLES_CSS, DAYLIGHT_TOKENS_REQUIRED,
+        'en', 'light', 'amber-paper', 'reader'],
+      ['@kaiwu/knob-hardware-showcase', 'knob', KNOB_STYLES_CSS, KNOB_TOKENS_REQUIRED,
+        'en', 'dark', 'anodized-volt', 'showcase'],
+      ['@kaiwu/nogood-brutal-site', 'nogood', NOGOOD_STYLES_CSS, NOGOOD_TOKENS_REQUIRED,
+        'en', 'light', 'acid-signal', 'bento'],
+      ['@kaiwu/fluxbeam-kinetix-workspace', 'fluxbeam', FLUXBEAM_STYLES_CSS, FLUXBEAM_TOKENS_REQUIRED,
+        'zh-CN', 'dark', 'honey-obsidian', 'split'],
+      ['@kaiwu/data-charts-gallery', 'data-charts', DATA_CHARTS_STYLES_CSS, DATA_CHARTS_TOKENS_REQUIRED,
+        'en', 'dark', 'midnight-spectrum', 'gallery'],
+      ['@kaiwu/live-activities-wall', 'live-activities', LIVE_ACTIVITIES_STYLES_CSS, LIVE_ACTIVITIES_TOKENS_REQUIRED,
+        'en', 'dark', 'oled-signal', 'wall'],
     ] as const) {
       expect(SELF_CONTAINED_SHELL_IDS.has(componentId)).toBe(true);
       expect(new Set<string>(tokens).size).toBe(20);

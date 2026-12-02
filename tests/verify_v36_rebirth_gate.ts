@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium, type Browser } from 'playwright-core';
-import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource } from '../apps/workbench/server/v34-templates.js';
+import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
 import {
   auditContractSemantics, EUContractGraphSchema, findRawEuDisplayNameViolations, KAIWU_VERSION, sha256Hex,
   type EUContractGraph,
@@ -56,6 +56,14 @@ const frozenTemplateSha256: Record<FlagshipId, string> = {
   'v34-raycast-cmd': '70e6ead576194317a6335d63644a752eae75fddd645b4f2042b902c1c234da98',
   'v34-nothing-dot': 'ee4a3248e2202e0305ef6d32a3133fa0a83f7d08f45f70cc6d2aaffe73e82325',
   'v34-rauno-craft': '1113b642199f43d57e6e7c2f9ca48f41a43cdd76f9e1029d9ab71802cbfc55ee',
+  'v34-amie-collab': '51685049c4603a88d9ee5b3d5246a745054c7e3ccfd30854c2b5fea67fc37b8d',
+  'v34-weeksync-paper': '89cdc6a509f2f5874a964843d4375449de2161d7d109352685985c3ad6e1f96b',
+  'v34-daylight-eink': '5b935217018e6941bc9c67b6efe3b15c746f78285c7950f8ed67f22e1b56b210',
+  'v34-knob-hardware': '184f5f74767eaaa4a725bb2fa0a27969b4f8e0149d91d4d3295267b477238a0d',
+  'v34-nogood-brutal': '11d7c5ba4777c7cb5acf09c1a734580827d556da5c1314f153e5ce1bf0dde202',
+  'fluxbeam-kinetix': '34d932c8f66644f5f90c4abc609b0b7a71f8edaf75a034bc187f3f9c638caa15',
+  'v34-data-charts-12': '31e1763e0514a7ad64bc86f35f45fdac1ea443928d3122bf8b63ed5ca3cb2223',
+  'v34-live-activities': '85ef49fbe424cb556118de65db4b3eef8b4e48bf144fd5f30262b9f466c46bc7',
 };
 
 async function readBaselines() {
@@ -92,7 +100,7 @@ function checkSemantics() {
   assert.equal(entries[0]?.projectId, 'v34-defined-aurora');
   assert.equal(entries[0]?.tier, 'chief_flagship');
   const dual = entries.filter(({ format }) => format === 'v36-dual');
-  assert.equal(dual.length, 24);
+  assert.equal(dual.length, 32);
   assert.deepEqual(dual.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
   const { contract } = loadFlagship(quadrupoleId);
   const lock = contract.nodes.findIndex(({ mutable }) => mutable === 'LOCKED');
@@ -116,24 +124,21 @@ function checkSemantics() {
       ['nodes', leaf, 'level'], /\bL3\b/);
   }
 
-  for (const entry of entries) {
-    const flagshipId = allFlagshipIds.find((id) => id === entry.projectId);
-    const graph = flagshipId ? loadFlagship(flagshipId).contract : parseTemplateContract(entry, readTemplateSource(entry).contractJson);
+  for (const flagshipId of allFlagshipIds) {
+    const { contract: graph } = loadFlagship(flagshipId);
     const displayNameViolations = findRawEuDisplayNameViolations(graph);
-    assert.equal(displayNameViolations.length, 0, `${entry.projectId} EU display name violations: ${JSON.stringify(displayNameViolations)}`);
+    assert.equal(displayNameViolations.length, 0, `${flagshipId} EU display name violations: ${JSON.stringify(displayNameViolations)}`);
     const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
     const invalidLevels = graph.nodes.filter(({ id, level, parentId }) => {
       if (id === graph.rootId) return parentId !== null || level !== 'L0';
       const parent = parentId === null ? undefined : nodes.get(parentId);
       return !parent || level !== `L${Number(parent.level.slice(1)) + 1}`;
     }).map(({ id }) => id);
-    assert.deepEqual(invalidLevels, [], `${entry.projectId} EU level violations`);
+    assert.deepEqual(invalidLevels, [], `${flagshipId} EU level violations`);
 
-    if (flagshipId) {
-      const health = auditContractSemantics(graph, { strict: true });
-      assert.equal(health.score, 100, `${flagshipId}: ${JSON.stringify(health.issues)}`);
-      assert.equal(health.ok, true, flagshipId);
-    }
+    const health = auditContractSemantics(graph, { strict: true });
+    assert.equal(health.score, 100, `${flagshipId}: ${JSON.stringify(health.issues)}`);
+    assert.equal(health.ok, true, flagshipId);
   }
   return `Zero EU level and display name violations in ${entries.length} templates. ${dual.length} dual flagships scored 100/100. Six counterexamples rejected at their exact schema paths`;
 }
@@ -212,13 +217,16 @@ async function checkMcp(environment: GateEnvironment) {
     await client.connect(transport, { timeout: 30_000 });
     assert.equal(client.getServerVersion()?.version, KAIWU_VERSION);
     const registry = RegistrySearchResultSchema.parse(await call('kaiwu_registry_search', {}));
-    assert.equal(registry.components.length, 43);
+    assert.equal(registry.components.length, 51);
     const componentsById = new Map(registry.components.map((component) => [component.id, component]));
-    assert.equal(componentsById.size, 43);
+    assert.equal(componentsById.size, 51);
     const dual = TemplatesListResultSchema.parse(await call('kaiwu_templates_list', { format: 'v36-dual' }));
-    assert.equal(dual.totalCount, 24);
-    assert.equal(dual.templates.length, 24);
+    assert.equal(dual.totalCount, 32);
+    assert.equal(dual.templates.length, 32);
     assert.deepEqual(dual.templates.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
+    const legacy = TemplatesListResultSchema.parse(await call('kaiwu_templates_list', { format: 'legacy-html' }));
+    assert.equal(legacy.totalCount, 0);
+    assert.deepEqual(legacy.templates, []);
     for (const id of allFlagshipIds) {
       const { contract, policyId } = loadFlagship(id);
       const shell = contract.nodes.find((node) => node.id === contract.rootId)?.componentRef?.registryId;
@@ -238,7 +246,7 @@ async function checkMcp(environment: GateEnvironment) {
     await client.close();
   }
   assert.equal(transport.pid, null, 'Stdio child leaked');
-  return 'Live MCP Stdio returned 43 components and 24 projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
+  return 'Live MCP Stdio returned 51 components, zero legacy templates and 32 dual projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
 }
 
 type InteractionCheck = (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>;
