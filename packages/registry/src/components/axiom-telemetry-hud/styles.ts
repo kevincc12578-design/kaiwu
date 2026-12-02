@@ -68,7 +68,7 @@ ${AXIOM_THEME_CSS}
   .ax-topbar { min-height: 54px; padding-block: 7px; gap: clamp(10px,1.6vw,25px); }
   .ax-brand { gap: 5px; padding-inline-end: 15px; border-right: 1px solid var(--ax-line); }
   .ax-brand strong { font: 730 22px/1 var(--ax-font-display); letter-spacing: -.065em; }
-  .ax-views { width: min(410px,39vw); }
+  .ax-views { width: min(500px,46vw); }
   .ax-root .kw-rg-dock-segment { font: 600 12px/1.35 var(--ax-font-body); }
   .ax-root .kw-rg-dock-segment[aria-selected="true"] { color: var(--ax-ink); }
   .ax-tool,.ax-swatch,.ax-button,.ax-root select { border-radius: 4px; }
