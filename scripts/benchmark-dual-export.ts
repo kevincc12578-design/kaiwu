@@ -2,28 +2,26 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import { chromium, type Browser } from 'playwright-core';
 import { renderDualStandalone } from '../apps/workbench/server/dual-project-runner.js';
 import {
-  DEFAULT_TEMPLATE_ROOT, getTemplateManifestEntry, parseTemplateContract, readTemplateSource,
+  DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource, type TemplateManifestEntry,
 } from '../apps/workbench/server/v34-templates.js';
 import { hashCanonical } from '../packages/core-contracts/src/index.js';
 import { injectInlineFonts } from '../packages/fonts/src/index.js';
 import { resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
 import { repoRoot } from './dual-artifact-evidence.js';
+import { flagshipProbes, measureFlagshipFlip } from './dual-export-probes.js';
 
 type Variant = 'legacy-vanilla' | 'v36-react-csr' | 'v36-react-prerender';
-type Timings = { firstPaintMs: number; firstInteractiveMs: number; flipFramesMs: number[] };
+
 declare global {
-  interface Window {
-    __kaiwuBenchFirstFold?: number;
-    __kaiwuBenchFlip?: Promise<number[]>;
-  }
+  interface Window { __kaiwuBenchFirstFold?: number }
 }
 
-const hero = '[data-eu-id="eu_L2_vx_hero_mrr"]';
-const metric = `${hero} .vx-kpi-val`;
+const viewport = { width: 1440, height: 900, deviceScaleFactor: 1 };
 const budget = { firstPaintMs: 2_000, firstInteractiveMs: 2_500, flipP95FrameMs: 40 };
 
 function percentile(values: number[], ratio: number) {
@@ -31,55 +29,11 @@ function percentile(values: number[], ratio: number) {
   return Number([...values].sort((a, b) => a - b)[Math.ceil(values.length * ratio) - 1]!.toFixed(2));
 }
 
-async function measureFlip(page: Page, layout: 'spotlight' | 'analyst') {
-  const choiceJson = JSON.stringify(layout);
-  await page.evaluate(`(() => {
-    const choice = ${choiceJson};
-    window.__kaiwuBenchFlip = new Promise((resolve, reject) => {
-      const selector = 'button[data-layout-choice="' + choice + '"]';
-      const onClick = (event) => {
-        if (!(event.target instanceof Element) || !event.target.closest(selector)) return;
-        document.removeEventListener('click', onClick, true);
-        const start = performance.now();
-        const frames = [];
-        let last = start;
-        const tick = (now) => {
-          const dashboard = document.querySelector('.vx-dashboard');
-          const active = Array.from(dashboard?.children ?? []).some((child) =>
-            child.getAnimations().some((animation) => (animation.playState === 'running' || animation.pending) &&
-              !(animation instanceof CSSAnimation || animation instanceof CSSTransition) &&
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.getKeyframes().some((frame) => typeof frame.transform === 'string' && frame.transform !== 'none')));
-          if (active && document.documentElement.dataset.layout === choice) {
-            if (now > last) frames.push(now - last);
-            last = now;
-          } else if (frames.length) {
-            resolve(frames);
-            return;
-          }
-          if (now - start > 2000) {
-            reject(new Error('No complete FLIP animation observed for ' + choice));
-            return;
-          }
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      };
-      document.addEventListener('click', onClick, true);
-    });
-    void window.__kaiwuBenchFlip.catch(() => undefined);
-  })()`);
-  await page.locator(`button[data-layout-choice="${layout}"]`).click();
-  const frames = await page.evaluate(() => window.__kaiwuBenchFlip!);
-  assert.ok(frames.length >= 3, `Insufficient displayed FLIP frames for ${layout}`);
-  assert.equal(await page.locator('html').getAttribute('data-layout'), layout);
-  return frames;
-}
-
-async function measure(browser: Browser, origin: string, variant: Variant) {
+async function measure(browser: Browser, origin: string, projectId: string, variant: Variant) {
+  const probe = flagshipProbes[projectId]!;
+  const { deviceScaleFactor, ...size } = viewport;
   const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1,
-    reducedMotion: 'no-preference', serviceWorkers: 'block',
+    viewport: size, deviceScaleFactor, reducedMotion: 'no-preference', serviceWorkers: 'block',
   });
   const externalRequests: string[] = [];
   const consoleErrors: string[] = [];
@@ -93,14 +47,16 @@ async function measure(browser: Browser, origin: string, variant: Variant) {
       }
     });
     const page = await context.newPage();
+    page.setDefaultTimeout(8_000);
     page.on('console', (entry) => { if (entry.type() === 'error') consoleErrors.push(entry.text()); });
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     await page.addInitScript({
       content: `(() => {
-        const selector = ${JSON.stringify(hero)};
+        const selector = ${JSON.stringify(probe.anchor)};
         const firstFold = () => {
           const element = document.querySelector(selector);
-          if (element?.checkVisibility({ checkVisibilityCSS: true }) && element.getBoundingClientRect().height > 0) {
+          const rect = element?.getBoundingClientRect();
+          if (rect?.height > 0 && rect.top < innerHeight && element.checkVisibility({ checkVisibilityCSS: true })) {
             requestAnimationFrame(() => { window.__kaiwuBenchFirstFold = performance.now(); });
             return;
           }
@@ -110,35 +66,25 @@ async function measure(browser: Browser, origin: string, variant: Variant) {
       })();`,
     });
     const response = await page.goto(`${origin}/${variant}.html`, { waitUntil: 'commit' });
-    assert.ok(response?.ok(), `Could not load ${variant}`);
+    assert.ok(response?.ok(), `Could not load ${projectId} ${variant}`);
     await page.waitForFunction(() => Boolean(window.__kaiwuBenchFirstFold));
-    const before = await page.locator(metric).innerText();
-    assert.ok(before.trim());
-    await page.getByRole('tab', { name: '7D', exact: true }).click();
-    const responseTime = await page.waitForFunction(({ selector, previous }) => {
-      const active = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim();
-      const text = document.querySelector(selector)?.textContent?.trim();
-      return active === '7D' && text && text !== previous.trim() ? performance.now() : false;
-    }, { selector: metric, previous: before });
-    const firstInteractiveMs = await responseTime.jsonValue() as number;
-    await responseTime.dispose();
-    await page.getByRole('button', { name: 'Customize', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Customize', exact: true }).waitFor({ state: 'visible' });
-    const flipFramesMs = [...await measureFlip(page, 'spotlight'), ...await measureFlip(page, 'analyst')];
+    const firstInteractiveMs = await probe.interact(page);
+    const flipSupported = variant !== 'legacy-vanilla' || probe.legacyFlip;
+    const flipFramesMs = flipSupported ? await measureFlagshipFlip(page, projectId) : [];
     const firstPaintMs = await page.evaluate(() => {
       const contentfulPaint = performance.getEntriesByName('first-contentful-paint')[0]?.startTime;
       return Math.max(contentfulPaint ?? 0, window.__kaiwuBenchFirstFold!);
     });
-    return { firstPaintMs, firstInteractiveMs, flipFramesMs, externalRequests, consoleErrors };
+    return { firstPaintMs, firstInteractiveMs, flipSupported, flipFramesMs, externalRequests, consoleErrors };
   } finally {
     await context.close();
   }
 }
 
-async function main() {
-  const id = 'flagship-veltrix-revenue';
-  const entry = getTemplateManifestEntry(id);
-  assert.equal(entry?.format, 'v36-dual');
+async function benchmark(browser: Browser, entry: TemplateManifestEntry) {
+  const id = entry.projectId;
+  const probe = flagshipProbes[id];
+  assert.ok(probe, `Missing benchmark probe configuration for ${id}`);
   const contract = parseTemplateContract(entry, readTemplateSource(entry).contractJson);
   const original = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, id, 'template.html'), 'utf8');
   const legacy = (await injectInlineFonts(original)).html;
@@ -154,35 +100,32 @@ async function main() {
     else if (request.method !== 'GET' || html === undefined) response.writeHead(404).end();
     else response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(html);
   });
-  const executablePath = resolveLocalChromiumPath();
-  assert.ok(executablePath, 'Local Chromium is required');
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', resolve);
   });
-  let browser: Browser | undefined;
+
   try {
     const address = server.address();
     assert.ok(address && typeof address !== 'string');
     const origin = `http://127.0.0.1:${address.port}`;
-    browser = await chromium.launch({ executablePath, headless: true });
-    const runs = new Map<Variant, Array<Awaited<ReturnType<typeof measure>>>>();
-    for (let round = 0; round < variants.length; round++) {
+    const runs = new Map<Variant, Array<Awaited<ReturnType<typeof measure>>>>(variants.map(([name]) => [name, []]));
+    for (const round of [0, 1, 2]) {
       for (let offset = 0; offset < variants.length; offset++) {
         const [variant] = variants[(round + offset) % variants.length]!;
-        const previous = runs.get(variant) ?? [];
-        previous.push(await measure(browser, origin, variant));
-        runs.set(variant, previous);
+        runs.get(variant)!.push(await measure(browser, origin, id, variant));
       }
     }
+
     const measurements = variants.map(([variant, { html, artifactHash }]) => {
-      const samples: (Timings & { externalRequests: string[]; consoleErrors: string[] })[] = runs.get(variant)!;
+      const samples = runs.get(variant)!;
+      const flipSupported = samples.every((sample) => sample.flipSupported);
       return {
-        variant, artifactHash,
+        variant, artifactHash, flipSupported,
         rawBytes: Buffer.byteLength(html), gzipBytes: gzipSync(html).length,
         firstPaintMs: percentile(samples.map((sample) => sample.firstPaintMs), 0.5),
         firstInteractiveMs: percentile(samples.map((sample) => sample.firstInteractiveMs), 0.5),
-        flipP95FrameMs: percentile(samples.flatMap((sample) => sample.flipFramesMs), 0.95),
+        flipP95FrameMs: flipSupported ? percentile(samples.flatMap((sample) => sample.flipFramesMs), 0.95) : null,
         consoleErrors: samples.flatMap((sample) => sample.consoleErrors),
         externalRequests: samples.flatMap((sample) => sample.externalRequests),
         samples,
@@ -191,26 +134,51 @@ async function main() {
     console.table(measurements.map(({ samples, artifactHash, consoleErrors, externalRequests, ...metrics }) => ({
       ...metrics, consoleErrors: consoleErrors.length, externalRequests: externalRequests.length,
     })));
-    const report = path.join(repoRoot, '.kaiwu-data', 'benchmarks', 'veltrix-dual-bench.json');
+    const report = path.join(repoRoot, '.kaiwu-data', 'benchmarks', probe.reportFile);
     await mkdir(path.dirname(report), { recursive: true });
     await writeFile(report, JSON.stringify({
       projectId: id, contractRevision: contract.revision, chromiumVersion: browser.version(), recordedAt: new Date().toISOString(),
-      viewport: { width: 1440, height: 900, deviceScaleFactor: 1 }, budget, measurements,
+      viewport, budget, measurements,
     }, null, 2) + '\n');
-    const csr = measurements.find(({ variant }) => variant === 'v36-react-csr')!;
-    assert.deepEqual(csr.consoleErrors, []);
-    assert.deepEqual(csr.externalRequests, []);
-    for (const key of Object.keys(budget) as Array<keyof typeof budget>) {
-      assert.ok(csr[key] <= budget[key], `CSR ${key}=${csr[key]} exceeded the ${budget[key]} ms budget`);
+
+    for (const measurement of measurements) {
+      const label = `${id} ${measurement.variant}`;
+      assert.deepEqual(measurement.consoleErrors, [], label);
+      assert.deepEqual(measurement.externalRequests, [], label);
+      assert.ok(measurement.firstInteractiveMs >= measurement.firstPaintMs, `${label} interaction preceded first paint`);
+      for (const key of Object.keys(budget) as Array<keyof typeof budget>) {
+        const value = measurement[key];
+        if (key === 'flipP95FrameMs' && !measurement.flipSupported) continue;
+        assert.ok(value !== null && value <= budget[key], `${label} ${key}=${value} exceeded ${budget[key]}ms`);
+      }
     }
     console.log(`[PASS] ${report}`);
   } finally {
-    try {
-      await browser?.close();
-    } finally {
-      server.closeAllConnections();
-      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    server.closeAllConnections();
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { project: { type: 'string' } } });
+  const entries = loadTemplateManifestEntries().filter((entry) => entry.format === 'v36-dual' &&
+    (values.project === undefined || entry.projectId === values.project));
+  assert.ok(entries.length, values.project === undefined ? 'No v36-dual templates' : `Not a v36-dual project: ${values.project}`);
+  const executablePath = resolveLocalChromiumPath();
+  assert.ok(executablePath, 'Local Chromium is required');
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const errors = [];
+    for (const entry of entries) {
+      try {
+        await benchmark(browser, entry);
+      } catch (error) {
+        errors.push(error);
+      }
     }
+    if (errors.length) throw new AggregateError(errors, 'Dual export benchmarks failed');
+  } finally {
+    await browser.close();
   }
 }
 

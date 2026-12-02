@@ -16,11 +16,16 @@ import {
 import {
   ART_DIRECTION_RECIPES,
   COMPONENT_EXPORTS,
-  VELTRIX_STYLES_CSS,
+  SELF_CONTAINED_SHELL_IDS,
   generateRecipeCss,
   getComponentManifest,
+  getShellStyleBundle,
 } from '@kaiwu/registry';
+import { resolveComponentManifests } from './installer.js';
 import { KaiwuRuntimeApp, type BootstrapPayload } from './runtime-entry.js';
+import {
+  buildHtmlOpenTag, collectShellStyleBundles, escapeHtmlAttr, escapeHtmlText, resolveShellMode,
+} from './shell-styles.js';
 
 export interface BuildSingleFileOptions {
   contract: EUContractGraph;
@@ -41,12 +46,6 @@ export interface BuildSingleFileHtmlOutput {
   artifactHash: string;
 }
 
-const VELTRIX_REGISTRY_ID = '@kaiwu/veltrix-revenue-dashboard';
-const WEBGL_REGISTRY_IDS = new Set([
-  '@kaiwu/cylinder-3d-carousel',
-  '@kaiwu/synced-prism-stage',
-]);
-
 const bundleCache = new Map<string, Promise<string>>();
 
 function toPascalCase(slug: string): string {
@@ -60,27 +59,29 @@ function toPascalCase(slug: string): string {
 function buildRegistrySubsetModule(componentIds: readonly string[]): string {
   const imports: string[] = [];
   const entries: string[] = [];
+  const manifests = resolveComponentManifests(componentIds);
 
-  for (const id of componentIds) {
-    const manifest = getComponentManifest(id);
-    if (!manifest) continue;
+  for (const manifest of manifests) {
     const compName = toPascalCase(manifest.slug);
     imports.push(`import { ${compName} } from './components/${manifest.slug}/${manifest.entryFile}';`);
     entries.push(`  ${JSON.stringify(manifest.id)}: ${compName},`);
   }
 
-  const needsWebgl = componentIds.some((id) => WEBGL_REGISTRY_IDS.has(id));
+  const needsWebgl = manifests.some(({ spatialTier }) =>
+    spatialTier === 'DOM_SYNCED_3D' || spatialTier === 'SCROLL_STAGE_3D');
   if (needsWebgl) {
     imports.push(`export { getSharedWebGLManager } from './shared/webgl-singleton.ts';`);
   } else {
     imports.push('export const getSharedWebGLManager = () => ({ getActiveContextCount: () => 0 });');
   }
 
+  const selfContainedIds = manifests.map(({ id }) => id).filter((id) => SELF_CONTAINED_SHELL_IDS.has(id));
   return [
     ...imports,
     'export const COMPONENT_EXPORTS = {',
     ...entries,
     '};',
+    `export const SELF_CONTAINED_SHELL_IDS = new Set(${JSON.stringify(selfContainedIds)});`,
   ].join('\n');
 }
 
@@ -155,18 +156,6 @@ async function getRuntimeBundleJs(componentIds: readonly string[]): Promise<stri
     }
     throw error;
   }
-}
-
-function escapeHtmlText(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function escapeHtmlAttr(value: string): string {
-  return escapeHtmlText(value).replace(/'/g, '&#39;');
 }
 
 function safeJsonForScript(data: unknown): string {
@@ -262,28 +251,15 @@ export async function buildSingleFileHtml(
     ),
   ).sort();
 
-  const hasVeltrix = componentIds.includes(VELTRIX_REGISTRY_ID);
   const rootNode = contract.nodes.find((n) => n.id === contract.rootId) ?? contract.nodes[0];
+  const rootShellBundle = rootNode?.componentRef ? getShellStyleBundle(rootNode.componentRef.registryId) : undefined;
+  const shellBundles = collectShellStyleBundles(componentIds);
   const rootParams: Record<string, number | string | boolean> = {
     ...(rootNode?.componentRef?.paramOverrides ?? {}),
     ...(input.paramOverridesByEuId?.[contract.rootId] ?? {}),
   };
 
-  const resolvedMode: 'light' | 'dark' =
-    input.mode ??
-    (rootParams.theme === 'light' || rootParams.theme === 'dark'
-      ? rootParams.theme
-      : contract.recipeId === 'tactile-editorial'
-        ? 'dark'
-        : 'light');
-  const initialPalette =
-    typeof rootParams.palette === 'string' && rootParams.palette.trim()
-      ? rootParams.palette.trim()
-      : 'ember';
-  const initialLayout =
-    typeof rootParams.layout === 'string' && rootParams.layout.trim()
-      ? rootParams.layout.trim()
-      : 'classic';
+  const resolvedMode = input.mode ?? resolveShellMode(contract.recipeId, rootParams, rootShellBundle);
 
   const lowGpu = Boolean(input.lowGpu);
   const renderMode = input.renderMode ?? 'csr';
@@ -312,16 +288,19 @@ export async function buildSingleFileHtml(
         )
       : '';
 
-  const styleBlocks: string[] = [];
+  const styleBlocks = shellBundles.map((bundle) => [
+    `  <style id="${escapeHtmlAttr(bundle.styleId)}">`,
+    sanitizeInlineStyleContent(bundle.css),
+    '  </style>',
+  ].join('\n'));
 
-  if (hasVeltrix) {
+  if (shellBundles.some((bundle) => bundle.layered)) {
     const layeredRecipeTokens = buildLayeredRecipeTokensCss(contract.recipeId, resolvedMode);
     const layeredAtoms = buildContractAtomCss(contract, true);
     styleBlocks.push(
-      '  <style id="kaiwu-veltrix-styles">',
-      sanitizeInlineStyleContent(VELTRIX_STYLES_CSS),
-      layeredRecipeTokens,
-      layeredAtoms,
+      '  <style id="kaiwu-tokens">',
+      sanitizeInlineStyleContent(layeredRecipeTokens),
+      sanitizeInlineStyleContent(layeredAtoms),
       '  </style>',
     );
   } else {
@@ -356,9 +335,7 @@ export async function buildSingleFileHtml(
     );
   }
 
-  const htmlOpenTag = hasVeltrix
-    ? `<html lang="en" data-kw-mode="${resolvedMode}" data-theme="${resolvedMode}" data-palette="${escapeHtmlAttr(initialPalette)}" data-layout="${escapeHtmlAttr(initialLayout)}">`
-    : `<html lang="zh-CN" data-kw-mode="${resolvedMode}">`;
+  const htmlOpenTag = buildHtmlOpenTag(rootShellBundle, rootParams, resolvedMode, { 'data-kw-mode': resolvedMode });
 
   const rawHtml = [
     '<!doctype html>',

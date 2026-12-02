@@ -281,8 +281,11 @@ async function main() {
       assert.equal(veltrix.passedRules, 12);
       assert.equal(veltrix.totalRules, 12);
       assert.ok(veltrix.witnessFile === null || veltrix.witnessFile === 'witness.json');
-      const legacy = manifest.filter((entry) => entry.projectId !== veltrix.projectId);
-      assert.equal(legacy.length, 31);
+      const dual = manifest.filter((entry) => entry.format === 'v36-dual');
+      const legacy = manifest.filter((entry) => entry.format === 'legacy-html');
+      assert.ok(dual.some((entry) => entry.projectId === 'flagship-veltrix-revenue'));
+      assert.ok(dual.length >= 2);
+      assert.equal(dual.length + legacy.length, 32);
       assert.ok(legacy.every((entry) => entry.format === 'legacy-html' && entry.witnessFile === null));
       const project = fixtureContract('wave12-hot-refresh');
       const templatesRoot = path.join(scratch, 'hot-templates');

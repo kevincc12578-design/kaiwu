@@ -48,6 +48,7 @@ async function linkScaffoldDependencies(sourceDir: string, packageJson: string) 
   };
   for (const name of Object.keys({ ...dependencies, ...devDependencies })) {
     assert.match(name, /^(?:@[\w.-]+\/)?[\w.-]+$/, `Invalid package dependency ${name}`);
+    assert.ok(!name.startsWith('@kaiwu/'), `Detached scaffold declares workspace dependency ${name}`);
     const matches = await Promise.allSettled(workspaceModules.map((dir) => realpath(path.join(dir, name))));
     const installed = matches.find((match) => match.status === 'fulfilled');
     assert.ok(installed, `Scaffold dependency ${name} is missing from the installed workspace.`);
@@ -67,7 +68,7 @@ export async function buildDualReact(contract: EUContractGraph, scratch: string)
     const relative = path.relative(sourceDir, fullPath);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative), `Escaped scaffold path ${file.path}`);
     assert.doesNotMatch(file.path + '\n' + file.content,
-      /@kaiwu\/(?:core-contracts|kernel|verifier|workbench)|KAIWU\/INIT|kaiwu-bootstrap|preview-bridge|node:crypto|node:fs/,
+      /\bfrom\s*['"]@kaiwu\/|@kaiwu\/(?:core-contracts|kernel|verifier|workbench)|KAIWU\/INIT|kaiwu-bootstrap|preview-bridge|node:crypto|node:fs/,
       `Editor or contract runtime leaked into ${file.path}`);
     await mkdir(path.dirname(fullPath), { recursive: true });
     await writeFile(fullPath, file.content, 'utf8');

@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
+import { assertTemplateAgnostic } from './template-agnostic.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const serverDir = path.join(repoRoot, 'apps', 'workbench', 'server');
@@ -60,7 +61,19 @@ async function checkModuleSizes() {
   }
 }
 
-for (const check of [checkManifest, checkRegistryConsumers, checkModuleSizes]) {
+async function checkCompilerTemplateAgnostic() {
+  await assertTemplateAgnostic(repoRoot, ['packages/compiler/src'], /\b(?:veltrix|talmo|VELTRIX_REGISTRY_ID|WEBGL_REGISTRY_IDS)\b/i);
+  console.log('[PASS] Compiler uses template-neutral registry metadata');
+}
+
+async function checkEnginesTemplateAgnostic() {
+  await assertTemplateAgnostic(repoRoot, ['packages/theme-engine/src', 'packages/layout-engine/src'], /\b(?:veltrix|talmo)\b|--(?:vx|tm)-/i);
+  console.log('[PASS] Theme and layout engines contain no template identifiers');
+}
+
+for (const check of [
+  checkManifest, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
+]) {
   try {
     await check();
   } catch (error) {

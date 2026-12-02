@@ -8,6 +8,7 @@ import {
 } from '@kaiwu/core-contracts';
 import {
   COMPONENT_EXPORTS,
+  SELF_CONTAINED_SHELL_IDS,
   getSharedWebGLManager,
 } from '@kaiwu/registry';
 
@@ -22,7 +23,6 @@ export interface BootstrapPayload {
 
 const KAIWU_PROTO = KAIWU_PROTOCOL_VERSION;
 const DEFAULT_CONTROL_ORIGIN = ['http:', '', `127.0.0.1:${DEFAULT_CONTROL_PORT}`].join('/');
-const SELF_CONTAINED_SHELL_IDS = new Set(['@kaiwu/veltrix-revenue-dashboard']);
 
 function findEuElement(euId: string): HTMLElement | null {
   const all = Array.from(document.querySelectorAll<HTMLElement>('[data-eu-id]'));

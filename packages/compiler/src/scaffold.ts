@@ -8,11 +8,13 @@ import {
 } from '@kaiwu/core-contracts';
 import {
   ART_DIRECTION_RECIPES,
-  VELTRIX_STYLES_CSS,
+  SELF_CONTAINED_SHELL_IDS,
   generateRecipeCss,
   getComponentManifest,
+  getShellStyleBundle,
 } from '@kaiwu/registry';
 import { installComponents } from './installer.js';
+import { buildHtmlOpenTag, collectShellStyleBundles, escapeHtmlText, resolveShellMode } from './shell-styles.js';
 
 export interface ExportResult {
   target: 'react-source' | 'single-file-html';
@@ -25,9 +27,6 @@ export interface CompileProjectScaffoldOptions {
   scopedPatchCss?: string;
 }
 
-const VELTRIX_REGISTRY_ID = '@kaiwu/veltrix-revenue-dashboard';
-const SELF_CONTAINED_SHELL_IDS = new Set([VELTRIX_REGISTRY_ID]);
-
 const KNOWN_DEP_VERSIONS: Record<string, string> = {
   react: '^19.0.0',
   'react-dom': '^19.0.0',
@@ -36,18 +35,6 @@ const KNOWN_DEP_VERSIONS: Record<string, string> = {
   three: '^0.174.0',
   '@react-three/fiber': '^9.1.0',
 };
-
-function escapeHtmlText(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-function escapeHtmlAttr(value: string): string {
-  return escapeHtmlText(value).replace(/'/g, '&#39;');
-}
 
 function toPascalCase(slug: string): string {
   return slug
@@ -264,14 +251,14 @@ function buildAppSource(input: {
   imports: string[];
   rootJsx: string;
   defaultMode: 'light' | 'dark';
-  hasVeltrix: boolean;
+  isFullBleed: boolean;
   includeBridge: boolean;
 }): string {
-  const { imports, rootJsx, defaultMode, hasVeltrix, includeBridge } = input;
-  const stagePadding = hasVeltrix ? 0 : 16;
+  const { imports, rootJsx, defaultMode, isFullBleed, includeBridge } = input;
+  const stagePadding = isFullBleed ? 0 : 16;
 
   if (!includeBridge) {
-    if (hasVeltrix) {
+    if (isFullBleed) {
       return `import React from 'react';
 ${imports.join('\n')}
 
@@ -368,8 +355,6 @@ export async function compileProjectScaffold(
     ),
   ).sort();
 
-  const hasVeltrix = componentIds.includes(VELTRIX_REGISTRY_ID);
-
   const installed = await installComponents({
     componentIds,
     recipeId: contract.recipeId,
@@ -377,22 +362,11 @@ export async function compileProjectScaffold(
 
   const nodeMap = new Map(contract.nodes.map((n) => [n.id, n]));
   const rootNode = nodeMap.get(contract.rootId) ?? contract.nodes[0]!;
+  const rootShellBundle = rootNode.componentRef ? getShellStyleBundle(rootNode.componentRef.registryId) : undefined;
+  const shellBundles = collectShellStyleBundles(componentIds);
+  const hasLayeredShell = shellBundles.some((bundle) => bundle.layered);
   const rootParams = rootNode.componentRef?.paramOverrides ?? {};
-
-  const defaultMode: 'light' | 'dark' =
-    rootParams.theme === 'light' || rootParams.theme === 'dark'
-      ? rootParams.theme
-      : contract.recipeId === 'tactile-editorial'
-        ? 'dark'
-        : 'light';
-  const initialPalette =
-    typeof rootParams.palette === 'string' && rootParams.palette.trim()
-      ? rootParams.palette.trim()
-      : 'ember';
-  const initialLayout =
-    typeof rootParams.layout === 'string' && rootParams.layout.trim()
-      ? rootParams.layout.trim()
-      : 'classic';
+  const defaultMode = resolveShellMode(contract.recipeId, rootParams, rootShellBundle);
 
   const imports = componentIds.map((id) => {
     const manifest = getComponentManifest(id)!;
@@ -405,14 +379,11 @@ export async function compileProjectScaffold(
     imports,
     rootJsx,
     defaultMode,
-    hasVeltrix,
+    isFullBleed: Boolean(rootShellBundle),
     includeBridge,
   });
 
-  const mainStyleImports: string[] = [];
-  if (hasVeltrix) {
-    mainStyleImports.push("import './styles/veltrix.css';");
-  }
+  const mainStyleImports = shellBundles.map((bundle) => `import './styles/${bundle.styleFilename}';`);
   mainStyleImports.push("import './styles/kaiwu-tokens.css';");
   if (scopedPatchCss) {
     mainStyleImports.push("import './styles/kaiwu-patch.css';");
@@ -429,9 +400,7 @@ if (rootEl) {
 }
 `;
 
-  const htmlTag = hasVeltrix
-    ? `<html lang="en" data-theme="${defaultMode}" data-palette="${escapeHtmlAttr(initialPalette)}" data-layout="${escapeHtmlAttr(initialLayout)}">`
-    : '<html lang="zh-CN">';
+  const htmlTag = buildHtmlOpenTag(rootShellBundle, rootParams, defaultMode);
 
   const indexHtml = `<!doctype html>
 ${htmlTag}
@@ -514,7 +483,7 @@ export default defineConfig({
 });
 `;
 
-  const tokensCss = hasVeltrix
+  const tokensCss = hasLayeredShell
     ? buildLayeredRecipeTokensCss(contract.recipeId, defaultMode) +
       collectContractCssVars(contract, true) +
       '\n'
@@ -531,8 +500,8 @@ export default defineConfig({
   fileMap.set('src/App.tsx', appSource);
   fileMap.set('src/styles/kaiwu-tokens.css', tokensCss);
 
-  if (hasVeltrix) {
-    fileMap.set('src/styles/veltrix.css', VELTRIX_STYLES_CSS + '\n');
+  for (const bundle of shellBundles) {
+    fileMap.set(`src/styles/${bundle.styleFilename}`, bundle.css + '\n');
   }
   if (scopedPatchCss) {
     fileMap.set('src/styles/kaiwu-patch.css', scopedPatchCss + '\n');
