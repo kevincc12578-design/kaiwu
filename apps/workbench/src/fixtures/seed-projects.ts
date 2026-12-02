@@ -365,7 +365,7 @@ export const FLAGSHIP_PRO_WORKBENCH: EUContractGraph = buildValidatedContract({
     {
       id: 'eu-pro-form-submit',
       name: '异步校验提交按钮',
-      level: 'L5',
+      level: 'L4',
       parentId: 'eu-pro-async-form',
       childrenIds: [],
       nodeKind: 'control.button',
@@ -415,7 +415,7 @@ export const FLAGSHIP_PRO_WORKBENCH: EUContractGraph = buildValidatedContract({
     {
       id: 'eu-pro-cmd-trigger',
       name: '命令面板唤起键',
-      level: 'L5',
+      level: 'L3',
       parentId: 'eu-pro-topbar',
       childrenIds: [],
       nodeKind: 'control.button',
@@ -595,7 +595,7 @@ export const FLAGSHIP_SPATIAL_SHOWCASE: EUContractGraph = buildValidatedContract
     {
       id: 'eu-sp-ch1',
       name: '第一幕 · 语义骨架入关',
-      level: 'L3',
+      level: 'L2',
       parentId: 'eu-sp-hero',
       childrenIds: [],
       nodeKind: 'narrative.chapter',
@@ -610,7 +610,7 @@ export const FLAGSHIP_SPATIAL_SHOWCASE: EUContractGraph = buildValidatedContract
     {
       id: 'eu-sp-ch2',
       name: '第二幕 · 单 Canvas 物理同步',
-      level: 'L3',
+      level: 'L2',
       parentId: 'eu-sp-hero',
       childrenIds: [],
       nodeKind: 'narrative.chapter',
@@ -625,7 +625,7 @@ export const FLAGSHIP_SPATIAL_SHOWCASE: EUContractGraph = buildValidatedContract
     {
       id: 'eu-sp-story-cta',
       name: '跳转至 3D 棱镜舞台按钮',
-      level: 'L5',
+      level: 'L2',
       parentId: 'eu-sp-hero',
       childrenIds: [],
       nodeKind: 'control.anchor_cta',
@@ -704,7 +704,7 @@ export const FLAGSHIP_SPATIAL_SHOWCASE: EUContractGraph = buildValidatedContract
     {
       id: 'eu-sp-prism-fallback',
       name: '低 GPU 与失联 2D 矢量回退层',
-      level: 'L4',
+      level: 'L3',
       parentId: 'eu-sp-prism-stage',
       childrenIds: [],
       nodeKind: 'fallback.vector_prism',

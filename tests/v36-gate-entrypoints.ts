@@ -102,6 +102,20 @@ export async function checkWorkbenchUi(environment: GateEnvironment, production:
       await page.goto(approval.controlUrl);
       await projects.locator(`option[value="${project.projectId}"]`).waitFor({ state: 'attached' });
       assert.equal(await projects.inputValue(), project.projectId);
+      const tree = page.getByRole('tree', { name: 'EU 语义投影树' });
+      const root = tree.getByRole('treeitem', { name: /fixture-root/ });
+      const board = tree.getByRole('treeitem', { name: /fixture-board/ });
+      const child = tree.getByRole('treeitem', { name: /fixture-result/ });
+      await root.focus();
+      await page.keyboard.press('ArrowDown');
+      assert.equal(await board.evaluate((row) => row === document.activeElement), true);
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await board.getAttribute('aria-expanded'), 'false');
+      assert.equal(await child.count(), 0, 'Collapsed descendants must be hidden from the tree');
+      assert.equal(await tree.locator('[data-level-mismatch="true"]').count(), 0);
+      await page.keyboard.press('ArrowRight');
+      await child.waitFor({ state: 'visible' });
+      assert.equal(await child.getAttribute('aria-level'), '3');
       const [verified] = await Promise.all([
         page.waitForResponse((res) => res.url().endsWith(`/projects/${project.projectId}/verify`) && res.request().method() === 'POST', { timeout: 90_000 }),
         page.getByRole('button', { name: '实机证伪', exact: true }).click(),

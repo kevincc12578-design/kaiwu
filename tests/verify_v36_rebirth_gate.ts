@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { chromium, type Browser } from 'playwright-core';
-import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
+import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource } from '../apps/workbench/server/v34-templates.js';
 import { auditContractSemantics, EUContractGraphSchema, KAIWU_VERSION, sha256Hex, type EUContractGraph } from '../packages/core-contracts/src/index.js';
 import { readTrustRootPublicKey } from '../packages/core-contracts/src/node-signing.js';
 import { ProjectInspectResultSchema, RegistrySearchResultSchema, TemplatesListResultSchema } from '../packages/mcp-server/src/runtime.js';
@@ -52,10 +52,12 @@ async function readBaselines() {
 function requireSchemaRejection(contract: EUContractGraph, edit: (draft: EUContractGraph) => void, issuePath: (string | number)[], message: RegExp) {
   const draft = structuredClone(contract);
   edit(draft);
-  const result = EUContractGraphSchema.safeParse(draft);
-  assert.equal(result.success, false, `Schema accepted invalid ${issuePath.join('.')}`);
-  assert.deepEqual(result.error?.issues.map(({ path, code }) => [path, code]), [[issuePath, 'custom']]);
-  assert.match(result.error!.issues[0]!.message, message);
+  assert.throws(() => EUContractGraphSchema.parse(draft), (error: unknown) => {
+    assert.ok(error instanceof Error && error.name === 'ZodError' && 'issues' in error && Array.isArray(error.issues));
+    assert.deepEqual(error.issues.map(({ path, code }) => [path, code]), [[issuePath, 'custom']]);
+    assert.match(error.issues[0]!.message, message);
+    return true;
+  }, `Schema accepted invalid ${issuePath.join('.')}`);
 }
 
 function checkSemantics() {
@@ -65,12 +67,6 @@ function checkSemantics() {
   const dual = entries.filter(({ format }) => format === 'v36-dual');
   assert.equal(dual.length, 5);
   assert.deepEqual(dual.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
-  for (const id of allFlagshipIds) {
-    const { contract } = loadFlagship(id);
-    const health = auditContractSemantics(contract, { strict: true });
-    assert.equal(health.score, 100, `${id}: ${JSON.stringify(health.issues)}`);
-    assert.equal(health.ok, true, id);
-  }
   const { contract } = loadFlagship(quadrupoleId);
   const lock = contract.nodes.findIndex(({ mutable }) => mutable === 'LOCKED');
   const gpu = contract.nodes.findIndex(({ rendered, spatial }) => rendered && spatial?.tier === 'DOM_SYNCED_3D');
@@ -83,7 +79,34 @@ function checkSemantics() {
     ['flagshipSemantics', 'slotComposition', 0, 'slotEuId'], /must name a rendered EU/i);
   requireSchemaRejection(contract, (draft) => { delete draft.nodes[gpu]!.spatial!.renderBudgetTier; },
     ['nodes', gpu, 'spatial', 'renderBudgetTier'], /requires a render budget tier/i);
-  return 'Five strict semantic scores of 100/100 and four counterexamples rejected at their exact schema paths';
+
+  const l2Parents = new Set(contract.nodes.filter(({ level }) => level === 'L2').map(({ id }) => id));
+  const leaf = contract.nodes.findIndex(({ level, parentId, childrenIds }) =>
+    level === 'L3' && parentId !== null && l2Parents.has(parentId) && childrenIds.length === 0);
+  assert.ok(leaf >= 0, `${quadrupoleId} must have an L3 leaf under L2`);
+  for (const level of ['L2', 'L1'] as const) {
+    requireSchemaRejection(contract, (draft) => { draft.nodes[leaf]!.level = level; },
+      ['nodes', leaf, 'level'], /\bL3\b/);
+  }
+
+  for (const entry of entries) {
+    const flagshipId = allFlagshipIds.find((id) => id === entry.projectId);
+    const graph = flagshipId ? loadFlagship(flagshipId).contract : parseTemplateContract(entry, readTemplateSource(entry).contractJson);
+    const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+    const invalidLevels = graph.nodes.filter(({ id, level, parentId }) => {
+      if (id === graph.rootId) return parentId !== null || level !== 'L0';
+      const parent = parentId === null ? undefined : nodes.get(parentId);
+      return !parent || level !== `L${Number(parent.level.slice(1)) + 1}`;
+    }).map(({ id }) => id);
+    assert.deepEqual(invalidLevels, [], `${entry.projectId} EU level violations`);
+
+    if (flagshipId) {
+      const health = auditContractSemantics(graph, { strict: true });
+      assert.equal(health.score, 100, `${flagshipId}: ${JSON.stringify(health.issues)}`);
+      assert.equal(health.ok, true, flagshipId);
+    }
+  }
+  return 'Zero EU level violations in 32 templates including five dual flagships scoring 100/100. Six counterexamples rejected at their exact schema paths';
 }
 
 async function checkNarrative(environment: GateEnvironment, getBrowser: () => Promise<Browser>) {
