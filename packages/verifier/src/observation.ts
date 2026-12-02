@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { computeVisualContractHash, hashCanonical, type ProbeCapability, type RuntimeObservation } from '@kaiwu/core-contracts';
 import type { VerifyRunOptions } from './index.js';
 
-export const VERIFIER_REV = 'kaiwu-verifier@3.6.0-p1';
+export const VERIFIER_REV = 'kaiwu-verifier@3.6.0-p2';
 export const DEFAULT_TIMEOUT_MS = 45_000;
 export const viewports = [
   { name: '1440x900', width: 1440, height: 900 },

@@ -8,13 +8,12 @@ import {
 } from '@kaiwu/core-contracts';
 import { readTrustRootPublicKey, signCanonicalPayload } from '@kaiwu/core-contracts/node-signing';
 import { chromium, type Browser, type Page, type Route } from 'playwright-core';
-import ts from 'typescript';
 import { startArtifactServer } from './artifact-server.js';
 import type { BrowserWebGLSnapshot } from './browser-probe.js';
 import type { VerifyRunOptions } from './index.js';
 import { interactionEdges, measureKeyboardReachability, replayInteraction, waitForFrames } from './interactions.js';
 import { createObservation, failureDetail, markExecuted, markMissing, runtimeCapabilities, viewports } from './observation.js';
-import { measureHiddenDraws, measureKitExtremes, measureReducedMotion, measureScroll, readWebGL } from './phase-probes.js';
+import { installBrowserProbeOnPage, measureHiddenDraws, measureKitExtremes, measureReducedMotion, measureScroll, readWebGL } from './phase-probes.js';
 import { applyProbeReuse, planProbeReuse } from './reuse.js';
 import { auditSourceTree } from './static-ast.js';
 import { captureVisualReview } from './visual-review.js';
@@ -26,16 +25,6 @@ const [desktop] = viewports;
 function percentile95(samples: number[]) {
   if (!samples.length) return null;
   return samples.sort((a, b) => a - b)[Math.ceil(samples.length * 0.95) - 1]!;
-}
-
-async function installProbe(page: Page) {
-  const source = await readFile(new URL('./browser-probe.ts', import.meta.url), 'utf8');
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-    fileName: 'browser-probe.ts',
-  });
-  // Isolated script scope keeps the browser hooks independent of Node and bundler shims.
-  await page.addInitScript({ content: ['(() => { const exports = {};', outputText, 'exports.installBrowserProbe(); })();'].join('\n') });
 }
 
 async function audit(options: VerifyRunOptions, result: RuntimeObservation) {
@@ -393,7 +382,7 @@ async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
       result.consoleErrors.push(detail);
     });
     try {
-      await installProbe(page);
+      await installBrowserProbeOnPage(page);
       await exerciseBrowser(page, origin, options, result, () => pageConsoleErrorCount, reuse);
     } finally {
       if (options.shotsDir) {

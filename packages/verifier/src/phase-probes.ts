@@ -1,7 +1,24 @@
+import { readFile } from 'node:fs/promises';
 import type { EUContractGraph, KitSliderProbeResult, ScrollProbeResult } from '@kaiwu/core-contracts';
 import type { Page } from 'playwright-core';
-import type { BrowserWebGLSnapshot } from './browser-probe.js';
+import ts from 'typescript';
+import type { BrowserWebGLSnapshot, GlyphStabilitySample } from './browser-probe.js';
 import { findBoundElement, waitForFrames } from './interactions.js';
+
+/** Register before navigation so the probe can observe the artifact from startup. */
+export async function installBrowserProbeOnPage(page: Page): Promise<void> {
+  const source = await readFile(new URL('./browser-probe.ts', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    fileName: 'browser-probe.ts',
+  });
+  // Isolate the browser hooks from Node and bundler shims.
+  await page.addInitScript({ content: ['(() => { const exports = {};', outputText, 'exports.installBrowserProbe(); })();'].join('\n') });
+}
+
+export function measureGlyphStability(page: Page, selector?: string): Promise<GlyphStabilitySample[]> {
+  return page.evaluate((target) => window.__KAIWU_PROBE__.measureGlyphStability(target), selector);
+}
 
 export async function measureScroll(page: Page, contract: EUContractGraph, sampleProjection: () => Promise<void>): Promise<ScrollProbeResult> {
   const expected = new Set(contract.nodes.flatMap(({ spatial }) => spatial?.scrollAnchor ? [spatial.scrollAnchor.chapterId] : []));
@@ -114,8 +131,8 @@ export async function measureKitExtremes(
       const scope = [...document.querySelectorAll('[data-eu-id]')].find((element) => element.getAttribute('data-eu-id') === id);
       if (!scope) throw new Error('Missing component scope during slider audit: ' + id);
       return Array.from(document.querySelectorAll('*')).filter((element) => !scope.contains(element)).map((element) => {
-        const style = getComputedStyle(element);
-        return [...style].map((property) => style.getPropertyValue(property)).join('\0');
+        // Used sizes of 'auto' hosts naturally change when a component reflows.
+        return Array.from(element.computedStyleMap(), ([property, values]) => [property, ...Array.from(values, String)]).join('\0');
       });
     }, euId);
   }
@@ -127,9 +144,9 @@ export async function measureKitExtremes(
     const scope = await findBoundElement(page, euId);
     if (!scope) throw new Error('No unique binding for component ' + euId);
     try {
+      const originalStyles = await styleOutsideScope();
       const controls = await scope.$$(parameterControls);
       if (!controls.length) throw new Error('Component exposes no runtime parameter controls: ' + euId);
-      const originalStyles = await styleOutsideScope();
       try {
         if (preset !== 'default') {
           for (const control of controls) {
@@ -147,13 +164,16 @@ export async function measureKitExtremes(
             } else if (controlType === 'checkbox') {
               await control.setChecked(preset === 'max', { timeout: 1_200 });
             } else if (controlType === 'select') {
-              const value = await control.evaluate((element, preset) => {
+              const index = await control.evaluate((element, preset) => {
                 const select = element as HTMLSelectElement;
-                const values = Array.from(select.options).filter((option) => !option.disabled);
-                return values.at(preset === 'min' ? 0 : -1)?.value;
+                const enabled = Array.from(select.options).filter((option) => !option.matches(':disabled'));
+                return enabled.at(preset === 'min' ? 0 : -1)?.index;
               }, preset);
-              if (value === undefined) throw new Error('Select control has no enabled parameter options');
-              await control.selectOption(value, { timeout: 1_200 });
+              if (index === undefined) throw new Error('Select control has no enabled parameter options');
+              await control.selectOption({ index }, { timeout: 1_200 });
+              if (await control.evaluate((element) => (element as HTMLSelectElement).selectedIndex) !== index) {
+                throw new Error('Select control did not reach its ' + preset + ' setting');
+              }
             } else {
               throw new Error('Unsupported parameter control element: ' + controlType);
             }

@@ -14,6 +14,20 @@ export interface BrowserWebGLSnapshot {
   frameTimesMs: number[];
 }
 
+export interface GlyphStabilitySample {
+  readonly id: string;
+  readonly baselineWidth: number;
+  readonly baselineHeight: number;
+  readonly currentWidth: number;
+  readonly currentHeight: number;
+  readonly deltaW: number;
+  readonly deltaH: number;
+  readonly deltaX: number;
+  readonly deltaY: number;
+  readonly extraTextNodes: number;
+  readonly reducedMotion: boolean;
+}
+
 export interface BrowserProbe {
   measureViewport(
     viewport: ViewportMeasurement['viewport'],
@@ -24,6 +38,7 @@ export interface BrowserProbe {
   measureVisualComposition(viewport: ViewportMeasurement['viewport']): VisualCompositionProbe;
   measureVisualContrast(): VisualContrastProbe;
   measureLockedGeometry(viewport: ViewportMeasurement['viewport'], lockedEuIds: string[]): Omit<LockedGeometrySnapshot, 'sentinelDigest'>;
+  measureGlyphStability(selector?: string): GlyphStabilitySample[];
   webglSnapshot(): BrowserWebGLSnapshot;
   setStageHidden(hidden: boolean): void;
   measureProjection(): Array<{ id: string; drift: number | null }>;
@@ -53,6 +68,8 @@ export function installBrowserProbe() {
   const resources = new WeakMap<object, { owner: ContextRecord; type: string }>();
   const transferredCanvases = new Set<WeakRef<OffscreenCanvas>>();
   const hooks: Array<{ prototype: object; name: string; wrapper: object }> = [];
+  const webgl = typeof WebGLRenderingContext === 'undefined' ? undefined : WebGLRenderingContext;
+  const webgl2 = typeof WebGL2RenderingContext === 'undefined' ? undefined : WebGL2RenderingContext;
   const allowedBitmapRoles = new Set(['background_material', 'avatar', 'photo_content', '3d_stage']);
   const nativeRaf = window.requestAnimationFrame.bind(window);
   const nativeNow = performance.now.bind(performance);
@@ -116,7 +133,28 @@ export function installBrowserProbe() {
   });
   if (typeof OffscreenCanvas !== 'undefined') wrap(OffscreenCanvas.prototype, 'getContext', trackContext);
 
-  for (const prototype of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) {
+  function trackResourceLifecycle(
+    prototype: object, type: string,
+    ownerFor: (receiver: object) => ContextRecord | undefined = (context) => contextRecords.get(context),
+    suffix = '',
+  ) {
+    wrap(prototype, 'create' + type + suffix, (receiver, _args, value) => {
+      const owner = ownerFor(receiver);
+      if (!owner || !value || typeof value !== 'object') return;
+      resources.set(value, { owner, type });
+      owner.resources++;
+    });
+    wrap(prototype, 'delete' + type + suffix, (receiver, [value]) => {
+      if (!value || typeof value !== 'object') return;
+      const resource = resources.get(value);
+      if (!resource || resource.owner !== ownerFor(receiver) || resource.type !== type) return;
+      resource.owner.resources = Math.max(0, resource.owner.resources - 1);
+      resources.delete(value);
+    });
+  }
+
+  for (const prototype of [webgl?.prototype, webgl2?.prototype]) {
+    if (!prototype) continue;
     const countDraw = (method: string, countIndex: number, instanceIndex?: number) => {
       wrap(prototype, method, (context, args) => {
         if (!contextRecords.has(context) || (context as GL).isContextLost()) return;
@@ -139,22 +177,26 @@ export function installBrowserProbe() {
     countDraw('drawElements', 1);
     countDraw('drawArraysInstanced', 2, 3);
     countDraw('drawElementsInstanced', 1, 4);
-
-    for (const type of ['Buffer', 'Texture']) {
-      wrap(prototype, 'create' + type, (context, _args, value) => {
-        const owner = contextRecords.get(context);
-        if (!owner || !value || typeof value !== 'object') return;
-        resources.set(value, { owner, type });
-        owner.resources++;
-      });
-      wrap(prototype, 'delete' + type, (context, [value]) => {
-        if (!value || typeof value !== 'object') return;
-        const resource = resources.get(value);
-        if (!resource || resource.owner !== contextRecords.get(context) || resource.type !== type) return;
-        resource.owner.resources--;
-        resources.delete(value);
-      });
+    if (prototype === webgl2?.prototype) countDraw('drawRangeElements', 3);
+    for (const type of ['Buffer', 'Texture', 'VertexArray', 'Framebuffer', 'Renderbuffer']) {
+      trackResourceLifecycle(prototype, type);
     }
+  }
+
+  if (webgl) {
+    const extensionOwners = new WeakMap<object, ContextRecord>();
+    const hookedExtensions = new WeakSet<object>();
+    wrap(webgl.prototype, 'getExtension', (context, [name], extension) => {
+      if (typeof name !== 'string' || name.toLowerCase() !== 'oes_vertex_array_object' ||
+          !extension || typeof extension !== 'object') return;
+      const owner = contextRecords.get(context);
+      if (!owner) return;
+      extensionOwners.set(extension, owner);
+      const prototype = Object.getPrototypeOf(extension) as object;
+      if (hookedExtensions.has(prototype)) return;
+      trackResourceLifecycle(prototype, 'VertexArray', (receiver) => extensionOwners.get(receiver), 'OES');
+      hookedExtensions.add(prototype);
+    });
   }
 
   function liveContexts() {
@@ -417,7 +459,7 @@ export function installBrowserProbe() {
         return true;
       }
     }
-    if (context instanceof WebGLRenderingContext || context instanceof WebGL2RenderingContext) {
+    if ((webgl && context instanceof webgl) || (webgl2 && context instanceof webgl2)) {
       const attributes = context.getContextAttributes();
       // Reading the default framebuffer after composition is unreliable unless it is preserved.
       if (attributes?.alpha === false) return true;
@@ -580,8 +622,8 @@ export function installBrowserProbe() {
             const style = getComputedStyle(candidate);
             if (candidate instanceof HTMLCanvasElement) {
               const context = canvasContexts.get(candidate);
-              if (pointerTransparent.has(candidate) && (context instanceof WebGLRenderingContext ||
-                  context instanceof WebGL2RenderingContext) && context.getContextAttributes()?.alpha === true &&
+              if (pointerTransparent.has(candidate) && ((webgl && context instanceof webgl) ||
+                  (webgl2 && context instanceof webgl2)) && context.getContextAttributes()?.alpha === true &&
                   !context.getContextAttributes()?.preserveDrawingBuffer && !hasBackground(style)) return false;
               return canvasPaintedAt(candidate, x, y);
             }
@@ -652,6 +694,63 @@ export function installBrowserProbe() {
     });
   }
 
+  function measureGlyphStability(selector?: string): GlyphStabilitySample[] {
+    const samples: GlyphStabilitySample[] = [];
+    const range = document.createRange();
+    const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const delta = (a: number, b: number) => Number(Math.abs(a - b).toFixed(4));
+    for (const [index, slot] of [...document.querySelectorAll(selector || '[data-kaiwu-glyph-reel]')].entries()) {
+      const bounds = slot.getBoundingClientRect();
+      const walker = document.createTreeWalker(slot, NodeFilter.SHOW_TEXT);
+      let first: DOMRect | undefined;
+      let current: DOMRect | undefined;
+      let largestArea = 0;
+      let textNodes = 0;
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        if (!text.trim()) continue;
+        textNodes++;
+        if (!node.parentElement || !isPainted(node.parentElement)) continue;
+        for (const digit of text.matchAll(/\p{Nd}/gu)) {
+          range.setStart(node, digit.index);
+          range.setEnd(node, digit.index + digit[0].length);
+          const rect = range.getBoundingClientRect();
+          const width = Math.max(0, Math.min(bounds.right, rect.right) - Math.max(bounds.left, rect.left));
+          const height = Math.max(0, Math.min(bounds.bottom, rect.bottom) - Math.max(bounds.top, rect.top));
+          const area = width * height;
+          if (area === 0) continue;
+          first ??= rect;
+          if (area > largestArea) {
+            current = rect;
+            largestArea = area;
+          }
+        }
+      }
+      if (!first || !current) continue;
+      type GlyphRect = Pick<DOMRectReadOnly, 'x' | 'y' | 'width' | 'height'>;
+      let baseline: GlyphRect = first;
+      const declared = slot.getAttribute('data-glyph-baseline-rect');
+      if (declared) {
+        try {
+          const rect = JSON.parse(declared) as GlyphRect | null;
+          if (rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) &&
+              rect.width >= 0 && rect.height >= 0) baseline = rect;
+        } catch { /* Fall back to the first visible glyph when the baseline is unreadable. */ }
+      }
+      samples.push({
+        id: slot.id || slot.getAttribute('data-eu-id') || String(index),
+        baselineWidth: baseline.width, baselineHeight: baseline.height,
+        currentWidth: current.width, currentHeight: current.height,
+        deltaW: delta(current.width, baseline.width), deltaH: delta(current.height, baseline.height),
+        deltaX: delta(current.x, baseline.x), deltaY: delta(current.y, baseline.y),
+        // One text node supplies the digit. CSS-generated reel faces add zero text nodes.
+        extraTextNodes: textNodes - 1,
+        reducedMotion: prefersReducedMotion || slot.closest('[data-reduced-motion="true"]') !== null,
+      });
+    }
+    return samples;
+  }
+
   function measureMotion() {
     const animated = document.getAnimations().filter((animation) => {
       const duration = animation.effect?.getComputedTiming().activeDuration ?? 0;
@@ -674,14 +773,14 @@ export function installBrowserProbe() {
     const eventTimes: number[] = [];
     const recordLoss = () => { eventTimes.push(nativeNow()); };
     const deadline = nativeNow() + 300;
-    for (const { canvas, context } of targetCanvases) {
-      canvas.addEventListener('webglcontextlost', recordLoss, { once: true, capture: true });
-      const extension = (context as GL).getExtension('WEBGL_lose_context');
-      if (extension) extension.loseContext();
-      else canvas.dispatchEvent(new WebGLContextEvent('webglcontextlost', { cancelable: true }));
-    }
     let fallbackMs: number | null = null;
     try {
+      for (const { canvas, context } of targetCanvases) {
+        const extension = (context as GL).getExtension('WEBGL_lose_context');
+        if (!extension) throw new Error('Cannot induce real WebGL context loss without WEBGL_lose_context');
+        canvas.addEventListener('webglcontextlost', recordLoss, { once: true, capture: true });
+        extension.loseContext();
+      }
       while (nativeNow() <= deadline) {
         if (eventTimes.length && Array.from(document.querySelectorAll(fallbackSelector))
           .some((element) => !alreadyVisible.has(element) && visibleBox(element))) {
@@ -697,7 +796,7 @@ export function installBrowserProbe() {
   }
 
   const probe: BrowserProbe = {
-    measureViewport, measureVisualComposition, measureVisualContrast, measureLockedGeometry,
+    measureViewport, measureVisualComposition, measureVisualContrast, measureLockedGeometry, measureGlyphStability,
     webglSnapshot, setStageHidden, measureProjection, measureMotion, triggerContextLost,
   };
   Object.defineProperty(window, '__KAIWU_PROBE__', { value: Object.freeze(probe) });

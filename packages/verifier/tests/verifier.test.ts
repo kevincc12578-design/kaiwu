@@ -8,6 +8,7 @@ import {
   type CausalEdge, type EUContractGraph, type ProbeCapability,
 } from '@kaiwu/core-contracts';
 import { ensureTrustRoot, signCanonicalPayload, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
+import { chromium } from 'playwright-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as verifier from '../src/index.js';
 import { createObservation, viewports } from '../src/observation.js';
@@ -221,7 +222,7 @@ describe('wave 1-2 collector', () => {
       trustRootDir: relative(process.cwd(), trustRootDir), executablePath: join(dir, 'nonexistent.exe'),
     });
     expect(observation.executedProbes, observation.consoleErrors.join('\n')).toContain('static-ast');
-    expect(observation).toMatchObject({ schemaVersion: '3.6.0', verifierRev: 'kaiwu-verifier@3.6.0-p1',
+    expect(observation).toMatchObject({ schemaVersion: '3.6.0', verifierRev: 'kaiwu-verifier@3.6.0-p2',
       astAudit: { passed: true, staticTraceIds: ['root'], hasReducedMotionQuery: true },
     });
     expect(observation.missingProbes).toContain('viewport-layout');
@@ -548,7 +549,7 @@ describe('isolated local Chromium', () => {
     expect(result.interactions[2]?.metrics).toMatchObject({ sourceDelta: 100, targetDelta: 0 });
   }, 20_000);
 
-  it('samples real instanced WebGL draws, scroll progress, projection and context-loss degradation', async () => {
+  it('samples instanced and indexed-range WebGL2 draws, scroll progress, projection and context loss', async () => {
     const graph = contract({ activeDomains: ['3d'], nodes: [{
       ...contract().nodes[0]!, role: '3d_stage',
       spatial: { tier: 'DOM_SYNCED_3D', scrollAnchor: { chapterId: 'story', range: [0, 1], drive: 'css-scroll' }, a11yMirror: true },
@@ -565,14 +566,26 @@ describe('isolated local Chromium', () => {
         "if (!gl) throw Error('WebGL2 fixture did not start');",
         "let visible = true;",
         "new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);",
-        "canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); document.querySelector('[data-kaiwu-fallback]').hidden=false; });",
+        "canvas.addEventListener('webglcontextlost', (event) => { if (!gl.isContextLost()) throw Error('Context loss must be real'); event.preventDefault(); document.querySelector('[data-kaiwu-fallback]').hidden=false; });",
         "function shader(type, src) { const result=gl.createShader(type); gl.shaderSource(result, src); gl.compileShader(result); if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(result)); return result; }",
         "const program = gl.createProgram();",
         "gl.attachShader(program, shader(gl.VERTEX_SHADER, '#version 300 es\\nvoid main() { vec2 p[3] = vec2[3](vec2(-0.8,-0.8),vec2(0.8,-0.8),vec2(0.,0.8)); gl_Position = vec4(p[gl_VertexID], 0., 1.); }'));",
         "gl.attachShader(program, shader(gl.FRAGMENT_SHADER, '#version 300 es\\nprecision mediump float; out vec4 color; void main() { color=vec4(0.8,0.2,0.1,1.); }'));",
         "gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program)); gl.useProgram(program);",
-        "const buffer=gl.createBuffer(); const texture=gl.createTexture(); gl.deleteBuffer(buffer); gl.deleteTexture(texture);",
-        "function paint(){ if(visible && !gl.isContextLost()) { gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, 2); } requestAnimationFrame(paint); }",
+        "function paint(){ if(visible && !gl.isContextLost()) {",
+        "  const vao = gl.createVertexArray(), fbo = gl.createFramebuffer(), rbo = gl.createRenderbuffer();",
+        "  const buffer = gl.createBuffer(), texture = gl.createTexture();",
+        "  gl.bindVertexArray(vao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);",
+        "  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0,1,2,0,2,1]), gl.STATIC_DRAW);",
+        "  gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, 3);",
+        "  gl.drawRangeElements(gl.TRIANGLES, 0, 2, 6, gl.UNSIGNED_SHORT, 0);",
+        "  if (gl.getError() !== gl.NO_ERROR) throw Error('WebGL2 draw failed');",
+        "  if (window.__KAIWU_PROBE__.webglSnapshot().outstandingResources !== 5) throw Error('Five WebGL2 resources must be counted');",
+        "  gl.deleteBuffer(buffer); gl.deleteBuffer(buffer);",
+        "  if (window.__KAIWU_PROBE__.webglSnapshot().outstandingResources !== 4) throw Error('Duplicate deletion changed the budget');",
+        "  gl.deleteVertexArray(vao); gl.deleteFramebuffer(fbo); gl.deleteRenderbuffer(rbo); gl.deleteTexture(texture);",
+        "  if (window.__KAIWU_PROBE__.webglSnapshot().outstandingResources !== 0) throw Error('WebGL2 disposal is incomplete');",
+        "} requestAnimationFrame(paint); }",
         "requestAnimationFrame(paint);",
         "window.addEventListener('scroll', () => { document.querySelector('[data-scroll-chapter]').dataset.scrollProgress = String(window.scrollY / (document.documentElement.scrollHeight - innerHeight)); });",
       ].join('\n'),
@@ -586,12 +599,88 @@ describe('isolated local Chromium', () => {
     }
     expect(result.scroll).toMatchObject({ monotonic: true, reachedEnd: true });
     expect(result.webgl).toMatchObject({
-      activeContexts: 1, maxDrawCallsPerFrame: 1, maxTrianglesPerFrame: 2,
+      activeContexts: 1, maxDrawCallsPerFrame: 2, maxTrianglesPerFrame: 5,
       undisposedResourcesDelta: 0, pausedWhenHidden: true, maxDomSyncDriftPx: 2,
       contextLostFallbackVisible: true, reducedMotionZeroed: true,
     });
     expect(result.webgl?.contextLostFallbackMs).toBeLessThanOrEqual(300);
     expect(result.env.webglRenderer).not.toBe('');
+  }, 20_000);
+
+  it.each(['VertexArray', 'Framebuffer', 'Renderbuffer'])('catches an undisposed WebGL2 %s on canvas removal', async (kind) => {
+    const dir = await artifact('<main data-eu-id="root"><canvas width="64" height="64"></canvas></main>',
+      baseCss + 'main{min-height:2100px}', `
+        const canvas = document.querySelector('canvas');
+        const gl = canvas.getContext('webgl2');
+        if (!gl || !gl.create${kind}()) throw Error('WebGL2 fixture could not allocate ${kind}');
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 0 && !gl.isContextLost()) canvas.remove();
+        });
+      `);
+    const result = await run(dir);
+    expect(result.consoleErrors).toEqual([]);
+    expect(result.missingProbes).toEqual([]);
+    expect(result.executedProbes).toEqual(expect.arrayContaining(['webgl-budget', 'webgl-context-loss']));
+    expect(result.webgl).toMatchObject({ activeContexts: 1, undisposedResourcesDelta: 1 });
+  }, 20_000);
+
+  it('tracks extension VAOs on a WebGL1 context', async () => {
+    const dir = await artifact('<main data-eu-id="root"><canvas></canvas></main>', baseCss, `
+      const gl = document.querySelector('canvas').getContext('webgl');
+      const oes = gl?.getExtension('OES_vertex_array_object');
+      if (!oes || gl.getExtension('OES_vertex_array_object') !== oes) throw Error('WebGL1 VAO extension is unavailable');
+      const vao = oes.createVertexArrayOES();
+      if (!vao || window.__KAIWU_PROBE__.webglSnapshot().outstandingResources !== 1) throw Error('Extension VAO was not counted');
+      oes.deleteVertexArrayOES(vao);
+      if (window.__KAIWU_PROBE__.webglSnapshot().outstandingResources !== 0) throw Error('Extension VAO was not disposed');
+    `);
+    const result = await run(dir);
+    expect(result.consoleErrors).toEqual([]);
+    expect(result.missingProbes).toEqual([]);
+    expect(result.webgl).toMatchObject({ activeContexts: 1, undisposedResourcesDelta: 0 });
+  }, 20_000);
+
+  it('reads the visible digit Range, precise baseline deltas and extra text nodes in Chromium', async () => {
+    const browser = await chromium.launch({ executablePath: verifier.resolveLocalChromiumPath(), headless: true });
+    try {
+      const page = await browser.newPage();
+      await verifier.installBrowserProbeOnPage(page);
+      const markup = `<!doctype html><style>
+        .slot { display: inline-block; position: relative; overflow: hidden; width: 100px; height: 40px; font: 20px monospace; }
+        .clipped { position: absolute; top: -40px; }
+        [data-next-glyph]::before { content: attr(data-next-glyph); position: absolute; top: 40px; }
+        </style>
+        <span class="slot" id="drift" data-kaiwu-glyph-reel="true" aria-hidden="true"><span hidden>0</span><span class="clipped">1</span><span data-target>72</span></span>
+        <span class="slot" id="still" data-sample data-kaiwu-glyph-reel="true"><span data-next-glyph="9">4</span></span>
+        <span class="slot" data-kaiwu-glyph-reel="true" hidden style="display: none">3</span>`;
+      await page.goto('data:text/html;charset=utf-8,' + encodeURIComponent(markup));
+      const [current, baseline] = await page.evaluate(() => {
+        const range = document.createRange();
+        const text = document.querySelector('[data-target]')!.firstChild!;
+        range.setStart(text, 0);
+        range.setEnd(text, 1);
+        const { x, y, width, height } = range.getBoundingClientRect();
+        const baseline = { x: x - 0.06256, y: y + 0.00006, width: width + 0.03126, height: height - 0.045678 };
+        document.querySelector('#drift')!.setAttribute('data-glyph-baseline-rect', JSON.stringify(baseline));
+        return [{ width, height }, baseline] as const;
+      });
+      const first = await verifier.measureGlyphStability(page);
+      expect(first).toHaveLength(2);
+      expect(first[0]).toEqual({
+        id: 'drift', baselineWidth: baseline.width, baselineHeight: baseline.height,
+        currentWidth: current.width, currentHeight: current.height,
+        deltaW: 0.0313, deltaH: 0.0457, deltaX: 0.0626, deltaY: 0.0001, extraTextNodes: 2, reducedMotion: false,
+      });
+      expect(first[1]).toMatchObject({ id: 'still', currentWidth: current.width, currentHeight: current.height,
+        deltaW: 0, deltaH: 0, deltaX: 0, deltaY: 0, extraTextNodes: 0, reducedMotion: false });
+      expect(await page.locator('#still').getAttribute('data-glyph-baseline-rect')).toBeNull();
+
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.locator('#still span').evaluate((glyph) => { glyph.textContent = '8'; });
+      expect(await verifier.measureGlyphStability(page, '[data-sample]')).toEqual([{ ...first[1], reducedMotion: true }]);
+    } finally {
+      await browser.close();
+    }
   }, 20_000);
 
   it('counts distinct graphics contexts and falsifies motion that ignores reduced preference', async () => {
@@ -625,6 +714,47 @@ describe('isolated local Chromium', () => {
         { preset: 'max', consoleErrors: 0, overflowPx: 80, passed: false },
       ],
     }]);
+  }, 20_000);
+
+  it('samples enabled kit options while distinguishing local reflow from a host style leak', async () => {
+    const nodes = boundChildren('local', 'leaking');
+    for (const node of nodes.slice(1)) {
+      node.componentRef = { registryId: `@kaiwu/${node.id}`, variant: 'default', versionRange: '*', paramOverrides: {} };
+    }
+    const dir = await artifact(`<main data-eu-id="root">
+      <section data-eu-id="local">
+        <select aria-label="Density" data-kaiwu-param="density">
+          <optgroup disabled label="Unavailable"><option value="invalid-min">Unavailable</option></optgroup>
+          <option value="compact">Compact</option><option value="regular" selected>Regular</option><option value="expanded">Expanded</option>
+          <optgroup disabled label="Unavailable"><option value="invalid-max">Unavailable</option></optgroup>
+        </select>
+        <input aria-label="Show details" type="checkbox" data-kaiwu-param="details" />
+        <div id="content"></div>
+      </section>
+      <section data-eu-id="leaking"><input aria-label="Accent" type="range" min="1" max="9" value="5" /></section>
+    </main>`, baseCss, `
+      document.querySelector('select').addEventListener('change', ({ target }) => {
+        if (!['compact', 'expanded'].includes(target.value)) throw Error('Disabled option was selected');
+        document.querySelector('#content').style.height = target.value === 'expanded' ? '170px' : '60px';
+      });
+      document.querySelector('input[type="checkbox"]').addEventListener('change', ({ target }) => {
+        if (target.checked && document.querySelector('select').value !== 'expanded') throw Error('Max preset was not applied');
+      });
+      document.querySelector('input[type="range"]').addEventListener('input', ({ target }) => {
+        if (target.value === '9') document.body.style.backgroundColor = 'red';
+      });
+    `);
+    const result = await run(dir, contract({ activeDomains: ['kit'], nodes }), { includeKitSliderExtremes: true });
+    expect(result.consoleErrors).toEqual([]);
+    expect(result.missingProbes).not.toContain('kit-extremes');
+    expect(result.kitProbes).toEqual([
+      { componentId: '@kaiwu/local', globalStyleLeaks: 0, extremesTested: ['default', 'min', 'max'].map((preset) => ({
+        preset, consoleErrors: 0, overflowPx: 0, passed: true,
+      })) },
+      { componentId: '@kaiwu/leaking', globalStyleLeaks: 1, extremesTested: ['default', 'min', 'max'].map((preset) => ({
+        preset, consoleErrors: 0, overflowPx: 0, passed: preset !== 'max',
+      })) },
+    ]);
   }, 20_000);
 
   it('fuses the worker deadline and returns missing evidence', async () => {

@@ -1,5 +1,7 @@
+import { loadKaiwuPolicy } from '@kaiwu/core-contracts';
 import type { EUContractGraph, RuntimeObservation, SpatialTier } from '@kaiwu/core-contracts';
 import { describe, expect, it } from 'vitest';
+import { createKernel } from '../../../kernel/src/index.js';
 import { create3dDomainPack } from '../src/index.js';
 
 function contract(tier: SpatialTier, primaryBranch: EUContractGraph['primaryBranch'] = 'SPATIAL_3D'): EUContractGraph {
@@ -33,9 +35,11 @@ function observation(activeContexts = 0): RuntimeObservation {
   };
 }
 
-function evaluate(ruleId: string, graph: EUContractGraph, measured: RuntimeObservation) {
+function evaluate(ruleId: string, graph: EUContractGraph, measured: RuntimeObservation | null,
+  overrides: Record<string, number | boolean> = {}) {
   const rule = create3dDomainPack().rules.find((candidate) => candidate.ruleId === ruleId)!;
-  return rule.evaluate({ contract: graph, observation: measured, thresholds: rule.thresholds, recordThresholdRead() {} });
+  return rule.evaluate({ contract: graph, observation: measured, thresholds: { ...rule.thresholds, ...overrides },
+    recordThresholdRead() {} });
 }
 
 describe('spatial scene gates', () => {
@@ -62,5 +66,78 @@ describe('spatial scene gates', () => {
     expect(evaluate('S3D-04', graph, measured).verdict).toBe('FAIL');
     measured.missingProbes.push('reduced-motion');
     expect(evaluate('S3D-04', graph, measured).verdict).toBe('UNKNOWN');
+  });
+});
+
+describe('S3D-02 frame budgets', () => {
+  it('consumes every declared threshold during kernel integrity validation', () => {
+    expect(createKernel([create3dDomainPack()]).assertIntegrity().ok).toBe(true);
+  });
+
+  describe.each([['shader_single_pass', 4], ['instanced_mesh', 24]] as const)('%s tier', (tier, drawLimit) => {
+    const budget = loadKaiwuPolicy('flagship_strict_v36').policy.spatialBudgetsByTier[tier];
+    function gpuContract() {
+      const graph = contract('DOM_SYNCED_3D');
+      graph.nodes[0]!.spatial!.renderBudgetTier = tier;
+      return graph;
+    }
+
+    it('passes at the policy limits and reports the declared tier', () => {
+      const measured = observation(1);
+      Object.assign(measured.webgl!, { maxDrawCallsPerFrame: drawLimit, maxTrianglesPerFrame: 150_000 });
+      expect(evaluate('S3D-02', gpuContract(), measured, budget)).toMatchObject({
+        verdict: 'PASS',
+        metric: `tier=${tier}, draw_calls=${drawLimit}/${drawLimit}, triangles=150000/150000, resources_delta=0, paused=true`,
+      });
+    });
+
+    it.each([
+      ['draw calls', { maxDrawCallsPerFrame: drawLimit + 1 }],
+      ['triangles', { maxTrianglesPerFrame: 150_001 }],
+      ['undisposed resources', { undisposedResourcesDelta: 1 }],
+      ['hidden draws', { pausedWhenHidden: false }],
+    ])('fails when %s exceed the policy', (_metric, webgl) => {
+      const measured = observation(1);
+      Object.assign(measured.webgl!, webgl);
+      expect(evaluate('S3D-02', gpuContract(), measured, budget)).toMatchObject({
+        verdict: 'FAIL', metric: expect.stringContaining(`tier=${tier},`),
+      });
+    });
+
+    it('requires a live WebGL budget sample', () => {
+      const incomplete = observation(1);
+      incomplete.missingProbes.push('webgl-budget');
+      for (const measured of [null, observation(), incomplete]) {
+        expect(evaluate('S3D-02', gpuContract(), measured, budget)).toMatchObject({
+          verdict: 'UNKNOWN', metric: expect.stringContaining(`tier=${tier},`),
+        });
+      }
+    });
+
+    it('does not apply a GPU budget from a CSS-only scene', () => {
+      const graph = contract('CSS_3D', 'APP_WORKBENCH');
+      graph.nodes[0]!.spatial!.renderBudgetTier = tier;
+      expect(evaluate('S3D-02', graph, observation(), budget)).toMatchObject({
+        verdict: 'NOT_APPLICABLE', metric: expect.stringContaining('tier=default,'),
+      });
+    });
+  });
+
+  it('takes the tightest per-node limits and reports mesh when rendered GPU tiers differ', () => {
+    const graph = contract('DOM_SYNCED_3D');
+    Object.assign(graph.nodes[0]!.spatial!, { renderBudgetTier: 'shader_single_pass', maxDrawCalls: 2, maxTriangles: 12 });
+    graph.nodes.push({ ...graph.nodes[0]!, id: 'mesh', spatial: {
+      tier: 'SCROLL_STAGE_3D', a11yMirror: true, renderBudgetTier: 'instanced_mesh', maxDrawCalls: 3, maxTriangles: 8,
+    } });
+    const measured = observation(1);
+    Object.assign(measured.webgl!, { maxDrawCallsPerFrame: 3, maxTrianglesPerFrame: 9 });
+    expect(evaluate('S3D-02', graph, measured)).toMatchObject({
+      verdict: 'FAIL', metric: 'tier=instanced_mesh, draw_calls=3/2, triangles=9/8, resources_delta=0, paused=true',
+    });
+
+    graph.nodes[1]!.rendered = false;
+    expect(evaluate('S3D-02', graph, measured).metric).toContain('tier=shader_single_pass,');
+    delete graph.nodes[0]!.spatial!.renderBudgetTier;
+    expect(evaluate('S3D-02', graph, measured).metric).toContain('tier=default,');
   });
 });
