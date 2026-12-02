@@ -1,1853 +1,1354 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "flagship-spatial-editorial",
-  "revision": "v35-0001",
-  "title": "旗舰 · Aether Spatial 空间叙事 3D 官网",
+  "revision": "v36-0001",
+  "title": "Aether Spatial Studio · 空间建筑与数字体验",
   "activeDomains": [
     "uiux",
     "web",
-    "3d"
+    "3d",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_ae_site",
+  "flagshipSemantics": {
+    "domain": "空间建筑、展陈照明与数字交互",
+    "audience": "建筑设计师、展览策划人与空间委托方",
+    "narrativeArc": [
+      "阅读折光展厅的中庭与采光剖面。",
+      "旋转镂空棱晶，改变表面与光源观察折射。",
+      "在六座建成空间中比较结构和交互。",
+      "以四阶段工程流程拟定项目委托书。"
+    ],
+    "artDirectionThesis": "以银蓝制图线、深色图纸和黄铜芯体呈现从建筑剖面到实体空间的光学关系。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 9,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L0_ae_site",
+        "primitiveId": "@kaiwu/aether-spatial-editorial",
+        "role": "空间建筑四幕图册"
+      },
+      {
+        "slotEuId": "eu_L4_ae_tolerance",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "光学投影公差显示"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_ae_site",
-      "name": "Aether Spatial Studio 官网",
+      "name": "Aether 空间建筑图册",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
         "eu_L1_ae_nav",
-        "eu_L1_ae_hero",
-        "eu_L1_ae_stage_section",
-        "eu_L1_ae_gallery",
-        "eu_L1_ae_studio_footer",
-        "eu_L1_ae_cmd_dialog"
+        "eu_L1_ae_stage",
+        "eu_L1_ae_dialog",
+        "eu_L1_ae_toast"
       ],
-      "nodeKind": "document.site",
+      "nodeKind": "narrative.stage",
       "role": "document",
       "templateSlot": "slot-root",
       "rendered": true,
-      "mutable": "LOCKED",
+      "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "ae-bg",
-        "ae-ink",
-        "ae-sans",
-        "ae-template-source"
+        "ae.token.bg",
+        "ae.token.ink",
+        "ae.token.font-body",
+        "ae.token.gutter",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04",
-            "UI-01",
-            "UI-02",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "minEuBindingCoverage": 1
-          }
+      "contentBrief": {
+        "intent": "以剖面、材料、建成案例和设计委托串起一次空间研究。",
+        "domainEntities": [
+          "空间建筑",
+          "展陈",
+          "数字体验"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.site"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/aether-spatial-editorial",
+        "versionRange": "^3.6.0",
+        "variant": "monograph",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "obsidian-titanium",
+          "layout": "monograph"
         }
-      ]
+      }
     },
     {
       "id": "eu_L1_ae_nav",
-      "name": "工作室顶栏",
+      "name": "图册导航与阅读设置",
       "level": "L1",
       "parentId": "eu_L0_ae_site",
       "childrenIds": [
-        "eu_L2_ae_navigation",
-        "eu_L2_ae_quick_access"
+        "eu_L2_ae_cmd_trigger"
       ],
-      "nodeKind": "territory.header",
+      "nodeKind": "chrome.topbar",
       "role": "banner",
-      "templateSlot": "slot-navigation",
+      "templateSlot": null,
       "rendered": true,
-      "mutable": "LOCKED",
+      "mutable": "OPEN",
       "atomRefs": [
-        "ae-border",
-        "ae-ink",
-        "ae-accent",
-        "ae-template-source"
+        "ae.token.surface",
+        "ae.token.line",
+        "ae.token.muted",
+        "ae.token.accent",
+        "ae.token.gap",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
             "eu_L0_ae_site"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_navigation",
-      "name": "五幕章节导航",
-      "level": "L2",
-      "parentId": "eu_L1_ae_nav",
-      "childrenIds": [],
-      "nodeKind": "region.navigation",
-      "role": "navigation",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-muted",
-        "ae-accent",
-        "ae-chapter-order",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_nav"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_quick_access",
-      "name": "章节与作品入口",
-      "level": "L2",
-      "parentId": "eu_L1_ae_nav",
-      "childrenIds": [
-        "eu_L3_ae_cmd_trigger"
-      ],
-      "nodeKind": "region.toolbar",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_nav"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_cmd_trigger",
-      "name": "速览快捷键按钮",
-      "level": "L3",
-      "parentId": "eu_L2_ae_quick_access",
-      "childrenIds": [],
-      "nodeKind": "component.button",
-      "role": "button",
-      "templateSlot": "slot-command-trigger",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-mono",
-        "ae-silk",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_quick_access"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04",
-            "UI-03"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "fsm": {
-        "initial": "closed",
-        "states": [
-          "closed",
-          "open"
+      "contentBrief": {
+        "intent": "跳转四个章节，选择图纸明暗、建筑配色与版式。",
+        "domainEntities": [
+          "章节锚点",
+          "材质色板",
+          "版式"
         ],
-        "transitions": [
-          {
-            "on": "click",
-            "target": "open",
-            "causalEdge": "TRIGGERS_STATE",
-            "targetEuId": "eu_L1_ae_cmd_dialog"
-          }
-        ]
-      },
-      "assertions": [
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "expectedTargetState": "open"
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L1_ae_hero",
-      "name": "空间叙事首幕",
-      "level": "L1",
-      "parentId": "eu_L0_ae_site",
-      "childrenIds": [
-        "eu_L2_ae_manifesto",
-        "eu_L2_ae_section_drawing",
-        "eu_L2_ae_indicators",
-        "eu_L2_ae_narrative_progress"
-      ],
-      "nodeKind": "territory.hero",
-      "role": "region",
-      "templateSlot": "slot-hero",
-      "rendered": true,
-      "mutable": "LOCKED",
-      "atomRefs": [
-        "ae-chapter-order",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L0_ae_site"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04",
-            "WB-01"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "WB-01",
-          "params": {
-            "minScrollExtentPx": 1400,
-            "requireEnd": true
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L2_ae_manifesto",
-      "name": "工作室宣言",
-      "level": "L2",
-      "parentId": "eu_L1_ae_hero",
-      "childrenIds": [
-        "eu_L3_ae_hero_cta"
-      ],
-      "nodeKind": "region.intro",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-muted",
-        "ae-mono",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_hero"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ae.nav"
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_ae_hero_cta",
-      "name": "跳转至棱晶舞台",
+      "id": "eu_L2_ae_cmd_trigger",
+      "name": "章节与作品速览入口",
+      "level": "L2",
+      "parentId": "eu_L1_ae_nav",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.accent",
+        "ae.token.line",
+        "ae.token.font-mono",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ae_nav"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "通过速览按钮或键盘快捷键进入章节和案例索引。",
+        "domainEntities": [
+          "章节索引",
+          "作品检索"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ae.cmd_trigger"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ae_stage",
+      "name": "空间设计四幕",
+      "level": "L1",
+      "parentId": "eu_L0_ae_site",
+      "childrenIds": [
+        "eu_L2_ae_hero",
+        "eu_L2_ae_sculpture",
+        "eu_L2_ae_gallery",
+        "eu_L2_ae_commission"
+      ],
+      "nodeKind": "narrative.stage",
+      "role": "main",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.gutter",
+        "ae.token.gap",
+        "ae.token.ease",
+        "ae.token.flip-duration",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L0_ae_site"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "在专著、矩阵与紧凑版式间保留四幕的阅读次序。",
+        "domainEntities": [
+          "工作室",
+          "雕塑",
+          "案例",
+          "委托"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.stage"
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ae_hero",
+      "name": "空间研究开篇",
+      "level": "L2",
+      "parentId": "eu_L1_ae_stage",
+      "childrenIds": [
+        "eu_L3_ae_manifesto",
+        "eu_L3_ae_drawing",
+        "eu_L3_ae_indicators"
+      ],
+      "nodeKind": "narrative.hero",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.bg",
+        "ae.token.font-display",
+        "ae.token.gap",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_ae_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "将工作室宣言与折光展厅轴测剖面并列呈现。",
+        "domainEntities": [
+          "折光展厅",
+          "空间宣言"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "ae.hero"
+      },
+      "assertions": [],
+      "spatial": {
+        "tier": "2D",
+        "a11yMirror": true,
+        "scrollAnchor": {
+          "chapterId": "ch-01",
+          "range": [
+            0,
+            0.24
+          ],
+          "drive": "css-scroll"
+        }
+      }
+    },
+    {
+      "id": "eu_L3_ae_manifesto",
+      "name": "空间宣言与阅读入口",
       "level": "L3",
-      "parentId": "eu_L2_ae_manifesto",
+      "parentId": "eu_L2_ae_hero",
       "childrenIds": [],
-      "nodeKind": "component.link",
-      "role": "link",
-      "templateSlot": "slot-hero-cta",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-silk",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_manifesto"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_section_drawing",
-      "name": "折光展厅剖面",
-      "level": "L2",
-      "parentId": "eu_L1_ae_hero",
-      "childrenIds": [],
-      "nodeKind": "region.illustration",
-      "role": "figure",
-      "templateSlot": "slot-section-drawing",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-mono",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_hero"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_indicators",
-      "name": "建筑与光学指标",
-      "level": "L2",
-      "parentId": "eu_L1_ae_hero",
-      "childrenIds": [],
-      "nodeKind": "region.metrics",
+      "nodeKind": "narrative.manifesto",
       "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-border",
-        "ae-muted",
-        "ae-mono",
-        "ae-template-source"
+        "ae.token.ink",
+        "ae.token.muted",
+        "ae.token.accent",
+        "ae.token.accent-ink",
+        "ae.token.font-display",
+        "ae.narrative.hero_title",
+        "ae.narrative.manifesto_summary",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_ae_hero"
+            "eu_L2_ae_hero"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "展示契约中的标题与工作室简介，引导读者进入雕塑与建成案例。",
+        "domainEntities": [
+          "空间宣言",
+          "以光刻形"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.manifesto"
       },
       "assertions": []
     },
     {
-      "id": "eu_L2_ae_narrative_progress",
-      "name": "阅读进度",
-      "level": "L2",
-      "parentId": "eu_L1_ae_hero",
+      "id": "eu_L3_ae_drawing",
+      "name": "折光展厅轴测剖面",
+      "level": "L3",
+      "parentId": "eu_L2_ae_hero",
       "childrenIds": [],
-      "nodeKind": "region.progress",
-      "role": "progressbar",
+      "nodeKind": "narrative.specimen_card",
+      "role": "figure",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-chapter-order",
-        "ae-template-source"
+        "ae.token.drawing",
+        "ae.token.trace",
+        "ae.token.metal",
+        "ae.token.core",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_ae_hero"
+            "eu_L2_ae_hero"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "用开口屋顶、中庭与地台的轴测图标出入射光路。",
+        "domainEntities": [
+          "折板",
+          "中庭",
+          "入射光"
+        ],
+        "density": "editorial",
+        "visualPriority": "focal",
+        "dataBindingKey": "ae.drawing"
       },
       "assertions": []
     },
     {
-      "id": "eu_L1_ae_stage_section",
-      "name": "棱晶与材质实验",
-      "level": "L1",
-      "parentId": "eu_L0_ae_site",
+      "id": "eu_L3_ae_indicators",
+      "name": "工作室光学指标与阅读进度",
+      "level": "L3",
+      "parentId": "eu_L2_ae_hero",
       "childrenIds": [
-        "eu_L2_ae_prism_stage",
-        "eu_L2_ae_material_lab"
+        "eu_L4_ae_tolerance"
       ],
-      "nodeKind": "territory.scene",
-      "role": "region",
-      "templateSlot": "slot-sculpture",
+      "nodeKind": "workbench.kpi_strip",
+      "role": "group",
+      "templateSlot": null,
       "rendered": true,
-      "mutable": "LOCKED",
+      "mutable": "OPEN",
       "atomRefs": [
-        "ae-gap",
-        "ae-chapter-order",
-        "ae-template-source"
+        "ae.token.line",
+        "ae.token.muted",
+        "ae.token.font-mono",
+        "ae.token.accent",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L0_ae_site"
+            "eu_L2_ae_hero"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "显示建成空间数、投影公差、实时光影与当前阅读进度。",
+        "domainEntities": [
+          "建成空间",
+          "投影公差",
+          "光影刷新率"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.indicators"
       },
       "assertions": []
     },
     {
-      "id": "eu_L2_ae_prism_stage",
-      "name": "棱晶实验舞台",
+      "id": "eu_L4_ae_tolerance",
+      "name": "投影公差读数",
+      "level": "L4",
+      "parentId": "eu_L3_ae_indicators",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.ink",
+        "ae.token.font-mono",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_ae_indicators"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "用逐字数字滚轮呈现光学投影公差及其毫米单位。",
+        "domainEntities": [
+          "投影公差",
+          "毫米"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.tolerance"
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/exact-glyph-reel",
+        "versionRange": "^3.6.0",
+        "variant": "optical-readout",
+        "paramOverrides": {
+          "value": "0.08",
+          "label": "投影公差 / mm",
+          "compact": true,
+          "showControls": false,
+          "fontSizePx": 32
+        }
+      }
+    },
+    {
+      "id": "eu_L2_ae_sculpture",
+      "name": "建筑棱晶与材料实验室",
       "level": "L2",
-      "parentId": "eu_L1_ae_stage_section",
+      "parentId": "eu_L1_ae_stage",
       "childrenIds": [
-        "eu_L3_ae_prism_fallback",
-        "eu_L3_ae_scene_legend"
+        "eu_L3_ae_prism_canvas",
+        "eu_L3_ae_material_lab"
       ],
-      "nodeKind": "region.spatial",
-      "role": "3d_stage",
-      "templateSlot": "slot-prism-stage",
+      "nodeKind": "narrative.chapter",
+      "role": "region",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "LOCKED",
       "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-mono",
-        "ae-radius",
-        "ae-template-source"
+        "ae.token.surface",
+        "ae.token.radius",
+        "ae.token.gap",
+        "ae.token.line",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_ae_stage_section"
+            "eu_L1_ae_stage"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "对照外壳、内核与参数读数，旋转棱晶观察折面反光。",
+        "domainEntities": [
+          "二十面体",
+          "八面体",
+          "建筑材质"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.sculpture",
+        "lockRationale": "棱晶视口和材质参数须共处正常文档流，才能对照剖面和滑块读数。"
+      },
+      "assertions": [],
+      "spatial": {
+        "tier": "2D",
+        "a11yMirror": true,
+        "scrollAnchor": {
+          "chapterId": "ch-02",
+          "range": [
+            0.24,
+            0.5
+          ],
+          "drive": "css-scroll"
+        }
+      }
+    },
+    {
+      "id": "eu_L3_ae_prism_canvas",
+      "name": "可旋转的镂空棱晶剖面",
+      "level": "L3",
+      "parentId": "eu_L2_ae_sculpture",
+      "childrenIds": [],
+      "nodeKind": "spatial.webgl_stage",
+      "role": "img",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.drawing",
+        "ae.token.trace",
+        "ae.token.metal",
+        "ae.token.core",
+        "ae.spatial.prism_budget",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ae_sculpture"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
             "S3D-01",
             "S3D-02",
             "S3D-03",
             "S3D-04"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
+      "contentBrief": {
+        "intent": "用同一顶点缓冲绘制四孔晶壳与内核，在失联时接续显示矢量剖面。",
+        "domainEntities": [
+          "晶壳开口",
+          "内核",
+          "蓝图线框"
+        ],
+        "density": "ambient",
+        "visualPriority": "focal",
+        "dataBindingKey": "ae.prism_canvas"
+      },
+      "assertions": [],
       "spatial": {
         "tier": "DOM_SYNCED_3D",
-        "scrollAnchor": {
-          "chapterId": "ch-02",
-          "range": [
-            0.2,
-            0.6
-          ],
-          "drive": "css-scroll"
-        },
+        "renderBudgetTier": "shader_single_pass",
         "a11yMirror": true,
-        "maxDrawCalls": 24,
-        "maxTriangles": 32000,
-        "maxSyncDriftPx": 2
-      },
-      "assertions": [
-        {
-          "ruleId": "S3D-01",
-          "params": {
-            "activeContexts": 1
-          }
-        },
-        {
-          "ruleId": "S3D-02",
-          "params": {
-            "pausedWhenHidden": true,
-            "maxUndisposedResourcesDelta": 0
-          }
-        },
-        {
-          "ruleId": "S3D-03",
-          "params": {
-            "maxSyncDriftPx": 2,
-            "maxOccludedTextEuIds": 0
-          }
-        },
-        {
-          "ruleId": "S3D-04",
-          "params": {
-            "maxFallbackMs": 16,
-            "reducedMotionZeroed": true
-          }
-        }
-      ]
+        "maxDrawCalls": 1,
+        "maxTriangles": 132,
+        "maxSyncDriftPx": 0.5
+      }
     },
     {
-      "id": "eu_L3_ae_prism_fallback",
-      "name": "矢量棱晶剖面",
+      "id": "eu_L3_ae_material_lab",
+      "name": "材质与光影控制台",
       "level": "L3",
-      "parentId": "eu_L2_ae_prism_stage",
-      "childrenIds": [],
-      "nodeKind": "component.illustration",
-      "role": "img",
-      "templateSlot": "slot-vector-fallback",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_prism_stage"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_scene_legend",
-      "name": "渲染状态与操作",
-      "level": "L3",
-      "parentId": "eu_L2_ae_prism_stage",
-      "childrenIds": [],
-      "nodeKind": "component.caption",
-      "role": "status",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-ink",
-        "ae-muted",
-        "ae-accent",
-        "ae-amber",
-        "ae-mono",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_prism_stage"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_material_lab",
-      "name": "材质与光影实验室",
-      "level": "L2",
-      "parentId": "eu_L1_ae_stage_section",
-      "childrenIds": [
-        "eu_L3_ae_material_panel"
-      ],
-      "nodeKind": "region.laboratory",
-      "role": "region",
-      "templateSlot": "slot-material-lab",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-radius",
-        "ae-gap",
-        "ae-chapter-order",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_stage_section"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_material_panel",
-      "name": "材质与场景控制台",
-      "level": "L3",
-      "parentId": "eu_L2_ae_material_lab",
+      "parentId": "eu_L2_ae_sculpture",
       "childrenIds": [
         "eu_L4_ae_presets",
         "eu_L4_ae_parameters",
         "eu_L4_ae_gpu_mode"
       ],
-      "nodeKind": "component.control-panel",
-      "role": "group",
-      "templateSlot": "slot-material-panel",
+      "nodeKind": "spatial.parameter_console",
+      "role": "region",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-gap",
-        "ae-template-source"
+        "ae.token.surface",
+        "ae.token.elevated",
+        "ae.token.line",
+        "ae.token.radius",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L2_ae_material_lab"
+            "eu_L2_ae_sculpture"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04",
-            "S3D-03"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "S3D-03",
-          "params": {
-            "maxSyncDriftPx": 2
-          }
-        }
-      ]
+      "contentBrief": {
+        "intent": "并列提供表面处理、光学参数与切换绘制模式的控件。",
+        "domainEntities": [
+          "加工表面",
+          "照明",
+          "矢量剖面"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.material_lab"
+      },
+      "assertions": []
     },
     {
       "id": "eu_L4_ae_presets",
-      "name": "四种表面预设",
+      "name": "四种建筑材质",
       "level": "L4",
-      "parentId": "eu_L3_ae_material_panel",
+      "parentId": "eu_L3_ae_material_lab",
       "childrenIds": [],
-      "nodeKind": "feature.presets",
+      "nodeKind": "spatial.parameter_console",
       "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-elevated",
-        "ae-accent",
-        "ae-silk",
-        "ae-template-source"
+        "ae.token.accent",
+        "ae.token.trace",
+        "ae.token.metal",
+        "ae.token.core",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L3_ae_material_panel"
+            "eu_L3_ae_material_lab"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "载入钛金、黄铜、磨砂硅或蓝图线框并更新材质读数。",
+        "domainEntities": [
+          "黑曜钛",
+          "拉丝黄铜",
+          "磨砂硅",
+          "蓝图"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.presets"
       },
       "assertions": []
     },
     {
       "id": "eu_L4_ae_parameters",
-      "name": "几何与照明参数",
+      "name": "旋转与照明参数",
       "level": "L4",
-      "parentId": "eu_L3_ae_material_panel",
+      "parentId": "eu_L3_ae_material_lab",
       "childrenIds": [],
-      "nodeKind": "feature.parameters",
+      "nodeKind": "spatial.parameter_console",
       "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-template-source"
+        "ae.token.accent",
+        "ae.token.muted",
+        "ae.token.font-mono",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L3_ae_material_panel"
+            "eu_L3_ae_material_lab"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "可独立调节角速度、金属度、粗糙度、光照仰角与色温。",
+        "domainEntities": [
+          "旋转速率",
+          "金属度",
+          "粗糙度",
+          "仰角",
+          "色温"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.parameters"
       },
       "assertions": []
     },
     {
       "id": "eu_L4_ae_gpu_mode",
-      "name": "GPU 失联与恢复",
+      "name": "实时与矢量视图开关",
       "level": "L4",
-      "parentId": "eu_L3_ae_material_panel",
+      "parentId": "eu_L3_ae_material_lab",
       "childrenIds": [],
-      "nodeKind": "feature.renderer-control",
-      "role": "group",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-mono",
-        "ae-silk",
-        "ae-template-source"
+        "ae.token.ink",
+        "ae.token.elevated",
+        "ae.token.line",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L3_ae_material_panel"
+            "eu_L3_ae_material_lab"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_ae_gallery",
-      "name": "建成空间案例",
-      "level": "L1",
-      "parentId": "eu_L0_ae_site",
-      "childrenIds": [
-        "eu_L2_ae_gallery_tools",
-        "eu_L2_ae_case_index",
-        "eu_L2_ae_case_dialog"
-      ],
-      "nodeKind": "territory.portfolio",
-      "role": "region",
-      "templateSlot": "slot-gallery",
-      "rendered": true,
-      "mutable": "LOCKED",
-      "atomRefs": [
-        "ae-chapter-order",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L0_ae_site"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04",
-            "WB-02"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": [
-        {
-          "ruleId": "WB-02",
-          "params": {
-            "maxOverflowPx": 0,
-            "maxOccludedTextEuIds": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L2_ae_gallery_tools",
-      "name": "作品筛选工具栏",
-      "level": "L2",
-      "parentId": "eu_L1_ae_gallery",
-      "childrenIds": [
-        "eu_L3_ae_gallery_categories",
-        "eu_L3_ae_gallery_filter"
-      ],
-      "nodeKind": "region.filter",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-border",
-        "ae-gap",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_gallery"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_gallery_categories",
-      "name": "空间分类",
-      "level": "L3",
-      "parentId": "eu_L2_ae_gallery_tools",
-      "childrenIds": [],
-      "nodeKind": "component.filters",
-      "role": "group",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-elevated",
-        "ae-accent",
-        "ae-silk",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_gallery_tools"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_gallery_filter",
-      "name": "项目实时搜索",
-      "level": "L3",
-      "parentId": "eu_L2_ae_gallery_tools",
-      "childrenIds": [],
-      "nodeKind": "component.search",
-      "role": "searchbox",
-      "templateSlot": "slot-gallery-search",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-bg",
-        "ae-ink",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_gallery_tools"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04",
-            "UI-03"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "fsm": {
-        "initial": "all",
-        "states": [
-          "all",
-          "filtered"
+      "contentBrief": {
+        "intent": "模拟图形上下文失联或重新连接实时棱晶。",
+        "domainEntities": [
+          "WebGL2",
+          "矢量剖面"
         ],
-        "transitions": [
-          {
-            "on": "input",
-            "target": "filtered",
-            "causalEdge": "FILTERS_VIEW",
-            "targetEuId": "eu_L1_ae_gallery"
-          }
-        ]
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.gpu_mode"
       },
-      "assertions": [
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "event": "input"
-          }
-        }
-      ]
+      "assertions": []
     },
     {
-      "id": "eu_L2_ae_case_index",
-      "name": "案例画廊",
+      "id": "eu_L2_ae_gallery",
+      "name": "建成空间案例图集",
       "level": "L2",
-      "parentId": "eu_L1_ae_gallery",
+      "parentId": "eu_L1_ae_stage",
       "childrenIds": [
-        "eu_L3_ae_case_westlake",
-        "eu_L3_ae_case_marina",
-        "eu_L3_ae_case_serpentine",
-        "eu_L3_ae_case_seed",
-        "eu_L3_ae_case_borderless",
-        "eu_L3_ae_case_future"
+        "eu_L3_ae_gallery_tools",
+        "eu_L3_ae_case_index"
       ],
-      "nodeKind": "region.collection",
-      "role": "list",
-      "templateSlot": "slot-case-index",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-gap",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_gallery"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_westlake",
-      "name": "Apple Westlake",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_marina",
-      "name": "Apple Marina Bay Sands",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_serpentine",
-      "name": "Serpentine Pavilion",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_seed",
-      "name": "Seed Cathedral",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_borderless",
-      "name": "teamLab Borderless 台场馆",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_case_future",
-      "name": "Future World",
-      "level": "L3",
-      "parentId": "eu_L2_ae_case_index",
-      "childrenIds": [],
-      "nodeKind": "component.case",
-      "role": "article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-radius",
-        "ae-silk",
-        "ae-perspective",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_case_index"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_case_dialog",
-      "name": "项目技术规格",
-      "level": "L2",
-      "parentId": "eu_L1_ae_gallery",
-      "childrenIds": [],
-      "nodeKind": "region.detail",
-      "role": "dialog",
-      "templateSlot": "slot-case-detail",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-ink",
-        "ae-muted",
-        "ae-radius",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_gallery"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_ae_studio_footer",
-      "name": "工艺与委托章节",
-      "level": "L1",
-      "parentId": "eu_L0_ae_site",
-      "childrenIds": [
-        "eu_L2_ae_process",
-        "eu_L2_ae_commission",
-        "eu_L2_ae_imprint"
-      ],
-      "nodeKind": "territory.commission",
+      "nodeKind": "narrative.specimen_grid",
       "role": "region",
-      "templateSlot": "slot-studio",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "LOCKED",
       "atomRefs": [
-        "ae-surface",
-        "ae-chapter-order",
-        "ae-template-source"
+        "ae.token.gutter",
+        "ae.token.gap",
+        "ae.token.font-display",
+        "ae.token.line",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L0_ae_site"
+            "eu_L1_ae_stage"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_process",
-      "name": "建筑交付时间线",
-      "level": "L2",
-      "parentId": "eu_L1_ae_studio_footer",
-      "childrenIds": [
-        "eu_L3_ae_survey",
-        "eu_L3_ae_prototype",
-        "eu_L3_ae_engineer",
-        "eu_L3_ae_deliver"
-      ],
-      "nodeKind": "region.timeline",
-      "role": "list",
-      "templateSlot": "slot-process",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-border",
-        "ae-muted",
-        "ae-accent",
-        "ae-mono",
-        "ae-gap",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_studio_footer"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
+      "contentBrief": {
+        "intent": "从六座实物建筑及数字展览中检索项目并比较具体设计方法。",
+        "domainEntities": [
+          "旗舰展厅",
+          "建筑装置",
+          "数字空间"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.gallery",
+        "lockRationale": "筛选、数量与案例图集须共享稳定的文档区域，保持检索结果和键盘路径连续。"
       },
-      "assertions": []
+      "assertions": [],
+      "spatial": {
+        "tier": "2D",
+        "a11yMirror": true,
+        "scrollAnchor": {
+          "chapterId": "ch-03",
+          "range": [
+            0.5,
+            0.78
+          ],
+          "drive": "css-scroll"
+        }
+      }
     },
     {
-      "id": "eu_L3_ae_survey",
-      "name": "场地勘察",
+      "id": "eu_L3_ae_gallery_tools",
+      "name": "类型与关键词检索",
       "level": "L3",
-      "parentId": "eu_L2_ae_process",
+      "parentId": "eu_L2_ae_gallery",
       "childrenIds": [],
-      "nodeKind": "component.process-phase",
-      "role": "listitem",
+      "nodeKind": "chrome.search",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-template-source"
+        "ae.token.accent",
+        "ae.token.muted",
+        "ae.token.surface",
+        "ae.token.radius",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L2_ae_process"
+            "eu_L2_ae_gallery"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "组合项目类型、城市、作品名与设计方，实时统计匹配数量。",
+        "domainEntities": [
+          "项目类型",
+          "关键词",
+          "地点"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.gallery_tools"
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_ae_prototype",
-      "name": "光学与材质原型",
+      "id": "eu_L3_ae_case_index",
+      "name": "建成案例索引",
       "level": "L3",
-      "parentId": "eu_L2_ae_process",
+      "parentId": "eu_L2_ae_gallery",
       "childrenIds": [],
-      "nodeKind": "component.process-phase",
-      "role": "listitem",
+      "nodeKind": "narrative.specimen_grid",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-template-source"
+        "ae.token.drawing",
+        "ae.token.trace",
+        "ae.token.font-mono",
+        "ae.token.gap",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L2_ae_process"
+            "eu_L2_ae_gallery"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_engineer",
-      "name": "工程构造与协调",
-      "level": "L3",
-      "parentId": "eu_L2_ae_process",
-      "childrenIds": [],
-      "nodeKind": "component.process-phase",
-      "role": "listitem",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_process"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ae_deliver",
-      "name": "现场联调与移交",
-      "level": "L3",
-      "parentId": "eu_L2_ae_process",
-      "childrenIds": [],
-      "nodeKind": "component.process-phase",
-      "role": "listitem",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L2_ae_process"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
+      "contentBrief": {
+        "intent": "用六张独立建筑图板连接地点、建成年份和项目深度规格。",
+        "domainEntities": [
+          "西湖",
+          "滨海湾",
+          "蛇形画廊",
+          "种子圣殿",
+          "台场",
+          "未来世界"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.case_index"
       },
       "assertions": []
     },
     {
       "id": "eu_L2_ae_commission",
-      "name": "项目委托咨询",
+      "name": "工程流程与项目委托",
       "level": "L2",
-      "parentId": "eu_L1_ae_studio_footer",
+      "parentId": "eu_L1_ae_stage",
       "childrenIds": [
+        "eu_L3_ae_process",
         "eu_L3_ae_brief_form"
       ],
-      "nodeKind": "region.commission",
+      "nodeKind": "narrative.chapter",
       "role": "region",
-      "templateSlot": "slot-commission",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-muted",
-        "ae-gap",
-        "ae-template-source"
+        "ae.token.bg",
+        "ae.token.font-display",
+        "ae.token.gap",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_ae_studio_footer"
+            "eu_L1_ae_stage"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "将四阶段设计流程和可下载的空间设计委托书组合在同一章节。",
+        "domainEntities": [
+          "勘查",
+          "原型",
+          "构造",
+          "交付"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.commission"
+      },
+      "assertions": [],
+      "spatial": {
+        "tier": "2D",
+        "a11yMirror": true,
+        "scrollAnchor": {
+          "chapterId": "ch-04",
+          "range": [
+            0.78,
+            1
+          ],
+          "drive": "css-scroll"
+        }
+      }
+    },
+    {
+      "id": "eu_L3_ae_process",
+      "name": "从勘查到交付",
+      "level": "L3",
+      "parentId": "eu_L2_ae_commission",
+      "childrenIds": [],
+      "nodeKind": "workbench.timeline_board",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ae.token.muted",
+        "ae.token.line",
+        "ae.token.font-mono",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_ae_commission"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-03",
+            "V-02"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "contentBrief": {
+        "intent": "按工作先后列出现场资料、材质样件、节点构造与联调成果。",
+        "domainEntities": [
+          "读场地",
+          "做原型",
+          "定构造",
+          "联调交付"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.process"
       },
       "assertions": []
     },
     {
       "id": "eu_L3_ae_brief_form",
-      "name": "空间设计委托表单",
+      "name": "空间设计委托书",
       "level": "L3",
       "parentId": "eu_L2_ae_commission",
       "childrenIds": [
         "eu_L4_ae_submission"
       ],
-      "nodeKind": "component.form",
+      "nodeKind": "workbench.report_panel",
       "role": "form",
-      "templateSlot": "slot-brief-form",
+      "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-bg",
-        "ae-elevated",
-        "ae-radius",
-        "ae-silk",
-        "ae-template-source"
+        "ae.token.surface",
+        "ae.token.elevated",
+        "ae.token.radius",
+        "ae.token.accent-ink",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
             "eu_L2_ae_commission"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "汇总委托人、联系邮箱、项目类型、城市及空间目标。",
+        "domainEntities": [
+          "委托人",
+          "邮箱",
+          "城市",
+          "项目目标"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.brief_form"
       },
       "assertions": []
     },
     {
       "id": "eu_L4_ae_submission",
-      "name": "委托书反馈与下载",
+      "name": "委托书下载回执",
       "level": "L4",
       "parentId": "eu_L3_ae_brief_form",
       "childrenIds": [],
-      "nodeKind": "feature.receipt",
+      "nodeKind": "feedback.status_bar",
       "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-silk",
-        "ae-template-source"
+        "ae.token.accent",
+        "ae.token.font-body",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
             "eu_L3_ae_brief_form"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
+      },
+      "contentBrief": {
+        "intent": "显示已生成的文本文件并在内容变更时撤下旧版本。",
+        "domainEntities": [
+          "设计委托书",
+          "文本文件"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.submission"
       },
       "assertions": []
     },
     {
-      "id": "eu_L2_ae_imprint",
-      "name": "版权与返回导航",
-      "level": "L2",
-      "parentId": "eu_L1_ae_studio_footer",
+      "id": "eu_L1_ae_dialog",
+      "name": "空间索引与项目规格",
+      "level": "L1",
+      "parentId": "eu_L0_ae_site",
       "childrenIds": [],
-      "nodeKind": "region.footer",
-      "role": "contentinfo",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-border",
-        "ae-muted",
-        "ae-gap",
-        "ae-template-source"
+        "ae.token.surface",
+        "ae.token.elevated",
+        "ae.token.ink",
+        "ae.token.radius",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_studio_footer"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_ae_cmd_dialog",
-      "name": "章节与作品速览",
-      "level": "L1",
-      "parentId": "eu_L0_ae_site",
-      "childrenIds": [
-        "eu_L2_ae_cmd_query",
-        "eu_L2_ae_cmd_results"
-      ],
-      "nodeKind": "territory.command",
-      "role": "dialog",
-      "templateSlot": "slot-command-dialog",
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-surface",
-        "ae-border",
-        "ae-ink",
-        "ae-radius",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
             "eu_L0_ae_site"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04",
-            "UI-03"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
+      "contentBrief": {
+        "intent": "在同一焦点范围内浏览章节与项目剖面，关闭后返回原操作位置。",
+        "domainEntities": [
+          "速览",
+          "项目规格",
+          "焦点归还"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ae.dialog"
+      },
+      "assertions": [],
       "fsm": {
         "initial": "closed",
         "states": [
@@ -1857,719 +1358,977 @@
         "transitions": [
           {
             "on": "Escape",
-            "guard": "open",
             "target": "closed",
             "causalEdge": "RESTORES_FOCUS",
-            "targetEuId": "eu_L3_ae_cmd_trigger"
+            "targetEuId": "eu_L2_ae_cmd_trigger"
           }
         ]
-      },
-      "assertions": [
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireFocusTrap": true,
-            "requireFocusRestore": true
-          }
-        }
-      ]
+      }
     },
     {
-      "id": "eu_L2_ae_cmd_query",
-      "name": "速览检索框",
-      "level": "L2",
-      "parentId": "eu_L1_ae_cmd_dialog",
+      "id": "eu_L1_ae_toast",
+      "name": "委托书生成通知",
+      "level": "L1",
+      "parentId": "eu_L0_ae_site",
       "childrenIds": [],
-      "nodeKind": "region.search",
-      "role": "searchbox",
+      "nodeKind": "feedback.toast",
+      "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
-        "ae-bg",
-        "ae-template-source"
+        "ae.token.ink",
+        "ae.token.surface",
+        "ae.token.line",
+        "ae.evidence.mother",
+        "ae.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
-        "validation": "verified",
+        "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
           ],
           "parentRefs": [
-            "eu_L1_ae_cmd_dialog"
+            "eu_L0_ae_site"
           ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+          "operatorRef": "v36-all-phase-a",
           "ruleRevRefs": [
             "GN-01",
-            "GN-03",
-            "UI-04"
+            "UI-03",
+            "V-02"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L2_ae_cmd_results",
-      "name": "速览检索结果",
-      "level": "L2",
-      "parentId": "eu_L1_ae_cmd_dialog",
-      "childrenIds": [],
-      "nodeKind": "region.results",
-      "role": "list",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [
-        "ae-elevated",
-        "ae-chapter-order",
-        "ae-template-source"
-      ],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "verified",
-        "lineage": {
-          "sourceRefs": [
-            "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-          ],
-          "parentRefs": [
-            "eu_L1_ae_cmd_dialog"
-          ],
-          "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v35-0001"
-        }
+      "contentBrief": {
+        "intent": "向委托人播报设计委托书的生成结果。",
+        "domainEntities": [
+          "文档生成",
+          "状态回执"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ae.toast"
       },
       "assertions": []
     }
   ],
   "edges": [
     {
-      "edgeId": "edge-ae-cmd-open",
+      "edgeId": "edge-ae-material",
       "edgeType": "TRIGGERS_STATE",
-      "sourceEuId": "eu_L3_ae_cmd_trigger",
-      "targetEuId": "eu_L1_ae_cmd_dialog",
-      "label": "打开速览并聚焦检索框",
-      "evidenceRef": "ae-template-source"
+      "sourceEuId": "eu_L4_ae_presets",
+      "targetEuId": "eu_L3_ae_prism_canvas",
+      "label": "从黄铜切到蓝图线框，再恢复钛金曲面。",
+      "evidenceRef": "ae.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-material=\"brushed-brass\"]",
+            "action": "click",
+            "expectAttr": "data-active-material",
+            "expectAttrValue": "brushed-brass"
+          },
+          {
+            "selector": "[data-material=\"blueprint-grid\"]",
+            "action": "click",
+            "expectAttr": "data-active-material",
+            "expectAttrValue": "blueprint-grid"
+          },
+          {
+            "selector": "[data-material=\"obsidian-titanium\"]",
+            "action": "click",
+            "expectAttr": "data-active-material",
+            "expectAttrValue": "obsidian-titanium"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "edge-ae-cmd-restore",
-      "edgeType": "RESTORES_FOCUS",
-      "sourceEuId": "eu_L1_ae_cmd_dialog",
-      "targetEuId": "eu_L3_ae_cmd_trigger",
-      "label": "关闭速览并将焦点归还触发按钮",
-      "evidenceRef": "ae-template-source"
+      "edgeId": "edge-ae-gpu-loss",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ae_gpu_mode",
+      "targetEuId": "eu_L3_ae_prism_canvas",
+      "label": "模拟失联后读取矢量图板状态，再接回实时画布。",
+      "evidenceRef": "ae.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ae-gpu-toggle",
+            "action": "click",
+            "expectAttr": "data-gpu-fallback",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ae-gpu-toggle",
+            "action": "click",
+            "expectAttr": "data-gpu-fallback",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-ae-gallery-filter",
       "edgeType": "FILTERS_VIEW",
-      "sourceEuId": "eu_L3_ae_gallery_filter",
-      "targetEuId": "eu_L1_ae_gallery",
-      "label": "输入关键词后刷新可见案例及结果计数",
-      "evidenceRef": "ae-template-source"
+      "sourceEuId": "eu_L3_ae_gallery_tools",
+      "targetEuId": "eu_L3_ae_case_index",
+      "label": "选择建筑装置和数字空间，核对可见项目后回到六项。",
+      "evidenceRef": "ae.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "button[data-category=\"installation\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "2"
+          },
+          {
+            "selector": "button[data-category=\"digital\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "2"
+          },
+          {
+            "selector": "button[data-category=\"all\"]",
+            "action": "click",
+            "expectAttr": "data-visible-count",
+            "expectAttrValue": "6"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "edge-ae-scroll",
-      "edgeType": "DRIVES_SCROLL_PROGRESS",
-      "sourceEuId": "eu_L1_ae_hero",
-      "targetEuId": "eu_L2_ae_prism_stage",
-      "label": "按文档阅读进度推动棱晶旋转相位",
-      "evidenceRef": "ae-template-source"
+      "edgeId": "edge-ae-open-index",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ae_cmd_trigger",
+      "targetEuId": "eu_L1_ae_dialog",
+      "label": "由顶栏打开速览并聚焦检索字段。",
+      "evidenceRef": "ae.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ae-cmd-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
     },
     {
-      "edgeId": "edge-ae-3d-sync",
-      "edgeType": "SYNCS_3D_PROXY",
-      "sourceEuId": "eu_L2_ae_prism_stage",
-      "targetEuId": "eu_L3_ae_material_panel",
-      "label": "在同一视口坐标系同步舞台代理与材质面板",
-      "evidenceRef": "ae-template-source"
+      "edgeId": "edge-ae-restore-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ae_dialog",
+      "targetEuId": "eu_L2_ae_cmd_trigger",
+      "label": "Escape 将焦点归还顶栏按钮，可立即用 Enter 再次打开速览。",
+      "evidenceRef": "ae.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ae-cmd-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ae-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ae-cmd-trigger:focus",
+            "action": "keypress",
+            "key": "Enter",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ae-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
     "surface": {
-      "ae-bg": {
-        "atomId": "ae-bg",
-        "name": "曜石背景",
+      "ae.token.bg": {
+        "atomId": "ae.token.bg",
+        "name": "图册底色",
         "cssVar": "--ae-bg",
-        "value": "#07090e",
+        "value": "#0a0e15",
         "unit": null,
         "usedBy": [
           "eu_L0_ae_site",
-          "eu_L3_ae_gallery_filter",
-          "eu_L3_ae_brief_form",
-          "eu_L2_ae_cmd_query"
+          "eu_L2_ae_hero",
+          "eu_L2_ae_commission"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-surface": {
-        "atomId": "ae-surface",
-        "name": "展陈表层",
+      "ae.token.surface": {
+        "atomId": "ae.token.surface",
+        "name": "纸面底色",
         "cssVar": "--ae-surface",
-        "value": "#0f131d",
-        "unit": null,
-        "usedBy": [
-          "eu_L3_ae_cmd_trigger",
-          "eu_L2_ae_prism_stage",
-          "eu_L2_ae_material_lab",
-          "eu_L2_ae_case_dialog",
-          "eu_L1_ae_studio_footer",
-          "eu_L1_ae_cmd_dialog",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ae-elevated": {
-        "atomId": "ae-elevated",
-        "name": "抬升交互表层",
-        "cssVar": "--ae-surface-elevated",
-        "value": "#171d2c",
-        "unit": null,
-        "usedBy": [
-          "eu_L4_ae_presets",
-          "eu_L3_ae_gallery_categories",
-          "eu_L3_ae_brief_form",
-          "eu_L2_ae_cmd_results"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "verified",
-          "lineage": {
-            "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
-            ],
-            "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
-            "ruleRevRefs": [
-              "GN-03",
-              "UI-02"
-            ],
-            "baseSnapshotRev": "v35-0001"
-          }
-        }
-      },
-      "ae-border": {
-        "atomId": "ae-border",
-        "name": "冷钢分割线",
-        "cssVar": "--ae-border",
-        "value": "#253047",
+        "value": "#111923",
         "unit": null,
         "usedBy": [
           "eu_L1_ae_nav",
-          "eu_L2_ae_indicators",
-          "eu_L2_ae_prism_stage",
-          "eu_L2_ae_material_lab",
-          "eu_L2_ae_gallery_tools",
-          "eu_L2_ae_case_dialog",
-          "eu_L2_ae_process",
-          "eu_L2_ae_imprint",
-          "eu_L1_ae_cmd_dialog",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L2_ae_sculpture",
+          "eu_L3_ae_material_lab",
+          "eu_L3_ae_gallery_tools",
+          "eu_L3_ae_brief_form",
+          "eu_L1_ae_dialog",
+          "eu_L1_ae_toast"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-ink": {
-        "atomId": "ae-ink",
-        "name": "主要文字",
+      "ae.token.elevated": {
+        "atomId": "ae.token.elevated",
+        "name": "浮层与表单底色",
+        "cssVar": "--ae-elevated",
+        "value": "#192536",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_material_lab",
+          "eu_L4_ae_gpu_mode",
+          "eu_L3_ae_brief_form",
+          "eu_L1_ae_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.ink": {
+        "atomId": "ae.token.ink",
+        "name": "图册正文",
         "cssVar": "--ae-ink",
-        "value": "#f8fafc",
+        "value": "#f2f5f7",
         "unit": null,
         "usedBy": [
           "eu_L0_ae_site",
-          "eu_L1_ae_nav",
-          "eu_L3_ae_scene_legend",
-          "eu_L3_ae_gallery_filter",
-          "eu_L1_ae_cmd_dialog",
-          "eu_L2_ae_case_dialog"
+          "eu_L3_ae_manifesto",
+          "eu_L4_ae_tolerance",
+          "eu_L4_ae_gpu_mode",
+          "eu_L1_ae_dialog",
+          "eu_L1_ae_toast"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-muted": {
-        "atomId": "ae-muted",
-        "name": "次级文字",
-        "cssVar": "--ae-ink-muted",
-        "value": "#94a3b8",
+      "ae.token.muted": {
+        "atomId": "ae.token.muted",
+        "name": "图注与标尺文字",
+        "cssVar": "--ae-muted",
+        "value": "#aebdca",
         "unit": null,
         "usedBy": [
-          "eu_L2_ae_navigation",
-          "eu_L2_ae_manifesto",
-          "eu_L2_ae_indicators",
-          "eu_L2_ae_narrative_progress",
-          "eu_L3_ae_scene_legend",
+          "eu_L1_ae_nav",
+          "eu_L3_ae_manifesto",
+          "eu_L3_ae_indicators",
           "eu_L4_ae_parameters",
-          "eu_L2_ae_case_dialog",
-          "eu_L2_ae_process",
-          "eu_L2_ae_commission",
-          "eu_L2_ae_imprint",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L3_ae_gallery_tools",
+          "eu_L3_ae_process"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-accent": {
-        "atomId": "ae-accent",
-        "name": "钴蓝焦点",
-        "cssVar": "--ae-accent",
-        "value": "#3b82f6",
+      "ae.token.line": {
+        "atomId": "ae.token.line",
+        "name": "分隔与装订线",
+        "cssVar": "--ae-line",
+        "value": "#344355",
         "unit": null,
         "usedBy": [
           "eu_L1_ae_nav",
-          "eu_L2_ae_navigation",
-          "eu_L2_ae_narrative_progress",
-          "eu_L3_ae_scene_legend",
+          "eu_L2_ae_cmd_trigger",
+          "eu_L3_ae_indicators",
+          "eu_L2_ae_sculpture",
+          "eu_L3_ae_material_lab",
+          "eu_L4_ae_gpu_mode",
+          "eu_L2_ae_gallery",
+          "eu_L3_ae_process",
+          "eu_L1_ae_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.accent": {
+        "atomId": "ae.token.accent",
+        "name": "交互标记",
+        "cssVar": "--ae-accent",
+        "value": "#9bc8ff",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ae_nav",
+          "eu_L2_ae_cmd_trigger",
+          "eu_L3_ae_manifesto",
+          "eu_L3_ae_indicators",
           "eu_L4_ae_presets",
           "eu_L4_ae_parameters",
-          "eu_L3_ae_gallery_categories",
-          "eu_L2_ae_process",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L3_ae_gallery_tools",
+          "eu_L4_ae_submission"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-amber": {
-        "atomId": "ae-amber",
-        "name": "矢量状态暖光",
-        "cssVar": "--ae-amber",
-        "value": "#f59e0b",
+      "ae.token.accent-ink": {
+        "atomId": "ae.token.accent-ink",
+        "name": "强调按钮文字",
+        "cssVar": "--ae-accent-ink",
+        "value": "#102032",
         "unit": null,
         "usedBy": [
-          "eu_L3_ae_scene_legend"
+          "eu_L3_ae_manifesto",
+          "eu_L3_ae_brief_form"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.drawing": {
+        "atomId": "ae.token.drawing",
+        "name": "剖面图板",
+        "cssVar": "--ae-drawing",
+        "value": "#101a2a",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_prism_canvas",
+          "eu_L3_ae_case_index"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.trace": {
+        "atomId": "ae.token.trace",
+        "name": "制图银线",
+        "cssVar": "--ae-trace",
+        "value": "#c3dcf3",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_prism_canvas",
+          "eu_L4_ae_presets",
+          "eu_L3_ae_case_index"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.metal": {
+        "atomId": "ae.token.metal",
+        "name": "金属折板",
+        "cssVar": "--ae-metal",
+        "value": "#789ab8",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_prism_canvas",
+          "eu_L4_ae_presets"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.core": {
+        "atomId": "ae.token.core",
+        "name": "芯体反光",
+        "cssVar": "--ae-core",
+        "value": "#e9bb7d",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_prism_canvas",
+          "eu_L4_ae_presets"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "typography": {
-      "ae-sans": {
-        "atomId": "ae-sans",
-        "name": "界面无衬线字体",
-        "cssVar": "--ae-font-sans",
-        "value": "\"Inter\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+      "ae.token.font-display": {
+        "atomId": "ae.token.font-display",
+        "name": "空间标题字族",
+        "cssVar": "--ae-font-display",
+        "value": "\"Inter\", \"Microsoft YaHei\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
-          "eu_L0_ae_site"
+          "eu_L2_ae_hero",
+          "eu_L3_ae_manifesto",
+          "eu_L2_ae_gallery",
+          "eu_L2_ae_commission"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-mono": {
-        "atomId": "ae-mono",
-        "name": "建筑注释等宽字体",
-        "cssVar": "--ae-font-mono",
-        "value": "\"JetBrains Mono\", \"Cascadia Code\", ui-monospace, monospace",
+      "ae.token.font-body": {
+        "atomId": "ae.token.font-body",
+        "name": "建筑图册正文字族",
+        "cssVar": "--ae-font-body",
+        "value": "\"Inter\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
         "unit": null,
         "usedBy": [
-          "eu_L3_ae_cmd_trigger",
-          "eu_L2_ae_manifesto",
-          "eu_L2_ae_section_drawing",
-          "eu_L2_ae_indicators",
-          "eu_L2_ae_narrative_progress",
-          "eu_L2_ae_prism_stage",
-          "eu_L3_ae_scene_legend",
-          "eu_L4_ae_parameters",
-          "eu_L4_ae_gpu_mode",
-          "eu_L2_ae_process",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L0_ae_site",
+          "eu_L4_ae_submission"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.font-mono": {
+        "atomId": "ae.token.font-mono",
+        "name": "标尺与规格字族",
+        "cssVar": "--ae-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, \"Microsoft YaHei\", monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ae_cmd_trigger",
+          "eu_L3_ae_indicators",
+          "eu_L4_ae_tolerance",
+          "eu_L4_ae_parameters",
+          "eu_L3_ae_case_index",
+          "eu_L3_ae_process"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "layout": {
-      "ae-radius": {
-        "atomId": "ae-radius",
-        "name": "展陈圆角",
-        "cssVar": "--ae-radius-md",
-        "value": "12px",
+      "ae.token.gutter": {
+        "atomId": "ae.token.gutter",
+        "name": "图册页边距",
+        "cssVar": "--ae-gutter",
+        "value": "clamp(16px, 4.3vw, 74px)",
         "unit": null,
         "usedBy": [
-          "eu_L2_ae_prism_stage",
-          "eu_L2_ae_material_lab",
-          "eu_L2_ae_case_dialog",
-          "eu_L3_ae_brief_form",
-          "eu_L1_ae_cmd_dialog",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L0_ae_site",
+          "eu_L1_ae_stage",
+          "eu_L2_ae_gallery"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "ae-gap": {
-        "atomId": "ae-gap",
-        "name": "网格基准间距",
+      "ae.token.gap": {
+        "atomId": "ae.token.gap",
+        "name": "栏间距",
         "cssVar": "--ae-gap",
-        "value": "20px",
+        "value": "clamp(16px, 2.2vw, 36px)",
         "unit": null,
         "usedBy": [
-          "eu_L1_ae_stage_section",
-          "eu_L2_ae_material_lab",
-          "eu_L3_ae_material_panel",
-          "eu_L2_ae_gallery_tools",
-          "eu_L2_ae_case_index",
-          "eu_L2_ae_process",
-          "eu_L2_ae_commission",
-          "eu_L2_ae_imprint"
+          "eu_L1_ae_nav",
+          "eu_L1_ae_stage",
+          "eu_L2_ae_hero",
+          "eu_L2_ae_sculpture",
+          "eu_L2_ae_gallery",
+          "eu_L3_ae_case_index",
+          "eu_L2_ae_commission"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.radius": {
+        "atomId": "ae.token.radius",
+        "name": "图板倒圆",
+        "cssVar": "--ae-radius",
+        "value": "4px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ae_sculpture",
+          "eu_L3_ae_material_lab",
+          "eu_L3_ae_gallery_tools",
+          "eu_L3_ae_brief_form",
+          "eu_L1_ae_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "motion": {
-      "ae-silk": {
-        "atomId": "ae-silk",
-        "name": "界面转场曲线",
-        "cssVar": "--ae-motion-silk",
+      "ae.token.ease": {
+        "atomId": "ae.token.ease",
+        "name": "排版重排曲线",
+        "cssVar": "--ae-ease",
         "value": "cubic-bezier(0.22, 1, 0.36, 1)",
         "unit": null,
         "usedBy": [
-          "eu_L3_ae_cmd_trigger",
-          "eu_L3_ae_hero_cta",
-          "eu_L4_ae_presets",
-          "eu_L4_ae_gpu_mode",
-          "eu_L3_ae_gallery_categories",
-          "eu_L3_ae_brief_form",
-          "eu_L4_ae_submission",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L1_ae_stage"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
               "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.token.flip-duration": {
+        "atomId": "ae.token.flip-duration",
+        "name": "章节重排时长",
+        "cssVar": "--ae-flip-duration",
+        "value": "460ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ae_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "spatial3d": {
-      "ae-perspective": {
-        "atomId": "ae-perspective",
-        "name": "案例倾斜透视景深",
-        "cssVar": "--ae-perspective",
-        "value": "960px",
+      "ae.spatial.prism_budget": {
+        "atomId": "ae.spatial.prism_budget",
+        "name": "双核棱晶单次绘制预算",
+        "cssVar": null,
+        "value": {
+          "buffers": 1,
+          "drawCalls": 1,
+          "triangles": 132,
+          "contexts": 1,
+          "maxDriftPx": 0.5
+        },
         "unit": null,
         "usedBy": [
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future"
+          "eu_L3_ae_prism_canvas"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
-              "UI-02"
+              "S3D-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "narrative": {
-      "ae-chapter-order": {
-        "atomId": "ae-chapter-order",
-        "name": "叙事锚点顺序",
+      "ae.narrative.hero_title": {
+        "atomId": "ae.narrative.hero_title",
+        "name": "工作室主标题",
         "cssVar": null,
-        "value": {
-          "ch-01": "overview",
-          "ch-02": "sculpture/material-lab",
-          "ch-03": "projects",
-          "ch-04": "commission"
-        },
+        "value": "Space takes\nshape.",
         "unit": null,
         "usedBy": [
-          "eu_L2_ae_navigation",
-          "eu_L1_ae_hero",
-          "eu_L2_ae_narrative_progress",
-          "eu_L1_ae_stage_section",
-          "eu_L2_ae_material_lab",
-          "eu_L1_ae_gallery",
-          "eu_L1_ae_studio_footer",
-          "eu_L2_ae_cmd_results"
+          "eu_L3_ae_manifesto"
         ],
         "epistemic": {
           "origin": "observed",
-          "validation": "verified",
+          "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html"
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
             ],
             "parentRefs": [],
-            "operatorRef": "kaiwu-v35.flagship-spatial-editorial",
+            "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
               "GN-03",
-              "WB-01"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v35-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ae.narrative.manifesto_summary": {
+        "atomId": "ae.narrative.manifesto_summary",
+        "name": "工作室空间宣言",
+        "cssVar": null,
+        "value": "从第一道截面到最后一束光，设计建筑展陈、场地装置与数字交互空间。",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ae_manifesto"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
     "evidence": {
-      "ae-template-source": {
-        "atomId": "ae-template-source",
+      "ae.evidence.mother": {
+        "atomId": "ae.evidence.mother",
         "sourceRef": "apps/workbench/templates/v34/flagship-spatial-editorial/template.html",
-        "kind": "ast_static",
-      "digest": "sha256:31a07c251a4ba7d901e849089d8150bf7a888a4046a3c7914049cbf16e561583",
+        "kind": "manifest_anchor",
+        "digest": "sha256:7fcb4bb8de339481be64163f9390e91d6f1c2f1a4be0f54092fcede0e3c5f5bc",
         "usedBy": [
           "eu_L0_ae_site",
           "eu_L1_ae_nav",
-          "eu_L2_ae_navigation",
-          "eu_L2_ae_quick_access",
-          "eu_L3_ae_cmd_trigger",
-          "eu_L1_ae_hero",
-          "eu_L2_ae_manifesto",
-          "eu_L3_ae_hero_cta",
-          "eu_L2_ae_section_drawing",
-          "eu_L2_ae_indicators",
-          "eu_L2_ae_narrative_progress",
-          "eu_L1_ae_stage_section",
-          "eu_L2_ae_prism_stage",
-          "eu_L3_ae_prism_fallback",
-          "eu_L3_ae_scene_legend",
-          "eu_L2_ae_material_lab",
-          "eu_L3_ae_material_panel",
+          "eu_L2_ae_cmd_trigger",
+          "eu_L1_ae_stage",
+          "eu_L2_ae_hero",
+          "eu_L3_ae_manifesto",
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_indicators",
+          "eu_L4_ae_tolerance",
+          "eu_L2_ae_sculpture",
+          "eu_L3_ae_prism_canvas",
+          "eu_L3_ae_material_lab",
           "eu_L4_ae_presets",
           "eu_L4_ae_parameters",
           "eu_L4_ae_gpu_mode",
-          "eu_L1_ae_gallery",
-          "eu_L2_ae_gallery_tools",
-          "eu_L3_ae_gallery_categories",
-          "eu_L3_ae_gallery_filter",
-          "eu_L2_ae_case_index",
-          "eu_L3_ae_case_westlake",
-          "eu_L3_ae_case_marina",
-          "eu_L3_ae_case_serpentine",
-          "eu_L3_ae_case_seed",
-          "eu_L3_ae_case_borderless",
-          "eu_L3_ae_case_future",
-          "eu_L2_ae_case_dialog",
-          "eu_L1_ae_studio_footer",
-          "eu_L2_ae_process",
-          "eu_L3_ae_survey",
-          "eu_L3_ae_prototype",
-          "eu_L3_ae_engineer",
-          "eu_L3_ae_deliver",
+          "eu_L2_ae_gallery",
+          "eu_L3_ae_gallery_tools",
+          "eu_L3_ae_case_index",
           "eu_L2_ae_commission",
+          "eu_L3_ae_process",
           "eu_L3_ae_brief_form",
           "eu_L4_ae_submission",
-          "eu_L2_ae_imprint",
-          "eu_L1_ae_cmd_dialog",
-          "eu_L2_ae_cmd_query",
-          "eu_L2_ae_cmd_results"
+          "eu_L1_ae_dialog",
+          "eu_L1_ae_toast"
+        ]
+      },
+      "ae.evidence.spec": {
+        "atomId": "ae.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_05_spatial-dual.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:b90d9ae47a3e6add5306f6204e1a3f7504e2ead5dbc221bf0aa1a97ef5386c5a",
+        "usedBy": [
+          "eu_L0_ae_site",
+          "eu_L1_ae_nav",
+          "eu_L2_ae_cmd_trigger",
+          "eu_L1_ae_stage",
+          "eu_L2_ae_hero",
+          "eu_L3_ae_manifesto",
+          "eu_L3_ae_drawing",
+          "eu_L3_ae_indicators",
+          "eu_L4_ae_tolerance",
+          "eu_L2_ae_sculpture",
+          "eu_L3_ae_prism_canvas",
+          "eu_L3_ae_material_lab",
+          "eu_L4_ae_presets",
+          "eu_L4_ae_parameters",
+          "eu_L4_ae_gpu_mode",
+          "eu_L2_ae_gallery",
+          "eu_L3_ae_gallery_tools",
+          "eu_L3_ae_case_index",
+          "eu_L2_ae_commission",
+          "eu_L3_ae_process",
+          "eu_L3_ae_brief_form",
+          "eu_L4_ae_submission",
+          "eu_L1_ae_dialog",
+          "eu_L1_ae_toast"
         ]
       }
     }
