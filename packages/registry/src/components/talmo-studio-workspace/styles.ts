@@ -376,7 +376,7 @@ const TALMO_BASE_LAYOUT_CSS = `@layer base-layout {
   .tm-empty-board { margin: 0 16px 12px; color: var(--tm-muted); }
 
   .tm-timeline-scroll { max-width: 100%; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--tm-border) transparent; }
-  .tm-timeline { min-width: 660px; display: grid; grid-template-columns: 108px minmax(0, 1fr); }
+  .tm-timeline { min-width: 780px; display: grid; grid-template-columns: 108px minmax(0, 1fr); }
   .tm-timeline-names { position: sticky; left: 0; z-index: 6; min-width: 0; background-color: var(--tm-surface); }
   .tm-timeline-axis, .tm-timeline-name-heading {
     height: 36px;
@@ -386,8 +386,8 @@ const TALMO_BASE_LAYOUT_CSS = `@layer base-layout {
   }
   .tm-timeline-name-heading { display: flex; align-items: flex-end; padding: 0 0 6px 14px; }
   .tm-timeline-tick { position: absolute; bottom: 6px; transform: translateX(-50%); white-space: nowrap; }
-  .tm-timeline-tick:first-child { transform: none; padding-left: 4px; }
-  .tm-timeline-tick:last-of-type { transform: translateX(-100%); padding-right: 4px; }
+  .tm-timeline-tick:first-child { transform: none; padding-left: 2px; }
+  .tm-timeline-tick:last-of-type { transform: translateX(-100%); padding-right: 2px; }
   .tm-timeline-track { min-width: 0; padding-right: 14px; }
   .tm-timeline-plot { position: relative; isolation: isolate; border-right: 1px solid var(--tm-border); }
   .tm-plot-lanes {
