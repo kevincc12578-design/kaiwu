@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 开物 v3.6 旗舰项目语义重做与次世代内容生成（`v36-flagship-semantics-rebirth`）
 
 > **变更 ID**：`v36-flagship-semantics-rebirth`  
-> **状态**：Proposed（待用户审阅拍板）  
+> **状态**：Done（已合入 `master@bf4506c`，12/12 门禁全绿、5 套旗舰 100/100 语义与新旧同屏双人肉眼审图通过，于 2026-12-02 归档）  
 > **目标仓**：`D:\orca库\开物v3.6`（当前基线 `3.6.0-phase2`，完成后规划升级至 `3.6.0-phase3` 并自动 `pnpm bump:version 3.6.0-phase3 --sync`）
 
 ---
