@@ -1,3 +1,5 @@
+import { lstat, readFile, realpath } from 'node:fs/promises';
+import path from 'node:path';
 import {
   ScopedProofWitnessSchema, type EUContractGraph, type ScopedProofWitness, type VisualReviewRecord,
 } from '@kaiwu/core-contracts';
@@ -9,8 +11,29 @@ import { createVisualDomainPack } from '@kaiwu/domain-visual';
 import { createWebDomainPack } from '@kaiwu/domain-web';
 import { computeVisualContractHash, createKernel, verifyWitness, type KernelEngine } from '@kaiwu/kernel';
 import { createNodeSigningHooks, type NodeRevisionStore, type ReAdjudicate } from '@kaiwu/kernel/node-store';
+import { KaiwuRuntimeError } from './runtime.js';
+import { WitnessBundleSchema } from './templates-support.js';
 
 type Snapshot = { contract: EUContractGraph; witness: ScopedProofWitness | null };
+
+export async function readWitnessBundleFile(bundlePath: string) {
+  function assertLocal(filename: string) {
+    if (process.platform === 'win32' && /^[\\/]{2}/.test(filename)) {
+      throw new Error('Expected a local file.');
+    }
+  }
+  try {
+    assertLocal(bundlePath);
+    const filename = path.resolve(bundlePath);
+    if (!(await lstat(filename)).isFile()) throw new Error('Expected a regular file.');
+    const resolved = await realpath(filename);
+    assertLocal(resolved);
+    return WitnessBundleSchema.parse(JSON.parse(await readFile(resolved, 'utf8')));
+  } catch (error) {
+    throw new KaiwuRuntimeError('INVALID_WITNESS_BUNDLE', 'Expected a local JSON file containing a Witness bundle.',
+      error instanceof Error ? error.message : undefined);
+  }
+}
 
 export function createWitnessKernel() {
   return createKernel([
@@ -74,7 +97,10 @@ export function createWitnessAuthority(kernel: KernelEngine, trustRootOverride?:
 
   return {
     trustRootDir,
-    getKeyId: () => ensureTrustRoot(trustRootDir).keyId,
+    getKeyId(initialize = true) {
+      if (!initialize) return readTrustRootPublicKey(trustRootDir).keyId;
+      return ensureTrustRoot(trustRootDir).keyId;
+    },
     admit,
     verify,
     readVerified,

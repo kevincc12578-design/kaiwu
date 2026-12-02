@@ -1,20 +1,42 @@
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  FalsificationTargetSchema, ScopedProofWitnessSchema, hashCanonical, type EUContractGraph, type RuntimeObservation,
+  FalsificationTargetSchema, KAIWU_VERSION, ScopedProofWitnessSchema, hashCanonical, type EUContractGraph, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { describe, expect, it } from 'vitest';
 import * as kaiwu from '../src/index.js';
+import { createLiveKaiwuRuntimeDeps } from '../src/live-runtime.js';
+import { createMcpPatchCircuit } from '../src/scoped-patch.js';
 
 const tools = [
   'kaiwu_artifact_export', 'kaiwu_assumptions_manage', 'kaiwu_contract_lift',
-  'kaiwu_contract_patch', 'kaiwu_registry_search', 'kaiwu_verify_run',
+  'kaiwu_contract_patch', 'kaiwu_project_inspect', 'kaiwu_registry_search', 'kaiwu_templates_list',
+  'kaiwu_verify_run', 'kaiwu_visual_review_signoff', 'kaiwu_witness_verify',
 ];
+
+const templatesRoot = fileURLToPath(new URL('../../../apps/workbench/templates/v34', import.meta.url));
+const talmoId = 'flagship-talmo-studio';
+const veltrixId = 'flagship-veltrix-revenue';
+const noPermissions = { preview: false, stagingShare: false, productionExport: false };
+
+async function withTemplateRuntime(run: (runtime: kaiwu.KaiwuRuntimeDeps, scratch: string) => Promise<void>) {
+  const scratch = await mkdtemp(join(tmpdir(), 'kaiwu-live-mcp-'));
+  try {
+    const trustRootDir = join(scratch, 'trust');
+    await mkdir(trustRootDir);
+    // The signing key ID hashes the PEM bytes. Normalize Git's Windows checkout line endings.
+    const publicKey = await readFile(new URL('./fixtures/template-verifier-public.pem', import.meta.url), 'utf8');
+    await writeFile(join(trustRootDir, 'verifier-public.pem'), publicKey.replaceAll('\r\n', '\n'));
+    await run(createLiveKaiwuRuntimeDeps({ dataDir: join(scratch, 'projects'), trustRootDir, templatesRoot }), scratch);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
 
 const component = {
   id: '@kaiwu/metrics', slug: 'metrics', name: 'Metrics', version: '3.5.0', category: 'primitives',
@@ -53,7 +75,7 @@ function readWitness(observation: RuntimeObservation) {
 }
 
 describe('Kaiwu MCP protocol', () => {
-  it('advertises six typed tools and queries an injected registry over actual stdio', async () => {
+  it('advertises ten typed tools and queries an injected registry over actual stdio', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'kaiwu-mcp-'));
     const runtime = join(scratch, 'runtime.mjs');
     await writeFile(runtime, 'export default { registrySearch: ({ query }) => ({ components: query === "metrics" ? ' +
@@ -68,7 +90,11 @@ describe('Kaiwu MCP protocol', () => {
     try {
       await client.connect(transport);
       const { tools: definitions } = await client.listTools();
-      expect(definitions.map(({ name }) => name).sort()).toEqual(tools);
+      expect(kaiwu.KAIWU_MCP_TOOL_NAMES).toEqual(tools);
+      expect(definitions.map(({ name }) => name).sort()).toEqual(kaiwu.KAIWU_MCP_TOOL_NAMES);
+      expect(definitions.filter(({ annotations }) => annotations?.readOnlyHint).map(({ name }) => name).sort()).toEqual([
+        'kaiwu_project_inspect', 'kaiwu_registry_search', 'kaiwu_templates_list', 'kaiwu_witness_verify',
+      ]);
       for (const definition of definitions) {
         expect(Object.keys(definition.inputSchema.properties ?? {}).length).toBeGreaterThan(0);
       }
@@ -89,6 +115,10 @@ describe('Kaiwu MCP protocol', () => {
         queries.push(query);
         return { components: [], recipes: [] };
       },
+      templatesList() { throw new Error('Unexpected templates list dispatch'); },
+      projectInspect() { throw new Error('Unexpected project inspect dispatch'); },
+      witnessVerify() { throw new Error('Unexpected witness verify dispatch'); },
+      visualReviewSignoff() { throw new Error('Unexpected visual signoff dispatch'); },
     }));
     try {
       await server.connect(serverTransport);
@@ -101,6 +131,12 @@ describe('Kaiwu MCP protocol', () => {
         ['kaiwu_verify_run', { projectId: 'project', artifactDir: '.' }],
         ['kaiwu_assumptions_manage', { projectId: 'project', expectedRevision: 'r1', action: 'approve' }],
         ['kaiwu_assumptions_manage', { projectId: 'project', expectedRevision: 'r1', action: 'confirm' }],
+        ['kaiwu_templates_list', { format: 'v36-html' }],
+        ['kaiwu_project_inspect', { projectId: '../project' }],
+        ['kaiwu_witness_verify', { bundlePath: 'proof.json', contract: graph }],
+        ['kaiwu_witness_verify', { contract: graph }],
+        ['kaiwu_visual_review_signoff', { projectId: graph.projectId, reviewer: 'Reviewer', decision: 'pending', shotsChecked: [] }],
+        ['kaiwu_visual_review_signoff', { projectId: graph.projectId, reviewer: 'Reviewer', decision: 'approved', shotsChecked: '390_mobile' }],
       ];
       for (const [name, args] of invalidCalls) {
         const result = await client.callTool({ name, arguments: args });
@@ -118,19 +154,71 @@ describe('Kaiwu MCP protocol', () => {
     }
   });
 
+  it('dispatches the four new tools and validates their structured responses', async () => {
+    await withTemplateRuntime(async (runtime) => {
+      const client = new Client({ name: 'test-client', version: '1.0.0' });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      const bundlePath = join(templatesRoot, talmoId, 'witness.json');
+      const { witness } = JSON.parse(await readFile(bundlePath, 'utf8'));
+      const server = kaiwu.createKaiwuMcpServer(kaiwu.createKaiwuRuntimeDeps({
+        ...runtime,
+        async visualReviewSignoff(input) {
+          expect(input).toEqual({ projectId: talmoId, reviewer: 'Reviewer', decision: 'approved', shotsChecked: ['390_mobile'] });
+          return {
+            visualReview: {
+              reviewId: 'review-1', reviewer: input.reviewer, status: 'SIGNED_OFF', reviewedAt: '2026-12-02T00:00:00.000Z',
+              notes: '', decision: input.decision, shotsChecked: input.shotsChecked, artifactHash: witness.artifactHash,
+              visualContractHash: witness.visualContractHash,
+            },
+            admission: witness.admission,
+            witness,
+            witnessVerifiedOffline: true,
+            permissions: witness.permissions,
+          };
+        },
+      }));
+      try {
+        await server.connect(serverTransport);
+        await client.connect(clientTransport);
+        const listed = await client.callTool({ name: 'kaiwu_templates_list', arguments: { format: 'v36-dual' } });
+        expect(listed.structuredContent).toMatchObject({ version: KAIWU_VERSION, templates: [
+          { projectId: veltrixId }, { projectId: talmoId },
+        ] });
+        const project = await client.callTool({ name: 'kaiwu_project_inspect', arguments: { projectId: talmoId } });
+        expect(project.structuredContent).toMatchObject({ projectId: talmoId, source: 'template', witnessVerifiedOffline: true });
+        const verified = await client.callTool({ name: 'kaiwu_witness_verify', arguments: { bundlePath } });
+        expect(verified.structuredContent).toMatchObject({ ok: true, witnessId: witness.witnessId, errors: [] });
+        const reviewed = await client.callTool({
+          name: 'kaiwu_visual_review_signoff',
+          arguments: { projectId: talmoId, reviewer: 'Reviewer', decision: 'approved', shotsChecked: ['390_mobile'] },
+        });
+        expect(reviewed.structuredContent).toMatchObject({
+          visualReview: { status: 'SIGNED_OFF', reviewer: 'Reviewer', shotsChecked: ['390_mobile'] },
+          witnessVerifiedOffline: true,
+        });
+      } finally {
+        await client.close();
+        await server.close();
+      }
+    });
+  });
+
   it('composes a verifier with the kernel admission port and transports all five attribution targets', async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'test-client', version: '1.0.0' });
     const server = kaiwu.createKaiwuMcpServer(kaiwu.createKaiwuRuntimeDeps({
       verifyRun: kaiwu.createVerifyRun({
         resolveProject(input) {
-          expect(input).toEqual({ projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36' });
+          expect(input).toEqual({
+            projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36', shotsDir: 'screenshots',
+          });
           return { contract: graph, artifactDir: 'fixture', artifactHash: 'sha256:compiled' };
         },
         verifier: {
           async runIsolated(input) {
             expect(input.artifactDir).toBe('fixture');
             expect(input.sourceDir).toBe('fixture');
+            expect(input.shotsDir).toBe('screenshots');
             return {
               schemaVersion: '3.5.0', observationId: 'o1', observedAt: 'test', verifierRev: 'test-r1',
               contractHash: hashCanonical(input.contract), artifactHash: input.artifactHash,
@@ -153,7 +241,8 @@ describe('Kaiwu MCP protocol', () => {
       await server.connect(serverTransport);
       await client.connect(clientTransport);
       const result = await client.callTool({
-        name: 'kaiwu_verify_run', arguments: { projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36' },
+        name: 'kaiwu_verify_run',
+        arguments: { projectId: 'sample-project', forceRebuild: true, policyId: 'flagship_strict_v36', shotsDir: 'screenshots' },
       });
       expect(result.structuredContent).toMatchObject({
         contractHash: hashCanonical(graph), artifactHash: 'sha256:compiled', admission: 'BLOCKED',
@@ -188,6 +277,122 @@ describe('Kaiwu MCP protocol', () => {
   });
 });
 
+describe('Kaiwu live runtime', () => {
+  it('lists the single-source catalog and filters its two dual templates', async () => {
+    await withTemplateRuntime(async (runtime) => {
+      const catalog = await runtime.templatesList({});
+      expect(catalog).toMatchObject({ version: KAIWU_VERSION, totalCount: 32 });
+      expect(catalog.templates).toHaveLength(32);
+      const dual = await runtime.templatesList({ format: 'v36-dual', tier: 'original_flagship', primaryBranch: 'APP_WORKBENCH' });
+      expect(dual.templates.map(({ projectId }) => projectId)).toEqual([veltrixId, talmoId]);
+      const search = await runtime.templatesList({ query: 'TaLmO' });
+      expect(search.templates.map(({ projectId }) => projectId)).toEqual([talmoId]);
+    });
+  });
+
+  it('handles a missing templates root and rejects a malformed manifest when one exists', async () => {
+    await withTemplateRuntime(async (_runtime, scratch) => {
+      const emptyRoot = join(scratch, 'empty-templates');
+      const empty = createLiveKaiwuRuntimeDeps({ templatesRoot: emptyRoot });
+      expect(await empty.templatesList({})).toEqual({ version: KAIWU_VERSION, totalCount: 0, templates: [] });
+      await mkdir(emptyRoot);
+      await writeFile(join(emptyRoot, 'manifest.json'), '{"schemaVersion":"3.6.0","count":1,"templates":[]}');
+      await expect(async () => empty.templatesList({})).rejects.toThrow(/manifest/i);
+    });
+  });
+
+  it.each([talmoId, veltrixId])('inspects and verifies the bundled proof for %s without mounting it', async (projectId) => {
+    await withTemplateRuntime(async (runtime, scratch) => {
+      const { contract, witness } = JSON.parse(await readFile(join(templatesRoot, projectId, 'witness.json'), 'utf8'));
+      const result = await runtime.projectInspect({ projectId });
+      expect(result).toMatchObject({
+        version: KAIWU_VERSION, projectId, revision: contract.revision, source: 'template', format: 'v36-dual',
+        activeDomains: contract.activeDomains, contentDigest: expect.stringMatching(/^sha256:[a-f0-9]{64}$/),
+        witnessVerifiedOffline: true, permissions: witness.permissions, latestWitness: { witnessId: witness.witnessId },
+        capabilities: { registryCount: 20, supportsScopedCssPatch: true, supportsVisualReviewSignoff: true },
+      });
+      await expect(access(join(scratch, 'projects'))).rejects.toMatchObject({ code: 'ENOENT' });
+    });
+  });
+
+  it('checks the real bundle and rejects a one-character signature change, using only a public key', async () => {
+    await withTemplateRuntime(async (runtime, scratch) => {
+      const bundlePath = join(templatesRoot, talmoId, 'witness.json');
+      const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
+      const { signature } = bundle.witness.witnessAttestation;
+      expect(await runtime.witnessVerify({ bundlePath })).toEqual({
+        ok: true, trustRootKeyId: '80da72038b31e779', witnessId: bundle.witness.witnessId,
+        admission: bundle.witness.admission, permissions: bundle.witness.permissions, errors: [],
+      });
+      bundle.witness.witnessAttestation.signature = (signature[0] === 'A' ? 'B' : 'A') + signature.slice(1);
+      const tampered = await runtime.witnessVerify({
+        witness: bundle.witness, contract: bundle.contract, observation: bundle.observation, artifactHash: bundle.artifactHash,
+      });
+      expect(tampered).toMatchObject({
+        ok: false, admission: 'BLOCKED', permissions: noPermissions,
+        errors: [expect.objectContaining({ code: 'INVALID_WITNESS_SIGNATURE' })],
+      });
+      await expect(access(join(scratch, 'trust', 'verifier-private.pem'))).rejects.toMatchObject({ code: 'ENOENT' });
+    });
+  });
+
+  it('mounts a built-in template and rejects forbidden scoped CSS without publishing a new revision', async () => {
+    await withTemplateRuntime(async (runtime) => {
+      const { revision } = await runtime.projectInspect({ projectId: veltrixId });
+      const targetEuId = 'eu_L2_vx_kpi_primary';
+      await expect(runtime.contractPatch({
+        projectId: veltrixId, expectedBaseRevision: revision, writeSet: [targetEuId], impactRefs: [],
+        advisoryReferences: [], nodePatches: [], atomPatches: [], actorRole: 'patch_agent', edgePatches: [],
+        stylePatches: [{ targetEuId, css: ':root { color: red; }' }],
+      })).rejects.toMatchObject({ code: 'STYLE_PATCH_FORBIDDEN' });
+      expect(await runtime.projectInspect({ projectId: veltrixId })).toMatchObject({
+        source: 'stored', revision, witnessVerifiedOffline: true,
+      });
+    });
+  });
+
+  it('preserves the authored legacy HTML when applying a scoped style', async () => {
+    await withTemplateRuntime(async (runtime) => {
+      const projectId = 'v34-haven-admin';
+      const { revision } = await runtime.projectInspect({ projectId });
+      const targetEuId = 'eu_L1_hv_stage';
+      const patched = await runtime.contractPatch({
+        projectId, expectedBaseRevision: revision, writeSet: [targetEuId], impactRefs: [],
+        advisoryReferences: [], nodePatches: [], atomPatches: [], actorRole: 'patch_agent', edgePatches: [],
+        stylePatches: [{ targetEuId, css: ':scope { outline: 3px solid rgb(4, 5, 6); }' }],
+      });
+      expect(patched).toMatchObject({ scopedPatchDigest: expect.stringMatching(/^sha256:/) });
+      expect(await runtime.projectInspect({ projectId })).toMatchObject({
+        source: 'stored', format: 'legacy-html', revision: patched.nextRevision,
+      });
+      const { files: [file] } = await runtime.artifactExport({ projectId, target: 'single-file-html' });
+      expect(file?.content).toContain('Haven Glass Admin Workspace');
+      expect(file?.content).toContain('@scope ([data-eu-id="eu_L1_hv_stage"])');
+    });
+  });
+});
+
+describe('Kaiwu patch circuit', () => {
+  it('halts after three different failures and isolates each base revision', async () => {
+    const { witness, contract } = JSON.parse(await readFile(join(templatesRoot, veltrixId, 'witness.json'), 'utf8'));
+    const circuit = createMcpPatchCircuit();
+    const error = new kaiwu.KaiwuRuntimeError('LOCKED_GEOMETRY_DRIFT', 'Locked EU drift detected.');
+    for (const [index, viewport] of ['1440x900', '768x1024', '390x844'].entries()) {
+      const revision = `rejected-${index}`;
+      const attempt = () => circuit.fail(contract, {
+        revision, contract: { ...contract, revision }, witness, extraErrorCodes: [`LOCKED_RECT_DRIFT:${viewport}`],
+      }, error);
+      expect(attempt).toThrow(expect.objectContaining({
+        code: index === 2 ? 'CIRCUIT_BREAKER_MAX_ROUNDS' : 'LOCKED_GEOMETRY_DRIFT',
+      }));
+    }
+    expect(() => circuit.check({ ...contract, revision: 'other-revision' })).not.toThrow();
+    expect(() => circuit.check(contract)).toThrow(expect.objectContaining({ code: 'CIRCUIT_BREAKER_MAX_ROUNDS' }));
+    circuit.clear(contract.projectId, contract.revision);
+    expect(() => circuit.check(contract)).not.toThrow();
+  });
+});
+
 describe('Kaiwu CLI', () => {
   it('routes list and add commands and passes a validated local snapshot to verification', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'kaiwu-cli-'));
@@ -199,6 +404,7 @@ describe('Kaiwu CLI', () => {
       await writeFile(contractPath, JSON.stringify(graph));
       const deps = kaiwu.createKaiwuRuntimeDeps({
         registrySearch: () => ({ components: [], recipes: [] }),
+        templatesList: () => ({ version: KAIWU_VERSION, totalCount: 0, templates: [] }),
         async installComponents({ componentIds, outDir }) {
           const path = join(outDir, 'component.txt');
           await writeFile(path, componentIds.join('\n'));
@@ -221,6 +427,7 @@ describe('Kaiwu CLI', () => {
       await kaiwu.runKaiwuCli(['add', 'metrics', '--out', scratch], deps, write);
       await kaiwu.runKaiwuCli(['verify', '--contract', contractPath, '--artifact', scratch, '--source', sourceDir], deps, write);
       await kaiwu.runKaiwuCli(['verify', '--contract', contractPath, '--artifact', scratch], deps, write);
+      await kaiwu.runKaiwuCli(['templates', 'list'], deps, write);
       expect(verificationInputs).toEqual([
         { contract: graph, artifactDir: scratch, sourceDir },
         { contract: graph, artifactDir: scratch, sourceDir: scratch },
@@ -230,6 +437,7 @@ describe('Kaiwu CLI', () => {
       expect(outputs[0]).toEqual({ components: [], recipes: [] });
       expect(outputs[1]).toMatchObject({ npmDependencies: ['react'] });
       expect(outputs[2]).toMatchObject({ artifactHash: 'sha256:local', projectId: 'sample-project' });
+      expect(outputs[4]).toEqual({ version: KAIWU_VERSION, totalCount: 0, templates: [] });
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }

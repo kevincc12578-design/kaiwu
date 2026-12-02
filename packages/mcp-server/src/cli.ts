@@ -6,6 +6,7 @@ import type { KaiwuRuntimeDeps } from './runtime.js';
 
 const usage = [
   'kaiwu registry list',
+  'kaiwu templates list',
   'kaiwu add <slug> --out <dir>',
   'kaiwu verify --contract <file> --artifact <dir> [--source <dir>]',
   'kaiwu mcp',
@@ -43,6 +44,10 @@ export async function runKaiwuCli(
     case 'registry':
       if (rest.length !== 1 || rest[0] !== 'list') break;
       print(await deps.registrySearch({}));
+      return;
+    case 'templates':
+      if (rest.length !== 1 || rest[0] !== 'list') break;
+      print(await deps.templatesList({}));
       return;
     case 'add': {
       const [slug, ...flags] = rest;
