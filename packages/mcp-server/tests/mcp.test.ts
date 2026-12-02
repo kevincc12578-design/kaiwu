@@ -391,9 +391,9 @@ describe('Kaiwu live runtime', () => {
 
   it('preserves the authored legacy HTML when applying a scoped style', async () => {
     await withTemplateRuntime(async (runtime) => {
-      const projectId = 'v34-haven-admin';
+      const projectId = 'v34-amie-collab';
       const { revision } = await runtime.projectInspect({ projectId });
-      const targetEuId = 'eu_L1_hv_stage';
+      const targetEuId = 'eu_L1_am_stage';
       const patched = await runtime.contractPatch({
         projectId, expectedBaseRevision: revision, writeSet: [targetEuId], impactRefs: [],
         advisoryReferences: [], nodePatches: [], atomPatches: [], actorRole: 'patch_agent', edgePatches: [],
@@ -405,8 +405,8 @@ describe('Kaiwu live runtime', () => {
         semanticHealth: { ok: true, issues: expect.arrayContaining([expect.objectContaining({ severity: 'warning' })]) },
       });
       const { files: [file] } = await runtime.artifactExport({ projectId, target: 'single-file-html' });
-      expect(file?.content).toContain('Haven Glass Admin Workspace');
-      expect(file?.content).toContain('@scope ([data-eu-id="eu_L1_hv_stage"])');
+      expect(file?.content).toContain('Amie — Joyful AI Notes &amp; Planner');
+      expect(file?.content).toContain('@scope ([data-eu-id="eu_L1_am_stage"])');
     });
   });
 });
