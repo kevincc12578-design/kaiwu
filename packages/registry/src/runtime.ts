@@ -240,11 +240,37 @@ export * from './components/nogood-brutal-site/nogood-theme.js';
 export * from './components/nogood-brutal-site/nogood-data.js';
 export * from './components/fluxbeam-kinetix-workspace/fluxbeam-theme.js';
 export * from './components/fluxbeam-kinetix-workspace/fluxbeam-data.js';
-export * from './components/data-charts-gallery/data-charts-theme.js';
-export * from './components/data-charts-gallery/data-charts-data.js';
-export * from './components/live-activities-wall/live-activities-theme.js';
-export * from './components/live-activities-wall/live-activities-data.js';
-// Both themes define the same palette and layout helpers.
+export {
+  DATA_CHARTS_THEME_CSS, DATA_CHARTS_TOKENS,
+  LAYOUTS as DATA_CHARTS_LAYOUTS, PALETTES as DATA_CHARTS_PALETTES, PALETTE_IDS as DATA_CHARTS_PALETTE_IDS,
+  isLayout as isDataChartsLayout, isPalette as isDataChartsPalette,
+  type Layout as DataChartsLayout, type Palette as DataChartsPalette,
+} from './components/data-charts-gallery/data-charts-theme.js';
+export {
+  NARRATIVE as DATA_CHARTS_NARRATIVE, HOURS as DATA_CHARTS_HOURS, TOTAL as DATA_CHARTS_TOTAL, PEAK as DATA_CHARTS_PEAK,
+  thousands as formatDataChartsThousands, CONTOUR_VERTICES, AUTO_INTERVAL_MS,
+  FAMILIES as DATA_CHARTS_FAMILIES, FAMILY_IDS as DATA_CHARTS_FAMILY_IDS, FILTERS as DATA_CHARTS_FILTERS,
+  CHARTS as DATA_CHARTS_LIST, chartSpec,
+  type Family as DataChartsFamily, type Category as DataChartsCategory, type Chart as DataChartsItem, type ChartKey,
+} from './components/data-charts-gallery/data-charts-data.js';
+export {
+  LIVE_ACTIVITIES_THEME_CSS, LIVE_ACTIVITIES_TOKENS,
+  LAYOUTS as LIVE_ACTIVITIES_LAYOUTS, PALETTES as LIVE_ACTIVITIES_PALETTES, PALETTE_IDS as LIVE_ACTIVITIES_PALETTE_IDS,
+  isLayout as isLiveActivitiesLayout, isPalette as isLiveActivitiesPalette,
+  type Layout as LiveActivitiesLayout, type Palette as LiveActivitiesPalette,
+} from './components/live-activities-wall/live-activities-theme.js';
+export {
+  NARRATIVE as LIVE_ACTIVITIES_NARRATIVE, FAMILIES as LIVE_ACTIVITIES_FAMILIES, FAMILY_IDS as LIVE_ACTIVITIES_FAMILY_IDS,
+  FILTERS as LIVE_ACTIVITIES_FILTERS, ACTIVITIES as LIVE_ACTIVITIES_LIST, TRACKS as LIVE_ACTIVITIES_TRACKS,
+  ORDER as LIVE_ACTIVITIES_ORDER, STOPS as LIVE_ACTIVITIES_STOPS, CADENCE as LIVE_ACTIVITIES_CADENCE,
+  RAIN as LIVE_ACTIVITIES_RAIN, INITIAL as LIVE_ACTIVITIES_INITIAL, mmss as formatLiveActivityMmss,
+  changeTrack as changeLiveActivityTrack, advance as advanceLiveActivityTelemetry,
+  flightFraction, rideFraction, readings as liveActivityReadings, pills as liveActivityPills, snapshot as liveActivitySnapshot,
+  type Family as LiveActivitiesFamily, type Category as LiveActivitiesCategory, type Activity as LiveActivityItem,
+  type Telemetry as LiveActivitiesTelemetry,
+} from './components/live-activities-wall/live-activities-data.js';
+// Disambiguate shared helper exports across self-contained shell themes and data modules.
+export type { Route } from './components/kinetix-compute-studio/kinetix-data.js';
 export { PALETTE_IDS, LAYOUT_IDS, PALETTES, isPalette, isLayout } from './components/kinetix-compute-studio/kinetix-theme.js';
 export {
   PALETTE_IDS as UI_MOMENTS_PALETTE_IDS, LAYOUT_IDS as UI_MOMENTS_LAYOUT_IDS, PALETTES as UI_MOMENTS_PALETTES,
