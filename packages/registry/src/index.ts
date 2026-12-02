@@ -15,6 +15,13 @@ const ENGINE_PACKAGE_TARGETS: Readonly<Record<string, { relFile: string; sourceS
   },
 };
 
+const SEMANTIC_PAYLOAD_TYPE_TARGET = {
+  relFile: 'lib/semantic-content-payload.ts',
+  sourceSubpath: '../../core-contracts/src/semantic-content-payload.ts',
+};
+const SEMANTIC_TYPE_IMPORT_REGEX =
+  /(^[ \t]*import\s+(?:type\s+\{\s*|\{\s*type\s+)SemanticContentPayload(?:\s+as\s+[\w$]+)?\s*,?\s*\}\s+from\s*)(['"])@kaiwu\/core-contracts\2/gm;
+
 function extractInternalImports(source: string): string[] {
   const matches = new Set<string>();
   const regex = /(?:from|import)\s+['"][^'"]*?internal\/([a-zA-Z0-9_-]+)(?:\.(?:js|ts))?['"]/g;
@@ -189,6 +196,33 @@ export async function getComponentSourceFiles(
       );
       fileMap.set(filePath, rewritten);
     }
+  }
+
+  // Inline SemanticContentPayload type-only imports so installed component sources have zero @kaiwu/* imports.
+  let usesSemanticPayloadType = false;
+  for (const [filePath, content] of Array.from(fileMap.entries())) {
+    if (!filePath.endsWith('.ts') && !filePath.endsWith('.tsx')) continue;
+    if (filePath.endsWith('/manifest.ts')) continue;
+    const rewritten = content.replace(
+      SEMANTIC_TYPE_IMPORT_REGEX,
+      (_full, prefix: string, quote: string) => {
+        usesSemanticPayloadType = true;
+        const jsTarget = SEMANTIC_PAYLOAD_TYPE_TARGET.relFile.replace(/\.ts$/, '.js');
+        let rel = path.posix.relative(path.posix.dirname(filePath), jsTarget);
+        if (!rel.startsWith('.')) {
+          rel = `./${rel}`;
+        }
+        return `${prefix}${quote}${rel}${quote}`;
+      },
+    );
+    if (rewritten !== content) {
+      fileMap.set(filePath, rewritten);
+    }
+  }
+  if (usesSemanticPayloadType) {
+    const payloadAbsPath = path.resolve(srcDir, SEMANTIC_PAYLOAD_TYPE_TARGET.sourceSubpath);
+    const payloadContent = await readFile(payloadAbsPath, 'utf8');
+    fileMap.set(SEMANTIC_PAYLOAD_TYPE_TARGET.relFile, payloadContent);
   }
 
   return Array.from(fileMap.entries())

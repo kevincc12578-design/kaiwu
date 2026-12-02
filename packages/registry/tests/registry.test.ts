@@ -11,9 +11,18 @@ import {
   ART_DIRECTION_RECIPES,
   COMPONENT_EXPORTS,
   DependencyGanttBoard,
+  EDITH_STYLES_CSS,
+  EDITH_TOKENS_REQUIRED,
+  EdithSwarmMonitor,
   ExactGlyphReel,
   IndustrialKineticLoaders,
+  KINETIC_GALLERY_TOKENS_REQUIRED,
+  KINETIC_LOADERS_GALLERY_STYLES_CSS,
   KINETIC_LOADER_MODELS,
+  KineticLoadersGallery,
+  QUADRUPOLE_STYLES_CSS,
+  QUADRUPOLE_TOKENS_REQUIRED,
+  QuadrupoleFieldStage,
   REGISTRY_MANIFESTS,
   RoundedStackedBars,
   SELF_CONTAINED_SHELL_IDS,
@@ -75,6 +84,70 @@ const EXPECTED_IDS = [
   '@kaiwu/industrial-kinetic-loaders',
   '@kaiwu/single-pass-webgl2-stage',
   '@kaiwu/talmo-studio-workspace',
+  '@kaiwu/edith-swarm-monitor',
+  '@kaiwu/quadrupole-field-stage',
+  '@kaiwu/kinetic-loaders-gallery',
+] as const;
+
+const EDITH_EU_IDS = [
+  'eu_L0_ed_monitor',
+  'eu_L1_ed_topbar',
+  'eu_L2_ed_brand',
+  'eu_L2_ed_view_tabs',
+  'eu_L2_ed_search',
+  'eu_L2_ed_stream_toggle',
+  'eu_L2_ed_inspect_btn',
+  'eu_L1_ed_stage',
+  'eu_L2_ed_channel_panel',
+  'eu_L2_ed_channel_filter',
+  'eu_L2_ed_channel_list',
+  'eu_L2_ed_primary_stage',
+  'eu_L2_ed_trace_feed',
+  'eu_L2_ed_metrics_dock',
+  'eu_L2_ed_telemetry_reel',
+  'eu_L1_ed_footer',
+  'eu_L1_ed_inspector',
+] as const;
+
+const QUADRUPOLE_EU_IDS = [
+  'eu_L0_qp_site',
+  'eu_L1_qp_hud',
+  'eu_L2_qp_brand',
+  'eu_L2_qp_tier_toggle',
+  'eu_L2_qp_theme_toggle',
+  'eu_L2_qp_spec_trigger',
+  'eu_L1_qp_main',
+  'eu_L2_qp_webgl_stage',
+  'eu_L2_qp_fallback_stage',
+  'eu_L2_qp_ch_hero',
+  'eu_L3_qp_hero_aperture',
+  'eu_L2_qp_ch_tuning',
+  'eu_L3_qp_tuning_console',
+  'eu_L3_qp_preset_readout',
+  'eu_L2_qp_ch_proxy',
+  'eu_L3_qp_proxy_viewport',
+  'eu_L3_qp_flux_reel',
+  'eu_L2_qp_ch_monograph',
+  'eu_L3_qp_spec_matrix',
+  'eu_L1_qp_spec_dialog',
+] as const;
+
+const KINETIC_GALLERY_EU_IDS = [
+  'eu_L0_kl_gallery',
+  'eu_L1_kl_header',
+  'eu_L2_kl_brand',
+  'eu_L2_kl_layout_tabs',
+  'eu_L2_kl_theme_btn',
+  'eu_L1_kl_clockbar',
+  'eu_L2_kl_category_filter',
+  'eu_L2_kl_speed_control',
+  'eu_L2_kl_still_toggle',
+  'eu_L1_kl_catalog',
+  'eu_L2_kl_group_mechanics',
+  'eu_L2_kl_group_dynamics',
+  'eu_L2_kl_group_signals',
+  'eu_L1_kl_footer',
+  'eu_L1_kl_inspector',
 ] as const;
 
 const VELTRIX_EU_IDS = [
@@ -137,10 +210,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 20 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(20);
+  it('registers all 23 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(23);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(20);
+    expect(new Set(ids).size).toBe(23);
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
       const manifest = getComponentManifest(expectedId);
@@ -182,7 +255,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 20 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 23 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -201,13 +274,19 @@ describe('@kaiwu/registry', () => {
     }
   });
 
-  it('exports generalized shell style bundles and self-contained shell metadata for Veltrix and Talmo', () => {
+  it('exports generalized shell style bundles and self-contained shell metadata for all 5 v36-dual flagships', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
-    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(2);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/edith-swarm-monitor')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/quadrupole-field-stage')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/kinetic-loaders-gallery')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(5);
 
     expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
     expect(SHELL_STYLE_BUNDLES['@kaiwu/talmo-studio-workspace']).toBe(TALMO_STYLES_CSS);
+    expect(SHELL_STYLE_BUNDLES['@kaiwu/edith-swarm-monitor']).toBe(EDITH_STYLES_CSS);
+    expect(SHELL_STYLE_BUNDLES['@kaiwu/quadrupole-field-stage']).toBe(QUADRUPOLE_STYLES_CSS);
+    expect(SHELL_STYLE_BUNDLES['@kaiwu/kinetic-loaders-gallery']).toBe(KINETIC_LOADERS_GALLERY_STYLES_CSS);
 
     const vxBundle = getShellStyleBundle('veltrix-revenue-dashboard');
     expect(vxBundle?.componentId).toBe('@kaiwu/veltrix-revenue-dashboard');
@@ -223,14 +302,40 @@ describe('@kaiwu/registry', () => {
     expect(tmBundle?.layered).toBe(true);
     expect(tmBundle?.defaultHtmlAttrs['data-theme']).toBe('light');
     expect(tmBundle?.defaultHtmlAttrs['data-palette']).toBe('studio-sage');
+
+    const edBundle = getShellStyleBundle('@kaiwu/edith-swarm-monitor');
+    expect(edBundle?.componentId).toBe('@kaiwu/edith-swarm-monitor');
+    expect(edBundle?.styleId).toBe('kaiwu-edith-styles');
+    expect(edBundle?.styleFilename).toBe('edith.css');
+    expect(edBundle?.layered).toBe(true);
+    expect(edBundle?.defaultHtmlAttrs['data-theme']).toBe('dark');
+    expect(edBundle?.defaultHtmlAttrs['data-palette']).toBe('obsidian-emerald');
+
+    const qpBundle = getShellStyleBundle('@kaiwu/quadrupole-field-stage');
+    expect(qpBundle?.componentId).toBe('@kaiwu/quadrupole-field-stage');
+    expect(qpBundle?.styleId).toBe('kaiwu-quadrupole-styles');
+    expect(qpBundle?.styleFilename).toBe('quadrupole.css');
+    expect(qpBundle?.layered).toBe(true);
+    expect(qpBundle?.defaultHtmlAttrs['data-theme']).toBe('dark');
+    expect(qpBundle?.defaultHtmlAttrs['data-palette']).toBe('auroral-cyan');
+
+    const klBundle = getShellStyleBundle('@kaiwu/kinetic-loaders-gallery');
+    expect(klBundle?.componentId).toBe('@kaiwu/kinetic-loaders-gallery');
+    expect(klBundle?.styleId).toBe('kaiwu-kinetic-loaders-styles');
+    expect(klBundle?.styleFilename).toBe('kinetic-loaders.css');
+    expect(klBundle?.layered).toBe(true);
+    expect(klBundle?.defaultHtmlAttrs['data-theme']).toBe('light');
+    expect(klBundle?.defaultHtmlAttrs['data-palette']).toBe('swiss-paper');
+
     expect(getShellStyleBundle('@kaiwu/data-metric-card')).toBeUndefined();
   });
 
   it('exports complete source trees with recursive sibling deps, inlined engines, and zero @kaiwu/* runtime imports', async () => {
-    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(6);
+    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(7);
     expect(searchRegistry({ spatialTier: 'DOM_SYNCED_3D' }).map((m) => m.id)).toEqual([
       '@kaiwu/synced-prism-stage',
       '@kaiwu/single-pass-webgl2-stage',
+      '@kaiwu/quadrupole-field-stage',
     ]);
     expect(searchRegistry({ q: 'halo' }).map((m) => m.id)).toEqual(['@kaiwu/halo-gain-dial']);
     expect(searchRegistry({ q: 'veltrix' }).map((m) => m.id)).toEqual([
@@ -238,6 +343,15 @@ describe('@kaiwu/registry', () => {
     ]);
     expect(searchRegistry({ q: 'talmo' }).map((m) => m.id)).toEqual([
       '@kaiwu/talmo-studio-workspace',
+    ]);
+    expect(searchRegistry({ q: 'edith' }).map((m) => m.id)).toEqual([
+      '@kaiwu/edith-swarm-monitor',
+    ]);
+    expect(searchRegistry({ q: 'quadrupole' }).map((m) => m.id)).toEqual([
+      '@kaiwu/quadrupole-field-stage',
+    ]);
+    expect(searchRegistry({ q: 'kinetic-loaders-gallery' }).map((m) => m.id)).toEqual([
+      '@kaiwu/kinetic-loaders-gallery',
     ]);
 
     const prismFiles = await getComponentSourceFiles('@kaiwu/synced-prism-stage');
@@ -273,7 +387,42 @@ describe('@kaiwu/registry', () => {
     expect(talmoPaths).toContain('engines/layout-engine.ts');
     expect(talmoPaths).toContain('shared/hooks.ts');
 
-    for (const file of [...prismFiles, ...webgl2Files, ...veltrixFiles, ...talmoFiles]) {
+    const edithFiles = await getComponentSourceFiles('@kaiwu/edith-swarm-monitor');
+    const edithPaths = edithFiles.map((f) => f.path);
+    expect(edithPaths).toContain('components/edith-swarm-monitor/index.tsx');
+    expect(edithPaths).toContain('components/edith-swarm-monitor/EdithTraceInspector.tsx');
+    expect(edithPaths).toContain('components/exact-glyph-reel/index.tsx');
+    expect(edithPaths).toContain('engines/theme-engine.ts');
+    expect(edithPaths).toContain('engines/layout-engine.ts');
+    expect(edithPaths).toContain('lib/semantic-content-payload.ts');
+
+    const quadrupoleFiles = await getComponentSourceFiles('@kaiwu/quadrupole-field-stage');
+    const quadrupolePaths = quadrupoleFiles.map((f) => f.path);
+    expect(quadrupolePaths).toContain('components/quadrupole-field-stage/index.tsx');
+    expect(quadrupolePaths).toContain('components/quadrupole-field-stage/quadrupole-webgl.ts');
+    expect(quadrupolePaths).toContain('components/exact-glyph-reel/index.tsx');
+    expect(quadrupolePaths).toContain('shared/webgl-singleton.ts');
+    expect(quadrupolePaths).toContain('engines/theme-engine.ts');
+    expect(quadrupolePaths).toContain('engines/layout-engine.ts');
+
+    const kineticFiles = await getComponentSourceFiles('@kaiwu/kinetic-loaders-gallery');
+    const kineticPaths = kineticFiles.map((f) => f.path);
+    expect(kineticPaths).toContain('components/kinetic-loaders-gallery/index.tsx');
+    expect(kineticPaths).toContain('components/kinetic-loaders-gallery/KineticInspectorDrawer.tsx');
+    expect(kineticPaths).toContain('components/industrial-kinetic-loaders/index.tsx');
+    expect(kineticPaths).toContain('engines/theme-engine.ts');
+    expect(kineticPaths).toContain('engines/layout-engine.ts');
+    expect(kineticPaths).toContain('lib/semantic-content-payload.ts');
+
+    for (const file of [
+      ...prismFiles,
+      ...webgl2Files,
+      ...veltrixFiles,
+      ...talmoFiles,
+      ...edithFiles,
+      ...quadrupoleFiles,
+      ...kineticFiles,
+    ]) {
       for (const phrase of DEFAULT_FORBIDDEN_PHRASES) {
         expect(file.content).not.toContain(phrase);
       }
@@ -389,6 +538,68 @@ describe('@kaiwu/registry', () => {
     expect(html).toContain('data-view-choice="planner"');
     expect(html).toContain('data-view-choice="reports"');
     expect(html).toContain('data-palette-choice="studio-sage"');
+  });
+
+  it('validates Edith, Quadrupole 3D+Visual, and Kinetic Loaders 18 dual flagships (5-layer CSS, EU bindings, LOCKED guards)', () => {
+    // Edith Swarm Monitor
+    expect(EDITH_STYLES_CSS).toContain('@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;');
+    expect(EDITH_STYLES_CSS).toContain('@layer locked-eu-guard {');
+    expect(EDITH_STYLES_CSS).toContain('html[data-reduced-motion="true"]');
+    expect(EDITH_STYLES_CSS).not.toMatch(/!important/i);
+    for (const token of EDITH_TOKENS_REQUIRED) {
+      expect(EDITH_STYLES_CSS, `Edith CSS missing ${token}`).toContain(`${token}:`);
+      expect(EDITH_STYLES_CSS, `Edith CSS missing var(${token})`).toContain(`var(${token})`);
+    }
+    const edithHtml = renderToStaticMarkup(React.createElement(EdithSwarmMonitor));
+    for (const euId of EDITH_EU_IDS) {
+      expect(edithHtml, `Missing Edith EU ${euId}`).toContain(`data-eu-id="${euId}"`);
+    }
+    expect(edithHtml).toMatch(/data-eu-id="eu_L2_ed_primary_stage"[^>]*data-eu-mutable="LOCKED"/);
+    expect(edithHtml).toMatch(/data-eu-id="eu_L2_ed_metrics_dock"[^>]*data-eu-mutable="LOCKED"/);
+    expect(edithHtml).toContain('data-view-choice="hall"');
+    expect(edithHtml).toContain('data-view-choice="trace"');
+    expect(edithHtml).toContain('data-view-choice="matrix"');
+
+    // Quadrupole Field Stage
+    expect(QUADRUPOLE_STYLES_CSS).toContain('@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;');
+    expect(QUADRUPOLE_STYLES_CSS).toContain('@layer locked-eu-guard {');
+    expect(QUADRUPOLE_STYLES_CSS).toContain('html[data-reduced-motion="true"]');
+    expect(QUADRUPOLE_STYLES_CSS).not.toMatch(/!important/i);
+    for (const token of QUADRUPOLE_TOKENS_REQUIRED) {
+      expect(QUADRUPOLE_STYLES_CSS, `Quadrupole CSS missing ${token}`).toContain(`${token}:`);
+      expect(QUADRUPOLE_STYLES_CSS, `Quadrupole CSS missing var(${token})`).toContain(`var(${token})`);
+    }
+    const qpHtml = renderToStaticMarkup(React.createElement(QuadrupoleFieldStage));
+    for (const euId of QUADRUPOLE_EU_IDS) {
+      expect(qpHtml, `Missing Quadrupole EU ${euId}`).toContain(`data-eu-id="${euId}"`);
+    }
+    expect(qpHtml).toMatch(/data-eu-id="eu_L2_qp_webgl_stage"[^>]*data-eu-mutable="LOCKED"/);
+    expect(qpHtml).toMatch(/data-eu-id="eu_L3_qp_proxy_viewport"[^>]*data-eu-mutable="LOCKED"/);
+    expect(qpHtml).toContain('data-scroll-chapter="ch-01"');
+    expect(qpHtml).toContain('data-scroll-chapter="ch-04"');
+    expect(qpHtml).toContain('data-eu-3d-proxy=');
+    expect(qpHtml).toContain('data-kaiwu-fallback="true"');
+
+    // Kinetic Loaders 18 Gallery
+    expect(KINETIC_LOADERS_GALLERY_STYLES_CSS).toContain(
+      '@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;',
+    );
+    expect(KINETIC_LOADERS_GALLERY_STYLES_CSS).toContain('@layer locked-eu-guard {');
+    expect(KINETIC_LOADERS_GALLERY_STYLES_CSS).toContain('html[data-reduced-motion="true"]');
+    expect(KINETIC_LOADERS_GALLERY_STYLES_CSS).not.toMatch(/!important/i);
+    for (const token of KINETIC_GALLERY_TOKENS_REQUIRED) {
+      expect(KINETIC_LOADERS_GALLERY_STYLES_CSS, `Kinetic CSS missing ${token}`).toContain(`${token}:`);
+      expect(KINETIC_LOADERS_GALLERY_STYLES_CSS, `Kinetic CSS missing var(${token})`).toContain(`var(${token})`);
+    }
+    const klHtml = renderToStaticMarkup(React.createElement(KineticLoadersGallery));
+    for (const euId of KINETIC_GALLERY_EU_IDS) {
+      expect(klHtml, `Missing Kinetic EU ${euId}`).toContain(`data-eu-id="${euId}"`);
+    }
+    expect(klHtml).toMatch(/data-eu-id="eu_L1_kl_clockbar"[^>]*data-eu-mutable="LOCKED"/);
+    expect(klHtml).toMatch(/data-eu-id="eu_L1_kl_catalog"[^>]*data-eu-mutable="LOCKED"/);
+    expect(klHtml).toContain('data-layout-choice="matrix"');
+    expect(klHtml).toContain('data-layout-choice="compare"');
+    expect(klHtml).toContain('data-layout-choice="blueprint"');
   });
 
   it('validates all 6 harvested flagship primitives and pure engines', () => {

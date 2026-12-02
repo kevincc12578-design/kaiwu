@@ -61,6 +61,24 @@ import {
 } from './components/talmo-studio-workspace/manifest.js';
 import { TalmoStudioWorkspace } from './components/talmo-studio-workspace/index.js';
 import { TALMO_STYLES_CSS } from './components/talmo-studio-workspace/styles.js';
+import {
+  EDITH_TOKENS_REQUIRED,
+  edithSwarmMonitorManifest,
+} from './components/edith-swarm-monitor/manifest.js';
+import { EdithSwarmMonitor } from './components/edith-swarm-monitor/index.js';
+import { EDITH_STYLES_CSS } from './components/edith-swarm-monitor/styles.js';
+import {
+  QUADRUPOLE_TOKENS_REQUIRED,
+  quadrupoleFieldStageManifest,
+} from './components/quadrupole-field-stage/manifest.js';
+import { QuadrupoleFieldStage } from './components/quadrupole-field-stage/index.js';
+import { QUADRUPOLE_STYLES_CSS } from './components/quadrupole-field-stage/styles.js';
+import {
+  KINETIC_GALLERY_TOKENS_REQUIRED,
+  kineticLoadersGalleryManifest,
+} from './components/kinetic-loaders-gallery/manifest.js';
+import { KineticLoadersGallery } from './components/kinetic-loaders-gallery/index.js';
+import { KINETIC_LOADERS_GALLERY_STYLES_CSS } from './components/kinetic-loaders-gallery/styles.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -68,6 +86,12 @@ export * from './internal/veltrix-metrics.js';
 export * from './components/dependency-gantt-board/gantt-engine.js';
 export * from './components/talmo-studio-workspace/talmo-theme.js';
 export * from './components/talmo-studio-workspace/talmo-data.js';
+export * from './components/edith-swarm-monitor/edith-theme.js';
+export * from './components/edith-swarm-monitor/edith-data.js';
+export * from './components/quadrupole-field-stage/quadrupole-theme.js';
+export * from './components/quadrupole-field-stage/quadrupole-data.js';
+export * from './components/kinetic-loaders-gallery/kinetic-theme.js';
+export * from './components/kinetic-loaders-gallery/kinetic-specs.js';
 
 export interface ShellStyleBundle {
   readonly componentId: string;
@@ -90,6 +114,15 @@ export {
   TALMO_TOKENS_REQUIRED,
   TALMO_STYLES_CSS,
   talmoStudioWorkspaceManifest,
+  EDITH_TOKENS_REQUIRED,
+  EDITH_STYLES_CSS,
+  edithSwarmMonitorManifest,
+  QUADRUPOLE_TOKENS_REQUIRED,
+  QUADRUPOLE_STYLES_CSS,
+  quadrupoleFieldStageManifest,
+  KINETIC_GALLERY_TOKENS_REQUIRED,
+  KINETIC_LOADERS_GALLERY_STYLES_CSS,
+  kineticLoadersGalleryManifest,
   computeSegmentedArcs,
   KINETIC_LOADER_MODELS,
   exportLoaderCssKeyframes,
@@ -116,6 +149,9 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   industrialKineticLoadersManifest,
   singlePassWebgl2StageManifest,
   talmoStudioWorkspaceManifest,
+  edithSwarmMonitorManifest,
+  quadrupoleFieldStageManifest,
+  kineticLoadersGalleryManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -139,11 +175,17 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/industrial-kinetic-loaders': IndustrialKineticLoaders,
   '@kaiwu/single-pass-webgl2-stage': SinglePassWebgl2Stage,
   '@kaiwu/talmo-studio-workspace': TalmoStudioWorkspace,
+  '@kaiwu/edith-swarm-monitor': EdithSwarmMonitor,
+  '@kaiwu/quadrupole-field-stage': QuadrupoleFieldStage,
+  '@kaiwu/kinetic-loaders-gallery': KineticLoadersGallery,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
   '@kaiwu/veltrix-revenue-dashboard': VELTRIX_STYLES_CSS,
   '@kaiwu/talmo-studio-workspace': TALMO_STYLES_CSS,
+  '@kaiwu/edith-swarm-monitor': EDITH_STYLES_CSS,
+  '@kaiwu/quadrupole-field-stage': QUADRUPOLE_STYLES_CSS,
+  '@kaiwu/kinetic-loaders-gallery': KINETIC_LOADERS_GALLERY_STYLES_CSS,
 };
 
 export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
@@ -217,4 +259,7 @@ export {
   IndustrialKineticLoaders,
   SinglePassWebgl2Stage,
   TalmoStudioWorkspace,
+  EdithSwarmMonitor,
+  QuadrupoleFieldStage,
+  KineticLoadersGallery,
 };
