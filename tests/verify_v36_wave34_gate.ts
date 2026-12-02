@@ -376,8 +376,12 @@ async function main() {
       const visual = kernel.getRegisteredDomains().find(({ id }) => id === 'visual');
       assert.deepEqual(visual?.rules.map(({ ruleId }) => ruleId).sort(), [...visualIds]);
       assert.equal(manifest.length, 32);
-      assert.equal(manifest.filter(({ format }) => format === 'legacy-html').length, 31);
-      return 'All three legacy baselines intact. Twenty rules registered, including V-01/02/03, and 31 legacy manifests';
+      const dual = manifest.filter(({ format }) => format === 'v36-dual');
+      const legacy = manifest.filter(({ format }) => format === 'legacy-html');
+      assert.ok(dual.length >= 1);
+      assert.equal(dual.length + legacy.length, 32);
+      assert.ok(legacy.every(({ format, witnessFile }) => format === 'legacy-html' && witnessFile === null));
+      return `All three legacy baselines intact. Twenty rules registered, including V-01/02/03, and ${legacy.length} legacy manifests`;
     });
   } finally {
     await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });

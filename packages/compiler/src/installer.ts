@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { RecipeId } from '@kaiwu/core-contracts';
+import type { ComponentManifest, RecipeId } from '@kaiwu/core-contracts';
 import {
   generateRecipeCss,
   getComponentManifest,
@@ -26,23 +26,16 @@ function toPascalCase(slug: string): string {
     .join('');
 }
 
-function assertSafeRelativePath(baseDir: string, relPath: string): string {
+function safeRelativePath(relPath: string): string {
   const normalized = relPath.replace(/\\/g, '/');
-  if (normalized.startsWith('/') || normalized.includes('..')) {
+  if (/[:\0]/.test(normalized) || normalized.includes('..') || normalized.split('/').some((part) => !part || part === '.')) {
     throw new Error(`Unsafe relative output path: ${relPath}`);
   }
-  const abs = path.resolve(baseDir, normalized);
-  const rel = path.relative(path.resolve(baseDir), abs);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) {
-    throw new Error(`Path escapes outDir boundary: ${relPath}`);
-  }
-  return abs;
+  return normalized;
 }
 
-export async function installComponents(
-  input: InstallComponentsInput,
-): Promise<InstallComponentsOutput> {
-  const resolvedIds: string[] = [];
+export function resolveComponentManifests(componentIds: readonly string[]): ComponentManifest[] {
+  const resolved: ComponentManifest[] = [];
   const visited = new Set<string>();
 
   const visit = (idOrSlug: string) => {
@@ -52,30 +45,29 @@ export async function installComponents(
     }
     if (visited.has(manifest.id)) return;
     visited.add(manifest.id);
-    for (const depId of manifest.registryDependencies) {
-      visit(depId);
-    }
-    resolvedIds.push(manifest.id);
+    for (const depId of manifest.registryDependencies) visit(depId);
+    resolved.push(manifest);
   };
 
-  for (const idOrSlug of input.componentIds) {
-    visit(idOrSlug);
-  }
+  for (const idOrSlug of componentIds) visit(idOrSlug);
+  return resolved;
+}
 
+export async function installComponents(
+  input: InstallComponentsInput,
+): Promise<InstallComponentsOutput> {
   const fileMap = new Map<string, string>();
   const npmDepSet = new Set<string>(['react', 'react-dom']);
   const barrelExports: string[] = [];
 
-  for (const id of resolvedIds) {
-    const manifest = getComponentManifest(id)!;
+  for (const manifest of resolveComponentManifests(input.componentIds)) {
     for (const dep of manifest.dependencies) {
       npmDepSet.add(dep);
     }
     const sourceFiles = await getComponentSourceFiles(manifest.id);
     for (const file of sourceFiles) {
-      if (!fileMap.has(file.path)) {
-        fileMap.set(file.path, file.content);
-      }
+      const filePath = safeRelativePath(file.path);
+      if (!fileMap.has(filePath)) fileMap.set(filePath, file.content);
     }
     const compName = toPascalCase(manifest.slug);
     barrelExports.push(
@@ -95,7 +87,7 @@ export async function installComponents(
     const resolvedOutDir = path.resolve(input.outDir);
     await mkdir(resolvedOutDir, { recursive: true });
     for (const file of files) {
-      const targetPath = assertSafeRelativePath(resolvedOutDir, file.path);
+      const targetPath = path.join(resolvedOutDir, file.path);
       await mkdir(path.dirname(targetPath), { recursive: true });
       await writeFile(targetPath, file.content, 'utf8');
     }

@@ -36,8 +36,9 @@ async function main() {
     for (const entry of dualEntries) {
       const { contentDigest, contractJson } = readTemplateSource(entry);
       const contract = parseTemplateContract(entry, contractJson);
-      const offline = await collectArtifactProof(authority, contract, await buildDualStandalone(contract, scratch));
-      const react = await collectArtifactProof(authority, contract, await buildDualReact(contract, scratch));
+      const policyId = entry.tier === 'chief_flagship' ? 'flagship_strict_v36' : 'standard_v36';
+      const offline = await collectArtifactProof(authority, contract, await buildDualStandalone(contract, scratch), { policyId });
+      const react = await collectArtifactProof(authority, contract, await buildDualReact(contract, scratch), { policyId });
       requireEquivalentReplay(contract, offline, react);
       collected.push({ entry, contentDigest, bundle: { contract, ...offline, react } });
     }

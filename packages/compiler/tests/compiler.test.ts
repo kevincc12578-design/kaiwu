@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,19 @@ const VELTRIX_CONTRACT_PATH = path.join(
   REPO_ROOT,
   'apps/workbench/templates/v34/flagship-veltrix-revenue/contract.json',
 );
+const TALMO_CONTRACT_PATH = path.join(
+  REPO_ROOT,
+  'apps/workbench/templates/v34/flagship-talmo-studio/contract.json',
+);
+
+function expectPortableSources(files: ReadonlyArray<{ path: string; content: string }>) {
+  expect(files.map((f) => f.path)).toEqual(expect.arrayContaining([
+    'src/engines/theme-engine.ts', 'src/engines/layout-engine.ts',
+  ]));
+  for (const file of files) {
+    expect(file.content, `${file.path} leaked a workspace import`).not.toMatch(/\bfrom\s*['"]@kaiwu\//);
+  }
+}
 
 function createSampleContract(): EUContractGraph {
   const lineage = {
@@ -172,6 +185,14 @@ async function loadVeltrixContractForCompiler(): Promise<{
 describe('@kaiwu/compiler', () => {
   const compiler = createCompilerService();
 
+  it('uses registry metadata in every compiler source instead of flagship or WebGL ID lists', async () => {
+    const src = path.join(REPO_ROOT, 'packages/compiler/src');
+    const files = (await readdir(src, { recursive: true })).filter((file) => /\.tsx?$/.test(file));
+    for (const file of files) {
+      expect(await readFile(path.join(src, file), 'utf8'), file).not.toMatch(/veltrix|talmo|WEBGL_REGISTRY_IDS/i);
+    }
+  });
+
   it('installComponents resolves dependencies cleanly and writes complete files to an empty outDir', async () => {
     const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'kaiwu-install-test-'));
     try {
@@ -287,14 +308,12 @@ describe('@kaiwu/compiler', () => {
     expect(scaffoldPaths).toContain('src/internal/layout-engine.ts');
     expect(scaffoldPaths).toContain('src/internal/veltrix-metrics.ts');
     expect(scaffoldPaths).toContain('src/components/veltrix-revenue-dashboard/index.tsx');
+    expect(scaffoldPaths).toContain('src/components/segmented-arc-gauge/index.tsx');
+    expect(scaffoldPaths).toContain('src/components/rounded-stacked-bars/index.tsx');
     expect(scaffoldPaths).not.toContain('src/lib/preview-bridge.ts');
     expect(scaffoldPaths.some((p) => p.endsWith('/manifest.ts'))).toBe(false);
 
-    for (const file of scaffold.files) {
-      expect(file.content, `${file.path} leaked @kaiwu workspace runtime dependency`).not.toMatch(
-        /from\s+['"]@kaiwu\/(?:core-contracts|kernel|verifier|registry)/,
-      );
-    }
+    expectPortableSources(scaffold.files);
 
     const tokensCss = scaffold.files.find((f) => f.path === 'src/styles/kaiwu-tokens.css')!.content;
     expect(tokensCss).not.toContain('{"dark":');
@@ -346,5 +365,48 @@ describe('@kaiwu/compiler', () => {
     });
     expect(previewHtml.html).toContain('href="/fonts/kaiwu-fonts.css"');
     expect(previewHtml.html).toContain('"includeBridge":true');
+  });
+
+  it('exports the Talmo shell, shared engines and offline CSR/prerender without losing EU ownership', async () => {
+    const contract = EUContractGraphSchema.parse(JSON.parse(await readFile(TALMO_CONTRACT_PATH, 'utf8')));
+    expect(contract.activeDomains).toEqual(expect.arrayContaining(['uiux', 'visual']));
+    const scaffold = await compiler.compileProjectScaffold(contract);
+    const files = new Map(scaffold.files.map(({ path: filename, content }) => [filename, content]));
+    expectPortableSources(scaffold.files);
+    expect(files.has('src/components/dependency-gantt-board/index.tsx')).toBe(true);
+    expect(files.get('src/main.tsx')).toContain("import './styles/talmo.css';");
+    expect(files.get('src/styles/talmo.css')).toContain('@property');
+    expect(files.get('src/styles/kaiwu-tokens.css')).toContain('@layer tokens');
+    expect(files.get('src/App.tsx')).toContain('padding: 0');
+    expect(files.has('src/lib/preview-bridge.ts')).toBe(false);
+    const initialAttrs = ['data-theme="light"', 'data-palette="studio-sage"', 'data-view="studio"', 'data-board-mode="timeline"'];
+    const indexTag = files.get('index.html')?.match(/<html\b[^>]*>/)?.[0];
+    expect(indexTag).toContain('lang="en"');
+    for (const attr of initialAttrs) expect(indexTag).toContain(attr);
+
+    for (const renderMode of ['csr', 'prerender'] as const) {
+      const { html } = await compiler.buildSingleFileHtml({ contract, renderMode, fontMode: 'inline' });
+      expect(html).toContain('<style id="kaiwu-talmo-styles">');
+      expect(html).toContain('data:font/woff2;base64,');
+      const htmlTag = html.match(/<html\b[^>]*>/)?.[0];
+      expect(htmlTag).toContain('data-kw-mode="light"');
+      for (const attr of initialAttrs) expect(htmlTag).toContain(attr);
+      const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      expect(markup).not.toMatch(/\b(?:src|href)\s*=\s*['"]\s*(?:https?:)?\/\//i);
+      expect(markup).not.toMatch(/url\(\s*['"]?(?:https?:)?\/\//i);
+      expect(markup).not.toMatch(/!important/i);
+
+      if (renderMode === 'csr') {
+        expect(markup).toContain('<div id="kaiwu-app"></div>');
+      } else {
+        const rendered = markup.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+        const renderedIds = Array.from(rendered.matchAll(/\bdata-eu-id="([^"]+)"/g), (match) => match[1]);
+        expect(renderedIds).toHaveLength(14);
+        expect(renderedIds.sort()).toEqual(contract.nodes.filter((node) => node.rendered).map((node) => node.id).sort());
+        const lockedIds = (rendered.match(/<[^>]+\bdata-eu-mutable="LOCKED"[^>]*>/g) ?? [])
+          .map((tag) => tag.match(/\bdata-eu-id="([^"]+)"/)?.[1]);
+        expect(lockedIds.sort()).toEqual(['eu_L2_tm_kpi_strip', 'eu_L2_tm_next_up']);
+      }
+    }
   });
 });
