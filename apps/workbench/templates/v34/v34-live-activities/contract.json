@@ -1,1433 +1,1825 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-live-activities",
-  "revision": "v34-0001",
-  "title": "v3.4 · Live Activities OLED 灵动微件墙",
+  "revision": "v36-0001",
+  "title": "Live Activities · OLED 灵动微件墙",
   "activeDomains": [
     "uiux",
-    "web"
+    "web",
+    "visual"
   ],
   "primaryBranch": "NARRATIVE_SITE",
   "recipeId": "tactile-editorial",
-  "rootId": "eu_L0_la_kit",
+  "rootId": "eu_L0_la_wall",
+  "flagshipSemantics": {
+    "domain": "实时活动状态与设备遥测",
+    "audience": "交互设计师与活动组件工程师",
+    "narrativeArc": [
+      "总览三组正在更新的活动。",
+      "聚焦一枚微件，直接调整它的状态或共享时钟。",
+      "在规格面板核对微件读数并导出筛选结果。"
+    ],
+    "artDirectionThesis": "用克制的 OLED 底色容纳鲜明的音乐频谱、呼吸光晕、航线和倒计时环。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 15,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L3_la_filters",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "family_segmented_control"
+      },
+      {
+        "slotEuId": "eu_L3_la_score",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "score_readout"
+      },
+      {
+        "slotEuId": "eu_L3_la_timer",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "timer_readout"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "eu_L0_la_kit",
-      "name": "Live Activities OLED 灵动微件墙",
+      "id": "eu_L0_la_wall",
+      "name": "灵动活动微件墙",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_la_skip_entry",
         "eu_L1_la_header",
-        "eu_L1_la_matrix",
-        "eu_L1_la_taxonomy",
-        "eu_L3_la_inspector_dialog"
+        "eu_L1_la_stage",
+        "eu_L1_la_index",
+        "eu_L1_la_dialog",
+        "eu_L1_la_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-la-amber",
-        "atom-la-blue",
-        "atom-la-card",
-        "atom-la-font-body",
-        "atom-la-font-h1",
-        "atom-la-font-mono",
-        "atom-la-green",
-        "atom-la-ink",
-        "atom-la-muted",
-        "atom-la-purple",
-        "atom-la-red",
-        "ev-v34-source"
+        "la.bg",
+        "la.ink",
+        "la.font-body",
+        "la.gap",
+        "la.evidence.legacy",
+        "la.evidence.spec"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
-        }
-      ]
-    },
-    {
-      "id": "eu_L3_la_skip_entry",
-      "name": "跳至灵动微件墙",
-      "level": "L1",
-      "parentId": "eu_L0_la_kit",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
+      "assertions": [],
+      "contentBrief": {
+        "intent": "汇集媒体、配送和健康活动的同步状态。",
+        "domainEntities": [
+          "灵动活动微件墙",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.wall"
       },
-      "assertions": []
+      "componentRef": {
+        "registryId": "@kaiwu/live-activities-wall",
+        "versionRange": "^3.6.0",
+        "variant": "wall",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "oled-signal",
+          "layout": "wall"
+        }
+      }
     },
     {
       "id": "eu_L1_la_header",
-      "name": "顶部标题与景深帧率栏",
+      "name": "灵动微件总览",
       "level": "L1",
-      "parentId": "eu_L0_la_kit",
+      "parentId": "eu_L0_la_wall",
       "childrenIds": [
-        "eu_L3_la_nav_tabs",
-        "eu_L4_la_mode_ctrl"
+        "eu_L2_la_masthead",
+        "eu_L2_la_controls"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.line",
+        "la.font-body"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "提供活动标题、实时速率与外观设置。",
+        "domainEntities": [
+          "灵动微件总览",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.header"
+      }
     },
     {
-      "id": "eu_L3_la_nav_tabs",
-      "name": "Live Activity Category Filter",
+      "id": "eu_L2_la_masthead",
+      "name": "活动墙标题与遥测摘要",
       "level": "L2",
       "parentId": "eu_L1_la_header",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.brand",
+      "role": "heading",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.muted",
+        "la.ink",
+        "la.narrative.wall_title",
+        "la.narrative.telemetry_summary"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列明三个活动家族和十五个实时微件。",
+        "domainEntities": [
+          "活动墙标题与遥测摘要",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.masthead"
+      }
     },
     {
-      "id": "eu_L4_la_mode_ctrl",
-      "name": "景深与帧率模式控制栏",
+      "id": "eu_L2_la_controls",
+      "name": "活动筛选与播放栏",
       "level": "L2",
       "parentId": "eu_L1_la_header",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "childrenIds": [
+        "eu_L3_la_filters",
+        "eu_L3_la_clock",
+        "eu_L3_la_specs"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "toolbar",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.raised",
+        "la.line",
+        "la.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按类别浏览并协调景深、时钟和检查入口。",
+        "domainEntities": [
+          "活动筛选与播放栏",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.controls"
+      }
     },
     {
-      "id": "eu_L1_la_matrix",
-      "name": "15 OLED Live Activities Wall",
+      "id": "eu_L3_la_filters",
+      "name": "活动家族筛选",
+      "level": "L3",
+      "parentId": "eu_L2_la_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "la.accent",
+        "la.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按媒体、配送或健康匹配活动卡片。",
+        "domainEntities": [
+          "活动家族筛选",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.filters"
+      }
+    },
+    {
+      "id": "eu_L3_la_clock",
+      "name": "景深及共享时钟控件",
+      "level": "L3",
+      "parentId": "eu_L2_la_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "la.green",
+        "la.tempo"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "开关聚焦和逐帧更新，调节遥测速度。",
+        "domainEntities": [
+          "景深及共享时钟控件",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.clock"
+      }
+    },
+    {
+      "id": "eu_L3_la_specs",
+      "name": "当前微件规格入口",
+      "level": "L3",
+      "parentId": "eu_L2_la_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "la.accent",
+        "la.raised"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "进入已聚焦微件的可读状态规格。",
+        "domainEntities": [
+          "当前微件规格入口",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.specs"
+      }
+    },
+    {
+      "id": "eu_L1_la_stage",
+      "name": "活动分组与联动舞台",
       "level": "L1",
-      "parentId": "eu_L0_la_kit",
+      "parentId": "eu_L0_la_wall",
       "childrenIds": [
-        "eu_L1_la_matrix__grp_1",
-        "eu_L1_la_matrix__grp_2",
-        "eu_L1_la_matrix__grp_3"
+        "eu_L2_la_media_grp",
+        "eu_L2_la_delivery_grp",
+        "eu_L2_la_health_grp"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "narrative.stage",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.gap",
+        "la.ease",
+        "la.evidence.legacy"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以单一帧时钟切换三个家族的布局和状态。",
+        "domainEntities": [
+          "活动分组与联动舞台",
+          "活动遥测"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.stage"
+      }
     },
     {
-      "id": "eu_L3_la_c01",
-      "name": "01 · 正在播放",
+      "id": "eu_L2_la_media_grp",
+      "name": "媒体与通话活动",
+      "level": "L2",
+      "parentId": "eu_L1_la_stage",
+      "childrenIds": [
+        "eu_L3_la_score"
+      ],
+      "nodeKind": "narrative.specimen_grid",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "la.panel",
+        "la.pink",
+        "la.red",
+        "la.green",
+        "la.radius",
+        "la.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "汇集音乐频谱、赛事比分、通话及录音波形。",
+        "domainEntities": [
+          "媒体与通话活动",
+          "活动遥测"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.media_grp",
+        "lockRationale": "媒体波形、比赛计分和选择入口依赖稳定的分组及标识。"
+      }
+    },
+    {
+      "id": "eu_L3_la_score",
+      "name": "海港与山脊队比分",
       "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
+      "parentId": "eu_L2_la_media_grp",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.ink",
+        "la.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用精确字形展示两队在同一比赛时钟下的比分。",
+        "domainEntities": [
+          "海港与山脊队比分",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.score"
+      }
     },
     {
-      "id": "eu_L3_la_c02",
-      "name": "02 · 订单配送进度",
+      "id": "eu_L2_la_delivery_grp",
+      "name": "配送、行程与计时活动",
+      "level": "L2",
+      "parentId": "eu_L1_la_stage",
+      "childrenIds": [
+        "eu_L3_la_timer"
+      ],
+      "nodeKind": "narrative.specimen_grid",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "la.panel",
+        "la.amber",
+        "la.blue",
+        "la.purple",
+        "la.radius",
+        "la.evidence.spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "包含订单、意面、航班、包裹、车辆及咖啡读数。",
+        "domainEntities": [
+          "配送、行程与计时活动",
+          "活动遥测"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.delivery_grp",
+        "lockRationale": "配送分组需保留步进站点、计时状态与航线的共同坐标。"
+      }
+    },
+    {
+      "id": "eu_L3_la_timer",
+      "name": "意面剩余时间",
       "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
+      "parentId": "eu_L2_la_delivery_grp",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.amber",
+        "la.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按共享时钟显示剩余时分并响应暂停与加时。",
+        "domainEntities": [
+          "意面剩余时间",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.timer"
+      }
     },
     {
-      "id": "eu_L3_la_c03",
-      "name": "03 · 意面烹煮计时",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
+      "id": "eu_L2_la_health_grp",
+      "name": "运动与环境活动",
+      "level": "L2",
+      "parentId": "eu_L1_la_stage",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "narrative.specimen_grid",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.panel",
+        "la.green",
+        "la.blue",
+        "la.purple"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "结合呼吸、跑步、降水、电量与九枚同步状态胶囊。",
+        "domainEntities": [
+          "运动与环境活动",
+          "活动遥测"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.health_grp"
+      }
     },
     {
-      "id": "eu_L3_la_c04",
-      "name": "04 · 赛事直播比分",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c05",
-      "name": "05 · 呼吸练习",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c06",
-      "name": "06 · 482 号航班追踪",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c07",
-      "name": "07 · 户外跑步与心率",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c08",
-      "name": "08 · 降雨雷达",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c09",
-      "name": "09 · 包裹派送追踪",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c10",
-      "name": "10 · Lena 语音通话",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c11",
-      "name": "11 · 银色掀背车接驾进度",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c12",
-      "name": "12 · 燕麦澳白制作进度",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_2",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c13",
-      "name": "13 · 语音备忘录录制",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_3",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c14",
-      "name": "14 · 分段电量指示",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_3",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_la_c15",
-      "name": "15 · 迷你状态胶囊墙",
-      "level": "L3",
-      "parentId": "eu_L1_la_matrix__grp_3",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_la_taxonomy",
-      "name": "Live Activity Families and Telemetry Export",
+      "id": "eu_L1_la_index",
+      "name": "活动家族与规格导出",
       "level": "L1",
-      "parentId": "eu_L0_la_kit",
+      "parentId": "eu_L0_la_wall",
       "childrenIds": [
-        "eu_L4_la_filter_export",
-        "eu_L3_la_catalog_array"
+        "eu_L2_la_families",
+        "eu_L2_la_export"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "narrative.chapter",
+      "role": "contentinfo",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.gap",
+        "la.line"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "从家族概览选择所需微件并下载索引。",
+        "domainEntities": [
+          "活动家族与规格导出",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.index"
+      }
     },
     {
-      "id": "eu_L4_la_filter_export",
-      "name": "3 Activity Families · 60fps Tabular Telemetry",
+      "id": "eu_L2_la_families",
+      "name": "三份活动家族摘要",
       "level": "L2",
-      "parentId": "eu_L1_la_taxonomy",
+      "parentId": "eu_L1_la_index",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "narrative.comparison_deck",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.raised",
+        "la.muted"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "比较媒体、配送、健康家族中的传感与状态。",
+        "domainEntities": [
+          "三份活动家族摘要",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.families"
+      }
     },
     {
-      "id": "eu_L3_la_catalog_array",
-      "name": "Media & Live Comms",
+      "id": "eu_L2_la_export",
+      "name": "活动索引下载",
       "level": "L2",
-      "parentId": "eu_L1_la_taxonomy",
+      "parentId": "eu_L1_la_index",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.accent",
+        "la.font-mono"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将当前可见微件与其运动参数导出为 CSV。",
+        "domainEntities": [
+          "活动索引下载",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "la.export"
+      }
     },
     {
-      "id": "eu_L3_la_inspector_dialog",
-      "name": "Now Playing",
+      "id": "eu_L1_la_dialog",
+      "name": "实时微件规格检查器",
       "level": "L1",
-      "parentId": "eu_L0_la_kit",
+      "parentId": "eu_L0_la_wall",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.panel",
+        "la.ink",
+        "la.font-mono",
+        "la.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看活动响应、颜色通道、时钟倍率与冻结时刻读数。",
+        "domainEntities": [
+          "实时微件规格检查器",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.dialog"
+      }
     },
     {
-      "id": "eu_L1_la_matrix__grp_1",
-      "name": "灵动微件 · 第 1 组 (01–06)",
-      "level": "L2",
-      "parentId": "eu_L1_la_matrix",
-      "childrenIds": [
-        "eu_L3_la_c01",
-        "eu_L3_la_c02",
-        "eu_L3_la_c03",
-        "eu_L3_la_c04",
-        "eu_L3_la_c05",
-        "eu_L3_la_c06"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
+      "id": "eu_L1_la_toast",
+      "name": "微件导出回执",
+      "level": "L1",
+      "parentId": "eu_L0_la_wall",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
       "templateSlot": null,
-      "rendered": false,
+      "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "la.accent",
+        "la.accent-ink"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
+            "apps/workbench/templates/v34/v34-live-activities/template.html",
+            "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_la_matrix__grp_2",
-      "name": "灵动微件 · 第 2 组 (07–12)",
-      "level": "L2",
-      "parentId": "eu_L1_la_matrix",
-      "childrenIds": [
-        "eu_L3_la_c07",
-        "eu_L3_la_c08",
-        "eu_L3_la_c09",
-        "eu_L3_la_c10",
-        "eu_L3_la_c11",
-        "eu_L3_la_c12"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_la_matrix__grp_3",
-      "name": "灵动微件 · 第 3 组 (13–15)",
-      "level": "L2",
-      "parentId": "eu_L1_la_matrix",
-      "childrenIds": [
-        "eu_L3_la_c13",
-        "eu_L3_la_c14",
-        "eu_L3_la_c15"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/live_activities_wall_video"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "回读导出操作的家族范围与行数。",
+        "domainEntities": [
+          "微件导出回执",
+          "活动遥测"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "la.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-la-family",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_la_filters",
+      "targetEuId": "eu_L1_la_stage",
+      "label": "仅显示媒体与通话家族的四枚微件。",
+      "evidenceRef": "la.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_la_filters\"] button:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-category",
+            "expectAttrValue": "media"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-la-clock",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_la_clock",
+      "targetEuId": "eu_L1_la_stage",
+      "label": "切换为四分之一时间倍率。",
+      "evidenceRef": "la.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#la-slow-toggle",
+            "action": "click",
+            "expectAttr": "data-speed",
+            "expectAttrValue": "0.25x"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-la-focus",
+      "edgeType": "MODULATES_NEIGHBOR",
+      "sourceEuId": "eu_L2_la_media_grp",
+      "targetEuId": "eu_L1_la_stage",
+      "label": "聚焦比赛微件并调整其余卡片的景深。",
+      "evidenceRef": "la.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_la_filters\"] button:nth-of-type(1)",
+            "action": "click",
+            "expectAttr": "aria-selected",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#la-focus-04",
+            "action": "click",
+            "expectAttr": "data-focused",
+            "expectAttrValue": "04"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-la-inspect",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_la_specs",
+      "targetEuId": "eu_L1_la_dialog",
+      "label": "打开当前标本的 JSON 规格。",
+      "evidenceRef": "la.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#la-specs-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-la-return",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_la_dialog",
+      "targetEuId": "eu_L3_la_specs",
+      "label": "关闭规格视图并返回原触发按钮。",
+      "evidenceRef": "la.evidence.spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#la-specs-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#la-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#la-specs-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-la-amber": {
-        "atomId": "atom-la-amber",
-        "name": "--la-amber",
-        "cssVar": "--la-amber",
-        "value": "#f5c156",
+      "la.bg": {
+        "atomId": "la.bg",
+        "name": "画布底色",
+        "cssVar": "--la-bg",
+        "value": {
+          "oled-signal": {
+            "dark": "#070b0a",
+            "light": "#f1f5ef"
+          },
+          "amber-carbon": {
+            "dark": "#15120c",
+            "light": "#f7f1e5"
+          },
+          "ceramic-light": {
+            "dark": "#121419",
+            "light": "#edefef"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L0_la_wall"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-blue": {
-        "atomId": "atom-la-blue",
-        "name": "--la-blue",
-        "cssVar": "--la-blue",
-        "value": "#58a6ff",
+      "la.panel": {
+        "atomId": "la.panel",
+        "name": "展板底色",
+        "cssVar": "--la-panel",
+        "value": {
+          "oled-signal": {
+            "dark": "#101713",
+            "light": "#fdfffa"
+          },
+          "amber-carbon": {
+            "dark": "#211d16",
+            "light": "#fffaf0"
+          },
+          "ceramic-light": {
+            "dark": "#1b1e25",
+            "light": "#ffffff"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L2_la_media_grp",
+          "eu_L2_la_delivery_grp",
+          "eu_L2_la_health_grp",
+          "eu_L1_la_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-card": {
-        "atomId": "atom-la-card",
-        "name": "--la-card",
-        "cssVar": "--la-card",
-        "value": "#070709",
+      "la.raised": {
+        "atomId": "la.raised",
+        "name": "浮起表面",
+        "cssVar": "--la-raised",
+        "value": {
+          "oled-signal": {
+            "dark": "#1b2520",
+            "light": "#e6ede3"
+          },
+          "amber-carbon": {
+            "dark": "#322a1f",
+            "light": "#ede3d0"
+          },
+          "ceramic-light": {
+            "dark": "#292e37",
+            "light": "#e3e7eb"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L2_la_controls",
+          "eu_L3_la_specs",
+          "eu_L2_la_families"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-font-body": {
-        "atomId": "atom-la-font-body",
-        "name": "--la-font-body",
-        "cssVar": "--la-font-body",
-        "value": "13.5px",
+      "la.line": {
+        "atomId": "la.line",
+        "name": "分隔线",
+        "cssVar": "--la-line",
+        "value": {
+          "oled-signal": {
+            "dark": "#354039",
+            "light": "#afc1b1"
+          },
+          "amber-carbon": {
+            "dark": "#514533",
+            "light": "#c2b399"
+          },
+          "ceramic-light": {
+            "dark": "#434c5b",
+            "light": "#b9c0c8"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L1_la_header",
+          "eu_L2_la_controls",
+          "eu_L1_la_index"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-font-h1": {
-        "atomId": "atom-la-font-h1",
-        "name": "--la-font-h1",
-        "cssVar": "--la-font-h1",
-        "value": "clamp(22px, 2.2vw, 30px)",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_la_kit"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-la-font-mono": {
-        "atomId": "atom-la-font-mono",
-        "name": "--la-font-mono",
-        "cssVar": "--la-font-mono",
-        "value": "11px",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_la_kit"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-la-green": {
-        "atomId": "atom-la-green",
-        "name": "--la-green",
-        "cssVar": "--la-green",
-        "value": "#9ae054",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_la_kit"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-la-ink": {
-        "atomId": "atom-la-ink",
-        "name": "--la-ink",
+      "la.ink": {
+        "atomId": "la.ink",
+        "name": "正文墨色",
         "cssVar": "--la-ink",
-        "value": "#f5f6fa",
+        "value": {
+          "oled-signal": {
+            "dark": "#f3fbf4",
+            "light": "#152719"
+          },
+          "amber-carbon": {
+            "dark": "#fff7e7",
+            "light": "#302719"
+          },
+          "ceramic-light": {
+            "dark": "#f3f6fd",
+            "light": "#202731"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L0_la_wall",
+          "eu_L2_la_masthead",
+          "eu_L3_la_score",
+          "eu_L1_la_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-muted": {
-        "atomId": "atom-la-muted",
-        "name": "--la-muted",
+      "la.muted": {
+        "atomId": "la.muted",
+        "name": "次级墨色",
         "cssVar": "--la-muted",
-        "value": "#828596",
+        "value": {
+          "oled-signal": {
+            "dark": "#bdc9c0",
+            "light": "#435646"
+          },
+          "amber-carbon": {
+            "dark": "#d6c9b4",
+            "light": "#5c503c"
+          },
+          "ceramic-light": {
+            "dark": "#c4cbd8",
+            "light": "#4a5262"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L2_la_masthead",
+          "eu_L2_la_families"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-purple": {
-        "atomId": "atom-la-purple",
-        "name": "--la-purple",
+      "la.accent": {
+        "atomId": "la.accent",
+        "name": "活动标记",
+        "cssVar": "--la-accent",
+        "value": {
+          "oled-signal": {
+            "dark": "#a6fb81",
+            "light": "#29632d"
+          },
+          "amber-carbon": {
+            "dark": "#ffd48b",
+            "light": "#795009"
+          },
+          "ceramic-light": {
+            "dark": "#b5caff",
+            "light": "#374f83"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_la_filters",
+          "eu_L3_la_specs",
+          "eu_L2_la_export",
+          "eu_L1_la_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.accent-ink": {
+        "atomId": "la.accent-ink",
+        "name": "活动标记前景",
+        "cssVar": "--la-accent-ink",
+        "value": {
+          "oled-signal": {
+            "dark": "#11220d",
+            "light": "#ffffff"
+          },
+          "amber-carbon": {
+            "dark": "#2b1d09",
+            "light": "#ffffff"
+          },
+          "ceramic-light": {
+            "dark": "#172340",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_la_filters",
+          "eu_L1_la_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.green": {
+        "atomId": "la.green",
+        "name": "健康信号",
+        "cssVar": "--la-green",
+        "value": {
+          "oled-signal": {
+            "dark": "#81e6a3",
+            "light": "#1b6438"
+          },
+          "amber-carbon": {
+            "dark": "#afd595",
+            "light": "#416039"
+          },
+          "ceramic-light": {
+            "dark": "#a2d8ba",
+            "light": "#2e6045"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_la_clock",
+          "eu_L2_la_media_grp",
+          "eu_L2_la_health_grp"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.amber": {
+        "atomId": "la.amber",
+        "name": "计时信号",
+        "cssVar": "--la-amber",
+        "value": {
+          "oled-signal": {
+            "dark": "#ffca71",
+            "light": "#774708"
+          },
+          "amber-carbon": {
+            "dark": "#ffd48b",
+            "light": "#795009"
+          },
+          "ceramic-light": {
+            "dark": "#e5ca9c",
+            "light": "#754f21"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_delivery_grp",
+          "eu_L3_la_timer"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.pink": {
+        "atomId": "la.pink",
+        "name": "音频信号",
+        "cssVar": "--la-pink",
+        "value": {
+          "oled-signal": {
+            "dark": "#f9a5cc",
+            "light": "#85305b"
+          },
+          "amber-carbon": {
+            "dark": "#eeb3ae",
+            "light": "#854838"
+          },
+          "ceramic-light": {
+            "dark": "#e9bad0",
+            "light": "#7d4764"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_media_grp"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.blue": {
+        "atomId": "la.blue",
+        "name": "行程信号",
+        "cssVar": "--la-blue",
+        "value": {
+          "oled-signal": {
+            "dark": "#91cfff",
+            "light": "#1a5482"
+          },
+          "amber-carbon": {
+            "dark": "#adcfe4",
+            "light": "#365e74"
+          },
+          "ceramic-light": {
+            "dark": "#adcef5",
+            "light": "#31597e"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_delivery_grp",
+          "eu_L2_la_health_grp"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.purple": {
+        "atomId": "la.purple",
+        "name": "呼吸信号",
         "cssVar": "--la-purple",
-        "value": "#a78bfa",
+        "value": {
+          "oled-signal": {
+            "dark": "#c7b1ff",
+            "light": "#654486"
+          },
+          "amber-carbon": {
+            "dark": "#d1b6df",
+            "light": "#654877"
+          },
+          "ceramic-light": {
+            "dark": "#c8bbeb",
+            "light": "#634f82"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L2_la_delivery_grp",
+          "eu_L2_la_health_grp"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-la-red": {
-        "atomId": "atom-la-red",
-        "name": "--la-red",
+      "la.red": {
+        "atomId": "la.red",
+        "name": "赛事与录音信号",
         "cssVar": "--la-red",
-        "value": "#f2555a",
+        "value": {
+          "oled-signal": {
+            "dark": "#ffaaa3",
+            "light": "#913e35"
+          },
+          "amber-carbon": {
+            "dark": "#ffb18d",
+            "light": "#873e23"
+          },
+          "ceramic-light": {
+            "dark": "#efb6ae",
+            "light": "#8a443b"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L2_la_media_grp"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/live_activities_wall_video"
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-c",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
+              "UI-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/live_activities_wall_video",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-live_activities_wall_video",
+    "typography": {
+      "la.font-body": {
+        "atomId": "la.font-body",
+        "name": "正文字族",
+        "cssVar": "--la-font-body",
+        "value": "\"Geist\", \"Segoe UI\", system-ui, sans-serif",
+        "unit": null,
         "usedBy": [
-          "eu_L0_la_kit"
+          "eu_L0_la_wall",
+          "eu_L1_la_header"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.font-mono": {
+        "atomId": "la.font-mono",
+        "name": "遥测等宽字族",
+        "cssVar": "--la-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_la_score",
+          "eu_L3_la_timer",
+          "eu_L2_la_export",
+          "eu_L1_la_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "la.gap": {
+        "atomId": "la.gap",
+        "name": "标本间距",
+        "cssVar": "--la-gap",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_la_wall",
+          "eu_L1_la_stage",
+          "eu_L1_la_index"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.radius": {
+        "atomId": "la.radius",
+        "name": "表面圆角",
+        "cssVar": "--la-radius",
+        "value": "22px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_controls",
+          "eu_L2_la_media_grp",
+          "eu_L2_la_delivery_grp",
+          "eu_L1_la_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "la.ease": {
+        "atomId": "la.ease",
+        "name": "布局缓动曲线",
+        "cssVar": "--la-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_la_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.tempo": {
+        "atomId": "la.tempo",
+        "name": "运动时长",
+        "cssVar": "--la-tempo",
+        "value": "240ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_la_clock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "la.narrative.wall_title": {
+        "atomId": "la.narrative.wall_title",
+        "name": "展馆标题",
+        "cssVar": null,
+        "value": "Live Activities",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_masthead"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "la.narrative.telemetry_summary": {
+        "atomId": "la.narrative.telemetry_summary",
+        "name": "数据摘要",
+        "cssVar": null,
+        "value": "Fifteen OLED widgets for media, deliveries and health.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_la_masthead"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/live-activities-wall/live-activities-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "la.evidence.legacy": {
+        "atomId": "la.evidence.legacy",
+        "sourceRef": "apps/workbench/templates/v34/v34-live-activities/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:85ef49fbe424cb556118de65db4b3eef8b4e48bf144fd5f30262b9f466c46bc7",
+        "usedBy": [
+          "eu_L0_la_wall",
+          "eu_L1_la_stage"
+        ]
+      },
+      "la.evidence.spec": {
+        "atomId": "la.evidence.spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_AGENT_03_matrix-galleries.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:526f1a4dfea3532d1e259f25069d3e14e5c9b4e38a815250c8b843fb6a3af5be",
+        "usedBy": [
+          "eu_L0_la_wall",
+          "eu_L2_la_media_grp",
+          "eu_L2_la_delivery_grp"
         ]
       }
     }
