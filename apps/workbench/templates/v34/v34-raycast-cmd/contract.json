@@ -1,213 +1,369 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-raycast-cmd",
-  "revision": "v34-0001",
-  "title": "v3.4 · Raycast 命令面板与键阵 HUD",
+  "revision": "v36-0001",
+  "title": "Raycast 命令面板与键阵 HUD",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_ry_workspace",
+  "flagshipSemantics": {
+    "domain": "桌面命令检索与快捷键编排",
+    "audience": "键盘用户、开发者与界面设计师",
+    "narrativeArc": [
+      "编排命令面板、键阵与扩展目录的相对位置。",
+      "按输入匹配记录并查看所选色值或代码。",
+      "独立切换三行六列键位的背光。",
+      "以三种预设绑定当前启动器快捷键。"
+    ],
+    "artDirectionThesis": "深色命令面板叠放在火焰星尘上，凹槽键盘与整块色样以同一强调色关联键盘操作和当前命令。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ry_views",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "command_view_selector"
+      },
+      {
+        "slotEuId": "eu_L4_ry_match_count",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "filtered_command_count"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_ry_workspace",
-      "name": "Raycast 命令面板与键阵 HUD",
+      "name": "Raycast 命令工作台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_ry_skip_entry",
+        "eu_L1_ry_topbar",
         "eu_L1_ry_stage",
-        "eu_L3_ry_shortcut_dialog"
+        "eu_L1_ry_dialog",
+        "eu_L1_ry_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-ry-flame",
-        "atom-ry-font-body",
-        "atom-ry-font-h1",
-        "atom-ry-font-kbd",
-        "atom-ry-hud-w",
-        "atom-ry-ink",
-        "atom-ry-muted",
-        "ev-v34-source"
+        "ry.bg",
+        "ry.ink",
+        "ry.font-body",
+        "ry.evidence.master-spec",
+        "ry.evidence.hud-spec",
+        "ry.evidence.legacy-template"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "汇合命令检索、实体键阵与扩展快捷键。",
+        "domainEntities": [
+          "Raycast 命令工作台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.workspace"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/raycast-command-hud",
+        "versionRange": "^3.6.0",
+        "variant": "command",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "flame-obsidian",
+          "layout": "command"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_ry_topbar",
+      "name": "启动器顶栏",
+      "level": "L1",
+      "parentId": "eu_L0_ry_workspace",
+      "childrenIds": [
+        "eu_L2_ry_views",
+        "eu_L2_ry_hotkey"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ry.raised",
+        "ry.gutter",
+        "ry.measure"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L0_ry_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在当前视图与全局快捷键之间切换。",
+        "domainEntities": [
+          "启动器顶栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.topbar"
+      }
+    },
+    {
+      "id": "eu_L2_ry_views",
+      "name": "命令视图切换",
+      "level": "L2",
+      "parentId": "eu_L1_ry_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L1_ry_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "定位剪贴记录、键盘和扩展目录。",
+        "domainEntities": [
+          "命令视图切换"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.views"
+      }
+    },
+    {
+      "id": "eu_L2_ry_hotkey",
+      "name": "绑定全局和弦",
+      "level": "L2",
+      "parentId": "eu_L1_ry_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ry.accent",
+        "ry.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L1_ry_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
         {
           "ruleId": "UI-03",
           "params": {
             "requireKeyboardFocus": true
           }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
         }
-      ]
-    },
-    {
-      "id": "eu_L3_ry_skip_entry",
-      "name": "跳至命令面板主区",
-      "level": "L1",
-      "parentId": "eu_L0_ry_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
+      ],
+      "contentBrief": {
+        "intent": "选择与命令关联的一组组合键。",
+        "domainEntities": [
+          "绑定全局和弦"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.hotkey"
+      }
     },
     {
       "id": "eu_L1_ry_stage",
-      "name": "命令中心主舞台",
+      "name": "命令操作舞台",
       "level": "L1",
       "parentId": "eu_L0_ry_workspace",
       "childrenIds": [
-        "eu_L3_ry_topbar",
-        "eu_L3_ry_palette_hud",
-        "eu_L3_ry_extensions_array"
+        "eu_L2_ry_intro",
+        "eu_L2_ry_palette_hud",
+        "eu_L2_ry_keyboard",
+        "eu_L2_ry_extensions"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
+      "nodeKind": "workbench.stage",
+      "role": "main",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ry.line",
+        "ry.gap",
+        "ry.gutter",
+        "ry.measure",
+        "ry.ease",
+        "ry.evidence.master-spec",
+        "ry.evidence.hud-spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ry_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "编排命令面板、键阵与扩展目录的相对位置。",
+        "domainEntities": [
+          "命令操作舞台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.stage"
+      }
     },
     {
-      "id": "eu_L3_ry_topbar",
-      "name": "顶部品牌与状态栏",
+      "id": "eu_L2_ry_intro",
+      "name": "命令台题签",
       "level": "L2",
       "parentId": "eu_L1_ry_stage",
       "childrenIds": [
-        "eu_L4_ry_nav_tabs"
+        "eu_L3_ry_appearance"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "narrative.hero",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ry.muted",
+        "ry.font-mono",
+        "ry.narrative.hero_kicker",
+        "ry.narrative.hero_title"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ry_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "标出当前启动器与工作视图。",
+        "domainEntities": [
+          "命令台题签"
+        ],
+        "density": "hero",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.intro"
+      }
     },
     {
-      "id": "eu_L4_ry_nav_tabs",
-      "name": "Launcher Views",
+      "id": "eu_L3_ry_appearance",
+      "name": "命令台显示设置",
       "level": "L3",
-      "parentId": "eu_L3_ry_topbar",
+      "parentId": "eu_L2_ry_intro",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -217,69 +373,96 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ry_intro"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换星尘色板、明暗模式和面板排列。",
+        "domainEntities": [
+          "命令台显示设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.appearance"
+      }
     },
     {
-      "id": "eu_L3_ry_palette_hud",
-      "name": "命令面板与键阵交互区",
+      "id": "eu_L2_ry_palette_hud",
+      "name": "剪贴命令面板",
       "level": "L2",
       "parentId": "eu_L1_ry_stage",
       "childrenIds": [
-        "eu_L4_ry_key_glow"
+        "eu_L3_ry_search",
+        "eu_L3_ry_results",
+        "eu_L3_ry_preview"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ry.panel",
+        "ry.signal",
+        "ry.grid",
+        "ry.radius",
+        "ry.evidence.legacy-template"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ry_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按输入匹配记录并查看所选色值或代码。",
+        "domainEntities": [
+          "剪贴命令面板"
+        ],
+        "density": "editorial",
+        "visualPriority": "focal",
+        "dataBindingKey": "ry.palette_hud",
+        "lockRationale": "检索框、记录列表与预览必须共用当前匹配记录，保持双栏命令面板的输入反馈。"
+      }
     },
     {
-      "id": "eu_L4_ry_key_glow",
-      "name": "快捷键光效矩阵卡",
+      "id": "eu_L3_ry_search",
+      "name": "剪贴检索栏",
       "level": "L3",
-      "parentId": "eu_L3_ry_palette_hud",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "parentId": "eu_L2_ry_palette_hud",
+      "childrenIds": [
+        "eu_L4_ry_match_count"
+      ],
+      "nodeKind": "chrome.search",
+      "role": "search",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -289,34 +472,172 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ry_palette_hud"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按内容、类型和命令名称实时筛选。",
+        "domainEntities": [
+          "剪贴检索栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.search"
+      }
     },
     {
-      "id": "eu_L3_ry_extensions_array",
-      "name": "扩展命令清单区",
+      "id": "eu_L4_ry_match_count",
+      "name": "命令匹配数",
+      "level": "L4",
+      "parentId": "eu_L3_ry_search",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L3_ry_search"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "滚动显示当前检索的匹配条数。",
+        "domainEntities": [
+          "命令匹配数"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.match_count"
+      }
+    },
+    {
+      "id": "eu_L3_ry_results",
+      "name": "匹配记录列表",
+      "level": "L3",
+      "parentId": "eu_L2_ry_palette_hud",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_ry_palette_hud"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择要预览的剪贴历史记录。",
+        "domainEntities": [
+          "匹配记录列表"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.results"
+      }
+    },
+    {
+      "id": "eu_L3_ry_preview",
+      "name": "色样代码预览",
+      "level": "L3",
+      "parentId": "eu_L2_ry_palette_hud",
+      "childrenIds": [],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_ry_palette_hud"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "呈现所选条目的颜色、代码与来源。",
+        "domainEntities": [
+          "色样代码预览"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.preview"
+      }
+    },
+    {
+      "id": "eu_L2_ry_keyboard",
+      "name": "快捷键背光台",
       "level": "L2",
       "parentId": "eu_L1_ry_stage",
       "childrenIds": [
-        "eu_L4_ry_filter_export"
+        "eu_L3_ry_chord_controls",
+        "eu_L3_ry_keycap_matrix"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -326,32 +647,40 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ry_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "组合十八枚键帽并读取当前和弦。",
+        "domainEntities": [
+          "快捷键背光台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.keyboard"
+      }
     },
     {
-      "id": "eu_L4_ry_filter_export",
-      "name": "扩展筛选与导出工具栏",
+      "id": "eu_L3_ry_chord_controls",
+      "name": "和弦试亮控制",
       "level": "L3",
-      "parentId": "eu_L3_ry_extensions_array",
+      "parentId": "eu_L2_ry_keyboard",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -361,68 +690,438 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ry_keyboard"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "依次点亮三个预设组合键。",
+        "domainEntities": [
+          "和弦试亮控制"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.chord_controls"
+      }
     },
     {
-      "id": "eu_L3_ry_shortcut_dialog",
-      "name": "Assign Global Hotkey",
+      "id": "eu_L3_ry_keycap_matrix",
+      "name": "机械键帽矩阵",
+      "level": "L3",
+      "parentId": "eu_L2_ry_keyboard",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ry.panel",
+        "ry.raised",
+        "ry.accent",
+        "ry.trace",
+        "ry.font-mono",
+        "ry.tempo",
+        "ry.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_ry_keyboard"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "独立切换三行六列键位的背光。",
+        "domainEntities": [
+          "机械键帽矩阵"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ry.keycap_matrix",
+        "lockRationale": "三行六列键位与三组快捷键共享同一物理位置映射。"
+      }
+    },
+    {
+      "id": "eu_L2_ry_extensions",
+      "name": "扩展命令目录",
+      "level": "L2",
+      "parentId": "eu_L1_ry_stage",
+      "childrenIds": [
+        "eu_L3_ry_extension_filters",
+        "eu_L3_ry_extension_cards"
+      ],
+      "nodeKind": "workbench.report_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L1_ry_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按类别查阅已安装扩展与快捷键。",
+        "domainEntities": [
+          "扩展命令目录"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.extensions"
+      }
+    },
+    {
+      "id": "eu_L3_ry_extension_filters",
+      "name": "扩展分类与导出",
+      "level": "L3",
+      "parentId": "eu_L2_ry_extensions",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_ry_extensions"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换目录分类并导出所见命令。",
+        "domainEntities": [
+          "扩展分类与导出"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ry.extension_filters"
+      }
+    },
+    {
+      "id": "eu_L3_ry_extension_cards",
+      "name": "扩展快捷键卡列",
+      "level": "L3",
+      "parentId": "eu_L2_ry_extensions",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_ry_extensions"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列出当前分类的扩展、动作与按键。",
+        "domainEntities": [
+          "扩展快捷键卡列"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.extension_cards"
+      }
+    },
+    {
+      "id": "eu_L1_ry_dialog",
+      "name": "全局和弦绑定窗",
       "level": "L1",
       "parentId": "eu_L0_ry_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ry.panel",
+        "ry.line",
+        "ry.shadow",
+        "ry.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/raycast_cmd_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ry_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以三种预设绑定当前启动器快捷键。",
+        "domainEntities": [
+          "全局和弦绑定窗"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_ry_toast",
+      "name": "快捷键操作回执",
+      "level": "L1",
+      "parentId": "eu_L0_ry_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ry.signal"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+          ],
+          "parentRefs": [
+            "eu_L0_ry_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "确认和弦绑定和导出结果。",
+        "domainEntities": [
+          "快捷键操作回执"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ry.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-ry-search",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_ry_search",
+      "targetEuId": "eu_L4_ry_match_count",
+      "label": "搜索弹簧曲线后仅余一条代码记录。",
+      "evidenceRef": "ry.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ry-query",
+            "action": "input",
+            "inputValue": "spring",
+            "expectAttr": "data-glyph-value",
+            "expectAttrValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ry-chord",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_ry_chord_controls",
+      "targetEuId": "eu_L3_ry_keycap_matrix",
+      "label": "试亮命令面板的双键和弦。",
+      "evidenceRef": "ry.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ry-flash",
+            "action": "click",
+            "expectAttr": "data-chord",
+            "expectAttrValue": "Cmd+K"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ry-design",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_ry_extension_filters",
+      "targetEuId": "eu_L3_ry_extension_cards",
+      "label": "切换设计分类并显示取色扩展。",
+      "evidenceRef": "ry.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-category=\"Design\"]",
+            "action": "click",
+            "expectAttr": "data-category",
+            "expectAttrValue": "Design",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ry-open",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ry_hotkey",
+      "targetEuId": "eu_L1_ry_dialog",
+      "label": "打开参数窗口并读取其原生模态状态。",
+      "evidenceRef": "ry.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ry-hotkey-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ry-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ry_dialog",
+      "targetEuId": "eu_L2_ry_hotkey",
+      "label": "按 Escape 关闭窗口，键盘焦点返回原触发按钮。",
+      "evidenceRef": "ry.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ry-hotkey-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ry-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ry-hotkey-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-ry-flame": {
-        "atomId": "atom-ry-flame",
-        "name": "--ry-flame",
-        "cssVar": "--ry-flame",
-        "value": "#ff6363",
+      "ry.bg": {
+        "atomId": "ry.bg",
+        "name": "工作区底色",
+        "cssVar": "--ry-bg",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#101014",
+            "light": "#f7f2ef"
+          },
+          "crimson-carbon": {
+            "dark": "#100f15",
+            "light": "#fbf1f4"
+          },
+          "studio-ivory": {
+            "dark": "#1d1c1b",
+            "light": "#f4f1e9"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_ry_workspace"
@@ -432,152 +1131,161 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ry-font-body": {
-        "atomId": "atom-ry-font-body",
-        "name": "--ry-font-body",
-        "cssVar": "--ry-font-body",
-        "value": "13.5px",
+      "ry.panel": {
+        "atomId": "ry.panel",
+        "name": "面板底色",
+        "cssVar": "--ry-panel",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#1a191f",
+            "light": "#fffcf9"
+          },
+          "crimson-carbon": {
+            "dark": "#201a24",
+            "light": "#fffafd"
+          },
+          "studio-ivory": {
+            "dark": "#292824",
+            "light": "#fdfbf5"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ry_workspace"
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_keycap_matrix",
+          "eu_L1_ry_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ry-font-h1": {
-        "atomId": "atom-ry-font-h1",
-        "name": "--ry-font-h1",
-        "cssVar": "--ry-font-h1",
-        "value": "clamp(30px, 3.6vw, 48px)",
+      "ry.raised": {
+        "atomId": "ry.raised",
+        "name": "控件表面",
+        "cssVar": "--ry-raised",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#29262e",
+            "light": "#f0e6e1"
+          },
+          "crimson-carbon": {
+            "dark": "#302632",
+            "light": "#f1e4eb"
+          },
+          "studio-ivory": {
+            "dark": "#373632",
+            "light": "#ebe7dd"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ry_workspace"
+          "eu_L1_ry_topbar",
+          "eu_L3_ry_keycap_matrix"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ry-font-kbd": {
-        "atomId": "atom-ry-font-kbd",
-        "name": "--ry-font-kbd",
-        "cssVar": "--ry-font-kbd",
-        "value": "12px",
+      "ry.line": {
+        "atomId": "ry.line",
+        "name": "结构边线",
+        "cssVar": "--ry-line",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#46414b",
+            "light": "#c7afa9"
+          },
+          "crimson-carbon": {
+            "dark": "#51404f",
+            "light": "#c8aeba"
+          },
+          "studio-ivory": {
+            "dark": "#55544e",
+            "light": "#bcb7ac"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ry_workspace"
+          "eu_L1_ry_stage",
+          "eu_L1_ry_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ry-hud-w": {
-        "atomId": "atom-ry-hud-w",
-        "name": "--ry-hud-w",
-        "cssVar": "--ry-hud-w",
-        "value": "1160px",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_ry_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-ry-ink": {
-        "atomId": "atom-ry-ink",
-        "name": "--ry-ink",
+      "ry.ink": {
+        "atomId": "ry.ink",
+        "name": "正文前景",
         "cssVar": "--ry-ink",
-        "value": "#f4f4f6",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#f9f5f3",
+            "light": "#281c22"
+          },
+          "crimson-carbon": {
+            "dark": "#fff1f4",
+            "light": "#301826"
+          },
+          "studio-ivory": {
+            "dark": "#fff9ee",
+            "light": "#272623"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_ry_workspace"
@@ -587,68 +1295,611 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ry-muted": {
-        "atomId": "atom-ry-muted",
-        "name": "--ry-muted",
+      "ry.muted": {
+        "atomId": "ry.muted",
+        "name": "次级文字",
         "cssVar": "--ry-muted",
-        "value": "#90929c",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#c5bcc3",
+            "light": "#654e55"
+          },
+          "crimson-carbon": {
+            "dark": "#d8becc",
+            "light": "#654353"
+          },
+          "studio-ivory": {
+            "dark": "#d4cdbd",
+            "light": "#555149"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ry_workspace"
+          "eu_L2_ry_intro"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/raycast_cmd_web"
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.accent": {
+        "atomId": "ry.accent",
+        "name": "操作强调色",
+        "cssVar": "--ry-accent",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#ff6363",
+            "light": "#b32438"
+          },
+          "crimson-carbon": {
+            "dark": "#ff7796",
+            "light": "#a51e47"
+          },
+          "studio-ivory": {
+            "dark": "#eec8a8",
+            "light": "#825039"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_hotkey",
+          "eu_L3_ry_keycap_matrix"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.accent-ink": {
+        "atomId": "ry.accent-ink",
+        "name": "强调按钮前景",
+        "cssVar": "--ry-accent-ink",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#160606",
+            "light": "#ffffff"
+          },
+          "crimson-carbon": {
+            "dark": "#230810",
+            "light": "#ffffff"
+          },
+          "studio-ivory": {
+            "dark": "#261b15",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_hotkey"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.signal": {
+        "atomId": "ry.signal",
+        "name": "信号注记",
+        "cssVar": "--ry-signal",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#ffaaa1",
+            "light": "#9d2536"
+          },
+          "crimson-carbon": {
+            "dark": "#ffa9ba",
+            "light": "#912146"
+          },
+          "studio-ivory": {
+            "dark": "#f4c8a4",
+            "light": "#81412d"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_palette_hud",
+          "eu_L1_ry_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.trace": {
+        "atomId": "ry.trace",
+        "name": "仪表轨迹",
+        "cssVar": "--ry-trace",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#bcb5ed",
+            "light": "#584386"
+          },
+          "crimson-carbon": {
+            "dark": "#dfb3ed",
+            "light": "#693679"
+          },
+          "studio-ivory": {
+            "dark": "#c4d2b2",
+            "light": "#455a39"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ry_keycap_matrix"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.grid": {
+        "atomId": "ry.grid",
+        "name": "刻度网纹",
+        "cssVar": "--ry-grid",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#53404a",
+            "light": "#dfc9c2"
+          },
+          "crimson-carbon": {
+            "dark": "#583743",
+            "light": "#e5cbd5"
+          },
+          "studio-ivory": {
+            "dark": "#555046",
+            "light": "#dcd7cc"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_palette_hud"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.shadow": {
+        "atomId": "ry.shadow",
+        "name": "层间投影",
+        "cssVar": "--ry-shadow",
+        "value": {
+          "flame-obsidian": {
+            "dark": "#09090c",
+            "light": "#d8c6c1"
+          },
+          "crimson-carbon": {
+            "dark": "#08070a",
+            "light": "#d8c1cb"
+          },
+          "studio-ivory": {
+            "dark": "#11110f",
+            "light": "#d2cec3"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/raycast_cmd_web",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-raycast_cmd_web",
+    "typography": {
+      "ry.font-body": {
+        "atomId": "ry.font-body",
+        "name": "正文字族",
+        "cssVar": "--ry-font-body",
+        "value": "\"Inter\", \"Segoe UI\", sans-serif",
+        "unit": null,
         "usedBy": [
           "eu_L0_ry_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.font-mono": {
+        "atomId": "ry.font-mono",
+        "name": "仪表等宽字族",
+        "cssVar": "--ry-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_intro",
+          "eu_L3_ry_keycap_matrix"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ry.gap": {
+        "atomId": "ry.gap",
+        "name": "面板间隔",
+        "cssVar": "--ry-gap",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.gutter": {
+        "atomId": "ry.gutter",
+        "name": "页边留白",
+        "cssVar": "--ry-gutter",
+        "value": "clamp(16px, 4vw, 64px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_stage",
+          "eu_L1_ry_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.radius": {
+        "atomId": "ry.radius",
+        "name": "面板圆角",
+        "cssVar": "--ry-radius",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_dialog",
+          "eu_L2_ry_palette_hud"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.measure": {
+        "atomId": "ry.measure",
+        "name": "舞台最大宽度",
+        "cssVar": "--ry-measure",
+        "value": "1232px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_stage",
+          "eu_L1_ry_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ry.ease": {
+        "atomId": "ry.ease",
+        "name": "位置过渡曲线",
+        "cssVar": "--ry-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ry_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.tempo": {
+        "atomId": "ry.tempo",
+        "name": "交互基础时长",
+        "cssVar": "--ry-tempo",
+        "value": "180ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ry_keycap_matrix"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ry.narrative.hero_kicker": {
+        "atomId": "ry.narrative.hero_kicker",
+        "name": "命令台引题",
+        "cssVar": null,
+        "value": "YOUR SHORTCUT TO EVERYTHING",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_intro"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ry.narrative.hero_title": {
+        "atomId": "ry.narrative.hero_title",
+        "name": "命令面板标题",
+        "cssVar": null,
+        "value": "Command Palette",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ry_intro"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/raycast-command-hud/raycast-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "ry.evidence.master-spec": {
+        "atomId": "ry.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+        "usedBy": [
+          "eu_L0_ry_workspace",
+          "eu_L1_ry_stage"
+        ]
+      },
+      "ry.evidence.hud-spec": {
+        "atomId": "ry.evidence.hud-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:f1335a75c86f36d148758486b56cc5484abf3433e4e8d7dc655a8707fd8caaf7",
+        "usedBy": [
+          "eu_L0_ry_workspace",
+          "eu_L1_ry_stage"
+        ]
+      },
+      "ry.evidence.legacy-template": {
+        "atomId": "ry.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-raycast-cmd/template.html",
+        "kind": "manifest_anchor",
+        "digest": "sha256:70e6ead576194317a6335d63644a752eae75fddd645b4f2042b902c1c234da98",
+        "usedBy": [
+          "eu_L0_ry_workspace",
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_keycap_matrix"
         ]
       }
     }
