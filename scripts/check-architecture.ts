@@ -3,6 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
+import type { EUContractGraph, EUContractNode } from '../packages/core-contracts/src/index.js';
 import { auditFlagshipSemantics } from './audit-flagship-semantics.js';
 import { checkVersionConsistency } from './bump-version.js';
 import { expectedMcpToolNames } from './mcp-tool-contract.js';
@@ -25,6 +26,53 @@ async function checkManifest() {
     }
   }
   console.log(`[PASS] Template manifest and ${directories.length} directories match`);
+}
+
+async function checkTemplateEuLevels() {
+  const entries = loadTemplateManifestEntries();
+  const violations: string[] = [];
+  for (const { projectId } of entries) {
+    const report = (id: string, detail: string) => violations.push(`${projectId}/${id}: ${detail}`);
+    try {
+      const source = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'contract.json'), 'utf8');
+      // Inspect the persisted tree independently of EUContractGraphSchema.
+      const graph = JSON.parse(source) as Pick<EUContractGraph, 'rootId' | 'nodes'>;
+      const nodes = new Map<string, EUContractNode>();
+      for (const node of graph.nodes) {
+        if (nodes.has(node.id)) report(node.id, 'duplicate EU identifier');
+        nodes.set(node.id, node);
+      }
+
+      const visited = new Set<string>();
+      const pending: Array<{ id: string; depth: number; parentId: string | null }> = [
+        { id: graph.rootId, depth: 0, parentId: null },
+      ];
+      while (pending.length > 0) {
+        const { id, depth, parentId } = pending.pop()!;
+        const node = nodes.get(id);
+        if (!node) {
+          report(id, parentId === null ? 'missing root EU' : `missing child of ${parentId}`);
+          continue;
+        }
+        if (visited.has(id)) {
+          report(id, `cycle or repeated child reference from ${parentId}`);
+          continue;
+        }
+        visited.add(id);
+        if (node.parentId !== parentId) report(id, `parentId is ${node.parentId}, expected ${parentId}`);
+        if (depth > 5) report(id, `depth ${depth} exceeds L5 (actual level ${node.level})`);
+        else if (node.level !== `L${depth}`) report(id, `level ${node.level}, expected L${depth}`);
+        for (const childId of node.childrenIds) pending.push({ id: childId, depth: depth + 1, parentId: id });
+      }
+      for (const id of nodes.keys()) {
+        if (!visited.has(id)) report(id, `unreachable from root ${graph.rootId}`);
+      }
+    } catch (error) {
+      report('contract.json', error instanceof Error ? error.message : String(error));
+    }
+  }
+  assert.equal(violations.length, 0, `Template EU level continuity failed:\n${violations.join('\n')}`);
+  console.log(`[PASS] All ${entries.length} templates satisfy strict EU level continuity (L0 -> L1 -> ... <= L5)`);
 }
 
 async function checkRegistryConsumers() {
@@ -111,7 +159,7 @@ function checkFlagshipSemantics() {
 }
 
 for (const check of [
-  checkManifest, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
+  checkManifest, checkTemplateEuLevels, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
   checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics,
 ]) {
   try {

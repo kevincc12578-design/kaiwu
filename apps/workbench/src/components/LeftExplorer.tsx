@@ -36,6 +36,15 @@ interface FlatTreeRow {
   expanded: boolean;
 }
 
+const EU_LEVEL_LABELS: Record<EUContractNode['level'], string> = {
+  L0: '产品',
+  L1: '分区',
+  L2: '区域',
+  L3: '组件',
+  L4: '功能',
+  L5: '原子',
+};
+
 const CATEGORY_LABELS: Array<{ id: ComponentCategory | 'all'; label: string }> = [
   { id: 'all', label: '全部' },
   { id: 'primitives', label: '原语' },
@@ -81,22 +90,20 @@ export function LeftExplorer(props: LeftExplorerProps) {
     const rows: FlatTreeRow[] = [];
     const visited = new Set<string>();
 
-    const walk = (id: string, depth: number) => {
+    const walk = (id: string, depth: number, visible: boolean) => {
       if (visited.has(id)) return;
       const node = nodeMap.get(id);
       if (!node) return;
       visited.add(id);
       const hasChildren = node.childrenIds.length > 0;
       const expanded = !collapsedNodes.has(node.id);
-      rows.push({ node, depth, hasChildren, expanded });
-      if (hasChildren && expanded) {
-        for (const childId of node.childrenIds) {
-          walk(childId, depth + 1);
-        }
+      if (visible) rows.push({ node, depth, hasChildren, expanded });
+      for (const childId of node.childrenIds) {
+        walk(childId, depth + 1, visible && expanded);
       }
     };
 
-    walk(contract.rootId, 0);
+    walk(contract.rootId, 0, true);
     // 兜底挂载任何未挂入 root 的孤立节点，保证用户可见
     for (const node of contract.nodes) {
       if (!visited.has(node.id)) {
@@ -105,6 +112,8 @@ export function LeftExplorer(props: LeftExplorerProps) {
     }
     return rows;
   }, [contract, collapsedNodes]);
+
+  const tabStopId = flatRows.some(({ node }) => node.id === selectedEuId) ? selectedEuId : flatRows[0]?.node.id;
 
   const toggleExpand = (nodeId: string) => {
     setCollapsedNodes((prev) => {
@@ -235,6 +244,9 @@ export function LeftExplorer(props: LeftExplorerProps) {
             <div className="kw-scroll flex-1 p-2" role="tree" aria-label="EU 语义投影树">
               {flatRows.map((row, idx) => {
                 const selected = row.node.id === selectedEuId;
+                const level = row.node.level;
+                const expectedLevel = row.depth <= 5 ? `L${row.depth}` : 'OVERFLOW';
+                const mismatch = level !== expectedLevel;
                 return (
                   <div
                     key={row.node.id}
@@ -246,7 +258,7 @@ export function LeftExplorer(props: LeftExplorerProps) {
                     aria-selected={selected}
                     aria-expanded={row.hasChildren ? row.expanded : undefined}
                     aria-level={row.depth + 1}
-                    tabIndex={selected || (!selectedEuId && idx === 0) ? 0 : -1}
+                    tabIndex={row.node.id === tabStopId ? 0 : -1}
                     onClick={() => onSelectEu(row.node.id)}
                     onKeyDown={(e) => handleTreeKeyDown(e, idx, row)}
                     className="flex items-center gap-1.5 px-2 py-1.5 rounded-[var(--kw-radius-sm)] cursor-pointer text-xs select-none mb-0.5"
@@ -273,8 +285,13 @@ export function LeftExplorer(props: LeftExplorerProps) {
                       )}
                     </button>
 
-                    <span className="kw-mono text-[10px] px-1 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)] text-[var(--kw-ink-muted)] shrink-0">
-                      {row.node.level}
+                    <span
+                      className="kw-eu-level kw-mono min-w-6 text-center text-[10px] font-semibold px-1 rounded border shrink-0"
+                      data-level={level}
+                      data-level-mismatch={mismatch ? 'true' : undefined}
+                      title={mismatch ? `EU 等级异常：深度 ${row.depth}，实际 ${level}，预期 ${expectedLevel}` : `${level} · ${EU_LEVEL_LABELS[level]}`}
+                    >
+                      {mismatch ? `${level}≠${expectedLevel}` : level}
                     </span>
 
                     <span className="truncate flex-1 font-medium" title={`${row.node.name} (${row.node.id})`}>

@@ -109,7 +109,7 @@ async function main() {
     });
 
     await runGate('VG-36-03', () => {
-      const valid = fixtureContract();
+      const valid = fixtureContract(undefined, { spatial: 'secondary' });
       EUContractGraphSchema.parse(valid);
       const changes: Array<[string, (graph: EUContractGraph) => void]> = [
         ['scroll progress in FSM', (graph) => {
@@ -119,7 +119,7 @@ async function main() {
         }],
         ['outdegree 8', (graph) => {
           const root = graph.nodes[0]!;
-          for (let index = 0; index < 7; index++) {
+          for (let index = root.childrenIds.length; index < 8; index++) {
             const child = { ...structuredClone(graph.nodes[2]!), id: `extra-eu-${index}`, level: 'L1' as const, parentId: root.id };
             graph.nodes.push(child);
             root.childrenIds.push(child.id);
@@ -127,13 +127,15 @@ async function main() {
         }],
         ['dangling edge', (graph) => { graph.edges[0]!.targetEuId = 'unregistered-node'; }],
         ['reverse atom index', (graph) => { graph.atoms.surface.border!.usedBy = []; }],
+        ['level skip', (graph) => { graph.nodes.find(({ id }) => id === 'fixture-stage')!.level = 'L3'; }],
+        ['level inversion', (graph) => { graph.nodes[2]!.level = 'L1'; }],
       ];
       for (const [name, mutate] of changes) {
         const graph = structuredClone(valid);
         mutate(graph);
         assert.throws(() => EUContractGraphSchema.parse(graph), { name: 'ZodError' }, name);
       }
-      return 'Invalid FSM, degree, edge endpoint and reverse atom index all rejected during parsing';
+      return 'Invalid FSM, degree, edge endpoint, reverse atom index, level skip and inversion all rejected during parsing';
     });
 
     await runGate('VG-36-04', async () => {
