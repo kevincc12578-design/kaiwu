@@ -189,7 +189,7 @@ function ReadingCharts({ reducedMotion, lowGpu }: { reducedMotion: boolean; lowG
           <line x1="2" y1="99" x2="306" y2="99" />
           {DAYLIGHT_WEEK.map(({ day, minutes }, i) => {
             const x = 23 + i * 44;
-            return <g key={day}><title>{day}: {minutes} minutes</title>
+            return <g key={day}><title>{`${day}: ${minutes} minutes`}</title>
               <rect x={x - 10} y={99 - minutes} width="20" height={minutes} data-peak={minutes === 78} />
               <text x={x} y={92 - minutes}>{minutes}</text><text x={x} y="116">{day}</text>
             </g>;
