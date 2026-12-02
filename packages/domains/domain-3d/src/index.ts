@@ -1,5 +1,7 @@
 import { KAIWU_VERSION, ViewportMeasurementSchema } from '@kaiwu/core-contracts';
-import type { DomainPack, ProbeCapability, RegisteredRule, RuleEvalOutput, RuleEvaluationContext } from '@kaiwu/core-contracts';
+import type {
+  DomainPack, EUContractGraph, ProbeCapability, RegisteredRule, RenderBudgetTier, RuleEvalOutput, RuleEvaluationContext,
+} from '@kaiwu/core-contracts';
 
 function result(verdict: RuleEvalOutput['verdict'], metric: string, detail: string, ids: string[] = []): RuleEvalOutput {
   return { verdict, metric, detail, violatedNodeIds: ids,
@@ -35,25 +37,40 @@ function softwareOnly({ contract, observation }: RuleEvaluationContext): boolean
     observation?.webgl?.activeContexts === 0 && hasProbe(observation, 'webgl-budget');
 }
 
+function resolveDeclaredBudgetTier(contract: EUContractGraph): RenderBudgetTier | 'default' {
+  let tier: RenderBudgetTier | 'default' = 'default';
+  for (const { rendered, spatial } of contract.nodes) {
+    if (!rendered || (spatial?.tier !== 'DOM_SYNCED_3D' && spatial?.tier !== 'SCROLL_STAGE_3D')) continue;
+    if (spatial.renderBudgetTier === 'instanced_mesh') return 'instanced_mesh';
+    if (spatial.renderBudgetTier === 'shader_single_pass') tier = 'shader_single_pass';
+  }
+  return tier;
+}
+
 function frameBudget(context: RuleEvaluationContext): RuleEvalOutput {
   const { contract, observation, thresholds } = context;
-  const maxDrawCalls = Math.min(Number(thresholds.max_draw_calls), ...contract.nodes.flatMap((node) =>
-    node.spatial?.maxDrawCalls === undefined ? [] : [node.spatial.maxDrawCalls],
-  ));
-  const maxTriangles = Math.min(Number(thresholds.max_triangles), ...contract.nodes.flatMap((node) =>
-    node.spatial?.maxTriangles === undefined ? [] : [node.spatial.maxTriangles],
-  ));
+  const policyDrawCalls = Number(thresholds.max_draw_calls);
+  const policyTriangles = Number(thresholds.max_triangles);
   const maxResourceDelta = Number(thresholds.max_undisposed_resources_delta);
   const mustPause = thresholds.require_pause_when_hidden === true;
+  const tier = resolveDeclaredBudgetTier(contract);
   if (softwareOnly(context)) {
-    return result('NOT_APPLICABLE', 'active_contexts=0', 'The declared 2D/CSS scene has no observed GPU context.');
+    return result('NOT_APPLICABLE', `tier=${tier}, active_contexts=0`, 'The declared 2D/CSS scene has no observed GPU context.');
   }
   const measured = observation?.webgl;
-  if (!measured || measured.activeContexts === 0) return result('UNKNOWN', 'webgl-budget', 'A live GPU frame sample is required.');
+  if (!measured || measured.activeContexts === 0 || !hasProbe(observation, 'webgl-budget')) {
+    return result('UNKNOWN', `tier=${tier}, webgl-budget`, 'A live GPU frame sample is required.');
+  }
+  const maxDrawCalls = Math.min(policyDrawCalls, ...contract.nodes.flatMap((node) =>
+    node.spatial?.maxDrawCalls === undefined ? [] : [node.spatial.maxDrawCalls],
+  ));
+  const maxTriangles = Math.min(policyTriangles, ...contract.nodes.flatMap((node) =>
+    node.spatial?.maxTriangles === undefined ? [] : [node.spatial.maxTriangles],
+  ));
   const passed = measured.maxDrawCallsPerFrame <= maxDrawCalls && measured.maxTrianglesPerFrame <= maxTriangles &&
     measured.undisposedResourcesDelta <= maxResourceDelta && (!mustPause || measured.pausedWhenHidden);
   return result(passed ? 'PASS' : 'FAIL',
-    `draw_calls=${measured.maxDrawCallsPerFrame}/${maxDrawCalls}, triangles=${measured.maxTrianglesPerFrame}/${maxTriangles}, resources_delta=${measured.undisposedResourcesDelta}, paused=${measured.pausedWhenHidden}`,
+    `tier=${tier}, draw_calls=${measured.maxDrawCallsPerFrame}/${maxDrawCalls}, triangles=${measured.maxTrianglesPerFrame}/${maxTriangles}, resources_delta=${measured.undisposedResourcesDelta}, paused=${measured.pausedWhenHidden}`,
     'Frame budget, resource disposal, and hidden-scene pause are measured requirements.');
 }
 

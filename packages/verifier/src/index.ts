@@ -15,6 +15,8 @@ import { createObservation, DEFAULT_TIMEOUT_MS, markMissing, runtimeCapabilities
 import { auditSourceTree } from './static-ast.js';
 
 export { readTrustRootPublicKey, resolveLocalChromiumPath, VERIFIER_REV };
+export type { GlyphStabilitySample } from './browser-probe.js';
+export { installBrowserProbeOnPage, measureGlyphStability } from './phase-probes.js';
 
 export interface VerifyRunOptions {
   contract: EUContractGraph;
