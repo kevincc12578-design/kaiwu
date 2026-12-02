@@ -5,7 +5,10 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
   ArtifactExportInputSchema, ArtifactExportResultSchema, AssumptionsManageInputSchema, AssumptionsManageResultSchema,
   ContractLiftInputSchema, ContractLiftResultSchema, ContractPatchInputSchema, ContractPatchResultSchema,
-  KaiwuRuntimeError, RegistrySearchInputSchema, RegistrySearchResultSchema, VerifyRunInputSchema, VerifyRunToolSchema,
+  KaiwuRuntimeError, ProjectInspectInputSchema, ProjectInspectResultSchema, RegistrySearchInputSchema, RegistrySearchResultSchema,
+  TemplatesListInputSchema, TemplatesListResultSchema, VerifyRunInputSchema, VerifyRunToolSchema,
+  VisualReviewSignoffInputSchema, VisualReviewSignoffResultSchema,
+  WitnessVerifyInputSchema, WitnessVerifyResultSchema, WitnessVerifyToolSchema,
   type KaiwuRuntimeDeps,
 } from './runtime.js';
 
@@ -28,6 +31,30 @@ export function createKaiwuMcpServer(deps: KaiwuRuntimeDeps): McpServer {
     annotations: { readOnlyHint: true },
   }, (input) => toolResult(async () => RegistrySearchResultSchema.parse(await deps.registrySearch(input))));
 
+  server.registerTool('kaiwu_templates_list', {
+    description: 'List built-in templates, with optional format, tier, branch, and text filters.',
+    inputSchema: TemplatesListInputSchema, outputSchema: TemplatesListResultSchema,
+    annotations: { readOnlyHint: true },
+  }, (input) => toolResult(async () => TemplatesListResultSchema.parse(await deps.templatesList(input))));
+
+  server.registerTool('kaiwu_project_inspect', {
+    description: 'Inspect the current project or built-in template and its offline-verified proof.',
+    inputSchema: ProjectInspectInputSchema, outputSchema: ProjectInspectResultSchema,
+    annotations: { readOnlyHint: true },
+  }, (input) => toolResult(async () => ProjectInspectResultSchema.parse(await deps.projectInspect(input))));
+
+  server.registerTool('kaiwu_witness_verify', {
+    description: 'Verify the Ed25519 proof offline. Supply bundlePath or inline witness and contract evidence.',
+    inputSchema: WitnessVerifyToolSchema, outputSchema: WitnessVerifyResultSchema,
+    annotations: { readOnlyHint: true },
+  }, (input) => toolResult(async () => {
+    const validation = WitnessVerifyInputSchema.safeParse(input);
+    if (!validation.success) {
+      throw new KaiwuRuntimeError('INVALID_ARGUMENT', 'Witness verification input validation failed.', validation.error.issues);
+    }
+    return WitnessVerifyResultSchema.parse(await deps.witnessVerify(validation.data));
+  }));
+
   server.registerTool('kaiwu_contract_lift', {
     description: 'Lift a draft EU contract against a source manifest and return coverage and activated rules.',
     inputSchema: ContractLiftInputSchema, outputSchema: ContractLiftResultSchema,
@@ -47,7 +74,7 @@ export function createKaiwuMcpServer(deps: KaiwuRuntimeDeps): McpServer {
   }));
 
   server.registerTool('kaiwu_verify_run', {
-    description: 'Run the isolated browser verifier and return a scoped witness. Supply projectId or a contract and local artifactDir.',
+    description: 'Run the isolated browser verifier and return a scoped witness. Pass shotsDir to collect five visual review screenshots.',
     inputSchema: VerifyRunToolSchema, outputSchema: ScopedProofWitnessSchema,
   }, (input) => toolResult(async () => ScopedProofWitnessSchema.parse(await deps.verifyRun(VerifyRunInputSchema.parse(input)))));
 
@@ -60,6 +87,11 @@ export function createKaiwuMcpServer(deps: KaiwuRuntimeDeps): McpServer {
     }
     return AssumptionsManageResultSchema.parse(await deps.assumptionsManage(input));
   }));
+
+  server.registerTool('kaiwu_visual_review_signoff', {
+    description: 'Sign off or reject a visual review using the latest verified runtime observation.',
+    inputSchema: VisualReviewSignoffInputSchema, outputSchema: VisualReviewSignoffResultSchema,
+  }, (input) => toolResult(async () => VisualReviewSignoffResultSchema.parse(await deps.visualReviewSignoff(input))));
   return server;
 }
 
