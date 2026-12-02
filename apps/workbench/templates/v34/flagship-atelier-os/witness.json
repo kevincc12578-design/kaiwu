@@ -1,0 +1,4049 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "flagship-atelier-os",
+    "revision": "v36-0001",
+    "title": "霁云 Atelier OS 暖玉折光工作台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "tactile-editorial",
+    "rootId": "eu_L0_at_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_at_workspace",
+        "name": "霁云事务所经营工作台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_at_nav",
+          "eu_L1_at_stage",
+          "eu_L1_at_dialog",
+          "eu_L1_at_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "at.canvas",
+          "at.paper",
+          "at.ink",
+          "at.font-body",
+          "at.gap",
+          "at.evidence.master-spec",
+          "at.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/atelier-os-workspace",
+          "versionRange": "^3.6.0",
+          "variant": "studio",
+          "paramOverrides": {
+            "theme": "light",
+            "palette": "warm-jade",
+            "layout": "studio"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "汇集设计委任、交付工序、审稿计划与回款记录，让事务所按同一账本工作。",
+          "domainEntities": [
+            "霁云事务所",
+            "设计委任",
+            "季度结算"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_at_nav",
+        "name": "霁云朱漆折光侧栏",
+        "level": "L1",
+        "parentId": "eu_L0_at_workspace",
+        "childrenIds": [
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink",
+          "at.dock-width",
+          "at.panel-radius",
+          "at.ease",
+          "at.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L0_at_workspace"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "从品牌印记进入业务和人员资产两册，折合后以图标显示当前视图。",
+          "domainEntities": [
+            "霁云导航",
+            "工作区身份"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.nav"
+        }
+      },
+      {
+        "id": "eu_L2_at_collapse",
+        "name": "侧栏收展按钮",
+        "level": "L2",
+        "parentId": "eu_L1_at_nav",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer-ink",
+          "at.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_nav"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在完整导航文字与折叠图标之间切换，同时同步可访问展开状态。",
+          "domainEntities": [
+            "侧栏收展"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.collapse"
+        }
+      },
+      {
+        "id": "eu_L2_at_route_dock",
+        "name": "六路业务导航坞",
+        "level": "L2",
+        "parentId": "eu_L1_at_nav",
+        "childrenIds": [
+          "eu_L3_at_core_routes",
+          "eu_L3_at_team_routes"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink",
+          "at.gold",
+          "at.ease",
+          "at.evidence.master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_nav"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "V-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "维持两个分组和六条可命中的工作流入口，指针接近时抬升邻近图标。",
+          "domainEntities": [
+            "业务分组",
+            "磁吸命中"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.route.dock",
+          "lockRationale": "六个路由的命中边界与指针磁吸中心必须对齐，保证画布点击选中对应的树节点。"
+        }
+      },
+      {
+        "id": "eu_L3_at_core_routes",
+        "name": "核心业务导航组",
+        "level": "L3",
+        "parentId": "eu_L2_at_route_dock",
+        "childrenIds": [
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L2_at_route_dock"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换经营指标、委任工序和回款账簿。",
+          "domainEntities": [
+            "经营总览",
+            "项目冲刺",
+            "营收账务"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.core.routes"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_overview",
+        "name": "经营总览路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_core_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_core_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "查看季度交付、审稿安排和已确认营收。",
+          "domainEntities": [
+            "经营总览"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.overview"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_studio",
+        "name": "项目冲刺路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_core_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_core_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开委任看板，按业务线筛选并推进工序。",
+          "domainEntities": [
+            "项目冲刺"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.studio"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_finance",
+        "name": "营收账务路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_core_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_core_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按季度核对收入与成本，登记账单回款。",
+          "domainEntities": [
+            "营收账务"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.finance"
+        }
+      },
+      {
+        "id": "eu_L3_at_team_routes",
+        "name": "团队与资产导航组",
+        "level": "L3",
+        "parentId": "eu_L2_at_route_dock",
+        "childrenIds": [
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L2_at_route_dock"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "连接主创排班、交付档案和案台偏好。",
+          "domainEntities": [
+            "主创",
+            "资产",
+            "工作区设置"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.team.routes"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_team",
+        "name": "主创团队路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_team_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_team_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "查看六位主创各自的排班负荷及所负责的委任。",
+          "domainEntities": [
+            "主创团队"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.team"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_archive",
+        "name": "交付资产路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_team_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_team_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "检索项目资产、核对交付版本与制作规格。",
+          "domainEntities": [
+            "交付资产"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.archive"
+        }
+      },
+      {
+        "id": "eu_L4_at_route_settings",
+        "name": "工作区设置路由按钮",
+        "level": "L4",
+        "parentId": "eu_L3_at_team_routes",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L3_at_team_routes"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "管理界面偏好并导出事务所业务备份。",
+          "domainEntities": [
+            "工作区设置"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.route.settings"
+        }
+      },
+      {
+        "id": "eu_L1_at_stage",
+        "name": "事务所经营主舞台",
+        "level": "L1",
+        "parentId": "eu_L0_at_workspace",
+        "childrenIds": [
+          "eu_L2_at_command",
+          "eu_L2_at_daybook",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": "primary_surface",
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.ink",
+          "at.muted",
+          "at.font-display",
+          "at.gap",
+          "at.ease",
+          "at.narrative.workspace_title",
+          "at.narrative.sprint_summary",
+          "at.evidence.master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L0_at_workspace"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "读取案台标题与冲刺摘要，按经营、委任、财务、主创、档案和设置切换视图。",
+          "domainEntities": [
+            "经营总览",
+            "三态布局",
+            "冲刺摘要"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.stage"
+        }
+      },
+      {
+        "id": "eu_L2_at_command",
+        "name": "全局命令盘入口",
+        "level": "L2",
+        "parentId": "eu_L1_at_stage",
+        "childrenIds": [],
+        "nodeKind": "chrome.search",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.paper",
+          "at.ink",
+          "at.edge"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_stage"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "通过顶栏或快捷键检索工作区命令，并进入新建委任表单。",
+          "domainEntities": [
+            "命令盘",
+            "新建委任"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "at.command"
+        }
+      },
+      {
+        "id": "eu_L2_at_daybook",
+        "name": "季度交付与本周审稿",
+        "level": "L2",
+        "parentId": "eu_L1_at_stage",
+        "childrenIds": [
+          "eu_L3_at_sprint_card",
+          "eu_L3_at_calendar"
+        ],
+        "nodeKind": "workbench.timeline_board",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.gap"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_stage"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "并列季度加权工序和本周逐日审稿，连接里程碑与责任人。",
+          "domainEntities": [
+            "季度工序",
+            "审稿周历"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.daybook"
+        }
+      },
+      {
+        "id": "eu_L3_at_sprint_card",
+        "name": "季度交付冲刺主卡",
+        "level": "L3",
+        "parentId": "eu_L2_at_daybook",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink",
+          "at.gold",
+          "at.panel-radius",
+          "at.font-display",
+          "at.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L2_at_daybook"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "V-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按在办委任当前工序计算加权完成率，点入看板处理项目。",
+          "domainEntities": [
+            "概念构思",
+            "深化打样",
+            "终审交付"
+          ],
+          "density": "hero",
+          "visualPriority": "focal",
+          "dataBindingKey": "at.sprint.card",
+          "lockRationale": "冲刺文字、进度刻度和光学轨道同属主焦点，补丁须维持轨道及操作入口的可用面积。"
+        }
+      },
+      {
+        "id": "eu_L3_at_calendar",
+        "name": "逐日审稿日历",
+        "level": "L3",
+        "parentId": "eu_L2_at_daybook",
+        "childrenIds": [],
+        "nodeKind": "workbench.timeline_board",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.paper",
+          "at.wash",
+          "at.muted",
+          "at.jade",
+          "at.panel-radius"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L2_at_daybook"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按上海时区查看一周七天的评审，切换日期后展示时间、地点及审定事项。",
+          "domainEntities": [
+            "审稿人",
+            "评审时间",
+            "决策事项"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.calendar"
+        }
+      },
+      {
+        "id": "eu_L2_at_metrics",
+        "name": "季度经营指标组",
+        "level": "L2",
+        "parentId": "eu_L1_at_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.kpi_strip",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.paper",
+          "at.ink",
+          "at.muted",
+          "at.cinnabar",
+          "at.jade",
+          "at.font-display",
+          "at.edge",
+          "at.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_stage"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "用四组数字滚轮与走势呈现回款、在办委任、评审通过率和产能利用率。",
+          "domainEntities": [
+            "季度回款",
+            "在办委任",
+            "通过率",
+            "产能利用率"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.metrics"
+        }
+      },
+      {
+        "id": "eu_L2_at_analysis",
+        "name": "营收成本与业务线分析",
+        "level": "L2",
+        "parentId": "eu_L1_at_stage",
+        "childrenIds": [
+          "eu_L3_at_revenue_plot"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.paper",
+          "at.wash",
+          "at.ink",
+          "at.muted",
+          "at.cinnabar",
+          "at.jade",
+          "at.bronze",
+          "at.mist",
+          "at.rose",
+          "at.panel-radius"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L1_at_stage"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按所选周期导出双柱数值，并拆分当前季度各业务线的确认收入。",
+          "domainEntities": [
+            "营收与成本",
+            "业务线分布",
+            "财务导出"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.analysis"
+        }
+      },
+      {
+        "id": "eu_L3_at_revenue_plot",
+        "name": "分期营收成本双柱图",
+        "level": "L3",
+        "parentId": "eu_L2_at_analysis",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "figure",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.cinnabar",
+          "at.jade",
+          "at.edge",
+          "at.muted",
+          "at.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L2_at_analysis"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按半年、全年或季度聚合已确认营收与履约成本，支持逐期查账。",
+          "domainEntities": [
+            "结算周期",
+            "营收",
+            "成本"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.revenue.plot"
+        }
+      },
+      {
+        "id": "eu_L1_at_dialog",
+        "name": "全局命令与委任弹窗",
+        "level": "L1",
+        "parentId": "eu_L0_at_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.paper",
+          "at.ink",
+          "at.edge",
+          "at.wash",
+          "at.panel-radius",
+          "at.evidence.master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L0_at_workspace"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "支持搜索、创建委任与查阅详情，用键盘在弹窗内移动并返回触发位置。",
+          "domainEntities": [
+            "命令",
+            "委任表单",
+            "键盘焦点"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "at.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_at_toast",
+        "name": "事务操作回执",
+        "level": "L1",
+        "parentId": "eu_L0_at_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "at.lacquer",
+          "at.lacquer-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+            ],
+            "parentRefs": [
+              "eu_L0_at_workspace"
+            ],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "播报回款登记、委任新增和文件导出的结果。",
+          "domainEntities": [
+            "操作回执"
+          ],
+          "density": "ambient",
+          "visualPriority": "secondary",
+          "dataBindingKey": "at.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-at-fold-dock",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_at_collapse",
+        "targetEuId": "eu_L1_at_nav",
+        "label": "收起侧栏，保留两组路由及当前选中项。",
+        "evidenceRef": "at.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L2_at_collapse\"]",
+              "action": "click",
+              "expectAttr": "data-collapsed",
+              "expectAttrValue": "true"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-at-open-studio",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L4_at_route_studio",
+        "targetEuId": "eu_L1_at_stage",
+        "label": "打开项目冲刺看板并读取各阶段的委任。",
+        "evidenceRef": "at.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L4_at_route_studio\"]",
+              "action": "click",
+              "expectAttr": "data-route",
+              "expectAttrValue": "studio",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-at-revenue-period",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L2_at_analysis",
+        "targetEuId": "eu_L3_at_revenue_plot",
+        "label": "由近六个月切换到近十二个月，重算并显示十二组营收与成本。",
+        "evidenceRef": "at.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#at-period button:nth-of-type(2)",
+              "action": "click",
+              "expectAttr": "data-range",
+              "expectAttrValue": "year",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-at-open-command",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_at_command",
+        "targetEuId": "eu_L1_at_dialog",
+        "label": "打开可检索的工作区命令盘。",
+        "evidenceRef": "at.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#at-cmd-trigger",
+              "action": "click",
+              "expectAttr": "data-state",
+              "expectAttrValue": "open"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-at-restore-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_at_dialog",
+        "targetEuId": "eu_L2_at_command",
+        "label": "按 Escape 关闭命令盘，并在原按钮上确认键盘焦点。",
+        "evidenceRef": "at.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#at-cmd-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#at-command-query",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            },
+            {
+              "selector": "#at-cmd-trigger:focus",
+              "action": "keypress",
+              "key": "Shift",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "at.canvas": {
+          "atomId": "at.canvas",
+          "name": "宣纸底色",
+          "cssVar": "--at-canvas",
+          "value": {
+            "warm-jade": {
+              "light": "#EADCC5",
+              "dark": "#201915"
+            },
+            "cinnabar-porcelain": {
+              "light": "#EBD9D3",
+              "dark": "#241619"
+            },
+            "celadon-ink": {
+              "light": "#DDE3D5",
+              "dark": "#141D1A"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_at_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.paper": {
+          "atomId": "at.paper",
+          "name": "案台纸面",
+          "cssVar": "--at-paper",
+          "value": {
+            "warm-jade": {
+              "light": "#FFFAEE",
+              "dark": "#30261F"
+            },
+            "cinnabar-porcelain": {
+              "light": "#FFFAF6",
+              "dark": "#342325"
+            },
+            "celadon-ink": {
+              "light": "#F7F9ED",
+              "dark": "#222E28"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_at_workspace",
+            "eu_L2_at_command",
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L1_at_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.wash": {
+          "atomId": "at.wash",
+          "name": "淡釉衬色",
+          "cssVar": "--at-wash",
+          "value": {
+            "warm-jade": {
+              "light": "#F2E9D7",
+              "dark": "#3A3027"
+            },
+            "cinnabar-porcelain": {
+              "light": "#F4E6DF",
+              "dark": "#412C2D"
+            },
+            "celadon-ink": {
+              "light": "#E8EDDE",
+              "dark": "#2D3A32"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_at_calendar",
+            "eu_L2_at_analysis",
+            "eu_L1_at_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.edge": {
+          "atomId": "at.edge",
+          "name": "压纹边线",
+          "cssVar": "--at-edge",
+          "value": {
+            "warm-jade": {
+              "light": "#CBB99D",
+              "dark": "#695543"
+            },
+            "cinnabar-porcelain": {
+              "light": "#CDB3A7",
+              "dark": "#705155"
+            },
+            "celadon-ink": {
+              "light": "#BBC7B2",
+              "dark": "#526657"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_command",
+            "eu_L2_at_metrics",
+            "eu_L3_at_revenue_plot",
+            "eu_L1_at_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.ink": {
+          "atomId": "at.ink",
+          "name": "正文墨色",
+          "cssVar": "--at-ink",
+          "value": {
+            "warm-jade": {
+              "light": "#32281F",
+              "dark": "#FFF2DC"
+            },
+            "cinnabar-porcelain": {
+              "light": "#371E1B",
+              "dark": "#FFEBE6"
+            },
+            "celadon-ink": {
+              "light": "#23312B",
+              "dark": "#EFF6E8"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_stage",
+            "eu_L2_at_command",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L1_at_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.muted": {
+          "atomId": "at.muted",
+          "name": "注记墨色",
+          "cssVar": "--at-muted",
+          "value": {
+            "warm-jade": {
+              "light": "#625344",
+              "dark": "#D5C3AB"
+            },
+            "cinnabar-porcelain": {
+              "light": "#69504A",
+              "dark": "#DEBFB8"
+            },
+            "celadon-ink": {
+              "light": "#485B4F",
+              "dark": "#BFD2C0"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_stage",
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.lacquer": {
+          "atomId": "at.lacquer",
+          "name": "深漆底色",
+          "cssVar": "--at-lacquer",
+          "value": {
+            "warm-jade": {
+              "light": "#613024",
+              "dark": "#412620"
+            },
+            "cinnabar-porcelain": {
+              "light": "#652A2B",
+              "dark": "#48252B"
+            },
+            "celadon-ink": {
+              "light": "#283F39",
+              "dark": "#1E3731"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_nav",
+            "eu_L2_at_route_dock",
+            "eu_L4_at_route_overview",
+            "eu_L4_at_route_studio",
+            "eu_L4_at_route_finance",
+            "eu_L4_at_route_team",
+            "eu_L4_at_route_archive",
+            "eu_L4_at_route_settings",
+            "eu_L3_at_sprint_card",
+            "eu_L1_at_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.lacquer-ink": {
+          "atomId": "at.lacquer-ink",
+          "name": "深漆反白字色",
+          "cssVar": "--at-lacquer-ink",
+          "value": {
+            "warm-jade": {
+              "light": "#FFF2D9",
+              "dark": "#FFF0D5"
+            },
+            "cinnabar-porcelain": {
+              "light": "#FFF0DF",
+              "dark": "#FFF0E4"
+            },
+            "celadon-ink": {
+              "light": "#F3F6DD",
+              "dark": "#EDF6E3"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_nav",
+            "eu_L2_at_collapse",
+            "eu_L2_at_route_dock",
+            "eu_L3_at_core_routes",
+            "eu_L4_at_route_overview",
+            "eu_L4_at_route_studio",
+            "eu_L4_at_route_finance",
+            "eu_L3_at_team_routes",
+            "eu_L4_at_route_team",
+            "eu_L4_at_route_archive",
+            "eu_L4_at_route_settings",
+            "eu_L3_at_sprint_card",
+            "eu_L1_at_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.cinnabar": {
+          "atomId": "at.cinnabar",
+          "name": "朱砂财务色",
+          "cssVar": "--at-cinnabar",
+          "value": {
+            "warm-jade": {
+              "light": "#883D2B",
+              "dark": "#F4AB8C"
+            },
+            "cinnabar-porcelain": {
+              "light": "#933731",
+              "dark": "#FFADA1"
+            },
+            "celadon-ink": {
+              "light": "#794635",
+              "dark": "#E7B19A"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.jade": {
+          "atomId": "at.jade",
+          "name": "青玉工序色",
+          "cssVar": "--at-jade",
+          "value": {
+            "warm-jade": {
+              "light": "#335849",
+              "dark": "#A7CAAC"
+            },
+            "cinnabar-porcelain": {
+              "light": "#3C5B52",
+              "dark": "#A8D0BE"
+            },
+            "celadon-ink": {
+              "light": "#315747",
+              "dark": "#9DD5B4"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.bronze": {
+          "atomId": "at.bronze",
+          "name": "古铜标注色",
+          "cssVar": "--at-bronze",
+          "value": {
+            "warm-jade": {
+              "light": "#765333",
+              "dark": "#E9C49A"
+            },
+            "cinnabar-porcelain": {
+              "light": "#76503A",
+              "dark": "#E9BB9F"
+            },
+            "celadon-ink": {
+              "light": "#64583C",
+              "dark": "#DACC9F"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_analysis"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.gold": {
+          "atomId": "at.gold",
+          "name": "轨道金线",
+          "cssVar": "--at-gold",
+          "value": {
+            "warm-jade": {
+              "light": "#F0CE91",
+              "dark": "#F4D497"
+            },
+            "cinnabar-porcelain": {
+              "light": "#F3C8A8",
+              "dark": "#F7CCAB"
+            },
+            "celadon-ink": {
+              "light": "#E8D8A5",
+              "dark": "#E8D7A4"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_route_dock",
+            "eu_L3_at_sprint_card"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.mist": {
+          "atomId": "at.mist",
+          "name": "雾青图例色",
+          "cssVar": "--at-mist",
+          "value": {
+            "warm-jade": {
+              "light": "#9BA88B",
+              "dark": "#819D86"
+            },
+            "cinnabar-porcelain": {
+              "light": "#A2A492",
+              "dark": "#93A394"
+            },
+            "celadon-ink": {
+              "light": "#90A999",
+              "dark": "#87AA96"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_analysis"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.rose": {
+          "atomId": "at.rose",
+          "name": "藕荷图例色",
+          "cssVar": "--at-rose",
+          "value": {
+            "warm-jade": {
+              "light": "#BD8C7A",
+              "dark": "#CF9C8C"
+            },
+            "cinnabar-porcelain": {
+              "light": "#AA787B",
+              "dark": "#D59A9F"
+            },
+            "celadon-ink": {
+              "light": "#B89B86",
+              "dark": "#D1AB97"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_at_analysis"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "at.font-body": {
+          "atomId": "at.font-body",
+          "name": "事务正文字族",
+          "cssVar": "--at-font-body",
+          "value": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_at_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.font-display": {
+          "atomId": "at.font-display",
+          "name": "标题与数字字族",
+          "cssVar": "--at-font-display",
+          "value": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_stage",
+            "eu_L3_at_sprint_card",
+            "eu_L2_at_metrics"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "at.panel-radius": {
+          "atomId": "at.panel-radius",
+          "name": "面板圆角",
+          "cssVar": "--at-panel-radius",
+          "value": "20px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_nav",
+            "eu_L3_at_sprint_card",
+            "eu_L3_at_calendar",
+            "eu_L2_at_analysis",
+            "eu_L1_at_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.dock-width": {
+          "atomId": "at.dock-width",
+          "name": "侧栏展开宽度",
+          "cssVar": "--at-dock-width",
+          "value": "216px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_nav"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.gap": {
+          "atomId": "at.gap",
+          "name": "案台网格间距",
+          "cssVar": "--at-gap",
+          "value": "16px",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_stage",
+            "eu_L2_at_daybook"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "at.ease": {
+          "atomId": "at.ease",
+          "name": "折光重排缓动",
+          "cssVar": "--at-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_nav",
+            "eu_L2_at_collapse",
+            "eu_L2_at_route_dock",
+            "eu_L1_at_stage",
+            "eu_L3_at_revenue_plot"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "at.narrative.workspace_title": {
+          "atomId": "at.narrative.workspace_title",
+          "name": "事务所案台标题",
+          "cssVar": null,
+          "value": "霁云事务所",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "at.narrative.sprint_summary": {
+          "atomId": "at.narrative.sprint_summary",
+          "name": "季度交付摘要",
+          "cssVar": null,
+          "value": "第四季度 · 交付冲刺与经营总览",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_at_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/atelier-os-workspace/atelier-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-a",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "at.evidence.master-spec": {
+          "atomId": "at.evidence.master-spec",
+          "sourceRef": "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:6bd793e4d5f11046ed0f17d4df438e3c318aa20b289017c4c3664835f64d4e5f",
+          "usedBy": [
+            "eu_L0_at_workspace",
+            "eu_L2_at_route_dock",
+            "eu_L1_at_stage",
+            "eu_L1_at_dialog"
+          ]
+        },
+        "at.evidence.legacy-template": {
+          "atomId": "at.evidence.legacy-template",
+          "sourceRef": "apps/workbench/templates/v34/flagship-atelier-os/template.html",
+          "kind": "ast_static",
+          "digest": "sha256:b2332577763078c5c903da90cb08ba4cd3148acc57ebd0aafcb34d090d1b4272",
+          "usedBy": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_nav",
+            "eu_L3_at_sprint_card",
+            "eu_L2_at_metrics"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "东方设计事务所项目交付与经营核算",
+      "audience": "创意总监、主创设计师、项目制片与财务负责人",
+      "narrativeArc": [
+        "在朱漆侧栏选择业务册页，从案台读取季度交付摘要。",
+        "将加权工序完成率与每日审稿日程对照，推动当前委任。",
+        "从季度回款、评审及人力指标追踪收入成本和业务线占比。",
+        "通过命令盘新建委任，并在冲刺看板分派负责人、推进工序。"
+      ],
+      "artDirectionThesis": "以宣纸肌理承托经营数据，在朱漆冲刺卡上刻入古铜轨道和山纹，以青玉标示交付和成本。深焙暗夜模式保留纸墨层次与印章对比。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 8,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L1_at_nav",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "workspace_navigation"
+        },
+        {
+          "slotEuId": "eu_L2_at_metrics",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "quarterly_operating_metrics"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:915762ea4efddade498a680a0c284a0d8df3c99fb7135fc9bb789879c2e62240",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "flagship-atelier-os/76858084-f986-4e26-a4ab-db71653745bb@sha256:e0d24821b59e925002ed03581bd34d6bb7c63df9ad430c941d2ff929ed637233",
+    "observedAt": "2026-12-02T15:09:21.229Z",
+    "contractHash": "sha256:93a423699169aed5db8122d3ed529a2bc4991ce6e0d04ad954a3290cf6dc2fec",
+    "artifactHash": "sha256:915762ea4efddade498a680a0c284a0d8df3c99fb7135fc9bb789879c2e62240",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_at_dialog",
+        "eu_L1_at_stage",
+        "eu_L1_at_toast",
+        "eu_L2_at_analysis",
+        "eu_L2_at_command",
+        "eu_L2_at_daybook",
+        "eu_L2_at_metrics",
+        "eu_L3_at_calendar",
+        "eu_L3_at_revenue_plot",
+        "eu_L3_at_sprint_card"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_nav",
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock",
+          "eu_L3_at_core_routes",
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance",
+          "eu_L3_at_team_routes",
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings",
+          "eu_L1_at_stage",
+          "eu_L2_at_command",
+          "eu_L2_at_daybook",
+          "eu_L3_at_sprint_card",
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot",
+          "eu_L1_at_dialog",
+          "eu_L1_at_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 124,
+        "interactiveControlCount": 49,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--at-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#EADCC5"
+          },
+          "--at-paper": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFFAEE"
+          },
+          "--at-wash": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F2E9D7"
+          },
+          "--at-edge": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#CBB99D"
+          },
+          "--at-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#32281F"
+          },
+          "--at-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#625344"
+          },
+          "--at-lacquer": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#613024"
+          },
+          "--at-lacquer-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFF2D9"
+          },
+          "--at-cinnabar": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#883D2B"
+          },
+          "--at-jade": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#335849"
+          },
+          "--at-bronze": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#765333"
+          },
+          "--at-gold": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F0CE91"
+          },
+          "--at-mist": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#9BA88B"
+          },
+          "--at-rose": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#BD8C7A"
+          },
+          "--at-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+          },
+          "--at-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+          },
+          "--at-panel-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--at-dock-width": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "216px"
+          },
+          "--at-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--at-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_nav",
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock",
+          "eu_L3_at_core_routes",
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance",
+          "eu_L3_at_team_routes",
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings",
+          "eu_L1_at_stage",
+          "eu_L2_at_command",
+          "eu_L2_at_daybook",
+          "eu_L3_at_sprint_card",
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot",
+          "eu_L1_at_dialog",
+          "eu_L1_at_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 123,
+        "interactiveControlCount": 49,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--at-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#EADCC5"
+          },
+          "--at-paper": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFFAEE"
+          },
+          "--at-wash": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F2E9D7"
+          },
+          "--at-edge": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#CBB99D"
+          },
+          "--at-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#32281F"
+          },
+          "--at-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#625344"
+          },
+          "--at-lacquer": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#613024"
+          },
+          "--at-lacquer-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFF2D9"
+          },
+          "--at-cinnabar": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#883D2B"
+          },
+          "--at-jade": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#335849"
+          },
+          "--at-bronze": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#765333"
+          },
+          "--at-gold": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F0CE91"
+          },
+          "--at-mist": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#9BA88B"
+          },
+          "--at-rose": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#BD8C7A"
+          },
+          "--at-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+          },
+          "--at-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+          },
+          "--at-panel-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--at-dock-width": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "216px"
+          },
+          "--at-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--at-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_nav",
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock",
+          "eu_L3_at_core_routes",
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance",
+          "eu_L3_at_team_routes",
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings",
+          "eu_L1_at_stage",
+          "eu_L2_at_command",
+          "eu_L2_at_daybook",
+          "eu_L3_at_sprint_card",
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot",
+          "eu_L1_at_dialog",
+          "eu_L1_at_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 116,
+        "interactiveControlCount": 48,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--at-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#EADCC5"
+          },
+          "--at-paper": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFFAEE"
+          },
+          "--at-wash": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F2E9D7"
+          },
+          "--at-edge": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#CBB99D"
+          },
+          "--at-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#32281F"
+          },
+          "--at-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#625344"
+          },
+          "--at-lacquer": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#613024"
+          },
+          "--at-lacquer-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#FFF2D9"
+          },
+          "--at-cinnabar": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#883D2B"
+          },
+          "--at-jade": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#335849"
+          },
+          "--at-bronze": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#765333"
+          },
+          "--at-gold": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#F0CE91"
+          },
+          "--at-mist": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#9BA88B"
+          },
+          "--at-rose": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#BD8C7A"
+          },
+          "--at-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+          },
+          "--at-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+          },
+          "--at-panel-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--at-dock-width": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "216px"
+          },
+          "--at-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--at-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-at-fold-dock",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-at-open-studio",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-at-revenue-period",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-at-open-command",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-at-restore-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 3,
+          "stepsPassed": 3
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_at_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_at_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L1_at_stage",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L1_at_stage",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 33.30000000000001
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 900,
+        "headerHeight": 63.734375,
+        "headerRatio": 0.07081597222222222,
+        "firstFoldDocRatio": 1,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1031,
+        "headerHeight": 63,
+        "headerRatio": 0.0615234375,
+        "firstFoldDocRatio": 1.0068359375,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1485,
+        "headerHeight": 64.890625,
+        "headerRatio": 0.07688462677725119,
+        "firstFoldDocRatio": 1.759478672985782,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 99,
+      "minObservedRatio": 5.472330619208294,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 900,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_at_route_dock",
+            "rect": {
+              "x": 37.03,
+              "y": 120.22,
+              "width": 188,
+              "height": 353.69
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_at_sprint_card",
+            "rect": {
+              "x": 263.5,
+              "y": 102.77,
+              "width": 686.08,
+              "height": 255.41
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:075c7be8e384ed21d61dda5c6aaf66a5a1253faafdfe7367a3ad6f737b72a648"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1031,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_at_route_dock",
+            "rect": {
+              "x": 23.28,
+              "y": 102.77,
+              "width": 155.75,
+              "height": 353.69
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_at_sprint_card",
+            "rect": {
+              "x": 202.03,
+              "y": 91.28,
+              "width": 301.86,
+              "height": 242.66
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:e97261c50df166f34ead3256fc044cdc3344beab56351f4023a5272fff7de3e2"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1485,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_at_route_dock",
+            "rect": {
+              "x": 20,
+              "y": 64,
+              "width": 288.05,
+              "height": 41.5
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_at_sprint_card",
+            "rect": {
+              "x": 10,
+              "y": 204.39,
+              "width": 370,
+              "height": 188.09
+            },
+            "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:52a7f4024012d01697880401c7e6188b758b85c90039321c0e6ab0d358477591"
+      }
+    ],
+    "observationHash": "sha256:a55f767b783ff0a84dd4252e50a6dd330e6c0b8706525723ae5bf05c48130d39",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:3e8ff3fdc74ad6febb94c5da6366ad778d6a28750bda5732606b5b486799180e",
+      "signature": "i55QwY13M8q_W1HN8QxTvy7lnNkk-BDn2jtfxP0oLxAgiSKmqejOStTEza97NZvb2mhHLxDqA4x6-VJJWkPeDQ",
+      "signedAt": "2026-12-02T15:09:21.229Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-02T15:09:21.229Z",
+    "projectId": "flagship-atelier-os",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:93a423699169aed5db8122d3ed529a2bc4991ce6e0d04ad954a3290cf6dc2fec",
+    "artifactHash": "sha256:915762ea4efddade498a680a0c284a0d8df3c99fb7135fc9bb789879c2e62240",
+    "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=4/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=2",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:930ac61100edc79696dbe390c662fa640d83188c5f392f3cd718658a0e9867b2",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.07081597222222222/0.1, doc_ratio=1/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 99 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:e0d24821b59e925002ed03581bd34d6bb7c63df9ad430c941d2ff929ed637233",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:a55f767b783ff0a84dd4252e50a6dd330e6c0b8706525723ae5bf05c48130d39",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:3e8ff3fdc74ad6febb94c5da6366ad778d6a28750bda5732606b5b486799180e",
+      "signature": "i55QwY13M8q_W1HN8QxTvy7lnNkk-BDn2jtfxP0oLxAgiSKmqejOStTEza97NZvb2mhHLxDqA4x6-VJJWkPeDQ",
+      "signedAt": "2026-12-02T15:09:21.229Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:3ec1ffaf6dfbd38cee57f5eacb55b80fad77a132e40be2a9b124f15e436705d9",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:3ec1ffaf6dfbd38cee57f5eacb55b80fad77a132e40be2a9b124f15e436705d9",
+      "signature": "MVhdJSnIRnD0sIaQAd4Dk2f9P5D1dtkGevSwyrCSg17KcwUD6U8YWt9e1hwYuy-W3I6jl3Prr6rAjm-U9ZAoCQ",
+      "signedAt": "2026-12-02T15:09:26.339Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:c8372412e7beefad6936951f00919f4b4bccb0db0cacdb85025a1aaec62d9897",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "flagship-atelier-os/554f055e-fda6-45ac-b608-cbfbd9a9de5d@sha256:e0d24821b59e925002ed03581bd34d6bb7c63df9ad430c941d2ff929ed637233",
+      "observedAt": "2026-12-02T15:09:28.547Z",
+      "contractHash": "sha256:93a423699169aed5db8122d3ed529a2bc4991ce6e0d04ad954a3290cf6dc2fec",
+      "artifactHash": "sha256:c8372412e7beefad6936951f00919f4b4bccb0db0cacdb85025a1aaec62d9897",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_at_dialog",
+          "eu_L1_at_stage",
+          "eu_L1_at_toast",
+          "eu_L2_at_analysis",
+          "eu_L2_at_command",
+          "eu_L2_at_daybook",
+          "eu_L2_at_metrics",
+          "eu_L3_at_calendar",
+          "eu_L3_at_revenue_plot",
+          "eu_L3_at_sprint_card"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_nav",
+            "eu_L2_at_collapse",
+            "eu_L2_at_route_dock",
+            "eu_L3_at_core_routes",
+            "eu_L4_at_route_overview",
+            "eu_L4_at_route_studio",
+            "eu_L4_at_route_finance",
+            "eu_L3_at_team_routes",
+            "eu_L4_at_route_team",
+            "eu_L4_at_route_archive",
+            "eu_L4_at_route_settings",
+            "eu_L1_at_stage",
+            "eu_L2_at_command",
+            "eu_L2_at_daybook",
+            "eu_L3_at_sprint_card",
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot",
+            "eu_L1_at_dialog",
+            "eu_L1_at_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 124,
+          "interactiveControlCount": 49,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--at-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#EADCC5"
+            },
+            "--at-paper": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFFAEE"
+            },
+            "--at-wash": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F2E9D7"
+            },
+            "--at-edge": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#CBB99D"
+            },
+            "--at-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#32281F"
+            },
+            "--at-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#625344"
+            },
+            "--at-lacquer": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#613024"
+            },
+            "--at-lacquer-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFF2D9"
+            },
+            "--at-cinnabar": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#883D2B"
+            },
+            "--at-jade": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#335849"
+            },
+            "--at-bronze": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#765333"
+            },
+            "--at-gold": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F0CE91"
+            },
+            "--at-mist": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#9BA88B"
+            },
+            "--at-rose": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#BD8C7A"
+            },
+            "--at-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+            },
+            "--at-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+            },
+            "--at-panel-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--at-dock-width": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "216px"
+            },
+            "--at-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--at-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_nav",
+            "eu_L2_at_collapse",
+            "eu_L2_at_route_dock",
+            "eu_L3_at_core_routes",
+            "eu_L4_at_route_overview",
+            "eu_L4_at_route_studio",
+            "eu_L4_at_route_finance",
+            "eu_L3_at_team_routes",
+            "eu_L4_at_route_team",
+            "eu_L4_at_route_archive",
+            "eu_L4_at_route_settings",
+            "eu_L1_at_stage",
+            "eu_L2_at_command",
+            "eu_L2_at_daybook",
+            "eu_L3_at_sprint_card",
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot",
+            "eu_L1_at_dialog",
+            "eu_L1_at_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 123,
+          "interactiveControlCount": 49,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--at-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#EADCC5"
+            },
+            "--at-paper": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFFAEE"
+            },
+            "--at-wash": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F2E9D7"
+            },
+            "--at-edge": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#CBB99D"
+            },
+            "--at-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#32281F"
+            },
+            "--at-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#625344"
+            },
+            "--at-lacquer": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#613024"
+            },
+            "--at-lacquer-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFF2D9"
+            },
+            "--at-cinnabar": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#883D2B"
+            },
+            "--at-jade": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#335849"
+            },
+            "--at-bronze": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#765333"
+            },
+            "--at-gold": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F0CE91"
+            },
+            "--at-mist": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#9BA88B"
+            },
+            "--at-rose": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#BD8C7A"
+            },
+            "--at-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+            },
+            "--at-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+            },
+            "--at-panel-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--at-dock-width": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "216px"
+            },
+            "--at-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--at-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_at_workspace",
+            "eu_L1_at_nav",
+            "eu_L2_at_collapse",
+            "eu_L2_at_route_dock",
+            "eu_L3_at_core_routes",
+            "eu_L4_at_route_overview",
+            "eu_L4_at_route_studio",
+            "eu_L4_at_route_finance",
+            "eu_L3_at_team_routes",
+            "eu_L4_at_route_team",
+            "eu_L4_at_route_archive",
+            "eu_L4_at_route_settings",
+            "eu_L1_at_stage",
+            "eu_L2_at_command",
+            "eu_L2_at_daybook",
+            "eu_L3_at_sprint_card",
+            "eu_L3_at_calendar",
+            "eu_L2_at_metrics",
+            "eu_L2_at_analysis",
+            "eu_L3_at_revenue_plot",
+            "eu_L1_at_dialog",
+            "eu_L1_at_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 116,
+          "interactiveControlCount": 48,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--at-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#EADCC5"
+            },
+            "--at-paper": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFFAEE"
+            },
+            "--at-wash": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F2E9D7"
+            },
+            "--at-edge": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#CBB99D"
+            },
+            "--at-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#32281F"
+            },
+            "--at-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#625344"
+            },
+            "--at-lacquer": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#613024"
+            },
+            "--at-lacquer-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#FFF2D9"
+            },
+            "--at-cinnabar": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#883D2B"
+            },
+            "--at-jade": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#335849"
+            },
+            "--at-bronze": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#765333"
+            },
+            "--at-gold": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#F0CE91"
+            },
+            "--at-mist": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#9BA88B"
+            },
+            "--at-rose": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#BD8C7A"
+            },
+            "--at-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif"
+            },
+            "--at-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "Georgia, \"Songti SC\", \"STSong\", \"SimSun\", serif"
+            },
+            "--at-panel-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--at-dock-width": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "216px"
+            },
+            "--at-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--at-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-at-fold-dock",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-at-open-studio",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-at-revenue-period",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-at-open-command",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-at-restore-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 3,
+            "stepsPassed": 3
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_at_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_at_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L1_at_stage",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L1_at_stage",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.80000000000001
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 900,
+          "headerHeight": 63.734375,
+          "headerRatio": 0.07081597222222222,
+          "firstFoldDocRatio": 1,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1031,
+          "headerHeight": 63,
+          "headerRatio": 0.0615234375,
+          "firstFoldDocRatio": 1.0068359375,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1485,
+          "headerHeight": 64.890625,
+          "headerRatio": 0.07688462677725119,
+          "firstFoldDocRatio": 1.759478672985782,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 99,
+        "minObservedRatio": 5.472330619208294,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 900,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_at_route_dock",
+              "rect": {
+                "x": 37.03,
+                "y": 120.22,
+                "width": 188,
+                "height": 353.69
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_at_sprint_card",
+              "rect": {
+                "x": 263.5,
+                "y": 102.77,
+                "width": 686.08,
+                "height": 255.41
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:075c7be8e384ed21d61dda5c6aaf66a5a1253faafdfe7367a3ad6f737b72a648"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1031,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_at_route_dock",
+              "rect": {
+                "x": 23.28,
+                "y": 102.77,
+                "width": 155.69,
+                "height": 353.69
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_at_sprint_card",
+              "rect": {
+                "x": 201.97,
+                "y": 91.28,
+                "width": 301.89,
+                "height": 242.66
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:caae37dbc01ad27e5b61a83eff1b5b2525669a7f400844ae3497b42b9dd49947"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1485,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_at_route_dock",
+              "rect": {
+                "x": 20,
+                "y": 64,
+                "width": 225.5,
+                "height": 41.5
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_at_sprint_card",
+              "rect": {
+                "x": 10,
+                "y": 204.39,
+                "width": 370,
+                "height": 188.09
+              },
+              "styleSignature": "rgb(255, 242, 217)|rgb(97, 48, 36)|14px|21px|500|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:be34eca478ed36ca5fb9bc5591424435c56c5b73408094de99041c24d17b99af"
+        }
+      ],
+      "observationHash": "sha256:e85cb9b1b1554ee86ef2811ce5de713e648917d8cd068a1a449faf335212d6c6",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:d621a3904924337f8f7a70703f24e1ab5876ad7a9e9b718590371a4309dd07f6",
+        "signature": "Qj_Xsn-0ESNh2lY-hDN-I6S2RVOtTrLa-5eQyQY8p4Sp79UTixkdWL1Cl4-lHi3_dxeCISVJ50AzqnagIs71AA",
+        "signedAt": "2026-12-02T15:09:28.547Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-02T15:09:28.547Z",
+      "projectId": "flagship-atelier-os",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:93a423699169aed5db8122d3ed529a2bc4991ce6e0d04ad954a3290cf6dc2fec",
+      "artifactHash": "sha256:c8372412e7beefad6936951f00919f4b4bccb0db0cacdb85025a1aaec62d9897",
+      "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=4/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=2",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:930ac61100edc79696dbe390c662fa640d83188c5f392f3cd718658a0e9867b2",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.07081597222222222/0.1, doc_ratio=1/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 99 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:e0d24821b59e925002ed03581bd34d6bb7c63df9ad430c941d2ff929ed637233",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:e85cb9b1b1554ee86ef2811ce5de713e648917d8cd068a1a449faf335212d6c6",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:d621a3904924337f8f7a70703f24e1ab5876ad7a9e9b718590371a4309dd07f6",
+        "signature": "Qj_Xsn-0ESNh2lY-hDN-I6S2RVOtTrLa-5eQyQY8p4Sp79UTixkdWL1Cl4-lHi3_dxeCISVJ50AzqnagIs71AA",
+        "signedAt": "2026-12-02T15:09:28.547Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:dc2a426b4f643aa26cd9fd8ee59fea3b08ff68026ac5547cccf3517821ee0978",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:dc2a426b4f643aa26cd9fd8ee59fea3b08ff68026ac5547cccf3517821ee0978",
+        "signature": "VTC0MijR3wicu6Yr_0k-VeufvP7o7zdvQ75-4ImxawMvzFXyipuwKF-1CZYz2JEkBfZJ-TOYkMY4TmpaZtn-Dw",
+        "signedAt": "2026-12-02T15:09:33.434Z"
+      }
+    }
+  }
+}
