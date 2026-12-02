@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 全量重做 Phase A 总契约（`v36-all-phase-a` · 7 套顶级旗舰升格 `v36-dual`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（合入 Commit `11333fb`，34 活体组件 / 15 套 `v36-dual` 旗舰 100/100 语义与双产物 Ed25519 签发通过，含首席旗舰 `v34-defined-aurora` 严苛 18/18）
 - **Owner**: Orca Master（架构总设计师）
 - **Version Baseline**: `3.6.0-phase3`（保持主版本号 `3.6.0-phase3` 全部 18 处标记一致）
 - **Execution Engine**: 全部 Codex 施工分支统一使用 **`--agent codex --model "gpt-6.2-astra" --effort "max"`**（Astramax）

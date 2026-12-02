@@ -1,6 +1,6 @@
 # SPEC_CTRL_INTEGRATOR · Phase A 管控与验收总管指令书（`v36-all-phase-a`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（集成分支 `11333fb` 已快进合入 `main`，Wave 1+2 全部 8 路施工分支与管控分支均已释放清理）
 - **Role**: 管控与验收总管（`ctrl-v36-all-phase-a` · Antigravity）
 - **Master Spec**: `docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md`
 - **Verify Gate**: `docs/specs/changes/v36-all-phase-a/SPEC_VERIFY_GATE.md`
