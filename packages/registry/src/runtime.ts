@@ -39,9 +39,46 @@ import {
 import { VeltrixRevenueDashboard } from './components/veltrix-revenue-dashboard/index.js';
 import { VELTRIX_STYLES_CSS } from './components/veltrix-revenue-dashboard/styles.js';
 
+import { exactGlyphReelManifest } from './components/exact-glyph-reel/manifest.js';
+import { ExactGlyphReel } from './components/exact-glyph-reel/index.js';
+import { segmentedArcGaugeManifest } from './components/segmented-arc-gauge/manifest.js';
+import { SegmentedArcGauge, computeSegmentedArcs } from './components/segmented-arc-gauge/index.js';
+import { roundedStackedBarsManifest } from './components/rounded-stacked-bars/manifest.js';
+import { RoundedStackedBars } from './components/rounded-stacked-bars/index.js';
+import { dependencyGanttBoardManifest } from './components/dependency-gantt-board/manifest.js';
+import { DependencyGanttBoard } from './components/dependency-gantt-board/index.js';
+import { industrialKineticLoadersManifest } from './components/industrial-kinetic-loaders/manifest.js';
+import {
+  IndustrialKineticLoaders,
+  KINETIC_LOADER_MODELS,
+  exportLoaderCssKeyframes,
+} from './components/industrial-kinetic-loaders/index.js';
+import { singlePassWebgl2StageManifest } from './components/single-pass-webgl2-stage/manifest.js';
+import { SinglePassWebgl2Stage } from './components/single-pass-webgl2-stage/index.js';
+import {
+  TALMO_TOKENS_REQUIRED,
+  talmoStudioWorkspaceManifest,
+} from './components/talmo-studio-workspace/manifest.js';
+import { TalmoStudioWorkspace } from './components/talmo-studio-workspace/index.js';
+import { TALMO_STYLES_CSS } from './components/talmo-studio-workspace/styles.js';
+
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
 export * from './internal/veltrix-metrics.js';
+export * from './components/dependency-gantt-board/gantt-engine.js';
+export * from './components/talmo-studio-workspace/talmo-theme.js';
+export * from './components/talmo-studio-workspace/talmo-data.js';
+
+export interface ShellStyleBundle {
+  readonly componentId: string;
+  readonly styleId: string;
+  readonly styleFilename: string;
+  readonly css: string;
+  readonly layered: boolean;
+  readonly htmlLang: string;
+  readonly htmlAttrMap: Readonly<Record<string, string>>;
+  readonly defaultHtmlAttrs: Readonly<Record<string, string>>;
+}
 
 export {
   ART_DIRECTION_RECIPES,
@@ -50,6 +87,12 @@ export {
   VELTRIX_TOKENS_REQUIRED,
   VELTRIX_STYLES_CSS,
   veltrixRevenueDashboardManifest,
+  TALMO_TOKENS_REQUIRED,
+  TALMO_STYLES_CSS,
+  talmoStudioWorkspaceManifest,
+  computeSegmentedArcs,
+  KINETIC_LOADER_MODELS,
+  exportLoaderCssKeyframes,
 };
 
 export const REGISTRY_MANIFESTS: ComponentManifest[] = [
@@ -66,6 +109,13 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   bentoRevealGridManifest,
   adaptiveWorkbenchShellManifest,
   veltrixRevenueDashboardManifest,
+  exactGlyphReelManifest,
+  segmentedArcGaugeManifest,
+  roundedStackedBarsManifest,
+  dependencyGanttBoardManifest,
+  industrialKineticLoadersManifest,
+  singlePassWebgl2StageManifest,
+  talmoStudioWorkspaceManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -82,7 +132,25 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/bento-reveal-grid': BentoRevealGrid,
   '@kaiwu/adaptive-workbench-shell': AdaptiveWorkbenchShell,
   '@kaiwu/veltrix-revenue-dashboard': VeltrixRevenueDashboard,
+  '@kaiwu/exact-glyph-reel': ExactGlyphReel,
+  '@kaiwu/segmented-arc-gauge': SegmentedArcGauge,
+  '@kaiwu/rounded-stacked-bars': RoundedStackedBars,
+  '@kaiwu/dependency-gantt-board': DependencyGanttBoard,
+  '@kaiwu/industrial-kinetic-loaders': IndustrialKineticLoaders,
+  '@kaiwu/single-pass-webgl2-stage': SinglePassWebgl2Stage,
+  '@kaiwu/talmo-studio-workspace': TalmoStudioWorkspace,
 };
+
+export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
+  '@kaiwu/veltrix-revenue-dashboard': VELTRIX_STYLES_CSS,
+  '@kaiwu/talmo-studio-workspace': TALMO_STYLES_CSS,
+};
+
+export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
+  REGISTRY_MANIFESTS.filter((manifest) => manifest.shellMeta?.selfContained).map(
+    (manifest) => manifest.id,
+  ),
+);
 
 export function normalizeComponentId(idOrSlug: string): string {
   const trimmed = idOrSlug.trim();
@@ -92,6 +160,23 @@ export function normalizeComponentId(idOrSlug: string): string {
 export function getComponentManifest(idOrSlug: string): ComponentManifest | undefined {
   const id = normalizeComponentId(idOrSlug);
   return REGISTRY_MANIFESTS.find((item) => item.id === id || item.slug === idOrSlug.trim());
+}
+
+export function getShellStyleBundle(idOrSlug: string): ShellStyleBundle | undefined {
+  const manifest = getComponentManifest(idOrSlug);
+  if (!manifest?.shellMeta) return undefined;
+  const css = SHELL_STYLE_BUNDLES[manifest.id];
+  if (typeof css !== 'string') return undefined;
+  return {
+    componentId: manifest.id,
+    styleId: manifest.shellMeta.styleId,
+    styleFilename: manifest.shellMeta.styleFilename,
+    css,
+    layered: manifest.shellMeta.layered,
+    htmlLang: manifest.shellMeta.htmlLang,
+    htmlAttrMap: manifest.shellMeta.htmlAttrMap,
+    defaultHtmlAttrs: manifest.shellMeta.defaultHtmlAttrs,
+  };
 }
 
 export function searchRegistry(query: {
@@ -125,4 +210,11 @@ export {
   BentoRevealGrid,
   AdaptiveWorkbenchShell,
   VeltrixRevenueDashboard,
+  ExactGlyphReel,
+  SegmentedArcGauge,
+  RoundedStackedBars,
+  DependencyGanttBoard,
+  IndustrialKineticLoaders,
+  SinglePassWebgl2Stage,
+  TalmoStudioWorkspace,
 };

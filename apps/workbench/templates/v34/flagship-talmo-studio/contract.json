@@ -1,10 +1,11 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "flagship-talmo-studio",
-  "revision": "v35-0001",
+  "revision": "v36-0001",
   "title": "旗舰 · Talmo 建筑工作室排程台",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
@@ -46,9 +47,23 @@
           "ruleRevRefs": [
             "GN-01",
             "GN-02",
-            "UI-04"
+            "UI-04",
+            "V-01",
+            "V-02",
+            "V-03"
           ],
-          "baseSnapshotRev": "v35-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/talmo-studio-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "studio",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "studio-sage",
+          "view": "studio",
+          "boardMode": "timeline"
         }
       },
       "assertions": []
@@ -413,7 +428,7 @@
       "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
+      "mutable": "LOCKED",
       "atomRefs": [
         "tm.surface",
         "tm.muted",
@@ -503,7 +518,7 @@
       "role": "complementary",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
+      "mutable": "LOCKED",
       "atomRefs": [
         "tm.surface",
         "tm.muted",
@@ -696,7 +711,17 @@
       "sourceEuId": "eu_L2_tm_theme_toggle",
       "targetEuId": "eu_L1_tm_stage",
       "label": "切换深浅色并更新主工作区的主题状态",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_tm_theme_toggle\"]",
+            "action": "click",
+            "expectAttr": "data-fsm-state",
+            "expectAttrValue": "dark"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-tm-filter-board",
@@ -704,7 +729,19 @@
       "sourceEuId": "eu_L2_tm_search",
       "targetEuId": "eu_L2_tm_planner_board",
       "label": "搜索按议题、项目与成员实时筛选排程，更新可见场次",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_tm_search\"] input",
+            "action": "input",
+            "inputValue": "Saltmarsh",
+            "expectAttr": "data-state",
+            "expectAttrValue": "filtered",
+            "expectTextDelta": true
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-tm-dialog-open",
@@ -712,7 +749,17 @@
       "sourceEuId": "eu_L2_tm_book_trigger",
       "targetEuId": "eu_L1_tm_book_dialog",
       "label": "打开新建排程弹窗并聚焦议题输入框",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_tm_book_trigger\"]",
+            "action": "click",
+            "expectAttr": "data-open",
+            "expectAttrValue": "true"
+          }
+        ]
+      }
     },
     {
       "edgeId": "edge-tm-dialog-focus",
@@ -720,7 +767,24 @@
       "sourceEuId": "eu_L1_tm_book_dialog",
       "targetEuId": "eu_L2_tm_book_trigger",
       "label": "正反向 Tab 焦点留在弹窗内，Escape 关闭并还原入口焦点",
-      "evidenceRef": "ev-master-spec"
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_tm_book_trigger\"]",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "[data-eu-id=\"eu_L1_tm_book_dialog\"] input[name=\"topic\"]",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
     }
   ],
   "atoms": {
@@ -863,8 +927,8 @@
         "name": "次文字与时间标尺",
         "cssVar": "--tm-muted",
         "value": {
-          "light": "#6D6C67",
-          "dark": "#969792"
+          "light": "#52565E",
+          "dark": "#9EA4B0"
         },
         "unit": null,
         "usedBy": [
@@ -901,7 +965,7 @@
         "name": "边框与时间栅格线",
         "cssVar": "--tm-border",
         "value": {
-          "light": "#E3E1DA",
+          "light": "#DDDAD2",
           "dark": "#272A31"
         },
         "unit": null,
@@ -1017,7 +1081,7 @@
         "name": "状态、专注与依赖高亮",
         "cssVar": "--tm-accent",
         "value": {
-          "light": "#1F8A5B",
+          "light": "#18704A",
           "dark": "#34D399"
         },
         "unit": null,

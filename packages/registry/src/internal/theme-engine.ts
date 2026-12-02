@@ -1,6 +1,15 @@
+import {
+  applyDocumentThemeState,
+  buildThemeCss,
+  isThemeMode,
+  type ThemeConfig,
+  type ThemeMode,
+  type ThemePaletteDefinition,
+} from '@kaiwu/theme-engine';
+
 export type VeltrixPaletteId = 'ember' | 'glacier' | 'mint' | 'lilac' | 'graphite';
 
-export type VeltrixThemeMode = 'dark' | 'light';
+export type VeltrixThemeMode = ThemeMode;
 
 export interface VeltrixPaletteTokens {
   readonly id: VeltrixPaletteId;
@@ -170,119 +179,113 @@ export const VELTRIX_LIGHT_EMBER_OVERRIDES = {
   accentTier4: '#524D49',
 } as const;
 
+function toPaletteDefinition(
+  palette: VeltrixPaletteTokens,
+): ThemePaletteDefinition<VeltrixPaletteId> {
+  return {
+    id: palette.id,
+    label: palette.label,
+    swatches: [palette.swatchLight, palette.swatchColor],
+    tokens: {
+      '--vx-hero-from': palette.heroFrom,
+      '--vx-hero-mid': palette.heroMid,
+      '--vx-hero-to': palette.heroTo,
+      '--vx-accent': palette.accent,
+      '--vx-accent-soft': palette.accentSoft,
+      '--vx-accent-tier2': palette.accentTier2,
+      '--vx-accent-tier3': palette.accentTier3,
+      '--vx-accent-tier4': palette.accentTier4,
+      '--retention-glow': palette.retentionGlow,
+    },
+  };
+}
+
+export const VELTRIX_THEME_CONFIG: ThemeConfig<VeltrixPaletteId> = {
+  defaultMode: 'dark',
+  defaultPalette: 'ember',
+  colorProperties: [
+    { name: '--vx-hero-from', initialValue: VELTRIX_PALETTES.ember.heroFrom },
+    { name: '--vx-hero-mid', initialValue: VELTRIX_PALETTES.ember.heroMid },
+    { name: '--vx-hero-to', initialValue: VELTRIX_PALETTES.ember.heroTo },
+    { name: '--vx-accent', initialValue: VELTRIX_PALETTES.ember.accent },
+    { name: '--vx-accent-soft', initialValue: VELTRIX_PALETTES.ember.accentSoft },
+    { name: '--vx-accent-tier2', initialValue: VELTRIX_PALETTES.ember.accentTier2 },
+    { name: '--vx-accent-tier3', initialValue: VELTRIX_PALETTES.ember.accentTier3 },
+    { name: '--vx-accent-tier4', initialValue: VELTRIX_PALETTES.ember.accentTier4 },
+    { name: '--retention-glow', initialValue: VELTRIX_PALETTES.ember.retentionGlow },
+  ],
+  staticTokens: {
+    '--vx-font-sans': '"Inter", "Noto Sans SC", system-ui, sans-serif',
+    '--vx-font-display': '"Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif',
+    '--vx-font-mono': '"JetBrains Mono", "Noto Sans SC", ui-monospace, monospace',
+    '--vx-radius-card': '20px',
+    '--vx-radius-pill': '999px',
+    '--vx-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
+    '--grid-gap': '12px',
+  },
+  modes: {
+    dark: {
+      '--vx-bg': VELTRIX_THEME_MODES.dark.bg,
+      '--vx-surface': VELTRIX_THEME_MODES.dark.surface,
+      '--vx-surface-elev': VELTRIX_THEME_MODES.dark.surfaceElev,
+      '--vx-surface-progress': VELTRIX_THEME_MODES.dark.surfaceProgress,
+      '--vx-ink': VELTRIX_THEME_MODES.dark.ink,
+      '--vx-ink-dark': VELTRIX_THEME_MODES.dark.inkDark,
+      '--vx-muted': VELTRIX_THEME_MODES.dark.muted,
+      '--vx-border': VELTRIX_THEME_MODES.dark.border,
+      '--vx-pill-bg': VELTRIX_THEME_MODES.dark.pillBg,
+      '--vx-pill-ink': VELTRIX_THEME_MODES.dark.pillInk,
+      '--vx-danger': VELTRIX_THEME_MODES.dark.danger,
+    },
+    light: {
+      '--vx-bg': VELTRIX_THEME_MODES.light.bg,
+      '--vx-surface': VELTRIX_THEME_MODES.light.surface,
+      '--vx-surface-elev': VELTRIX_THEME_MODES.light.surfaceElev,
+      '--vx-surface-progress': VELTRIX_THEME_MODES.light.surfaceProgress,
+      '--vx-ink': VELTRIX_THEME_MODES.light.ink,
+      '--vx-muted': VELTRIX_THEME_MODES.light.muted,
+      '--vx-border': VELTRIX_THEME_MODES.light.border,
+      '--vx-pill-bg': VELTRIX_THEME_MODES.light.pillBg,
+      '--vx-pill-ink': VELTRIX_THEME_MODES.light.pillInk,
+      '--vx-danger': VELTRIX_THEME_MODES.light.danger,
+    },
+  },
+  palettes: {
+    ember: toPaletteDefinition(VELTRIX_PALETTES.ember),
+    glacier: toPaletteDefinition(VELTRIX_PALETTES.glacier),
+    mint: toPaletteDefinition(VELTRIX_PALETTES.mint),
+    lilac: toPaletteDefinition(VELTRIX_PALETTES.lilac),
+    graphite: toPaletteDefinition(VELTRIX_PALETTES.graphite),
+  },
+  paletteOrder: ['ember', 'glacier', 'mint', 'lilac', 'graphite'],
+  compoundOverrides: [
+    {
+      selector: 'html[data-theme="light"][data-palette="ember"]',
+      tokens: {
+        '--vx-accent': VELTRIX_LIGHT_EMBER_OVERRIDES.accent,
+        '--vx-accent-soft': VELTRIX_LIGHT_EMBER_OVERRIDES.accentSoft,
+        '--vx-accent-tier2': VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier2,
+        '--vx-accent-tier3': VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier3,
+        '--vx-accent-tier4': VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier4,
+      },
+    },
+  ],
+  transitionDurationMs: 460,
+  transitionEasing: 'var(--vx-ease)',
+  wrapInTokensLayer: true,
+  includeReducedMotionGuard: true,
+};
+
 export function isVeltrixPaletteId(value: unknown): value is VeltrixPaletteId {
   return typeof value === 'string' && Object.hasOwn(VELTRIX_PALETTES, value);
 }
 
 export function isVeltrixThemeMode(value: unknown): value is VeltrixThemeMode {
-  return value === 'dark' || value === 'light';
-}
-
-function formatPaletteBlock(palette: VeltrixPaletteTokens): string {
-  return [
-    `  html[data-palette="${palette.id}"] {`,
-    `    --vx-hero-from: ${palette.heroFrom};`,
-    `    --vx-hero-mid: ${palette.heroMid};`,
-    `    --vx-hero-to: ${palette.heroTo};`,
-    `    --vx-accent: ${palette.accent};`,
-    `    --vx-accent-soft: ${palette.accentSoft};`,
-    `    --vx-accent-tier2: ${palette.accentTier2};`,
-    `    --vx-accent-tier3: ${palette.accentTier3};`,
-    `    --vx-accent-tier4: ${palette.accentTier4};`,
-    `    --retention-glow: ${palette.retentionGlow};`,
-    '  }',
-  ].join('\n');
+  return isThemeMode(value);
 }
 
 export function buildVeltrixThemeCss(): string {
-  const ember = VELTRIX_PALETTES.ember;
-  const dark = VELTRIX_THEME_MODES.dark;
-  const light = VELTRIX_THEME_MODES.light;
-
-  const propertyInitialValues: Record<(typeof VELTRIX_COLOR_PROPERTIES)[number], string> = {
-    '--vx-hero-from': ember.heroFrom,
-    '--vx-hero-mid': ember.heroMid,
-    '--vx-hero-to': ember.heroTo,
-    '--vx-accent': ember.accent,
-    '--vx-accent-soft': ember.accentSoft,
-    '--vx-accent-tier2': ember.accentTier2,
-    '--vx-accent-tier3': ember.accentTier3,
-    '--vx-accent-tier4': ember.accentTier4,
-    '--retention-glow': ember.retentionGlow,
-  };
-
-  const propertyRules = VELTRIX_COLOR_PROPERTIES.map(
-    (prop) =>
-      `  @property ${prop} { syntax: "<color>"; inherits: true; initial-value: ${propertyInitialValues[prop]}; }`,
-  ).join('\n');
-
-  const paletteRules = (['ember', 'glacier', 'mint', 'lilac', 'graphite'] as const)
-    .map((id) => formatPaletteBlock(VELTRIX_PALETTES[id]))
-    .join('\n\n');
-
-  return [
-    '@layer tokens {',
-    propertyRules,
-    '',
-    '  :root {',
-    `    color-scheme: ${dark.colorScheme};`,
-    `    --vx-bg: ${dark.bg};`,
-    `    --vx-surface: ${dark.surface};`,
-    `    --vx-surface-elev: ${dark.surfaceElev};`,
-    `    --vx-surface-progress: ${dark.surfaceProgress};`,
-    `    --vx-ink: ${dark.ink};`,
-    `    --vx-ink-dark: ${dark.inkDark};`,
-    `    --vx-muted: ${dark.muted};`,
-    `    --vx-border: ${dark.border};`,
-    `    --vx-pill-bg: ${dark.pillBg};`,
-    `    --vx-pill-ink: ${dark.pillInk};`,
-    `    --vx-hero-from: ${ember.heroFrom};`,
-    `    --vx-hero-mid: ${ember.heroMid};`,
-    `    --vx-hero-to: ${ember.heroTo};`,
-    `    --vx-accent: ${ember.accent};`,
-    `    --vx-accent-soft: ${ember.accentSoft};`,
-    `    --vx-accent-tier2: ${ember.accentTier2};`,
-    `    --vx-accent-tier3: ${ember.accentTier3};`,
-    `    --vx-accent-tier4: ${ember.accentTier4};`,
-    `    --vx-danger: ${dark.danger};`,
-    '    --vx-font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;',
-    '    --vx-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;',
-    '    --vx-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;',
-    '    --vx-radius-card: 20px;',
-    '    --vx-radius-pill: 999px;',
-    '    --vx-ease: cubic-bezier(0.22, 1, 0.36, 1);',
-    `    --retention-glow: ${ember.retentionGlow};`,
-    '    --grid-gap: 12px;',
-    `    transition-property: ${VELTRIX_COLOR_PROPERTIES.join(', ')};`,
-    '    transition-duration: 460ms;',
-    '    transition-timing-function: var(--vx-ease);',
-    '  }',
-    '',
-    paletteRules,
-    '',
-    '  html[data-theme="light"] {',
-    `    color-scheme: ${light.colorScheme};`,
-    `    --vx-bg: ${light.bg};`,
-    `    --vx-surface: ${light.surface};`,
-    `    --vx-surface-elev: ${light.surfaceElev};`,
-    `    --vx-surface-progress: ${light.surfaceProgress};`,
-    `    --vx-ink: ${light.ink};`,
-    `    --vx-muted: ${light.muted};`,
-    `    --vx-border: ${light.border};`,
-    `    --vx-pill-bg: ${light.pillBg};`,
-    `    --vx-pill-ink: ${light.pillInk};`,
-    `    --vx-danger: ${light.danger};`,
-    '  }',
-    '',
-    '  html[data-theme="light"][data-palette="ember"] {',
-    `    --vx-accent: ${VELTRIX_LIGHT_EMBER_OVERRIDES.accent};`,
-    `    --vx-accent-soft: ${VELTRIX_LIGHT_EMBER_OVERRIDES.accentSoft};`,
-    `    --vx-accent-tier2: ${VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier2};`,
-    `    --vx-accent-tier3: ${VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier3};`,
-    `    --vx-accent-tier4: ${VELTRIX_LIGHT_EMBER_OVERRIDES.accentTier4};`,
-    '  }',
-    '}',
-  ].join('\n');
+  return buildThemeCss(VELTRIX_THEME_CONFIG);
 }
 
 export function applyDocumentTheme(
@@ -293,15 +296,5 @@ export function applyDocumentTheme(
     layout?: string;
   },
 ): void {
-  const root = doc?.documentElement;
-  if (!root) return;
-  if (options.palette) {
-    root.dataset.palette = options.palette;
-  }
-  if (options.theme) {
-    root.dataset.theme = options.theme;
-  }
-  if (options.layout) {
-    root.dataset.layout = options.layout;
-  }
+  applyDocumentThemeState(doc, options);
 }

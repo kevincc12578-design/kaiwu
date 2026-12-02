@@ -4,6 +4,17 @@ import { getComponentManifest } from './runtime.js';
 
 const COMPONENT_SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
 
+const ENGINE_PACKAGE_TARGETS: Readonly<Record<string, { relFile: string; sourceSubpath: string }>> = {
+  '@kaiwu/theme-engine': {
+    relFile: 'engines/theme-engine.ts',
+    sourceSubpath: '../../theme-engine/src/index.ts',
+  },
+  '@kaiwu/layout-engine': {
+    relFile: 'engines/layout-engine.ts',
+    sourceSubpath: '../../layout-engine/src/index.ts',
+  },
+};
+
 function extractInternalImports(source: string): string[] {
   const matches = new Set<string>();
   const regex = /(?:from|import)\s+['"][^'"]*?internal\/([a-zA-Z0-9_-]+)(?:\.(?:js|ts))?['"]/g;
@@ -13,11 +24,54 @@ function extractInternalImports(source: string): string[] {
   return Array.from(matches).sort();
 }
 
+function extractSiblingComponentImports(source: string): string[] {
+  const slugs = new Set<string>();
+  const regex = /(?:from|import)\s+['"]\.\.\/([a-z0-9-]+)(?:\/[^'"]*)?['"]/g;
+  for (const match of source.matchAll(regex)) {
+    const candidate = match[1];
+    if (candidate && getComponentManifest(candidate)) {
+      slugs.add(candidate);
+    }
+  }
+  return Array.from(slugs).sort();
+}
+
+function detectReferencedEngines(source: string): string[] {
+  const engines = new Set<string>();
+  const regex = /(?:from|import)\s+['"](@kaiwu\/(?:theme-engine|layout-engine))['"]/g;
+  for (const match of source.matchAll(regex)) {
+    if (match[1]) engines.add(match[1]);
+  }
+  return Array.from(engines).sort();
+}
+
+function rewriteEngineImports(
+  filePath: string,
+  content: string,
+  posixRelative: (from: string, to: string) => string,
+  posixDirname: (p: string) => string,
+): string {
+  const fromDir = posixDirname(filePath);
+  return content.replace(
+    /((?:from|import)\s+['"])(@kaiwu\/(?:theme-engine|layout-engine))(['"])/g,
+    (_full, prefix: string, pkgName: string, quote: string) => {
+      const target = ENGINE_PACKAGE_TARGETS[pkgName];
+      if (!target) return _full;
+      const jsTarget = target.relFile.replace(/\.ts$/, '.js');
+      let rel = posixRelative(fromDir, jsTarget);
+      if (!rel.startsWith('.')) {
+        rel = `./${rel}`;
+      }
+      return `${prefix}${rel}${quote}`;
+    },
+  );
+}
+
 export async function getComponentSourceFiles(
   idOrSlug: string,
 ): Promise<Array<{ path: string; content: string }>> {
-  const manifest = getComponentManifest(idOrSlug);
-  if (!manifest) {
+  const rootManifest = getComponentManifest(idOrSlug);
+  if (!rootManifest) {
     throw new Error(`Unknown registry component: ${idOrSlug}`);
   }
 
@@ -28,27 +82,59 @@ export async function getComponentSourceFiles(
   ]);
 
   const srcDir = path.dirname(url.fileURLToPath(import.meta.url));
-  const compDir = path.join(srcDir, 'components', manifest.slug);
   const sharedDir = path.join(srcDir, 'shared');
   const internalDir = path.join(srcDir, 'internal');
 
   const fileMap = new Map<string, string>();
+  const visitedSlugs = new Set<string>();
+  const pendingSlugs: string[] = [rootManifest.slug];
 
-  async function collectDir(absDir: string, relPrefix: string): Promise<void> {
+  async function collectDir(absDir: string, relPrefix: string): Promise<string[]> {
+    const collectedContents: string[] = [];
     const entries = await readdir(absDir, { withFileTypes: true });
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       const absPath = path.join(absDir, entry.name);
       const relPath = `${relPrefix}/${entry.name}`;
       if (entry.isDirectory()) {
-        await collectDir(absPath, relPath);
+        const nested = await collectDir(absPath, relPath);
+        collectedContents.push(...nested);
       } else if (entry.isFile() && COMPONENT_SOURCE_EXTENSIONS.has(path.extname(entry.name))) {
-        fileMap.set(relPath, await readFile(absPath, 'utf8'));
+        const content = await readFile(absPath, 'utf8');
+        fileMap.set(relPath, content);
+        collectedContents.push(content);
+      }
+    }
+    return collectedContents;
+  }
+
+  // Recursively collect root component + registryDependencies + relative sibling component imports.
+  while (pendingSlugs.length > 0) {
+    const slug = pendingSlugs.shift()!;
+    if (visitedSlugs.has(slug)) continue;
+    visitedSlugs.add(slug);
+
+    const compManifest = getComponentManifest(slug);
+    const compDir = path.join(srcDir, 'components', slug);
+    const collected = await collectDir(compDir, `components/${slug}`);
+
+    if (compManifest) {
+      for (const depId of compManifest.registryDependencies) {
+        const depManifest = getComponentManifest(depId);
+        if (depManifest && !visitedSlugs.has(depManifest.slug)) {
+          pendingSlugs.push(depManifest.slug);
+        }
+      }
+    }
+
+    for (const content of collected) {
+      for (const siblingSlug of extractSiblingComponentImports(content)) {
+        if (!visitedSlugs.has(siblingSlug)) {
+          pendingSlugs.push(siblingSlug);
+        }
       }
     }
   }
-
-  await collectDir(compDir, `components/${manifest.slug}`);
 
   const hooksContent = await readFile(path.join(sharedDir, 'hooks.ts'), 'utf8');
   fileMap.set('shared/hooks.ts', hooksContent);
@@ -70,11 +156,38 @@ export async function getComponentSourceFiles(
     const content = await readFile(absInternal, 'utf8');
     fileMap.set(`internal/${moduleName}.ts`, content);
 
-    // Check for sibling relative imports inside internal/ modules.
-    for (const siblingMatch of content.matchAll(/(?:from|import)\s+['"]\.\/([a-zA-Z0-9_-]+)(?:\.(?:js|ts))?['"]/g)) {
+    for (const siblingMatch of content.matchAll(
+      /(?:from|import)\s+['"]\.\/([a-zA-Z0-9_-]+)(?:\.(?:js|ts))?['"]/g,
+    )) {
       if (siblingMatch[1] && !visitedInternal.has(siblingMatch[1])) {
         pendingInternal.push(siblingMatch[1]);
       }
+    }
+  }
+
+  // Detect workspace engine imports across all collected files and inline them into engines/*.ts.
+  const allCollectedSources = Array.from(fileMap.values()).join('\n');
+  const referencedEngines = detectReferencedEngines(allCollectedSources);
+  for (const pkgName of referencedEngines) {
+    const target = ENGINE_PACKAGE_TARGETS[pkgName];
+    if (!target) continue;
+    const engineAbsPath = path.resolve(srcDir, target.sourceSubpath);
+    const engineContent = await readFile(engineAbsPath, 'utf8');
+    fileMap.set(target.relFile, engineContent);
+  }
+
+  // Rewrite @kaiwu/theme-engine and @kaiwu/layout-engine imports to exact POSIX relative paths.
+  if (referencedEngines.length > 0) {
+    for (const [filePath, content] of Array.from(fileMap.entries())) {
+      if (!filePath.endsWith('.ts') && !filePath.endsWith('.tsx')) continue;
+      if (filePath.startsWith('engines/')) continue;
+      const rewritten = rewriteEngineImports(
+        filePath,
+        content,
+        path.posix.relative,
+        path.posix.dirname,
+      );
+      fileMap.set(filePath, rewritten);
     }
   }
 

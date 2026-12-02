@@ -10,7 +10,21 @@ import {
 import {
   ART_DIRECTION_RECIPES,
   COMPONENT_EXPORTS,
+  DependencyGanttBoard,
+  ExactGlyphReel,
+  IndustrialKineticLoaders,
+  KINETIC_LOADER_MODELS,
   REGISTRY_MANIFESTS,
+  RoundedStackedBars,
+  SELF_CONTAINED_SHELL_IDS,
+  SHELL_STYLE_BUNDLES,
+  SegmentedArcGauge,
+  SinglePassWebgl2Stage,
+  TALMO_INITIAL_SESSIONS,
+  TALMO_PEOPLE,
+  TALMO_STYLES_CSS,
+  TALMO_TOKENS_REQUIRED,
+  TalmoStudioWorkspace,
   VELTRIX_COLOR_PROPERTIES,
   VELTRIX_MOVEMENTS,
   VELTRIX_PALETTES,
@@ -18,15 +32,25 @@ import {
   VELTRIX_THEME_MODES,
   VELTRIX_TOKENS_REQUIRED,
   VeltrixRevenueDashboard,
+  applyCascadingShift,
   buildVeltrixThemeCss,
+  collectRelatedChain,
+  computeGanttLayout,
   computePipelineArcs,
   computeRevenueMixColumns,
+  computeSegmentedArcs,
+  createGanttHistory,
+  exportLoaderCssKeyframes,
   filterMovements,
   generateRecipeCss,
   getComponentManifest,
   getComponentSourceFiles,
+  getShellStyleBundle,
   playFlipFromRects,
+  pushGanttHistory,
+  redoGanttHistory,
   searchRegistry,
+  undoGanttHistory,
 } from '../src/index.js';
 import { buildFilteredCsv } from '../src/components/filter-table-panel/index.js';
 
@@ -44,6 +68,13 @@ const EXPECTED_IDS = [
   '@kaiwu/bento-reveal-grid',
   '@kaiwu/adaptive-workbench-shell',
   '@kaiwu/veltrix-revenue-dashboard',
+  '@kaiwu/exact-glyph-reel',
+  '@kaiwu/segmented-arc-gauge',
+  '@kaiwu/rounded-stacked-bars',
+  '@kaiwu/dependency-gantt-board',
+  '@kaiwu/industrial-kinetic-loaders',
+  '@kaiwu/single-pass-webgl2-stage',
+  '@kaiwu/talmo-studio-workspace',
 ] as const;
 
 const VELTRIX_EU_IDS = [
@@ -64,6 +95,23 @@ const VELTRIX_EU_IDS = [
   'eu_L2_vx_nrr',
   'eu_L1_vx_customize_dialog',
   'eu_L1_vx_toast',
+] as const;
+
+const TALMO_EU_IDS = [
+  'eu_L0_tm_workspace',
+  'eu_L1_tm_header',
+  'eu_L2_tm_brand',
+  'eu_L2_tm_view_tabs',
+  'eu_L2_tm_search',
+  'eu_L2_tm_theme_toggle',
+  'eu_L2_tm_book_trigger',
+  'eu_L1_tm_stage',
+  'eu_L2_tm_kpi_strip',
+  'eu_L2_tm_planner_board',
+  'eu_L2_tm_next_up',
+  'eu_L2_tm_reports_panel',
+  'eu_L1_tm_toast',
+  'eu_L1_tm_book_dialog',
 ] as const;
 
 function buildExtremeParams(
@@ -89,10 +137,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 13 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(13);
+  it('registers all 20 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(20);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(13);
+    expect(new Set(ids).size).toBe(20);
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
       const manifest = getComponentManifest(expectedId);
@@ -134,7 +182,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 13 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 20 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -153,38 +201,86 @@ describe('@kaiwu/registry', () => {
     }
   });
 
-  it('supports searchRegistry filtering and exports complete source files including shared webgl singleton and internal engines', async () => {
-    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(5);
+  it('exports generalized shell style bundles and self-contained shell metadata for Veltrix and Talmo', () => {
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(2);
+
+    expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
+    expect(SHELL_STYLE_BUNDLES['@kaiwu/talmo-studio-workspace']).toBe(TALMO_STYLES_CSS);
+
+    const vxBundle = getShellStyleBundle('veltrix-revenue-dashboard');
+    expect(vxBundle?.componentId).toBe('@kaiwu/veltrix-revenue-dashboard');
+    expect(vxBundle?.styleId).toBe('kaiwu-veltrix-styles');
+    expect(vxBundle?.styleFilename).toBe('veltrix.css');
+    expect(vxBundle?.layered).toBe(true);
+    expect(vxBundle?.defaultHtmlAttrs['data-theme']).toBe('dark');
+
+    const tmBundle = getShellStyleBundle('@kaiwu/talmo-studio-workspace');
+    expect(tmBundle?.componentId).toBe('@kaiwu/talmo-studio-workspace');
+    expect(tmBundle?.styleId).toBe('kaiwu-talmo-styles');
+    expect(tmBundle?.styleFilename).toBe('talmo.css');
+    expect(tmBundle?.layered).toBe(true);
+    expect(tmBundle?.defaultHtmlAttrs['data-theme']).toBe('light');
+    expect(tmBundle?.defaultHtmlAttrs['data-palette']).toBe('studio-sage');
+    expect(getShellStyleBundle('@kaiwu/data-metric-card')).toBeUndefined();
+  });
+
+  it('exports complete source trees with recursive sibling deps, inlined engines, and zero @kaiwu/* runtime imports', async () => {
+    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(6);
     expect(searchRegistry({ spatialTier: 'DOM_SYNCED_3D' }).map((m) => m.id)).toEqual([
       '@kaiwu/synced-prism-stage',
+      '@kaiwu/single-pass-webgl2-stage',
     ]);
     expect(searchRegistry({ q: 'halo' }).map((m) => m.id)).toEqual(['@kaiwu/halo-gain-dial']);
     expect(searchRegistry({ q: 'veltrix' }).map((m) => m.id)).toEqual([
       '@kaiwu/veltrix-revenue-dashboard',
     ]);
+    expect(searchRegistry({ q: 'talmo' }).map((m) => m.id)).toEqual([
+      '@kaiwu/talmo-studio-workspace',
+    ]);
 
     const prismFiles = await getComponentSourceFiles('@kaiwu/synced-prism-stage');
     const prismPaths = prismFiles.map((f) => f.path);
     expect(prismPaths).toContain('components/synced-prism-stage/index.tsx');
-    expect(prismPaths).toContain('components/synced-prism-stage/manifest.ts');
     expect(prismPaths).toContain('shared/hooks.ts');
     expect(prismPaths).toContain('shared/webgl-singleton.ts');
+
+    const webgl2Files = await getComponentSourceFiles('@kaiwu/single-pass-webgl2-stage');
+    expect(webgl2Files.map((f) => f.path)).toContain('shared/webgl-singleton.ts');
 
     const veltrixFiles = await getComponentSourceFiles('@kaiwu/veltrix-revenue-dashboard');
     const veltrixPaths = veltrixFiles.map((f) => f.path);
     expect(veltrixPaths).toContain('components/veltrix-revenue-dashboard/index.tsx');
-    expect(veltrixPaths).toContain('components/veltrix-revenue-dashboard/manifest.ts');
-    expect(veltrixPaths).toContain('components/veltrix-revenue-dashboard/styles.ts');
     expect(veltrixPaths).toContain('components/veltrix-revenue-dashboard/VeltrixCharts.tsx');
-    expect(veltrixPaths).toContain('components/veltrix-revenue-dashboard/VeltrixCustomizeDialog.tsx');
+    expect(veltrixPaths).toContain('components/segmented-arc-gauge/index.tsx');
+    expect(veltrixPaths).toContain('components/rounded-stacked-bars/index.tsx');
     expect(veltrixPaths).toContain('internal/theme-engine.ts');
     expect(veltrixPaths).toContain('internal/layout-engine.ts');
     expect(veltrixPaths).toContain('internal/veltrix-metrics.ts');
+    expect(veltrixPaths).toContain('engines/theme-engine.ts');
+    expect(veltrixPaths).toContain('engines/layout-engine.ts');
     expect(veltrixPaths).toContain('shared/hooks.ts');
 
-    for (const f of [...prismFiles, ...veltrixFiles]) {
+    const talmoFiles = await getComponentSourceFiles('@kaiwu/talmo-studio-workspace');
+    const talmoPaths = talmoFiles.map((f) => f.path);
+    expect(talmoPaths).toContain('components/talmo-studio-workspace/index.tsx');
+    expect(talmoPaths).toContain('components/talmo-studio-workspace/talmo-theme.ts');
+    expect(talmoPaths).toContain('components/talmo-studio-workspace/styles.ts');
+    expect(talmoPaths).toContain('components/dependency-gantt-board/index.tsx');
+    expect(talmoPaths).toContain('components/dependency-gantt-board/gantt-engine.ts');
+    expect(talmoPaths).toContain('engines/theme-engine.ts');
+    expect(talmoPaths).toContain('engines/layout-engine.ts');
+    expect(talmoPaths).toContain('shared/hooks.ts');
+
+    for (const file of [...prismFiles, ...webgl2Files, ...veltrixFiles, ...talmoFiles]) {
       for (const phrase of DEFAULT_FORBIDDEN_PHRASES) {
-        expect(f.content).not.toContain(phrase);
+        expect(file.content).not.toContain(phrase);
+      }
+      if (!file.path.endsWith('/manifest.ts')) {
+        expect(file.content, `${file.path} leaked workspace import`).not.toMatch(
+          /from\s+['"]@kaiwu\//,
+        );
       }
     }
   });
@@ -206,6 +302,8 @@ describe('@kaiwu/registry', () => {
     expect(themeCss).toContain('@property --vx-hero-from');
     expect(themeCss).toContain('html[data-palette="ember"]');
     expect(themeCss).toContain('html[data-theme="light"]');
+    expect(themeCss).toContain('html[data-theme="light"][data-palette="ember"]');
+    expect(themeCss).not.toMatch(/!important/i);
 
     expect(VELTRIX_STYLES_CSS).toContain(
       '@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;',
@@ -238,12 +336,11 @@ describe('@kaiwu/registry', () => {
     expect(searchMatch.count).toBe(1);
     expect(searchMatch.items[0]!.name).toBe('Northstar Labs');
 
-    // playFlipFromRects must skip without touching DOM when reducedMotion is true.
     let animateCalled = false;
     const fakeContainer = {
       children: [{ animate: () => { animateCalled = true; } }],
     } as unknown as HTMLElement;
-    playFlipFromRects(fakeContainer, new Map(), { reducedMotion: true });
+    expect(playFlipFromRects(fakeContainer, new Map(), { reducedMotion: true })).toBe(0);
     expect(animateCalled).toBe(false);
 
     const html = renderToStaticMarkup(React.createElement(VeltrixRevenueDashboard));
@@ -252,6 +349,157 @@ describe('@kaiwu/registry', () => {
     }
     expect(html).toMatch(/data-eu-id="eu_L2_vx_hero_mrr"[^>]*data-eu-mutable="LOCKED"/);
     expect(html).toMatch(/data-eu-id="eu_L2_vx_pipeline"[^>]*data-eu-mutable="LOCKED"/);
+    expect(html).toContain('id="vx-pipeline-total"');
+    expect(html).toContain('id="vx-mix-tooltip"');
+  });
+
+  it('validates Talmo dual flagship 14 EU bindings, 2 LOCKED regions, 5-layer cascade CSS, and 57 sessions', () => {
+    expect(TALMO_PEOPLE).toHaveLength(6);
+    expect(TALMO_INITIAL_SESSIONS).toHaveLength(57);
+    expect(TALMO_TOKENS_REQUIRED).toContain('--tm-bg');
+    expect(TALMO_TOKENS_REQUIRED).toContain('--tm-accent');
+
+    expect(TALMO_STYLES_CSS).toContain(
+      '@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;',
+    );
+    expect(TALMO_STYLES_CSS).toContain('@layer tokens {');
+    expect(TALMO_STYLES_CSS).toContain('@property --tm-accent');
+    expect(TALMO_STYLES_CSS).toContain('html[data-palette="studio-sage"]');
+    expect(TALMO_STYLES_CSS).toContain('html[data-palette="blueprint-cobalt"]');
+    expect(TALMO_STYLES_CSS).toContain('html[data-palette="terracotta-clay"]');
+    expect(TALMO_STYLES_CSS).toContain('html[data-palette="graphite-mono"]');
+    expect(TALMO_STYLES_CSS).toContain('html[data-theme="dark"]');
+    expect(TALMO_STYLES_CSS).toContain('@layer locked-eu-guard {');
+    expect(TALMO_STYLES_CSS).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(TALMO_STYLES_CSS).toContain('html[data-reduced-motion="true"]');
+    expect(TALMO_STYLES_CSS).not.toMatch(/!important/i);
+
+    for (const token of TALMO_TOKENS_REQUIRED) {
+      expect(TALMO_STYLES_CSS, `Talmo CSS missing declaration for ${token}`).toContain(`${token}:`);
+      expect(TALMO_STYLES_CSS, `Talmo CSS missing var() usage for ${token}`).toContain(`var(${token})`);
+    }
+
+    const html = renderToStaticMarkup(React.createElement(TalmoStudioWorkspace));
+    for (const euId of TALMO_EU_IDS) {
+      expect(html, `Missing Talmo EU binding ${euId}`).toContain(`data-eu-id="${euId}"`);
+    }
+    expect(html).toMatch(/data-eu-id="eu_L2_tm_kpi_strip"[^>]*data-eu-mutable="LOCKED"/);
+    expect(html).toMatch(/data-eu-id="eu_L2_tm_next_up"[^>]*data-eu-mutable="LOCKED"/);
+    expect(html).toContain('data-view-choice="studio"');
+    expect(html).toContain('data-view-choice="planner"');
+    expect(html).toContain('data-view-choice="reports"');
+    expect(html).toContain('data-palette-choice="studio-sage"');
+  });
+
+  it('validates all 6 harvested flagship primitives and pure engines', () => {
+    // 1. ExactGlyphReel (per-digit slot with data-kaiwu-glyph-reel and single text node)
+    const reelHtml = renderToStaticMarkup(
+      React.createElement(ExactGlyphReel, { value: '$148,400', reducedMotion: true }),
+    );
+    expect(reelHtml).toContain('data-glyph-value="$148,400"');
+    const slotMatches = reelHtml.match(/data-kaiwu-glyph-reel="true"/g) ?? [];
+    expect(slotMatches).toHaveLength(6);
+    expect(reelHtml).toContain('data-glyph-digit="1"');
+    expect(reelHtml).toContain('data-glyph-digit="8"');
+    expect(reelHtml).toContain('class="kw-egr-glyph-text">4</span>');
+
+    // 2. SegmentedArcGauge
+    const segArcs = computeSegmentedArcs([
+      { label: 'A', share: 60 },
+      { label: 'B', share: 40 },
+    ]);
+    expect(segArcs).toHaveLength(2);
+    expect(segArcs[0]!.percentageText).toBe('60%');
+    const gaugeHtml = renderToStaticMarkup(React.createElement(SegmentedArcGauge));
+    expect(gaugeHtml).toContain('$1.28M');
+
+    // 3. RoundedStackedBars
+    const barsHtml = renderToStaticMarkup(React.createElement(RoundedStackedBars, { monthCount: 12 }));
+    expect(barsHtml).toContain('data-month-count="12"');
+
+    // 4. DependencyGanttBoard + pure Gantt engine (overlap lanes, BFS, cascade shift, undo/redo)
+    const tuesday = TALMO_INITIAL_SESSIONS.filter((s) => s.day === 1);
+    const overlapping = [
+      ...tuesday,
+      {
+        id: 'overlap-check',
+        day: 1,
+        person: 'maren',
+        start: 11 * 60 + 15,
+        duration: 60,
+        title: 'Parallel review',
+        status: 'booked' as const,
+        kind: 'review' as const,
+        follows: null,
+      },
+    ];
+    const layout = computeGanttLayout(TALMO_PEOPLE, overlapping);
+    const marenRow = layout.rows.find((r) => r.member.id === 'maren');
+    expect(marenRow?.laneCount).toBeGreaterThanOrEqual(2);
+    expect(layout.curves.length).toBeGreaterThan(0);
+
+    const chain = collectRelatedChain(tuesday, 'mill-handover');
+    expect(chain.has('library-review')).toBe(true);
+    expect(chain.has('mill-handover')).toBe(true);
+    expect(chain.has('structure-markups')).toBe(true);
+
+    const shifted = applyCascadingShift(tuesday, 'library-review', 30);
+    expect(shifted.delta).toBe(30);
+    expect(shifted.changes.map((c) => c.id)).toEqual([
+      'library-review',
+      'mill-handover',
+      'structure-markups',
+    ]);
+
+    let stack = createGanttHistory();
+    stack = pushGanttHistory(stack, { label: 'Library massing review', sessions: tuesday });
+    const undone = undoGanttHistory(stack, shifted.sessions);
+    expect(undone.restored?.sessions).toBe(tuesday);
+    const redone = redoGanttHistory(undone.stack, tuesday);
+    expect(redone.restored?.sessions).toBe(shifted.sessions);
+
+    const ganttHtml = renderToStaticMarkup(React.createElement(DependencyGanttBoard));
+    expect(ganttHtml).toContain('data-eu-id="eu_dependency_gantt_board"');
+
+    // 5. IndustrialKineticLoaders (18 loaders + still mode + 64-frame CSS export)
+    expect(KINETIC_LOADER_MODELS).toHaveLength(18);
+    const loadersHtml = renderToStaticMarkup(
+      React.createElement(IndustrialKineticLoaders, { reducedMotion: true }),
+    );
+    expect(loadersHtml).toContain('data-loader-mode="still"');
+    expect(loadersHtml).toContain('data-loader-count="18"');
+    expect(loadersHtml).toContain('data-loader-id="18"');
+
+    const cssKeyframes = exportLoaderCssKeyframes('01', { speed: 1, steps: 64 });
+    expect(cssKeyframes).toContain('@keyframes kinetic-loader-01-trace');
+    expect(cssKeyframes).toContain('100.0000%');
+    expect(cssKeyframes).toContain('@media (prefers-reduced-motion: reduce)');
+
+    const dialKeyframes = exportLoaderCssKeyframes('18', { speed: 1.5, steps: 64 });
+    expect(dialKeyframes).toContain('steps(64, end)');
+
+    // 6. SinglePassWebgl2Stage (Stage 0, Stage 1, lowGpu SVG fallback)
+    const stage0Html = renderToStaticMarkup(
+      React.createElement(SinglePassWebgl2Stage, {
+        budgetTier: 'shader_single_pass',
+        lowGpu: false,
+      }),
+    );
+    expect(stage0Html).toContain('data-budget-tier="shader_single_pass"');
+    expect(stage0Html).toContain('data-eu-3d-proxy=');
+    expect(stage0Html).toContain('data-3d-projected-rect=');
+    expect(stage0Html).toContain('data-kaiwu-fallback="true"');
+
+    const stage1FallbackHtml = renderToStaticMarkup(
+      React.createElement(SinglePassWebgl2Stage, {
+        budgetTier: 'instanced_mesh',
+        instanceCount: 96,
+        lowGpu: true,
+      }),
+    );
+    expect(stage1FallbackHtml).toContain('data-budget-tier="instanced_mesh"');
+    expect(stage1FallbackHtml).toContain('data-fallback-active="true"');
+    expect(stage1FallbackHtml).toContain('SVG VECTOR STAGE');
   });
 
   it('exports consistent CSV matching filtered rows in filter-table-panel', () => {

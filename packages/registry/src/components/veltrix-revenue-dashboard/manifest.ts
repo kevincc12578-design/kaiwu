@@ -39,7 +39,7 @@ export const veltrixRevenueDashboardManifest: ComponentManifest = ComponentManif
     'Veltrix 营收主题化驾驶舱黄金标杆旗舰组件：纯 TS 主题/FLIP/指标内核 + React 19 唯一视图层 + 5 层 @layer 级联与 LOCKED 锁区保护。',
   entryFile: 'index.tsx',
   dependencies: ['react'],
-  registryDependencies: [],
+  registryDependencies: ['@kaiwu/segmented-arc-gauge', '@kaiwu/rounded-stacked-bars'],
   tokensRequired: [
     '--kw-bg',
     '--kw-surface',
@@ -92,4 +92,21 @@ export const veltrixRevenueDashboardManifest: ComponentManifest = ComponentManif
   },
   assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'V-01', 'V-02', 'V-03'],
   defaultEuRole: 'application',
+  shellMeta: {
+    selfContained: true,
+    styleId: 'kaiwu-veltrix-styles',
+    styleFilename: 'veltrix.css',
+    layered: true,
+    htmlLang: 'en',
+    htmlAttrMap: {
+      theme: 'data-theme',
+      palette: 'data-palette',
+      layout: 'data-layout',
+    },
+    defaultHtmlAttrs: {
+      'data-theme': 'dark',
+      'data-palette': 'ember',
+      'data-layout': 'classic',
+    },
+  },
 });
