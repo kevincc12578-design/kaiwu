@@ -79,6 +79,32 @@ import {
 } from './components/kinetic-loaders-gallery/manifest.js';
 import { KineticLoadersGallery } from './components/kinetic-loaders-gallery/index.js';
 import { KINETIC_LOADERS_GALLERY_STYLES_CSS } from './components/kinetic-loaders-gallery/styles.js';
+import { refractiveGlassDockManifest } from './components/refractive-glass-dock/manifest.js';
+import {
+  RefractiveGlassDock,
+  useGlassSheen,
+  SlidingSegmentedControl,
+  OrbitProgressArc,
+} from './components/refractive-glass-dock/index.js';
+import { REFRACTIVE_GLASS_DOCK_CSS } from './components/refractive-glass-dock/styles.js';
+import {
+  CODE_XR_TOKENS_REQUIRED,
+  codeXrWorkspaceManifest,
+} from './components/code-xr-workspace/manifest.js';
+import { CodeXrWorkspace } from './components/code-xr-workspace/index.js';
+import { CODE_XR_STYLES_CSS } from './components/code-xr-workspace/styles.js';
+import {
+  HAVEN_TOKENS_REQUIRED,
+  havenAdminWorkspaceManifest,
+} from './components/haven-admin-workspace/manifest.js';
+import { HavenAdminWorkspace } from './components/haven-admin-workspace/index.js';
+import { HAVEN_STYLES_CSS } from './components/haven-admin-workspace/styles.js';
+import {
+  REFRACT_TOKENS_REQUIRED,
+  refractCrmWorkspaceManifest,
+} from './components/refract-crm-workspace/manifest.js';
+import { RefractCrmWorkspace } from './components/refract-crm-workspace/index.js';
+import { REFRACT_STYLES_CSS } from './components/refract-crm-workspace/styles.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -92,6 +118,12 @@ export * from './components/quadrupole-field-stage/quadrupole-theme.js';
 export * from './components/quadrupole-field-stage/quadrupole-data.js';
 export * from './components/kinetic-loaders-gallery/kinetic-theme.js';
 export * from './components/kinetic-loaders-gallery/kinetic-specs.js';
+export * from './components/code-xr-workspace/code-xr-theme.js';
+export * from './components/code-xr-workspace/code-xr-data.js';
+export * from './components/haven-admin-workspace/haven-theme.js';
+export * from './components/haven-admin-workspace/haven-data.js';
+export * from './components/refract-crm-workspace/refract-theme.js';
+export * from './components/refract-crm-workspace/refract-data.js';
 
 export interface ShellStyleBundle {
   readonly componentId: string;
@@ -123,6 +155,20 @@ export {
   KINETIC_GALLERY_TOKENS_REQUIRED,
   KINETIC_LOADERS_GALLERY_STYLES_CSS,
   kineticLoadersGalleryManifest,
+  REFRACTIVE_GLASS_DOCK_CSS,
+  refractiveGlassDockManifest,
+  useGlassSheen,
+  SlidingSegmentedControl,
+  OrbitProgressArc,
+  CODE_XR_TOKENS_REQUIRED,
+  CODE_XR_STYLES_CSS,
+  codeXrWorkspaceManifest,
+  HAVEN_TOKENS_REQUIRED,
+  HAVEN_STYLES_CSS,
+  havenAdminWorkspaceManifest,
+  REFRACT_TOKENS_REQUIRED,
+  REFRACT_STYLES_CSS,
+  refractCrmWorkspaceManifest,
   computeSegmentedArcs,
   KINETIC_LOADER_MODELS,
   exportLoaderCssKeyframes,
@@ -152,6 +198,10 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   edithSwarmMonitorManifest,
   quadrupoleFieldStageManifest,
   kineticLoadersGalleryManifest,
+  refractiveGlassDockManifest,
+  codeXrWorkspaceManifest,
+  havenAdminWorkspaceManifest,
+  refractCrmWorkspaceManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -178,6 +228,10 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/edith-swarm-monitor': EdithSwarmMonitor,
   '@kaiwu/quadrupole-field-stage': QuadrupoleFieldStage,
   '@kaiwu/kinetic-loaders-gallery': KineticLoadersGallery,
+  '@kaiwu/refractive-glass-dock': RefractiveGlassDock,
+  '@kaiwu/code-xr-workspace': CodeXrWorkspace,
+  '@kaiwu/haven-admin-workspace': HavenAdminWorkspace,
+  '@kaiwu/refract-crm-workspace': RefractCrmWorkspace,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -186,6 +240,9 @@ export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
   '@kaiwu/edith-swarm-monitor': EDITH_STYLES_CSS,
   '@kaiwu/quadrupole-field-stage': QUADRUPOLE_STYLES_CSS,
   '@kaiwu/kinetic-loaders-gallery': KINETIC_LOADERS_GALLERY_STYLES_CSS,
+  '@kaiwu/code-xr-workspace': CODE_XR_STYLES_CSS,
+  '@kaiwu/haven-admin-workspace': HAVEN_STYLES_CSS,
+  '@kaiwu/refract-crm-workspace': REFRACT_STYLES_CSS,
 };
 
 export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
@@ -262,4 +319,8 @@ export {
   EdithSwarmMonitor,
   QuadrupoleFieldStage,
   KineticLoadersGallery,
+  RefractiveGlassDock,
+  CodeXrWorkspace,
+  HavenAdminWorkspace,
+  RefractCrmWorkspace,
 };

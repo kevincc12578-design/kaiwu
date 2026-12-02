@@ -16,13 +16,17 @@ export const [veltrixId, talmoId] = flagshipIds;
 export const edithId = 'flagship-edith-monitor';
 export const quadrupoleId = 'flagship-quadrupole-field';
 export const kineticId = 'flagship-kinetic-loaders-18';
+export const codeXrId = 'v34-code-xr';
+export const havenId = 'v34-haven-admin';
+export const refractId = 'v34-refract-crm';
 export const rebuiltFlagshipIds = [edithId, quadrupoleId, kineticId] as const;
-export const allFlagshipIds = [...flagshipIds, ...rebuiltFlagshipIds] as const;
+export const batch2FlagshipIds = [codeXrId, havenId, refractId] as const;
+export const allFlagshipIds = [...flagshipIds, ...rebuiltFlagshipIds, ...batch2FlagshipIds] as const;
 export type FlagshipId = typeof allFlagshipIds[number];
-type RebuiltFlagshipId = typeof rebuiltFlagshipIds[number];
 
 const ruleCounts: Record<FlagshipId, number> = {
   [veltrixId]: 12, [talmoId]: 12, [edithId]: 12, [quadrupoleId]: 18, [kineticId]: 14,
+  [codeXrId]: 12, [havenId]: 12, [refractId]: 12,
 };
 
 export function loadFlagship(id: FlagshipId) {
@@ -44,7 +48,7 @@ function checkRuleCount(proof: ArtifactProof, id: FlagshipId) {
   assert.equal(passed, ruleCounts[id], id);
 }
 
-export async function checkFlagshipPair(environment: GateEnvironment, id: RebuiltFlagshipId, offline: ArtifactInput, react: ArtifactInput) {
+export async function checkFlagshipPair(environment: GateEnvironment, id: FlagshipId, offline: ArtifactInput, react: ArtifactInput) {
   const { contract } = loadFlagship(id);
   const html = await readFile(path.join(offline.artifactDir, 'index.html'), 'utf8');
   assertInternalResources(html);
@@ -61,7 +65,7 @@ export async function checkFlagshipPair(environment: GateEnvironment, id: Rebuil
   return { contract, offline: { artifact: offline, proof: offlineProof }, react: { artifact: react, proof: reactProof } };
 }
 
-export async function checkPublishedWitnesses(id: RebuiltFlagshipId, pair: Awaited<ReturnType<typeof checkFlagshipPair>>) {
+export async function checkPublishedWitnesses(id: FlagshipId, pair: Awaited<ReturnType<typeof checkFlagshipPair>>) {
   const { entry } = loadFlagship(id);
   const { contract } = pair;
   assert.equal(entry.witnessFile, 'witness.json', `Sign the manifest proof for ${id}`);
@@ -87,7 +91,7 @@ export async function checkPublishedWitnesses(id: RebuiltFlagshipId, pair: Await
     verifyPublished(published.react, pair.react.artifact, pair.react.proof));
 }
 
-export async function checkLockedGeometry(environment: GateEnvironment, contract: EUContractGraph) {
+export async function checkLockedGeometry(environment: GateEnvironment, contract: EUContractGraph, minimumDriftPx = 0.5) {
   const locks = contract.nodes.filter(({ rendered, mutable }) => rendered && mutable === 'LOCKED');
   assert.ok(locks.length >= 2);
   const nodes = new Map(contract.nodes.map((node) => [node.id, node]));
@@ -131,7 +135,7 @@ export async function checkLockedGeometry(environment: GateEnvironment, contract
     assert.equal(rejected.status, 422, JSON.stringify(failure));
     assert.equal(failure.error.code, 'LOCKED_GEOMETRY_DRIFT');
     assert.ok(failure.error.details.drifts.some(({ code, euId, deltaPx }: { code: string; euId: string; deltaPx: number }) =>
-      code === 'LOCKED_RECT_DRIFT' && lockIds.has(euId) && deltaPx > 0.5), JSON.stringify(failure.error.details));
+      code === 'LOCKED_RECT_DRIFT' && lockIds.has(euId) && deltaPx > minimumDriftPx), JSON.stringify(failure.error.details));
     const persisted = await createRealWorkbenchBackend(backendOptions).getProject(contract.projectId);
     assert.deepEqual(persisted?.contract, contract);
     assert.equal(persisted?.latestWitness?.witnessId, before.data.witness.witnessId);

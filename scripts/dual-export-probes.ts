@@ -33,6 +33,9 @@ const quadrupoleSpec = '[data-eu-id="eu_L1_qp_spec_dialog"]';
 const quadrupoleTuning = '.qp-tuning-stage';
 const kineticCatalog = '#kl-catalog';
 const kineticDrawer = '[data-eu-id="eu_L1_kl_inspector"]';
+const codeXrStage = '[data-eu-id="eu_L1_cx_stage"]';
+const havenStage = '[data-eu-id="eu_L1_hv_stage"]';
+const refractStage = '[data-eu-id="eu_L1_rf_stage"]';
 
 async function visibleResponse(page: Page, selector: string) {
   const stamp = await page.waitForFunction((target) => {
@@ -44,6 +47,17 @@ async function visibleResponse(page: Page, selector: string) {
   } finally {
     await stamp.dispose();
   }
+}
+
+async function measureRoute(page: Page, selector: string) {
+  await page.locator(selector).click();
+  return visibleResponse(page, `${selector}[aria-current="page"]`);
+}
+
+async function restoreDefaultRoute(page: Page, selector: string) {
+  const active = page.locator(`${selector}[aria-current="page"]`);
+  if (!await active.isVisible()) await page.locator(selector).click();
+  await active.waitFor();
 }
 
 export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
@@ -166,6 +180,55 @@ export const flagshipProbes: Readonly<Record<string, FlagshipProbe>> = {
     },
     flipSteps: ['compare', 'blueprint', 'matrix'].map((value) => ({
       trigger: `button[data-layout-choice="${value}"]`, scope: kineticCatalog,
+      attribute: 'data-layout', value,
+    })),
+  },
+  'v34-code-xr': {
+    reportFile: 'code-xr-dual-bench.json',
+    anchor: '#cx-greeting-title',
+    legacyFlip: false,
+    legacy: {
+      anchor: '#workspace',
+      async interact(page) {
+        await page.locator('.rail-toggle').click();
+        return visibleResponse(page, '#workspace.collapsed');
+      },
+    },
+    interact: (page) => measureRoute(page, '[data-eu-id="eu_L4_cx_route_team"]'),
+    prepareFlip: (page) => restoreDefaultRoute(page, '[data-eu-id="eu_L4_cx_route_dashboard"]'),
+    flipSteps: ['focus', 'compact', 'studio'].map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: codeXrStage, stateScope: codeXrStage,
+      attribute: 'data-layout', value,
+    })),
+  },
+  'v34-haven-admin': {
+    reportFile: 'haven-dual-bench.json',
+    anchor: '#hv-stage-title',
+    legacyFlip: false,
+    legacy: {
+      anchor: '.hv-rail',
+      // The frozen legacy rail uses data-rail for route IDs.
+      interact: (page) => measureRoute(page, '.hv-rail :is([data-route="orders"], [data-rail="orders"])'),
+    },
+    interact: (page) => measureRoute(page, '[data-eu-id="eu_L4_hv_route_orders"]'),
+    prepareFlip: (page) => restoreDefaultRoute(page, '[data-eu-id="eu_L4_hv_route_overview"]'),
+    flipSteps: ['focus', 'ops', 'bento'].map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: havenStage, stateScope: havenStage,
+      attribute: 'data-layout', value,
+    })),
+  },
+  'v34-refract-crm': {
+    reportFile: 'refract-dual-bench.json',
+    anchor: '#rf-stage-title',
+    legacyFlip: false,
+    legacy: {
+      anchor: '.sidebar',
+      interact: (page) => measureRoute(page, '.sidebar [data-route="pipeline"]'),
+    },
+    interact: (page) => measureRoute(page, '[data-eu-id="eu_L4_rf_route_pipeline"]'),
+    prepareFlip: (page) => restoreDefaultRoute(page, '[data-eu-id="eu_L4_rf_route_overview"]'),
+    flipSteps: ['focus', 'compact', 'pipeline'].map((value) => ({
+      trigger: `button[data-layout-choice="${value}"]`, scope: refractStage, stateScope: refractStage,
       attribute: 'data-layout', value,
     })),
   },

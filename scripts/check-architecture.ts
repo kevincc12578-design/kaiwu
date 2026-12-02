@@ -3,7 +3,7 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
-import type { EUContractGraph, EUContractNode } from '../packages/core-contracts/src/index.js';
+import { findRawEuDisplayNameViolations, type EUContractGraph, type EUContractNode } from '../packages/core-contracts/src/index.js';
 import { auditFlagshipSemantics } from './audit-flagship-semantics.js';
 import { checkVersionConsistency } from './bump-version.js';
 import { expectedMcpToolNames } from './mcp-tool-contract.js';
@@ -73,6 +73,18 @@ async function checkTemplateEuLevels() {
   }
   assert.equal(violations.length, 0, `Template EU level continuity failed:\n${violations.join('\n')}`);
   console.log(`[PASS] All ${entries.length} templates satisfy strict EU level continuity (L0 -> L1 -> ... <= L5)`);
+}
+
+async function checkTemplateEuDisplayNames() {
+  const entries = loadTemplateManifestEntries();
+  const perTemplate = await Promise.all(entries.map(async ({ projectId }) => {
+    const source = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'contract.json'), 'utf8');
+    const graph = JSON.parse(source) as Pick<EUContractGraph, 'nodes'>;
+    return findRawEuDisplayNameViolations(graph).map(({ message }) => `${projectId}: ${message}`);
+  }));
+  const violations = perTemplate.flat();
+  assert.equal(violations.length, 0, `Template EU display name check failed:\n${violations.join('\n')}`);
+  console.log(`[PASS] All ${entries.length} templates use human-readable EU display names (0 raw eu_L* identifiers)`);
 }
 
 async function checkRegistryConsumers() {
@@ -159,7 +171,8 @@ function checkFlagshipSemantics() {
 }
 
 for (const check of [
-  checkManifest, checkTemplateEuLevels, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
+  checkManifest, checkTemplateEuLevels, checkTemplateEuDisplayNames, checkRegistryConsumers, checkModuleSizes,
+  checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
   checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics,
 ]) {
   try {

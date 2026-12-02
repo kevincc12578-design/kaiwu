@@ -37,7 +37,7 @@
    - **5 域 20 条可机判规则**（`uiux` / `web` / `3d` / `kit` / `visual`），通过隔离 Node / Chromium 真机探针采集真实 DOM、几何、布局、交互、WebGL2 VAO/FBO/RBO 资源与五态实拍截图。
    - 验真观测与契约哈希、产物哈希绑定为 **`ScopedProofWitness`**，由写域外 Ed25519 私钥签发并支持全离线验签（Tier 0 / Tier 1 / Tier 2 分级重裁）。
 4. **独立零特判引擎 + 高级动效与空间图形原语**
-   - `@kaiwu/theme-engine` 与 `@kaiwu/layout-engine` 彻底剥离模板硬编码特判，由 `scripts/check-architecture.ts`（18 项架构硬守卫）持续锁死。
+   - `scripts/check-architecture.ts` 执行 19 项架构守卫，包括编译器、主题与布局引擎零模板特判，以及全仓 32 套模板 EU 展示名中 `eu_L*_` 裸 ID 为 0。
    - **一画布一 WebGL2 Context 预算分级**：Stage 0 `shader_single_pass` 全屏着色器 ↔ Stage 1 `instanced_mesh` 实例化合批，Context 丢失或 Low GPU 在 `< 20ms` 切换至 SVG 降级。
    - **Exact-Glyph-Rect 零畸变数字滚轮**：基于 `document.createRange()` 实测字盒与共享 `rAF` 2D `translateY` 动画，落定四轴误差 `<= 0.05px`。
 
@@ -50,13 +50,13 @@ kaiwu/
 ├── apps/
 │   └── workbench/          # 三域隔离工作台（控制域 :4360 / 预览沙箱 :4361）+ 32 套单源模板库
 ├── packages/
-│   ├── core-contracts/     # EUContractGraph、28 语义 nodeKind、ContentBrief、EU 连续性校验与语义审计
+│   ├── core-contracts/     # EUContractGraph、28 语义 nodeKind、ContentBrief、EU 层级与展示名校验
 │   ├── kernel/             # 契约提升（Lift）、补丁账本、锁区防护、熔断器、Tier 0/1/2 裁决内核
 │   ├── domains/            # 5 域（uiux / web / 3d / kit / visual）共 20 条确定性规则定义与求值器
 │   ├── theme-engine/       # 零特判主题引擎、语义令牌映射与作用域 CSS 合成
 │   ├── layout-engine/      # 零特判布局引擎、容器断点与 FLIP 过渡测量
 │   ├── fonts/              # 离线 WOFF2 字体内联管线（零外网 CDN 依赖）
-│   ├── registry/           # 23 枚活体组件与旗舰壳层原语 + 艺术指导 Recipes
+│   ├── registry/           # 27 枚活体组件与艺术指导 Recipes
 │   ├── compiler/           # 双轨编译器（react-source + single-file-html）与 AST 样式审计
 │   ├── verifier/           # 隔离 Chromium 真机探针、五态实拍、Ed25519 Witness 签发与离线验签
 │   └── mcp-server/         # kaiwu-mcp：10 项 Stdio 工具服务，面向 AI Agent 闭环协同
@@ -71,32 +71,35 @@ kaiwu/
 
 ## 资产全景
 
-### 1. 五套全语义 `v36-dual` 双轨旗舰（32 套单源模板矩阵核心）
+### 1. 八套全语义 `v36-dual` 双轨旗舰（32 套单源模板矩阵核心）
 
-工作台内置 **32 套单源模板**（1 套首席旗舰 `v34-defined-aurora` + 9 套原创旗舰 + 5 套经典旗舰 + 17 套精选案例），全部满足 EU `L0 ~ L5` 严格连续性校验。其中 **5 套 `v36-dual` 旗舰**均已达到 **100/100 语义健康分** 与 **双产物 Ed25519 Tier 2 离线验签通过**：
+工作台内置 **32 套单源模板**（1 套首席旗舰 `v34-defined-aurora` + 9 套原创旗舰 + 5 套经典旗舰 + 17 套精选案例），全量校验 EU `L0 ~ L5` 严格连续性与可读展示名。**8 套 `v36-dual` 旗舰**包含 Batch 2 三套折光玻璃旗舰，发布门禁要求每套语义健康分 **100/100**，双产物均通过 **Ed25519 Tier 2 离线验签**。
 
-| 旗舰 ID | 名称 | 壳层组件包 | 主分支 | 规则通过 | EU / Tokens | 特色能力 |
+| 旗舰 ID | 名称 | 壳层组件包 | 主分支 | 规则门禁 | EU / Tokens | 特色能力 |
 | --- | --- | --- | --- | :---: | :---: | --- |
 | `flagship-veltrix-revenue` | Veltrix 营收主题化驾驶舱 | `@kaiwu/veltrix-revenue-dashboard` | `APP_WORKBENCH` | `12 / 12` | `17 / 25` | 多主题色板切换、FLIP 布局切换、Exact-Glyph-Rect 滚轮、圆角堆叠柱与分段弧形仪表 |
 | `flagship-talmo-studio` | Talmo 建筑工作室排程台 | `@kaiwu/talmo-studio-workspace` | `APP_WORKBENCH` | `12 / 12` | `14 / 15` | 级联依赖甘特排程看板、工作流视图联动、触感编辑态主题 |
 | `flagship-edith-monitor` | Edith-1.1 AI 集群轨迹判别台 | `@kaiwu/edith-swarm-monitor` | `APP_WORKBENCH` | `12 / 12` | `17 / 20` | 多智能体运行轨迹判别、实时过滤器、指标卡与状态矩阵 |
 | `flagship-quadrupole-field` | Quadrupole 四极场空间舞台 | `@kaiwu/quadrupole-field-stage` | `NARRATIVE_SITE` | **`18 / 18`** | `20 / 20` | 全仓首套 **3D + Visual** 双轨旗舰，单 WebGL2 Context 预算分级 + Low GPU SVG 瞬时降级 |
 | `flagship-kinetic-loaders-18` | 18 工业极简物理加载器矩阵 | `@kaiwu/kinetic-loaders-gallery` | `NARRATIVE_SITE` | `14 / 14` | `15 / 18` | 18 种可参数化与可导出 CSS Keyframes 的物理微动效加载器 |
+| `v34-code-xr` | Code XR 折光玻璃工作台 | `@kaiwu/code-xr-workspace` | `APP_WORKBENCH` | `12 / 12` | `41 / 20` | 8 个 L4 侧栏路由、冲刺与周历、全局检索、FLIP 布局 |
+| `v34-haven-admin` | Haven 空间玻璃管理台 | `@kaiwu/haven-admin-workspace` | `APP_WORKBENCH` | `12 / 12` | `41 / 20` | 9 个 L4 图标路由、季度目标表盘、审批与遥测、FLIP 布局 |
+| `v34-refract-crm` | Refract 液态玻璃 CRM 工作台 | `@kaiwu/refract-crm-workspace` | `APP_WORKBENCH` | `12 / 12` | `38 / 20` | 9 个 L4 侧栏路由、商机管线、外呼拨号台、FLIP 布局 |
 
-### 2. 23 枚活体组件原语（`@kaiwu/registry`）
+### 2. 27 枚活体组件（`@kaiwu/registry`）
 
 | 分类 | 组件 ID |
 | --- | --- |
-| **基础与微动效原语（`primitives`）** | `@kaiwu/command-palette`、`@kaiwu/data-metric-card`、`@kaiwu/filter-table-panel`、`@kaiwu/kinetic-micro-pack`、`@kaiwu/exact-glyph-reel`、`@kaiwu/segmented-arc-gauge`、`@kaiwu/rounded-stacked-bars`、`@kaiwu/industrial-kinetic-loaders` |
+| **基础与微动效原语（`primitives`）** | `@kaiwu/command-palette`、`@kaiwu/data-metric-card`、`@kaiwu/filter-table-panel`、`@kaiwu/kinetic-micro-pack`、`@kaiwu/exact-glyph-reel`、`@kaiwu/segmented-arc-gauge`、`@kaiwu/rounded-stacked-bars`、`@kaiwu/industrial-kinetic-loaders`、`@kaiwu/refractive-glass-dock` |
 | **触感 3D 与空间舞台（`tactile-3d`）** | `@kaiwu/halo-gain-dial`、`@kaiwu/magnetic-folder-card`、`@kaiwu/lifting-bookmark-deck`、`@kaiwu/cylinder-3d-carousel`、`@kaiwu/synced-prism-stage`、`@kaiwu/single-pass-webgl2-stage`、`@kaiwu/quadrupole-field-stage` |
 | **叙事区块（`narrative-blocks`）** | `@kaiwu/scroll-story-hero`、`@kaiwu/bento-reveal-grid` |
-| **完整工作台与画廊壳层（`shell-patterns`）** | `@kaiwu/adaptive-workbench-shell`、`@kaiwu/veltrix-revenue-dashboard`、`@kaiwu/dependency-gantt-board`、`@kaiwu/talmo-studio-workspace`、`@kaiwu/edith-swarm-monitor`、`@kaiwu/kinetic-loaders-gallery` |
+| **完整工作台与画廊壳层（`shell-patterns`）** | `@kaiwu/adaptive-workbench-shell`、`@kaiwu/veltrix-revenue-dashboard`、`@kaiwu/dependency-gantt-board`、`@kaiwu/talmo-studio-workspace`、`@kaiwu/edith-swarm-monitor`、`@kaiwu/kinetic-loaders-gallery`、`@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace` |
 
 ### 3. `kaiwu-mcp` 10 项 Stdio 工具
 
 | 工具名称 | 核心职责 |
 | --- | --- |
-| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 23 枚组件与艺术指导 Recipes |
+| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 27 枚组件与艺术指导 Recipes |
 | `kaiwu_templates_list` | 按格式（`v36-dual` 等）、档次、主分支或关键词查询 32 套单源模板 |
 | `kaiwu_project_inspect` | 读取项目当前修订、锁区状态、最新 Witness、验签结果与写域权限 |
 | `kaiwu_contract_lift` | 基于 manifest 与草稿契约执行提升，输出覆盖率、激活规则与未满足义务 |
@@ -138,17 +141,17 @@ pnpm workbench
 # 基础静态与单元测试
 pnpm typecheck                  # 全仓 16 个包 TypeScript 类型检查
 pnpm test                       # 全仓 Vitest 单元测试
-pnpm check:arch                 # 18 项架构硬守卫（含零模板特判与 32 套模板 EU 连续性校验）
+pnpm check:arch                 # 19 项架构守卫，含 32 套模板 EU 连续性与 0 裸 ID 展示名
 
 # 语义审计、Witness 签发与性能基准
-pnpm audit:semantics            # 审计全部 v36-dual 旗舰语义完整度（目标 100/100）
-pnpm sign:manifest              # 为 v36-dual 旗舰重签并离线核验 Ed25519 Witness
+pnpm audit:semantics            # 审计 8 套 v36-dual 旗舰语义完整度（目标 100/100）
+pnpm sign:manifest              # 为 8 套双轨旗舰签发并离线核验 Ed25519 Witness
 pnpm verify:template <id>       # 单项目真机验真（可附加 --shots-dir <dir> 导出五态实拍）
 pnpm verify:witness <path>      # 离线校验证据链 Witness 签名
-pnpm bench:dual                 # 测量 Vanilla / React CSR / 预渲染首帧与 FLIP 基准
+pnpm bench:dual                 # 单次运行测量 8 套旗舰 Vanilla / CSR / 预渲染性能
 
 # 全套端到端集成门禁
-pnpm verify:gate                # Phase 3 Rebirth 主门禁
+pnpm verify:gate                # Phase 3 Rebirth 与 Batch 2 主门禁（13 项）
 pnpm verify:gate:mcp            # kaiwu-mcp 10 工具 Stdio 协议与锁区熔断门禁
 pnpm verify:gate:p2             # Phase 2 独立引擎与 3D 预算门禁
 pnpm verify:gate:w34            # Wave 3-4 双轨导出与工作台门禁
@@ -180,4 +183,5 @@ pnpm bump:version <new-version> --sync
 - **Wave 1–4（v3.6 底座）**：建立 TypeScript Monorepo、EUContractGraph 契约图、5 域 20 规则、写域外 Ed25519 Witness 签发体系、三域隔离工作台（`4360/4361`）与首套 `v36-dual` 旗舰 `flagship-veltrix-revenue`。
 - **Phase 2（零特判引擎化 & 3D 预算分级）**：抽离 `@kaiwu/theme-engine` 与 `@kaiwu/layout-engine`、反哺 6 大核心交互/图形原语、落地第 2 套旗舰 `flagship-talmo-studio` 与单 WebGL2 Context 预算分级机制。
 - **MCP Built-in（AI 协同基建）**：升级 `kaiwu-mcp` 至 10 工具全链路闭环，内置 `skills/kaiwu-workbench/` 与 `bump:version` / `sync:integrations` 宿主同步管线。
-- **Phase 3（`3.6.0-phase3` 全语义旗舰重生 & EU 层级治理）**：冻结统一 EU 语义本体与内容直驱机制，将 `edith-monitor`、`quadrupole-field`、`kinetic-loaders-18` 全部升格为 100/100 语义 `v36-dual` 旗舰（总计 5 套旗舰、23 枚活体组件），并完成全仓 32 套模板 EU `L0 ~ L5` 严格连续性校验与存量工作台热迁移闭环。
+- **Phase 3（`3.6.0-phase3` 全语义旗舰重生与 EU 层级治理）**。冻结统一 EU 语义本体与内容直驱机制，升格 Edith、Quadrupole 与 Kinetic Loaders 三套旗舰，覆盖全仓 32 套模板的 L0–L5 连续性与存量工作台迁移。
+- **Batch 2**。Code XR、Haven Admin 与 Refract CRM 共用折光玻璃侧栏原语，以独立 L4 节点绑定全部 26 个侧栏路由。左侧骨架以六档语义色显示 EU 层级，架构守卫统一校验 32 套模板的展示名。
