@@ -51,7 +51,8 @@ ${ATELIER_THEME_CSS}
     --kw-dock-tip-bg: var(--at-lacquer); --kw-dock-tip-ink: var(--at-lacquer-ink);
     --kw-dock-focus-ring: var(--at-gold);
     --kw-dock-w-expanded: var(--at-dock-width); --kw-dock-w-collapsed: 72px;
-    --kw-dock-radius: var(--at-panel-radius); --kw-dock-blur: 12px;
+    --kw-dock-radius: var(--at-panel-radius); --kw-dock-blur: 0px;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
     --kw-dock-shadow: inset 1px 1px 1px #fff7dc44, 0 9px 25px #30231220;
     z-index: 1; gap: 30px; align-self: stretch; padding: 22px 13px 16px;
     background-image: radial-gradient(ellipse at 0 0, #c582632e, transparent 52%),
