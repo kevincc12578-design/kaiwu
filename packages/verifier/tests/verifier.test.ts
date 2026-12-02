@@ -1,14 +1,17 @@
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import {
   collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, EUContractGraphSchema, hashCanonical,
-  type CausalEdge, type EUContractGraph,
+  type CausalEdge, type EUContractGraph, type ProbeCapability,
 } from '@kaiwu/core-contracts';
-import { verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
+import { ensureTrustRoot, signCanonicalPayload, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as verifier from '../src/index.js';
+import { createObservation, viewports } from '../src/observation.js';
+import { applyProbeReuse, planProbeReuse } from '../src/reuse.js';
 
 const workspaces: string[] = [];
 afterEach(async () => {
@@ -218,7 +221,7 @@ describe('wave 1-2 collector', () => {
       trustRootDir: relative(process.cwd(), trustRootDir), executablePath: join(dir, 'nonexistent.exe'),
     });
     expect(observation.executedProbes, observation.consoleErrors.join('\n')).toContain('static-ast');
-    expect(observation).toMatchObject({ schemaVersion: '3.6.0', verifierRev: 'kaiwu-verifier@3.6.0-w12',
+    expect(observation).toMatchObject({ schemaVersion: '3.6.0', verifierRev: 'kaiwu-verifier@3.6.0-p1',
       astAudit: { passed: true, staticTraceIds: ['root'], hasReducedMotionQuery: true },
     });
     expect(observation.missingProbes).toContain('viewport-layout');
@@ -241,6 +244,172 @@ describe('wave 1-2 collector', () => {
     expect(observation.astAudit).toMatchObject({ passed: true, staticTraceIds: ['served', 'source'] });
     expect(observation.executedProbes).toContain('static-ast');
   }, 15_000);
+});
+
+describe('phase 1 visual verifier', () => {
+  it('rejects exact sentinel drift in document extents, anchors, and 3D proxies before copying evidence', async () => {
+    const graph = contract();
+    const options = { contract: graph, artifactDir: '', artifactHash: 'sha256:fixture' };
+    const base = createObservation(options);
+    base.executedProbes = ['locked-geometry', 'webgl-budget'];
+    base.lockedGeometry = viewports.map(({ name, width, height }) => {
+      const sample = { viewport: name, docWidth: width, docHeight: height, lockedNodes: [],
+        scrollAnchors: [{ id: 'chapter', top: 50, height: 10 }], proxies: [{ id: 'proxy', rect: { x: 1, y: 2, width: 3, height: 4 } }],
+      };
+      return { ...sample, sentinelDigest: hashCanonical(sample) };
+    });
+    base.observationHash = computeObservationCoreHash(base);
+    const { keyId, privateKeyPem, publicKeyPem } = ensureTrustRoot(await workspace());
+    base.collectorAttestation = signCanonicalPayload(collectorAttestationPayload(base, computeVisualContractHash(graph)),
+      privateKeyPem!, keyId, base.observedAt);
+    const request: verifier.VerifyRunOptions = { ...options, selectedProbes: ['locked-geometry'], baseObservation: base };
+    expect(planProbeReuse({ ...request, contract: { ...graph, projectId: 'unrelated' } }, publicKeyPem)).toBeNull();
+    const plan = planProbeReuse(request, publicKeyPem);
+    expect(plan).not.toBeNull();
+    for (const diff of ['docWidth', 'docHeight', 'scrollAnchors', 'proxies'] as const) {
+      const candidate = createObservation(options);
+      candidate.executedProbes = ['locked-geometry'];
+      candidate.lockedGeometry = structuredClone(base.lockedGeometry);
+      const { sentinelDigest: _digest, ...changed } = candidate.lockedGeometry[0]!;
+      if (diff === 'docWidth' || diff === 'docHeight') changed[diff] += 1;
+      if (diff === 'scrollAnchors') changed.scrollAnchors[0]!.height += 0.01;
+      if (diff === 'proxies') changed.proxies[0]!.rect.x += 0.01;
+      candidate.lockedGeometry[0] = { ...changed, sentinelDigest: hashCanonical(changed) };
+      expect(applyProbeReuse(candidate, plan!, []), diff).toBe(false);
+      expect(candidate.reusedFromObservationHash).toBeUndefined();
+      expect(candidate.executedProbes).not.toContain('webgl-budget');
+    }
+  });
+
+  it('measures real visual defects and archives five independently captured viewport states', async () => {
+    const nodes = boundChildren('locked');
+    nodes[1]!.mutable = 'LOCKED';
+    const dir = await artifact(`<header>Workspace</header><main data-eu-id="root">
+      <div data-eu-id="locked">Protected card</div>
+      <div data-eu-id="contrast"><span>Low contrast</span></div>
+      <div data-eu-id="large-contrast">Low contrast in large text</div>
+      <div data-eu-id="clipped"><div class="clip"><span>Clipped text without an ellipsis</span></div></div>
+      <div data-eu-id="ellipsis" class="clip ellipsis">Intentionally ellipsized text</div>
+      <p class="clip" aria-hidden="true">Assistive layout text</p>
+      <div data-eu-id="screen-reader" class="sr-only">Screen reader label</div>
+      <button class="zero" aria-label="Unusable"></button><div inert><button class="zero"></button></div>
+      <button id="expand" type="button" aria-expanded="false">Expand</button><p id="extra" hidden>Expanded</p>
+      <section data-scroll-chapter="anchor" data-scroll-progress="0">Anchor</section>
+      <div data-eu-3d-proxy="proxy" data-3d-projected-rect="0 0 16 8"></div>
+      <div class="cover"></div>
+    </main>`, baseCss + `
+      body { background: white; }
+      [data-theme="light"] body { background: #def; }
+      header { height: 99px; }
+      [data-eu-id="locked"] { width: 80px; height: 28px; }
+      [data-eu-id="contrast"] { color: #777; background: rgba(0,0,0,.45); }
+      [data-eu-id="large-contrast"] { color: color-mix(in srgb, #555, #999); background: #aaa; font-size: 24px; }
+      .clip { width: 52px; overflow: clip; white-space: nowrap; }
+      .ellipsis { overflow: hidden; text-overflow: ellipsis; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+      .zero { display: inline-block; width: 0; height: 20px; padding: 0; border: 0; }
+      [data-eu-3d-proxy] { position: fixed; top: 0; left: 0; width: 16px; height: 8px; pointer-events: none; }
+      .cover { position: absolute; top: 105px; left: 24px; width: 32px; height: 16px; z-index: 1; background: white; }
+      #extra { background: #abc; height: 120px; }
+    `, `document.querySelector('#expand').onclick = (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true'); document.querySelector('#extra').hidden = false;
+    };`);
+    const shotsDir = join(await workspace(), 'review');
+    const result = await run(dir, contract({ nodes }), { shotsDir });
+    expect(result.executedProbes, result.consoleErrors.join('\n')).toEqual(expect.arrayContaining([
+      'visual-composition', 'visual-contrast', 'locked-geometry',
+    ]));
+    expect(result.visualComposition).toHaveLength(3);
+    expect(result.visualComposition?.[0]).toMatchObject({ viewport: '1440x900', headerHeight: 99, headerRatio: 0.11,
+      viewportHeight: 900, docHeight: 900, firstFoldDocRatio: 1, clippedTextEuIds: ['clipped'], zeroSizeInteractiveCount: 1 });
+    const contrast = result.visualContrast?.violations.find(({ euId }) => euId === 'contrast');
+    expect(contrast).toMatchObject({ required: 4.5, isLargeText: false });
+    expect(contrast?.ratio).toBeCloseTo(1.34, 1);
+    expect(result.visualContrast?.violations.find(({ euId }) => euId === 'large-contrast'))
+      .toMatchObject({ required: 3, isLargeText: true });
+    expect(result.lockedGeometry).toHaveLength(3);
+    const { sentinelDigest, ...desktop } = result.lockedGeometry![0]!;
+    expect(desktop).toMatchObject({ viewport: '1440x900', docWidth: 1440, docHeight: 900,
+      lockedNodes: [{ euId: 'locked', rect: { x: 0, y: 99, width: 80, height: 28 }, hitTestable: false }],
+      scrollAnchors: [{ id: 'anchor' }], proxies: [{ id: 'proxy', rect: { x: 0, y: 0, width: 16, height: 8 } }],
+    });
+    expect(sentinelDigest).toBe(hashCanonical(desktop));
+
+    const labels = ['1440_default', '1440_interactive', '1440_alt_theme', '768_tablet', '390_mobile'];
+    expect(result.visualShots?.map(({ label }) => label)).toEqual(labels);
+    for (const { label, file, sha256 } of result.visualShots!) {
+      expect(file).toBe(`${label}.png`);
+      const png = await readFile(join(shotsDir, file));
+      expect(sha256).toBe(createHash('sha256').update(png).digest('hex'));
+      const width = Number(label.split('_')[0]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, width === 1440 ? 900 : width === 768 ? 1024 : 844]);
+    }
+    expect(new Set(result.visualShots?.slice(0, 3).map(({ sha256 }) => sha256)).size).toBe(3);
+    const report = JSON.parse(await readFile(join(shotsDir, 'visual-report.json'), 'utf8'));
+    expect(report).toMatchObject({ artifactHash: result.artifactHash, shots: result.visualShots });
+  }, 20_000);
+
+  it('reuses authenticated parent samples across a color change and runs the full probes on drift or tampering', async () => {
+    const nodes = boundChildren('locked', 'controls', 'target');
+    nodes[1]!.mutable = 'LOCKED';
+    const edge: CausalEdge = {
+      edgeId: 'activation', edgeType: 'TRIGGERS_STATE', sourceEuId: 'controls', targetEuId: 'target', label: 'Activate', evidenceRef: null,
+      replayPlan: { steps: [{ action: 'click', expectAttr: 'data-active', expectAttrValue: 'yes' }] },
+    };
+    const graph = contract({ nodes, edges: [edge] });
+    const nextGraph = structuredClone(graph);
+    nextGraph.revision = 'r2';
+    nextGraph.atoms.surface.ink!.value = '#234567';
+    expect(computeVisualContractHash(nextGraph)).not.toBe(computeVisualContractHash(graph));
+    const markup = `<main data-eu-id="root"><p data-eu-id="locked">Locked</p>
+      <button data-eu-id="controls">Activate</button><p data-eu-id="target">Target</p></main>`;
+    const js = `document.querySelector('button').onclick = () => { document.querySelector('[data-eu-id="target"]').dataset.active = 'yes'; };`;
+    const css = baseCss + '[data-eu-id="locked"] { color: black; }';
+    const baseDir = await artifact(markup, css, js);
+    const nextCss = css.replace('#123456', '#234567');
+    const nextDir = await artifact(markup, nextCss, js);
+    const driftDir = await artifact(markup, nextCss + '[data-eu-id="locked"] { margin-left: 1px; }', js);
+    const trustRootDir = await workspace();
+    const base = await run(baseDir, graph, { trustRootDir });
+    expect(base.interactions).toMatchObject([{ edgeId: 'activation', passed: true }]);
+    const selectedProbes: ProbeCapability[] = ['static-ast', 'viewport-layout', 'token-computed', 'visual-composition', 'visual-contrast', 'locked-geometry'];
+    const baseObservation = JSON.parse(JSON.stringify(base)) as typeof base;
+    const partial = await run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation, artifactHash: 'sha256:next' });
+    expect(partial.reusedProbes, partial.consoleErrors.join('\n')).toEqual(expect.arrayContaining([
+      'fsm-replay', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
+    ]));
+    expect(partial.reusedFromObservationHash).toBe(base.observationHash);
+    expect(partial.lockedGeometry).toEqual(base.lockedGeometry);
+    expect(partial.viewports[0]?.computedTokens['--kw-ink']?.resolvedValue).toBe('#234567');
+    expect(partial.interactions).toEqual(base.interactions);
+    expect(partial.scroll).toEqual(base.scroll);
+    expect(partial.webgl).toEqual(base.webgl);
+    const { publicKeyPem } = verifier.readTrustRootPublicKey(trustRootDir);
+    expect(partial.observationHash).toBe(computeObservationCoreHash(partial));
+    expect(verifyCanonicalSignature(collectorAttestationPayload(partial, computeVisualContractHash(nextGraph)),
+      partial.collectorAttestation!, publicKeyPem).ok).toBe(true);
+
+    const visualProbes: ProbeCapability[] = ['visual-composition', 'visual-contrast', 'locked-geometry'];
+    const visualOnly = await run(nextDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation });
+    expect(visualOnly.reusedFromObservationHash).toBe(base.observationHash);
+    expect(visualOnly.executedProbes.filter((probe) => !visualOnly.reusedProbes?.includes(probe))).toEqual([
+      'visual-composition', 'locked-geometry', 'visual-contrast',
+    ]);
+    expect(visualOnly.viewports).toEqual([]);
+
+    const drift = await run(driftDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation, artifactHash: 'sha256:drift' });
+    expect(drift.reusedFromObservationHash).toBeUndefined();
+    expect(drift.lockedGeometry?.[0]?.lockedNodes[0]?.rect.x).toBe(1);
+    expect(drift.executedProbes).toEqual(expect.arrayContaining(['fsm-replay', 'static-ast', 'viewport-layout', 'token-computed']));
+    expect(drift.scroll?.samples).toHaveLength(5);
+
+    const tampered = structuredClone(baseObservation);
+    tampered.scroll!.monotonic = false;
+    tampered.observationHash = computeObservationCoreHash(tampered);
+    const rejected = await run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation: tampered });
+    expect(rejected.reusedFromObservationHash).toBeUndefined();
+    expect(rejected.scroll?.monotonic).toBe(true);
+  }, 25_000);
 });
 
 describe('isolated local Chromium', () => {

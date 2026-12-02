@@ -1,14 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { hashCanonical, type ProbeCapability, type RuntimeObservation } from '@kaiwu/core-contracts';
+import { computeVisualContractHash, hashCanonical, type ProbeCapability, type RuntimeObservation } from '@kaiwu/core-contracts';
 import type { VerifyRunOptions } from './index.js';
 
-export const VERIFIER_REV = 'kaiwu-verifier@3.6.0-w12';
+export const VERIFIER_REV = 'kaiwu-verifier@3.6.0-p1';
 export const DEFAULT_TIMEOUT_MS = 45_000;
+export const viewports = [
+  { name: '1440x900', width: 1440, height: 900 },
+  { name: '768x1024', width: 768, height: 1024 },
+  { name: '390x844', width: 390, height: 844 },
+] as const;
 
 export function createObservation(options: VerifyRunOptions): RuntimeObservation {
   return {
     schemaVersion: '3.6.0',
-    observationId: randomUUID(),
+    // The signed ID carries its original visual scope across JSON persistence and contract changes.
+    observationId: `${options.contract.projectId}/${randomUUID()}@${computeVisualContractHash(options.contract)}`,
     observedAt: new Date().toISOString(),
     contractHash: hashCanonical(options.contract),
     artifactHash: options.artifactHash,
@@ -31,6 +37,7 @@ export function runtimeCapabilities(options: VerifyRunOptions): ProbeCapability[
   const probes: ProbeCapability[] = [
     'viewport-layout', 'token-computed', 'fsm-replay', 'keyboard-focus',
     'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
+    'visual-composition', 'visual-contrast', 'locked-geometry',
   ];
   if (options.includeKitSliderExtremes) probes.push('kit-extremes');
   return probes;
