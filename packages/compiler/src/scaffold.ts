@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import { posix } from 'node:path';
 import {
   DEFAULT_CONTROL_PORT,
   EUContractGraphSchema,
+  extractSemanticContent,
   hashCanonical,
   KAIWU_PROTOCOL_VERSION,
   type EUContractGraph,
@@ -35,6 +38,9 @@ const KNOWN_DEP_VERSIONS: Record<string, string> = {
   three: '^0.174.0',
   '@react-three/fiber': '^9.1.0',
 };
+
+const semanticTypePath = 'src/lib/semantic-content-payload.ts';
+const semanticTypeImport = /(^[ \t]*import\s+(?:type\s+\{\s*|\{\s*type\s+)SemanticContentPayload(?:\s+as\s+[\w$]+)?\s*,?\s*\}\s+from\s*)(['"])@kaiwu\/core-contracts\2/gm;
 
 function toPascalCase(slug: string): string {
   return slug
@@ -218,7 +224,7 @@ function generateNodeJsx(
         : `{...(${baseProps})} euId={${JSON.stringify(node.id)}}`;
 
       if (SELF_CONTAINED_SHELL_IDS.has(manifest.id)) {
-        return `${indent}<${compName} ${propsExpr} />`;
+        return `${indent}<${compName} ${propsExpr} semanticContent={SEMANTIC_CONTENT} />`;
       }
 
       const childLines = node.childrenIds
@@ -249,20 +255,22 @@ function generateNodeJsx(
 
 function buildAppSource(input: {
   imports: string[];
+  shellBindings: string[];
   rootJsx: string;
   defaultMode: 'light' | 'dark';
   isFullBleed: boolean;
   includeBridge: boolean;
 }): string {
-  const { imports, rootJsx, defaultMode, isFullBleed, includeBridge } = input;
+  const { imports, shellBindings, rootJsx, defaultMode, isFullBleed, includeBridge } = input;
   const stagePadding = isFullBleed ? 0 : 16;
+  const declarations = shellBindings.length > 0 ? `${shellBindings.join('\n\n')}\n\n` : '';
 
   if (!includeBridge) {
     if (isFullBleed) {
       return `import React from 'react';
 ${imports.join('\n')}
 
-export function App(): React.ReactElement {
+${declarations}export function App(): React.ReactElement {
   return (
     <div className="kw-root kw-contract-stage" style={{ minHeight: '100vh', width: '100%', padding: 0 }}>
 ${rootJsx}
@@ -277,7 +285,7 @@ export default App;
     return `import React from 'react';
 ${imports.join('\n')}
 
-export function App(): React.ReactElement {
+${declarations}export function App(): React.ReactElement {
   return (
     <div className="kw-root kw-contract-stage" data-kw-mode=${JSON.stringify(defaultMode)} style={{ minHeight: '100vh', padding: ${stagePadding} }}>
 ${rootJsx}
@@ -293,7 +301,7 @@ export default App;
 ${imports.join('\n')}
 import { attachPreviewBridge } from './lib/preview-bridge.js';
 
-export function App(): React.ReactElement {
+${declarations}export function App(): React.ReactElement {
   const [paramOverrides, setParamOverrides] = useState<Record<string, Record<string, number | string | boolean>>>({});
   const [simulation, setSimulation] = useState<{ theme: 'light' | 'dark'; reducedMotion: boolean; lowGpu: boolean }>({
     theme: ${JSON.stringify(defaultMode)},
@@ -368,15 +376,31 @@ export async function compileProjectScaffold(
   const rootParams = rootNode.componentRef?.paramOverrides ?? {};
   const defaultMode = resolveShellMode(contract.recipeId, rootParams, rootShellBundle);
 
+  const shellBindings: string[] = [];
   const imports = componentIds.map((id) => {
     const manifest = getComponentManifest(id)!;
     const compName = toPascalCase(manifest.slug);
-    return `import { ${compName} } from './components/${manifest.slug}/index.js';`;
+    const source = `'./components/${manifest.slug}/index.js'`;
+    if (!SELF_CONTAINED_SHELL_IDS.has(manifest.id)) return `import { ${compName} } from ${source};`;
+
+    // Allow the semantic prop on shells authored before this contract field.
+    const sourceName = `${compName}Source`;
+    shellBindings.push([
+      `const ${compName}: React.ComponentType<`,
+      `  React.ComponentProps<typeof ${sourceName}> & { semanticContent: typeof SEMANTIC_CONTENT }`,
+      `> = ${sourceName};`,
+    ].join('\n'));
+    return `import { ${compName} as ${sourceName} } from ${source};`;
   });
+  const hasSelfContainedShell = shellBindings.length > 0;
+  if (hasSelfContainedShell) {
+    imports.push("import { SEMANTIC_CONTENT } from './lib/semantic-content.js';");
+  }
 
   const rootJsx = generateNodeJsx(rootNode, nodeMap, '      ', includeBridge);
   const appSource = buildAppSource({
     imports,
+    shellBindings,
     rootJsx,
     defaultMode,
     isFullBleed: Boolean(rootShellBundle),
@@ -499,6 +523,10 @@ export default defineConfig({
   fileMap.set('src/main.tsx', mainSource);
   fileMap.set('src/App.tsx', appSource);
   fileMap.set('src/styles/kaiwu-tokens.css', tokensCss);
+  if (hasSelfContainedShell) {
+    const semanticContent = JSON.stringify(extractSemanticContent(contract), null, 2);
+    fileMap.set('src/lib/semantic-content.ts', `export const SEMANTIC_CONTENT = ${semanticContent} as const;\n`);
+  }
 
   for (const bundle of shellBundles) {
     fileMap.set(`src/styles/${bundle.styleFilename}`, bundle.css + '\n');
@@ -510,11 +538,23 @@ export default defineConfig({
     fileMap.set('src/lib/preview-bridge.ts', buildPreviewBridgeSource(contract.revision));
   }
 
+  let usesSemanticType = false;
   for (const f of installed.files) {
     if (f.path === 'styles/kaiwu-tokens.css') continue;
     // Exclude registry manifest metadata files so exported apps stay 100% free of @kaiwu/core-contracts.
     if (/^components\/[^/]+\/manifest\.ts$/.test(f.path)) continue;
-    fileMap.set(`src/${f.path}`, f.content);
+    const filePath = `src/${f.path}`;
+    const content = f.content.replace(semanticTypeImport, (_match, prefix: string, quote: string) => {
+      usesSemanticType = true;
+      const relative = posix.relative(posix.dirname(filePath), semanticTypePath).replace(/\.ts$/, '.js');
+      const specifier = relative.startsWith('.') ? relative : `./${relative}`;
+      return `${prefix}${quote}${specifier}${quote}`;
+    });
+    fileMap.set(filePath, content);
+  }
+  if (usesSemanticType) {
+    const typeSource = new URL('./semantic-content-payload.ts', import.meta.resolve('@kaiwu/core-contracts'));
+    fileMap.set(semanticTypePath, await readFile(typeSource, 'utf8'));
   }
 
   const files = Array.from(fileMap.entries())

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import packageManifest from '../package.json';
 import {
+  auditContractSemantics,
   canonicalJson,
   ChangeInputEUSchema,
   ComponentManifestSchema,
   DEFAULT_FORBIDDEN_PHRASES,
   EUContractGraphSchema,
+  extractSemanticContent,
   hashCanonical,
   KaiwuPolicySchema,
   KAIWU_POLICIES_DATA,
@@ -83,7 +86,7 @@ describe('graph contract', () => {
       projectId: graph.projectId, expectedBaseRevision: 'rev-1', writeSet: [],
       impactRefs: [], advisoryReferences: [], nodePatches: [], atomPatches: [],
     })).toMatchObject({ actorRole: 'patch_agent', stylePatches: [], edgePatches: [] });
-    expect(KAIWU_VERSION).toBe('3.6.0-phase2');
+    expect(KAIWU_VERSION).toBe(packageManifest.version);
   });
 
   it('loads complete branch budgets for each policy and protects the stored preset from mutation', () => {
@@ -142,6 +145,180 @@ describe('graph contract', () => {
     mutate(graph);
     const parsed = EUContractGraphSchema.safeParse(graph);
     expect(parsed.success ? [] : parsed.error.issues).toContainEqual(expect.objectContaining({ path }));
+  });
+});
+
+function flagshipFixture(): EUContractGraph {
+  const graph = graphFixture();
+  graph.schemaVersion = '3.6.0';
+  graph.activeDomains = ['uiux', 'visual'];
+  graph.flagshipSemantics = {
+    domain: 'Telemetry',
+    audience: 'Operations',
+    narrativeArc: ['Read the overview', 'Inspect a trace'],
+    artDirectionThesis: 'A focused operations console',
+    contentQualityBar: {
+      minInteractiveFlows: 3,
+      minDistinctStates: 2,
+      supportsMultiPalette: true,
+      supportsDualTheme: true,
+      supportsLayoutFlip: true,
+    },
+    slotComposition: [{ slotEuId: 'stage', primitiveId: '@kaiwu/trace-view', role: 'Track activity' }],
+  };
+  Object.assign(graph.nodes[0]!, {
+    nodeKind: 'workspace.shell',
+    rendered: true,
+    mutable: 'LOCKED',
+    contentBrief: {
+      intent: 'Orient the operator', domainEntities: [], density: 'editorial', visualPriority: 'primary',
+      lockRationale: 'Preserve navigation',
+    },
+  } satisfies Partial<EUContractNode>);
+  Object.assign(graph.nodes[1]!, {
+    name: 'Trace stage',
+    nodeKind: 'spatial.webgl_stage',
+    rendered: true,
+    mutable: 'LOCKED',
+    contentBrief: {
+      intent: 'Show the current trace', domainEntities: ['trace'], density: 'dense_data', visualPriority: 'focal',
+      lockRationale: 'Preserve trace visibility', dataBindingKey: 'trace.current',
+    },
+    spatial: { tier: 'DOM_SYNCED_3D', a11yMirror: true, renderBudgetTier: 'shader_single_pass' },
+  } satisfies Partial<EUContractNode>);
+  graph.nodes[0]!.childrenIds.push('hidden');
+  graph.nodes.push({
+    ...graph.nodes[0]!, id: 'hidden', level: 'L1', parentId: 'root', childrenIds: [],
+    nodeKind: 'spatial.fallback_stage', rendered: false, mutable: 'OPEN', contentBrief: undefined,
+    spatial: { tier: 'SCROLL_STAGE_3D', a11yMirror: true },
+  });
+  graph.edges = ['open', 'inspect', 'restore'].map((edgeId) => ({
+    ...graph.edges[0]!, edgeId, replayPlan: { steps: [{ action: 'click' }] },
+  }));
+  return graph;
+}
+
+describe('flagship semantics', () => {
+  it('preserves an authored flagship and supplies defaults for optional brief and composition fields', () => {
+    const graph = flagshipFixture();
+    expect(EUContractGraphSchema.parse(graph)).toEqual(graph);
+    const parsed = EUContractGraphSchema.parse({
+      ...graph,
+      nodes: [
+        { ...graph.nodes[0], contentBrief: { intent: 'Orient the operator', lockRationale: 'Preserve navigation' } },
+        ...graph.nodes.slice(1),
+      ],
+      flagshipSemantics: { ...graph.flagshipSemantics, slotComposition: undefined },
+    });
+    expect(parsed.nodes[0]?.contentBrief).toEqual({
+      intent: 'Orient the operator', lockRationale: 'Preserve navigation',
+      domainEntities: [], density: 'editorial', visualPriority: 'primary',
+    });
+    expect(parsed.flagshipSemantics?.slotComposition).toEqual([]);
+  });
+
+  it.each<[string, (graph: EUContractGraph) => void, Array<string | number>]>([
+    ['a locked EU without rationale', (g) => { delete g.nodes[0]!.contentBrief!.lockRationale; }, ['nodes', 0, 'contentBrief', 'lockRationale']],
+    ['a legacy kind', (g) => { g.nodes[0]!.nodeKind = 'semantic.group'; }, ['nodes', 0, 'nodeKind']],
+    ['a missing slot EU', (g) => { g.flagshipSemantics!.slotComposition[0]!.slotEuId = 'missing'; }, ['flagshipSemantics', 'slotComposition', 0, 'slotEuId']],
+    ['an unrendered slot EU', (g) => { g.flagshipSemantics!.slotComposition[0]!.slotEuId = 'hidden'; }, ['flagshipSemantics', 'slotComposition', 0, 'slotEuId']],
+    ['an unscoped primitive', (g) => { g.flagshipSemantics!.slotComposition[0]!.primitiveId = 'trace-view'; }, ['flagshipSemantics', 'slotComposition', 0, 'primitiveId']],
+    ['a DOM-synced stage without a budget', (g) => { delete g.nodes[1]!.spatial!.renderBudgetTier; }, ['nodes', 1, 'spatial', 'renderBudgetTier']],
+    ['a scroll stage without a budget', (g) => { g.nodes[2]!.rendered = true; }, ['nodes', 2, 'spatial', 'renderBudgetTier']],
+  ])('rejects %s in a flagship contract', (_, mutate, path) => {
+    const graph = flagshipFixture();
+    mutate(graph);
+    const parsed = EUContractGraphSchema.safeParse(graph);
+    expect(parsed.success ? [] : parsed.error.issues).toContainEqual(expect.objectContaining({ path }));
+  });
+
+  it.each(['3.5.0', '3.6.0'] as const)('accepts legacy node semantics in %s without flagship metadata', (schemaVersion) => {
+    const graph = flagshipFixture();
+    graph.schemaVersion = schemaVersion;
+    delete graph.flagshipSemantics;
+    graph.nodes[0]!.nodeKind = 'region';
+    delete graph.nodes[0]!.contentBrief;
+    delete graph.nodes[1]!.spatial!.renderBudgetTier;
+    expect(EUContractGraphSchema.parse(graph)).toEqual(graph);
+  });
+
+  it('defers the flagship graph refinements until schemaVersion 3.6.0', () => {
+    const graph = flagshipFixture();
+    graph.schemaVersion = '3.5.0';
+    graph.nodes[0]!.nodeKind = 'region';
+    expect(EUContractGraphSchema.parse(graph)).toEqual(graph);
+  });
+
+  it('projects sorted narrative data and the authored brief fields', () => {
+    const graph = flagshipFixture();
+    const metadata = { name: 'Narrative', cssVar: null, unit: null, usedBy: [], epistemic: graph.nodes[0]!.epistemic };
+    graph.atoms.narrative = {
+      title: { ...metadata, atomId: 'title', value: 'Trace operations' },
+      detail: { ...metadata, atomId: 'detail', value: { count: 4, paused: false } },
+      count: { ...metadata, atomId: 'count', value: 4 },
+      active: { ...metadata, atomId: 'active', value: true },
+    };
+    const content = extractSemanticContent(graph);
+    expect(Object.keys(content.narrativeAtoms)).toEqual(['active', 'count', 'detail', 'title']);
+    expect(content).toEqual({
+      title: 'Graph fixture', domain: 'Telemetry', artDirectionThesis: 'A focused operations console',
+      narrativeAtoms: { active: true, count: 4, detail: { count: 4, paused: false }, title: 'Trace operations' },
+      nodeBriefs: {
+        root: { name: 'Root', intent: 'Orient the operator', mutable: 'LOCKED' },
+        stage: { name: 'Trace stage', intent: 'Show the current trace', dataBindingKey: 'trace.current', mutable: 'LOCKED' },
+      },
+    });
+    expect(extractSemanticContent(graphFixture())).toEqual({
+      title: 'Graph fixture', narrativeAtoms: {}, nodeBriefs: {},
+    });
+  });
+
+  it('reports full strict health for a flagship with an unrendered GPU fallback', () => {
+    const graph = EUContractGraphSchema.parse(flagshipFixture());
+    expect(auditContractSemantics(graph, { strict: true })).toEqual({
+      ok: true, score: 100, issues: [],
+      stats: {
+        euCount: 3, briefedEuCount: 2, lockedCount: 2, lockedWithRationaleCount: 2, replayableEdgeCount: 3,
+        disallowedKinds: [], slotCompositionCount: 1, hasVisualDomain: true, hasFlagshipSemantics: true,
+      },
+    });
+  });
+
+  it.each<[string, (graph: EUContractGraph) => void, string]>([
+    ['schema version', (g) => { g.schemaVersion = '3.5.0'; }, 'schemaVersion'],
+    ['visual domain', (g) => { g.activeDomains = ['uiux']; }, 'activeDomains'],
+    ['flagship metadata', (g) => { delete g.flagshipSemantics; }, 'flagshipSemantics'],
+    ['legacy kinds', (g) => { g.nodes[0]!.nodeKind = 'product'; g.nodes[1]!.nodeKind = 'product'; }, 'nodes.0.nodeKind'],
+    ['rendered briefs', (g) => {
+      g.nodes[1]!.mutable = 'OPEN';
+      delete g.nodes[1]!.contentBrief;
+      g.nodes[2]!.mutable = 'LOCKED';
+      g.nodes[2]!.contentBrief = { ...g.nodes[0]!.contentBrief! };
+    }, 'nodes.1.contentBrief'],
+    ['minimum locked EUs', (g) => { g.nodes[1]!.mutable = 'OPEN'; }, 'nodes'],
+    ['locked rationale', (g) => { delete g.nodes[0]!.contentBrief!.lockRationale; delete g.nodes[1]!.contentBrief!.lockRationale; },
+      'nodes.0.contentBrief.lockRationale'],
+    ['replay coverage', (g) => { g.edges[0]!.replayPlan!.steps = []; }, 'edges'],
+    ['rendered GPU budgets', (g) => { delete g.nodes[1]!.spatial!.renderBudgetTier; }, 'nodes.1.spatial.renderBudgetTier'],
+  ])('deducts one criterion for %s in strict mode', (_, mutate, path) => {
+    const graph = flagshipFixture();
+    mutate(graph);
+    const result = auditContractSemantics(graph, { strict: true });
+    expect(result).toMatchObject({ ok: false, score: 88 });
+    expect(result.issues).toContainEqual(expect.objectContaining({ path, severity: 'error' }));
+  });
+
+  it('scores the same gaps as advisory warnings on a legacy contract', () => {
+    const graph = graphFixture();
+    graph.nodes[0]!.nodeKind = 'region';
+    graph.nodes[1]!.nodeKind = 'region';
+    const result = auditContractSemantics(graph);
+    expect(result).toMatchObject({
+      ok: true, score: 25,
+      stats: { disallowedKinds: ['region'], hasVisualDomain: false, hasFlagshipSemantics: false },
+    });
+    expect(result.issues).toHaveLength(7);
+    expect(result.issues.map(({ severity }) => severity)).toEqual(Array(7).fill('warning'));
   });
 });
 

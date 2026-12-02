@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createCompilerService, type BuildSingleFileHtmlOutput } from '@kaiwu/compiler';
 import {
-  KAIWU_VERSION, ScopedProofWitnessSchema, VisualReviewRecordSchema, computeVisualContractHash, hashCanonical,
+  KAIWU_VERSION, ScopedProofWitnessSchema, VisualReviewRecordSchema, auditContractSemantics, computeVisualContractHash, hashCanonical,
   type ComponentManifest, type EUContractGraph, type ParamValue, type RecipeId,
 } from '@kaiwu/core-contracts';
 import { ART_DIRECTION_RECIPES, REGISTRY_MANIFESTS, getComponentManifest, searchRegistry } from '@kaiwu/registry';
@@ -127,6 +127,8 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
     async projectInspect({ projectId }) {
       const project = await resolveProject(projectId);
       const { contract } = project;
+      const format = project.source === 'template' ? project.entry.format
+        : projects.usesLegacyMarkup(contract) ? 'legacy-html' : 'v36-dual';
       const checked = project.source === 'stored'
         ? await authority.readVerified(store, project)
         : projects.readTemplateProof(project);
@@ -134,10 +136,11 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         status !== 'confirmed' || !confirmedAt?.trim() || boundSnapshotRev !== contract.revision);
       return {
         version: KAIWU_VERSION, source: project.source, projectId, revision: contract.revision,
-        format: project.source === 'template' ? project.entry.format : projects.usesLegacyMarkup(contract) ? 'legacy-html' : 'v36-dual',
+        format,
         title: contract.title, primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
         lockedEuIds: contract.nodes.filter(({ mutable }) => mutable === 'LOCKED').map(({ id }) => id),
         euCount: contract.nodes.length, openAssumptionsCount: openAssumptions.length,
+        semanticHealth: auditContractSemantics(contract, { strict: format === 'v36-dual' }),
         contentDigest: await projects.contentDigest(project),
         latestWitness: checked?.witness ?? null, witnessVerifiedOffline: checked !== null,
         permissions: checked?.witness.permissions ?? blockedPermissions,

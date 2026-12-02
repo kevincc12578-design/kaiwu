@@ -5,7 +5,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import {
   AdmissionStatusSchema, ArtDirectionRecipeSchema, AssumptionRecordSchema, BranchIdSchema, ChangeInputEUSchema,
   ComponentCategorySchema, ComponentManifestSchema, CoverageReportSchema, DomainIdSchema, EUContractGraphSchema, KAIWU_VERSION,
-  ParamValueSchema, PermissionsSchema, PolicyIdSchema, ProjectIdSchema, ScopedProofWitnessSchema, Sha256DigestSchema,
+  ParamValueSchema, PermissionsSchema, PolicyIdSchema, ProjectIdSchema, ScopedProofWitnessSchema, SemanticHealthSchema, Sha256DigestSchema,
   SourceManifestSchema, SpatialTierSchema, SparseDeltaLedgerSchema, VisualReviewRecordSchema, hashCanonical,
   type CoverageReport, type RuntimeObservation, type ScopedProofWitness,
 } from '@kaiwu/core-contracts';
@@ -131,6 +131,7 @@ export const ProjectInspectResultSchema = z.object({
   lockedEuIds: z.array(nonempty),
   euCount: count,
   openAssumptionsCount: count,
+  semanticHealth: SemanticHealthSchema.optional(),
   contentDigest: Sha256DigestSchema.optional(),
   latestWitness: ScopedProofWitnessSchema.nullable(),
   witnessVerifiedOffline: z.boolean(),

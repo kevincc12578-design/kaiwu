@@ -181,11 +181,16 @@ describe('Kaiwu MCP protocol', () => {
         await server.connect(serverTransport);
         await client.connect(clientTransport);
         const listed = await client.callTool({ name: 'kaiwu_templates_list', arguments: { format: 'v36-dual' } });
-        expect(listed.structuredContent).toMatchObject({ version: KAIWU_VERSION, templates: [
-          { projectId: veltrixId }, { projectId: talmoId },
-        ] });
+        expect(listed.structuredContent).toMatchObject({
+          version: KAIWU_VERSION,
+          templates: expect.arrayContaining([veltrixId, talmoId].map((projectId) =>
+            expect.objectContaining({ projectId, format: 'v36-dual' }))),
+        });
         const project = await client.callTool({ name: 'kaiwu_project_inspect', arguments: { projectId: talmoId } });
-        expect(project.structuredContent).toMatchObject({ projectId: talmoId, source: 'template', witnessVerifiedOffline: true });
+        expect(project.structuredContent).toMatchObject({
+          projectId: talmoId, source: 'template', witnessVerifiedOffline: true,
+          semanticHealth: { ok: expect.any(Boolean), score: expect.any(Number), stats: { hasVisualDomain: true } },
+        });
         const verified = await client.callTool({ name: 'kaiwu_witness_verify', arguments: { bundlePath } });
         expect(verified.structuredContent).toMatchObject({ ok: true, witnessId: witness.witnessId, errors: [] });
         const reviewed = await client.callTool({
@@ -278,13 +283,15 @@ describe('Kaiwu MCP protocol', () => {
 });
 
 describe('Kaiwu live runtime', () => {
-  it('lists the single-source catalog and filters its two dual templates', async () => {
+  it('lists the single-source catalog and filters dual workbench flagships', async () => {
     await withTemplateRuntime(async (runtime) => {
       const catalog = await runtime.templatesList({});
       expect(catalog).toMatchObject({ version: KAIWU_VERSION, totalCount: 32 });
       expect(catalog.templates).toHaveLength(32);
       const dual = await runtime.templatesList({ format: 'v36-dual', tier: 'original_flagship', primaryBranch: 'APP_WORKBENCH' });
-      expect(dual.templates.map(({ projectId }) => projectId)).toEqual([veltrixId, talmoId]);
+      expect(dual.templates).toEqual(catalog.templates.filter(({ format, tier, primaryBranch }) =>
+        format === 'v36-dual' && tier === 'original_flagship' && primaryBranch === 'APP_WORKBENCH'));
+      expect(dual.templates.map(({ projectId }) => projectId)).toEqual(expect.arrayContaining([veltrixId, talmoId]));
       const search = await runtime.templatesList({ query: 'TaLmO' });
       expect(search.templates.map(({ projectId }) => projectId)).toEqual([talmoId]);
     });
@@ -301,15 +308,46 @@ describe('Kaiwu live runtime', () => {
     });
   });
 
+  it.each(['legacy-html', 'v36-dual'] as const)('reports semantic gaps at the right severity for %s projects', async (format) => {
+    await withTemplateRuntime(async (runtime, scratch) => {
+      const fixtureRoot = join(scratch, 'templates');
+      const fixtureDir = join(fixtureRoot, graph.projectId);
+      await mkdir(fixtureDir, { recursive: true });
+      const catalog = await runtime.templatesList({});
+      const entry = { ...catalog.templates[0]!, projectId: graph.projectId, format, witnessFile: null };
+      await Promise.all([
+        writeFile(join(fixtureRoot, 'manifest.json'), JSON.stringify({ schemaVersion: '3.6.0', count: 1, templates: [entry] })),
+        writeFile(join(fixtureDir, 'contract.json'), JSON.stringify(graph)),
+        writeFile(join(fixtureDir, 'template.html'), '<!doctype html><title>Semantic inspection fixture</title>'),
+      ]);
+
+      const local = createLiveKaiwuRuntimeDeps({
+        templatesRoot: fixtureRoot, dataDir: join(scratch, 'projects'), trustRootDir: join(scratch, 'trust'),
+      });
+      const strict = format === 'v36-dual';
+      expect(await local.projectInspect({ projectId: graph.projectId })).toMatchObject({
+        format,
+        semanticHealth: {
+          ok: !strict, score: 25,
+          issues: expect.arrayContaining([expect.objectContaining({
+            path: 'flagshipSemantics', severity: strict ? 'error' : 'warning',
+          })]),
+          stats: { euCount: 1, briefedEuCount: 0, hasVisualDomain: false, hasFlagshipSemantics: false },
+        },
+      });
+    });
+  });
+
   it.each([talmoId, veltrixId])('inspects and verifies the bundled proof for %s without mounting it', async (projectId) => {
     await withTemplateRuntime(async (runtime, scratch) => {
       const { contract, witness } = JSON.parse(await readFile(join(templatesRoot, projectId, 'witness.json'), 'utf8'));
       const result = await runtime.projectInspect({ projectId });
+      const registryCount = (await runtime.registrySearch({})).components.length;
       expect(result).toMatchObject({
         version: KAIWU_VERSION, projectId, revision: contract.revision, source: 'template', format: 'v36-dual',
         activeDomains: contract.activeDomains, contentDigest: expect.stringMatching(/^sha256:[a-f0-9]{64}$/),
         witnessVerifiedOffline: true, permissions: witness.permissions, latestWitness: { witnessId: witness.witnessId },
-        capabilities: { registryCount: 20, supportsScopedCssPatch: true, supportsVisualReviewSignoff: true },
+        capabilities: { registryCount, supportsScopedCssPatch: true, supportsVisualReviewSignoff: true },
       });
       await expect(access(join(scratch, 'projects'))).rejects.toMatchObject({ code: 'ENOENT' });
     });
@@ -364,6 +402,7 @@ describe('Kaiwu live runtime', () => {
       expect(patched).toMatchObject({ scopedPatchDigest: expect.stringMatching(/^sha256:/) });
       expect(await runtime.projectInspect({ projectId })).toMatchObject({
         source: 'stored', format: 'legacy-html', revision: patched.nextRevision,
+        semanticHealth: { ok: true, issues: expect.arrayContaining([expect.objectContaining({ severity: 'warning' })]) },
       });
       const { files: [file] } = await runtime.artifactExport({ projectId, target: 'single-file-html' });
       expect(file?.content).toContain('Haven Glass Admin Workspace');

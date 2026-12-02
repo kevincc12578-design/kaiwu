@@ -38,7 +38,7 @@ export function createKaiwuMcpServer(deps: KaiwuRuntimeDeps): McpServer {
   }, (input) => toolResult(async () => TemplatesListResultSchema.parse(await deps.templatesList(input))));
 
   server.registerTool('kaiwu_project_inspect', {
-    description: 'Inspect the current project or built-in template and its offline-verified proof.',
+    description: 'Inspect the current project or built-in template for semantic health and offline-verified proof.',
     inputSchema: ProjectInspectInputSchema, outputSchema: ProjectInspectResultSchema,
     annotations: { readOnlyHint: true },
   }, (input) => toolResult(async () => ProjectInspectResultSchema.parse(await deps.projectInspect(input))));
