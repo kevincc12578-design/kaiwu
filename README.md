@@ -56,7 +56,7 @@ kaiwu/
 │   ├── theme-engine/       # 零特判主题引擎、语义令牌映射与作用域 CSS 合成
 │   ├── layout-engine/      # 零特判布局引擎、容器断点与 FLIP 过渡测量
 │   ├── fonts/              # 离线 WOFF2 字体内联管线（零外网 CDN 依赖）
-│   ├── registry/           # 34 枚活体组件与艺术指导 Recipes
+│   ├── registry/           # 43 枚活体组件与艺术指导 Recipes
 │   ├── compiler/           # 双轨编译器（react-source + single-file-html）与 AST 样式审计
 │   ├── verifier/           # 隔离 Chromium 真机探针、五态实拍、Ed25519 Witness 签发与离线验签
 │   └── mcp-server/         # kaiwu-mcp：10 项 Stdio 工具服务，面向 AI Agent 闭环协同
@@ -71,9 +71,9 @@ kaiwu/
 
 ## 资产全景
 
-### 1. 15 套全语义 `v36-dual` 双轨旗舰
+### 1. 24 套全语义 `v36-dual` 双轨旗舰
 
-工作台内置 **32 套单源模板**，全部校验 EU 层级连续性与可读展示名。首席旗舰 `v34-defined-aurora`、9 套原创旗舰和 5 套经典旗舰均已升格为 **`v36-dual`**，另有 17 套 `legacy-html` 精选案例。发布门禁要求 15 套旗舰各自达到 **100/100** 语义健康分，并逐一核验独立 React 与单文件 HTML 的 **Tier 2 Ed25519 Witness**。
+工作台内置 **32 套单源模板**，全部校验 EU 层级连续性与可读展示名。**24 套 `v36-dual`** 包括首席旗舰 `v34-defined-aurora`、9 套原创旗舰、5 套经典旗舰和 Phase B 的 9 套工作台与 HUD。其余 8 套使用 `legacy-html`。发布门禁要求每套双轨旗舰达到 **100/100** 语义健康分，并逐一核验独立 React 与单文件 HTML 的 **Tier 2 Ed25519 Witness**。
 
 | 旗舰 ID | 名称 | 壳层组件包 | 主分支 | 规则门禁 | EU / Tokens | 特色能力 |
 | --- | --- | --- | --- | :---: | :---: | --- |
@@ -92,8 +92,17 @@ kaiwu/
 | `v34-refract-crm` | Refract 液态玻璃 CRM 工作台 | `@kaiwu/refract-crm-workspace` | `APP_WORKBENCH` | `12 / 12` | `38 / 20` | 9 个 L4 侧栏路由、商机管线、外呼拨号台、FLIP 布局 |
 | `flagship-scrolltide-3d` | Scrolltide 触感舞台 | `@kaiwu/scrolltide-tactile-studio` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 6 个 CSS 3D 舞台，各有 3 个物理参数滑杆与 JSX 检查窗 |
 | `v34-ui-moments-36` | UI Moments 微交互矩阵 | `@kaiwu/ui-moments-matrix` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 36 个活体标本、分类筛选、慢动作与规格检查窗 |
+| `v34-linear-workspace` | Linear 等轴测研发工作台 | `@kaiwu/linear-issue-workspace` | `APP_WORKBENCH` | `12 / 12` | `24 / 20` | 议题队列、等轴测拓扑与代码差异检视 |
+| `v34-screen-studio` | Screen Studio 多轨运镜剪辑台 | `@kaiwu/screen-studio-editor` | `APP_WORKBENCH` | `12 / 12` | `24 / 20` | 自动变焦画布、镜头关键帧与三轨时间轴 |
+| `v34-family-fluid` | Family 流体抽屉钱包台 | `@kaiwu/family-wallet-workspace` | `APP_WORKBENCH` | `12 / 12` | `24 / 20` | 资产配比、四态操作抽屉与交易回执 |
+| `v34-poolsuite-os` | Poolsuite OS 9 复古桌面 | `@kaiwu/poolsuite-retro-desktop` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 磁带播放器、频道队列与桌面窗口切换 |
+| `v34-axiom-hud` | Axiom 遥测工作台 | `@kaiwu/axiom-telemetry-hud` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | APL 编辑器、事件分布与日志筛选 |
+| `v34-resend-dev` | Resend 开发者控制台 | `@kaiwu/resend-dev-console` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 四种 SDK、投递日志与邮件预览 |
+| `v34-raycast-cmd` | Raycast 命令面板 | `@kaiwu/raycast-command-hud` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 命令搜索、背光键帽矩阵与快捷键绑定 |
+| `v34-nothing-dot` | Nothing OS 点阵控制台 | `@kaiwu/nothing-dot-hud` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 点阵时钟、分区灯环与硬件诊断 |
+| `v34-rauno-craft` | Rauno 微交互实验台 | `@kaiwu/rauno-craft-lab` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 径向菜单、精度时间尺与弹簧曲线 |
 
-### 2. 34 枚活体组件（`@kaiwu/registry`）
+### 2. 43 枚活体组件（`@kaiwu/registry`）
 
 | 分类 | 组件 ID |
 | --- | --- |
@@ -101,12 +110,13 @@ kaiwu/
 | **触感 3D 与空间舞台（`tactile-3d`）** | `@kaiwu/halo-gain-dial`、`@kaiwu/magnetic-folder-card`、`@kaiwu/lifting-bookmark-deck`、`@kaiwu/cylinder-3d-carousel`、`@kaiwu/synced-prism-stage`、`@kaiwu/single-pass-webgl2-stage`、`@kaiwu/quadrupole-field-stage`、`@kaiwu/defined-aurora-stage`、`@kaiwu/kevin-fde-chronicle`、`@kaiwu/aether-spatial-editorial` |
 | **叙事区块（`narrative-blocks`）** | `@kaiwu/scroll-story-hero`、`@kaiwu/bento-reveal-grid` |
 | **完整工作台与画廊壳层（`shell-patterns`）** | `@kaiwu/adaptive-workbench-shell`、`@kaiwu/veltrix-revenue-dashboard`、`@kaiwu/dependency-gantt-board`、`@kaiwu/talmo-studio-workspace`、`@kaiwu/edith-swarm-monitor`、`@kaiwu/kinetic-loaders-gallery`、`@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace`、`@kaiwu/atelier-os-workspace`、`@kaiwu/kinetix-compute-studio`、`@kaiwu/scrolltide-tactile-studio`、`@kaiwu/ui-moments-matrix` |
+| **Phase B 工作台与 HUD 壳层（`shell-patterns`）** | `@kaiwu/linear-issue-workspace`、`@kaiwu/screen-studio-editor`、`@kaiwu/family-wallet-workspace`、`@kaiwu/poolsuite-retro-desktop`、`@kaiwu/axiom-telemetry-hud`、`@kaiwu/resend-dev-console`、`@kaiwu/raycast-command-hud`、`@kaiwu/nothing-dot-hud`、`@kaiwu/rauno-craft-lab` |
 
 ### 3. `kaiwu-mcp` 10 项 Stdio 工具
 
 | 工具名称 | 核心职责 |
 | --- | --- |
-| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 34 枚组件与艺术指导 Recipes |
+| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 43 枚组件与艺术指导 Recipes |
 | `kaiwu_templates_list` | 按格式（`v36-dual` 等）、档次、主分支或关键词查询 32 套单源模板 |
 | `kaiwu_project_inspect` | 读取项目当前修订、锁区状态、最新 Witness、验签结果与写域权限 |
 | `kaiwu_contract_lift` | 基于 manifest 与草稿契约执行提升，输出覆盖率、激活规则与未满足义务 |
@@ -151,15 +161,15 @@ pnpm test                       # 全仓 Vitest 单元测试
 pnpm check:arch                 # 19 项架构守卫，含 32 套模板 EU 连续性与 0 裸 ID 展示名
 
 # 语义审计、Witness 签发与性能基准
-pnpm audit:semantics            # 审计 15 套 v36-dual 旗舰语义完整度（目标 100/100）
-pnpm sign:manifest              # 为 15 套旗舰的两个产物签发并离线核验 Ed25519 Witness
+pnpm audit:semantics            # 审计 24 套 v36-dual 旗舰语义完整度（目标 100/100）
+pnpm sign:manifest              # 为 24 套旗舰的两个产物签发并离线核验 Ed25519 Witness
 pnpm sign:manifest --project v34-defined-aurora,flagship-kevin-fde  # 仅签发列出的旗舰
 pnpm verify:template <id>       # 单项目真机验真（可附加 --shots-dir <dir> 导出五态实拍）
 pnpm verify:witness <path>      # 离线校验证据链 Witness 签名
-pnpm bench:dual                 # 15 套旗舰共享一次运行 ID，Chromium 每批最多测 8 套
+pnpm bench:dual                 # 24 套旗舰共享一次运行 ID，Chromium 每批最多测 8 套
 
 # 全套端到端集成门禁
-pnpm verify:gate                # Rebirth 主门禁（20 项，含 7 套 Phase A 旗舰）
+pnpm verify:gate                # Rebirth 主门禁（20 项，含 24 套旗舰的语义、基准与五态实拍）
 pnpm verify:gate:mcp            # kaiwu-mcp 10 工具 Stdio 协议与锁区熔断门禁
 pnpm verify:gate:p2             # Phase 2 独立引擎与 3D 预算门禁
 pnpm verify:gate:w34            # Wave 3-4 双轨导出与工作台门禁
@@ -193,4 +203,5 @@ pnpm bump:version <new-version> --sync
 - **MCP Built-in（AI 协同基建）**：升级 `kaiwu-mcp` 至 10 工具全链路闭环，内置 `skills/kaiwu-workbench/` 与 `bump:version` / `sync:integrations` 宿主同步管线。
 - **Phase 3（`3.6.0-phase3` 全语义旗舰重生与 EU 层级治理）**。冻结统一 EU 语义本体与内容直驱机制，升格 Edith、Quadrupole 与 Kinetic Loaders 三套旗舰，覆盖全仓 32 套模板的 L0–L5 连续性与存量工作台迁移。
 - **Batch 2**。Code XR、Haven Admin 与 Refract CRM 共用折光玻璃侧栏原语，以独立 L4 节点绑定全部 26 个侧栏路由。左侧骨架以六档语义色显示 EU 层级，架构守卫统一校验 32 套模板的展示名。
-- **Phase A** 增加 7 套双轨旗舰与 7 个自包含壳层。首席旗舰按 `flagship_strict_v36` 核验 18 条规则，15 套旗舰统一纳入离线验签、同批性能基准与五态实拍门禁。
+- **Phase A** 增加 7 套双轨旗舰与 7 个自包含壳层。首席旗舰按 `flagship_strict_v36` 核验 18 条规则。
+- **Phase B** 将 9 套工作台与 HUD 升格为双轨旗舰，各验 12 条规则。离线验签、同批性能基准和五态实拍覆盖全部 24 套旗舰。

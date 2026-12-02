@@ -23,6 +23,24 @@ import {
   SCROLLTIDE_TOKENS_REQUIRED,
   UI_MOMENTS_STYLES_CSS,
   UI_MOMENTS_TOKENS_REQUIRED,
+  LINEAR_STYLES_CSS,
+  LINEAR_TOKENS_REQUIRED,
+  SCREEN_STUDIO_STYLES_CSS,
+  SCREEN_STUDIO_TOKENS_REQUIRED,
+  FAMILY_STYLES_CSS,
+  FAMILY_TOKENS_REQUIRED,
+  POOLSUITE_STYLES_CSS,
+  POOLSUITE_TOKENS_REQUIRED,
+  AXIOM_STYLES_CSS,
+  AXIOM_TOKENS_REQUIRED,
+  RESEND_STYLES_CSS,
+  RESEND_TOKENS_REQUIRED,
+  RAYCAST_STYLES_CSS,
+  RAYCAST_TOKENS_REQUIRED,
+  NOTHING_STYLES_CSS,
+  NOTHING_TOKENS_REQUIRED,
+  RAUNO_STYLES_CSS,
+  RAUNO_TOKENS_REQUIRED,
   CODE_XR_STYLES_CSS,
   COMPONENT_EXPORTS,
   DependencyGanttBoard,
@@ -115,6 +133,15 @@ const EXPECTED_IDS = [
   '@kaiwu/aether-spatial-editorial',
   '@kaiwu/scrolltide-tactile-studio',
   '@kaiwu/ui-moments-matrix',
+  '@kaiwu/linear-issue-workspace',
+  '@kaiwu/screen-studio-editor',
+  '@kaiwu/family-wallet-workspace',
+  '@kaiwu/poolsuite-retro-desktop',
+  '@kaiwu/axiom-telemetry-hud',
+  '@kaiwu/resend-dev-console',
+  '@kaiwu/raycast-command-hud',
+  '@kaiwu/nothing-dot-hud',
+  '@kaiwu/rauno-craft-lab',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -238,10 +265,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 34 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(34);
+  it('registers all 43 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(43);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(34);
+    expect(new Set(ids).size).toBe(43);
     expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
@@ -284,7 +311,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 34 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 43 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -301,9 +328,9 @@ describe('@kaiwu/registry', () => {
         }
       }
     }
-  }, 25_000);
+  }, 35_000);
 
-  it('exports generalized shell style bundles and self-contained shell metadata for all 15 v36-dual flagships', () => {
+  it('exports generalized shell style bundles and self-contained shell metadata for all 24 v36-dual flagships', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/edith-swarm-monitor')).toBe(true);
@@ -312,7 +339,7 @@ describe('@kaiwu/registry', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/code-xr-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/haven-admin-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/refract-crm-workspace')).toBe(true);
-    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(15);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(24);
     expect(Object.keys(SHELL_STYLE_BUNDLES).sort()).toEqual([...SELF_CONTAINED_SHELL_IDS].sort());
 
     expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
@@ -407,6 +434,24 @@ describe('@kaiwu/registry', () => {
         'zh-CN', 'dark', 'studio-slate', 'gallery'],
       ['@kaiwu/ui-moments-matrix', 'ui-moments', UI_MOMENTS_STYLES_CSS, UI_MOMENTS_TOKENS_REQUIRED,
         'en', 'dark', 'oled-mono', 'matrix'],
+      ['@kaiwu/linear-issue-workspace', 'linear', LINEAR_STYLES_CSS, LINEAR_TOKENS_REQUIRED,
+        'en', 'dark', 'obsidian-indigo', 'split'],
+      ['@kaiwu/screen-studio-editor', 'screen-studio', SCREEN_STUDIO_STYLES_CSS, SCREEN_STUDIO_TOKENS_REQUIRED,
+        'en', 'dark', 'violet-cinema', 'studio'],
+      ['@kaiwu/family-wallet-workspace', 'family', FAMILY_STYLES_CSS, FAMILY_TOKENS_REQUIRED,
+        'en', 'light', 'sky-ceramic', 'portfolio'],
+      ['@kaiwu/poolsuite-retro-desktop', 'poolsuite', POOLSUITE_STYLES_CSS, POOLSUITE_TOKENS_REQUIRED,
+        'en', 'light', 'malibu-peach', 'desktop'],
+      ['@kaiwu/axiom-telemetry-hud', 'axiom', AXIOM_STYLES_CSS, AXIOM_TOKENS_REQUIRED,
+        'en', 'dark', 'void-ember', 'console'],
+      ['@kaiwu/resend-dev-console', 'resend', RESEND_STYLES_CSS, RESEND_TOKENS_REQUIRED,
+        'en', 'dark', 'oled-emerald', 'console'],
+      ['@kaiwu/raycast-command-hud', 'raycast', RAYCAST_STYLES_CSS, RAYCAST_TOKENS_REQUIRED,
+        'en', 'dark', 'flame-obsidian', 'command'],
+      ['@kaiwu/nothing-dot-hud', 'nothing', NOTHING_STYLES_CSS, NOTHING_TOKENS_REQUIRED,
+        'en', 'dark', 'nothing-red', 'matrix'],
+      ['@kaiwu/rauno-craft-lab', 'rauno', RAUNO_STYLES_CSS, RAUNO_TOKENS_REQUIRED,
+        'en', 'dark', 'amber-craft', 'lab'],
     ] as const) {
       expect(SELF_CONTAINED_SHELL_IDS.has(componentId)).toBe(true);
       expect(new Set<string>(tokens).size).toBe(20);

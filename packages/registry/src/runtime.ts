@@ -126,6 +126,33 @@ import { SCROLLTIDE_STYLES_CSS } from './components/scrolltide-tactile-studio/st
 import { UI_MOMENTS_TOKENS_REQUIRED, uiMomentsMatrixManifest } from './components/ui-moments-matrix/manifest.js';
 import { UiMomentsMatrix } from './components/ui-moments-matrix/index.js';
 import { UI_MOMENTS_STYLES_CSS } from './components/ui-moments-matrix/styles.js';
+import { LINEAR_TOKENS_REQUIRED, linearIssueWorkspaceManifest } from './components/linear-issue-workspace/manifest.js';
+import { LinearIssueWorkspace } from './components/linear-issue-workspace/index.js';
+import { LINEAR_STYLES_CSS } from './components/linear-issue-workspace/styles.js';
+import { SCREEN_STUDIO_TOKENS_REQUIRED, screenStudioEditorManifest } from './components/screen-studio-editor/manifest.js';
+import { ScreenStudioEditor } from './components/screen-studio-editor/index.js';
+import { SCREEN_STUDIO_STYLES_CSS } from './components/screen-studio-editor/styles.js';
+import { FAMILY_TOKENS_REQUIRED, familyWalletWorkspaceManifest } from './components/family-wallet-workspace/manifest.js';
+import { FamilyWalletWorkspace } from './components/family-wallet-workspace/index.js';
+import { FAMILY_STYLES_CSS } from './components/family-wallet-workspace/styles.js';
+import { POOLSUITE_TOKENS_REQUIRED, poolsuiteRetroDesktopManifest } from './components/poolsuite-retro-desktop/manifest.js';
+import { PoolsuiteRetroDesktop } from './components/poolsuite-retro-desktop/index.js';
+import { POOLSUITE_STYLES_CSS } from './components/poolsuite-retro-desktop/styles.js';
+import { AXIOM_TOKENS_REQUIRED, axiomTelemetryHudManifest } from './components/axiom-telemetry-hud/manifest.js';
+import { AxiomTelemetryHud } from './components/axiom-telemetry-hud/index.js';
+import { AXIOM_STYLES_CSS } from './components/axiom-telemetry-hud/styles.js';
+import { RESEND_TOKENS_REQUIRED, resendDevConsoleManifest } from './components/resend-dev-console/manifest.js';
+import { ResendDevConsole } from './components/resend-dev-console/index.js';
+import { RESEND_STYLES_CSS } from './components/resend-dev-console/styles.js';
+import { RAYCAST_TOKENS_REQUIRED, raycastCommandHudManifest } from './components/raycast-command-hud/manifest.js';
+import { RaycastCommandHud } from './components/raycast-command-hud/index.js';
+import { RAYCAST_STYLES_CSS } from './components/raycast-command-hud/styles.js';
+import { NOTHING_TOKENS_REQUIRED, nothingDotHudManifest } from './components/nothing-dot-hud/manifest.js';
+import { NothingDotHud } from './components/nothing-dot-hud/index.js';
+import { NOTHING_STYLES_CSS } from './components/nothing-dot-hud/styles.js';
+import { RAUNO_TOKENS_REQUIRED, raunoCraftLabManifest } from './components/rauno-craft-lab/manifest.js';
+import { RaunoCraftLab } from './components/rauno-craft-lab/index.js';
+import { RAUNO_STYLES_CSS } from './components/rauno-craft-lab/styles.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -159,6 +186,24 @@ export * from './components/scrolltide-tactile-studio/scrolltide-theme.js';
 export * from './components/scrolltide-tactile-studio/scrolltide-data.js';
 export * from './components/ui-moments-matrix/ui-moments-theme.js';
 export * from './components/ui-moments-matrix/ui-moments-data.js';
+export * from './components/linear-issue-workspace/linear-theme.js';
+export * from './components/linear-issue-workspace/linear-data.js';
+export * from './components/screen-studio-editor/screen-studio-theme.js';
+export * from './components/screen-studio-editor/screen-studio-data.js';
+export * from './components/family-wallet-workspace/family-theme.js';
+export * from './components/family-wallet-workspace/family-data.js';
+export * from './components/poolsuite-retro-desktop/poolsuite-theme.js';
+export * from './components/poolsuite-retro-desktop/poolsuite-data.js';
+export * from './components/axiom-telemetry-hud/axiom-theme.js';
+export * from './components/axiom-telemetry-hud/axiom-data.js';
+export * from './components/resend-dev-console/resend-theme.js';
+export * from './components/resend-dev-console/resend-data.js';
+export * from './components/raycast-command-hud/raycast-theme.js';
+export * from './components/raycast-command-hud/raycast-data.js';
+export * from './components/nothing-dot-hud/nothing-theme.js';
+export * from './components/nothing-dot-hud/nothing-data.js';
+export * from './components/rauno-craft-lab/rauno-theme.js';
+export * from './components/rauno-craft-lab/rauno-data.js';
 // Both themes define the same palette and layout helpers.
 export { PALETTE_IDS, LAYOUT_IDS, PALETTES, isPalette, isLayout } from './components/kinetix-compute-studio/kinetix-theme.js';
 export {
@@ -231,6 +276,33 @@ export {
   UI_MOMENTS_TOKENS_REQUIRED,
   UI_MOMENTS_STYLES_CSS,
   uiMomentsMatrixManifest,
+  LINEAR_TOKENS_REQUIRED,
+  LINEAR_STYLES_CSS,
+  linearIssueWorkspaceManifest,
+  SCREEN_STUDIO_TOKENS_REQUIRED,
+  SCREEN_STUDIO_STYLES_CSS,
+  screenStudioEditorManifest,
+  FAMILY_TOKENS_REQUIRED,
+  FAMILY_STYLES_CSS,
+  familyWalletWorkspaceManifest,
+  POOLSUITE_TOKENS_REQUIRED,
+  POOLSUITE_STYLES_CSS,
+  poolsuiteRetroDesktopManifest,
+  AXIOM_TOKENS_REQUIRED,
+  AXIOM_STYLES_CSS,
+  axiomTelemetryHudManifest,
+  RESEND_TOKENS_REQUIRED,
+  RESEND_STYLES_CSS,
+  resendDevConsoleManifest,
+  RAYCAST_TOKENS_REQUIRED,
+  RAYCAST_STYLES_CSS,
+  raycastCommandHudManifest,
+  NOTHING_TOKENS_REQUIRED,
+  NOTHING_STYLES_CSS,
+  nothingDotHudManifest,
+  RAUNO_TOKENS_REQUIRED,
+  RAUNO_STYLES_CSS,
+  raunoCraftLabManifest,
   computeSegmentedArcs,
   KINETIC_LOADER_MODELS,
   exportLoaderCssKeyframes,
@@ -271,6 +343,15 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   aetherSpatialEditorialManifest,
   scrolltideTactileStudioManifest,
   uiMomentsMatrixManifest,
+  linearIssueWorkspaceManifest,
+  screenStudioEditorManifest,
+  familyWalletWorkspaceManifest,
+  poolsuiteRetroDesktopManifest,
+  axiomTelemetryHudManifest,
+  resendDevConsoleManifest,
+  raycastCommandHudManifest,
+  nothingDotHudManifest,
+  raunoCraftLabManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -308,6 +389,15 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/aether-spatial-editorial': AetherSpatialEditorial,
   '@kaiwu/scrolltide-tactile-studio': ScrolltideTactileStudio,
   '@kaiwu/ui-moments-matrix': UiMomentsMatrix,
+  '@kaiwu/linear-issue-workspace': LinearIssueWorkspace,
+  '@kaiwu/screen-studio-editor': ScreenStudioEditor,
+  '@kaiwu/family-wallet-workspace': FamilyWalletWorkspace,
+  '@kaiwu/poolsuite-retro-desktop': PoolsuiteRetroDesktop,
+  '@kaiwu/axiom-telemetry-hud': AxiomTelemetryHud,
+  '@kaiwu/resend-dev-console': ResendDevConsole,
+  '@kaiwu/raycast-command-hud': RaycastCommandHud,
+  '@kaiwu/nothing-dot-hud': NothingDotHud,
+  '@kaiwu/rauno-craft-lab': RaunoCraftLab,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -326,6 +416,15 @@ export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
   '@kaiwu/aether-spatial-editorial': AETHER_STYLES_CSS,
   '@kaiwu/scrolltide-tactile-studio': SCROLLTIDE_STYLES_CSS,
   '@kaiwu/ui-moments-matrix': UI_MOMENTS_STYLES_CSS,
+  '@kaiwu/linear-issue-workspace': LINEAR_STYLES_CSS,
+  '@kaiwu/screen-studio-editor': SCREEN_STUDIO_STYLES_CSS,
+  '@kaiwu/family-wallet-workspace': FAMILY_STYLES_CSS,
+  '@kaiwu/poolsuite-retro-desktop': POOLSUITE_STYLES_CSS,
+  '@kaiwu/axiom-telemetry-hud': AXIOM_STYLES_CSS,
+  '@kaiwu/resend-dev-console': RESEND_STYLES_CSS,
+  '@kaiwu/raycast-command-hud': RAYCAST_STYLES_CSS,
+  '@kaiwu/nothing-dot-hud': NOTHING_STYLES_CSS,
+  '@kaiwu/rauno-craft-lab': RAUNO_STYLES_CSS,
 };
 
 export const SELF_CONTAINED_SHELL_IDS: ReadonlySet<string> = new Set(
@@ -413,4 +512,13 @@ export {
   AetherSpatialEditorial,
   ScrolltideTactileStudio,
   UiMomentsMatrix,
+  LinearIssueWorkspace,
+  ScreenStudioEditor,
+  FamilyWalletWorkspace,
+  PoolsuiteRetroDesktop,
+  AxiomTelemetryHud,
+  ResendDevConsole,
+  RaycastCommandHud,
+  NothingDotHud,
+  RaunoCraftLab,
 };

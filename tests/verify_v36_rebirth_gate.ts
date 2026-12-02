@@ -47,6 +47,15 @@ const frozenTemplateSha256: Record<FlagshipId, string> = {
   'flagship-spatial-editorial': '7fcb4bb8de339481be64163f9390e91d6f1c2f1a4be0f54092fcede0e3c5f5bc',
   'flagship-scrolltide-3d': 'fe210d506ceb4ec9234cef08a7c4b51656765510467b2c41c196bc3c02f71300',
   'v34-ui-moments-36': 'cfe1b8be38ca8a11d14ff98aaa1d939298a278d2af051691b788c35a5c742263',
+  'v34-linear-workspace': 'e72c9d409180f8159b641c094de129796ec6ff49f3d76e188dd8bb45d5b98513',
+  'v34-screen-studio': 'e430ad8c1b19d53d4542bbce92075d7652f459d5f9ac065e2d187ae49c0e68af',
+  'v34-family-fluid': '6a52d58f5107981038a2d4e9b0e7a4285bea23f7af9250de15cc7653c8f9db2c',
+  'v34-poolsuite-os': 'f33bae281be6d863fd631a9fea85baa8aad3d077a897e86b6b2059f9f76878b7',
+  'v34-axiom-hud': 'bd112009d4b83fa3256b4388076b91577f69a609008a7c37853d0d7cceca0eed',
+  'v34-resend-dev': '61b54e4ae15bfb862846f8e480691cb897058a798c1c44c07f356b79d961115d',
+  'v34-raycast-cmd': '70e6ead576194317a6335d63644a752eae75fddd645b4f2042b902c1c234da98',
+  'v34-nothing-dot': 'ee4a3248e2202e0305ef6d32a3133fa0a83f7d08f45f70cc6d2aaffe73e82325',
+  'v34-rauno-craft': '1113b642199f43d57e6e7c2f9ca48f41a43cdd76f9e1029d9ab71802cbfc55ee',
 };
 
 async function readBaselines() {
@@ -83,7 +92,7 @@ function checkSemantics() {
   assert.equal(entries[0]?.projectId, 'v34-defined-aurora');
   assert.equal(entries[0]?.tier, 'chief_flagship');
   const dual = entries.filter(({ format }) => format === 'v36-dual');
-  assert.equal(dual.length, 15);
+  assert.equal(dual.length, 24);
   assert.deepEqual(dual.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
   const { contract } = loadFlagship(quadrupoleId);
   const lock = contract.nodes.findIndex(({ mutable }) => mutable === 'LOCKED');
@@ -203,12 +212,12 @@ async function checkMcp(environment: GateEnvironment) {
     await client.connect(transport, { timeout: 30_000 });
     assert.equal(client.getServerVersion()?.version, KAIWU_VERSION);
     const registry = RegistrySearchResultSchema.parse(await call('kaiwu_registry_search', {}));
-    assert.equal(registry.components.length, 34);
+    assert.equal(registry.components.length, 43);
     const componentsById = new Map(registry.components.map((component) => [component.id, component]));
-    assert.equal(componentsById.size, 34);
+    assert.equal(componentsById.size, 43);
     const dual = TemplatesListResultSchema.parse(await call('kaiwu_templates_list', { format: 'v36-dual' }));
-    assert.equal(dual.totalCount, 15);
-    assert.equal(dual.templates.length, 15);
+    assert.equal(dual.totalCount, 24);
+    assert.equal(dual.templates.length, 24);
     assert.deepEqual(dual.templates.map(({ projectId }) => projectId).sort(), [...allFlagshipIds].sort());
     for (const id of allFlagshipIds) {
       const { contract, policyId } = loadFlagship(id);
@@ -229,7 +238,7 @@ async function checkMcp(environment: GateEnvironment) {
     await client.close();
   }
   assert.equal(transport.pid, null, 'Stdio child leaked');
-  return 'Live MCP Stdio returned 34 components and 15 projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
+  return 'Live MCP Stdio returned 43 components and 24 projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
 }
 
 type InteractionCheck = (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>;
@@ -331,7 +340,7 @@ async function main() {
         assert.match(runId ?? '', /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i, `${id} needs a current benchmark run`);
         runIds.add(runId!);
       }
-      assert.equal(runIds.size, 1, 'Run pnpm bench:dual for all 15 dual flagships in one invocation');
+      assert.equal(runIds.size, 1, `Run pnpm bench:dual for all ${allFlagshipIds.length} dual flagships in one invocation`);
       return `${allFlagshipIds.length} reports share one benchmark run ID and match the rebuilt hashes, three samples per variant and all budgets`;
     });
     await gate(10, async () => {

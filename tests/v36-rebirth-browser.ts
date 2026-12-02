@@ -9,7 +9,7 @@ import { computeVisualContractHash, hashCanonical, sha256Hex, type EUContractGra
 import { injectInlineFonts } from '../packages/fonts/src/index.js';
 import { waitForFrames } from '../packages/verifier/src/interactions.js';
 import { writeStandalone, type ArtifactInput, type ArtifactProof } from '../scripts/dual-artifact-evidence.js';
-import { flagshipProbes, measureFlagshipFlip, phaseAProbes } from '../scripts/dual-export-probes.js';
+import { dialogLayoutProbes, flagshipProbes, measureFlagshipFlip, phaseAProbes } from '../scripts/dual-export-probes.js';
 import type { GateEnvironment } from './v36-gate-entrypoints.js';
 import { withArtifactPage } from './v36-phase2-browser.js';
 import {
@@ -35,6 +35,15 @@ const themeSelectors = {
   'flagship-spatial-editorial': '#ae-theme-toggle',
   'flagship-scrolltide-3d': '#st-theme-toggle',
   'v34-ui-moments-36': '#um-theme-toggle',
+  'v34-linear-workspace': '#ln-theme-toggle',
+  'v34-screen-studio': '#ss-theme-toggle',
+  'v34-family-fluid': '#fm-theme-toggle',
+  'v34-poolsuite-os': '#ps-theme-toggle',
+  'v34-axiom-hud': '#ax-theme-toggle',
+  'v34-resend-dev': '#rs-theme-toggle',
+  'v34-raycast-cmd': '#ry-theme-toggle',
+  'v34-nothing-dot': '#nd-theme-toggle',
+  'v34-rauno-craft': '#rn-theme-toggle',
 };
 
 const batch2Interactions = {
@@ -386,7 +395,7 @@ async function interactiveShot(page: Page, id: FlagshipId) {
   } else if (id === codeXrId || id === havenId || id === refractId) {
     await openBatch2Dialog(page, id);
   } else {
-    await phaseAProbes[id].interact(page);
+    await dialogLayoutProbes[id].interact(page);
   }
 }
 

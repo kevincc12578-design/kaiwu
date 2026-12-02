@@ -1,8 +1,8 @@
 ---
 name: kaiwu-workbench
 description: >-
-  开物 v3.6（Kaiwu Adaptive-EU Design Engine）标准使用指南、15 套双轨旗舰开发、10 工具 kaiwu-mcp 协同、
-  34 枚活体组件与单 WebGL2 预算分级空间旗舰重构 SOP。
+  开物 v3.6（Kaiwu Adaptive-EU Design Engine）标准使用指南、24 套双轨旗舰开发、10 工具 kaiwu-mcp 协同、
+  43 枚活体组件与单 WebGL2 预算分级空间旗舰重构 SOP。
   当用户要求使用“开物”或“Kaiwu”解析/重构网页、打造空间叙事 3D/WebGL 官网旗舰、开发双轨 React+离线 HTML 工作台、
   应用 Exact-Glyph-Rect 零畸变数字滚轮、调用 kaiwu-mcp 工具或启动 v3.6 工作台（4360/4361）回检时，必须激活本技能。
 ---
@@ -18,11 +18,12 @@ description: >-
 | **开物 v3.5（只读历史仓）** | `D:\orca库\开物v3.5\开物v3.5` | 历史控制域 `4350`，预览 `4351`。用于历史实现与实拍对照，严禁修改。 |
 | **开物 v3.4 / v3.3（只读参考仓）** | `D:\gemini库\开物v3.3` | 历史工作台 `4340`。用于参考解析器、静图、录屏和历史案例，严禁修改。 |
 
-v3.6 从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板。首席旗舰 `v34-defined-aurora` 在内的 15 套旗舰均已升格为 `v36-dual`。两条轨道共用同一份 EU 契约和 34 枚活体组件的注册表，交付可移植 React 源码和离线单文件 HTML。独立 `@kaiwu/theme-engine` 和 `@kaiwu/layout-engine` 提供主题和布局能力，`kaiwu-mcp` 提供 10 项 Stdio 工具。
+v3.6 从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板。首席旗舰 `v34-defined-aurora` 在内的 24 套旗舰均已升格为 `v36-dual`。两条轨道共用同一份 EU 契约和 43 枚活体组件的注册表，交付可移植 React 源码和离线单文件 HTML。独立 `@kaiwu/theme-engine` 和 `@kaiwu/layout-engine` 提供主题和布局能力，`kaiwu-mcp` 提供 10 项 Stdio 工具。
 
 - 原有五套双轨旗舰为 `flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`。后三套壳层为 `@kaiwu/edith-swarm-monitor`、`@kaiwu/quadrupole-field-stage`、`@kaiwu/kinetic-loaders-gallery`。
 - Batch 2 将 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm` 升格为双轨旗舰。壳层 `@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace` 共享 `@kaiwu/refractive-glass-dock`，分别绑定 8、9、9 个独立 L4 侧栏路由。
 - Phase A 的 `v34-defined-aurora`、`flagship-kevin-fde` 和 `flagship-spatial-editorial` 使用 WebGL2 与可见 SVG 降级，各验 18 条规则。Aurora 使用 `flagship_strict_v36`。`flagship-atelier-os` 和 `flagship-kinetix-studio` 各含 6 个 L4 路由，各验 12 条规则。`flagship-scrolltide-3d` 提供 6 个触感舞台，`v34-ui-moments-36` 提供 36 个微交互标本，两者各验 14 条规则。
+- Phase B 的 Linear、Screen Studio、Family、Poolsuite、Axiom、Resend、Raycast、Nothing 和 Rauno 均为 `APP_WORKBENCH`。每套启用 `uiux` 与 `visual` 两域，核验 12 条规则，包含 20 个 CSS Token。前四套的侧栏图标各绑定独立 L4 路由。
 
 空间流体、WebGL 舞台与动效按 [空间旗舰 SOP](references/spatial-flagship-sop.md) 执行。
 
@@ -56,7 +57,7 @@ v3.6 从 `apps/workbench/templates/v34/manifest.json` 读取 32 套模板。首�
 ## 标准执行流
 
 1. 有原站、参考图或录屏时先做测绘。采集 1440 / 768 / 390 断点、关键分段和可交互状态，记录 DOM、几何、色带与证据来源。先用清单巡检模板和组件，再冻结契约与验收条款。
-2. 根据契约组织两条导出轨道，执行 AST 检查、锁区几何对照和实际交互回放。重大变更在隔离分支施工，15 套旗舰的原始 `template.html` 用作冻结对照基准。
-3. 运行 `pnpm verify:template <projectId> --shots-dir <截图目录>` 采集实证。用 `pnpm sign:manifest` 为全部双轨旗舰签发双产物 Witness，或用 `--project <id1,id2>` 指定签发范围。单次运行 `pnpm bench:dual`，以同一运行 ID 采集 15 套旗舰的 Vanilla、React CSR 与预渲染首帧、首交互和 FLIP 数据。集成跑 `pnpm verify:gate` 与 `pnpm verify:gate:mcp`，并按变更范围回归历史门禁。
+2. 根据契约组织两条导出轨道，执行 AST 检查、锁区几何对照和实际交互回放。重大变更在隔离分支施工，24 套旗舰的原始 `template.html` 用作冻结对照基准。
+3. 运行 `pnpm verify:template <projectId> --shots-dir <截图目录>` 采集实证。用 `pnpm sign:manifest` 为全部双轨旗舰签发双产物 Witness，或用 `--project <id1,id2>` 指定签发范围。单次运行 `pnpm bench:dual`，以同一运行 ID 采集 24 套旗舰的 Vanilla、React CSR 与预渲染首帧、首交互和 FLIP 数据。集成跑 `pnpm verify:gate` 与 `pnpm verify:gate:mcp`，并按变更范围回归历史门禁。
 4. 用 `pnpm workbench` 启动 `4360/4361`，核查控制域健康、项目清单、预览和真实交互。自动化使用动态端口，与常驻会话并存。
 5. 从主仓执行 `pnpm bump:version <ver> --sync` 同步全仓版本、内置 Skill 和本机宿主。仅刷新宿主运行 `pnpm sync:integrations`，先比较可用 `--check` 或 `--dry-run`。集成分支的宿主验证使用临时配置路径。
