@@ -39,6 +39,13 @@ export interface VerifyProjectOptions {
   policyId?: PolicyId;
 }
 
+export interface VisualReviewRequest {
+  expectedRevision: string;
+  status: Exclude<VisualReviewStatus, 'PENDING'>;
+  reviewer: string;
+  notes: string;
+}
+
 export interface ProjectListItem {
   projectId: string;
   title: string;
@@ -74,6 +81,7 @@ export interface WorkbenchBackendDeps {
   patchProject(
     projectId: string,
     change: ChangeInputEU,
+    context?: { controlOrigin?: string },
   ): Promise<{
     contract: EUContractGraph;
     deltaLedger: SparseDeltaLedger;
@@ -85,6 +93,12 @@ export interface WorkbenchBackendDeps {
     durationMs: number;
     consoleErrorCount?: number;
     witnessVerifiedOffline?: boolean;
+  }>;
+  submitVisualReview(projectId: string, review: VisualReviewRequest): Promise<{
+    contract: EUContractGraph;
+    witness: AdjudicatedWitness;
+    witnessVerifiedOffline: boolean;
+    permissions: KaiwuPermissions;
   }>;
   manageAssumptions(input: {
     projectId: string;
@@ -112,7 +126,7 @@ export interface WorkbenchBackendDeps {
   }>;
   renderPreviewHtml(
     projectId: string,
-    context?: { controlOrigin?: string },
+    context?: { controlOrigin?: string; mode?: 'light' | 'dark' },
   ): Promise<{ html: string; artifactHash: string; revision: string } | null>;
   getHealthMeta?: () => Promise<{
     activeDomains: DomainId[];
@@ -612,6 +626,10 @@ export function createStubWorkbenchBackend(options: StubBackendOptions = {}): Wo
         witness: structuredClone(witness),
         durationMs: Math.max(1, Date.now() - started),
       };
+    },
+
+    async submitVisualReview() {
+      throw new WorkbenchHttpError(422, 'VISUAL_REVIEW_REQUIRES_WITNESS', '请先取得当前产物的实机证据。');
     },
 
     async manageAssumptions(input) {

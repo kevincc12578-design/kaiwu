@@ -150,7 +150,7 @@ export interface VerifyRunDeps {
   }): MaybePromise<ScopedProofWitness>;
 }
 
-async function hashArtifactDirectory(path: string) {
+export async function hashArtifactDirectory(path: string) {
   if (process.platform === 'win32' && (path.startsWith('\\\\') || path.startsWith('//'))) {
     throw new KaiwuRuntimeError('INVALID_ARTIFACT', 'Expected a local artifact directory');
   }

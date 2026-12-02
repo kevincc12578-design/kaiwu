@@ -60,6 +60,13 @@ const VerifyBodySchema = z.object({
   policyId: PolicyIdSchema.optional(),
 });
 
+const VisualReviewBodySchema = z.object({
+  expectedRevision: z.string().min(1),
+  status: z.enum(['SIGNED_OFF', 'REJECTED']),
+  reviewer: z.string().min(1).max(64),
+  notes: z.string().max(500).default(''),
+}).strict();
+
 const ExportBodySchema = z.object({
   projectId: z.string().min(1).optional(),
   componentId: z.string().min(1).optional(),
@@ -250,7 +257,7 @@ export async function startWorkbenchServers(
         }
 
         // /api/v1/projects/:id[/:action]
-        const projectMatch = /^\/api\/v1\/projects\/([^/]+)(?:\/(patch|verify|assumptions))?$/.exec(pathname);
+        const projectMatch = /^\/api\/v1\/projects\/([^/]+)(?:\/(patch|verify|assumptions|visual-review))?$/.exec(pathname);
         if (projectMatch && projectMatch[1]) {
           const projectId = decodeURIComponent(projectMatch[1]);
           const action = projectMatch[2];
@@ -286,7 +293,7 @@ export async function startWorkbenchServers(
               sendApiError(res, 400, 'INVALID_PATCH_BODY', 'ChangeInputEU failed validation.');
               return;
             }
-            const result = await deps.patchProject(projectId, parsed.data);
+            const result = await deps.patchProject(projectId, { ...parsed.data, actorRole: 'patch_agent' }, { controlOrigin: controlUrl });
             sendJson(res, 200, {
               ok: true,
               data: {
@@ -345,6 +352,7 @@ export async function startWorkbenchServers(
             sendJson(res, 200, {
               ok: true,
               data: {
+                revision: managed.contract.revision,
                 assumptions: managed.contract.assumptions,
                 admission: managed.witness?.admission ?? 'BLOCKED',
                 engineering: managed.witness?.engineering ?? 'UNKNOWN',
@@ -353,6 +361,21 @@ export async function startWorkbenchServers(
                 witnessVerifiedOffline: managed.witnessVerifiedOffline ?? false,
                 witness: managed.witness,
               },
+            });
+            return;
+          }
+
+          if (action === 'visual-review' && method === 'POST') {
+            const parsed = VisualReviewBodySchema.safeParse(await readJsonBody(req));
+            if (!parsed.success) {
+              sendApiError(res, 400, 'INVALID_VISUAL_REVIEW_BODY', 'Visual review request body failed schema validation.');
+              return;
+            }
+            const reviewed = await deps.submitVisualReview(projectId, parsed.data);
+            const { witness } = reviewed;
+            sendJson(res, 200, {
+              ok: true,
+              data: { ...reviewed, revision: witness.snapshotRevision, engineering: witness.engineering, visual: witness.visual },
             });
             return;
           }
@@ -457,7 +480,11 @@ export async function startWorkbenchServers(
         return;
       }
 
-      const rendered = await deps.renderPreviewHtml(projectId, { controlOrigin: controlUrl });
+      const mode = parsedUrl.searchParams.get('mode');
+      const rendered = await deps.renderPreviewHtml(projectId, {
+        controlOrigin: controlUrl,
+        mode: mode === 'light' || mode === 'dark' ? mode : undefined,
+      });
       if (!rendered) {
         res.statusCode = 404;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');

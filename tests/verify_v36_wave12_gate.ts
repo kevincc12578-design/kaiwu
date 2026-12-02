@@ -1,46 +1,21 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRealWorkbenchBackend, startWorkbenchServers } from '../apps/workbench/server/index.js';
 import { computeTemplateContentDigest, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
-import { EUContractGraphSchema, hashCanonical, sha256Hex, type EUContractGraph, type PolicyId, type ScopedProofWitness } from '../packages/core-contracts/src/index.js';
-import { create3dDomainPack } from '../packages/domains/domain-3d/src/index.js';
-import { createKitDomainPack } from '../packages/domains/domain-kit/src/index.js';
-import { createUiuxDomainPack } from '../packages/domains/domain-uiux/src/index.js';
-import { createWebDomainPack } from '../packages/domains/domain-web/src/index.js';
-import { computeObservationCoreHash, createKernel } from '../packages/kernel/src/index.js';
+import { EUContractGraphSchema, hashCanonical, type EUContractGraph, type PolicyId, type ScopedProofWitness } from '../packages/core-contracts/src/index.js';
+import { computeObservationCoreHash } from '../packages/kernel/src/index.js';
 import { createNodeRevisionStore } from '../packages/kernel/src/node-store.js';
-import { createWitnessAuthority } from '../packages/mcp-server/src/witness-runtime.js';
+import { createWitnessAuthority, createWitnessKernel } from '../packages/mcp-server/src/witness-runtime.js';
 import { createVerifierRunner, resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
 import { checkFlagships, checkHttpIsolation, checkStdio, checkWorkbenchUi, type GateEnvironment } from './v36-gate-entrypoints.js';
 import { fixtureContract, fixtureHtml, writeFixtureTemplate } from './v36-gate-fixtures.js';
+import { legacyState } from './v36-legacy-evidence.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
-const legacy33 = 'D:/gemini库/开物v3.3';
-const legacy35 = 'D:/orca库/开物v3.5/开物v3.5';
-const legacy32File = 'D:/gemini库/开物v3.2代码审查/Scrolltide3DComponents.tsx';
-
-function gitRead(directory: string, args: string[]) {
-  return execFileSync('git', ['--no-optional-locks', '-C', directory, ...args], { maxBuffer: 32 * 1024 * 1024 });
-}
-
-async function legacyState() {
-  function snapshot(directory: string) {
-    return {
-      head: gitRead(directory, ['rev-parse', 'HEAD']).toString('utf8').trim(),
-      status: gitRead(directory, ['status', '--porcelain=v1', '--untracked-files=all', '-z']).toString('utf8'),
-      trackedDiff: sha256Hex(gitRead(directory, ['diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD'])),
-    };
-  }
-  return {
-    v33: snapshot(legacy33),
-    v35: snapshot(legacy35),
-    scrolltide: sha256Hex(await readFile(legacy32File)),
-  };
-}
 
 function runWitnessCli(bundlePath: string, trustRootDir: string) {
   const options = { cwd: repoRoot, env: { ...process.env, KAIWU_TRUST_ROOT_DIR: trustRootDir }, encoding: 'utf8' as const };
@@ -84,7 +59,7 @@ async function main() {
     assert.ok(chromePath, 'Local Chromium executable is required for the Wave 12 gates');
     const trustRootDir = path.join(scratch, 'trust-root');
     const environment: GateEnvironment = { scratch, repoRoot, chromePath, trustRootDir };
-    const kernel = createKernel([createUiuxDomainPack(), createWebDomainPack(), create3dDomainPack(), createKitDomainPack()]);
+    const kernel = createWitnessKernel();
     const authority = createWitnessAuthority(kernel, trustRootDir);
     const verifier = createVerifierRunner();
 
@@ -119,7 +94,7 @@ async function main() {
     }
 
     await runGate('VG-36-02', async () => {
-      assert.equal(kernel.assertIntegrity().totalRules, 17);
+      assert.equal(kernel.assertIntegrity().totalRules, 20);
       const contract = fixtureContract('wave12-no-observation');
       const witness = authority.admit({ contract, observation: null, artifactHash: hashCanonical(contract) });
       requireBlocked(witness);
@@ -130,7 +105,7 @@ async function main() {
       const measured = await measure(unknown, fixtureHtml());
       assert.equal(measured.witness.engineering, 'UNKNOWN');
       requireBlocked(measured.witness);
-      return '17 rules including GN-05. Missing observations and unknown rules both block production';
+      return '20 rules including GN-05 and V-01/02/03. Missing observations and unknown rules both block production';
     });
 
     await runGate('VG-36-03', () => {
@@ -301,7 +276,14 @@ async function main() {
       const manifest = loadTemplateManifestEntries();
       assert.equal(manifest.length, 32);
       assert.equal(manifest[0]?.projectId, 'v34-defined-aurora');
-      assert.ok(manifest.every((entry) => entry.format === 'legacy-html' && entry.witnessFile === null));
+      const veltrix = manifest.find(({ projectId }) => projectId === 'flagship-veltrix-revenue');
+      assert.equal(veltrix?.format, 'v36-dual');
+      assert.equal(veltrix.passedRules, 12);
+      assert.equal(veltrix.totalRules, 12);
+      assert.ok(veltrix.witnessFile === null || veltrix.witnessFile === 'witness.json');
+      const legacy = manifest.filter((entry) => entry.projectId !== veltrix.projectId);
+      assert.equal(legacy.length, 31);
+      assert.ok(legacy.every((entry) => entry.format === 'legacy-html' && entry.witnessFile === null));
       const project = fixtureContract('wave12-hot-refresh');
       const templatesRoot = path.join(scratch, 'hot-templates');
       const dataDir = path.join(scratch, 'hot-store');

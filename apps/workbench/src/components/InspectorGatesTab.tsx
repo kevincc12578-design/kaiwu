@@ -8,10 +8,12 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
 import type {
   AdjudicationTier,
   EngineeringVerdict,
   PolicyId,
+  VisualReviewDecision,
   VisualReviewStatus,
   WitnessV36,
 } from '../lib/api-client.js';
@@ -27,6 +29,12 @@ export interface InspectorGatesTabProps {
   visual: VisualReviewStatus;
   isVerifying: boolean;
   onRunVerify: () => void;
+  visualReview?: {
+    projectId: string;
+    canSubmit: boolean;
+    isSubmitting: boolean;
+    submit: (status: VisualReviewDecision, reviewer: string, notes: string) => void;
+  };
 }
 
 const FALSIFICATION_META: Record<
@@ -74,6 +82,77 @@ function shortHash(value: string | null | undefined, len = 24): string {
   return value.length > len ? `${value.slice(0, len)}…` : value;
 }
 
+const visualRuleLabels = [
+  ['V-01', '构图预算'],
+  ['V-02', '文本对比度'],
+  ['V-03', '裁切与控件可见性'],
+] as const;
+
+function VisualSignoffPanel({
+  visual, witness, canSubmit, isSubmitting, submit,
+}: Omit<NonNullable<InspectorGatesTabProps['visualReview']>, 'projectId'> & {
+  visual: VisualReviewStatus;
+  witness: WitnessV36 | null;
+}) {
+  const [reviewer, setReviewer] = useState('');
+  const [notes, setNotes] = useState('');
+  const review = witness?.visualReview;
+  const disabled = !canSubmit || isSubmitting || !reviewer.trim();
+  const fieldClass = 'w-full rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-bg)] px-2 py-1.5 text-xs text-[var(--kw-ink)]';
+
+  return (
+    <section
+      data-testid="kw-visual-signoff-panel"
+      aria-label="视觉审图签收"
+      aria-busy={isSubmitting}
+      className="p-2.5 rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] space-y-2"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="m-0 text-xs font-semibold">视觉审图签收</h3>
+        <span className={verdictBadgeClass(visual === 'SIGNED_OFF' ? 'PASS' : visual === 'REJECTED' ? 'FAIL' : 'UNKNOWN')}>
+          VIS: {visual}
+        </span>
+      </div>
+      <p className="m-0 text-[11px] leading-relaxed text-[var(--kw-ink-muted)]">
+        工程门禁（ENG）与视觉签收（VIS）彼此独立，视觉签收永不替代工程实测。
+      </p>
+      <ul className="m-0 list-none p-0 text-[11px] divide-y divide-[var(--kw-border)]">
+        {visualRuleLabels.map(([id, label]) => {
+          const rule = witness?.ruleResults.find((item) => item.ruleId === id);
+          return (
+            <li key={id} className="flex items-center justify-between gap-2 py-1" title={rule?.detail}>
+              <span><span className="kw-mono">{id}</span> · {label}</span>
+              <span className={verdictBadgeClass(rule?.verdict ?? 'UNKNOWN')}>{rule?.verdict ?? 'UNKNOWN'}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {review && (
+        <div className="border-t border-[var(--kw-border)] pt-2 text-[11px] text-[var(--kw-ink-muted)] break-words space-y-0.5">
+          <div>{review.reviewer} · <time dateTime={review.reviewedAt}>{new Date(review.reviewedAt).toLocaleString()}</time></div>
+          {review.notes && <p className="m-0 whitespace-pre-wrap">{review.notes}</p>}
+        </div>
+      )}
+      <label className="block space-y-1 text-[11px]">
+        <span>审核人</span>
+        <input className={fieldClass} type="text" name="reviewer" value={reviewer} maxLength={64}
+          disabled={isSubmitting} onChange={(event) => setReviewer(event.target.value)} />
+      </label>
+      <label className="block space-y-1 text-[11px]">
+        <span>审核备注</span>
+        <textarea className={fieldClass} name="notes" value={notes} maxLength={500} rows={2}
+          disabled={isSubmitting} onChange={(event) => setNotes(event.target.value)} />
+      </label>
+      <div className="grid grid-cols-2 gap-1.5">
+        <button type="button" data-testid="kw-visual-signoff-approve" className="kw-btn justify-center" disabled={disabled}
+          onClick={() => submit('SIGNED_OFF', reviewer.trim(), notes.trim())}>签收通过</button>
+        <button type="button" data-testid="kw-visual-signoff-reject" className="kw-btn justify-center" disabled={disabled}
+          onClick={() => submit('REJECTED', reviewer.trim(), notes.trim())}>打回精修</button>
+      </div>
+    </section>
+  );
+}
+
 export function InspectorGatesTab(props: InspectorGatesTabProps) {
   const {
     mode,
@@ -85,6 +164,7 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
     visual,
     isVerifying,
     onRunVerify,
+    visualReview,
   } = props;
 
   const effectivePolicyId = latestWitness?.policyId ?? selectedPolicyId;
@@ -164,6 +244,10 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
           </div>
         )}
       </section>
+
+      {visualReview && (
+        <VisualSignoffPanel key={visualReview.projectId} {...visualReview} visual={visual} witness={latestWitness} />
+      )}
 
       {!latestWitness ? (
         <div className="p-3.5 rounded-[var(--kw-radius-md)] border border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] space-y-2.5">

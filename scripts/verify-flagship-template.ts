@@ -6,17 +6,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright-core';
 import { PolicyIdSchema } from '../packages/core-contracts/src/index.js';
-import { create3dDomainPack } from '../packages/domains/domain-3d/src/index.js';
-import { createKitDomainPack } from '../packages/domains/domain-kit/src/index.js';
-import { createUiuxDomainPack } from '../packages/domains/domain-uiux/src/index.js';
-import { createWebDomainPack } from '../packages/domains/domain-web/src/index.js';
 import { injectFontsLink, resolveFontAsset } from '../packages/fonts/src/index.js';
-import { createKernel } from '../packages/kernel/src/index.js';
-import { createWitnessAuthority } from '../packages/mcp-server/src/witness-runtime.js';
+import { createWitnessAuthority, createWitnessKernel } from '../packages/mcp-server/src/witness-runtime.js';
 import { createVerifierRunner, resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
 import {
   DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries, parseTemplateContract, readTemplateSource, renderV34TemplateVerifiedHtml,
 } from '../apps/workbench/server/v34-templates.js';
+import { buildDualStandalone, collectArtifactProof, requireFullPass } from './dual-artifact-evidence.js';
 
 function resolveChrome(): string {
   const envPath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -41,9 +37,26 @@ async function main() {
   const { projectId } = entry;
   const shotsDir = values['shots-dir'] ? path.resolve(values['shots-dir']) : null;
   const policyId = PolicyIdSchema.parse(values.policy ?? (entry.tier === 'chief_flagship' ? 'flagship_strict_v36' : 'standard_v36'));
+  const contract = parseTemplateContract(entry, readTemplateSource(entry).contractJson);
+  const authority = createWitnessAuthority(createWitnessKernel());
+  if (entry.format === 'v36-dual') {
+    const scratch = await mkdtemp(path.join(tmpdir(), 'kaiwu-verify-dual-'));
+    try {
+      if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
+      const artifact = await buildDualStandalone(contract, scratch);
+      const proof = await collectArtifactProof(authority, contract, artifact, {
+        policyId, executablePath: resolveChrome(), shotsDir: shotsDir ?? undefined,
+      });
+      requireFullPass(proof);
+      console.log(`[VERIFY] ${projectId} · engineering=${proof.witness.engineering} · visual=${proof.witness.visual} · offline=true`);
+      if (shotsDir) console.log(`[SHOTS] Saved ${proof.observation.visualShots?.length ?? 0} inspection screenshots to ${shotsDir}`);
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+    return;
+  }
   const htmlPath = path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'template.html');
   const rawHtml = fs.readFileSync(htmlPath, 'utf8');
-  const contract = parseTemplateContract(entry, readTemplateSource(entry).contractJson);
   const tokenSections = ['surface', 'typography', 'layout', 'motion', 'spatial3d', 'narrative'] as const;
   const cssTokenCount = tokenSections.flatMap((k) => Object.values(contract.atoms[k])).filter((a) => a.cssVar).length;
 
@@ -74,12 +87,6 @@ async function main() {
   const tempArtifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-tpl-${projectId}-`));
   try {
     fs.writeFileSync(path.join(tempArtifactDir, 'index.html'), htmlForVerify, 'utf8');
-    const authority = createWitnessAuthority(createKernel([
-      createUiuxDomainPack(),
-      createWebDomainPack(),
-      create3dDomainPack(),
-      createKitDomainPack(),
-    ]));
     const verifier = createVerifierRunner();
     const observation = await verifier.runIsolated({
       contract,
