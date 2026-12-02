@@ -56,7 +56,7 @@ kaiwu/
 │   ├── theme-engine/       # 零特判主题引擎、语义令牌映射与作用域 CSS 合成
 │   ├── layout-engine/      # 零特判布局引擎、容器断点与 FLIP 过渡测量
 │   ├── fonts/              # 离线 WOFF2 字体内联管线（零外网 CDN 依赖）
-│   ├── registry/           # 43 枚活体组件与艺术指导 Recipes
+│   ├── registry/           # 51 枚活体组件（含 32 枚自包含壳层）与艺术指导 Recipes
 │   ├── compiler/           # 双轨编译器（react-source + single-file-html）与 AST 样式审计
 │   ├── verifier/           # 隔离 Chromium 真机探针、五态实拍、Ed25519 Witness 签发与离线验签
 │   └── mcp-server/         # kaiwu-mcp：10 项 Stdio 工具服务，面向 AI Agent 闭环协同
@@ -71,9 +71,9 @@ kaiwu/
 
 ## 资产全景
 
-### 1. 24 套全语义 `v36-dual` 双轨旗舰
+### 1. 32 / 32 套 `v36-dual` 双轨全语义旗舰
 
-工作台内置 **32 套单源模板**，全部校验 EU 层级连续性与可读展示名。**24 套 `v36-dual`** 包括首席旗舰 `v34-defined-aurora`、9 套原创旗舰、5 套经典旗舰和 Phase B 的 9 套工作台与 HUD。其余 8 套使用 `legacy-html`。发布门禁要求每套双轨旗舰达到 **100/100** 语义健康分，并逐一核验独立 React 与单文件 HTML 的 **Tier 2 Ed25519 Witness**。
+工作台内置的 **32 套单源模板**均从各自的 EU 契约导出独立 React 源码与离线单文件 HTML，`HTML-only` 模板数为 0。清单首位为 `v34-defined-aurora`。发布门禁逐套检查 EU 层级连续性与展示名，要求语义健康分达到 **100/100**，并核验两种产物各自的 **Tier 2 Ed25519 Witness**。
 
 | 旗舰 ID | 名称 | 壳层组件包 | 主分支 | 规则门禁 | EU / Tokens | 特色能力 |
 | --- | --- | --- | --- | :---: | :---: | --- |
@@ -101,8 +101,16 @@ kaiwu/
 | `v34-raycast-cmd` | Raycast 命令面板 | `@kaiwu/raycast-command-hud` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 命令搜索、背光键帽矩阵与快捷键绑定 |
 | `v34-nothing-dot` | Nothing OS 点阵控制台 | `@kaiwu/nothing-dot-hud` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 点阵时钟、分区灯环与硬件诊断 |
 | `v34-rauno-craft` | Rauno 微交互实验台 | `@kaiwu/rauno-craft-lab` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 径向菜单、精度时间尺与弹簧曲线 |
+| `v34-amie-collab` | Amie 会议与日程协作台 | `@kaiwu/amie-collab-workspace` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 会议转写高亮、日程筛选与新建时间块 |
+| `v34-weeksync-paper` | WeekSync 纸感排班台 | `@kaiwu/weeksync-paper-workspace` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 成员周排班、工时负荷与项目筛选 |
+| `v34-daylight-eink` | Daylight 墨水屏工作台 | `@kaiwu/daylight-eink-workspace` | `APP_WORKBENCH` | `12 / 12` | `22 / 20` | 琥珀背光调节、批注阅读器与专注计时 |
+| `v34-knob-hardware` | KNOB 机械键盘发布站 | `@kaiwu/knob-hardware-showcase` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 可按压键帽、亮度与速度旋钮、预购弹窗 |
+| `v34-nogood-brutal` | NoGood 网格作品站 | `@kaiwu/nogood-brutal-site` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 作品与商店导航、电台开关与购物车 |
+| `v34-data-charts-12` | One Dataset 十二幅动态图谱 | `@kaiwu/data-charts-gallery` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 12 种图表形态切换、图表家族筛选与规格检查 |
+| `v34-live-activities` | Live Activities 灵动微件墙 | `@kaiwu/live-activities-wall` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 15 枚 OLED 微件、景深聚焦与规格检查 |
+| `fluxbeam-kinetix` | FluxBeam 暗金光路 | `@kaiwu/fluxbeam-kinetix-workspace` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 中文设备会话、消息与文件切换、会话链接书架 |
 
-### 2. 43 枚活体组件（`@kaiwu/registry`）
+### 2. 51 枚活体组件（`@kaiwu/registry`）
 
 | 分类 | 组件 ID |
 | --- | --- |
@@ -111,12 +119,13 @@ kaiwu/
 | **叙事区块（`narrative-blocks`）** | `@kaiwu/scroll-story-hero`、`@kaiwu/bento-reveal-grid` |
 | **完整工作台与画廊壳层（`shell-patterns`）** | `@kaiwu/adaptive-workbench-shell`、`@kaiwu/veltrix-revenue-dashboard`、`@kaiwu/dependency-gantt-board`、`@kaiwu/talmo-studio-workspace`、`@kaiwu/edith-swarm-monitor`、`@kaiwu/kinetic-loaders-gallery`、`@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace`、`@kaiwu/atelier-os-workspace`、`@kaiwu/kinetix-compute-studio`、`@kaiwu/scrolltide-tactile-studio`、`@kaiwu/ui-moments-matrix` |
 | **Phase B 工作台与 HUD 壳层（`shell-patterns`）** | `@kaiwu/linear-issue-workspace`、`@kaiwu/screen-studio-editor`、`@kaiwu/family-wallet-workspace`、`@kaiwu/poolsuite-retro-desktop`、`@kaiwu/axiom-telemetry-hud`、`@kaiwu/resend-dev-console`、`@kaiwu/raycast-command-hud`、`@kaiwu/nothing-dot-hud`、`@kaiwu/rauno-craft-lab` |
+| **Phase C 协作工作台与品牌、图表、微件壳层（`shell-patterns`）** | `@kaiwu/amie-collab-workspace`、`@kaiwu/weeksync-paper-workspace`、`@kaiwu/daylight-eink-workspace`、`@kaiwu/knob-hardware-showcase`、`@kaiwu/nogood-brutal-site`、`@kaiwu/fluxbeam-kinetix-workspace`、`@kaiwu/data-charts-gallery`、`@kaiwu/live-activities-wall` |
 
 ### 3. `kaiwu-mcp` 10 项 Stdio 工具
 
 | 工具名称 | 核心职责 |
 | --- | --- |
-| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 43 枚组件与艺术指导 Recipes |
+| `kaiwu_registry_search` | 按类别、空间级别或关键词检索 51 枚组件与艺术指导 Recipes |
 | `kaiwu_templates_list` | 按格式（`v36-dual` 等）、档次、主分支或关键词查询 32 套单源模板 |
 | `kaiwu_project_inspect` | 读取项目当前修订、锁区状态、最新 Witness、验签结果与写域权限 |
 | `kaiwu_contract_lift` | 基于 manifest 与草稿契约执行提升，输出覆盖率、激活规则与未满足义务 |
@@ -161,15 +170,15 @@ pnpm test                       # 全仓 Vitest 单元测试
 pnpm check:arch                 # 19 项架构守卫，含 32 套模板 EU 连续性与 0 裸 ID 展示名
 
 # 语义审计、Witness 签发与性能基准
-pnpm audit:semantics            # 审计 24 套 v36-dual 旗舰语义完整度（目标 100/100）
-pnpm sign:manifest              # 为 24 套旗舰的两个产物签发并离线核验 Ed25519 Witness
+pnpm audit:semantics            # 审计 32 套 v36-dual 旗舰语义完整度（目标 100/100）
+pnpm sign:manifest              # 为 32 套旗舰的两个产物签发并离线核验 Ed25519 Witness
 pnpm sign:manifest --project v34-defined-aurora,flagship-kevin-fde  # 仅签发列出的旗舰
 pnpm verify:template <id>       # 单项目真机验真（可附加 --shots-dir <dir> 导出五态实拍）
 pnpm verify:witness <path>      # 离线校验证据链 Witness 签名
-pnpm bench:dual                 # 24 套旗舰共享一次运行 ID，Chromium 每批最多测 8 套
+pnpm bench:dual                 # 32 套旗舰共享一次运行 ID，Chromium 每批最多测 8 套
 
 # 全套端到端集成门禁
-pnpm verify:gate                # Rebirth 主门禁（20 项，含 24 套旗舰的语义、基准与五态实拍）
+pnpm verify:gate                # Rebirth 主门禁（20 项，含 32 套旗舰的语义、基准与五态实拍）
 pnpm verify:gate:mcp            # kaiwu-mcp 10 工具 Stdio 协议与锁区熔断门禁
 pnpm verify:gate:p2             # Phase 2 独立引擎与 3D 预算门禁
 pnpm verify:gate:w34            # Wave 3-4 双轨导出与工作台门禁
@@ -204,4 +213,5 @@ pnpm bump:version <new-version> --sync
 - **Phase 3（`3.6.0-phase3` 全语义旗舰重生与 EU 层级治理）**。冻结统一 EU 语义本体与内容直驱机制，升格 Edith、Quadrupole 与 Kinetic Loaders 三套旗舰，覆盖全仓 32 套模板的 L0–L5 连续性与存量工作台迁移。
 - **Batch 2**。Code XR、Haven Admin 与 Refract CRM 共用折光玻璃侧栏原语，以独立 L4 节点绑定全部 26 个侧栏路由。左侧骨架以六档语义色显示 EU 层级，架构守卫统一校验 32 套模板的展示名。
 - **Phase A** 增加 7 套双轨旗舰与 7 个自包含壳层。首席旗舰按 `flagship_strict_v36` 核验 18 条规则。
-- **Phase B** 将 9 套工作台与 HUD 升格为双轨旗舰，各验 12 条规则。离线验签、同批性能基准和五态实拍覆盖全部 24 套旗舰。
+- **Phase B** 将 9 套工作台与 HUD 升格为双轨旗舰，各验 12 条规则。
+- **Phase C** 将最后 8 套模板接入双轨导出。4 套工作台各验 12 条规则，4 套叙事站各验 14 条规则。32 份历史 HTML 按 LF 规范化后的 SHA-256 冻结，用于原版对照。
