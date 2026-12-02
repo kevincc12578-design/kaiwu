@@ -1,123 +1,290 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-axiom-hud",
-  "revision": "v34-0001",
-  "title": "v3.4 · Axiom 极暗数据 HUD 与 APL 终端",
+  "revision": "v36-0001",
+  "title": "Axiom 遥测查询工作台",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_ax_workspace",
+  "flagshipSemantics": {
+    "domain": "结构化事件查询与服务可观测性",
+    "audience": "平台工程师、值班人员与应用开发者",
+    "narrativeArc": [
+      "编辑遥测事件条件并在指定时间窗执行 APL 查询。",
+      "从时间桶和扫描计数定位异常，再过滤服务并导出匹配的事件。"
+    ],
+    "artDirectionThesis": "在暗色坐标纸上用刻度、细线和单一橙色标出时间分布、查询状态与异常事件。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 6,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ax_views",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "telemetry_view_navigation"
+      },
+      {
+        "slotEuId": "eu_L3_ax_scanned",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "scanned_event_count"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_ax_workspace",
-      "name": "Axiom 极暗数据 HUD 与 APL 终端",
+      "name": "遥测查询工作台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_ax_skip_entry",
+        "eu_L1_ax_topbar",
         "eu_L1_ax_stage",
-        "eu_L3_ax_query_dialog"
+        "eu_L1_ax_dialog",
+        "eu_L1_ax_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-ax-container-w",
-        "atom-ax-font-body",
-        "atom-ax-font-code",
-        "atom-ax-font-h1",
-        "atom-ax-ink",
-        "atom-ax-muted",
-        "atom-ax-orange",
-        "atom-ax-void",
-        "ev-v34-source"
+        "ax.canvas",
+        "ax.ink",
+        "ax.font-body",
+        "ax.maxw",
+        "ax.gutter",
+        "ax.evidence.master",
+        "ax.evidence.legacy"
       ],
+      "contentBrief": {
+        "intent": "汇集遥测查询、事件分析与服务级日志。",
+        "domainEntities": [
+          "遥测查询工作台",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ax.workspace"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/axiom-telemetry-hud",
+        "versionRange": "^3.6.0",
+        "variant": "console",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "void-ember",
+          "layout": "console"
         }
-      ]
+      }
     },
     {
-      "id": "eu_L3_ax_skip_entry",
-      "name": "跳至 APL 查询台",
+      "id": "eu_L1_ax_topbar",
+      "name": "工作台顶栏",
       "level": "L1",
       "parentId": "eu_L0_ax_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
+      "childrenIds": [
+        "eu_L2_ax_views",
+        "eu_L2_ax_appearance",
+        "eu_L2_ax_token_trigger"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ax.panel",
+        "ax.line"
+      ],
+      "contentBrief": {
+        "intent": "提供工作区导航、外观设置与令牌入口。",
+        "domainEntities": [
+          "工作台顶栏",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.topbar"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ax_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_views",
+      "name": "遥测视图切换栏",
+      "level": "L2",
+      "parentId": "eu_L1_ax_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.raised",
+        "ax.signal",
+        "ax.muted"
+      ],
+      "contentBrief": {
+        "intent": "切换查询、事件流、仪表板、监控和数据集。",
+        "domainEntities": [
+          "遥测视图切换栏",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.views"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_appearance",
+      "name": "终端外观设置",
+      "level": "L2",
+      "parentId": "eu_L1_ax_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.radius",
+        "ax.ease"
+      ],
+      "contentBrief": {
+        "intent": "选择终端色板、明暗模式与主区布局。",
+        "domainEntities": [
+          "终端外观设置",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.appearance"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_token_trigger",
+      "name": "工作区令牌入口",
+      "level": "L2",
+      "parentId": "eu_L1_ax_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.tint",
+        "ax.ink"
+      ],
+      "contentBrief": {
+        "intent": "打开遥测工作区的令牌配置。",
+        "domainEntities": [
+          "工作区令牌入口",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.token_trigger"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -127,35 +294,48 @@
     },
     {
       "id": "eu_L1_ax_stage",
-      "name": "遥测终端主舞台",
+      "name": "终端主舞台",
       "level": "L1",
       "parentId": "eu_L0_ax_workspace",
       "childrenIds": [
-        "eu_L3_ax_hero_deck",
-        "eu_L3_ax_query_hud"
+        "eu_L2_ax_overview",
+        "eu_L2_ax_query_hud",
+        "eu_L2_ax_distribution",
+        "eu_L2_ax_events"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
-      "templateSlot": null,
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ax.gap",
+        "ax.ease"
+      ],
+      "contentBrief": {
+        "intent": "在查询控制台、事件流和紧凑布局间重排结果。",
+        "domainEntities": [
+          "终端主舞台",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.stage"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_ax_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -164,35 +344,97 @@
       "assertions": []
     },
     {
-      "id": "eu_L3_ax_hero_deck",
-      "name": "平台首屏宣言区",
+      "id": "eu_L2_ax_overview",
+      "name": "遥测工作区摘要",
+      "level": "L2",
+      "parentId": "eu_L1_ax_stage",
+      "childrenIds": [],
+      "nodeKind": "narrative.hero",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.font-display",
+        "ax.narrative.hero_title",
+        "ax.narrative.hero_lead"
+      ],
+      "contentBrief": {
+        "intent": "介绍数据平台与所选的遥测工作视图。",
+        "domainEntities": [
+          "遥测工作区摘要",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "ax.overview"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_query_hud",
+      "name": "遥测查询控制区",
       "level": "L2",
       "parentId": "eu_L1_ax_stage",
       "childrenIds": [
-        "eu_L4_ax_cta_bar"
+        "eu_L3_ax_apl_editor",
+        "eu_L3_ax_query_controls"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ax.panel",
+        "ax.line",
+        "ax.evidence.master",
+        "ax.evidence.legacy"
+      ],
+      "contentBrief": {
+        "intent": "组织语句编辑、构建条件、时间窗和执行动作。",
+        "domainEntities": [
+          "遥测查询控制区",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ax.query_hud",
+        "lockRationale": "锁定查询编辑与执行控件的同区关系，保持输入及运行状态连续。"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_ax_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -201,143 +443,50 @@
       "assertions": []
     },
     {
-      "id": "eu_L4_ax_cta_bar",
-      "name": "Axiom navigation",
+      "id": "eu_L3_ax_apl_editor",
+      "name": "带行号的 APL 编辑器",
       "level": "L3",
-      "parentId": "eu_L3_ax_hero_deck",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/axiom_hud_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ax_query_hud",
-      "name": "APL 遥测查询 HUD",
-      "level": "L2",
-      "parentId": "eu_L1_ax_stage",
+      "parentId": "eu_L2_ax_query_hud",
       "childrenIds": [
-        "eu_L4_ax_apl_editor",
-        "eu_L3_ax_results_array"
+        "eu_L4_ax_query_input"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.inspector_panel",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/axiom_hud_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_ax_apl_editor",
-      "name": "APL 查询语句编辑器",
-      "level": "L3",
-      "parentId": "eu_L3_ax_query_hud",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/axiom_hud_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_ax_results_array",
-      "name": "事件分布结果区",
-      "level": "L3",
-      "parentId": "eu_L3_ax_query_hud",
-      "childrenIds": [
-        "eu_L4_ax_filter_export"
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ax.raised",
+        "ax.muted",
+        "ax.font-mono",
+        "ax.evidence.master",
+        "ax.evidence.legacy"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "contentBrief": {
+        "intent": "逐行编辑 APL 并同步显示行号。",
+        "domainEntities": [
+          "带行号的 APL 编辑器",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ax.apl_editor",
+        "lockRationale": "保留可编辑文本和对应行号，保证语句及选择区可读。"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ax_query_hud"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -346,33 +495,44 @@
       "assertions": []
     },
     {
-      "id": "eu_L4_ax_filter_export",
-      "name": "结果筛选与导出栏",
+      "id": "eu_L4_ax_query_input",
+      "name": "查询语句输入框",
       "level": "L4",
-      "parentId": "eu_L3_ax_results_array",
+      "parentId": "eu_L3_ax_apl_editor",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.search",
+      "role": "textbox",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ax.ink",
+        "ax.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "接收查询管道和键盘执行命令。",
+        "domainEntities": [
+          "查询语句输入框",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.query_input"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_ax_apl_editor"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -381,33 +541,469 @@
       "assertions": []
     },
     {
-      "id": "eu_L3_ax_query_dialog",
-      "name": "Provision Axiom Workspace",
-      "level": "L1",
-      "parentId": "eu_L0_ax_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "id": "eu_L3_ax_query_controls",
+      "name": "执行与时间窗控制",
+      "level": "L3",
+      "parentId": "eu_L2_ax_query_hud",
+      "childrenIds": [
+        "eu_L4_ax_run"
+      ],
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "ax.raised",
+        "ax.line"
+      ],
+      "contentBrief": {
+        "intent": "选择采样时段并切换语句与构建器。",
+        "domainEntities": [
+          "执行与时间窗控制",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.query_controls"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/axiom_hud_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_ax_query_hud"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ax_run",
+      "name": "运行查询按钮",
+      "level": "L4",
+      "parentId": "eu_L3_ax_query_controls",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.accent",
+        "ax.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "重新扫描当前采样时间窗并提交筛选语句。",
+        "domainEntities": [
+          "运行查询按钮",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.run"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ax_query_controls"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_distribution",
+      "name": "事件分布与扫描指标",
+      "level": "L2",
+      "parentId": "eu_L1_ax_stage",
+      "childrenIds": [
+        "eu_L3_ax_buckets",
+        "eu_L3_ax_scanned"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.panel",
+        "ax.radius"
+      ],
+      "contentBrief": {
+        "intent": "显示查询结果的时间分布与扫描事件总量。",
+        "domainEntities": [
+          "事件分布与扫描指标",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.distribution"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ax_buckets",
+      "name": "十六桶时间直方图",
+      "level": "L3",
+      "parentId": "eu_L2_ax_distribution",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "figure",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.accent",
+        "ax.tint",
+        "ax.signal"
+      ],
+      "contentBrief": {
+        "intent": "统计每个时间桶中命中查询的事件数。",
+        "domainEntities": [
+          "十六桶时间直方图",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.buckets"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ax_distribution"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ax_scanned",
+      "name": "事件扫描数滚轮",
+      "level": "L3",
+      "parentId": "eu_L2_ax_distribution",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.ink",
+        "ax.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "读取指定时间窗内实际扫描的事件记录数。",
+        "domainEntities": [
+          "事件扫描数滚轮",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.scanned"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ax_distribution"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ax_events",
+      "name": "遥测事件结果区",
+      "level": "L2",
+      "parentId": "eu_L1_ax_stage",
+      "childrenIds": [
+        "eu_L3_ax_filters",
+        "eu_L3_ax_log_table"
+      ],
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.panel",
+        "ax.line"
+      ],
+      "contentBrief": {
+        "intent": "按服务选择查看和导出六列事件明细。",
+        "domainEntities": [
+          "遥测事件结果区",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.events"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ax_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ax_filters",
+      "name": "服务筛选与导出",
+      "level": "L3",
+      "parentId": "eu_L2_ax_events",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.muted",
+        "ax.signal"
+      ],
+      "contentBrief": {
+        "intent": "将命中查询的记录按服务过滤并导出。",
+        "domainEntities": [
+          "服务筛选与导出",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ax.filters"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ax_events"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ax_log_table",
+      "name": "六列事件明细",
+      "level": "L3",
+      "parentId": "eu_L2_ax_events",
+      "childrenIds": [],
+      "nodeKind": "workbench.report_panel",
+      "role": "table",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.good",
+        "ax.warn",
+        "ax.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "读取时间、服务、原因、状态、耗时与追踪标识。",
+        "domainEntities": [
+          "六列事件明细",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.log_table"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ax_events"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ax_dialog",
+      "name": "配置工作区令牌",
+      "level": "L1",
+      "parentId": "eu_L0_ax_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.panel",
+        "ax.ink",
+        "ax.radius"
+      ],
+      "contentBrief": {
+        "intent": "生成指定标签和范围的工作区令牌。",
+        "domainEntities": [
+          "配置工作区令牌",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.dialog"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ax_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ax_toast",
+      "name": "查询执行回执",
+      "level": "L1",
+      "parentId": "eu_L0_ax_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ax.accent",
+        "ax.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "播报扫描结果、导出记录数和凭证操作。",
+        "domainEntities": [
+          "查询执行回执",
+          "结构化事件查询与服务可观测性"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ax.toast"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ax_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
             "UI-04"
           ],
           "baseSnapshotRev": "v34-0001"
@@ -416,14 +1012,133 @@
       "assertions": []
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-ax-run",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ax_run",
+      "targetEuId": "eu_L2_ax_distribution",
+      "label": "提交当前 APL 并重新计算事件分布。",
+      "evidenceRef": "ax.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ax-run",
+            "action": "click",
+            "expectAttr": "data-run",
+            "expectAttrValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ax-builder",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_ax_query_controls",
+      "targetEuId": "eu_L3_ax_apl_editor",
+      "label": "根据服务和状态条件构建查询。",
+      "evidenceRef": "ax.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ax-builder",
+            "action": "click",
+            "expectAttr": "data-mode",
+            "expectAttrValue": "builder"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ax-service",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_ax_filters",
+      "targetEuId": "eu_L3_ax_log_table",
+      "label": "仅显示边缘代理服务的遥测。",
+      "evidenceRef": "ax.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ax-filter-edge-proxy",
+            "action": "click",
+            "expectAttr": "data-service",
+            "expectAttrValue": "edge-proxy",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ax-open",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ax_token_trigger",
+      "targetEuId": "eu_L1_ax_dialog",
+      "label": "点击入口打开对应的系统对话框。",
+      "evidenceRef": "ax.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ax-token-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ax-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ax_dialog",
+      "targetEuId": "eu_L2_ax_token_trigger",
+      "label": "按 Escape 关闭弹窗并将焦点归还原入口。",
+      "evidenceRef": "ax.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ax-token-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ax-token-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ax-token-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-ax-container-w": {
-        "atomId": "atom-ax-container-w",
-        "name": "--ax-container-w",
-        "cssVar": "--ax-container-w",
-        "value": "1240px",
+      "ax.canvas": {
+        "atomId": "ax.canvas",
+        "name": "桌面底色",
+        "cssVar": "--ax-canvas",
+        "value": {
+          "void-ember": {
+            "light": "#f5f2ed",
+            "dark": "#080a0d"
+          },
+          "cobalt-trace": {
+            "light": "#edf2f9",
+            "dark": "#070d17"
+          },
+          "paper-console": {
+            "light": "#eeeae3",
+            "dark": "#1e1c19"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_ax_workspace"
@@ -433,152 +1148,487 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-font-body": {
-        "atomId": "atom-ax-font-body",
-        "name": "--ax-font-body",
-        "cssVar": "--ax-font-body",
-        "value": "13.5px",
+      "ax.panel": {
+        "atomId": "ax.panel",
+        "name": "主面板底色",
+        "cssVar": "--ax-panel",
+        "value": {
+          "void-ember": {
+            "light": "#fffdf9",
+            "dark": "#101318"
+          },
+          "cobalt-trace": {
+            "light": "#fafdff",
+            "dark": "#0e1827"
+          },
+          "paper-console": {
+            "light": "#fffdf7",
+            "dark": "#292620"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L1_ax_topbar",
+          "eu_L2_ax_query_hud",
+          "eu_L2_ax_distribution",
+          "eu_L2_ax_events",
+          "eu_L1_ax_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-font-code": {
-        "atomId": "atom-ax-font-code",
-        "name": "--ax-font-code",
-        "cssVar": "--ax-font-code",
-        "value": "13px",
+      "ax.raised": {
+        "atomId": "ax.raised",
+        "name": "次级面板底色",
+        "cssVar": "--ax-raised",
+        "value": {
+          "void-ember": {
+            "light": "#eee9e3",
+            "dark": "#181c22"
+          },
+          "cobalt-trace": {
+            "light": "#e4ebf6",
+            "dark": "#172537"
+          },
+          "paper-console": {
+            "light": "#e8e1d5",
+            "dark": "#332f28"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L2_ax_views",
+          "eu_L3_ax_apl_editor",
+          "eu_L3_ax_query_controls"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-font-h1": {
-        "atomId": "atom-ax-font-h1",
-        "name": "--ax-font-h1",
-        "cssVar": "--ax-font-h1",
-        "value": "clamp(34px, 4vw, 54px)",
+      "ax.line": {
+        "atomId": "ax.line",
+        "name": "边框与网格",
+        "cssVar": "--ax-line",
+        "value": {
+          "void-ember": {
+            "light": "#cac4bb",
+            "dark": "#343a44"
+          },
+          "cobalt-trace": {
+            "light": "#b5c3d9",
+            "dark": "#33475f"
+          },
+          "paper-console": {
+            "light": "#aea79c",
+            "dark": "#514c42"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L1_ax_topbar",
+          "eu_L2_ax_query_hud",
+          "eu_L3_ax_query_controls",
+          "eu_L2_ax_events"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-ink": {
-        "atomId": "atom-ax-ink",
-        "name": "--ax-ink",
+      "ax.ink": {
+        "atomId": "ax.ink",
+        "name": "正文字色",
         "cssVar": "--ax-ink",
-        "value": "#f3f4f6",
+        "value": {
+          "void-ember": {
+            "light": "#171a20",
+            "dark": "#f3f4f5"
+          },
+          "cobalt-trace": {
+            "light": "#14243a",
+            "dark": "#edf4ff"
+          },
+          "paper-console": {
+            "light": "#29241e",
+            "dark": "#fbf6e9"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L0_ax_workspace",
+          "eu_L2_ax_token_trigger",
+          "eu_L4_ax_query_input",
+          "eu_L3_ax_scanned",
+          "eu_L1_ax_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-muted": {
-        "atomId": "atom-ax-muted",
-        "name": "--ax-muted",
+      "ax.muted": {
+        "atomId": "ax.muted",
+        "name": "次要文字",
         "cssVar": "--ax-muted",
-        "value": "#8b94a3",
+        "value": {
+          "void-ember": {
+            "light": "#49505a",
+            "dark": "#8b94a3"
+          },
+          "cobalt-trace": {
+            "light": "#42546d",
+            "dark": "#afc3df"
+          },
+          "paper-console": {
+            "light": "#534c41",
+            "dark": "#d3c9b5"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_views",
+          "eu_L3_ax_apl_editor",
+          "eu_L3_ax_filters"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.accent": {
+        "atomId": "ax.accent",
+        "name": "主操作底色",
+        "cssVar": "--ax-accent",
+        "value": {
+          "void-ember": {
+            "light": "#a33b12",
+            "dark": "#e8642c"
+          },
+          "cobalt-trace": {
+            "light": "#244da8",
+            "dark": "#83aaff"
+          },
+          "paper-console": {
+            "light": "#46382b",
+            "dark": "#d9b68d"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ax_run",
+          "eu_L3_ax_buckets",
+          "eu_L1_ax_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.accent-ink": {
+        "atomId": "ax.accent-ink",
+        "name": "主操作文字",
+        "cssVar": "--ax-accent-ink",
+        "value": {
+          "void-ember": {
+            "light": "#ffffff",
+            "dark": "#050608"
+          },
+          "cobalt-trace": {
+            "light": "#ffffff",
+            "dark": "#081322"
+          },
+          "paper-console": {
+            "light": "#ffffff",
+            "dark": "#1b1713"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ax_run",
+          "eu_L1_ax_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.tint": {
+        "atomId": "ax.tint",
+        "name": "分区衬色",
+        "cssVar": "--ax-tint",
+        "value": {
+          "void-ember": {
+            "light": "#ead6c8",
+            "dark": "#402a20"
+          },
+          "cobalt-trace": {
+            "light": "#ceddf5",
+            "dark": "#273f65"
+          },
+          "paper-console": {
+            "light": "#d8c9b7",
+            "dark": "#443a2c"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_token_trigger",
+          "eu_L3_ax_buckets"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.signal": {
+        "atomId": "ax.signal",
+        "name": "序列标记",
+        "cssVar": "--ax-signal",
+        "value": {
+          "void-ember": {
+            "light": "#923600",
+            "dark": "#ffac7b"
+          },
+          "cobalt-trace": {
+            "light": "#204d9a",
+            "dark": "#a6c1ff"
+          },
+          "paper-console": {
+            "light": "#71421d",
+            "dark": "#edc79b"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_views",
+          "eu_L3_ax_buckets",
+          "eu_L3_ax_filters"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.good": {
+        "atomId": "ax.good",
+        "name": "完成状态色",
+        "cssVar": "--ax-good",
+        "value": {
+          "void-ember": {
+            "light": "#005b49",
+            "dark": "#91d7ab"
+          },
+          "cobalt-trace": {
+            "light": "#1a5b56",
+            "dark": "#8be4cf"
+          },
+          "paper-console": {
+            "light": "#31583d",
+            "dark": "#b2d4aa"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ax_log_table"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.warn": {
+        "atomId": "ax.warn",
+        "name": "异常状态色",
+        "cssVar": "--ax-warn",
+        "value": {
+          "void-ember": {
+            "light": "#783031",
+            "dark": "#ffad9b"
+          },
+          "cobalt-trace": {
+            "light": "#6f3d4d",
+            "dark": "#ffb49c"
+          },
+          "paper-console": {
+            "light": "#8a3830",
+            "dark": "#f3af97"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ax_log_table"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "ax.font-body": {
+        "atomId": "ax.font-body",
+        "name": "正文字族",
+        "cssVar": "--ax-font-body",
+        "value": "Inter, \"Segoe UI\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_ax_workspace"
@@ -588,79 +1638,257 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.font-mono": {
+        "atomId": "ax.font-mono",
+        "name": "数据等宽字族",
+        "cssVar": "--ax-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ax_apl_editor",
+          "eu_L4_ax_query_input",
+          "eu_L3_ax_scanned",
+          "eu_L3_ax_log_table"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.font-display": {
+        "atomId": "ax.font-display",
+        "name": "标题字族",
+        "cssVar": "--ax-font-display",
+        "value": "Inter, \"Segoe UI\", system-ui, sans-serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_overview"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ax.maxw": {
+        "atomId": "ax.maxw",
+        "name": "阅读区最大宽度",
+        "cssVar": "--ax-maxw",
+        "value": "1344px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ax_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.gap": {
+        "atomId": "ax.gap",
+        "name": "工作区间距",
+        "cssVar": "--ax-gap",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ax_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.radius": {
+        "atomId": "ax.radius",
+        "name": "控件圆角",
+        "cssVar": "--ax-radius",
+        "value": "5px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_appearance",
+          "eu_L2_ax_distribution",
+          "eu_L1_ax_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ax.gutter": {
+        "atomId": "ax.gutter",
+        "name": "舞台边距",
+        "cssVar": "--ax-gutter",
+        "value": "clamp(12px, 3vw, 46px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ax_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ax.ease": {
+        "atomId": "ax.ease",
+        "name": "布局缓动曲线",
+        "cssVar": "--ax-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_appearance",
+          "eu_L1_ax_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ax.narrative.hero_title": {
+        "atomId": "ax.narrative.hero_title",
+        "name": "工作区标题",
+        "cssVar": null,
+        "value": "The modern machine data platform.",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ax_overview"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
               "UI-04"
             ],
             "baseSnapshotRev": "v34-0001"
           }
         }
       },
-      "atom-ax-orange": {
-        "atomId": "atom-ax-orange",
-        "name": "--ax-orange",
-        "cssVar": "--ax-orange",
-        "value": "#e8642c",
+      "ax.narrative.hero_lead": {
+        "atomId": "ax.narrative.hero_lead",
+        "name": "工作区简介",
+        "cssVar": null,
+        "value": "Query structured events, trace service errors and inspect every matching record.",
         "unit": null,
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L2_ax_overview"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/axiom_hud_web"
+              "packages/registry/src/components/axiom-telemetry-hud/axiom-data.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-ax-void": {
-        "atomId": "atom-ax-void",
-        "name": "--ax-void",
-        "cssVar": "--ax-void",
-        "value": "#050608",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_ax_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/axiom_hud_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
               "UI-04"
             ],
             "baseSnapshotRev": "v34-0001"
@@ -668,19 +1896,27 @@
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
     "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/axiom_hud_web",
+      "ax.evidence.master": {
+        "atomId": "ax.evidence.master",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
         "kind": "manifest_anchor",
-        "digest": "sha256:v34-axiom_hud_web",
+        "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
         "usedBy": [
-          "eu_L0_ax_workspace"
+          "eu_L0_ax_workspace",
+          "eu_L2_ax_query_hud",
+          "eu_L3_ax_apl_editor"
+        ]
+      },
+      "ax.evidence.legacy": {
+        "atomId": "ax.evidence.legacy",
+        "sourceRef": "apps/workbench/templates/v34/v34-axiom-hud/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:bd112009d4b83fa3256b4388076b91577f69a609008a7c37853d0d7cceca0eed",
+        "usedBy": [
+          "eu_L0_ax_workspace",
+          "eu_L2_ax_query_hud",
+          "eu_L3_ax_apl_editor"
         ]
       }
     }
