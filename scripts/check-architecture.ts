@@ -3,6 +3,8 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
+import { checkVersionConsistency } from './bump-version.js';
+import { expectedMcpToolNames } from './mcp-tool-contract.js';
 import { assertTemplateAgnostic } from './template-agnostic.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -71,8 +73,34 @@ async function checkEnginesTemplateAgnostic() {
   console.log('[PASS] Theme and layout engines contain no template identifiers');
 }
 
+async function checkVersionAndBuiltinSkill() {
+  const version = checkVersionConsistency(repoRoot);
+  const files = [
+    'SKILL.md', 'references/spatial-flagship-sop.md', 'references/cli-and-rules.md',
+  ];
+  const contents = await Promise.all(files.map((file) => readFile(path.join(repoRoot, 'skills', 'kaiwu-workbench', file), 'utf8')));
+  for (const [index, file] of files.entries()) {
+    assert.ok(contents[index]?.trim(), `Built-in skill file is empty: ${file}`);
+  }
+  for (const marker of ['4360', '4361', 'kaiwu-mcp']) {
+    assert.ok(contents[0]?.includes(marker), `SKILL.md is missing ${marker}`);
+  }
+  const mismatches = version.mismatches.map(({ file, actual, expected }) => `${file}: ${actual ?? '(missing)'} (expected ${expected})`);
+  assert.ok(version.ok, `Version drift:\n${mismatches.join('\n')}`);
+  console.log(`[PASS] Built-in skill and all ${version.versions.length} version markers match ${version.expectedVersion}`);
+}
+
+async function checkMcpToolRegistration() {
+  const { KAIWU_MCP_TOOL_NAMES } = await import('../packages/mcp-server/src/index.js');
+  assert.ok(Array.isArray(KAIWU_MCP_TOOL_NAMES), 'MCP must export KAIWU_MCP_TOOL_NAMES');
+  assert.equal(KAIWU_MCP_TOOL_NAMES.length, 10, 'MCP must register 10 tools');
+  assert.deepEqual(KAIWU_MCP_TOOL_NAMES, expectedMcpToolNames, 'MCP tools differ from the sorted v3.6 contract');
+  console.log('[PASS] MCP tool registration matches all 10 names');
+}
+
 for (const check of [
   checkManifest, checkRegistryConsumers, checkModuleSizes, checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
+  checkVersionAndBuiltinSkill, checkMcpToolRegistration,
 ]) {
   try {
     await check();
