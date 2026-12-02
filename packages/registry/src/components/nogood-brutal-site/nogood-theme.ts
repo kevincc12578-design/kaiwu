@@ -1,0 +1,118 @@
+import { buildThemeCss } from '@kaiwu/theme-engine';
+
+export const NOGOOD_LAYOUTS = {
+  "bento": "Bento",
+  "manifesto": "Manifesto",
+  "compact": "Compact"
+} as const;
+
+export const NOGOOD_PALETTES = {
+  'acid-signal': {
+    id: 'acid-signal', label: 'Acid signal',
+    tokens: {
+      '--ng-bg': '#d9ee9e',
+      '--ng-panel': '#f0f1df',
+      '--ng-raised': '#dfe7c5',
+      '--ng-ink': '#10120b',
+      '--ng-muted': '#394027',
+      '--ng-line': '#0b0b0a',
+      '--ng-accent': '#c7f544',
+      '--ng-accent-ink': '#10120b',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#e9e6d6',
+    },
+    dark: {
+      '--ng-bg': '#25291c',
+      '--ng-panel': '#1d2118',
+      '--ng-raised': '#343a29',
+      '--ng-ink': '#f2f7dc',
+      '--ng-muted': '#ced9b1',
+      '--ng-line': '#080a07',
+      '--ng-accent': '#c7f544',
+      '--ng-accent-ink': '#11150b',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#e3e0cf',
+    },
+  },
+  'risograph-paper': {
+    id: 'risograph-paper', label: 'Risograph paper',
+    tokens: {
+      '--ng-bg': '#e3cbac',
+      '--ng-panel': '#f7e8d1',
+      '--ng-raised': '#ecdbc0',
+      '--ng-ink': '#211a1a',
+      '--ng-muted': '#544336',
+      '--ng-line': '#0b0b0a',
+      '--ng-accent': '#ffba88',
+      '--ng-accent-ink': '#28180f',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#eee0ce',
+    },
+    dark: {
+      '--ng-bg': '#272127',
+      '--ng-panel': '#322a30',
+      '--ng-raised': '#443540',
+      '--ng-ink': '#fff2e7',
+      '--ng-muted': '#dfc8ce',
+      '--ng-line': '#100c10',
+      '--ng-accent': '#ffbca8',
+      '--ng-accent-ink': '#301b1b',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#f1dfc6',
+    },
+  },
+  'obsidian-acid': {
+    id: 'obsidian-acid', label: 'Obsidian acid',
+    tokens: {
+      '--ng-bg': '#d0d7cb',
+      '--ng-panel': '#e6eadd',
+      '--ng-raised': '#d6dfcc',
+      '--ng-ink': '#171c16',
+      '--ng-muted': '#404c3e',
+      '--ng-line': '#0b0b0a',
+      '--ng-accent': '#ddff88',
+      '--ng-accent-ink': '#162112',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#e0e4d8',
+    },
+    dark: {
+      '--ng-bg': '#121416',
+      '--ng-panel': '#1d2222',
+      '--ng-raised': '#2b302f',
+      '--ng-ink': '#f0f7ea',
+      '--ng-muted': '#c9d5c3',
+      '--ng-line': '#030504',
+      '--ng-accent': '#d7ff65',
+      '--ng-accent-ink': '#151d0c',
+      '--ng-shop': '#c92a1b',
+      '--ng-shop-ink': '#ffffff',
+      '--ng-paper': '#c5cfbe',
+    },
+  },
+} as const;
+
+export const NOGOOD_THEME_CSS = buildThemeCss({
+  defaultMode: 'light', defaultPalette: 'acid-signal',
+  modes: { light: {}, dark: NOGOOD_PALETTES['acid-signal'].dark },
+  palettes: NOGOOD_PALETTES,
+  compoundOverrides: Object.values(NOGOOD_PALETTES).map((palette) => ({
+    selector: `html[data-theme="dark"][data-palette="${palette.id}"]`, tokens: palette.dark,
+  })),
+  colorProperties: [], transitionDurationMs: 0,
+  staticTokens: {
+    '--ng-font-body': "\"Archivo Narrow\", \"Arial Narrow\", Arial, sans-serif",
+    '--ng-font-display': "\"Archivo Black\", Impact, \"Arial Black\", sans-serif",
+    '--ng-font-mono': "\"Space Mono\", Consolas, monospace",
+    '--ng-body-size': "16px",
+    '--ng-hero-size': "clamp(2.5rem, 4.25vw, 4.8rem)",
+    '--ng-rule': "1.5px",
+    '--ng-gutter': "clamp(12px, 3vw, 52px)",
+    '--ng-ease': "cubic-bezier(0.22, 1, 0.36, 1)",
+    '--ng-tempo': "30s",
+  },
+});
