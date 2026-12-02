@@ -10,6 +10,9 @@ export type Mutability = z.infer<typeof MutabilitySchema>;
 export const SpatialTierSchema = z.enum(['2D', 'CSS_3D', 'DOM_SYNCED_3D', 'SCROLL_STAGE_3D']);
 export type SpatialTier = z.infer<typeof SpatialTierSchema>;
 
+export const RenderBudgetTierSchema = z.enum(['shader_single_pass', 'instanced_mesh']);
+export type RenderBudgetTier = z.infer<typeof RenderBudgetTierSchema>;
+
 export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit', 'visual']);
 export type DomainId = z.infer<typeof DomainIdSchema>;
 
@@ -73,6 +76,7 @@ export const SpatialContractSchema = z.object({
   maxDrawCalls: z.number().int().positive().optional(),
   maxTriangles: z.number().int().positive().optional(),
   maxSyncDriftPx: z.number().positive().optional(),
+  renderBudgetTier: RenderBudgetTierSchema.optional(),
 });
 export type SpatialContract = z.infer<typeof SpatialContractSchema>;
 
