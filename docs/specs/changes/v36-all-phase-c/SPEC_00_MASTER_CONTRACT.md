@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 全量重做 Phase C 收官总契约（`v36-all-phase-c` · 达成 32/32 全仓 `v36-dual` 满贯）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（已合入 `main` 提交 `c5073f6` / QA 签发基线 `c29d050`，全仓 32/32 `v36-dual` 100/100 语义与双产物 Ed25519 Tier 2 离线验签全绿，51 枚活体组件，0 `HTML-only` 残留）
 - **Owner**: Orca Master（架构总设计师 & 扁平直管调度汇报官）
 - **Version Baseline**: `3.6.0-phase3`（保持全仓 18 处版本标记一致）
 - **Execution Architecture**: **扁平直管 5 分支 + 专职批评验收官** —— Master 单命令直发 4 路互斥 Astramax（`codex / gpt-6.2-astra / max`）施工分支，首路完工立拉专职批评验收官 `qa-v36-all-phase-c`（`antigravity --keep-open`）做完就验。
