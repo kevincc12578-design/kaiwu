@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 开物 v3.6 MCP 全面升级、仓内内置 Skill 与版本自动同步基建
 
 > **变更 ID**：`v36-mcp-builtin`  
-> **状态**：Proposed（Wave 0 冻结中）  
+> **状态**：Done（已合入 `master@7456b4e`，9/9 门禁全绿与本机宿主同步完成，于 2026-12-02 归档）  
 > **目标仓**：`D:\orca库\开物v3.6`（当前版本 `3.6.0-phase2`）
 
 ---
