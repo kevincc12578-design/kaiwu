@@ -1,4 +1,4 @@
-import { FORBIDDEN_TREE_KIND_PREFIXES, hashCanonical } from '@kaiwu/core-contracts';
+import { euLevelIndex, FORBIDDEN_TREE_KIND_PREFIXES, hashCanonical } from '@kaiwu/core-contracts';
 import type {
   AtomEntry,
   EpistemicState,
@@ -24,6 +24,7 @@ function treeIntegrity({ contract, thresholds }: RuleEvaluationContext): RuleEva
   const maxDegree = Number(thresholds.max_degree);
   const nodes = new Map<string, EUContractNode>();
   const violations = new Set<string>();
+  const levelViolations = new Set<string>();
   let maxObservedDegree = 0;
 
   for (const node of contract.nodes) {
@@ -41,32 +42,41 @@ function treeIntegrity({ contract, thresholds }: RuleEvaluationContext): RuleEva
     if (node.id === contract.rootId ? node.parentId !== null : !parent?.childrenIds.includes(node.id)) {
       violations.add(node.id);
     }
+    const expectedLevel = node.id === contract.rootId ? 0 : parent && euLevelIndex(parent.level) + 1;
+    if (expectedLevel !== undefined && euLevelIndex(node.level) !== expectedLevel) {
+      levelViolations.add(node.id);
+    }
     for (const childId of node.childrenIds) {
       if (nodes.get(childId)?.parentId !== node.id) violations.add(node.id);
     }
   }
 
   const visited = new Set<string>();
-  const pending = [contract.rootId];
-  for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
+  const pending = [{ id: contract.rootId, depth: 0 }];
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { id, depth } = next;
     const node = nodes.get(id);
+    if (node && (depth > 5 || euLevelIndex(node.level) !== depth)) levelViolations.add(id);
     if (!node || visited.has(id)) {
       violations.add(id);
       continue;
     }
     visited.add(id);
-    for (const childId of node.childrenIds) pending.push(childId);
+    for (const childId of node.childrenIds) pending.push({ id: childId, depth: depth + 1 });
   }
   for (const id of nodes.keys()) {
     if (!visited.has(id)) violations.add(id);
   }
+  for (const id of levelViolations) violations.add(id);
 
   return {
     verdict: violations.size > 0 ? 'FAIL' : 'PASS',
     metric: `max_degree=${maxObservedDegree}/${maxDegree}`,
-    detail: violations.size > 0
-      ? 'EU tree has invalid links, reachability, node kinds, or branching degree.'
-      : 'Every EU belongs to one rooted tree with reciprocal links and valid branching degree.',
+    detail: levelViolations.size > 0
+      ? 'EU tree has an invalid level hierarchy. The root must be L0 and children must advance one level through L5.'
+      : violations.size > 0
+        ? 'EU tree has invalid links, reachability, node kinds, or branching degree.'
+        : 'Every EU belongs to one rooted tree with reciprocal links and valid branching degree.',
     violatedNodeIds: [...violations],
   };
 }

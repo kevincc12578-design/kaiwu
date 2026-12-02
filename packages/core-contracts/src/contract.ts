@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { AssumptionRecordSchema, EpistemicStateSchema } from './epistemic.js';
+import { EULevelSchema, EU_LEVEL_HIERARCHY_INVALID, euLevelViolationsByIndex } from './eu-level.js';
 import { ContentBriefSchema, FlagshipSemanticsSchema, getFlagshipNodeIssues } from './semantics.js';
 
-export const EULevelSchema = z.enum(['L0', 'L1', 'L2', 'L3', 'L4', 'L5']);
-export type EULevel = z.infer<typeof EULevelSchema>;
+export { EULevelSchema, EU_LEVEL_HIERARCHY_INVALID, euLevelIndex, findEuLevelViolations } from './eu-level.js';
+export type { EULevel } from './eu-level.js';
 
 export const MutabilitySchema = z.enum(['LOCKED', 'SLOT_ONLY', 'OPEN']);
 export type Mutability = z.infer<typeof MutabilitySchema>;
@@ -208,6 +209,9 @@ const refinedGraph = graphObject.superRefine((graph, ctx) => {
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const atoms = new Map(Object.values(graph.atoms).flatMap((section) => Object.entries(section)));
   if (nodes.get(graph.rootId)?.parentId !== null) issue(['rootId'], 'The root must name an existing parentless EU.');
+  for (const [index, { reason }] of euLevelViolationsByIndex(graph)) {
+    ctx.addIssue({ code: 'custom', path: ['nodes', index, 'level'], message: reason, params: { code: EU_LEVEL_HIERARCHY_INVALID } });
+  }
   for (const [i, node] of graph.nodes.entries()) {
     if (node.childrenIds.length > 7) issue(['nodes', i, 'childrenIds'], 'An EU can have at most seven children.');
     for (const [j, transition] of (node.fsm?.transitions ?? []).entries()) {
