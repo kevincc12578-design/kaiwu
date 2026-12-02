@@ -848,6 +848,7 @@ export function EdithSwarmMonitor({
               <ExactGlyphReel
                 euId="eu_L2_ed_telemetry_reel"
                 compact
+                showControls={false}
                 label={reelConfig.label}
                 value={reelConfig.value}
                 fontSizePx={34}

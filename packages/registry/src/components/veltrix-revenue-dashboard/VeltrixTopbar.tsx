@@ -21,6 +21,7 @@ export interface VeltrixTopbarProps {
   topbarRef: React.RefObject<HTMLElement | null>;
   searchInputRef: React.RefObject<HTMLInputElement | null>;
   customizeTriggerRef: React.RefObject<HTMLButtonElement | null>;
+  brandLabel?: string;
   activeNav: string;
   range: VeltrixRangeId;
   searchQuery: string;
@@ -38,6 +39,7 @@ export function VeltrixTopbar({
   topbarRef,
   searchInputRef,
   customizeTriggerRef,
+  brandLabel = 'Veltrix',
   activeNav,
   range,
   searchQuery,
@@ -77,7 +79,7 @@ export function VeltrixTopbar({
     >
       <div className="vx-brand" data-eu-id="eu_L2_vx_brand" data-eu-mutable="OPEN">
         <VeltrixBrandMark />
-        <span>Veltrix</span>
+        <span>{brandLabel}</span>
       </div>
 
       <nav

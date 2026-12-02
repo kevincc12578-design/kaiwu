@@ -6,7 +6,7 @@ description: >-
   当用户要求使用“开物”或“Kaiwu”解析/重构网页、打造空间叙事 3D/WebGL 官网旗舰、开发双轨 React+离线 HTML 工作台、
   应用 Exact-Glyph-Rect 零畸变数字滚轮、调用 kaiwu-mcp 工具或启动 v3.6 工作台（4360/4361）回检时，必须激活本技能。
 ---
-<!-- kaiwu-version: 3.6.0-phase2 -->
+<!-- kaiwu-version: 3.6.0-phase3 -->
 
 # 开物 v3.6 工作台与空间旗舰指南
 

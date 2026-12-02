@@ -759,12 +759,45 @@ export function createQuadrupoleGpuResources(
   };
 }
 
+function computeVisiblePortsScissor(
+  canvas: HTMLCanvasElement,
+  viewWidth: number,
+  viewHeight: number,
+  rects: ReadonlyArray<readonly [number, number, number, number]>,
+): [number, number, number, number] | null {
+  const scaleX = canvas.width / Math.max(1, viewWidth);
+  const scaleY = canvas.height / Math.max(1, viewHeight);
+  let minX = canvas.width;
+  let minY = canvas.height;
+  let maxX = 0;
+  let maxY = 0;
+  for (const [rx, ry, rw, rh] of rects) {
+    if (rw <= 2 || rh <= 2) continue;
+    const x0 = Math.max(0, Math.floor(rx * scaleX) - 2);
+    const x1 = Math.min(canvas.width, Math.ceil((rx + rw) * scaleX) + 2);
+    const topY = Math.max(0, Math.floor(ry * scaleY) - 2);
+    const botY = Math.min(canvas.height, Math.ceil((ry + rh) * scaleY) + 2);
+    if (x1 <= x0 || botY <= topY) continue;
+    // WebGL scissor Y origin is bottom-left.
+    const y0 = canvas.height - botY;
+    const y1 = canvas.height - topY;
+    if (x0 < minX) minX = x0;
+    if (x1 > maxX) maxX = x1;
+    if (y0 < minY) minY = y0;
+    if (y1 > maxY) maxY = y1;
+  }
+  const w = maxX - minX;
+  const h = maxY - minY;
+  return w > 0 && h > 0 ? [minX, minY, w, h] : null;
+}
+
 export function renderQuadrupoleGpuFrame(
   gl: WebGL2RenderingContext,
   canvas: HTMLCanvasElement,
   res: QuadrupoleGpuResources,
   state: QuadrupoleRenderFrameState,
 ): { drawCalls: number; triangles: number } {
+  gl.disable(gl.SCISSOR_TEST);
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -772,6 +805,15 @@ export function renderQuadrupoleGpuFrame(
   const isLightNum = state.palette.isLight ? 1.0 : 0.0;
 
   if (res.kind === 'shader_single_pass') {
+    const scissor = computeVisiblePortsScissor(canvas, state.viewWidth, state.viewHeight, [
+      state.heroRect,
+      state.tuningRect,
+      state.proxyRect,
+    ]);
+    if (scissor) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(scissor[0], scissor[1], scissor[2], scissor[3]);
+    }
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(res.program);
     gl.bindVertexArray(res.vao);
@@ -791,10 +833,18 @@ export function renderQuadrupoleGpuFrame(
     gl.uniform2f(u.mode, isLightNum, state.scrollProgress);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
+    gl.disable(gl.SCISSOR_TEST);
     return { drawCalls: 1, triangles: 1 };
   }
 
   // Stage 1 Pass 1: optical backdrop & polar scale inside active viewport (1 draw / 1 tri).
+  const stage1Scissor = computeVisiblePortsScissor(canvas, state.viewWidth, state.viewHeight, [
+    state.activeRect,
+  ]);
+  if (stage1Scissor) {
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(stage1Scissor[0], stage1Scissor[1], stage1Scissor[2], stage1Scissor[3]);
+  }
   gl.disable(gl.DEPTH_TEST);
   gl.useProgram(res.backdropProgram);
   gl.bindVertexArray(res.backdropVao);
@@ -826,6 +876,7 @@ export function renderQuadrupoleGpuFrame(
   gl.uniform2f(mu.mode, isLightNum, state.scrollProgress);
   gl.drawArraysInstanced(gl.TRIANGLES, 0, res.vertexCount, res.instanceCount);
   gl.bindVertexArray(null);
+  gl.disable(gl.SCISSOR_TEST);
 
   return {
     drawCalls: 2,

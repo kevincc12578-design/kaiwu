@@ -288,13 +288,14 @@ export const VELTRIX_BASE_CORE_CSS = `
       linear-gradient(118deg, var(--vx-hero-from) 0%, var(--vx-hero-mid) 48%, var(--vx-hero-to) 86%, var(--vx-hero-mid) 100%);
     color: var(--vx-ink-dark);
   }
-  .vx-hero-mrr .vx-card-head { align-items: flex-start; }
+  .vx-hero-mrr .vx-card-head { align-items: flex-start; flex-wrap: nowrap; }
+  .vx-hero-heading { flex: 1 1 0; min-inline-size: 0; }
   .vx-hero-mrr h2 {
     font-family: var(--vx-font-sans); font-size: 0.94rem; font-weight: 500;
     letter-spacing: -0.015em; color: color-mix(in srgb, var(--vx-ink-dark) 88%, transparent);
   }
   .vx-hero-mrr .vx-card-action {
-    inline-size: 32px; block-size: 32px;
+    flex: none; inline-size: 32px; block-size: 32px;
     background-color: rgb(255 255 255 / 74%); color: var(--vx-ink-dark);
   }
   .vx-hero-mrr .vx-card-action:hover { background-color: #FFFFFF; color: var(--vx-ink-dark); }
@@ -306,6 +307,10 @@ export const VELTRIX_BASE_CORE_CSS = `
   .vx-arr {
     margin-block-start: 2px; font-size: 0.74rem;
     color: color-mix(in srgb, var(--vx-ink-dark) 74%, transparent);
+  }
+  .vx-period-insight {
+    margin-block-start: 3px; font-size: 0.71rem; line-height: 1.3;
+    color: color-mix(in srgb, var(--vx-ink-dark) 82%, transparent);
   }
   .vx-hero-body {
     display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.88fr);

@@ -254,6 +254,8 @@ export function VeltrixNrrCard({
 export function VeltrixHeroMrrCard({
   range,
   period,
+  heroTitle = 'Total net MRR',
+  periodInsight,
   mrrTextRef,
   initialMrrLabel,
   spectrumBars,
@@ -261,6 +263,8 @@ export function VeltrixHeroMrrCard({
 }: {
   range: VeltrixRangeId;
   period: VeltrixPeriodMetrics;
+  heroTitle?: string;
+  periodInsight?: string;
   mrrTextRef: React.RefObject<HTMLSpanElement | null>;
   initialMrrLabel: string;
   spectrumBars: ReadonlyArray<{ heightPct: number; title: string }>;
@@ -277,11 +281,16 @@ export function VeltrixHeroMrrCard({
       data-eu-mutable="LOCKED"
     >
       <header className="vx-card-head">
-        <div>
-          <h2 id="vx-hero-title">Total net MRR</h2>
+        <div className="vx-hero-heading">
+          <h2 id="vx-hero-title">{heroTitle}</h2>
           <p className="vx-arr">
             ARR <span id="vx-arr">{formatThousands(period.mrr * 12)}</span>
           </p>
+          {periodInsight ? (
+            <p className="vx-period-insight" id="vx-period-insight">
+              {periodInsight}
+            </p>
+          ) : null}
         </div>
         <button
           className="vx-icon-button vx-card-action"

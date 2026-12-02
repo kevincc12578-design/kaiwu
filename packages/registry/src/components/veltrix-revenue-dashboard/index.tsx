@@ -337,6 +337,7 @@ export function VeltrixRevenueDashboard({
           topbarRef={topbarRef}
           searchInputRef={searchInputRef}
           customizeTriggerRef={customizeTriggerRef}
+          brandLabel={narrativeBrand}
           activeNav={activeNav}
           range={range}
           searchQuery={searchQuery}
@@ -379,6 +380,8 @@ export function VeltrixRevenueDashboard({
           <VeltrixHeroMrrCard
             range={range}
             period={period}
+            heroTitle={narrativeHeroTitle}
+            periodInsight={narrativePeriodInsight || undefined}
             mrrTextRef={mrrTextRef}
             initialMrrLabel={initialMrrLabelRef.current}
             spectrumBars={spectrumBars}

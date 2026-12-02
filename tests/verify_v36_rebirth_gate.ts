@@ -86,7 +86,8 @@ function checkSemantics() {
   return 'Five strict semantic scores of 100/100 and four counterexamples rejected at their exact schema paths';
 }
 
-async function checkNarrative(environment: GateEnvironment, browser: Browser) {
+async function checkNarrative(environment: GateEnvironment, getBrowser: () => Promise<Browser>) {
+  const cases: Array<{ id: FlagshipId; target: string; title: string; insight: string; artifact: ArtifactInput }> = [];
   for (const [id, titleKey, insightKey, titleText, insightText] of [
     [edithId, 'ed.narrative.title', 'ed.narrative.verdict_banner', 'Swarm telemetry', 'Agent review reduced confidence drift'],
     [veltrixId, 'vx.narrative.hero_title', 'vx.narrative.period_insight', 'Revenue briefing', 'Annual renewals led recurring revenue'],
@@ -103,16 +104,19 @@ async function checkNarrative(environment: GateEnvironment, browser: Browser) {
     }
     const changed = EUContractGraphSchema.parse(draft);
     for (const [target, build] of [['offline HTML', buildDualStandalone], ['React', buildDualReact]] as const) {
-      const artifact = await build(changed, environment.scratch);
-      try {
-        await withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
-          await open();
-          await page.getByText(title, { exact: true }).filter({ visible: true }).first().waitFor();
-          await page.getByText(insight, { exact: true }).filter({ visible: true }).first().waitFor();
-        });
-      } catch (error) {
-        throw new Error(`${id} ${target} did not visibly render both narrative atoms`, { cause: error });
-      }
+      cases.push({ id, target, title, insight, artifact: await build(changed, environment.scratch) });
+    }
+  }
+  const browser = await getBrowser();
+  for (const { id, target, title, insight, artifact } of cases) {
+    try {
+      await withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+        await open();
+        await page.getByText(title, { exact: true }).filter({ visible: true }).first().waitFor();
+        await page.getByText(insight, { exact: true }).filter({ visible: true }).first().waitFor();
+      });
+    } catch (error) {
+      throw new Error(`${id} ${target} did not visibly render both narrative atoms`, { cause: error });
     }
   }
   return 'Only narrative atom values changed. Edith and Veltrix rendered the new title and insight in both rebuilt browser artifacts';
@@ -207,6 +211,12 @@ async function main() {
     return browser ??= await chromium.launch({ executablePath: environment.chromePath, headless: true,
       args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   }
+  async function closeBrowser() {
+    if (!browser) return;
+    const current = browser;
+    browser = undefined;
+    await current.close();
+  }
   async function gate(number: number, check: () => string | Promise<string>) {
     const id = `VG-RB-${String(number).padStart(2, '0')}`;
     try {
@@ -218,17 +228,30 @@ async function main() {
   }
   try {
     await gate(2, checkSemantics);
-    await gate(3, async () => checkNarrative(environment, await getBrowser()));
+    await gate(3, async () => {
+      try {
+        return await checkNarrative(environment, getBrowser);
+      } finally {
+        await closeBrowser();
+      }
+    });
     await gate(4, () => checkScaffolds(build));
     for (const [number, id] of [[5, edithId], [6, quadrupoleId], [7, kineticId]] as const) {
       await gate(number, async () => {
-        const browser = await getBrowser();
+        await closeBrowser();
         const pair = await checkFlagshipPair(environment, id, await offline(id), await build(id));
         const checks: Record<typeof id, (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>> = {
           [edithId]: checkEdithInteractions, [quadrupoleId]: checkQuadrupoleStages, [kineticId]: checkKineticInteractions,
         };
-        const offlineEvidence = await checks[id](browser, pair.offline.artifact, pair.contract, pair.offline.proof);
-        const reactEvidence = await checks[id](browser, pair.react.artifact, pair.contract, pair.react.proof);
+        let offlineEvidence: string;
+        let reactEvidence: string;
+        try {
+          const activeBrowser = await getBrowser();
+          offlineEvidence = await checks[id](activeBrowser, pair.offline.artifact, pair.contract, pair.offline.proof);
+          reactEvidence = await checks[id](activeBrowser, pair.react.artifact, pair.contract, pair.react.proof);
+        } finally {
+          await closeBrowser();
+        }
         if (id === kineticId) assert.equal(reactEvidence, offlineEvidence, 'Code export differs across products');
         await checkLockedGeometry(environment, pair.contract);
         await checkPublishedWitnesses(id, pair);
@@ -237,7 +260,12 @@ async function main() {
     }
     await gate(8, () => checkMcp(environment));
     await gate(9, async () => {
-      const version = (await getBrowser()).version();
+      let version: string;
+      try {
+        version = (await getBrowser()).version();
+      } finally {
+        await closeBrowser();
+      }
       const runIds = new Set<string>();
       for (const id of allFlagshipIds) {
         const runId = await checkBenchmark(environment, id, version);
@@ -248,14 +276,16 @@ async function main() {
       return 'Five reports from one Chromium run verified against freshly rebuilt hashes, three samples per variant and all budgets';
     });
     await gate(10, async () => {
-      const browser = await getBrowser();
       const paths: string[] = [];
       const failures: string[] = [];
       for (const id of allFlagshipIds) {
         try {
-          paths.push(await captureFlagshipShots(environment, browser, id, loadFlagship(id).contract, await offline(id)));
+          const activeBrowser = await getBrowser();
+          paths.push(await captureFlagshipShots(environment, activeBrowser, id, loadFlagship(id).contract, await offline(id)));
         } catch (error) {
           failures.push(`${id}: ${String(error)}`);
+        } finally {
+          await closeBrowser();
         }
       }
       assert.deepEqual(failures, [], `Visual evidence failed. Available directories: ${paths.join(', ')}`);
@@ -263,7 +293,7 @@ async function main() {
     });
   } finally {
     try {
-      await browser?.close();
+      await closeBrowser();
     } finally {
       await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
     }

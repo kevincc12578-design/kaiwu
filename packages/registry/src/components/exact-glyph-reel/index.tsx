@@ -19,6 +19,7 @@ export interface ExactGlyphReelProps {
   durationMs?: number;
   tabularMono?: boolean;
   compact?: boolean;
+  showControls?: boolean;
   reducedMotion?: boolean;
   lowGpu?: boolean;
 }
@@ -130,6 +131,7 @@ export function ExactGlyphReel({
   durationMs = 620,
   tabularMono = true,
   compact = false,
+  showControls = true,
   reducedMotion: reducedMotionProp,
   lowGpu = false,
 }: ExactGlyphReelProps): React.ReactElement {
@@ -469,6 +471,7 @@ export function ExactGlyphReel({
         </span>
       </div>
 
+      {showControls ? (
       <div
         style={{
           display: 'flex',
@@ -523,6 +526,7 @@ export function ExactGlyphReel({
           重播滚轮
         </button>
       </div>
+      ) : null}
     </section>
   );
 }

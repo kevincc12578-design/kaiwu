@@ -6,7 +6,7 @@ export type QuadrupolePresetId = 'vortex' | 'harmonic' | 'lattice' | 'inversion'
 export type QuadrupoleLayoutMode = 'split' | 'matrix';
 export type QuadrupoleLayerFilter = 'all' | 'poles' | 'dipoles';
 
-/** Structural projection compatible with @kaiwu/core-contracts SemanticContentPayload. */
+/** Structural projection matching the semantic content payload contract. */
 export interface QuadrupoleSemanticContent {
   readonly title?: string;
   readonly domain?: string;

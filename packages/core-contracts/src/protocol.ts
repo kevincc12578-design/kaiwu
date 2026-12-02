@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ParamValueSchema } from './contract.js';
 
-export const KAIWU_VERSION = '3.6.0-phase2';
+export const KAIWU_VERSION = '3.6.0-phase3';
 export const KAIWU_PROTOCOL_VERSION = 'kaiwu-3.6' as const;
 export const DEFAULT_CONTROL_PORT = 4360;
 export const DEFAULT_PREVIEW_PORT = 4361;

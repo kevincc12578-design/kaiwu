@@ -174,6 +174,7 @@ export function QuadrupoleFieldStage({
 
   const pendingTuningFlipRef = useRef<Map<string, DOMRect> | null>(null);
   const pendingMonographFlipRef = useRef<Map<string, DOMRect> | null>(null);
+  const flipHoldUntilRef = useRef<number>(0);
   const frameClockRef = useRef<number>(
     reducedMotion ? QUADRUPOLE_REDUCED_FRAME : QUADRUPOLE_INITIAL_FRAME,
   );
@@ -525,6 +526,8 @@ export function QuadrupoleFieldStage({
     }
 
     let lastPrintedFrame = -1;
+    let isSoftwareGpu = false;
+    let lastDrawNow = 0;
 
     const ok = manager.acquireCustomStage({
       id: bindingId,
@@ -539,13 +542,19 @@ export function QuadrupoleFieldStage({
         ) {
           return false;
         }
+        try {
+          const rendererStr = String(glRaw.getParameter(glRaw.RENDERER) ?? '');
+          isSoftwareGpu = /swiftshader|llvmpipe|software|angle.+subzero/i.test(rendererStr);
+        } catch {
+          isSoftwareGpu = false;
+        }
         disposeQuadrupoleGpuResources(glRaw, gpuResRef.current);
         gpuResRef.current = createQuadrupoleGpuResources(glRaw, paramsRef.current.budgetTier);
         if (!gpuResRef.current) return false;
         if (root) root.dataset.webglActiveContexts = '1';
         return true;
       },
-      onRender: (glRaw, canvas, dt) => {
+      onRender: (glRaw, canvas, dt, now) => {
         if (
           typeof WebGL2RenderingContext === 'undefined' ||
           !(glRaw instanceof WebGL2RenderingContext)
@@ -558,14 +567,22 @@ export function QuadrupoleFieldStage({
         ) {
           return;
         }
+        if (typeof performance !== 'undefined' && performance.now() < flipHoldUntilRef.current) {
+          return;
+        }
 
         const p = paramsRef.current;
-        if (!gpuResRef.current || gpuResRef.current.kind !== p.budgetTier) {
+        const tierChanged = !gpuResRef.current || gpuResRef.current.kind !== p.budgetTier;
+        if (isSoftwareGpu && !tierChanged && lastDrawNow > 0 && now - lastDrawNow < 110) {
+          return;
+        }
+        if (tierChanged) {
           disposeQuadrupoleGpuResources(glRaw, gpuResRef.current);
           gpuResRef.current = createQuadrupoleGpuResources(glRaw, p.budgetTier);
         }
         const res = gpuResRef.current;
         if (!res) return;
+        lastDrawNow = now;
 
         syncViewportAndProxies();
 
@@ -721,6 +738,9 @@ export function QuadrupoleFieldStage({
     (nextLayout: QuadrupoleLayoutMode) => {
       if (nextLayout === layout) return;
       if (!reducedMotion) {
+        if (typeof performance !== 'undefined') {
+          flipHoldUntilRef.current = performance.now() + 420;
+        }
         if (tuningStageRef.current) {
           pendingTuningFlipRef.current = captureChildRects(tuningStageRef.current);
         }
@@ -1413,6 +1433,7 @@ export function QuadrupoleFieldStage({
                   durationMs={520}
                   tabularMono
                   compact
+                  showControls={false}
                   reducedMotion={reducedMotion}
                   lowGpu={effectiveLowGpu}
                 />

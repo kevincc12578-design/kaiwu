@@ -49,10 +49,11 @@ const KINETIC_BASE_LAYOUT_CSS = `@layer base-layout {
   }
 
   .kl-topbar {
-    display: grid;
-    grid-template-columns: minmax(200px, 1fr) auto minmax(200px, 1fr);
+    display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
     min-height: 58px;
     padding-block: 10px;
     border-bottom: 1px solid var(--kl-border);
@@ -133,8 +134,10 @@ const KINETIC_BASE_LAYOUT_CSS = `@layer base-layout {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 8px;
     min-width: 0;
+    max-width: 100%;
   }
 
   .kl-palette-strip {

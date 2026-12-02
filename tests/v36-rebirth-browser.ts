@@ -170,6 +170,21 @@ export async function captureFlagshipShots(environment: GateEnvironment, browser
   const legacy = probe.legacy;
   const capture = async (page: Page, label: string, width: number, height: number) => {
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await waitForFrames(page, 2);
+    await page.evaluate(async () => {
+      const deadline = performance.now() + 950;
+      const pending = document.getAnimations()
+        .filter((animation) => {
+          if (animation.playState !== 'running' && animation.playState !== 'pending') return false;
+          const timing = animation.effect?.getComputedTiming();
+          return timing !== undefined && Number.isFinite(timing.endTime ?? Infinity);
+        })
+        .map((animation) => animation.finished.catch(() => undefined));
+      if (pending.length) {
+        const remaining = Math.max(0, deadline - performance.now());
+        await Promise.race([Promise.all(pending), new Promise((resolve) => setTimeout(resolve, remaining))]);
+      }
+    });
     await waitForFrames(page, 3);
     const image = await page.screenshot({ type: 'png', scale: 'css' });
     return { image, label, file: `${label}.png`, width, height, sha256: sha256Hex(image) };

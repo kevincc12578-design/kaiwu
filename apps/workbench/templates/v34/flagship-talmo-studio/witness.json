@@ -23,7 +23,7 @@
           "eu_L1_tm_toast",
           "eu_L1_tm_book_dialog"
         ],
-        "nodeKind": "uiux.workspace",
+        "nodeKind": "workspace.shell",
         "role": "application",
         "templateSlot": "slot-root",
         "rendered": true,
@@ -67,7 +67,19 @@
             "boardMode": "timeline"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Self-contained architectural studio scheduling workspace integrating @kaiwu/theme-engine, @kaiwu/layout-engine FLIP transitions, and @kaiwu/dependency-gantt-board.",
+          "domainEntities": [
+            "StudioWorkspace",
+            "ResourceSchedule",
+            "StudioPalette"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.workspace.root",
+          "upgradeNotes": "Upgraded to v3.6 deep semantics with explicit slotComposition binding to @kaiwu/dependency-gantt-board and contract-driven studio narrative metadata."
+        }
       },
       {
         "id": "eu_L1_tm_header",
@@ -81,7 +93,7 @@
           "eu_L2_tm_theme_toggle",
           "eu_L2_tm_book_trigger"
         ],
-        "nodeKind": "uiux.header",
+        "nodeKind": "chrome.topbar",
         "role": "banner",
         "templateSlot": null,
         "rendered": true,
@@ -112,7 +124,17 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Single-row studio navigation masthead uniting brand wordmark, view switcher, instant search, dark/light toggle, and Book Session CTA.",
+          "domainEntities": [
+            "StudioMasthead",
+            "GlobalControls"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.header"
+        }
       },
       {
         "id": "eu_L2_tm_brand",
@@ -120,7 +142,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_header",
         "childrenIds": [],
-        "nodeKind": "uiux.brand",
+        "nodeKind": "chrome.brand",
         "role": "brand",
         "templateSlot": null,
         "rendered": true,
@@ -129,7 +151,9 @@
           "tm.invert-bg",
           "tm.invert-ink",
           "tm.font-display",
-          "tm.radius-pill"
+          "tm.radius-pill",
+          "tm.narrative.studio_name",
+          "tm.narrative.studio_caption"
         ],
         "epistemic": {
           "origin": "observed",
@@ -151,7 +175,16 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Contract-driven studio name and practice discipline caption anchored in the top-left header.",
+          "domainEntities": [
+            "StudioBrandIdentity"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.narrative.brand"
+        }
       },
       {
         "id": "eu_L2_tm_view_tabs",
@@ -159,7 +192,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_header",
         "childrenIds": [],
-        "nodeKind": "uiux.navigation",
+        "nodeKind": "chrome.nav",
         "role": "navigation",
         "templateSlot": null,
         "rendered": true,
@@ -192,7 +225,16 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Segmented FLIP navigation toggling Studio floor overview, 5-day Planner board, and 6/12-week Studio Reports.",
+          "domainEntities": [
+            "StudioViewTabs"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.view"
+        }
       },
       {
         "id": "eu_L2_tm_search",
@@ -200,7 +242,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_header",
         "childrenIds": [],
-        "nodeKind": "uiux.search",
+        "nodeKind": "chrome.search",
         "role": "search",
         "templateSlot": null,
         "rendered": true,
@@ -254,7 +296,16 @@
             }
           ]
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Keyboard-accessible (\"/\" / Cmd+K) session search filtering topics, projects, owners, and statuses in real time.",
+          "domainEntities": [
+            "SessionSearchQuery"
+          ],
+          "density": "dense_data",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.search.query"
+        }
       },
       {
         "id": "eu_L2_tm_theme_toggle",
@@ -262,7 +313,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_header",
         "childrenIds": [],
-        "nodeKind": "uiux.action",
+        "nodeKind": "chrome.action",
         "role": "button",
         "templateSlot": null,
         "rendered": true,
@@ -316,7 +367,16 @@
             }
           ]
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Light/dark architectural drafting paper surface switcher updating html[data-theme] smoothly across all palettes.",
+          "domainEntities": [
+            "ThemeModeSwitch"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.theme"
+        }
       },
       {
         "id": "eu_L2_tm_book_trigger",
@@ -324,7 +384,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_header",
         "childrenIds": [],
-        "nodeKind": "uiux.action",
+        "nodeKind": "chrome.action",
         "role": "button",
         "templateSlot": null,
         "rendered": true,
@@ -369,7 +429,16 @@
             }
           ]
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Primary high-contrast CTA launching the focus-trapped Book Session modal dialog.",
+          "domainEntities": [
+            "BookSessionTrigger"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.book.trigger"
+        }
       },
       {
         "id": "eu_L1_tm_stage",
@@ -382,7 +451,7 @@
           "eu_L2_tm_next_up",
           "eu_L2_tm_reports_panel"
         ],
-        "nodeKind": "uiux.stage",
+        "nodeKind": "workbench.stage",
         "role": "main",
         "templateSlot": null,
         "rendered": true,
@@ -395,7 +464,8 @@
           "tm.font-sans",
           "tm.font-display",
           "tm.font-mono",
-          "tm.ease"
+          "tm.ease",
+          "tm.narrative.planner_tagline"
         ],
         "epistemic": {
           "origin": "observed",
@@ -417,7 +487,16 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Main FLIP-coordinated studio stage uniting KPI metrics, Gantt/Agenda schedule board, Next Up panel, and financial delivery reports.",
+          "domainEntities": [
+            "StudioMainStage"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.stage"
+        }
       },
       {
         "id": "eu_L2_tm_kpi_strip",
@@ -425,7 +504,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_stage",
         "childrenIds": [],
-        "nodeKind": "uiux.metrics",
+        "nodeKind": "workbench.kpi_strip",
         "role": "region",
         "templateSlot": null,
         "rendered": true,
@@ -460,7 +539,19 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Four-card studio health strip displaying booked weekly hours with inverse capacity meter, open review tasks, uploaded files, and 3-week studio fees.",
+          "domainEntities": [
+            "WeeklyCapacity",
+            "OpenTasks",
+            "StudioFees"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.kpi.strip",
+          "lockRationale": "Locked studio KPI strip provides the invariant weekly capacity and invoicing anchor above the timeline floor."
+        }
       },
       {
         "id": "eu_L2_tm_planner_board",
@@ -468,7 +559,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_stage",
         "childrenIds": [],
-        "nodeKind": "uiux.timeline",
+        "nodeKind": "workbench.timeline_board",
         "role": "region",
         "templateSlot": null,
         "rendered": true,
@@ -507,7 +598,18 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Interactive @kaiwu/dependency-gantt-board supporting drag-to-shift cascading dependency updates, discipline filtering, and Timeline/Agenda mode FLIP.",
+          "domainEntities": [
+            "DependencyGanttBoard",
+            "StudioSession",
+            "DependencyEdge"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.planner.board"
+        }
       },
       {
         "id": "eu_L2_tm_next_up",
@@ -515,7 +617,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_stage",
         "childrenIds": [],
-        "nodeKind": "uiux.agenda",
+        "nodeKind": "workbench.inspector_panel",
         "role": "complementary",
         "templateSlot": null,
         "rendered": true,
@@ -551,7 +653,18 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Inverse-contrast personal agenda panel spotlighting upcoming reviews, cascading +15m delay action, and open team capacity windows.",
+          "domainEntities": [
+            "UpcomingAgenda",
+            "TeamAvailability"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.nextUp.panel",
+          "lockRationale": "Locked Next Up inverse card anchors the right-column visual balance and keeps imminent architectural critiques actionable at a glance."
+        }
       },
       {
         "id": "eu_L2_tm_reports_panel",
@@ -559,7 +672,7 @@
         "level": "L2",
         "parentId": "eu_L1_tm_stage",
         "childrenIds": [],
-        "nodeKind": "uiux.reports",
+        "nodeKind": "workbench.report_panel",
         "role": "region",
         "templateSlot": null,
         "rendered": true,
@@ -577,7 +690,8 @@
           "tm.font-mono",
           "tm.radius-card",
           "tm.radius-pill",
-          "tm.ease"
+          "tm.ease",
+          "tm.narrative.reports_tagline"
         ],
         "epistemic": {
           "origin": "observed",
@@ -599,7 +713,17 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Interactive 6-week and 12-week studio delivery & fee charts comparing billable utilization, on-time milestones, and invoiced revenue.",
+          "domainEntities": [
+            "DeliveryReport",
+            "FeeSeries"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "talmo.reports.panel"
+        }
       },
       {
         "id": "eu_L1_tm_toast",
@@ -607,7 +731,7 @@
         "level": "L1",
         "parentId": "eu_L0_tm_workspace",
         "childrenIds": [],
-        "nodeKind": "uiux.feedback",
+        "nodeKind": "feedback.toast",
         "role": "status",
         "templateSlot": null,
         "rendered": true,
@@ -641,7 +765,16 @@
             "baseSnapshotRev": "v35-0001"
           }
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Floating action toast summarizing cascading session shifts and new bookings with one-click Undo history restoration.",
+          "domainEntities": [
+            "ScheduleUndoToast"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.feedback.toast"
+        }
       },
       {
         "id": "eu_L1_tm_book_dialog",
@@ -649,7 +782,7 @@
         "level": "L1",
         "parentId": "eu_L0_tm_workspace",
         "childrenIds": [],
-        "nodeKind": "uiux.dialog",
+        "nodeKind": "overlay.dialog",
         "role": "dialog",
         "templateSlot": null,
         "rendered": true,
@@ -702,7 +835,16 @@
             }
           ]
         },
-        "assertions": []
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Native modal dialog for booking new studio sessions across days, staff, and disciplines with validation and Escape focus restoration.",
+          "domainEntities": [
+            "BookSessionDialog"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.book.dialog"
+        }
       }
     ],
     "edges": [
@@ -1306,7 +1448,108 @@
         }
       },
       "spatial3d": {},
-      "narrative": {},
+      "narrative": {
+        "tm.narrative.studio_name": {
+          "atomId": "tm.narrative.studio_name",
+          "name": "建筑工作室名称",
+          "cssVar": null,
+          "value": "Talmo",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.studio_caption": {
+          "atomId": "tm.narrative.studio_caption",
+          "name": "工作室专业领域副标",
+          "cssVar": null,
+          "value": "Architecture Studio",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.planner_tagline": {
+          "atomId": "tm.narrative.planner_tagline",
+          "name": "排程周标语",
+          "cssVar": null,
+          "value": "Week of 16 November · Linked sessions move together",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.reports_tagline": {
+          "atomId": "tm.narrative.reports_tagline",
+          "name": "报表视图导语",
+          "cssVar": null,
+          "value": "Hours, delivery and fees across the studio",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_reports_panel"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
       "evidence": {
         "ev-master-spec": {
           "atomId": "ev-master-spec",
@@ -1321,15 +1564,41 @@
     },
     "opaqueArtifactRefs": [],
     "unresolvedRegions": [],
-    "assumptions": []
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "Architecture Studio Capacity Planning & Cascading Dependency Scheduling",
+      "audience": "Architecture principals, studio producers, and interdisciplinary design leads",
+      "narrativeArc": [
+        "Warm drafting-paper topbar pairs studio wordmark, Studio/Planner/Reports FLIP tabs, live session search, dual theme toggle, and Book Session launcher",
+        "Locked studio KPI strip anchors weekly booked hours, capacity utilization bar, open review tasks, file drops, and 3-week invoiced fees",
+        "Interactive Dependency Gantt Board supports cascading drag shifts with cubic-bezier dependency connectors across 57 studio sessions",
+        "Locked Next Up focus panel highlights Maren upcoming reviews with one-click cascading delay and team availability gaps",
+        "Reports view and focus-trapped Book Session modal complete closed-loop studio resource planning with undoable history"
+      ],
+      "artDirectionThesis": "Tactile Nordic architectural drafting aesthetic: four studio paper-and-ink palettes (Studio Sage, Blueprint Cobalt, Terracotta Clay, Graphite Mono) across light/dark dual mode, crisp hairline time grids, inverse focus cards, and WAAPI FLIP view choreography.",
+      "contentQualityBar": {
+        "minInteractiveFlows": 4,
+        "minDistinctStates": 4,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_tm_planner_board",
+          "primitiveId": "@kaiwu/dependency-gantt-board",
+          "role": "cascading_dependency_schedule_board"
+        }
+      ]
+    }
   },
-  "artifactHash": "sha256:71bb2fa4445c4ad0a1c6b6b42bfb6ed04d506d8615059e6cfc1ad1b7e9eb8d83",
+  "artifactHash": "sha256:e42f93ea5496a88f2b1b99fc3200d1efb4919c59e81bb0c0ab5f09ac8409a094",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "flagship-talmo-studio/d3593d9c-eb8d-4621-82ae-8bd91daff9af@sha256:9b4d1444ab013475fe78da611d988796f9215f1aef89b72668a7945cd78b86bc",
-    "observedAt": "2026-12-02T03:21:07.985Z",
-    "contractHash": "sha256:95d71006acb9948baa65aaa839f3f6389e8562707cf59f13825973d932d1456d",
-    "artifactHash": "sha256:71bb2fa4445c4ad0a1c6b6b42bfb6ed04d506d8615059e6cfc1ad1b7e9eb8d83",
+    "observationId": "flagship-talmo-studio/d77769da-366b-43a5-9785-7c68c7770aa9@sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+    "observedAt": "2026-12-02T06:51:25.697Z",
+    "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+    "artifactHash": "sha256:e42f93ea5496a88f2b1b99fc3200d1efb4919c59e81bb0c0ab5f09ac8409a094",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -1784,7 +2053,7 @@
       "contextLostFallbackMs": null,
       "contextLostFallbackVisible": false,
       "reducedMotionZeroed": true,
-      "telemetryP95FrameMs": 16.799999999999997
+      "telemetryP95FrameMs": 16.80000000000001
     },
     "kitProbes": [],
     "visualComposition": [
@@ -1922,23 +2191,23 @@
         "sentinelDigest": "sha256:12d45c9d5bc3f4603075552c116a07f2471e8a0d9581101c48eaa807118b9d44"
       }
     ],
-    "observationHash": "sha256:962c75f7abc913a011dd533664dc37f1837c0161662c0f4f42efbe6534d183a7",
+    "observationHash": "sha256:c1993467324d5b829fd12c93a80942e94703c6d1b9abe4c37d6632e2c10fa55f",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:2876755ebceb4b6862b326db95bb1f176d82e20ed24a2bd6e2a10f9c4975247a",
-      "signature": "EkE25HuJ4yIIjjdFGYwMvdLXDI0X-ztGlze1jLLCDOCg-RPQDvOo5GEVe0Y37bI-59-sd_3lIDi9mHyR0Zu-CQ",
-      "signedAt": "2026-12-02T03:21:07.985Z"
+      "payloadHash": "sha256:b0352005c8861bbba0772617b936352bb805432f54a84c8e71d2663a15db3199",
+      "signature": "_KeIhwm09UzIwqfr1tl58-4aMDKsZI_Owqn_JHZMvcuI1hWDfq-ZiB0TVWkrkIzquYSkDPUeJsZGzmAwLtcNCQ",
+      "signedAt": "2026-12-02T06:51:25.697Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T03:21:07.985Z",
+    "issuedAt": "2026-12-02T06:51:25.697Z",
     "projectId": "flagship-talmo-studio",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:95d71006acb9948baa65aaa839f3f6389e8562707cf59f13825973d932d1456d",
-    "artifactHash": "sha256:71bb2fa4445c4ad0a1c6b6b42bfb6ed04d506d8615059e6cfc1ad1b7e9eb8d83",
-    "ruleSetRev": "sha256:bb3a7d265e8c7b03da50a2fea3993903c662f06121f1ab6fc6d9f1086e2bc3b8",
+    "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+    "artifactHash": "sha256:e42f93ea5496a88f2b1b99fc3200d1efb4919c59e81bb0c0ab5f09ac8409a094",
+    "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "env": {
@@ -2004,7 +2273,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:93c8c229f355c67f9a76be96620b363e7dfaa47e686fb2a63239bf8ca9f92138",
+        "metric": "sha256:591f628dd46aa32f053e6eedb59ce71fac9fe4cb08310d4e0711522d1962acc4",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -2133,19 +2402,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:9b4d1444ab013475fe78da611d988796f9215f1aef89b72668a7945cd78b86bc",
+    "visualContractHash": "sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:962c75f7abc913a011dd533664dc37f1837c0161662c0f4f42efbe6534d183a7",
+    "observationHash": "sha256:c1993467324d5b829fd12c93a80942e94703c6d1b9abe4c37d6632e2c10fa55f",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:2876755ebceb4b6862b326db95bb1f176d82e20ed24a2bd6e2a10f9c4975247a",
-      "signature": "EkE25HuJ4yIIjjdFGYwMvdLXDI0X-ztGlze1jLLCDOCg-RPQDvOo5GEVe0Y37bI-59-sd_3lIDi9mHyR0Zu-CQ",
-      "signedAt": "2026-12-02T03:21:07.985Z"
+      "payloadHash": "sha256:b0352005c8861bbba0772617b936352bb805432f54a84c8e71d2663a15db3199",
+      "signature": "_KeIhwm09UzIwqfr1tl58-4aMDKsZI_Owqn_JHZMvcuI1hWDfq-ZiB0TVWkrkIzquYSkDPUeJsZGzmAwLtcNCQ",
+      "signedAt": "2026-12-02T06:51:25.697Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -2156,23 +2425,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:cd39bf286b28083fc4b26695e68f96b558b62b2f077e411d782e4f72f148b1a7",
+    "witnessId": "sha256:546d1df0a4dc86e16f1923d2772c12e678e8a3cde82924544ae4ae40d4400886",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:cd39bf286b28083fc4b26695e68f96b558b62b2f077e411d782e4f72f148b1a7",
-      "signature": "DXxGBCZDlL1aVt-OI1qyGTYbatpLe-G-Bel2hNxRY1CZ8juH5Lvpra3TFu3M7GlH3uVbWfnUozqEzSejDN7mDA",
-      "signedAt": "2026-12-02T03:21:11.595Z"
+      "payloadHash": "sha256:546d1df0a4dc86e16f1923d2772c12e678e8a3cde82924544ae4ae40d4400886",
+      "signature": "BBaC91zoI1lqXibQ9qwJGjWtjJ_Y8LrbgDIbaD6lH6ip_LnNjOARMZQjXd_F-noZUIOQSuHXcLM6b1MC3nMHCQ",
+      "signedAt": "2026-12-02T06:51:29.315Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:d8fc8da8fdbfea255f50e25feeccfde46f083394e6e7ae906a1ab3421a1232a3",
+    "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "flagship-talmo-studio/1b34f6b5-07f6-4900-9b14-a9405430cbd2@sha256:9b4d1444ab013475fe78da611d988796f9215f1aef89b72668a7945cd78b86bc",
-      "observedAt": "2026-12-02T03:21:13.842Z",
-      "contractHash": "sha256:95d71006acb9948baa65aaa839f3f6389e8562707cf59f13825973d932d1456d",
-      "artifactHash": "sha256:d8fc8da8fdbfea255f50e25feeccfde46f083394e6e7ae906a1ab3421a1232a3",
+      "observationId": "flagship-talmo-studio/6e79db8d-79d5-443d-90f3-96a3fab5b183@sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+      "observedAt": "2026-12-02T06:51:31.526Z",
+      "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+      "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -2765,23 +3034,23 @@
           "sentinelDigest": "sha256:12d45c9d5bc3f4603075552c116a07f2471e8a0d9581101c48eaa807118b9d44"
         }
       ],
-      "observationHash": "sha256:e342c84d9b246735d1d00f0e52ffd64dc3ac6f1ca462ce9cd0eb62d952bc8560",
+      "observationHash": "sha256:4e05fc3ac847b2d8d7069869da9f7e95541cf639fc0626a972808189e5f4900c",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:a02fd628aacd962ef08db847b3d8f173d984cc89596990baccd99aafb49fa81b",
-        "signature": "bivE_et_m1K3z6UilxKL-CAY-T7CdhXKpnkW-KYoYWXlWv3X-ejztn4eGMaU4vjDaq4KUUQoONVFkM74gHauCg",
-        "signedAt": "2026-12-02T03:21:13.842Z"
+        "payloadHash": "sha256:51884d68afb8a17c1aa604b98937677fc1bdf355b621559207a466b13d315e55",
+        "signature": "oPLnONPszgIB53u6ZTbPPIp182CeqPcGrUDwk1r7emrsC1hgFGnH9vUmtL2y4n2R79rh0MGEbKzwoX3AYOh0CQ",
+        "signedAt": "2026-12-02T06:51:31.526Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T03:21:13.842Z",
+      "issuedAt": "2026-12-02T06:51:31.526Z",
       "projectId": "flagship-talmo-studio",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:95d71006acb9948baa65aaa839f3f6389e8562707cf59f13825973d932d1456d",
-      "artifactHash": "sha256:d8fc8da8fdbfea255f50e25feeccfde46f083394e6e7ae906a1ab3421a1232a3",
-      "ruleSetRev": "sha256:bb3a7d265e8c7b03da50a2fea3993903c662f06121f1ab6fc6d9f1086e2bc3b8",
+      "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+      "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
+      "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "env": {
@@ -2847,7 +3116,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:93c8c229f355c67f9a76be96620b363e7dfaa47e686fb2a63239bf8ca9f92138",
+          "metric": "sha256:591f628dd46aa32f053e6eedb59ce71fac9fe4cb08310d4e0711522d1962acc4",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -2976,19 +3245,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:9b4d1444ab013475fe78da611d988796f9215f1aef89b72668a7945cd78b86bc",
+      "visualContractHash": "sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:e342c84d9b246735d1d00f0e52ffd64dc3ac6f1ca462ce9cd0eb62d952bc8560",
+      "observationHash": "sha256:4e05fc3ac847b2d8d7069869da9f7e95541cf639fc0626a972808189e5f4900c",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:a02fd628aacd962ef08db847b3d8f173d984cc89596990baccd99aafb49fa81b",
-        "signature": "bivE_et_m1K3z6UilxKL-CAY-T7CdhXKpnkW-KYoYWXlWv3X-ejztn4eGMaU4vjDaq4KUUQoONVFkM74gHauCg",
-        "signedAt": "2026-12-02T03:21:13.842Z"
+        "payloadHash": "sha256:51884d68afb8a17c1aa604b98937677fc1bdf355b621559207a466b13d315e55",
+        "signature": "oPLnONPszgIB53u6ZTbPPIp182CeqPcGrUDwk1r7emrsC1hgFGnH9vUmtL2y4n2R79rh0MGEbKzwoX3AYOh0CQ",
+        "signedAt": "2026-12-02T06:51:31.526Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -2999,13 +3268,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:635db8a6bbdf41161affb67ff1aa8eac05912a46c805e140f4deb257188cb7da",
+      "witnessId": "sha256:83a0b2535c4f94ff9c44e615e4995f5945ac79ee1ecd04bb0cc195ad66f07272",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:635db8a6bbdf41161affb67ff1aa8eac05912a46c805e140f4deb257188cb7da",
-        "signature": "fYGcNQ8K8d170HdXjYPEGpcADvtmYCDQYRWgwTsuVlBwQOsZhADiSFCX5jn3-J6EP-HG42qsqjhWEBw7Oa_TCg",
-        "signedAt": "2026-12-02T03:21:17.046Z"
+        "payloadHash": "sha256:83a0b2535c4f94ff9c44e615e4995f5945ac79ee1ecd04bb0cc195ad66f07272",
+        "signature": "eb1cOplwF4HxjZRUYkgODMQV9Dd9YLWzBvvnKPR8QvSsadsB71ypmFy7U-6J4UStjejMH5MwAU06P1JcButdDg",
+        "signedAt": "2026-12-02T06:51:34.762Z"
       }
     }
   }
