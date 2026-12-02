@@ -23,6 +23,28 @@ export interface PrismHostBinding {
   onProjectedRect?: (rect: ProjectedRect) => void;
 }
 
+export interface CustomStageBinding {
+  id: string;
+  container: HTMLElement;
+  proxyEl: HTMLElement | null;
+  requireWebGL2?: boolean;
+  getReducedMotion: () => boolean;
+  onInit: (gl: WebGLRenderingContext | WebGL2RenderingContext) => boolean;
+  onRender: (
+    gl: WebGLRenderingContext | WebGL2RenderingContext,
+    canvas: HTMLCanvasElement,
+    dt: number,
+    now: number,
+  ) => void;
+  onDispose: (gl: WebGLRenderingContext | WebGL2RenderingContext) => void;
+  onContextLost: () => void;
+  onProjectedRect?: (rect: ProjectedRect) => void;
+}
+
+type InternalBinding =
+  | { kind: 'prism'; binding: PrismHostBinding }
+  | { kind: 'custom'; binding: CustomStageBinding; initialized: boolean };
+
 interface PrismGpuBuffers {
   program: WebGLProgram;
   vertexShader: WebGLShader;
@@ -63,7 +85,6 @@ function createOctaPrismGeometry(): {
   wireIndices: Uint16Array;
   uniqueVertices: Float32Array;
 } {
-  // Faceted crystal prism (bipyramid with hexagonal belt: 12 triangles, crisp specular planes)
   const top: [number, number, number] = [0, 1.0, 0];
   const bot: [number, number, number] = [0, -1.0, 0];
   const sides = 6;
@@ -111,11 +132,7 @@ function createOctaPrismGeometry(): {
     pushTri(bot, curr, next);
   }
 
-  const uniqueVertices = new Float32Array([
-    ...top,
-    ...bot,
-    ...belt.flat(),
-  ]);
+  const uniqueVertices = new Float32Array([...top, ...bot, ...belt.flat()]);
 
   return {
     positions: new Float32Array(posArr),
@@ -152,7 +169,14 @@ function mat4Perspective(fovRad: number, aspect: number, near: number, far: numb
   return m;
 }
 
-function mat4Model(rx: number, ry: number, scale: number, tx: number, ty: number, tz: number): Float32Array {
+function mat4Model(
+  rx: number,
+  ry: number,
+  scale: number,
+  tx: number,
+  ty: number,
+  tz: number,
+): Float32Array {
   const cx = Math.cos(rx);
   const sx = Math.sin(rx);
   const cy = Math.cos(ry);
@@ -199,11 +223,17 @@ function projectPointToViewport(
   };
 }
 
+function isWebGL2Context(
+  gl: WebGLRenderingContext | WebGL2RenderingContext | null,
+): gl is WebGL2RenderingContext {
+  return typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+}
+
 class SharedWebGLManager {
   private canvas: HTMLCanvasElement | null = null;
-  private gl: WebGLRenderingContext | null = null;
+  private gl: WebGLRenderingContext | WebGL2RenderingContext | null = null;
   private gpu: PrismGpuBuffers | null = null;
-  private bindings = new Map<string, PrismHostBinding>();
+  private bindings = new Map<string, InternalBinding>();
   private activeBindingId: string | null = null;
   private rafId: number | null = null;
   private lastTs = 0;
@@ -220,7 +250,7 @@ class SharedWebGLManager {
     if (this.isDocHidden) {
       this.stopLoop();
     } else if (this.bindings.size > 0 && !this.contextLost && this.isVisibleInViewport) {
-      this.startLoop();
+      this.resumeIfAnimated();
     }
   };
 
@@ -228,8 +258,8 @@ class SharedWebGLManager {
     event.preventDefault();
     this.contextLost = true;
     this.stopLoop();
-    for (const binding of this.bindings.values()) {
-      binding.onContextLost();
+    for (const entry of this.bindings.values()) {
+      entry.binding.onContextLost();
     }
   };
 
@@ -237,15 +267,24 @@ class SharedWebGLManager {
     this.contextLost = false;
     if (this.gl) {
       this.disposeGpuBuffers();
-      this.gpu = this.initGpuBuffers(this.gl);
+      for (const entry of this.bindings.values()) {
+        if (entry.kind === 'custom') {
+          entry.initialized = entry.binding.onInit(this.gl);
+        }
+      }
     }
     if (this.bindings.size > 0 && !this.isDocHidden && this.isVisibleInViewport) {
-      this.startLoop();
+      this.renderFrame(performance.now());
+      this.resumeIfAnimated();
     }
   };
 
   public isContextLost(): boolean {
     return this.contextLost;
+  }
+
+  public isWebGL2(): boolean {
+    return isWebGL2Context(this.gl);
   }
 
   public getActiveContextCount(): number {
@@ -261,10 +300,10 @@ class SharedWebGLManager {
       return false;
     }
 
-    this.bindings.set(binding.id, binding);
+    this.bindings.set(binding.id, { kind: 'prism', binding });
     this.activeBindingId = binding.id;
 
-    if (!this.ensureContext()) {
+    if (!this.ensureContext() || !this.ensurePrismBuffers()) {
       this.bindings.delete(binding.id);
       if (this.activeBindingId === binding.id) {
         this.activeBindingId = this.bindings.keys().next().value ?? null;
@@ -272,33 +311,80 @@ class SharedWebGLManager {
       return false;
     }
 
-    if (this.canvas && this.canvas.parentElement !== binding.container) {
-      binding.container.appendChild(this.canvas);
-    }
-
-    if (!this.visibilityListenerBound) {
-      document.addEventListener('visibilitychange', this.onVisibilityChange);
-      this.visibilityListenerBound = true;
-    }
-
-    this.attachIntersectionObserver(binding.container);
-    this.isDocHidden = document.hidden;
-
+    this.attachToContainer(binding.container);
     if (!this.contextLost && !this.isDocHidden) {
       this.renderFrame(performance.now());
-      this.startLoop();
+      this.resumeIfAnimated();
     }
     return !this.contextLost;
   }
 
+  public acquireCustomStage(binding: CustomStageBinding): boolean {
+    if (typeof document === 'undefined' || typeof window === 'undefined') {
+      return false;
+    }
+
+    if (!this.ensureContext() || !this.gl) {
+      return false;
+    }
+
+    if (binding.requireWebGL2 && !isWebGL2Context(this.gl)) {
+      return false;
+    }
+
+    const existing = this.bindings.get(binding.id);
+    if (existing && existing.kind === 'custom' && existing.initialized) {
+      try {
+        existing.binding.onDispose(this.gl);
+      } catch {
+        // Ignore cleanup errors from detached contexts.
+      }
+    }
+
+    const initialized = binding.onInit(this.gl);
+    if (!initialized) {
+      return false;
+    }
+
+    this.bindings.set(binding.id, { kind: 'custom', binding, initialized: true });
+    this.activeBindingId = binding.id;
+    this.attachToContainer(binding.container);
+
+    if (!this.contextLost && !this.isDocHidden) {
+      this.renderFrame(performance.now());
+      this.resumeIfAnimated();
+    }
+    return !this.contextLost;
+  }
+
+  public requestSingleFrame(bindingId?: string): void {
+    if (bindingId && this.activeBindingId !== bindingId) return;
+    if (this.contextLost || this.isDocHidden || !this.gl) return;
+    this.renderFrame(typeof performance !== 'undefined' ? performance.now() : 0);
+    if (this.isActiveReducedMotion()) {
+      this.stopLoop();
+    } else {
+      this.resumeIfAnimated();
+    }
+  }
+
   public release(bindingId: string): void {
+    const existing = this.bindings.get(bindingId);
+    if (existing && existing.kind === 'custom' && existing.initialized && this.gl) {
+      try {
+        existing.binding.onDispose(this.gl);
+      } catch {
+        // Context may already be lost.
+      }
+      existing.initialized = false;
+    }
+
     this.bindings.delete(bindingId);
     if (this.activeBindingId === bindingId) {
-      const next = this.bindings.values().next().value as PrismHostBinding | undefined;
+      const next = this.bindings.values().next().value as InternalBinding | undefined;
       if (next && this.canvas) {
-        this.activeBindingId = next.id;
-        next.container.appendChild(this.canvas);
-        this.attachIntersectionObserver(next.container);
+        this.activeBindingId = next.binding.id;
+        this.attachToContainer(next.binding.container);
       } else {
         this.activeBindingId = null;
       }
@@ -319,6 +405,19 @@ class SharedWebGLManager {
       this.visibilityListenerBound = false;
     }
 
+    if (this.gl) {
+      for (const entry of this.bindings.values()) {
+        if (entry.kind === 'custom' && entry.initialized) {
+          try {
+            entry.binding.onDispose(this.gl);
+          } catch {
+            // Ignore errors on lost context.
+          }
+          entry.initialized = false;
+        }
+      }
+    }
+
     this.disposeGpuBuffers();
 
     if (this.canvas) {
@@ -333,9 +432,52 @@ class SharedWebGLManager {
     this.lastTs = 0;
   }
 
+  private attachToContainer(container: HTMLElement): void {
+    if (this.canvas && this.canvas.parentElement !== container) {
+      container.appendChild(this.canvas);
+    }
+
+    if (!this.visibilityListenerBound && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+      this.visibilityListenerBound = true;
+    }
+
+    this.attachIntersectionObserver(container);
+    this.isDocHidden = typeof document !== 'undefined' ? document.hidden : false;
+  }
+
+  private isActiveReducedMotion(): boolean {
+    if (!this.activeBindingId) return true;
+    const entry = this.bindings.get(this.activeBindingId);
+    if (!entry) return true;
+    if (entry.kind === 'prism') return entry.binding.getParams().reducedMotion;
+    return entry.binding.getReducedMotion();
+  }
+
+  private resumeIfAnimated(): void {
+    if (this.isActiveReducedMotion()) {
+      this.stopLoop();
+      return;
+    }
+    this.startLoop();
+  }
+
+  private isStageHidden(): boolean {
+    if (!this.canvas || typeof document === 'undefined') return true;
+    if (document.hidden || !this.canvas.isConnected) return true;
+    if (this.canvas.offsetParent === null) return true;
+    if (typeof getComputedStyle === 'function') {
+      if (getComputedStyle(document.body).display === 'none') return true;
+      const canvasStyle = getComputedStyle(this.canvas);
+      if (canvasStyle.display === 'none' || canvasStyle.visibility === 'hidden') return true;
+    }
+    const rect = this.canvas.getBoundingClientRect();
+    return rect.width <= 0 || rect.height <= 0;
+  }
+
   private ensureContext(): boolean {
     if (this.contextLost) return false;
-    if (this.gl && this.canvas && this.gpu) return true;
+    if (this.gl && this.canvas) return true;
 
     if (!this.canvas) {
       const canvas = document.createElement('canvas');
@@ -352,13 +494,15 @@ class SharedWebGLManager {
 
     if (!this.gl) {
       try {
+        const attrs: WebGLContextAttributes = {
+          alpha: true,
+          antialias: true,
+          powerPreference: 'default',
+          preserveDrawingBuffer: false,
+        };
         const ctx =
-          this.canvas.getContext('webgl', {
-            alpha: true,
-            antialias: true,
-            powerPreference: 'default',
-            preserveDrawingBuffer: false,
-          }) ??
+          (this.canvas.getContext('webgl2', attrs) as WebGL2RenderingContext | null) ??
+          this.canvas.getContext('webgl', attrs) ??
           (this.canvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
         if (!ctx) {
           return false;
@@ -369,14 +513,18 @@ class SharedWebGLManager {
       }
     }
 
-    if (!this.gpu && this.gl) {
-      this.gpu = this.initGpuBuffers(this.gl);
-    }
-
-    return Boolean(this.gl && this.gpu);
+    return Boolean(this.gl);
   }
 
-  private initGpuBuffers(gl: WebGLRenderingContext): PrismGpuBuffers | null {
+  private ensurePrismBuffers(): boolean {
+    if (!this.gl) return false;
+    if (!this.gpu) {
+      this.gpu = this.initGpuBuffers(this.gl);
+    }
+    return Boolean(this.gpu);
+  }
+
+  private initGpuBuffers(gl: WebGLRenderingContext | WebGL2RenderingContext): PrismGpuBuffers | null {
     const vsSource = `
       attribute vec3 aPos;
       attribute vec3 aNorm;
@@ -494,7 +642,7 @@ class SharedWebGLManager {
         if (!visible) {
           this.stopLoop();
         } else if (!this.isDocHidden && !this.contextLost && this.bindings.size > 0) {
-          this.startLoop();
+          this.resumeIfAnimated();
         }
       },
       { threshold: 0.02 },
@@ -506,7 +654,13 @@ class SharedWebGLManager {
     if (this.rafId !== null || typeof requestAnimationFrame === 'undefined') return;
     this.lastTs = performance.now();
     const tick = (ts: number) => {
-      if (this.contextLost || this.isDocHidden || !this.isVisibleInViewport || this.bindings.size === 0) {
+      if (
+        this.contextLost ||
+        this.isDocHidden ||
+        !this.isVisibleInViewport ||
+        this.bindings.size === 0 ||
+        this.isActiveReducedMotion()
+      ) {
         this.rafId = null;
         return;
       }
@@ -524,17 +678,14 @@ class SharedWebGLManager {
   }
 
   private renderFrame(ts: number): void {
-    if (!this.gl || !this.canvas || !this.gpu || !this.activeBindingId) return;
-    const binding = this.bindings.get(this.activeBindingId);
-    if (!binding) return;
+    if (!this.gl || !this.canvas || !this.activeBindingId || this.contextLost) return;
+    if (this.gl.isContextLost()) return;
+    const entry = this.bindings.get(this.activeBindingId);
+    if (!entry) return;
+    if (this.isStageHidden()) return;
 
     const dt = Math.min(0.05, Math.max(0, (ts - this.lastTs) / 1000));
     this.lastTs = ts;
-
-    const params = binding.getParams();
-    const effectiveSpeed = params.reducedMotion ? 0 : params.rotationSpeed;
-    this.angleY += dt * effectiveSpeed * 1.15;
-    this.angleX = params.reducedMotion ? 0.34 : 0.34 + Math.sin(this.angleY * 0.6) * 0.14;
 
     const canvasRect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(2, typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1);
@@ -545,7 +696,34 @@ class SharedWebGLManager {
       this.canvas.height = pixelH;
     }
 
+    if (entry.kind === 'custom') {
+      entry.binding.onRender(this.gl, this.canvas, dt, ts);
+      const proxyEl = entry.binding.proxyEl;
+      if (proxyEl) {
+        const finalRect = proxyEl.getBoundingClientRect();
+        const synced: ProjectedRect = {
+          x: Math.round(finalRect.left * 10) / 10,
+          y: Math.round(finalRect.top * 10) / 10,
+          width: Math.round(finalRect.width * 10) / 10,
+          height: Math.round(finalRect.height * 10) / 10,
+        };
+        proxyEl.setAttribute('data-3d-projected-rect', JSON.stringify(synced));
+        entry.binding.onProjectedRect?.(synced);
+      }
+      return;
+    }
+
+    if (!this.ensurePrismBuffers() || !this.gpu) return;
+    const binding = entry.binding;
+    const params = binding.getParams();
+    const effectiveSpeed = params.reducedMotion ? 0 : params.rotationSpeed;
+    this.angleY += dt * effectiveSpeed * 1.15;
+    this.angleX = params.reducedMotion ? 0.34 : 0.34 + Math.sin(this.angleY * 0.6) * 0.14;
+
     const gl = this.gl;
+    if (isWebGL2Context(gl)) {
+      gl.bindVertexArray(null);
+    }
     gl.viewport(0, 0, pixelW, pixelH);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -556,12 +734,17 @@ class SharedWebGLManager {
     const cameraZ = -3.8;
     const proj = mat4Perspective(fovRad, aspect, 0.1, 20);
 
-    // Align 3D prism center & scale directly to the DOM proxy element rect (zero-drift sync)
     let tx = 0;
     let ty = 0;
     let modelScale = 0.88;
     const proxyRect = binding.proxyEl?.getBoundingClientRect();
-    if (proxyRect && canvasRect.width > 0 && canvasRect.height > 0 && proxyRect.width > 0 && proxyRect.height > 0) {
+    if (
+      proxyRect &&
+      canvasRect.width > 0 &&
+      canvasRect.height > 0 &&
+      proxyRect.width > 0 &&
+      proxyRect.height > 0
+    ) {
       const proxyCx = proxyRect.left + proxyRect.width / 2;
       const proxyCy = proxyRect.top + proxyRect.height / 2;
       const ndcX = ((proxyCx - canvasRect.left) / canvasRect.width) * 2 - 1;
@@ -595,7 +778,10 @@ class SharedWebGLManager {
     gl.uniform3f(gl.getUniformLocation(this.gpu.program, 'uBaseColor'), r, g, b);
     gl.uniform1f(gl.getUniformLocation(this.gpu.program, 'uMetalness'), params.metalness);
     gl.uniform1f(gl.getUniformLocation(this.gpu.program, 'uRoughness'), params.roughness);
-    gl.uniform1f(gl.getUniformLocation(this.gpu.program, 'uWireframe'), params.wireframe ? 1.0 : 0.0);
+    gl.uniform1f(
+      gl.getUniformLocation(this.gpu.program, 'uWireframe'),
+      params.wireframe ? 1.0 : 0.0,
+    );
 
     if (params.wireframe) {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.gpu.wireIndexBuffer);
@@ -605,7 +791,6 @@ class SharedWebGLManager {
       gl.drawElements(gl.TRIANGLES, this.gpu.triIndexCount, gl.UNSIGNED_SHORT, 0);
     }
 
-    // Project 3D bounding vertices and sync DOM proxy rect attribute
     if (binding.proxyEl && canvasRect.width > 0 && canvasRect.height > 0) {
       let minX = Infinity;
       let maxX = -Infinity;
@@ -613,14 +798,19 @@ class SharedWebGLManager {
       let maxY = -Infinity;
       const verts = this.gpu.vertices;
       for (let i = 0; i < verts.length; i += 3) {
-        const pt = projectPointToViewport(mvp, verts[i]!, verts[i + 1]!, verts[i + 2]!, canvasRect);
+        const pt = projectPointToViewport(
+          mvp,
+          verts[i]!,
+          verts[i + 1]!,
+          verts[i + 2]!,
+          canvasRect,
+        );
         if (pt.sx < minX) minX = pt.sx;
         if (pt.sx > maxX) maxX = pt.sx;
         if (pt.sy < minY) minY = pt.sy;
         if (pt.sy > maxY) maxY = pt.sy;
       }
 
-      // Fit proxy overlay box accurately to projected 3D bounds so DOM proxy and 3D projection stay locked within <= 0.5px
       const projectedWidth = Math.max(24, Math.round((maxX - minX) * 10) / 10);
       const projectedHeight = Math.max(24, Math.round((maxY - minY) * 10) / 10);
       const projectedX = Math.round(minX * 10) / 10;

@@ -1,0 +1,66 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const industrialKineticLoadersManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/industrial-kinetic-loaders',
+  slug: 'industrial-kinetic-loaders',
+  name: 'Industrial Kinetic Loaders',
+  version: '3.6.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description:
+    '源自 flagship-kinetic-loaders-18 的 3 组 × 6 款 = 18 款工业物理 SVG 加载器矩阵：单一共享 rAF 倍速时钟、严谨 still 减动效静态代表帧、内置 64 帧纯 CSS @keyframes 导出器。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    {
+      key: 'group',
+      label: '物理分组',
+      type: 'select',
+      options: ['all', 'mechanics', 'dynamics', 'signals'],
+      defaultValue: 'all',
+    },
+    {
+      key: 'speed',
+      label: '倍速时钟',
+      type: 'range',
+      min: 0.25,
+      max: 2.5,
+      step: 0.25,
+      defaultValue: 1,
+      unit: 'x',
+    },
+    {
+      key: 'compact',
+      label: '紧凑卡片',
+      type: 'boolean',
+      defaultValue: false,
+    },
+  ],
+  physicsPresets: {
+    snappy: { group: 'all', speed: 1.5, compact: false },
+    'heavy-glass': { group: 'mechanics', speed: 0.75, compact: false },
+    silk: { group: 'signals', speed: 1, compact: true },
+  },
+  degradation: {
+    reducedMotion: '彻底停用共享 rAF，全部 18 款加载器锁定各自精确 still 代表帧并标记 data-loader-mode="still"。',
+    lowGpu: '移除卡片阴影，保持纯 SVG 几何路径与零合成层负担。',
+  },
+  assertions: ['UI-01', 'UI-02', 'KT-01', 'KT-02'],
+  defaultEuRole: 'region',
+});
