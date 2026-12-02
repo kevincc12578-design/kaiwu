@@ -15,17 +15,17 @@ export function createTemplateSeeder(store: NodeRevisionStore, templatesRoot: st
     if (summary?.contentDigest === source.contentDigest) return;
 
     const seed = parseTemplateContract(entry, source.contractJson);
-    const current = await store.getLatest(id);
-    if (current) {
+    const previousRevision = summary?.revision ?? null;
+    if (previousRevision) {
       // Revisions are immutable even when an edited template retains its declared revision.
-      const revision = hashCanonical({ previous: current.contract.revision, contentDigest: source.contentDigest });
+      const revision = hashCanonical({ previous: previousRevision, contentDigest: source.contentDigest });
       seed.revision = revision;
       seed.assumptions = seed.assumptions.map((record) => ({
         ...record, status: 'open', confirmedAt: null, boundSnapshotRev: revision,
       }));
     }
     try {
-      await store.saveContractAtomic(seed, current?.contract.revision ?? null);
+      await store.saveContractAtomic(seed, previousRevision);
     } catch (error) {
       if (retry && (error as NodeJS.ErrnoException).code === 'REVISION_CONFLICT') {
         await refresh(entry, undefined, false);
@@ -33,7 +33,7 @@ export function createTemplateSeeder(store: NodeRevisionStore, templatesRoot: st
       }
       throw error;
     }
-    if (current) await store.invalidateWitnessAtomic(id, 'content_digest_changed');
+    if (previousRevision) await store.invalidateWitnessAtomic(id, 'content_digest_changed');
     await store.saveContentDigest(id, source.contentDigest);
   }
 
