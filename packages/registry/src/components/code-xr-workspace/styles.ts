@@ -55,7 +55,9 @@ ${buildCodeXrThemeCss()}
     --kw-dock-w-expanded: var(--cx-dock-width);
     --kw-dock-w-collapsed: 66px;
     --kw-dock-radius: var(--cx-radius-panel);
-    --kw-dock-blur: 15px;
+    --kw-dock-blur: 0px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     --kw-dock-border: color-mix(in srgb, var(--cx-dock-bg) 65%, var(--cx-dock-ink));
     --kw-dock-hover-bg: color-mix(in srgb, var(--cx-dock-bg) 86%, #1b1014);
     --kw-dock-active-bg: color-mix(in srgb, var(--cx-dock-bg) 74%, #1b1014);
