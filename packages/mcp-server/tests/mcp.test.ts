@@ -390,12 +390,31 @@ describe('Kaiwu live runtime', () => {
   });
 
   it('preserves the authored legacy HTML when applying a scoped style', async () => {
-    await withTemplateRuntime(async (runtime) => {
-      const projectId = 'v34-amie-collab';
-      const { revision } = await runtime.projectInspect({ projectId });
-      const targetEuId = 'eu_L1_am_stage';
+    const scratch = await mkdtemp(join(tmpdir(), 'kaiwu-legacy-patch-'));
+    try {
+      const { projectId, rootId: targetEuId, title, primaryBranch, recipeId } = graph;
+      const fixtureRoot = join(scratch, 'templates');
+      const fixtureDir = join(fixtureRoot, projectId);
+      const authoredHtml = '<!doctype html><html><head><title>Studio ledger</title></head>' +
+        `<body><main data-eu-id="${targetEuId}"><h1>Orders &amp; returns</h1></main></body></html>`;
+      const entry = {
+        projectId, title, primaryBranch, recipeId, sourceCase: 'studio-ledger', group: 'Test fixtures',
+        tier: 'sample', sortOrder: 1, format: 'legacy-html', admission: 'PROVISIONAL',
+        passedRules: 0, totalRules: 0, euCount: graph.nodes.length, tokenCount: 0, witnessFile: null,
+      };
+      await mkdir(fixtureDir, { recursive: true });
+      await Promise.all([
+        writeFile(join(fixtureRoot, 'manifest.json'), JSON.stringify({ schemaVersion: '3.6.0', count: 1, templates: [entry] })),
+        writeFile(join(fixtureDir, 'contract.json'), JSON.stringify(graph)),
+        writeFile(join(fixtureDir, 'template.html'), authoredHtml),
+      ]);
+      const runtime = createLiveKaiwuRuntimeDeps({
+        templatesRoot: fixtureRoot, dataDir: join(scratch, 'projects'), trustRootDir: join(scratch, 'trust'),
+      });
+      const inspected = await runtime.projectInspect({ projectId });
+      expect(inspected).toMatchObject({ source: 'template', format: 'legacy-html', revision: graph.revision });
       const patched = await runtime.contractPatch({
-        projectId, expectedBaseRevision: revision, writeSet: [targetEuId], impactRefs: [],
+        projectId, expectedBaseRevision: inspected.revision, writeSet: [targetEuId], impactRefs: [],
         advisoryReferences: [], nodePatches: [], atomPatches: [], actorRole: 'patch_agent', edgePatches: [],
         stylePatches: [{ targetEuId, css: ':scope { outline: 3px solid rgb(4, 5, 6); }' }],
       });
@@ -404,10 +423,16 @@ describe('Kaiwu live runtime', () => {
         source: 'stored', format: 'legacy-html', revision: patched.nextRevision,
         semanticHealth: { ok: true, issues: expect.arrayContaining([expect.objectContaining({ severity: 'warning' })]) },
       });
-      const { files: [file] } = await runtime.artifactExport({ projectId, target: 'single-file-html' });
-      expect(file?.content).toContain('Amie — Joyful AI Notes &amp; Planner');
-      expect(file?.content).toContain('@scope ([data-eu-id="eu_L1_am_stage"])');
-    });
+      const exported = await runtime.artifactExport({ projectId, target: 'single-file-html' });
+      expect(exported.target).toBe('single-file-html');
+      expect(exported.files).toHaveLength(1);
+      const html = exported.files[0]!.content;
+      expect(html).toContain(`@scope ([data-eu-id="${targetEuId}"])`);
+      expect(html).toMatch(/outline:\s*3px solid rgb\(4,\s*5,\s*6\)/);
+      expect(html.replace(/<style id="kaiwu-patch-eu">[\s\S]*?<\/style>\s*/, '')).toBe(authoredHtml);
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
   });
 });
 

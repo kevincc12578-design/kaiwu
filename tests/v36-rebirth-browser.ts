@@ -8,12 +8,12 @@ import { buildSingleFileHtml } from '../packages/compiler/src/index.js';
 import { computeVisualContractHash, hashCanonical, sha256Hex, type EUContractGraph } from '../packages/core-contracts/src/index.js';
 import { injectInlineFonts } from '../packages/fonts/src/index.js';
 import { waitForFrames } from '../packages/verifier/src/interactions.js';
-import { writeStandalone, type ArtifactInput } from '../scripts/dual-artifact-evidence.js';
-import { flagshipProbes, measureFlagshipFlip } from '../scripts/dual-export-probes.js';
+import { writeStandalone, type ArtifactInput, type ArtifactProof } from '../scripts/dual-artifact-evidence.js';
+import { flagshipProbes, measureFlagshipFlip, phaseAProbes } from '../scripts/dual-export-probes.js';
 import type { GateEnvironment } from './v36-gate-entrypoints.js';
 import { withArtifactPage } from './v36-phase2-browser.js';
 import {
-  codeXrId, edithId, havenId, kineticId, quadrupoleId, refractId, talmoId, veltrixId, type FlagshipId,
+  codeXrId, edithId, havenId, kineticId, quadrupoleId, refractId, talmoId, veltrixId, type FlagshipId, type PhaseAFlagshipId,
 } from './v36-rebirth-flagships.js';
 
 const edithStage = '[data-eu-id="eu_L1_ed_stage"]';
@@ -28,6 +28,13 @@ const themeSelectors = {
   [codeXrId]: '#cx-theme-toggle',
   [havenId]: '#hv-theme-toggle',
   [refractId]: '#rf-theme-toggle',
+  'v34-defined-aurora': '#df-theme-toggle',
+  'flagship-kevin-fde': '#kf-theme-toggle',
+  'flagship-atelier-os': '#at-theme-toggle',
+  'flagship-kinetix-studio': '#kx-theme-toggle',
+  'flagship-spatial-editorial': '#ae-theme-toggle',
+  'flagship-scrolltide-3d': '#st-theme-toggle',
+  'v34-ui-moments-36': '#um-theme-toggle',
 };
 
 const batch2Interactions = {
@@ -186,24 +193,35 @@ async function openBatch2Dialog(page: Page, id: Batch2FlagshipId) {
   return { opener, dialog };
 }
 
+async function checkRouteButtons(page: Page, id: FlagshipId, routeDock: string, routeIds: readonly string[],
+  stageState?: { selector: string; attribute: string },
+) {
+  const buttons = page.locator(`${routeDock} button[data-route]`);
+  await buttons.first().waitFor();
+  assert.deepEqual(await buttons.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-eu-id'))),
+    routeIds, `${id} sidebar route EU IDs and order`);
+  const active = buttons.and(page.locator('[aria-current="page"]'));
+  const [defaultRoute, ...otherRoutes] = routeIds;
+  assert.ok(defaultRoute);
+  assert.equal(await active.getAttribute('data-eu-id'), defaultRoute, `${id} default route`);
+  // Click the default route last so every click changes the active route.
+  for (const euId of [...otherRoutes, defaultRoute]) {
+    const button = buttons.and(page.locator(`[data-eu-id="${euId}"]`));
+    await button.click();
+    await button.and(active).waitFor();
+    assert.equal(await active.count(), 1, `${id} expected only ${euId} to be active`);
+    if (stageState) {
+      const route = await button.getAttribute('data-route');
+      await page.locator(`${stageState.selector}[${stageState.attribute}="${route}"]`).waitFor();
+    }
+  }
+}
+
 async function checkBatch2Interactions(browser: Browser, artifact: ArtifactInput, id: Batch2FlagshipId) {
   const { routeDock, routeIds } = batch2Interactions[id];
   return withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
     await open();
-    const buttons = page.locator(`${routeDock} button[data-route]`);
-    await buttons.first().waitFor();
-    assert.deepEqual(await buttons.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-eu-id'))),
-      routeIds, `${id} sidebar route EU IDs and order`);
-    const active = buttons.and(page.locator('[aria-current="page"]'));
-    const [defaultRoute, ...otherRoutes] = routeIds;
-    assert.equal(await active.getAttribute('data-eu-id'), defaultRoute, `${id} default route`);
-    // Click the default route last so every click changes the active route.
-    for (const euId of [...otherRoutes, defaultRoute]) {
-      const button = buttons.and(page.locator(`[data-eu-id="${euId}"]`));
-      await button.click();
-      await button.and(active).waitFor();
-      assert.equal(await active.count(), 1, `${id} expected only ${euId} to be active`);
-    }
+    await checkRouteButtons(page, id, routeDock, routeIds);
     await measureFlagshipFlip(page, id);
     const { opener, dialog } = await openBatch2Dialog(page, id);
     await checkEscapeFocus(page, dialog, opener);
@@ -221,6 +239,127 @@ export function checkHavenInteractions(browser: Browser, artifact: ArtifactInput
 
 export function checkRefractInteractions(browser: Browser, artifact: ArtifactInput) {
   return checkBatch2Interactions(browser, artifact, refractId);
+}
+
+async function checkGpuFallback(page: Page, toggle: string, proof: ArtifactProof) {
+  const gpu = proof.observation.webgl;
+  assert.ok(gpu, 'Tier 2 observation is missing WebGL evidence');
+  assert.equal(gpu.activeContexts, 1);
+  assert.equal(gpu.maxDrawCallsPerFrame, 1);
+  assert.equal(gpu.undisposedResourcesDelta, 0);
+  assert.equal(gpu.pausedWhenHidden, true);
+  assert.equal(gpu.reducedMotionZeroed, true);
+  assert.ok(gpu.maxDomSyncDriftPx <= 0.5, `DOM projection drift: ${gpu.maxDomSyncDriftPx}px`);
+  assert.ok(gpu.contextLostFallbackVisible && gpu.contextLostFallbackMs !== null && gpu.contextLostFallbackMs < 15,
+    `Native WebGL2 loss to visible fallback: ${gpu.contextLostFallbackMs}ms`);
+
+  const live = page.locator('[data-gpu-fallback="false"]').filter({ has: page.locator('canvas') }).first();
+  const host = await live.elementHandle();
+  try {
+    await page.locator(toggle).click();
+    await page.waitForFunction((element) => {
+      if (element.getAttribute('data-gpu-fallback') !== 'true') return false;
+      const vectors = element.querySelectorAll('svg[data-kaiwu-fallback], [data-kaiwu-fallback] svg');
+      return Array.from(vectors).some((svg) => {
+        const box = svg.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 && svg.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      });
+    }, host);
+  } finally {
+    await host.dispose();
+  }
+  return `GPU switch revealed SVG, native context loss fallback ${gpu.contextLostFallbackMs}ms`;
+}
+
+async function checkScrolltideControls(page: Page) {
+  const stage = page.locator(phaseAProbes['flagship-scrolltide-3d'].stage);
+  const exhibits = stage.locator('article[data-stage]');
+  assert.deepEqual(await exhibits.evaluateAll((cards) => cards.map((card) => card.getAttribute('data-stage'))),
+    ['folder', 'bookmark', 'arc', 'slider', 'spotlight', 'ring']);
+  for (const exhibit of await exhibits.all()) assert.equal(await exhibit.getByRole('slider').count(), 3);
+
+  const folder = stage.locator('[data-stage="folder"]');
+  const expanded = await folder.getAttribute('data-expanded');
+  assert.equal(expanded, 'true');
+  await folder.locator('button[data-active="true"]').press('Enter');
+  assert.equal(await folder.getAttribute('data-expanded'), 'false');
+  const arc = stage.locator('[data-stage="arc"]');
+  const previous = await arc.getAttribute('data-active-index');
+  await arc.locator('#st-arc-next').click();
+  assert.notEqual(await arc.getAttribute('data-active-index'), previous);
+
+  const slider = stage.locator('[data-stage="slider"]');
+  const radius = slider.getByRole('slider').first();
+  const initial = await radius.inputValue();
+  await radius.press(initial === await radius.getAttribute('max') ? 'Home' : 'End');
+  const changed = await radius.inputValue();
+  assert.notEqual(changed, initial);
+  assert.equal(await slider.getAttribute('data-radius'), changed);
+  await slider.getByRole('button', { name: 'Reset', exact: true }).click();
+  assert.equal(await radius.inputValue(), initial);
+  assert.equal(await slider.getAttribute('data-radius'), initial);
+  return 'six three-slider exhibits, folder toggle, arc advance and radius reset';
+}
+
+async function checkMomentControls(page: Page) {
+  const stage = page.locator(phaseAProbes['v34-ui-moments-36'].stage);
+  const cards = stage.locator('[data-moment-id]').filter({ visible: true });
+  const ids = () => cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-moment-id')).sort());
+  const expected = Array.from({ length: 36 }, (_, index) => String(index + 1).padStart(2, '0'));
+  assert.deepEqual(await ids(), expected);
+  const filters = page.locator('[data-eu-id="eu_L2_um_controls"]');
+  const tour = filters.locator('#um-auto-cycle');
+  if (await tour.getAttribute('aria-pressed') === 'true') await tour.click();
+  await filters.getByRole('button', { name: 'Controls', exact: true }).click();
+  assert.equal(await cards.count(), 9);
+  assert.equal(await cards.and(page.locator('[data-family="controls"]')).count(), 9);
+  await filters.getByRole('button', { name: 'All 36', exact: true }).click();
+  assert.deepEqual(await ids(), expected);
+
+  const slow = filters.locator('#um-slow-toggle');
+  await slow.click();
+  assert.equal(await stage.getAttribute('data-speed'), '0.25x');
+  assert.equal(await stage.evaluate((node) => getComputedStyle(node).getPropertyValue('--um-slow-scale').trim()), '4');
+  const like = stage.locator('#um-like-toggle');
+  const next = await like.getAttribute('aria-pressed') !== 'true';
+  await like.click();
+  assert.equal(await like.getAttribute('aria-pressed'), String(next));
+  assert.equal(await stage.locator('[data-moment-id="04"]').getAttribute('data-state'), next ? 'liked' : 'unliked');
+  return '36 specimens, nine Controls results, 0.25x motion and Like toggle';
+}
+
+export async function checkPhaseAInteraction(id: PhaseAFlagshipId, browser: Browser, artifact: ArtifactInput, proof: ArtifactProof) {
+  const probe = phaseAProbes[id];
+  return withArtifactPage(browser, artifact.artifactDir, async (page, open) => {
+    await open();
+    await page.locator(probe.anchor).waitFor();
+    await measureFlagshipFlip(page, id);
+    let interaction: string;
+    if (id === 'flagship-atelier-os' || id === 'flagship-kinetix-studio') {
+      const atelier = id === 'flagship-atelier-os';
+      const prefix = atelier ? 'at' : 'kx';
+      const routes = atelier ? ['overview', 'studio', 'finance', 'team', 'archive', 'settings']
+        : ['telemetry', 'pipelines', 'latency', 'nodes', 'logs', 'policy'];
+      await checkRouteButtons(page, id, `[data-eu-id="eu_L2_${prefix}_route_dock"]`,
+        routes.map((route) => `eu_L4_${prefix}_route_${route}`),
+        { selector: probe.stage, attribute: atelier ? 'data-route' : 'data-state' });
+      interaction = 'six L4 routes selected and displayed in the stage';
+    } else if (id === 'flagship-scrolltide-3d') {
+      interaction = await checkScrolltideControls(page);
+    } else if (id === 'v34-ui-moments-36') {
+      interaction = await checkMomentControls(page);
+    } else if (id === 'flagship-spatial-editorial') {
+      interaction = await checkGpuFallback(page, '#ae-gpu-toggle', proof);
+    } else {
+      // Aurora and Kevin expose the GPU control inside their field labs.
+      await probe.interact(page);
+      interaction = await checkGpuFallback(page, id === 'v34-defined-aurora' ? '#df-gpu-toggle' : '#kf-gpu-toggle', proof);
+    }
+    const dialog = page.locator(probe.dialog);
+    if (!await dialog.isVisible()) await probe.interact(page);
+    await checkEscapeFocus(page, dialog, page.locator(probe.trigger));
+    return `${interaction}, ${probe.flipSteps.length} WAAPI layouts, dialog focus trap and Escape restoration`;
+  }, { reducedMotion: 'no-preference' });
 }
 
 const shotSpecs = [
@@ -244,8 +383,10 @@ async function interactiveShot(page: Page, id: FlagshipId) {
   } else if (id === talmoId) {
     await page.locator('button[data-eu-id="eu_L2_tm_book_trigger"]').click();
     await page.locator('[data-eu-id="eu_L1_tm_book_dialog"]').waitFor();
-  } else {
+  } else if (id === codeXrId || id === havenId || id === refractId) {
     await openBatch2Dialog(page, id);
+  } else {
+    await phaseAProbes[id].interact(page);
   }
 }
 

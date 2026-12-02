@@ -169,21 +169,24 @@ async function main() {
   assert.ok(entries.length, values.project === undefined ? 'No v36-dual templates' : `Not a v36-dual project: ${values.project}`);
   const executablePath = resolveLocalChromiumPath();
   assert.ok(executablePath, 'Local Chromium is required');
-  const browser = await chromium.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
   const benchmarkRunId = randomUUID();
-  try {
-    const errors = [];
-    for (const entry of entries) {
-      try {
-        await benchmark(browser, entry, benchmarkRunId);
-      } catch (error) {
-        errors.push(error);
+  const batchSize = 8;
+  const errors: unknown[] = [];
+  for (let start = 0; start < entries.length; start += batchSize) {
+    const browser = await chromium.launch({ executablePath, headless: true, args: ['--enable-unsafe-swiftshader'] });
+    try {
+      for (const entry of entries.slice(start, start + batchSize)) {
+        try {
+          await benchmark(browser, entry, benchmarkRunId);
+        } catch (error) {
+          errors.push(error);
+        }
       }
+    } finally {
+      await browser.close();
     }
-    if (errors.length) throw new AggregateError(errors, 'Dual export benchmarks failed');
-  } finally {
-    await browser.close();
   }
+  if (errors.length) throw new AggregateError(errors, 'Dual export benchmarks failed');
 }
 
 void main().catch((error: unknown) => {

@@ -152,7 +152,7 @@ export async function checkFlagships(environment: GateEnvironment) {
     dataDir: path.join(environment.scratch, 'flagship-store'), trustRootDir: environment.trustRootDir,
   });
   const projects: Array<[string, PolicyId, number]> = [
-    ['v34-defined-aurora', 'flagship_strict_v36', 15],
+    ['v34-defined-aurora', 'flagship_strict_v36', 18],
     ['flagship-veltrix-revenue', 'standard_v36', 12],
   ];
   const browser = await chromium.launch({ executablePath: environment.chromePath, headless: true });
@@ -189,7 +189,7 @@ export async function checkFlagships(environment: GateEnvironment) {
         await page.close();
       }
     }
-    return 'Aurora 15/15, Veltrix 12/12, both signed and rendered from offline HTML with zero external requests and console errors';
+    return 'Aurora 18/18, Veltrix 12/12, both signed and rendered from offline HTML with zero external requests and console errors';
   } finally {
     await browser.close();
   }

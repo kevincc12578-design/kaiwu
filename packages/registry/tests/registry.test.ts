@@ -9,6 +9,20 @@ import {
 } from '@kaiwu/core-contracts';
 import {
   ART_DIRECTION_RECIPES,
+  AURORA_STYLES_CSS,
+  AURORA_TOKENS_REQUIRED,
+  KEVIN_STYLES_CSS,
+  KEVIN_TOKENS_REQUIRED,
+  ATELIER_STYLES_CSS,
+  ATELIER_TOKENS_REQUIRED,
+  KINETIX_STYLES_CSS,
+  KINETIX_TOKENS_REQUIRED,
+  AETHER_STYLES_CSS,
+  AETHER_TOKENS_REQUIRED,
+  SCROLLTIDE_STYLES_CSS,
+  SCROLLTIDE_TOKENS_REQUIRED,
+  UI_MOMENTS_STYLES_CSS,
+  UI_MOMENTS_TOKENS_REQUIRED,
   CODE_XR_STYLES_CSS,
   COMPONENT_EXPORTS,
   DependencyGanttBoard,
@@ -94,6 +108,13 @@ const EXPECTED_IDS = [
   '@kaiwu/code-xr-workspace',
   '@kaiwu/haven-admin-workspace',
   '@kaiwu/refract-crm-workspace',
+  '@kaiwu/defined-aurora-stage',
+  '@kaiwu/kevin-fde-chronicle',
+  '@kaiwu/atelier-os-workspace',
+  '@kaiwu/kinetix-compute-studio',
+  '@kaiwu/aether-spatial-editorial',
+  '@kaiwu/scrolltide-tactile-studio',
+  '@kaiwu/ui-moments-matrix',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -217,10 +238,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 27 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(27);
+  it('registers all 34 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(34);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(27);
+    expect(new Set(ids).size).toBe(34);
     expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
@@ -263,7 +284,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 27 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 34 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -280,9 +301,9 @@ describe('@kaiwu/registry', () => {
         }
       }
     }
-  });
+  }, 25_000);
 
-  it('exports generalized shell style bundles and self-contained shell metadata for all 8 v36-dual flagships', () => {
+  it('exports generalized shell style bundles and self-contained shell metadata for all 15 v36-dual flagships', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/veltrix-revenue-dashboard')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/talmo-studio-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/edith-swarm-monitor')).toBe(true);
@@ -291,7 +312,7 @@ describe('@kaiwu/registry', () => {
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/code-xr-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/haven-admin-workspace')).toBe(true);
     expect(SELF_CONTAINED_SHELL_IDS.has('@kaiwu/refract-crm-workspace')).toBe(true);
-    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(8);
+    expect(SELF_CONTAINED_SHELL_IDS.size).toBe(15);
     expect(Object.keys(SHELL_STYLE_BUNDLES).sort()).toEqual([...SELF_CONTAINED_SHELL_IDS].sort());
 
     expect(SHELL_STYLE_BUNDLES['@kaiwu/veltrix-revenue-dashboard']).toBe(VELTRIX_STYLES_CSS);
@@ -371,15 +392,43 @@ describe('@kaiwu/registry', () => {
       defaultHtmlAttrs: { 'data-theme': 'dark', 'data-palette': 'prism-amber', 'data-layout': 'pipeline' },
     });
 
+    for (const [componentId, style, css, tokens, htmlLang, theme, palette, layout] of [
+      ['@kaiwu/defined-aurora-stage', 'aurora', AURORA_STYLES_CSS, AURORA_TOKENS_REQUIRED,
+        'en', 'dark', 'magnetic-aurora', 'editorial'],
+      ['@kaiwu/kevin-fde-chronicle', 'kevin', KEVIN_STYLES_CSS, KEVIN_TOKENS_REQUIRED,
+        'zh-CN', 'dark', 'cobalt-gold', 'chronicle'],
+      ['@kaiwu/atelier-os-workspace', 'atelier', ATELIER_STYLES_CSS, ATELIER_TOKENS_REQUIRED,
+        'zh-CN', 'light', 'warm-jade', 'studio'],
+      ['@kaiwu/kinetix-compute-studio', 'kinetix', KINETIX_STYLES_CSS, KINETIX_TOKENS_REQUIRED,
+        'zh-CN', 'dark', 'obsidian-amber', 'telemetry'],
+      ['@kaiwu/aether-spatial-editorial', 'aether', AETHER_STYLES_CSS, AETHER_TOKENS_REQUIRED,
+        'zh-CN', 'dark', 'obsidian-titanium', 'monograph'],
+      ['@kaiwu/scrolltide-tactile-studio', 'scrolltide', SCROLLTIDE_STYLES_CSS, SCROLLTIDE_TOKENS_REQUIRED,
+        'zh-CN', 'dark', 'studio-slate', 'gallery'],
+      ['@kaiwu/ui-moments-matrix', 'ui-moments', UI_MOMENTS_STYLES_CSS, UI_MOMENTS_TOKENS_REQUIRED,
+        'en', 'dark', 'oled-mono', 'matrix'],
+    ] as const) {
+      expect(SELF_CONTAINED_SHELL_IDS.has(componentId)).toBe(true);
+      expect(new Set<string>(tokens).size).toBe(20);
+      expect(getShellStyleBundle(componentId)).toEqual({
+        componentId, styleId: `kaiwu-${style}-styles`, styleFilename: `${style}.css`,
+        css, layered: true, htmlLang, htmlAttrMap,
+        defaultHtmlAttrs: { 'data-theme': theme, 'data-palette': palette, 'data-layout': layout },
+      });
+    }
+
     expect(getShellStyleBundle('@kaiwu/data-metric-card')).toBeUndefined();
   });
 
   it('exports complete source trees with recursive sibling deps, inlined engines, and zero @kaiwu/* runtime imports', async () => {
-    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(7);
+    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(10);
     expect(searchRegistry({ spatialTier: 'DOM_SYNCED_3D' }).map((m) => m.id)).toEqual([
       '@kaiwu/synced-prism-stage',
       '@kaiwu/single-pass-webgl2-stage',
       '@kaiwu/quadrupole-field-stage',
+      '@kaiwu/defined-aurora-stage',
+      '@kaiwu/kevin-fde-chronicle',
+      '@kaiwu/aether-spatial-editorial',
     ]);
     expect(searchRegistry({ q: 'halo' }).map((m) => m.id)).toEqual(['@kaiwu/halo-gain-dial']);
     expect(searchRegistry({ q: 'veltrix' }).map((m) => m.id)).toEqual([
