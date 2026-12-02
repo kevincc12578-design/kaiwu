@@ -1,1714 +1,3093 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-code-xr",
-  "revision": "v34-0001",
-  "title": "旗舰 · Code XR 折光玻璃工作台",
+  "revision": "v36-0001",
+  "title": "Code XR 折光玻璃工作台",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
-  "rootId": "eu_L0_codexr_workspace",
+  "rootId": "eu_L0_cx_workspace",
+  "flagshipSemantics": {
+    "domain": "创意工作室交付协作与经营管理",
+    "audience": "创意总监、制片人、创意与研发团队及经营负责人",
+    "narrativeArc": [
+      "磁吸侧栏连接八个业务视图，从问候顶栏切换外观与网格布局。",
+      "冲刺主卡和七日周历对照交付进度、在线成员及当日日程。",
+      "精准数字滚轮和六个快捷操作连接经营指标与日常工作入口。",
+      "按周期查看利润成本双柱，结合渠道营收，并随商机录入更新当前月指标。",
+      "全局检索与详情共用常驻弹窗，关闭后恢复触发位置。"
+    ],
+    "artDirectionThesis": "以暖木渐变、陶棕磁吸侧栏、焦糖冲刺焦点与高对比玻璃卡形成层次，配合浅深双模、三套色板和真实网格重排。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L1_cx_nav_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "workspace_navigation"
+      },
+      {
+        "slotEuId": "eu_L2_cx_kpi_strip",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "operating_kpi_readouts"
+      }
+    ]
+  },
   "nodes": [
     {
-      "id": "eu_L3_room_backdrop",
-      "name": "eu_L3_room_backdrop",
-      "level": "L1",
-      "parentId": "eu_L0_codexr_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L0_codexr_workspace",
+      "id": "eu_L0_cx_workspace",
       "name": "Code XR 折光玻璃工作台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_room_backdrop",
-        "eu_L1_nav_dock",
-        "eu_L1_main_stage",
-        "eu_L3_dialog_sheet",
-        "eu_L3_opening_iris"
+        "eu_L1_cx_nav_dock",
+        "eu_L1_cx_stage",
+        "eu_L1_cx_dialog",
+        "eu_L1_cx_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-aperture",
-        "atom-brick",
-        "atom-ink",
-        "atom-ink-muted",
-        "atom-kw-dur-dock",
-        "atom-kw-dur-iris",
-        "atom-kw-font-body",
-        "atom-kw-font-caption",
-        "atom-kw-font-display",
-        "atom-kw-font-title",
-        "atom-kw-rail-collapsed",
-        "atom-kw-rail-expanded",
-        "atom-rose",
-        "atom-shadow",
-        "ev-v34-source"
+        "cx.bg",
+        "cx.bg-glow",
+        "cx.font-sans",
+        "cx.evidence.master-spec",
+        "cx.evidence.legacy-template"
       ],
+      "contentBrief": {
+        "intent": "组织创意工作室的交付、成员日程和经营分析，提供一致的导航、外观及键盘交互。",
+        "domainEntities": [
+          "工作室",
+          "冲刺",
+          "经营指标"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.workspace",
+        "upgradeNotes": "保留历史 HTML 锚点，新增由叙事原子驱动的独立组件壳层。"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
-        {
-          "ruleId": "UI-03",
-          "params": {
-            "requireKeyboardFocus": true
-          }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
+      "componentRef": {
+        "registryId": "@kaiwu/code-xr-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "studio",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "terracotta-glass",
+          "layout": "studio"
         }
-      ]
+      },
+      "assertions": []
     },
     {
-      "id": "eu_L1_nav_dock",
-      "name": "Code XR",
+      "id": "eu_L1_cx_nav_dock",
+      "name": "左侧折光磁吸侧栏",
       "level": "L1",
-      "parentId": "eu_L0_codexr_workspace",
+      "parentId": "eu_L0_cx_workspace",
       "childrenIds": [
-        "eu_L3_rail_proximity_dock",
-        "eu_L4_feat_proximity_magnify"
+        "eu_L2_cx_brand_head",
+        "eu_L2_cx_search_orb",
+        "eu_L2_cx_route_dock",
+        "eu_L2_cx_sidebar_footer"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.aside",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-bg",
+        "cx.dock-ink",
+        "cx.font-sans",
+        "cx.radius-panel",
+        "cx.dock-width",
+        "cx.evidence.master-spec",
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "聚合品牌、收展、检索、路由和账户入口，支持图标轨道磁吸。",
+        "domainEntities": [
+          "工作区导航",
+          "账户"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.nav.dock"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_cx_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_rail_proximity_dock",
-      "name": "工作区导航",
+      "id": "eu_L2_cx_brand_head",
+      "name": "侧栏品牌与折叠头",
       "level": "L2",
-      "parentId": "eu_L1_nav_dock",
+      "parentId": "eu_L1_cx_nav_dock",
       "childrenIds": [
-        "eu_L3_brand_header",
-        "eu_L4_feat_rail_collapse",
-        "eu_L4_dock_search_orb",
-        "eu_L3_nav_route_list",
-        "eu_L3_sidebar_footer"
+        "eu_L3_cx_brand_identity",
+        "eu_L3_cx_rail_collapse"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.brand",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-bg"
+      ],
+      "contentBrief": {
+        "intent": "在侧栏首行承载工作室标识与收展操作。",
+        "domainEntities": [
+          "品牌标识",
+          "侧栏状态"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.brand.head"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_nav_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_brand_header",
-      "name": "Code XR",
+      "id": "eu_L3_cx_brand_identity",
+      "name": "Code XR 品牌标识",
       "level": "L3",
-      "parentId": "eu_L3_rail_proximity_dock",
+      "parentId": "eu_L2_cx_brand_head",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.brand",
+      "role": "brand",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-ink",
+        "cx.dock-muted"
+      ],
+      "contentBrief": {
+        "intent": "用矢量标志和工作室名称识别 Code XR 工作区。",
+        "domainEntities": [
+          "Code XR"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.brand.identity"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_brand_head"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_rail_collapse",
-      "name": "展开侧栏",
+      "id": "eu_L3_cx_rail_collapse",
+      "name": "侧栏收起展开键",
       "level": "L3",
-      "parentId": "eu_L3_rail_proximity_dock",
+      "parentId": "eu_L2_cx_brand_head",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.button",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "收起或展开侧栏，更新路由可见标签和磁吸交互状态。",
+        "domainEntities": [
+          "侧栏状态"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.rail.collapse"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_brand_head"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_dock_search_orb",
-      "name": "问一问或搜索",
-      "level": "L3",
-      "parentId": "eu_L3_rail_proximity_dock",
+      "id": "eu_L2_cx_search_orb",
+      "name": "虹彩光球全局检索",
+      "level": "L2",
+      "parentId": "eu_L1_cx_nav_dock",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.button",
+      "nodeKind": "chrome.search",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-bg",
+        "cx.dock-ink",
+        "cx.dock-muted",
+        "cx.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "打开可筛选页面及快捷操作的全局检索弹窗。",
+        "domainEntities": [
+          "全局检索",
+          "页面索引"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.search.orb"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_nav_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_nav_route_list",
-      "name": "eu_L3_nav_route_list",
-      "level": "L3",
-      "parentId": "eu_L3_rail_proximity_dock",
+      "id": "eu_L2_cx_route_dock",
+      "name": "侧栏路由磁吸分组坞",
+      "level": "L2",
+      "parentId": "eu_L1_cx_nav_dock",
       "childrenIds": [
-        "eu_L4_dock_active_pill",
-        "eu_L4_dock_neighbor_field"
+        "eu_L3_cx_grp_primary",
+        "eu_L3_cx_grp_workspace",
+        "eu_L3_cx_grp_system"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "cx.dock-bg",
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "在三个稳定分组中保留八个独立路由与当前页标识。",
+        "domainEntities": [
+          "侧栏磁吸",
+          "页面路由"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.route.dock",
+        "lockRationale": "导航分组、八路由的命中区域与磁吸坐标须保持连续，避免样式补丁挪动锁区引发错误选中。"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_nav_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
-            "GN-01",
             "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
+            "UI-04",
+            "V-03"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_dock_active_pill",
+      "id": "eu_L3_cx_grp_primary",
+      "name": "主导航路由组",
+      "level": "L3",
+      "parentId": "eu_L2_cx_route_dock",
+      "childrenIds": [
+        "eu_L4_cx_route_dashboard",
+        "eu_L4_cx_route_analytics",
+        "eu_L4_cx_route_team",
+        "eu_L4_cx_route_schedule"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-muted"
+      ],
+      "contentBrief": {
+        "intent": "将总览、数据分析、成员及日程置于同一导航组。",
+        "domainEntities": [
+          "主导航"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.grp.primary"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_route_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_route_dashboard",
       "name": "总览",
       "level": "L4",
-      "parentId": "eu_L3_nav_route_list",
+      "parentId": "eu_L3_cx_grp_primary",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "回到首屏总览，呈现冲刺、周历、指标、快捷操作与经营图表。",
+        "domainEntities": [
+          "总览"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.dashboard"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_grp_primary"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_dock_neighbor_field",
+      "id": "eu_L4_cx_route_analytics",
       "name": "数据分析",
       "level": "L4",
-      "parentId": "eu_L3_nav_route_list",
+      "parentId": "eu_L3_cx_grp_primary",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换到数据分析，可调整月份范围、查看柱明细或录入商机。",
+        "domainEntities": [
+          "经营分析"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.analytics"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_grp_primary"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_sidebar_footer",
-      "name": "Code XR",
+      "id": "eu_L4_cx_route_team",
+      "name": "团队成员",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_primary",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换到团队成员，查阅成员详情与添加邀请草稿。",
+        "domainEntities": [
+          "团队成员",
+          "邀请草稿"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.team"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_primary"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_route_schedule",
+      "name": "日程安排",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_primary",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换到完整工作室日程，查看本周事件或任一天的安排。",
+        "domainEntities": [
+          "工作室日程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.schedule"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_primary"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_cx_grp_workspace",
+      "name": "工作区协作组",
       "level": "L3",
-      "parentId": "eu_L3_rail_proximity_dock",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "parentId": "eu_L2_cx_route_dock",
+      "childrenIds": [
+        "eu_L4_cx_route_media",
+        "eu_L4_cx_route_inbox",
+        "eu_L4_cx_route_activity"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-muted"
+      ],
+      "contentBrief": {
+        "intent": "将文件、收件箱与动态日志归入日常协作导航。",
+        "domainEntities": [
+          "文件",
+          "消息",
+          "日志"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.grp.workspace"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_route_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_proximity_magnify",
-      "name": "eu_L4_feat_proximity_magnify",
+      "id": "eu_L4_cx_route_media",
+      "name": "媒体与文件",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_workspace",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换到媒体与文件，下载选定区间报表或导出工作区备份。",
+        "domainEntities": [
+          "营收报表",
+          "备份"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.media"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_route_inbox",
+      "name": "收件箱",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_workspace",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.accent-ink",
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "展示收件箱未读计数，进入视图后可阅读消息并更新未读状态。",
+        "domainEntities": [
+          "消息",
+          "未读计数"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.inbox"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_route_activity",
+      "name": "动态日志",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_workspace",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "打开工作区变更流水，核对交付记录及本期录入的商机。",
+        "domainEntities": [
+          "动态日志",
+          "商机"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.activity"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_cx_grp_system",
+      "name": "系统设置组",
+      "level": "L3",
+      "parentId": "eu_L2_cx_route_dock",
+      "childrenIds": [
+        "eu_L4_cx_route_settings"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-muted"
+      ],
+      "contentBrief": {
+        "intent": "将外观和导出等工作区偏好集中到系统导航组。",
+        "domainEntities": [
+          "系统偏好"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.grp.system"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_route_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_route_settings",
+      "name": "偏好设置",
+      "level": "L4",
+      "parentId": "eu_L3_cx_grp_system",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换到偏好设置，调整明暗模式、色板与布局，或导出工作区记录。",
+        "domainEntities": [
+          "外观偏好",
+          "布局"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.route.settings"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_grp_system"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_cx_sidebar_footer",
+      "name": "侧栏通知与账户底栏",
       "level": "L2",
-      "parentId": "eu_L1_nav_dock",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.span",
+      "parentId": "eu_L1_cx_nav_dock",
+      "childrenIds": [
+        "eu_L3_cx_notifications_btn",
+        "eu_L3_cx_profile_btn"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.dock-bg"
+      ],
+      "contentBrief": {
+        "intent": "将通知入口和矢量账户入口保持在导航底部。",
+        "domainEntities": [
+          "通知",
+          "账户"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.sidebar.footer"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_nav_dock"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L1_main_stage",
-      "name": "工作区内容",
+      "id": "eu_L3_cx_notifications_btn",
+      "name": "消息通知入口",
+      "level": "L3",
+      "parentId": "eu_L2_cx_sidebar_footer",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.accent-ink",
+        "cx.dock-ink"
+      ],
+      "contentBrief": {
+        "intent": "展示通知未读计数并打开可标记已读的通知明细。",
+        "domainEntities": [
+          "通知",
+          "未读计数"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.notifications.btn"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_sidebar_footer"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_cx_profile_btn",
+      "name": "工作室账户入口",
+      "level": "L3",
+      "parentId": "eu_L2_cx_sidebar_footer",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.dock-ink",
+        "cx.dock-muted"
+      ],
+      "contentBrief": {
+        "intent": "以字母头像进入账户详情，并提供偏好设置入口。",
+        "domainEntities": [
+          "工作室账户"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.profile.btn"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_sidebar_footer"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_cx_stage",
+      "name": "折光玻璃主工作台",
       "level": "L1",
-      "parentId": "eu_L0_codexr_workspace",
+      "parentId": "eu_L0_cx_workspace",
       "childrenIds": [
-        "eu_L1_main_stage__grp_1",
-        "eu_L1_main_stage__grp_2"
+        "eu_L2_cx_page_header",
+        "eu_L2_cx_hero_band",
+        "eu_L2_cx_kpi_strip",
+        "eu_L2_cx_quick_actions",
+        "eu_L2_cx_revenue_band"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
-      "templateSlot": null,
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.font-sans",
+        "cx.radius-panel",
+        "cx.ease",
+        "cx.evidence.master-spec"
+      ],
+      "contentBrief": {
+        "intent": "按侧栏路由交换主视图，在总览中按工作室、专注或紧凑模式编排网格。",
+        "domainEntities": [
+          "视图路由",
+          "布局"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.stage"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_cx_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_mobile_top_bar",
-      "name": "eu_L3_mobile_top_bar",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_page_heading",
-      "name": "下午好，Code XR",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_sprint_hero",
-      "name": "团队本周状态势如破竹",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
+      "id": "eu_L2_cx_page_header",
+      "name": "工作台问候与控制顶栏",
+      "level": "L2",
+      "parentId": "eu_L1_cx_stage",
       "childrenIds": [
-        "eu_L4_feat_sprint_copy",
-        "eu_L3_orbit_avatars_fold"
+        "eu_L3_cx_heading_copy",
+        "eu_L3_cx_heading_actions"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface",
+        "cx.border",
+        "cx.radius-panel"
+      ],
+      "contentBrief": {
+        "intent": "集中当前视图标题、工作室摘要和外观布局控件。",
+        "domainEntities": [
+          "视图标题",
+          "外观控件"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.page.header"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_sprint_copy",
-      "name": "团队本周状态势如破竹",
-      "level": "L4",
-      "parentId": "eu_L3_sprint_hero",
+      "id": "eu_L3_cx_heading_copy",
+      "name": "当前视图标题与摘要",
+      "level": "L3",
+      "parentId": "eu_L2_cx_page_header",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.brand",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.ink",
+        "cx.muted",
+        "cx.font-sans",
+        "cx.narrative.greeting_title",
+        "cx.narrative.sprint_summary"
+      ],
+      "contentBrief": {
+        "intent": "由叙事原子驱动问候和冲刺摘要，切页后显示目标视图标题及用途。",
+        "domainEntities": [
+          "问候",
+          "冲刺摘要"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.heading.copy"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_page_header"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_orbit_avatars_fold",
-      "name": "第 24 期冲刺：已交付 68%",
-      "level": "L4",
-      "parentId": "eu_L3_sprint_hero",
+      "id": "eu_L3_cx_heading_actions",
+      "name": "主题色板与布局切换栏",
+      "level": "L3",
+      "parentId": "eu_L2_cx_page_header",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "toolbar",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.font-sans"
+      ],
+      "contentBrief": {
+        "intent": "切换两种明暗模式、三套玻璃色板和三种可重排布局。",
+        "domainEntities": [
+          "明暗模式",
+          "色板",
+          "布局"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.heading.actions"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_page_header"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_cx_hero_band",
+      "name": "冲刺与周历首屏带",
+      "level": "L2",
+      "parentId": "eu_L1_cx_stage",
       "childrenIds": [
-        "eu_L4_feat_orbit_ring"
+        "eu_L3_cx_sprint_hero",
+        "eu_L3_cx_studio_calendar"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.figure",
+      "nodeKind": "workbench.stage",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [],
+      "contentBrief": {
+        "intent": "并列展示冲刺交付与本周日程。",
+        "domainEntities": [
+          "冲刺",
+          "工作室周历"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "cx.hero.band"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_orbit_ring",
-      "name": "eu_L4_feat_orbit_ring",
-      "level": "L5",
-      "parentId": "eu_L3_orbit_avatars_fold",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.svg",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_studio_calendar",
-      "name": "工作室日程",
+      "id": "eu_L3_cx_sprint_hero",
+      "name": "第 24 期冲刺主视觉卡",
       "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
+      "parentId": "eu_L2_cx_hero_band",
       "childrenIds": [
-        "eu_L4_feat_week_picker"
+        "eu_L4_cx_sprint_stats",
+        "eu_L4_cx_orbit_wheel"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "cx.accent",
+        "cx.accent-ink",
+        "cx.radius-panel",
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "在陶红主卡上呈现第 24 期交付率、待发布版本与在线成员。",
+        "domainEntities": [
+          "第 24 期冲刺",
+          "交付进度"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "cx.sprint.hero",
+        "lockRationale": "主卡的位置、统计与轨道环的相对布局共同定义总览焦点，须避免补丁造成裁切或命中区域漂移。"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_hero_band"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
-            "GN-01",
             "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
+            "UI-04",
+            "V-03"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_week_picker",
-      "name": "11月9日当周",
+      "id": "eu_L4_cx_sprint_stats",
+      "name": "冲刺交付率与成员统计",
       "level": "L4",
-      "parentId": "eu_L3_studio_calendar",
+      "parentId": "eu_L3_cx_sprint_hero",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.kpi_strip",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.accent-ink",
+        "cx.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "并排列出进行中项目、今日到期和准时交付率。",
+        "domainEntities": [
+          "项目",
+          "到期任务",
+          "交付率"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.sprint.stats"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_sprint_hero"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_metrics_grid_fold",
-      "name": "核心指标",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
+      "id": "eu_L4_cx_orbit_wheel",
+      "name": "冲刺进度轨道环",
+      "level": "L4",
+      "parentId": "eu_L3_cx_sprint_hero",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.focal_metric",
+      "role": "meter",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.accent-ink",
+        "cx.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "用 SVG 轨道环显示第 24 期 68% 已交付进度。",
+        "domainEntities": [
+          "交付进度"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "cx.orbit.wheel"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_sprint_hero"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_quick_actions_fold",
-      "name": "快捷操作",
+      "id": "eu_L3_cx_studio_calendar",
+      "name": "工作室周历卡片",
       "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_1",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L3_revenue_chart_card",
-      "name": "营收趋势",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_2",
+      "parentId": "eu_L2_cx_hero_band",
       "childrenIds": [
-        "eu_L4_feat_range_segments",
-        "eu_L4_feat_dual_bars"
+        "eu_L4_cx_week_picker",
+        "eu_L4_cx_event_list"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.timeline_board",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface",
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.font-mono",
+        "cx.radius-panel",
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "展示日期、日程数量、选中日事件及完整日程入口。",
+        "domainEntities": [
+          "工作室周历"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.studio.calendar"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_cx_hero_band"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_range_segments",
-      "name": "统计周期",
+      "id": "eu_L4_cx_week_picker",
+      "name": "当周日期选择器",
       "level": "L4",
-      "parentId": "eu_L3_revenue_chart_card",
+      "parentId": "eu_L3_cx_studio_calendar",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.accent",
+        "cx.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "从 11 月 9 日开始的七天中选择任意一天以筛选日程。",
+        "domainEntities": [
+          "周日期",
+          "当前日期"
+        ],
+        "density": "dense_data",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.week.picker"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_studio_calendar"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_dual_bars",
-      "name": "月度利润与成本",
+      "id": "eu_L4_cx_event_list",
+      "name": "当日日程事件流",
       "level": "L4",
-      "parentId": "eu_L3_revenue_chart_card",
+      "parentId": "eu_L3_cx_studio_calendar",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "workbench.feed_list",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface-elev",
+        "cx.ink",
+        "cx.muted",
+        "cx.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "逐项显示所选日期的会议时间与地点，提供事件详情。",
+        "domainEntities": [
+          "日程事件",
+          "地点"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "cx.event.list"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_studio_calendar"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_channel_donut_card",
-      "name": "各渠道营收分布",
-      "level": "L3",
-      "parentId": "eu_L1_main_stage__grp_2",
+      "id": "eu_L2_cx_kpi_strip",
+      "name": "核心经营指标四联卡",
+      "level": "L2",
+      "parentId": "eu_L1_cx_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.surface",
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.font-mono",
+        "cx.radius-panel",
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "通过四个精准数字滚轮展示活跃成员、商机数、月营收和可用性。",
+        "domainEntities": [
+          "活跃成员",
+          "商机",
+          "营收",
+          "可用性"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.kpi.strip"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_cx_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_cx_quick_actions",
+      "name": "高频快捷操作网格",
+      "level": "L2",
+      "parentId": "eu_L1_cx_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.surface",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "集中创意审核、薪资汇总、公告、支持、报表下载和备份入口。",
+        "domainEntities": [
+          "快捷操作",
+          "工作区导出"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "cx.quick.actions"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_cx_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_cx_revenue_band",
+      "name": "营收与渠道双图分析带",
+      "level": "L2",
+      "parentId": "eu_L1_cx_stage",
       "childrenIds": [
-        "eu_L4_feat_conic_donut"
+        "eu_L3_cx_revenue_chart",
+        "eu_L3_cx_channel_donut"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.stage",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "对照月份利润成本与渠道营收构成。",
+        "domainEntities": [
+          "营收",
+          "成本",
+          "渠道"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.revenue.band"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_cx_stage"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L4_feat_conic_donut",
-      "name": "总营收 236,800 美元",
+      "id": "eu_L3_cx_revenue_chart",
+      "name": "月度利润与成本双柱卡",
+      "level": "L3",
+      "parentId": "eu_L2_cx_revenue_band",
+      "childrenIds": [
+        "eu_L4_cx_range_segments",
+        "eu_L4_cx_dual_bars"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.surface",
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.accent",
+        "cx.accent-ink",
+        "cx.chart-cost",
+        "cx.radius-panel"
+      ],
+      "contentBrief": {
+        "intent": "汇总当前周期利润，提供区间切换、商机录入和单月明细。",
+        "domainEntities": [
+          "利润",
+          "成本",
+          "统计周期"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.revenue.chart"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_revenue_band"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_cx_range_segments",
+      "name": "统计周期分段器",
       "level": "L4",
-      "parentId": "eu_L3_channel_donut_card",
+      "parentId": "eu_L3_cx_revenue_chart",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface-elev",
+        "cx.ink",
+        "cx.muted",
+        "cx.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "用分段器在近 3、6、12 个月之间切换，重算双柱图。",
+        "domainEntities": [
+          "统计周期"
+        ],
+        "density": "editorial",
+        "visualPriority": "chrome",
+        "dataBindingKey": "cx.range.segments"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_cx_revenue_chart"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_dialog_sheet",
-      "name": "eu_L3_dialog_sheet",
+      "id": "eu_L4_cx_dual_bars",
+      "name": "利润与成本柱状图画布",
+      "level": "L4",
+      "parentId": "eu_L3_cx_revenue_chart",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.border",
+        "cx.muted",
+        "cx.accent",
+        "cx.chart-cost",
+        "cx.font-mono",
+        "cx.ease"
+      ],
+      "contentBrief": {
+        "intent": "以共同量纲绘制每月利润和成本柱，提供可键盘操作的月份明细。",
+        "domainEntities": [
+          "利润",
+          "成本",
+          "月份"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.dual.bars"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_cx_revenue_chart"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_cx_channel_donut",
+      "name": "各渠道营收分布环形卡",
+      "level": "L3",
+      "parentId": "eu_L2_cx_revenue_band",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "cx.surface",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.accent",
+        "cx.chart-cost",
+        "cx.channel-social",
+        "cx.channel-partners",
+        "cx.font-mono",
+        "cx.radius-panel"
+      ],
+      "contentBrief": {
+        "intent": "以四色环和金额图例显示最近六个月的四类渠道营收构成。",
+        "domainEntities": [
+          "渠道",
+          "渠道营收"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "cx.channel.donut"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_cx_revenue_band"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_cx_dialog",
+      "name": "全局检索与表单弹窗",
       "level": "L1",
-      "parentId": "eu_L0_codexr_workspace",
+      "parentId": "eu_L0_cx_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "cx.surface",
+        "cx.surface-elev",
+        "cx.border",
+        "cx.ink",
+        "cx.muted",
+        "cx.accent",
+        "cx.accent-ink",
+        "cx.font-sans",
+        "cx.radius-panel",
+        "cx.evidence.master-spec"
+      ],
+      "contentBrief": {
+        "intent": "容纳检索、商机、邀请表单及通知或明细，闭环管理键盘焦点。",
+        "domainEntities": [
+          "检索",
+          "商机",
+          "通知",
+          "焦点"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "cx.dialog"
+      },
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_cx_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     },
     {
-      "id": "eu_L3_opening_iris",
-      "name": "CODE XR",
+      "id": "eu_L1_cx_toast",
+      "name": "工作台实时反馈提示条",
       "level": "L1",
-      "parentId": "eu_L0_codexr_workspace",
-      "childrenIds": [
-        "eu_L4_feat_iris_reveal"
-      ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L4_feat_iris_reveal",
-      "name": "跳过开场动画",
-      "level": "L2",
-      "parentId": "eu_L3_opening_iris",
+      "parentId": "eu_L0_cx_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.button",
+      "nodeKind": "feedback.toast",
+      "role": "status",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_main_stage__grp_1",
-      "name": "分组 #1",
-      "level": "L2",
-      "parentId": "eu_L1_main_stage",
-      "childrenIds": [
-        "eu_L3_mobile_top_bar",
-        "eu_L3_page_heading",
-        "eu_L3_sprint_hero",
-        "eu_L3_studio_calendar",
-        "eu_L3_metrics_grid_fold",
-        "eu_L3_quick_actions_fold"
+      "atomRefs": [
+        "cx.surface",
+        "cx.border",
+        "cx.ink",
+        "cx.font-sans"
       ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/code_xr_uiux"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
+      "contentBrief": {
+        "intent": "以常驻状态区播报已完成的工作区操作。",
+        "domainEntities": [
+          "操作反馈"
+        ],
+        "density": "ambient",
+        "visualPriority": "secondary",
+        "dataBindingKey": "cx.toast"
       },
-      "assertions": []
-    },
-    {
-      "id": "eu_L1_main_stage__grp_2",
-      "name": "分组 #2",
-      "level": "L2",
-      "parentId": "eu_L1_main_stage",
-      "childrenIds": [
-        "eu_L3_revenue_chart_card",
-        "eu_L3_channel_donut_card"
-      ],
-      "nodeKind": "region.array_group",
-      "role": "group.logical",
-      "templateSlot": null,
-      "rendered": false,
-      "mutable": "OPEN",
-      "atomRefs": [],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/code_xr_uiux"
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-batch2-full-upgrade/SPEC_AGENT_04_codexr-dual.md"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_cx_workspace"
+          ],
+          "operatorRef": "v36-batch2-full-upgrade",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": []
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-cx-collapse-rail",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_cx_rail_collapse",
+      "targetEuId": "eu_L1_cx_nav_dock",
+      "label": "点击收起导航，将折光侧栏收为磁吸图标轨道。",
+      "evidenceRef": "cx.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_cx_rail_collapse\"]",
+            "action": "click",
+            "expectAttr": "data-collapsed",
+            "expectAttrValue": "true"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-cx-open-team",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_cx_route_team",
+      "targetEuId": "eu_L1_cx_stage",
+      "label": "点击团队成员，激活对应路由并切换主舞台。",
+      "evidenceRef": "cx.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L4_cx_route_team\"]",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "team",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-cx-filter-revenue-period",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_cx_range_segments",
+      "targetEuId": "eu_L4_cx_dual_bars",
+      "label": "从近六个月切换至近三个月，重算对应月份的利润与成本双柱。",
+      "evidenceRef": "cx.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L4_cx_range_segments\"] button:first-of-type",
+            "action": "click",
+            "expectAttr": "data-range",
+            "expectAttrValue": "3M",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-cx-open-search",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_cx_search_orb",
+      "targetEuId": "eu_L1_cx_dialog",
+      "label": "点击全局检索按钮，打开模态检索弹窗。",
+      "evidenceRef": "cx.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_cx_search_orb\"]",
+            "action": "click",
+            "expectAttr": "open",
+            "expectAttrValue": ""
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-cx-restore-search-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_cx_dialog",
+      "targetEuId": "eu_L2_cx_search_orb",
+      "label": "按 Escape 关闭检索，焦点回到最初触发的检索按钮。",
+      "evidenceRef": "cx.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_cx_search_orb\"]",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#cx-search-input",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "[data-eu-id=\"eu_L2_cx_search_orb\"]:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-aperture": {
-        "atomId": "atom-aperture",
-        "name": "--aperture",
-        "cssVar": "--aperture",
-        "value": "0px",
+      "cx.bg": {
+        "atomId": "cx.bg",
+        "name": "暖木画布底色",
+        "cssVar": "--cx-bg",
+        "value": {
+          "terracotta-glass": {
+            "light": "#916650",
+            "dark": "#171210"
+          },
+          "cobalt-frost": {
+            "light": "#647C9A",
+            "dark": "#101620"
+          },
+          "jade-linen": {
+            "light": "#6D8268",
+            "dark": "#111A16"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L0_cx_workspace"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-brick": {
-        "atomId": "atom-brick",
-        "name": "--brick",
-        "cssVar": "--brick",
-        "value": "#b94130",
+      "cx.bg-glow": {
+        "atomId": "cx.bg-glow",
+        "name": "暖木渐变光面",
+        "cssVar": "--cx-bg-glow",
+        "value": {
+          "terracotta-glass": {
+            "light": "#B49378",
+            "dark": "#433025"
+          },
+          "cobalt-frost": {
+            "light": "#ACC8E5",
+            "dark": "#263D5A"
+          },
+          "jade-linen": {
+            "light": "#ABB299",
+            "dark": "#324738"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L0_cx_workspace"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ink": {
-        "atomId": "atom-ink",
-        "name": "--ink",
-        "cssVar": "--ink",
-        "value": "#221611",
+      "cx.surface": {
+        "atomId": "cx.surface",
+        "name": "卡片与顶栏玻璃表面",
+        "cssVar": "--cx-surface",
+        "value": {
+          "terracotta-glass": {
+            "light": "#FFF8F2",
+            "dark": "#261D19"
+          },
+          "cobalt-frost": {
+            "light": "#F7FBFF",
+            "dark": "#1B2738"
+          },
+          "jade-linen": {
+            "light": "#F8FBF1",
+            "dark": "#202E26"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L2_cx_page_header",
+          "eu_L3_cx_studio_calendar",
+          "eu_L2_cx_kpi_strip",
+          "eu_L2_cx_quick_actions",
+          "eu_L3_cx_revenue_chart",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog",
+          "eu_L1_cx_toast"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-ink-muted": {
-        "atomId": "atom-ink-muted",
-        "name": "--ink-muted",
-        "cssVar": "--ink-muted",
-        "value": "#5b3e32",
+      "cx.surface-elev": {
+        "atomId": "cx.surface-elev",
+        "name": "主舞台与次级玻璃表面",
+        "cssVar": "--cx-surface-elev",
+        "value": {
+          "terracotta-glass": {
+            "light": "#F2E4DA",
+            "dark": "#312521"
+          },
+          "cobalt-frost": {
+            "light": "#E6EFFA",
+            "dark": "#253449"
+          },
+          "jade-linen": {
+            "light": "#E7EEDD",
+            "dark": "#293A30"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L1_cx_stage",
+          "eu_L3_cx_heading_actions",
+          "eu_L3_cx_studio_calendar",
+          "eu_L4_cx_week_picker",
+          "eu_L4_cx_event_list",
+          "eu_L2_cx_kpi_strip",
+          "eu_L3_cx_revenue_chart",
+          "eu_L4_cx_range_segments",
+          "eu_L1_cx_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-dur-dock": {
-        "atomId": "atom-kw-dur-dock",
-        "name": "--kw-dur-dock",
-        "cssVar": "--kw-dur-dock",
-        "value": "135ms",
+      "cx.border": {
+        "atomId": "cx.border",
+        "name": "玻璃面板边线",
+        "cssVar": "--cx-border",
+        "value": {
+          "terracotta-glass": {
+            "light": "#CFB7A8",
+            "dark": "#705346"
+          },
+          "cobalt-frost": {
+            "light": "#AFBED0",
+            "dark": "#4D6590"
+          },
+          "jade-linen": {
+            "light": "#B5C7AF",
+            "dark": "#52725E"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L1_cx_stage",
+          "eu_L2_cx_page_header",
+          "eu_L3_cx_heading_actions",
+          "eu_L3_cx_studio_calendar",
+          "eu_L4_cx_week_picker",
+          "eu_L2_cx_kpi_strip",
+          "eu_L2_cx_quick_actions",
+          "eu_L3_cx_revenue_chart",
+          "eu_L4_cx_dual_bars",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog",
+          "eu_L1_cx_toast"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-dur-iris": {
-        "atomId": "atom-kw-dur-iris",
-        "name": "--kw-dur-iris",
-        "cssVar": "--kw-dur-iris",
-        "value": "800ms",
+      "cx.ink": {
+        "atomId": "cx.ink",
+        "name": "主舞台正文墨色",
+        "cssVar": "--cx-ink",
+        "value": {
+          "terracotta-glass": {
+            "light": "#221611",
+            "dark": "#FAF2EB"
+          },
+          "cobalt-frost": {
+            "light": "#142238",
+            "dark": "#F3F7FF"
+          },
+          "jade-linen": {
+            "light": "#17291F",
+            "dark": "#F0F7EF"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L1_cx_stage",
+          "eu_L3_cx_heading_copy",
+          "eu_L3_cx_heading_actions",
+          "eu_L3_cx_studio_calendar",
+          "eu_L4_cx_week_picker",
+          "eu_L4_cx_event_list",
+          "eu_L2_cx_kpi_strip",
+          "eu_L2_cx_quick_actions",
+          "eu_L3_cx_revenue_chart",
+          "eu_L4_cx_range_segments",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog",
+          "eu_L1_cx_toast"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-font-body": {
-        "atomId": "atom-kw-font-body",
-        "name": "--kw-font-body",
-        "cssVar": "--kw-font-body",
-        "value": "13.5px",
+      "cx.muted": {
+        "atomId": "cx.muted",
+        "name": "舞台辅助文字色",
+        "cssVar": "--cx-muted",
+        "value": {
+          "terracotta-glass": {
+            "light": "#5D433A",
+            "dark": "#D3BEB4"
+          },
+          "cobalt-frost": {
+            "light": "#3C526A",
+            "dark": "#C3D2E7"
+          },
+          "jade-linen": {
+            "light": "#435946",
+            "dark": "#C1D6C3"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_heading_copy",
+          "eu_L3_cx_studio_calendar",
+          "eu_L4_cx_event_list",
+          "eu_L2_cx_kpi_strip",
+          "eu_L2_cx_quick_actions",
+          "eu_L3_cx_revenue_chart",
+          "eu_L4_cx_range_segments",
+          "eu_L4_cx_dual_bars",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-font-caption": {
-        "atomId": "atom-kw-font-caption",
-        "name": "--kw-font-caption",
-        "cssVar": "--kw-font-caption",
-        "value": "11px",
+      "cx.accent": {
+        "atomId": "cx.accent",
+        "name": "主卡与主操作强调色",
+        "cssVar": "--cx-accent",
+        "value": {
+          "terracotta-glass": {
+            "light": "#B83B29",
+            "dark": "#F5B29E"
+          },
+          "cobalt-frost": {
+            "light": "#254D94",
+            "dark": "#A9C8FF"
+          },
+          "jade-linen": {
+            "light": "#356344",
+            "dark": "#A5D9B3"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_sprint_hero",
+          "eu_L4_cx_week_picker",
+          "eu_L4_cx_dual_bars",
+          "eu_L3_cx_revenue_chart",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-font-display": {
-        "atomId": "atom-kw-font-display",
-        "name": "--kw-font-display",
-        "cssVar": "--kw-font-display",
-        "value": "clamp(31px,3.09vw,47px)",
+      "cx.accent-ink": {
+        "atomId": "cx.accent-ink",
+        "name": "主卡文字与轨道色",
+        "cssVar": "--cx-accent-ink",
+        "value": {
+          "terracotta-glass": {
+            "light": "#FFFFFF",
+            "dark": "#2C140E"
+          },
+          "cobalt-frost": {
+            "light": "#FFFFFF",
+            "dark": "#122648"
+          },
+          "jade-linen": {
+            "light": "#FFFFFF",
+            "dark": "#183924"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_sprint_hero",
+          "eu_L4_cx_sprint_stats",
+          "eu_L4_cx_orbit_wheel",
+          "eu_L4_cx_week_picker",
+          "eu_L3_cx_notifications_btn",
+          "eu_L4_cx_route_inbox",
+          "eu_L3_cx_revenue_chart",
+          "eu_L1_cx_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-font-title": {
-        "atomId": "atom-kw-font-title",
-        "name": "--kw-font-title",
-        "cssVar": "--kw-font-title",
-        "value": "19px",
+      "cx.dock-bg": {
+        "atomId": "cx.dock-bg",
+        "name": "侧栏玻璃底色",
+        "cssVar": "--cx-dock-bg",
+        "value": {
+          "terracotta-glass": {
+            "light": "#8F4B39",
+            "dark": "#462B24"
+          },
+          "cobalt-frost": {
+            "light": "#294875",
+            "dark": "#223758"
+          },
+          "jade-linen": {
+            "light": "#34563D",
+            "dark": "#294232"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L1_cx_nav_dock",
+          "eu_L2_cx_brand_head",
+          "eu_L2_cx_search_orb",
+          "eu_L2_cx_route_dock",
+          "eu_L2_cx_sidebar_footer"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-rail-collapsed": {
-        "atomId": "atom-kw-rail-collapsed",
-        "name": "--kw-rail-collapsed",
-        "cssVar": "--kw-rail-collapsed",
-        "value": "66px",
+      "cx.dock-ink": {
+        "atomId": "cx.dock-ink",
+        "name": "侧栏正文与可点击元素字色",
+        "cssVar": "--cx-dock-ink",
+        "value": {
+          "terracotta-glass": {
+            "light": "#FFF8F2",
+            "dark": "#FFF8F2"
+          },
+          "cobalt-frost": {
+            "light": "#F5FAFF",
+            "dark": "#F5FAFF"
+          },
+          "jade-linen": {
+            "light": "#F4F9EE",
+            "dark": "#F4F9EE"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L1_cx_nav_dock",
+          "eu_L3_cx_brand_identity",
+          "eu_L3_cx_rail_collapse",
+          "eu_L2_cx_search_orb",
+          "eu_L2_cx_route_dock",
+          "eu_L4_cx_route_dashboard",
+          "eu_L4_cx_route_analytics",
+          "eu_L4_cx_route_team",
+          "eu_L4_cx_route_schedule",
+          "eu_L4_cx_route_media",
+          "eu_L4_cx_route_inbox",
+          "eu_L4_cx_route_activity",
+          "eu_L4_cx_route_settings",
+          "eu_L3_cx_notifications_btn",
+          "eu_L3_cx_profile_btn"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-kw-rail-expanded": {
-        "atomId": "atom-kw-rail-expanded",
-        "name": "--kw-rail-expanded",
-        "cssVar": "--kw-rail-expanded",
-        "value": "240px",
+      "cx.dock-muted": {
+        "atomId": "cx.dock-muted",
+        "name": "侧栏分组和账户辅助字色",
+        "cssVar": "--cx-dock-muted",
+        "value": {
+          "terracotta-glass": {
+            "light": "#FFF0E6",
+            "dark": "#EBD6CB"
+          },
+          "cobalt-frost": {
+            "light": "#E1EFFF",
+            "dark": "#D4E5FF"
+          },
+          "jade-linen": {
+            "light": "#E5F1DE",
+            "dark": "#D9ECDD"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_brand_identity",
+          "eu_L2_cx_search_orb",
+          "eu_L3_cx_grp_primary",
+          "eu_L3_cx_grp_workspace",
+          "eu_L3_cx_grp_system",
+          "eu_L3_cx_profile_btn"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-rose": {
-        "atomId": "atom-rose",
-        "name": "--rose",
-        "cssVar": "--rose",
-        "value": "#a46755",
+      "cx.chart-cost": {
+        "atomId": "cx.chart-cost",
+        "name": "成本柱与客户推荐扇区色",
+        "cssVar": "--cx-chart-cost",
+        "value": {
+          "terracotta-glass": {
+            "light": "#635398",
+            "dark": "#B9A8E8"
+          },
+          "cobalt-frost": {
+            "light": "#6550A0",
+            "dark": "#C3ACF5"
+          },
+          "jade-linen": {
+            "light": "#66558F",
+            "dark": "#C4AEEC"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_revenue_chart",
+          "eu_L4_cx_dual_bars",
+          "eu_L3_cx_channel_donut"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-shadow": {
-        "atomId": "atom-shadow",
-        "name": "--shadow",
-        "cssVar": "--shadow",
-        "value": "0 11px 27px #45291b1c,0 1px 2px #341b171e",
+      "cx.channel-social": {
+        "atomId": "cx.channel-social",
+        "name": "社媒获客扇区色",
+        "cssVar": "--cx-channel-social",
+        "value": {
+          "terracotta-glass": {
+            "light": "#AD7229",
+            "dark": "#EDB65E"
+          },
+          "cobalt-frost": {
+            "light": "#B17535",
+            "dark": "#F4C288"
+          },
+          "jade-linen": {
+            "light": "#A47231",
+            "dark": "#ECC083"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L3_cx_channel_donut"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/code_xr_uiux"
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-batch2-full-upgrade",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "cx.channel-partners": {
+        "atomId": "cx.channel-partners",
+        "name": "合作伙伴扇区色",
+        "cssVar": "--cx-channel-partners",
+        "value": {
+          "terracotta-glass": {
+            "light": "#347865",
+            "dark": "#76C5AE"
+          },
+          "cobalt-frost": {
+            "light": "#27796F",
+            "dark": "#73D6C6"
+          },
+          "jade-linen": {
+            "light": "#427989",
+            "dark": "#83CCDE"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_cx_channel_donut"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/code_xr_uiux",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-code_xr_uiux",
+    "typography": {
+      "cx.font-sans": {
+        "atomId": "cx.font-sans",
+        "name": "工作台界面字族",
+        "cssVar": "--cx-font-sans",
+        "value": "\"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei UI\", system-ui, sans-serif",
+        "unit": null,
         "usedBy": [
-          "eu_L0_codexr_workspace"
+          "eu_L0_cx_workspace",
+          "eu_L1_cx_nav_dock",
+          "eu_L1_cx_stage",
+          "eu_L3_cx_heading_copy",
+          "eu_L3_cx_heading_actions",
+          "eu_L1_cx_dialog",
+          "eu_L1_cx_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "cx.font-mono": {
+        "atomId": "cx.font-mono",
+        "name": "指标时刻与金额等宽字族",
+        "cssVar": "--cx-font-mono",
+        "value": "\"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_cx_search_orb",
+          "eu_L4_cx_sprint_stats",
+          "eu_L4_cx_orbit_wheel",
+          "eu_L3_cx_studio_calendar",
+          "eu_L4_cx_event_list",
+          "eu_L2_cx_kpi_strip",
+          "eu_L4_cx_range_segments",
+          "eu_L4_cx_dual_bars",
+          "eu_L3_cx_channel_donut"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "cx.radius-panel": {
+        "atomId": "cx.radius-panel",
+        "name": "玻璃面板圆角",
+        "cssVar": "--cx-radius-panel",
+        "value": "22px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_cx_nav_dock",
+          "eu_L1_cx_stage",
+          "eu_L2_cx_page_header",
+          "eu_L3_cx_sprint_hero",
+          "eu_L3_cx_studio_calendar",
+          "eu_L2_cx_kpi_strip",
+          "eu_L3_cx_revenue_chart",
+          "eu_L3_cx_channel_donut",
+          "eu_L1_cx_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "cx.dock-width": {
+        "atomId": "cx.dock-width",
+        "name": "展开态侧栏宽度",
+        "cssVar": "--cx-dock-width",
+        "value": "212px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_cx_nav_dock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "cx.ease": {
+        "atomId": "cx.ease",
+        "name": "布局与图表重排缓动",
+        "cssVar": "--cx-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_cx_stage",
+          "eu_L4_cx_dual_bars"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "cx.narrative.greeting_title": {
+        "atomId": "cx.narrative.greeting_title",
+        "name": "总览问候标题",
+        "cssVar": null,
+        "value": "下午好，Code XR",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_cx_heading_copy"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "cx.narrative.sprint_summary": {
+        "atomId": "cx.narrative.sprint_summary",
+        "name": "总览冲刺摘要",
+        "cssVar": null,
+        "value": "第 24 期冲刺稳定交付 · 核心里程碑按期推进",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_cx_heading_copy"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/code-xr-workspace/code-xr-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-batch2-full-upgrade",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "cx.evidence.master-spec": {
+        "atomId": "cx.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-batch2-full-upgrade/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:0086b96bdecbb0c6e9dcdef2509099efef6bf607b1dbee1d61a9718acd57e77e",
+        "usedBy": [
+          "eu_L0_cx_workspace",
+          "eu_L1_cx_nav_dock",
+          "eu_L1_cx_stage",
+          "eu_L1_cx_dialog"
+        ]
+      },
+      "cx.evidence.legacy-template": {
+        "atomId": "cx.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-code-xr/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:b65439ec51c10f110ea2c55ba46e4571121e591daab5f78f8fac76447f5c1df4",
+        "usedBy": [
+          "eu_L0_cx_workspace",
+          "eu_L1_cx_nav_dock",
+          "eu_L3_cx_sprint_hero",
+          "eu_L3_cx_studio_calendar",
+          "eu_L2_cx_kpi_strip",
+          "eu_L2_cx_quick_actions",
+          "eu_L2_cx_revenue_band"
         ]
       }
     }
