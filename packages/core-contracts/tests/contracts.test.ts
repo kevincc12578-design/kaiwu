@@ -8,6 +8,7 @@ import {
   DEFAULT_FORBIDDEN_PHRASES,
   EUContractGraphSchema,
   extractSemanticContent,
+  findEuLevelViolations,
   hashCanonical,
   KaiwuPolicySchema,
   KAIWU_POLICIES_DATA,
@@ -16,9 +17,10 @@ import {
   ParentToPreviewMessageSchema,
   PHYSICS_PRESETS,
   RenderBudgetTierSchema,
+  SemanticHealthSchema,
   ShellMetaSchema,
 } from '../src/index.js';
-import type { EUContractGraph, EUContractNode } from '../src/index.js';
+import type { EUContractGraph, EUContractNode, EULevel } from '../src/index.js';
 
 describe('@kaiwu/core-contracts', () => {
   it('produces deterministic canonical hashes regardless of key order', () => {
@@ -76,6 +78,22 @@ function graphFixture(): EUContractGraph {
     },
     opaqueArtifactRefs: [], unresolvedRegions: [], assumptions: [],
   };
+}
+
+function levelChain(levels: readonly [EULevel, EULevel, ...EULevel[]]): EUContractGraph {
+  const graph = graphFixture();
+  const root = graph.nodes[0]!;
+  let parent = graph.nodes[1]!;
+  root.level = levels[0];
+  parent.level = levels[1];
+  for (const level of levels.slice(2)) {
+    const id = `node-${graph.nodes.length}`;
+    const child = { ...root, id, level, parentId: parent.id, childrenIds: [] };
+    parent.childrenIds.push(id);
+    graph.nodes.push(child);
+    parent = child;
+  }
+  return graph;
 }
 
 describe('graph contract', () => {
@@ -145,6 +163,55 @@ describe('graph contract', () => {
     mutate(graph);
     const parsed = EUContractGraphSchema.safeParse(graph);
     expect(parsed.success ? [] : parsed.error.issues).toContainEqual(expect.objectContaining({ path }));
+  });
+
+  it.each([
+    ['a non-L0 root', ['L1', 'L2'], 0, 'The root EU must have level L0.'],
+    ['a root child at L2', ['L0', 'L2'], 1, 'EU stage has level L2, expected L1 under parent root (L0).'],
+    ['a root child at L3', ['L0', 'L3'], 1, 'EU stage has level L3, expected L1 under parent root (L0).'],
+    ['L3 under L1', ['L0', 'L1', 'L3'], 2, 'EU node-2 has level L3, expected L2 under parent stage (L1).'],
+    ['L2 under L2', ['L0', 'L1', 'L2', 'L2'], 3, 'EU node-3 has level L2, expected L3 under parent node-2 (L2).'],
+    ['L3 under L3', ['L0', 'L1', 'L2', 'L3', 'L3'], 4, 'EU node-4 has level L3, expected L4 under parent node-3 (L3).'],
+    ['L1 under L3', ['L0', 'L1', 'L2', 'L3', 'L1'], 4, 'EU node-4 has level L1, expected L4 under parent node-3 (L3).'],
+    ['a child under L5', ['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L5'], 6, 'EU node-6 has level L5, expected L6 under parent node-5 (L5).'],
+  ] as const)('rejects %s at the offending level field', (_, levels, index, message) => {
+    expect(() => EUContractGraphSchema.parse(levelChain(levels))).toThrow(expect.objectContaining({
+      name: 'ZodError',
+      issues: expect.arrayContaining([expect.objectContaining({ path: ['nodes', index, 'level'], message })]),
+    }));
+  });
+
+  it('accepts all six levels in a continuous tree', () => {
+    const graph = levelChain(['L0', 'L1', 'L2', 'L3', 'L4', 'L5']);
+    expect(EUContractGraphSchema.parse(graph)).toEqual(graph);
+  });
+
+  it('reports overflow at both the L5 parent limit and the actual depth limit', () => {
+    const graph = levelChain(['L0', 'L1', 'L2', 'L3', 'L4', 'L5', 'L1', 'L2']);
+    expect(findEuLevelViolations(graph)).toMatchObject([
+      { nodeId: 'node-6', parentId: 'node-5', actualLevel: 'L1', expectedLevel: 'OVERFLOW' },
+      { nodeId: 'node-7', parentId: 'node-6', actualLevel: 'L2', expectedLevel: 'OVERFLOW' },
+    ]);
+  });
+
+  it('reports a reachable depth mismatch even when the declared parent advances one level', () => {
+    const graph = levelChain(['L0', 'L1', 'L1']);
+    graph.nodes[2]!.parentId = 'root';
+    const parsed = EUContractGraphSchema.safeParse(graph);
+    expect(parsed.success ? [] : parsed.error.issues).toContainEqual(expect.objectContaining({
+      path: ['nodes', 2, 'level'], message: expect.stringContaining('expected L2 at tree depth 2'),
+    }));
+  });
+
+  it('checks level transitions in a disconnected cycle', () => {
+    const graph = graphFixture();
+    const root = graph.nodes[0]!;
+    graph.nodes.push(
+      { ...root, id: 'loop-a', level: 'L1', parentId: 'loop-b', childrenIds: ['loop-b'] },
+      { ...root, id: 'loop-b', level: 'L2', parentId: 'loop-a', childrenIds: ['loop-a'] },
+    );
+    const parsed = EUContractGraphSchema.safeParse(graph);
+    expect(parsed.success ? [] : parsed.error.issues).toContainEqual(expect.objectContaining({ path: ['nodes', 2, 'level'] }));
   });
 });
 
@@ -275,13 +342,26 @@ describe('flagship semantics', () => {
 
   it('reports full strict health for a flagship with an unrendered GPU fallback', () => {
     const graph = EUContractGraphSchema.parse(flagshipFixture());
-    expect(auditContractSemantics(graph, { strict: true })).toEqual({
+    const health = auditContractSemantics(graph, { strict: true });
+    expect(SemanticHealthSchema.parse(health)).toEqual({
       ok: true, score: 100, issues: [],
       stats: {
         euCount: 3, briefedEuCount: 2, lockedCount: 2, lockedWithRationaleCount: 2, replayableEdgeCount: 3,
         disallowedKinds: [], slotCompositionCount: 1, hasVisualDomain: true, hasFlagshipSemantics: true,
+        levelViolationCount: 0,
       },
     });
+  });
+
+  it.each([false, true])('blocks a level violation with strict set to %s', (strict) => {
+    const graph = flagshipFixture();
+    graph.nodes[2]!.level = 'L2';
+    const result = auditContractSemantics(graph, { strict });
+    expect(result).toMatchObject({ ok: false, stats: { levelViolationCount: 1 } });
+    expect(result.score).toBeLessThan(100);
+    expect(result.issues).toEqual([expect.objectContaining({
+      code: 'EU_LEVEL_HIERARCHY_INVALID', severity: 'error', path: 'nodes.2.level',
+    })]);
   });
 
   it.each<[string, (graph: EUContractGraph) => void, string]>([

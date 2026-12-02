@@ -126,7 +126,7 @@ function createSampleContract(): EUContractGraph {
       {
         id: 'eu_folder_deck',
         name: '3D 折叠文件夹',
-        level: 'L2',
+        level: 'L1',
         parentId: 'eu_root_shell',
         childrenIds: [],
         nodeKind: 'widget.folder',

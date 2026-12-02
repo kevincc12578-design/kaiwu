@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { EUContractGraph, EUContractNode } from './contract.js';
+import { EU_LEVEL_HIERARCHY_INVALID, findEuLevelViolations } from './eu-level.js';
 import type { SemanticContentPayload } from './semantic-content-payload.js';
 
 export type { SemanticContentPayload } from './semantic-content-payload.js';
@@ -94,6 +95,7 @@ export const SemanticHealthSchema = z.object({
     slotCompositionCount: count,
     hasVisualDomain: z.boolean(),
     hasFlagshipSemantics: z.boolean(),
+    levelViolationCount: count,
   }),
 });
 export type SemanticHealth = z.infer<typeof SemanticHealthSchema>;
@@ -135,6 +137,7 @@ export function auditContractSemantics(
 ): SemanticHealth {
   const { nodes, edges, flagshipSemantics } = contract;
   const locked = nodes.filter(({ mutable }) => mutable === 'LOCKED');
+  const levelViolations = findEuLevelViolations(contract);
   const stats = {
     euCount: nodes.length,
     briefedEuCount: nodes.filter(({ contentBrief }) => contentBrief !== undefined).length,
@@ -145,6 +148,7 @@ export function auditContractSemantics(
     slotCompositionCount: flagshipSemantics?.slotComposition.length ?? 0,
     hasVisualDomain: contract.activeDomains.includes('visual'),
     hasFlagshipSemantics: flagshipSemantics !== undefined,
+    levelViolationCount: levelViolations.length,
   };
 
   const nodeIssues = nodes.flatMap(getFlagshipNodeIssues);
@@ -169,6 +173,18 @@ export function auditContractSemantics(
   const issues: SemanticHealth['issues'] = checks.flat().map(
     ({ path, ...issue }) => ({ ...issue, path: path.join('.'), severity }),
   );
+  const nodeIndices = new Map(nodes.map(({ id }, index) => [id, index]));
+  for (const { nodeId, reason } of levelViolations) {
+    issues.push({
+      code: EU_LEVEL_HIERARCHY_INVALID, path: `nodes.${nodeIndices.get(nodeId)!}.level`, message: reason, severity: 'error',
+    });
+  }
   const passed = checks.filter((failures) => failures.length === 0).length;
-  return { ok: !strict || issues.length === 0, score: Math.round(100 * passed / checks.length), issues, stats };
+  const score = Math.round(100 * passed / checks.length);
+  return {
+    ok: issues.every(({ severity }) => severity !== 'error'),
+    score: levelViolations.length === 0 ? score : Math.min(score, 99),
+    issues,
+    stats,
+  };
 }

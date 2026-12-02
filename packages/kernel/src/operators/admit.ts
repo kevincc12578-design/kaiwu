@@ -1,12 +1,13 @@
 import {
   AttestationSignatureSchema, collectorAttestationPayload, computeObservationCoreHash, computeRuleSetRev,
-  computeVisualContractHash, EUContractGraphSchema, hashCanonical, loadKaiwuPolicy, RuntimeObservationSchema,
+  computeVisualContractHash, EUContractGraphSchema, EU_LEVEL_HIERARCHY_INVALID, hashCanonical, loadKaiwuPolicy, RuntimeObservationSchema,
   verifyCanonicalSignature, VisualReviewRecordSchema,
 } from '@kaiwu/core-contracts';
 import type {
   AdjudicatedWitness, AdjudicationTier, AttestationSignature, CoverageReport, EUContractGraph, PolicyId,
   ProbeCapability, RenderBudgetTier, RuleEvaluationResult, RuntimeObservation, VisualReviewRecord,
 } from '@kaiwu/core-contracts';
+import { z } from 'zod';
 import type { GateContext } from '../general-rules.js';
 import { evaluateTracked } from '../integrity.js';
 import { activeRuleIds, hasProbe, matchesVisualReview, observationMatchesTier } from '../model.js';
@@ -33,6 +34,18 @@ export interface AdmitInput {
 }
 
 type SignedObservation = RuntimeObservation & { observationHash: string; collectorAttestation: AttestationSignature };
+
+const admissionGraphShape = z.object(EUContractGraphSchema.shape);
+
+function parseContractForAdmission(input: EUContractGraph): EUContractGraph {
+  const parsed = EUContractGraphSchema.safeParse(input);
+  if (parsed.success) return parsed.data;
+  if (parsed.error.issues.some((issue) => issue.code !== 'custom' || issue.params?.code !== EU_LEVEL_HIERARCHY_INVALID)) {
+    throw parsed.error;
+  }
+  // GN-01 reports the affected EUs when hierarchy issues are the only schema errors.
+  return admissionGraphShape.parse(input);
+}
 
 function scopedObservation(input: AdmitInput, contractHash: string, visualContractHash: string):
   { observation: SignedObservation | null; gap: string } {
@@ -97,7 +110,7 @@ function resolveSpatialBudgetTier(contract: EUContractGraph): RenderBudgetTier |
 
 export function admit(input: AdmitInput, packs: PackIndex, rules: RuleIndex): AdjudicatedWitness {
   const { artifactHash } = input;
-  const contract = EUContractGraphSchema.parse(input.contract);
+  const contract = parseContractForAdmission(input.contract);
   const contractHash = hashCanonical(contract);
   const visualContractHash = computeVisualContractHash(contract);
   const policy = loadKaiwuPolicy(input.policyId);

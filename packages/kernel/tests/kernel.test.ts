@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hashCanonical, ScopedProofWitnessSchema } from '@kaiwu/core-contracts';
-import type { EUContractGraph, PolicyId, RuleEvaluationResult, RuntimeObservation, SourceManifest } from '@kaiwu/core-contracts';
+import type { EUContractGraph, EULevel, PolicyId, RuleEvaluationResult, RuntimeObservation, SourceManifest } from '@kaiwu/core-contracts';
 import { create3dDomainPack } from '@kaiwu/domain-3d';
 import { createKitDomainPack } from '@kaiwu/domain-kit';
 import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
@@ -111,7 +111,28 @@ const counterexamples: Array<[ruleId: string, mutate: Mutation]> = [
   ['KT-02', (_, observation) => { observation.kitProbes[0]!.globalStyleLeaks = 1; }],
 ];
 
-const narrowerCounterexamples: Array<[ruleId: string, condition: string, mutate: Mutation]> = [
+function appendLevels(graph: EUContractGraph, ...levels: EULevel[]): void {
+  let parent = graph.nodes[3]!;
+  for (const [index, level] of levels.entries()) {
+    const child = node(`nested-${index + 1}`, { level, parentId: parent.id, rendered: false });
+    parent.childrenIds.push(child.id);
+    graph.nodes.push(child);
+    parent = child;
+  }
+}
+
+const narrowerCounterexamples: Array<[ruleId: string, condition: string, mutate: Mutation, levelViolationIds?: string[]]> = [
+  ['GN-01', 'a root at L1', (graph) => { graph.nodes[0]!.level = 'L1'; }, ['root', 'nav', 'stage', 'aux']],
+  ['GN-01', 'L3 under the root', (graph) => { graph.nodes[3]!.level = 'L3'; }, ['aux']],
+  ['GN-01', 'L3 under L1', (graph) => appendLevels(graph, 'L3'), ['nested-1']],
+  ['GN-01', 'L2 under L2', (graph) => appendLevels(graph, 'L2', 'L2'), ['nested-2']],
+  ['GN-01', 'L3 under L3', (graph) => appendLevels(graph, 'L2', 'L3', 'L3'), ['nested-3']],
+  ['GN-01', 'L1 under L3', (graph) => appendLevels(graph, 'L2', 'L3', 'L1'), ['nested-3']],
+  ['GN-01', 'a child under L5', (graph) => appendLevels(graph, 'L2', 'L3', 'L4', 'L5', 'L5'), ['nested-5']],
+  ['GN-01', 'a descendant whose level differs from its depth', (graph) => {
+    graph.nodes[3]!.level = 'L2';
+    appendLevels(graph, 'L3');
+  }, ['aux', 'nested-1']],
   ['UI-02', 'undeclared token', (_, sample) => { sample.viewports[1]!.computedTokens['--kw-space']!.declared = false; }],
   ['UI-02', 'uncomputed token', (_, sample) => { sample.viewports[1]!.computedTokens['--kw-space']!.resolvedValue = ' '; }],
   ['UI-02', 'missing reduced-motion query', (_, sample) => { sample.astAudit.hasReducedMotionQuery = false; }],
@@ -141,11 +162,30 @@ describe('four-value admission', () => {
     expect(witness.admission).toBe('BLOCKED');
   });
 
-  it.each(narrowerCounterexamples)('%s rejects %s independently', (id, _, mutate) => {
+  it.each(narrowerCounterexamples)('%s rejects %s independently', (id, _, mutate, levelViolationIds) => {
     const graph = contract();
     const observation = observed(graph);
     mutate(graph, observation);
-    expect(verdict(graph, observation, id)).toBe('FAIL');
+    observation.contractHash = hashCanonical(graph);
+    const witness = verify(graph, observation);
+    const result = witness.ruleResults.find((rule) => rule.ruleId === id);
+    expect(result?.verdict).toBe('FAIL');
+    if (levelViolationIds) {
+      expect(result?.violatedNodeIds).toHaveLength(levelViolationIds.length);
+      expect(result?.violatedNodeIds).toEqual(expect.arrayContaining(levelViolationIds));
+      expect(result?.detail).toContain('level hierarchy');
+      expect(witness.admission).toBe('BLOCKED');
+    }
+  });
+
+  it('rejects unrelated schema errors even when the graph has hierarchy violations', () => {
+    const graph = contract();
+    graph.nodes[3]!.level = 'L3';
+    graph.atoms.layout.gap!.usedBy = [];
+    expect(() => verify(graph)).toThrow(expect.objectContaining({
+      name: 'ZodError',
+      issues: expect.arrayContaining([expect.objectContaining({ path: ['nodes', 2, 'atomRefs', 0] })]),
+    }));
   });
 
   it.each(['missing', 'wrong contract', 'wrong artifact', 'malformed'])('blocks %s evidence and scopes no runtime claims to it', (mode) => {
@@ -498,7 +538,7 @@ describe('local Patch', () => {
     graph.nodes[1]!.atomRefs = ['gap'];
     graph.atoms.layout.gap!.usedBy.push('nav');
     const withChild = change(graph, { writeSet: ['nav', 'child'], nodePatches: [
-      { op: 'add', nodeId: 'child', node: node('child', { parentId: 'nav' }) },
+      { op: 'add', nodeId: 'child', node: node('child', { parentId: 'nav', level: 'L2' }) },
     ] });
     expect(kernel.patch({ baseContract: graph, change: withChild })).toMatchObject({ ok: false, code: 'LOCKED_NODE_VIOLATION' });
     const withAtom = change(graph, { writeSet: ['gap'], nodePatches: [], atomPatches: [{ section: 'layout', atomId: 'gap', value: 99 }] });
