@@ -37,6 +37,14 @@ export async function captureVisualReview(
     if (action) {
       await action();
       await waitForFrames(page, 4);
+      await page.evaluate((budget) => {
+        const pending = document.getAnimations()
+          .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().activeDuration ?? Infinity))
+          .map((a) => a.finished.catch(() => undefined));
+        if (!pending.length) return;
+        return Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, budget))]).then(() => undefined);
+      }, 650);
+      await waitForFrames(page, 2);
     }
     const image = await page.screenshot({ type: 'png', scale: 'css', timeout: 2_500 });
     return { image, evidence: { label, file: `${label}.png`, sha256: sha256Hex(image) } };

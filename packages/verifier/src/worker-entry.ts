@@ -76,6 +76,14 @@ async function loadArtifact(page: Page, origin: string) {
   if (!response?.ok() || new URL(page.url()).origin !== origin) throw new Error('Could not load artifact index.html');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await waitForFrames(page, 4);
+  await page.evaluate((budget) => {
+    const pending = document.getAnimations()
+      .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().activeDuration ?? Infinity))
+      .map((a) => a.finished.catch(() => undefined));
+    if (!pending.length) return;
+    return Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, budget))]).then(() => undefined);
+  }, 850);
+  await waitForFrames(page, 2);
 }
 
 async function exerciseBrowser(

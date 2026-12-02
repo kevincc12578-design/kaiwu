@@ -171,14 +171,17 @@ export function VeltrixRevenueDashboard({
     if (isVeltrixRangeId(rangeProp)) setRange(rangeProp);
   }, [rangeProp]);
 
+  const prevLayoutPropRef = useRef<VeltrixLayoutId>(initialLayout);
+
   useEffect(() => {
-    if (isVeltrixLayoutId(layoutProp) && layoutProp !== layout) {
+    if (isVeltrixLayoutId(layoutProp) && layoutProp !== prevLayoutPropRef.current) {
+      prevLayoutPropRef.current = layoutProp;
       if (dashboardRef.current && !reducedMotion) {
         pendingFlipRectsRef.current = captureChildRects(dashboardRef.current);
       }
       setLayout(layoutProp);
     }
-  }, [layoutProp, layout, reducedMotion]);
+  }, [layoutProp, reducedMotion]);
 
   // Apply only changed document theme/palette/layout attributes so external data-theme toggles stay intact.
   useIsomorphicLayoutEffect(() => {

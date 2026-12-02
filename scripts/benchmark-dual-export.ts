@@ -32,16 +32,18 @@ function percentile(values: number[], ratio: number) {
 }
 
 async function measureFlip(page: Page, layout: 'spotlight' | 'analyst') {
-  await page.evaluate((choice) => {
+  const choiceJson = JSON.stringify(layout);
+  await page.evaluate(`(() => {
+    const choice = ${choiceJson};
     window.__kaiwuBenchFlip = new Promise((resolve, reject) => {
-      const selector = `button[data-layout-choice="${choice}"]`;
-      const onClick = (event: MouseEvent) => {
+      const selector = 'button[data-layout-choice="' + choice + '"]';
+      const onClick = (event) => {
         if (!(event.target instanceof Element) || !event.target.closest(selector)) return;
         document.removeEventListener('click', onClick, true);
         const start = performance.now();
-        const frames: number[] = [];
+        const frames = [];
         let last = start;
-        function tick(now: number) {
+        const tick = (now) => {
           const dashboard = document.querySelector('.vx-dashboard');
           const active = Array.from(dashboard?.children ?? []).some((child) =>
             child.getAnimations().some((animation) => (animation.playState === 'running' || animation.pending) &&
@@ -55,19 +57,18 @@ async function measureFlip(page: Page, layout: 'spotlight' | 'analyst') {
             resolve(frames);
             return;
           }
-          if (now - start > 2_000) {
-            reject(new Error(`No complete FLIP animation observed for ${choice}`));
+          if (now - start > 2000) {
+            reject(new Error('No complete FLIP animation observed for ' + choice));
             return;
           }
           requestAnimationFrame(tick);
-        }
+        };
         requestAnimationFrame(tick);
       };
       document.addEventListener('click', onClick, true);
     });
-    // The observer may finish before Playwright collects the promise.
     void window.__kaiwuBenchFlip.catch(() => undefined);
-  }, layout);
+  })()`);
   await page.locator(`button[data-layout-choice="${layout}"]`).click();
   const frames = await page.evaluate(() => window.__kaiwuBenchFlip!);
   assert.ok(frames.length >= 3, `Insufficient displayed FLIP frames for ${layout}`);
@@ -94,17 +95,20 @@ async function measure(browser: Browser, origin: string, variant: Variant) {
     const page = await context.newPage();
     page.on('console', (entry) => { if (entry.type() === 'error') consoleErrors.push(entry.text()); });
     page.on('pageerror', (error) => consoleErrors.push(error.message));
-    await page.addInitScript((selector) => {
-      function firstFold() {
-        const element = document.querySelector(selector);
-        if (element?.checkVisibility({ checkVisibilityCSS: true }) && element.getBoundingClientRect().height > 0) {
-          requestAnimationFrame(() => { window.__kaiwuBenchFirstFold = performance.now(); });
-          return;
-        }
+    await page.addInitScript({
+      content: `(() => {
+        const selector = ${JSON.stringify(hero)};
+        const firstFold = () => {
+          const element = document.querySelector(selector);
+          if (element?.checkVisibility({ checkVisibilityCSS: true }) && element.getBoundingClientRect().height > 0) {
+            requestAnimationFrame(() => { window.__kaiwuBenchFirstFold = performance.now(); });
+            return;
+          }
+          requestAnimationFrame(firstFold);
+        };
         requestAnimationFrame(firstFold);
-      }
-      requestAnimationFrame(firstFold);
-    }, hero);
+      })();`,
+    });
     const response = await page.goto(`${origin}/${variant}.html`, { waitUntil: 'commit' });
     assert.ok(response?.ok(), `Could not load ${variant}`);
     await page.waitForFunction(() => Boolean(window.__kaiwuBenchFirstFold));

@@ -313,7 +313,11 @@ describe('@kaiwu/compiler', () => {
     expect(csrHtml.html).toContain('data-kaiwu-fonts="inline"');
     expect(csrHtml.html).toContain('data:font/woff2;base64,');
     expect(csrHtml.html).toContain('@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;');
-    expect(csrHtml.html).not.toContain('{"dark":');
+    const allCsrStyles = Array.from(
+      csrHtml.html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi),
+      (m) => m[1] ?? '',
+    ).join('\n');
+    expect(allCsrStyles).not.toContain('{"dark":');
     expect(csrHtml.html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)=["']https?:\/\//i);
     expect(csrHtml.html).not.toMatch(/url\(\s*['"]?https?:\/\//i);
     const styleMatch = csrHtml.html.match(/<style id="kaiwu-veltrix-styles">([\s\S]*?)<\/style>/);

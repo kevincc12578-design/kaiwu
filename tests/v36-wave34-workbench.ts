@@ -256,7 +256,7 @@ export async function checkDualWorkbenchUi(environment: GateEnvironment) {
       assert.equal(reviewed.data.permissions.productionExport, true);
       await page.getByTestId('kw-visual-badge').getByText('VIS: SIGNED_OFF', { exact: true }).waitFor();
       await page.getByTestId('kw-perm-export').getByText('ALLOWED', { exact: true }).waitFor();
-      await panel.getByText('UI submission and export verification', { exact: true }).waitFor();
+      await panel.locator('p').getByText('UI submission and export verification', { exact: true }).waitFor();
       await page.getByRole('tab', { name: /假设与源码/ }).click();
       for (const [target, label] of [['react-source', 'React 19 源码'], ['single-file-html', '单文件 HTML']] as const) {
         await page.getByRole('button', { name: label, exact: true }).click();

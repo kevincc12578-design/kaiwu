@@ -242,10 +242,10 @@ export const VELTRIX_BASE_CORE_CSS = `
   }
   .vx-chip.vx-neg {
     background-color: color-mix(in srgb, var(--vx-danger) 15%, var(--vx-surface-elev));
-    color: var(--vx-danger);
+    color: #F09AA8;
   }
   html[data-theme="light"] .vx-chip.vx-neg { color: #9E2B42; }
-  .vx-chip-arrow { font-size: 0.52rem; opacity: 0.9; }
+  .vx-chip-arrow { font-size: 0.52rem; }
 
   /* ── Monthly Target & Avg. Payback ── */
   .vx-area-target { overflow: hidden; isolation: isolate; }

@@ -117,9 +117,10 @@ async function checkScopedCss(contract: EUContractGraph, environment: GateEnviro
     const external: string[] = [];
     await page.route(/^https?:\/\//i, async (route) => { external.push(route.request().url()); await route.abort(); });
     await page.goto(pathToFileURL(filename).href);
-    const outline = (id: string) => page.locator(`[data-eu-id="${id}"]`).evaluate((node) => getComputedStyle(node).outlineColor);
-    assert.equal(await outline(openKpi), 'rgb(4, 5, 6)');
-    for (const id of ['eu_L2_vx_hero_mrr', 'eu_L2_vx_pipeline']) assert.notEqual(await outline(id), 'rgb(4, 5, 6)');
+    const outline = (selector: string) => page.locator(selector).first().evaluate((node) => getComputedStyle(node).outlineColor);
+    assert.equal(await outline(`[data-eu-id="${openKpi}"] .vx-card`), 'rgb(4, 5, 6)');
+    assert.equal(await outline('[data-eu-id="eu_L2_vx_revenue_mix"]'), 'rgb(4, 5, 6)');
+    for (const id of ['eu_L2_vx_hero_mrr', 'eu_L2_vx_pipeline']) assert.notEqual(await outline(`[data-eu-id="${id}"]`), 'rgb(4, 5, 6)');
     assert.deepEqual(external, []);
   } finally {
     await browser.close();

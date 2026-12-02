@@ -154,11 +154,11 @@ export const VELTRIX_THEME_MODES: Readonly<Record<VeltrixThemeMode, VeltrixTheme
     surfaceProgress: '#E2DFD7',
     ink: '#141517',
     inkDark: '#14110F',
-    muted: '#666970',
+    muted: '#5D6068',
     border: '#DFDDD5',
     pillBg: '#141517',
     pillInk: '#FFFFFF',
-    danger: '#C84C63',
+    danger: '#B4344D',
   },
 };
 
