@@ -1,213 +1,368 @@
 {
-  "schemaVersion": "3.5.0",
+  "schemaVersion": "3.6.0",
   "projectId": "v34-nothing-dot",
-  "revision": "v34-0001",
-  "title": "v3.4 · Nothing OS 点阵控制 HUD",
+  "revision": "v36-0001",
+  "title": "Nothing OS 点阵遥测 HUD",
   "activeDomains": [
-    "uiux"
+    "uiux",
+    "visual"
   ],
   "primaryBranch": "APP_WORKBENCH",
   "recipeId": "tactile-editorial",
   "rootId": "eu_L0_nd_workspace",
+  "flagshipSemantics": {
+    "domain": "硬件工作模式与点阵遥测",
+    "audience": "硬件调校者、音频工程师与穿戴设备用户",
+    "narrativeArc": [
+      "排列节点信息、六张仪表和部件总线。",
+      "用三乘五点阵显示所选配置的时刻和采样率。",
+      "以四道独立圆弧呈现灯区状态。",
+      "点亮或熄灭全部灯区并确认结果。"
+    ],
+    "artDirectionThesis": "十四像素点阵铺在纯黑底板上，白色点光定义时钟和仪表，信号红定位峰值与激活通道。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_nd_modes",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "hardware_profile_selector"
+      },
+      {
+        "slotEuId": "eu_L4_nd_step_count",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "daily_step_readout"
+      }
+    ]
+  },
   "nodes": [
     {
       "id": "eu_L0_nd_workspace",
-      "name": "Nothing OS 点阵控制 HUD",
+      "name": "点阵硬件诊断台",
       "level": "L0",
       "parentId": null,
       "childrenIds": [
-        "eu_L3_nd_skip_entry",
+        "eu_L1_nd_topbar",
         "eu_L1_nd_stage",
-        "eu_L3_nd_diag_dialog"
+        "eu_L1_nd_dialog",
+        "eu_L1_nd_toast"
       ],
-      "nodeKind": "workspace.root",
-      "role": "application.root",
+      "nodeKind": "workspace.shell",
+      "role": "application",
       "templateSlot": "slot-root",
       "rendered": true,
       "mutable": "SLOT_ONLY",
       "atomRefs": [
-        "atom-nd-bg",
-        "atom-nd-font-body",
-        "atom-nd-font-mono",
-        "atom-nd-ink",
-        "atom-nd-maxw",
-        "atom-nd-muted",
-        "atom-nd-red",
-        "ev-v34-source"
+        "nd.bg",
+        "nd.ink",
+        "nd.font-body",
+        "nd.evidence.master-spec",
+        "nd.evidence.hud-spec",
+        "nd.evidence.legacy-template"
       ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
           "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "统览设备模式、遥测矩阵和插件总线。",
+        "domainEntities": [
+          "点阵硬件诊断台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.workspace"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/nothing-dot-hud",
+        "versionRange": "^3.6.0",
+        "variant": "matrix",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "nothing-red",
+          "layout": "matrix"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_nd_topbar",
+      "name": "硬件系统顶栏",
+      "level": "L1",
+      "parentId": "eu_L0_nd_workspace",
+      "childrenIds": [
+        "eu_L2_nd_modes",
+        "eu_L2_nd_diag_trigger"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "nd.raised",
+        "nd.gutter",
+        "nd.measure"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L0_nd_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择硬件模式或进入诊断窗口。",
+        "domainEntities": [
+          "硬件系统顶栏"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.topbar"
+      }
+    },
+    {
+      "id": "eu_L2_nd_modes",
+      "name": "硬件运行模式",
+      "level": "L2",
+      "parentId": "eu_L1_nd_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L1_nd_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "联动六张仪表的采样配置。",
+        "domainEntities": [
+          "硬件运行模式"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.modes"
+      }
+    },
+    {
+      "id": "eu_L2_nd_diag_trigger",
+      "name": "灯区诊断入口",
+      "level": "L2",
+      "parentId": "eu_L1_nd_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "nd.accent",
+        "nd.accent-ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L1_nd_topbar"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
         }
       },
       "assertions": [
-        {
-          "ruleId": "GN-01",
-          "params": {
-            "maxDegree": 7
-          }
-        },
-        {
-          "ruleId": "UI-01",
-          "params": {
-            "maxOverflowPx": 0
-          }
-        },
-        {
-          "ruleId": "UI-02",
-          "params": {
-            "requireReducedMotion": true
-          }
-        },
         {
           "ruleId": "UI-03",
           "params": {
             "requireKeyboardFocus": true
           }
-        },
-        {
-          "ruleId": "UI-04",
-          "params": {
-            "maxNonAllowedBitmapRatio": 0
-          }
         }
-      ]
-    },
-    {
-      "id": "eu_L3_nd_skip_entry",
-      "name": "跳至点阵控制 HUD",
-      "level": "L1",
-      "parentId": "eu_L0_nd_workspace",
-      "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.a",
-      "templateSlot": null,
-      "rendered": true,
-      "mutable": "OPEN",
-      "atomRefs": [],
-      "epistemic": {
-        "origin": "observed",
-        "validation": "pending",
-        "lineage": {
-          "sourceRefs": [
-            "v34://cases/nothing_dot_web"
-          ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
-          "ruleRevRefs": [
-            "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
-            "UI-04"
-          ],
-          "baseSnapshotRev": "v34-0001"
-        }
-      },
-      "assertions": []
+      ],
+      "contentBrief": {
+        "intent": "打开四区独立灯环的硬件诊断。",
+        "domainEntities": [
+          "灯区诊断入口"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.diag_trigger"
+      }
     },
     {
       "id": "eu_L1_nd_stage",
-      "name": "点阵硬件主控舞台",
+      "name": "点阵遥测舞台",
       "level": "L1",
       "parentId": "eu_L0_nd_workspace",
       "childrenIds": [
-        "eu_L3_nd_topbar",
-        "eu_L3_nd_matrix_hud",
-        "eu_L3_nd_widgets_array"
+        "eu_L2_nd_intro",
+        "eu_L2_nd_matrix",
+        "eu_L2_nd_bus"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.main",
+      "nodeKind": "workbench.stage",
+      "role": "main",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "nd.line",
+        "nd.gap",
+        "nd.gutter",
+        "nd.measure",
+        "nd.ease",
+        "nd.evidence.master-spec",
+        "nd.evidence.hud-spec"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_nd_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "排列节点信息、六张仪表和部件总线。",
+        "domainEntities": [
+          "点阵遥测舞台"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.stage"
+      }
     },
     {
-      "id": "eu_L3_nd_topbar",
-      "name": "顶部系统状态栏 (NOTHING OS 3.2)",
+      "id": "eu_L2_nd_intro",
+      "name": "操作系统铭牌",
       "level": "L2",
       "parentId": "eu_L1_nd_stage",
       "childrenIds": [
-        "eu_L4_nd_mode_switch"
+        "eu_L3_nd_appearance"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.header",
+      "nodeKind": "narrative.hero",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "nd.muted",
+        "nd.font-mono",
+        "nd.narrative.os_header",
+        "nd.narrative.node_subtitle"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_nd_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "标记系统、节点与刷新频率。",
+        "domainEntities": [
+          "操作系统铭牌"
+        ],
+        "density": "hero",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.intro"
+      }
     },
     {
-      "id": "eu_L4_nd_mode_switch",
-      "name": "Matrix Mode",
+      "id": "eu_L3_nd_appearance",
+      "name": "仪表显示设置",
       "level": "L3",
-      "parentId": "eu_L3_nd_topbar",
+      "parentId": "eu_L2_nd_intro",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.nav",
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -217,34 +372,47 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_nd_intro"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "切换点阵色板、背景明暗与总线布局。",
+        "domainEntities": [
+          "仪表显示设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.appearance"
+      }
     },
     {
-      "id": "eu_L3_nd_matrix_hud",
-      "name": "48.0 KHZ",
+      "id": "eu_L2_nd_matrix",
+      "name": "六卡遥测矩阵",
       "level": "L2",
       "parentId": "eu_L1_nd_stage",
       "childrenIds": [
-        "eu_L4_nd_glyph_pulse"
+        "eu_L3_nd_dot_chrono",
+        "eu_L3_nd_glyph_ring",
+        "eu_L3_nd_npu_wave",
+        "eu_L3_nd_spectrum",
+        "eu_L3_nd_step_ring",
+        "eu_L3_nd_heat_matrix"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -254,32 +422,144 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_nd_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "并排对照同一硬件模式下的六类读数。",
+        "domainEntities": [
+          "六卡遥测矩阵"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.matrix"
+      }
     },
     {
-      "id": "eu_L4_nd_glyph_pulse",
-      "name": "ON",
+      "id": "eu_L3_nd_dot_chrono",
+      "name": "点阵同步时钟",
       "level": "L3",
-      "parentId": "eu_L3_nd_matrix_hud",
+      "parentId": "eu_L2_nd_matrix",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.article",
+      "nodeKind": "workbench.focal_metric",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "nd.panel",
+        "nd.signal",
+        "nd.grid",
+        "nd.radius",
+        "nd.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用三乘五点阵显示所选配置的时刻和采样率。",
+        "domainEntities": [
+          "点阵同步时钟"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "nd.dot_chrono",
+        "lockRationale": "每位数字的三乘五坐标与硬件时钟采样表一一对应。"
+      }
+    },
+    {
+      "id": "eu_L3_nd_glyph_ring",
+      "name": "四区灯环",
+      "level": "L3",
+      "parentId": "eu_L2_nd_matrix",
+      "childrenIds": [
+        "eu_L4_nd_zones"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "nd.panel",
+        "nd.raised",
+        "nd.accent",
+        "nd.trace",
+        "nd.font-mono",
+        "nd.tempo",
+        "nd.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以四道独立圆弧呈现灯区状态。",
+        "domainEntities": [
+          "四区灯环"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "nd.glyph_ring",
+        "lockRationale": "四段灯弧与四条独立诊断通道严格对应。"
+      }
+    },
+    {
+      "id": "eu_L4_nd_zones",
+      "name": "四路灯区开关",
+      "level": "L4",
+      "parentId": "eu_L3_nd_glyph_ring",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -289,34 +569,261 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L3_nd_glyph_ring"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "单独启停各灯区后回读点亮数。",
+        "domainEntities": [
+          "四路灯区开关"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.zones"
+      }
     },
     {
-      "id": "eu_L3_nd_widgets_array",
-      "name": "CORE.SCHED · 38% NPU",
+      "id": "eu_L3_nd_npu_wave",
+      "name": "处理器负载波形",
+      "level": "L3",
+      "parentId": "eu_L2_nd_matrix",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "定位十二个采样值中的峰值和温度。",
+        "domainEntities": [
+          "处理器负载波形"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.npu_wave"
+      }
+    },
+    {
+      "id": "eu_L3_nd_spectrum",
+      "name": "音频点阵频谱",
+      "level": "L3",
+      "parentId": "eu_L2_nd_matrix",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "重采样十六频带的八级点阵。",
+        "domainEntities": [
+          "音频点阵频谱"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.spectrum"
+      }
+    },
+    {
+      "id": "eu_L3_nd_step_ring",
+      "name": "日步数进度环",
+      "level": "L3",
+      "parentId": "eu_L2_nd_matrix",
+      "childrenIds": [
+        "eu_L4_nd_step_count"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用二十四个点对照一万步日目标。",
+        "domainEntities": [
+          "日步数进度环"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.step_ring"
+      }
+    },
+    {
+      "id": "eu_L4_nd_step_count",
+      "name": "今日步数读数",
+      "level": "L4",
+      "parentId": "eu_L3_nd_step_ring",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L3_nd_step_ring"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "滚动显示当前硬件档位的步数读数。",
+        "domainEntities": [
+          "今日步数读数"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.step_count"
+      }
+    },
+    {
+      "id": "eu_L3_nd_heat_matrix",
+      "name": "节点热力矩阵",
+      "level": "L3",
+      "parentId": "eu_L2_nd_matrix",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_matrix"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按五级强度定位二十八个节点的突发流量。",
+        "domainEntities": [
+          "节点热力矩阵"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.heat_matrix"
+      }
+    },
+    {
+      "id": "eu_L2_nd_bus",
+      "name": "设备部件总线",
       "level": "L2",
       "parentId": "eu_L1_nd_stage",
       "childrenIds": [
-        "eu_L4_nd_filter_export"
+        "eu_L3_nd_bus_filters",
+        "eu_L3_nd_widgets",
+        "eu_L3_nd_export"
       ],
-      "nodeKind": "region.semantic",
-      "role": "semantic.section",
+      "nodeKind": "workbench.report_panel",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -326,32 +833,40 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L1_nd_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按子系统启停部件并导出遥测。",
+        "domainEntities": [
+          "设备部件总线"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.bus"
+      }
     },
     {
-      "id": "eu_L4_nd_filter_export",
-      "name": "微件总线筛选工具栏",
+      "id": "eu_L3_nd_bus_filters",
+      "name": "部件分类选择",
       "level": "L3",
-      "parentId": "eu_L3_nd_widgets_array",
+      "parentId": "eu_L2_nd_bus",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.div",
+      "nodeKind": "chrome.nav",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -361,68 +876,339 @@
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L2_nd_bus"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按系统、音频或传感器筛选部件。",
+        "domainEntities": [
+          "部件分类选择"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.bus_filters"
+      }
     },
     {
-      "id": "eu_L3_nd_diag_dialog",
-      "name": "GLYPH HARDWARE DIAGNOSTICS",
+      "id": "eu_L3_nd_widgets",
+      "name": "部件启停阵列",
+      "level": "L3",
+      "parentId": "eu_L2_nd_bus",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_bus"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "回读每个部件的就绪与空闲状态。",
+        "domainEntities": [
+          "部件启停阵列"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.widgets"
+      }
+    },
+    {
+      "id": "eu_L3_nd_export",
+      "name": "遥测导出按钮",
+      "level": "L3",
+      "parentId": "eu_L2_nd_bus",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L2_nd_bus"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "导出所选模式、部件与当前就绪状态。",
+        "domainEntities": [
+          "遥测导出按钮"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "nd.export"
+      }
+    },
+    {
+      "id": "eu_L1_nd_dialog",
+      "name": "灯环诊断窗口",
       "level": "L1",
       "parentId": "eu_L0_nd_workspace",
       "childrenIds": [],
-      "nodeKind": "region.semantic",
-      "role": "semantic.dialog",
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
-      "atomRefs": [],
+      "atomRefs": [
+        "nd.panel",
+        "nd.line",
+        "nd.shadow",
+        "nd.radius"
+      ],
       "epistemic": {
         "origin": "observed",
         "validation": "pending",
         "lineage": {
           "sourceRefs": [
-            "v34://cases/nothing_dot_web"
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
           ],
-          "parentRefs": [],
-          "operatorRef": "v34.template.importer",
+          "parentRefs": [
+            "eu_L0_nd_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
             "GN-01",
-            "GN-02",
-            "GN-03",
-            "UI-01",
-            "UI-02",
-            "UI-03",
             "UI-04"
           ],
-          "baseSnapshotRev": "v34-0001"
+          "baseSnapshotRev": "v36-0001"
         }
       },
-      "assertions": []
+      "assertions": [],
+      "contentBrief": {
+        "intent": "点亮或熄灭全部灯区并确认结果。",
+        "domainEntities": [
+          "灯环诊断窗口"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_nd_toast",
+      "name": "硬件操作回执",
+      "level": "L1",
+      "parentId": "eu_L0_nd_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "nd.signal"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+            "apps/workbench/templates/v34/v34-nothing-dot/template.html"
+          ],
+          "parentRefs": [
+            "eu_L0_nd_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "反馈灯区诊断和导出结果。",
+        "domainEntities": [
+          "硬件操作回执"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "nd.toast"
+      }
     }
   ],
-  "edges": [],
+  "edges": [
+    {
+      "edgeId": "edge-nd-profile",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_nd_modes",
+      "targetEuId": "eu_L4_nd_step_count",
+      "label": "切换工作室配置并读取 9,180 步。",
+      "evidenceRef": "nd.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "button:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-glyph-value",
+            "expectAttrValue": "9,180"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-nd-sample",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_nd_spectrum",
+      "targetEuId": "eu_L3_nd_spectrum",
+      "label": "重采样后更新频谱点阵的采样序号。",
+      "evidenceRef": "nd.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#nd-resample",
+            "action": "click",
+            "expectAttr": "data-sample",
+            "expectAttrValue": "1"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-nd-widgets",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_nd_bus_filters",
+      "targetEuId": "eu_L3_nd_widgets",
+      "label": "选择音频分类并显示数模转换部件。",
+      "evidenceRef": "nd.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-category=\"AUDIO\"]",
+            "action": "click",
+            "expectAttr": "data-category",
+            "expectAttrValue": "AUDIO",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-nd-open",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_nd_diag_trigger",
+      "targetEuId": "eu_L1_nd_dialog",
+      "label": "打开参数窗口并读取其原生模态状态。",
+      "evidenceRef": "nd.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#nd-diag-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-nd-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_nd_dialog",
+      "targetEuId": "eu_L2_nd_diag_trigger",
+      "label": "按 Escape 关闭窗口，键盘焦点返回原触发按钮。",
+      "evidenceRef": "nd.evidence.hud-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#nd-diag-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#nd-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#nd-diag-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
   "atoms": {
     "surface": {
-      "atom-nd-bg": {
-        "atomId": "atom-nd-bg",
-        "name": "--nd-bg",
+      "nd.bg": {
+        "atomId": "nd.bg",
+        "name": "工作区底色",
         "cssVar": "--nd-bg",
-        "value": "#000000",
+        "value": {
+          "nothing-red": {
+            "dark": "#000000",
+            "light": "#f3f3f1"
+          },
+          "mono-phosphor": {
+            "dark": "#080e09",
+            "light": "#eef3e7"
+          },
+          "eink-slate": {
+            "dark": "#101216",
+            "light": "#ebeeec"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_nd_workspace"
@@ -432,90 +1218,161 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-nd-font-body": {
-        "atomId": "atom-nd-font-body",
-        "name": "--nd-font-body",
-        "cssVar": "--nd-font-body",
-        "value": "13.5px",
+      "nd.panel": {
+        "atomId": "nd.panel",
+        "name": "面板底色",
+        "cssVar": "--nd-panel",
+        "value": {
+          "nothing-red": {
+            "dark": "#0d0d0e",
+            "light": "#ffffff"
+          },
+          "mono-phosphor": {
+            "dark": "#101a12",
+            "light": "#fafff4"
+          },
+          "eink-slate": {
+            "dark": "#191d21",
+            "light": "#f9faf7"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_nd_workspace"
+          "eu_L3_nd_dot_chrono",
+          "eu_L3_nd_glyph_ring",
+          "eu_L1_nd_dialog"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-nd-font-mono": {
-        "atomId": "atom-nd-font-mono",
-        "name": "--nd-font-mono",
-        "cssVar": "--nd-font-mono",
-        "value": "12px",
+      "nd.raised": {
+        "atomId": "nd.raised",
+        "name": "控件表面",
+        "cssVar": "--nd-raised",
+        "value": {
+          "nothing-red": {
+            "dark": "#1b1b1d",
+            "light": "#e9e9e6"
+          },
+          "mono-phosphor": {
+            "dark": "#1b291e",
+            "light": "#e3eddd"
+          },
+          "eink-slate": {
+            "dark": "#282d32",
+            "light": "#e0e5e1"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_nd_workspace"
+          "eu_L1_nd_topbar",
+          "eu_L3_nd_glyph_ring"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-nd-ink": {
-        "atomId": "atom-nd-ink",
-        "name": "--nd-ink",
+      "nd.line": {
+        "atomId": "nd.line",
+        "name": "结构边线",
+        "cssVar": "--nd-line",
+        "value": {
+          "nothing-red": {
+            "dark": "#3a3a3d",
+            "light": "#bcbcb9"
+          },
+          "mono-phosphor": {
+            "dark": "#3b4c3d",
+            "light": "#aebea8"
+          },
+          "eink-slate": {
+            "dark": "#46515a",
+            "light": "#a8b2ac"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_stage",
+          "eu_L1_nd_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.ink": {
+        "atomId": "nd.ink",
+        "name": "正文前景",
         "cssVar": "--nd-ink",
-        "value": "#ffffff",
+        "value": {
+          "nothing-red": {
+            "dark": "#f6f5f4",
+            "light": "#181819"
+          },
+          "mono-phosphor": {
+            "dark": "#eff8e8",
+            "light": "#182517"
+          },
+          "eink-slate": {
+            "dark": "#edf1ef",
+            "light": "#1c2421"
+          }
+        },
         "unit": null,
         "usedBy": [
           "eu_L0_nd_workspace"
@@ -525,130 +1382,611 @@
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-nd-maxw": {
-        "atomId": "atom-nd-maxw",
-        "name": "--nd-maxw",
-        "cssVar": "--nd-maxw",
-        "value": "1380px",
-        "unit": null,
-        "usedBy": [
-          "eu_L0_nd_workspace"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "v34://cases/nothing_dot_web"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v34.template.importer",
-            "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
-              "GN-03",
-              "UI-01",
-              "UI-02",
-              "UI-03",
-              "UI-04"
-            ],
-            "baseSnapshotRev": "v34-0001"
-          }
-        }
-      },
-      "atom-nd-muted": {
-        "atomId": "atom-nd-muted",
-        "name": "--nd-muted",
+      "nd.muted": {
+        "atomId": "nd.muted",
+        "name": "次级文字",
         "cssVar": "--nd-muted",
-        "value": "#8a8a8f",
+        "value": {
+          "nothing-red": {
+            "dark": "#bebebd",
+            "light": "#4e4e50"
+          },
+          "mono-phosphor": {
+            "dark": "#bed1bb",
+            "light": "#42503d"
+          },
+          "eink-slate": {
+            "dark": "#c3c9ca",
+            "light": "#47534c"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_nd_workspace"
+          "eu_L2_nd_intro"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
           }
         }
       },
-      "atom-nd-red": {
-        "atomId": "atom-nd-red",
-        "name": "--nd-red",
-        "cssVar": "--nd-red",
-        "value": "#d71921",
+      "nd.accent": {
+        "atomId": "nd.accent",
+        "name": "操作强调色",
+        "cssVar": "--nd-accent",
+        "value": {
+          "nothing-red": {
+            "dark": "#d71921",
+            "light": "#c31820"
+          },
+          "mono-phosphor": {
+            "dark": "#b7eb93",
+            "light": "#37652c"
+          },
+          "eink-slate": {
+            "dark": "#c2d0d8",
+            "light": "#425c6c"
+          }
+        },
         "unit": null,
         "usedBy": [
-          "eu_L0_nd_workspace"
+          "eu_L2_nd_diag_trigger",
+          "eu_L3_nd_glyph_ring"
         ],
         "epistemic": {
           "origin": "observed",
           "validation": "pending",
           "lineage": {
             "sourceRefs": [
-              "v34://cases/nothing_dot_web"
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
             ],
             "parentRefs": [],
-            "operatorRef": "v34.template.importer",
+            "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
-              "GN-01",
-              "GN-02",
               "GN-03",
-              "UI-01",
               "UI-02",
-              "UI-03",
-              "UI-04"
+              "V-02"
             ],
-            "baseSnapshotRev": "v34-0001"
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.accent-ink": {
+        "atomId": "nd.accent-ink",
+        "name": "强调按钮前景",
+        "cssVar": "--nd-accent-ink",
+        "value": {
+          "nothing-red": {
+            "dark": "#ffffff",
+            "light": "#ffffff"
+          },
+          "mono-phosphor": {
+            "dark": "#102009",
+            "light": "#ffffff"
+          },
+          "eink-slate": {
+            "dark": "#121b21",
+            "light": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_nd_diag_trigger"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.signal": {
+        "atomId": "nd.signal",
+        "name": "信号注记",
+        "cssVar": "--nd-signal",
+        "value": {
+          "nothing-red": {
+            "dark": "#ff9394",
+            "light": "#a21924"
+          },
+          "mono-phosphor": {
+            "dark": "#b7eb93",
+            "light": "#356129"
+          },
+          "eink-slate": {
+            "dark": "#b4cee1",
+            "light": "#365867"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_nd_dot_chrono",
+          "eu_L1_nd_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.trace": {
+        "atomId": "nd.trace",
+        "name": "仪表轨迹",
+        "cssVar": "--nd-trace",
+        "value": {
+          "nothing-red": {
+            "dark": "#dededf",
+            "light": "#444449"
+          },
+          "mono-phosphor": {
+            "dark": "#d2ddba",
+            "light": "#485e3f"
+          },
+          "eink-slate": {
+            "dark": "#dedfe0",
+            "light": "#465850"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_nd_glyph_ring"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.grid": {
+        "atomId": "nd.grid",
+        "name": "刻度网纹",
+        "cssVar": "--nd-grid",
+        "value": {
+          "nothing-red": {
+            "dark": "#29292b",
+            "light": "#d2d2cf"
+          },
+          "mono-phosphor": {
+            "dark": "#293a2c",
+            "light": "#c8d5c1"
+          },
+          "eink-slate": {
+            "dark": "#343b41",
+            "light": "#c8d0ca"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_nd_dot_chrono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.shadow": {
+        "atomId": "nd.shadow",
+        "name": "层间投影",
+        "cssVar": "--nd-shadow",
+        "value": {
+          "nothing-red": {
+            "dark": "#080809",
+            "light": "#d5d5d1"
+          },
+          "mono-phosphor": {
+            "dark": "#070b08",
+            "light": "#c5cebf"
+          },
+          "eink-slate": {
+            "dark": "#0c1012",
+            "light": "#c1c8c4"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
           }
         }
       }
     },
-    "typography": {},
-    "layout": {},
-    "motion": {},
-    "spatial3d": {},
-    "narrative": {},
-    "evidence": {
-      "ev-v34-source": {
-        "atomId": "ev-v34-source",
-        "sourceRef": "v34://cases/nothing_dot_web",
-        "kind": "manifest_anchor",
-        "digest": "sha256:v34-nothing_dot_web",
+    "typography": {
+      "nd.font-body": {
+        "atomId": "nd.font-body",
+        "name": "正文字族",
+        "cssVar": "--nd-font-body",
+        "value": "\"Space Mono\", Consolas, monospace",
+        "unit": null,
         "usedBy": [
           "eu_L0_nd_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.font-mono": {
+        "atomId": "nd.font-mono",
+        "name": "仪表等宽字族",
+        "cssVar": "--nd-font-mono",
+        "value": "\"IBM Plex Mono\", Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_nd_intro",
+          "eu_L3_nd_glyph_ring"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "nd.gap": {
+        "atomId": "nd.gap",
+        "name": "面板间隔",
+        "cssVar": "--nd-gap",
+        "value": "12px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.gutter": {
+        "atomId": "nd.gutter",
+        "name": "页边留白",
+        "cssVar": "--nd-gutter",
+        "value": "clamp(16px, 4vw, 64px)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_stage",
+          "eu_L1_nd_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.radius": {
+        "atomId": "nd.radius",
+        "name": "面板圆角",
+        "cssVar": "--nd-radius",
+        "value": "3px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_dialog",
+          "eu_L3_nd_dot_chrono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.measure": {
+        "atomId": "nd.measure",
+        "name": "舞台最大宽度",
+        "cssVar": "--nd-measure",
+        "value": "1320px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_stage",
+          "eu_L1_nd_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "nd.ease": {
+        "atomId": "nd.ease",
+        "name": "位置过渡曲线",
+        "cssVar": "--nd-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_nd_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.tempo": {
+        "atomId": "nd.tempo",
+        "name": "交互基础时长",
+        "cssVar": "--nd-tempo",
+        "value": "180ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_nd_glyph_ring"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "nd.narrative.os_header": {
+        "atomId": "nd.narrative.os_header",
+        "name": "操作系统主标题",
+        "cssVar": null,
+        "value": "NOTHING // OS",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_nd_intro"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "nd.narrative.node_subtitle": {
+        "atomId": "nd.narrative.node_subtitle",
+        "name": "硬件节点标识",
+        "cssVar": null,
+        "value": "GLYPH-LAB-01 · 120 HZ",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_nd_intro"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/nothing-dot-hud/nothing-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "nd.evidence.master-spec": {
+        "atomId": "nd.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+        "usedBy": [
+          "eu_L0_nd_workspace",
+          "eu_L1_nd_stage"
+        ]
+      },
+      "nd.evidence.hud-spec": {
+        "atomId": "nd.evidence.hud-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:f1335a75c86f36d148758486b56cc5484abf3433e4e8d7dc655a8707fd8caaf7",
+        "usedBy": [
+          "eu_L0_nd_workspace",
+          "eu_L1_nd_stage"
+        ]
+      },
+      "nd.evidence.legacy-template": {
+        "atomId": "nd.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-nothing-dot/template.html",
+        "kind": "manifest_anchor",
+        "digest": "sha256:ee4a3248e2202e0305ef6d32a3133fa0a83f7d08f45f70cc6d2aaffe73e82325",
+        "usedBy": [
+          "eu_L0_nd_workspace",
+          "eu_L3_nd_dot_chrono",
+          "eu_L3_nd_glyph_ring"
         ]
       }
     }
