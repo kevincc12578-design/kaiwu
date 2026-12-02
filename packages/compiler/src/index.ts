@@ -1,25 +1,40 @@
 import type { EUContractGraph } from '@kaiwu/core-contracts';
-import { installComponents } from './installer.js';
-import { compileProjectScaffold, type ExportResult } from './scaffold.js';
-import { buildSingleFileHtml } from './single-file.js';
+import {
+  installComponents,
+  type InstallComponentsInput,
+  type InstallComponentsOutput,
+} from './installer.js';
+import {
+  compileProjectScaffold,
+  type CompileProjectScaffoldOptions,
+  type ExportResult,
+} from './scaffold.js';
+import {
+  buildSingleFileHtml,
+  type BuildSingleFileHtmlInput,
+  type BuildSingleFileHtmlOutput,
+  type BuildSingleFileOptions,
+} from './single-file.js';
 
-export type { ExportResult };
+export type {
+  InstallComponentsInput,
+  InstallComponentsOutput,
+  CompileProjectScaffoldOptions,
+  ExportResult,
+  BuildSingleFileOptions,
+  BuildSingleFileHtmlInput,
+  BuildSingleFileHtmlOutput,
+};
 
 export interface CompilerService {
-  installComponents(input: {
-    componentIds: string[];
-    recipeId: 'pro-workbench' | 'tactile-editorial';
-    outDir?: string;
-  }): Promise<{ files: Array<{ path: string; content: string }>; npmDependencies: string[] }>;
+  installComponents(input: InstallComponentsInput): Promise<InstallComponentsOutput>;
 
-  compileProjectScaffold(contract: EUContractGraph): Promise<ExportResult>;
+  compileProjectScaffold(
+    contract: EUContractGraph,
+    options?: CompileProjectScaffoldOptions,
+  ): Promise<ExportResult>;
 
-  buildSingleFileHtml(input: {
-    contract: EUContractGraph;
-    paramOverridesByEuId?: Record<string, Record<string, number | string | boolean>>;
-    mode?: 'light' | 'dark';
-    lowGpu?: boolean;
-  }): Promise<{ html: string; artifactHash: string }>;
+  buildSingleFileHtml(input: BuildSingleFileOptions): Promise<BuildSingleFileHtmlOutput>;
 }
 
 export function createCompilerService(): CompilerService {

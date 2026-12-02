@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_FORBIDDEN_PHRASES,
@@ -8,6 +9,12 @@ import {
   type EUContractGraph,
 } from '@kaiwu/core-contracts';
 import { createCompilerService } from '../src/index.js';
+
+const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const VELTRIX_CONTRACT_PATH = path.join(
+  REPO_ROOT,
+  'apps/workbench/templates/v34/flagship-veltrix-revenue/contract.json',
+);
 
 function createSampleContract(): EUContractGraph {
   const lineage = {
@@ -146,6 +153,22 @@ function createSampleContract(): EUContractGraph {
   });
 }
 
+async function loadVeltrixContractForCompiler(): Promise<{
+  raw: Record<string, unknown>;
+  parsed: EUContractGraph;
+}> {
+  const raw = JSON.parse(await readFile(VELTRIX_CONTRACT_PATH, 'utf8')) as Record<string, unknown>;
+  const direct = EUContractGraphSchema.safeParse(raw);
+  if (direct.success) {
+    return { raw, parsed: direct.data };
+  }
+  const compat = {
+    ...raw,
+    activeDomains: (raw.activeDomains as string[]).filter((d) => d !== 'visual'),
+  };
+  return { raw, parsed: EUContractGraphSchema.parse(compat) };
+}
+
 describe('@kaiwu/compiler', () => {
   const compiler = createCompilerService();
 
@@ -176,16 +199,25 @@ describe('@kaiwu/compiler', () => {
     }
   });
 
-  it('compileProjectScaffold generates React scaffold with strict 127.0.0.1:4360 MessageChannel bridge and deterministic hash', async () => {
+  it('compileProjectScaffold defaults to clean production source (no bridge) and supports optional strict bridge mode', async () => {
     const contract = createSampleContract();
-    const res1 = await compiler.compileProjectScaffold(contract);
-    const res2 = await compiler.compileProjectScaffold(contract);
+    const prod1 = await compiler.compileProjectScaffold(contract);
+    const prod2 = await compiler.compileProjectScaffold(contract);
 
-    expect(res1.target).toBe('react-source');
-    expect(res1.artifactHash).toBe(res2.artifactHash);
-    expect(res1.artifactHash).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(prod1.target).toBe('react-source');
+    expect(prod1.artifactHash).toBe(prod2.artifactHash);
+    expect(prod1.artifactHash).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(prod1.files.find((f) => f.path === 'src/lib/preview-bridge.ts')).toBeUndefined();
+    expect(prod1.files.find((f) => f.path === 'tsconfig.json')).toBeDefined();
+    expect(prod1.files.find((f) => f.path === 'vite.config.ts')).toBeDefined();
 
-    const bridge = res1.files.find((f) => f.path === 'src/lib/preview-bridge.ts');
+    const pkg = JSON.parse(prod1.files.find((f) => f.path === 'package.json')!.content);
+    expect(pkg.scripts).toEqual({ dev: 'vite', build: 'vite build', typecheck: 'tsc --noEmit' });
+    expect(pkg.devDependencies.vite).toBeDefined();
+    expect(pkg.devDependencies.typescript).toBeDefined();
+
+    const withBridge = await compiler.compileProjectScaffold(contract, { includeBridge: true });
+    const bridge = withBridge.files.find((f) => f.path === 'src/lib/preview-bridge.ts');
     expect(bridge).toBeDefined();
     expect(bridge!.content).toContain('http://127.0.0.1:4360');
     expect(bridge!.content).toContain('kaiwu-3.6');
@@ -193,7 +225,7 @@ describe('@kaiwu/compiler', () => {
     expect(bridge!.content).not.toContain("postMessage('*',");
     expect(bridge!.content).not.toContain('postMessage("*",');
 
-    const appFile = res1.files.find((f) => f.path === 'src/App.tsx');
+    const appFile = prod1.files.find((f) => f.path === 'src/App.tsx');
     expect(appFile).toBeDefined();
     expect(appFile!.content).toContain('SyncedPrismStage');
     expect(appFile!.content).toContain('MagneticFolderCard');
@@ -201,12 +233,13 @@ describe('@kaiwu/compiler', () => {
 
   it('buildSingleFileHtml outputs deterministic offline HTML with zero external http(s) resource links and zero forbidden copy', async () => {
     const contract = createSampleContract();
-    const build1 = await compiler.buildSingleFileHtml({ contract, mode: 'dark' });
-    const build2 = await compiler.buildSingleFileHtml({ contract, mode: 'dark' });
+    const build1 = await compiler.buildSingleFileHtml({ contract, mode: 'dark', fontMode: 'none' });
+    const build2 = await compiler.buildSingleFileHtml({ contract, mode: 'dark', fontMode: 'none' });
     const buildLowGpu = await compiler.buildSingleFileHtml({
       contract,
       mode: 'dark',
       lowGpu: true,
+      fontMode: 'none',
     });
 
     expect(build1.artifactHash).toBe(build2.artifactHash);
@@ -218,13 +251,96 @@ describe('@kaiwu/compiler', () => {
     expect(build1.html).toContain('--kw-accent');
     expect(build1.html).toContain('eu_prism_stage');
     expect(build1.html).toContain('kaiwu-bootstrap');
-
-    // Zero external http(s):// resource URLs
     expect(build1.html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)=["']https?:\/\//i);
     expect(build1.html).not.toMatch(/url\(\s*['"]?https?:\/\//i);
 
     for (const phrase of DEFAULT_FORBIDDEN_PHRASES) {
       expect(build1.html).not.toContain(phrase);
     }
+  });
+
+  it('compiles flagship-veltrix-revenue into both clean React 19 source project and offline CSR/prerender single-file HTML', async () => {
+    const { raw, parsed: veltrixContract } = await loadVeltrixContractForCompiler();
+
+    expect(raw.schemaVersion).toBe('3.6.0');
+    expect(raw.revision).toBe('v36-0001');
+    expect(raw.activeDomains).toEqual(['uiux', 'visual']);
+    expect(veltrixContract.nodes).toHaveLength(17);
+    expect(veltrixContract.nodes.find((n) => n.id === 'eu_L2_vx_hero_mrr')?.mutable).toBe('LOCKED');
+    expect(veltrixContract.nodes.find((n) => n.id === 'eu_L2_vx_pipeline')?.mutable).toBe('LOCKED');
+    expect(veltrixContract.edges.filter((e) => (e.replayPlan?.steps.length ?? 0) > 0).length).toBeGreaterThanOrEqual(2);
+
+    const scopedPatch = '@layer patch-eu {\n@scope ([data-eu-id="eu_L2_vx_kpi_primary"]) to ([data-eu-mutable="LOCKED"]) {\n  .vx-card { border-radius: 18px; }\n}\n}';
+
+    const scaffold = await compiler.compileProjectScaffold(veltrixContract, {
+      includeBridge: false,
+      scopedPatchCss: scopedPatch,
+    });
+    const scaffoldPaths = scaffold.files.map((f) => f.path);
+    expect(scaffoldPaths).toContain('package.json');
+    expect(scaffoldPaths).toContain('tsconfig.json');
+    expect(scaffoldPaths).toContain('vite.config.ts');
+    expect(scaffoldPaths).toContain('src/styles/veltrix.css');
+    expect(scaffoldPaths).toContain('src/styles/kaiwu-tokens.css');
+    expect(scaffoldPaths).toContain('src/styles/kaiwu-patch.css');
+    expect(scaffoldPaths).toContain('src/internal/theme-engine.ts');
+    expect(scaffoldPaths).toContain('src/internal/layout-engine.ts');
+    expect(scaffoldPaths).toContain('src/internal/veltrix-metrics.ts');
+    expect(scaffoldPaths).toContain('src/components/veltrix-revenue-dashboard/index.tsx');
+    expect(scaffoldPaths).not.toContain('src/lib/preview-bridge.ts');
+    expect(scaffoldPaths.some((p) => p.endsWith('/manifest.ts'))).toBe(false);
+
+    for (const file of scaffold.files) {
+      expect(file.content, `${file.path} leaked @kaiwu workspace runtime dependency`).not.toMatch(
+        /from\s+['"]@kaiwu\/(?:core-contracts|kernel|verifier|registry)/,
+      );
+    }
+
+    const tokensCss = scaffold.files.find((f) => f.path === 'src/styles/kaiwu-tokens.css')!.content;
+    expect(tokensCss).not.toContain('{"dark":');
+    const appTsx = scaffold.files.find((f) => f.path === 'src/App.tsx')!.content;
+    expect(appTsx).toContain('VeltrixRevenueDashboard');
+    expect(appTsx).toContain('padding: 0');
+    expect(appTsx).not.toContain('preview-bridge');
+
+    const csrHtml = await compiler.buildSingleFileHtml({
+      contract: veltrixContract,
+      renderMode: 'csr',
+      fontMode: 'inline',
+      includeBridge: false,
+    });
+    expect(csrHtml.html).toContain('<div id="kaiwu-app"></div>');
+    expect(csrHtml.html).toContain('data-kaiwu-fonts="inline"');
+    expect(csrHtml.html).toContain('data:font/woff2;base64,');
+    expect(csrHtml.html).toContain('@layer reset, tokens, base-layout, patch-eu, locked-eu-guard;');
+    expect(csrHtml.html).not.toContain('{"dark":');
+    expect(csrHtml.html).not.toMatch(/<(?:script|link|img|iframe)[^>]+(?:src|href)=["']https?:\/\//i);
+    expect(csrHtml.html).not.toMatch(/url\(\s*['"]?https?:\/\//i);
+    const styleMatch = csrHtml.html.match(/<style id="kaiwu-veltrix-styles">([\s\S]*?)<\/style>/);
+    expect(styleMatch).toBeTruthy();
+    expect(styleMatch![1]).not.toMatch(/!important/i);
+
+    const prerenderHtml = await compiler.buildSingleFileHtml({
+      contract: veltrixContract,
+      renderMode: 'prerender',
+      fontMode: 'none',
+      includeBridge: false,
+      scopedPatchCss: scopedPatch,
+    });
+    expect(prerenderHtml.html).toContain('data-eu-id="eu_L0_vx_workspace"');
+    expect(prerenderHtml.html).toContain('data-eu-id="eu_L2_vx_hero_mrr"');
+    expect(prerenderHtml.html).toContain('data-eu-mutable="LOCKED"');
+    expect(prerenderHtml.html).toContain('id="kaiwu-patch-eu"');
+    expect(prerenderHtml.html).toContain('@scope ([data-eu-id="eu_L2_vx_kpi_primary"])');
+
+    const previewHtml = await compiler.buildSingleFileHtml({
+      contract: veltrixContract,
+      renderMode: 'csr',
+      fontMode: 'link',
+      includeBridge: true,
+      controlOrigin: 'http://127.0.0.1:4360',
+    });
+    expect(previewHtml.html).toContain('href="/fonts/kaiwu-fonts.css"');
+    expect(previewHtml.html).toContain('"includeBridge":true');
   });
 });

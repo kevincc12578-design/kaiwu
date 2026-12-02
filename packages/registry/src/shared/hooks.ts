@@ -21,7 +21,8 @@ export function useReducedMotion(override?: boolean): boolean {
     const sync = () => {
       const attrReduced =
         typeof document !== 'undefined' &&
-        document.documentElement.getAttribute('data-kw-reduced-motion') === 'true';
+        (document.documentElement.getAttribute('data-kw-reduced-motion') === 'true' ||
+          document.documentElement.getAttribute('data-reduced-motion') === 'true');
       setPrefersReduced(mq.matches || attrReduced);
     };
     sync();
@@ -33,7 +34,7 @@ export function useReducedMotion(override?: boolean): boolean {
     if (observer && typeof document !== 'undefined') {
       observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-kw-reduced-motion'],
+        attributeFilter: ['data-kw-reduced-motion', 'data-reduced-motion'],
       });
     }
     return () => {
