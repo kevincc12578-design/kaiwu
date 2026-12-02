@@ -1,7 +1,7 @@
 # SPEC_00_MASTER_CONTRACT — 开物 v3.6 Phase 2（独立引擎包、双旗舰泛化、6 大原语反哺与单 WebGL2 预算分级）
 
 > **变更 ID**：`v36-phase2`  
-> **状态**：Proposed（Wave 0 冻结中）  
+> **状态**：Done（已合入 `master@16740a8`，全量 10/10 门禁与双旗舰肉眼审图通过，于 2026-12-02 归档）  
 > **目标仓**：`D:\orca库\开物v3.6`（独立仓，控制端口 `4360` / 预览端口 `4361`，目标版本 `3.6.0-phase2`）  
 > **架构上位依据**：[KAIWU_V36_ARCHITECTURE.md](file:///D:/orca库/开物v3.6/docs/KAIWU_V36_ARCHITECTURE.md) §12 Phase 2
 
