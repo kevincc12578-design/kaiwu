@@ -70,6 +70,8 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
 
   const activeExportFile =
     exportResult?.files[selectedFileIndex] ?? exportResult?.files[0] ?? null;
+  const productionBlocked = mode === 'projects' && projectFormat === 'v36-dual' &&
+    contract?.activeDomains.includes('visual') && !permissions.productionExport;
 
   const showTier0Banner =
     Boolean(tier0Feedback) || latestWitness?.adjudicationTier === 'tier0_readjudicate';
@@ -226,7 +228,9 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
           >
             <AlertTriangle size={13} className="shrink-0 mt-0.5" />
             <span>
-              生产导出许可当前为 BLOCKED：请先通过实机证伪并完成全部前提假设签认，当前生成产物仅限本地检查。
+              {productionBlocked
+                ? '生产导出许可为 BLOCKED。请检查工程门禁、视觉签收与假设状态。'
+                : '生产导出许可当前为 BLOCKED：请先通过实机证伪并完成全部前提假设签认，当前生成产物仅限本地检查。'}
             </span>
           </div>
         )}
@@ -267,9 +271,10 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
         <button
           type="button"
           className="kw-btn kw-btn-primary w-full"
-          disabled={isExporting}
+          disabled={isExporting || productionBlocked}
           title={
-            mode === 'projects' && !permissions.productionExport
+            productionBlocked ? '生产导出许可为 BLOCKED'
+              : mode === 'projects' && !permissions.productionExport
               ? '生产导出许可当前为 BLOCKED，点击可拉取契约检查产物'
               : `生成 ${exportTarget}`
           }
@@ -286,7 +291,7 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
               : `生成 ${exportTarget}`}
         </button>
 
-        {exportResult && activeExportFile && (
+        {!productionBlocked && exportResult && activeExportFile && (
           <div className="space-y-2">
             <div className="kw-mono text-[10px] text-[var(--kw-ink-muted)] break-all">
               artifactHash: {shortHash(exportResult.artifactHash, 32)}

@@ -60,6 +60,11 @@ export function getTemplateManifestEntry(projectId: string, templatesRoot = DEFA
 export function readTemplateSource(entry: TemplateManifestEntry, templatesRoot = DEFAULT_TEMPLATE_ROOT) {
   const dir = path.join(templatesRoot, entry.projectId);
   const contractJson = readFileSync(path.join(dir, 'contract.json'), 'utf8');
+  if (entry.format === 'v36-dual') {
+    // The legacy HTML is kept as the benchmark comparison. Witness and manifest metadata are outputs.
+    const digest = createHash('sha256').update('v36-dual\n').update(contractJson).digest('hex');
+    return { contractJson, contentDigest: `sha256:${digest}` };
+  }
   const html = readFileSync(path.join(dir, 'template.html'), 'utf8');
   const digest = createHash('sha256').update(contractJson).update('\n').update(html).digest('hex');
   return { contractJson, contentDigest: `sha256:${digest}` };
@@ -102,7 +107,7 @@ interface RenderedV34Template {
 }
 
 function getTemplateHtml(projectId: string, templatesRoot = DEFAULT_TEMPLATE_ROOT): string | undefined {
-  if (!hasV34Template(projectId, templatesRoot)) return undefined;
+  if (getTemplateManifestEntry(projectId, templatesRoot)?.format !== 'legacy-html') return undefined;
   return readFileSync(path.join(templatesRoot, projectId, 'template.html'), 'utf8');
 }
 

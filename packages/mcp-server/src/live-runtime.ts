@@ -3,24 +3,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createCompilerService } from '@kaiwu/compiler';
 import { hashCanonical, type ComponentCategory, type SpatialTier } from '@kaiwu/core-contracts';
-import { create3dDomainPack } from '@kaiwu/domain-3d';
-import { createKitDomainPack } from '@kaiwu/domain-kit';
-import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
-import { createWebDomainPack } from '@kaiwu/domain-web';
-import { createKernel } from '@kaiwu/kernel';
 import { createNodeRevisionStore } from '@kaiwu/kernel/node-store';
 import { ART_DIRECTION_RECIPES, getComponentManifest, searchRegistry } from '@kaiwu/registry';
 import { createVerifierRunner } from '@kaiwu/verifier';
 import { createVerifyRun, KaiwuRuntimeError, type KaiwuRuntimeDeps } from './runtime.js';
-import { createWitnessAuthority } from './witness-runtime.js';
+import { createWitnessAuthority, createWitnessKernel } from './witness-runtime.js';
 
 export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRootDir?: string } = {}): KaiwuRuntimeDeps {
-  const kernel = createKernel([
-    createUiuxDomainPack(),
-    createWebDomainPack(),
-    create3dDomainPack(),
-    createKitDomainPack(),
-  ]);
+  const kernel = createWitnessKernel();
   kernel.assertIntegrity();
 
   const storeDir = options.dataDir ?? path.resolve(process.cwd(), '.kaiwu-data', 'mcp-store');
@@ -97,9 +87,12 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       if (!current) {
         throw new KaiwuRuntimeError('PROJECT_NOT_FOUND', `Project not found: ${input.projectId}`);
       }
-      const patched = kernel.patch({ baseContract: current.contract, change: input });
+      const patched = kernel.patch({ baseContract: current.contract, change: { ...input, actorRole: 'patch_agent' } });
       if (!patched.ok) {
         throw new KaiwuRuntimeError(patched.code, patched.message, { violatedIds: patched.violatedIds });
+      }
+      if (patched.scopedPatchCss) {
+        throw new KaiwuRuntimeError('STYLE_PATCH_UNSUPPORTED', 'Submit scoped styles through the Workbench sandbox.');
       }
       await store.saveContractAtomic(patched.nextContract, current.contract.revision);
       return patched.deltaLedger;

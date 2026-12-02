@@ -17,6 +17,7 @@ import {
 export type PolicyId = 'standard_v36' | 'flagship_strict_v36';
 export type EngineeringVerdict = 'PASS' | 'FAIL' | 'UNKNOWN';
 export type VisualReviewStatus = 'PENDING' | 'SIGNED_OFF' | 'REJECTED';
+export type VisualReviewDecision = Exclude<VisualReviewStatus, 'PENDING'>;
 export type AdjudicationTier = 'tier0_readjudicate' | 'tier1_partial' | 'tier2_full';
 export type TemplateTier = 'chief_flagship' | 'original_flagship' | 'classic_flagship' | 'sample';
 export type TemplateFormat = 'legacy-html' | 'v36-dual';
@@ -141,6 +142,23 @@ export interface ManageAssumptionsDto {
   revision?: string;
 }
 
+export interface VisualReviewInput {
+  expectedRevision: string;
+  status: VisualReviewDecision;
+  reviewer: string;
+  notes?: string;
+}
+
+export interface VisualReviewDto {
+  contract: EUContractGraph;
+  witness: WitnessV36;
+  revision: string;
+  engineering: EngineeringVerdict;
+  visual: VisualReviewStatus;
+  permissions: KaiwuPermissions;
+  witnessVerifiedOffline: boolean;
+}
+
 export interface RegistryListDto {
   components: ComponentManifest[];
   recipes: ArtDirectionRecipe[];
@@ -186,7 +204,7 @@ export function readBootstrapMeta(): WorkbenchBootstrapMeta {
   return { sessionToken, previewOrigin };
 }
 
-type RequestLane = 'health' | 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'export';
+type RequestLane = 'health' | 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'visualReview' | 'export';
 
 export class WorkbenchApiClient {
   private readonly sessionToken: string;
@@ -340,6 +358,13 @@ export class WorkbenchApiClient {
       'assumptions',
       `/api/v1/projects/${encodeURIComponent(projectId)}/assumptions`,
       { method: 'POST', body: payload, abortPrevious: false },
+    );
+  }
+
+  submitVisualReview(projectId: string, body: VisualReviewInput) {
+    return this.requestJson<VisualReviewDto>(
+      'visualReview', `/api/v1/projects/${encodeURIComponent(projectId)}/visual-review`,
+      { method: 'POST', body, abortPrevious: false },
     );
   }
 

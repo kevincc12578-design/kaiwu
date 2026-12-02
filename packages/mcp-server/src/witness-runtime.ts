@@ -1,9 +1,22 @@
-import { ScopedProofWitnessSchema, type EUContractGraph, type ScopedProofWitness } from '@kaiwu/core-contracts';
+import {
+  ScopedProofWitnessSchema, type EUContractGraph, type ScopedProofWitness, type VisualReviewRecord,
+} from '@kaiwu/core-contracts';
 import { ensureTrustRoot, readTrustRootPublicKey, resolveTrustRootDir } from '@kaiwu/core-contracts/node-signing';
-import { computeVisualContractHash, verifyWitness, type KernelEngine } from '@kaiwu/kernel';
+import { create3dDomainPack } from '@kaiwu/domain-3d';
+import { createKitDomainPack } from '@kaiwu/domain-kit';
+import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
+import { createVisualDomainPack } from '@kaiwu/domain-visual';
+import { createWebDomainPack } from '@kaiwu/domain-web';
+import { computeVisualContractHash, createKernel, verifyWitness, type KernelEngine } from '@kaiwu/kernel';
 import { createNodeSigningHooks, type NodeRevisionStore, type ReAdjudicate } from '@kaiwu/kernel/node-store';
 
 type Snapshot = { contract: EUContractGraph; witness: ScopedProofWitness | null };
+
+export function createWitnessKernel() {
+  return createKernel([
+    createUiuxDomainPack(), createWebDomainPack(), create3dDomainPack(), createKitDomainPack(), createVisualDomainPack(),
+  ]);
+}
 
 export function createWitnessAuthority(kernel: KernelEngine, trustRootOverride?: string) {
   const trustRootDir = resolveTrustRootDir(trustRootOverride);
@@ -17,15 +30,15 @@ export function createWitnessAuthority(kernel: KernelEngine, trustRootOverride?:
     return kernel.admit({ ...input, ...createNodeSigningHooks(trustRootDir) });
   }
 
-  async function readVerified(store: NodeRevisionStore, { contract, witness: saved }: Snapshot) {
+  async function readVerified(store: NodeRevisionStore, { contract, witness: saved }: Snapshot, expectedArtifactHash?: string) {
     if (!saved?.witnessAttestation) return null;
     try {
       const witness = ScopedProofWitnessSchema.parse(saved);
       const observation = witness.observationHash
         ? await store.readObservationByHash(contract.projectId, witness.observationHash)
         : null;
-      if (witness.baseObservationTier === 'tier2_full' && !observation) return null;
-      return verify({ witness, contract, observation, artifactHash: witness.artifactHash }).ok
+      if (witness.observationHash && !observation) return null;
+      return verify({ witness, contract, observation, artifactHash: expectedArtifactHash ?? witness.artifactHash }).ok
         ? { witness, observation }
         : null;
     } catch {
@@ -34,7 +47,7 @@ export function createWitnessAuthority(kernel: KernelEngine, trustRootOverride?:
   }
 
   function reAdjudicate(previousContract: EUContractGraph): ReAdjudicate {
-    return async (contract, observation, saved) => {
+    return async (contract, observation, saved, review?: VisualReviewRecord) => {
       if (!saved?.witnessAttestation || !observation?.collectorAttestation ||
           saved.visualContractHash !== computeVisualContractHash(contract) ||
           saved.observationHash !== observation.observationHash ||
@@ -48,9 +61,9 @@ export function createWitnessAuthority(kernel: KernelEngine, trustRootOverride?:
           observation,
           artifactHash,
           policyId: previous.policyId,
-          visualReview: previous.visualReview,
+          visualReview: review ?? previous.visualReview,
           adjudicationTier: 'tier0_readjudicate',
-          reusedObservationFromRev: previous.snapshotRevision,
+          reusedObservationFromRev: previous.reusedObservationFromRev ?? previous.snapshotRevision,
         });
         return verify({ witness, contract, observation, artifactHash }).ok ? witness : null;
       } catch {

@@ -27,6 +27,7 @@ async function checkRegistryConsumers() {
   const disallowed = /\b(?:FLAGSHIP_ORDER|ORIGINAL_FLAGSHIP_IDS|CLASSIC_FLAGSHIP_IDS)\b/;
   const consumers = [
     'apps/workbench/server/real-backend.ts',
+    'apps/workbench/server/dual-project-runner.ts',
     'apps/workbench/src/components/TopBar.tsx',
   ];
   const invalid = [];
@@ -45,7 +46,9 @@ async function checkModuleSizes() {
   const modules = [
     ...previewModules.map((file) => ({ file: `preview/${file}`, limit: 550 })),
     { file: 'preview-renderer.ts', limit: 150 },
+    { file: 'index.ts', limit: 550 },
     { file: 'real-backend.ts', limit: 550 },
+    { file: 'dual-project-runner.ts', limit: 550 },
     { file: 'template-store.ts', limit: 550 },
     { file: 'v34-templates.ts', limit: 550 },
   ];

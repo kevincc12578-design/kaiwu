@@ -31,6 +31,7 @@ import {
   type PolicyId,
   type ProjectSummaryDto,
   type TemplateFormat,
+  type VisualReviewDecision,
   type VisualReviewStatus,
   type WitnessV36,
 } from './lib/api-client.js';
@@ -79,6 +80,7 @@ export function App() {
 
   const [projects, setProjects] = useState<ProjectSummaryDto[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const activeProjectId = useRef('');
   const [selectedPolicyId, setSelectedPolicyId] = useState<PolicyId>(DEFAULT_POLICY_ID);
   const [availablePolicyIds, setAvailablePolicyIds] = useState<PolicyId[]>([
     'standard_v36',
@@ -118,6 +120,7 @@ export function App() {
   const [isPatching, setIsPatching] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isManagingAssumptions, setIsManagingAssumptions] = useState(false);
+  const [isSubmittingVisualReview, setIsSubmittingVisualReview] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [lastLedger, setLastLedger] = useState<SparseDeltaLedger | null>(null);
   const [exportResult, setExportResult] = useState<ExportArtifactDto | null>(null);
@@ -138,6 +141,7 @@ export function App() {
   const loadProjectDetail = useCallback(
     async (projectId: string, summaryHint?: ProjectSummaryDto | null) => {
       if (!projectId) return;
+      activeProjectId.current = projectId;
       if (!api.hasSession()) {
         const local = cloneSeedProjects().find((p) => p.projectId === projectId) ?? null;
         setContract(local);
@@ -174,9 +178,9 @@ export function App() {
             witness.permissions ?? summaryHint?.permissions ?? { ...DEFAULT_BLOCKED_PERMISSIONS },
           );
         } else {
-          setEngineeringVerdict(summaryHint?.engineering ?? 'UNKNOWN');
-          setVisualStatus(summaryHint?.visual ?? 'PENDING');
-          setPermissions(summaryHint?.permissions ?? { ...DEFAULT_BLOCKED_PERMISSIONS });
+          setEngineeringVerdict('UNKNOWN');
+          setVisualStatus('PENDING');
+          setPermissions(DEFAULT_BLOCKED_PERMISSIONS);
         }
 
         setTier0Feedback(null);
@@ -357,7 +361,7 @@ export function App() {
   };
 
   const handleCommitPatch = async () => {
-    if (!contract || !selectedNode || !selectedNode.componentRef) return;
+    if (!contract || !selectedNode || !selectedNode.componentRef || isSubmittingVisualReview) return;
     if (!api.hasSession()) {
       setBannerError('当前处于纯静态开发视图，请经 Control Server (4360) 打开以回写契约。');
       return;
@@ -385,6 +389,9 @@ export function App() {
           },
         ],
         atomPatches: [],
+        actorRole: 'patch_agent',
+        stylePatches: [],
+        edgePatches: [],
       };
       const { data, stale } = await api.patchProject(contract.projectId, change);
       if (stale) return;
@@ -427,7 +434,7 @@ export function App() {
   };
 
   const handleRunVerify = async () => {
-    if (!contract) return;
+    if (!contract || isSubmittingVisualReview) return;
     if (!api.hasSession()) {
       setBannerError('请经 Control Server (4360) 启动工作台后再执行实机证伪。');
       return;
@@ -481,7 +488,7 @@ export function App() {
     action: 'confirm' | 'confirm_all' | 'reset',
     assumptionId?: string,
   ) => {
-    if (!contract) return;
+    if (!contract || isSubmittingVisualReview) return;
     if (!api.hasSession()) {
       setBannerError('请经 Control Server (4360) 启动工作台后管理假设台账。');
       return;
@@ -549,7 +556,42 @@ export function App() {
     }
   };
 
+  const handleSubmitVisualReview = async (status: VisualReviewDecision, reviewer: string, notes: string) => {
+    if (!contract || !api.hasSession() || isSubmittingVisualReview || isVerifying || isPatching || isManagingAssumptions) return;
+    const { projectId, revision: expectedRevision } = contract;
+    if (activeProjectId.current !== projectId) return;
+    setIsSubmittingVisualReview(true);
+    setBannerError(null);
+    try {
+      const { data, stale } = await api.submitVisualReview(projectId, { expectedRevision, status, reviewer, notes });
+      if (stale) return;
+      const { witness, revision, visual, engineering, permissions: nextPermissions, witnessVerifiedOffline: verified } = data;
+      setProjects((previous) => previous.map((project) => project.projectId === projectId ? {
+        ...project, revision, visual, engineering, permissions: nextPermissions, witnessVerifiedOffline: verified,
+        admission: witness.admission,
+      } : project));
+      if (activeProjectId.current !== projectId) return;
+      setContract(data.contract);
+      setLatestWitness(witness);
+      setWitnessVerifiedOffline(verified);
+      setEngineeringVerdict(engineering);
+      setVisualStatus(visual);
+      setPermissions(nextPermissions);
+      setTier0Feedback(null);
+      if (!nextPermissions.productionExport) setExportResult(null);
+      if (revision !== expectedRevision) {
+        setPreviewUrl(`${api.previewOrigin}/preview/${encodeURIComponent(projectId)}?rev=${encodeURIComponent(revision)}`);
+      }
+    } catch (err) {
+      if (activeProjectId.current !== projectId || (err instanceof ApiClientError && err.aborted)) return;
+      setBannerError(err instanceof Error ? err.message : '视觉签收提交失败。');
+    } finally {
+      setIsSubmittingVisualReview(false);
+    }
+  };
+
   const handleRunExport = async (target: 'react-source' | 'single-file-html') => {
+    if (mode === 'projects' && isSubmittingVisualReview) return;
     if (!api.hasSession()) {
       setBannerError('请经 Control Server (4360) 启动工作台后触发源码导出。');
       return;
@@ -703,6 +745,8 @@ export function App() {
             tier0Feedback={tier0Feedback}
             isVerifying={isVerifying}
             onRunVerify={() => void handleRunVerify()}
+            isSubmittingVisualReview={isSubmittingVisualReview}
+            onSubmitVisualReview={(status, reviewer, notes) => void handleSubmitVisualReview(status, reviewer, notes)}
             isManagingAssumptions={isManagingAssumptions}
             onManageAssumption={(action, assumptionId) =>
               void handleManageAssumption(action, assumptionId)

@@ -14,6 +14,7 @@ import type {
   KaiwuPermissions,
   PolicyId,
   TemplateFormat,
+  VisualReviewDecision,
   VisualReviewStatus,
   WitnessV36,
 } from '../lib/api-client.js';
@@ -52,6 +53,8 @@ export interface RightInspectorProps {
   tier0Feedback: Tier0FeedbackState | null;
   isVerifying: boolean;
   onRunVerify: () => void;
+  isSubmittingVisualReview: boolean;
+  onSubmitVisualReview: (status: VisualReviewDecision, reviewer: string, notes: string) => void;
   isManagingAssumptions: boolean;
   onManageAssumption: (action: 'confirm' | 'confirm_all' | 'reset', assumptionId?: string) => void;
   exportResult: ExportArtifactDto | null;
@@ -85,6 +88,8 @@ export function RightInspector(props: RightInspectorProps) {
     tier0Feedback,
     isVerifying,
     onRunVerify,
+    isSubmittingVisualReview,
+    onSubmitVisualReview,
     isManagingAssumptions,
     onManageAssumption,
     exportResult,
@@ -357,7 +362,7 @@ export function RightInspector(props: RightInspectorProps) {
                   <button
                     type="button"
                     className="kw-btn kw-btn-primary w-full py-2"
-                    disabled={isLockedNode || !hasUnsavedChanges || isPatching}
+                    disabled={isLockedNode || !hasUnsavedChanges || isPatching || isSubmittingVisualReview}
                     onClick={onCommitPatch}
                   >
                     <Save size={13} />
@@ -397,6 +402,15 @@ export function RightInspector(props: RightInspectorProps) {
           visual={visual}
           isVerifying={isVerifying}
           onRunVerify={onRunVerify}
+          visualReview={mode === 'projects' && contract?.activeDomains.includes('visual') ? {
+            projectId: contract.projectId,
+            canSubmit: witnessVerifiedOffline && Boolean(latestWitness?.observationHash) &&
+              latestWitness?.baseObservationTier === 'tier2_full' && !isVerifying && !isPatching &&
+              latestWitness.adjudicationTier !== 'tier1_partial' && !isManagingAssumptions && !isExporting &&
+              !hasUnsavedChanges && selectedPolicyId === latestWitness.policyId,
+            isSubmitting: isSubmittingVisualReview,
+            submit: onSubmitVisualReview,
+          } : undefined}
         />
       )}
 
@@ -410,7 +424,7 @@ export function RightInspector(props: RightInspectorProps) {
           permissions={permissions}
           tier0Feedback={tier0Feedback}
           openAssumptionsCount={openAssumptionsCount}
-          isManagingAssumptions={isManagingAssumptions}
+          isManagingAssumptions={isManagingAssumptions || isSubmittingVisualReview}
           onManageAssumption={onManageAssumption}
           exportResult={exportResult}
           isExporting={isExporting}

@@ -28,6 +28,8 @@ export async function checkHttpIsolation(running: RunningWorkbench) {
   assert.equal(health.headers.get('access-control-allow-origin'), null);
   const { data } = await health.json();
   assert.deepEqual(data.policyIds, ['standard_v36', 'flagship_strict_v36']);
+  assert.equal(data.registeredRules, 20);
+  assert.ok(data.activeDomains.includes('visual'));
   assert.ok(data.trustRootKeyId);
   assert.equal(data.controlPort, controlPort);
   assert.equal(data.previewOrigin, running.previewOrigin);
@@ -137,7 +139,7 @@ export async function checkFlagships(environment: GateEnvironment) {
   });
   const projects: Array<[string, PolicyId, number]> = [
     ['v34-defined-aurora', 'flagship_strict_v36', 15],
-    ['flagship-veltrix-revenue', 'standard_v36', 9],
+    ['flagship-veltrix-revenue', 'standard_v36', 12],
   ];
   const browser = await chromium.launch({ executablePath: environment.chromePath, headless: true });
   try {
@@ -173,7 +175,7 @@ export async function checkFlagships(environment: GateEnvironment) {
         await page.close();
       }
     }
-    return 'Aurora 15/15, Veltrix 9/9, both signed and rendered from offline HTML with zero external requests and console errors';
+    return 'Aurora 15/15, Veltrix 12/12, both signed and rendered from offline HTML with zero external requests and console errors';
   } finally {
     await browser.close();
   }
