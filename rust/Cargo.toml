@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/kaiwu-contracts",
+  "crates/kaiwu-fonts",
+  "crates/kaiwu-preview",
+]
+
+[workspace.package]
+version = "3.6.0-phase3"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+base64 = "0.22.1"
+chrono = { version = "0.4.45", features = ["serde"] }
+clap = { version = "4.6.10", features = ["derive"] }
+ed25519-dalek = { version = "3.0.0", features = ["pkcs8", "pem"] }
+getrandom = "0.3.4"
+hex = "0.4.3"
+percent-encoding = "2.3.2"
+regex = "1.13.2"
+ryu = "1.0.23"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.10.9"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full"] }
+tower = "0.5.3"
+tower-http = { version = "0.6.11", features = ["fs", "trace"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+walkdir = "2.5.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
