@@ -48,35 +48,79 @@ function GaugeWire({ dimension }: { dimension: number }) {
   </g>;
 }
 
-function FluxContours() {
-  return <g fill="none">
-    {seq(49).map((i) => {
-      const y = i * 6 - 25;
-      const line = seq(68).map((j): Point => {
-        const x = j * 6.3 - 10;
-        const bend = Math.sin(x * .015 + y * .018) * 27 + Math.sin(x * .034 - y * .029) * 8;
-        const depression = 42 * Math.exp(-(((x - 205) / 64) ** 2 + ((y - 110) / 40) ** 2));
-        return [x, y + bend - depression];
-      });
-      return <path key={i} d={path(line)} stroke={i > 29 ? 'var(--kf-gold-light)' : i % 6 === 0 ? 'var(--kf-ice)' : 'var(--kf-cyan)'}
-        opacity={i % 6 === 0 ? .95 : .48} strokeWidth={i % 6 === 0 ? 1.6 : .7} />;
-    })}
-  </g>;
+function FieldPlate() {
+  const id = useId();
+  const ink = (color: string) => `var(--kf-${color})`;
+  const fill = (name: string) => `url(#${id}-${name})`;
+  return <svg className="kf-vector" data-kaiwu-fallback="" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id={id+'-cold'} x1=".12" y1=".92" x2=".84" y2=".13">
+        <stop stopColor={ink('midnight')}/><stop offset=".22" stopColor={ink('cobalt')}/>
+        <stop offset=".45" stopColor={ink('cyan')}/><stop offset=".51" stopColor={ink('ice')}/>
+        <stop offset=".64" stopColor={ink('cobalt')}/><stop offset=".83" stopColor={ink('midnight')}/>
+        <stop offset="1" stopColor={ink('twilight')}/>
+      </linearGradient>
+      <linearGradient id={id+'-warm'} x1=".04" y1=".94" x2=".92" y2=".22">
+        <stop stopColor="#4b2814"/><stop offset=".25" stopColor={ink('gold')}/>
+        <stop offset=".43" stopColor={ink('gold-light')}/><stop offset=".63" stopColor={ink('gold')}/>
+        <stop offset="1" stopColor={ink('midnight')}/>
+      </linearGradient>
+      <linearGradient id={id+'-corona'} x1=".19" y1=".16" x2=".63" y2=".84">
+        <stop stopColor={ink('midnight')}/><stop offset=".28" stopColor={ink('twilight')}/>
+        <stop offset=".54" stopColor={ink('corona')}/><stop offset=".62" stopColor={ink('gold-light')}/>
+        <stop offset=".73" stopColor={ink('twilight')}/><stop offset="1" stopColor={ink('midnight')}/>
+      </linearGradient>
+      <radialGradient id={id+'-abyss'} cx=".67" cy=".29" r=".62">
+        <stop stopColor="#000000"/><stop offset=".47" stopColor="#05070c" stopOpacity=".91"/>
+        <stop offset="1" stopColor={ink('midnight')} stopOpacity="0"/>
+      </radialGradient>
+      <radialGradient id={id+'-bead'} cx=".31" cy=".26" r=".76">
+        <stop stopColor={ink('ice')}/><stop offset=".12" stopColor={ink('gold-light')}/>
+        <stop offset=".29" stopColor="#193f6a"/><stop offset=".57" stopColor="#070e1d"/>
+        <stop offset=".93" stopColor="#010308"/><stop offset="1" stopColor={ink('cyan')}/>
+      </radialGradient>
+      <pattern id={id+'-grain'} width="63" height="47" patternUnits="userSpaceOnUse">
+        <path d="M2 5h.01m19 4h.01m19 9h.01m17-15h.01m-42 28h.01m10 13h.01m12-17h.01m20 15h.01m-46-3h.01m41-17h.01"
+          stroke={ink('gold-light')} strokeWidth=".85" strokeLinecap="round"/>
+        <path d="M8 14h.01m25-1h.01m13 20h.01m16-9h.01m-53 18h.01m31 2h.01m-21-24h.01"
+          stroke={ink('ice')} strokeWidth="1.2" strokeLinecap="round" opacity=".66"/>
+      </pattern>
+    </defs>
+    <rect width="1440" height="900" fill={ink('midnight')}/>
+    <path d="M0 192C163 103 302 173 446 273c190 131 326 12 434-79 181-152 305-52 560-111V900H0Z" fill={fill('cold')}/>
+    <path d="M0 328C175 225 247 409 400 461c140 48 248-31 380-116 192-123 452-84 660-201v168c-243 51-511 19-678 142-131 96-240 137-401 91C192 497 150 342 0 424Z" fill={ink('midnight')}/>
+    <path d="M0 480C180 310 273 530 416 557c141 27 277-69 445-131 195-71 398-65 579-121v82c-196 71-439 59-589 119-181 72-241 153-417 152C239 655 213 455 0 567Z" fill={fill('cold')}/>
+    <path d="M0 525C219 432 183 598 376 675c155 61 223-55 429-104 261-63 300 73 635-19v348H0Z" fill={fill('warm')}/>
+    <path d="M0 694c151-140 213 27 370 64 164 38 260-133 443-139 236-8 235 82 627 9v272H0Z" fill={fill('cold')} opacity=".68"/>
+    <path d="M0 762c155-117 238 64 366 70 155 7 251-135 449-165 239-36 284 95 625 29v204H0Z" fill={fill('warm')}/>
+    <path d="M0 98c158 27 248-101 415-92 96 5 119 106 50 154-67 46-174 1-223 55-39 44 42 114 127 126C174 372 130 204 0 261Z" fill={fill('corona')}/>
+    <path d="M420 0h1020v477c-250 55-342-105-550-126-182-18-347 27-412-46-75-85 16-163 39-207S504 21 420 0Z" fill={fill('abyss')}/>
+    <g fill="none" strokeLinecap="round">
+      <path d="M-54 366C150 199 232 370 386 412c136 38 248-27 389-98 169-85 354-89 703-178" stroke={fill('cold')} strokeWidth="5"/>
+      <path d="M-35 382C177 243 221 392 387 438c155 43 270-50 408-105 209-83 419-70 674-166" stroke={fill('cold')} strokeWidth="1.8"/>
+      <path d="M-32 498C147 349 286 581 408 594c123 13 261-61 426-121 166-61 336-53 636-103" stroke={fill('cold')} strokeWidth="7"/>
+      <path d="M-37 690c199-146 218 38 419 75 174 32 264-96 422-113 236-25 289 68 653-19" stroke={fill('warm')} strokeWidth="2.1"/>
+      <path d="M-39 778c180-144 265 45 414 62 157 19 284-162 458-159 186 3 269 97 607 26" stroke={fill('warm')} strokeWidth="6.2"/>
+      <path d="M-41 798c158-130 283 48 418 60 159 14 289-161 456-156 201 6 288 97 607 24" stroke={fill('warm')} strokeWidth="2.1"/>
+    </g>
+    <rect width="1440" height="900" fill={fill('grain')} opacity=".62"/>
+    <g fill={fill('bead')}><circle cx="244" cy="482" r="58"/><circle cx="466" cy="294" r="44"/></g>
+  </svg>;
 }
 
 export function KevinVectorFallback({ view, residual = 0, dimension = 0 }: {
   view: 'field' | 'omega' | 'gauge'; residual?: number; dimension?: number;
 }) {
   const grid = useId();
-  return <svg className="kf-vector" data-kaiwu-fallback="" aria-hidden="true" viewBox="0 0 400 240"
-    preserveAspectRatio={view === 'field' ? 'xMidYMid slice' : 'xMidYMid meet'}>
+  if (view === 'field') return <FieldPlate />;
+  return <svg className="kf-vector" data-kaiwu-fallback="" aria-hidden="true" viewBox="0 0 400 240">
     <defs><pattern id={grid} width="20" height="20" patternUnits="userSpaceOnUse">
       <path d="M20 0H0V20" fill="none" stroke="var(--kf-ice)" opacity=".13" />
       <path d="M0 2V0H2" fill="none" stroke="var(--kf-ice)" opacity=".45" />
     </pattern></defs>
     <rect width="400" height="240" fill="var(--kf-midnight)" />
     <rect width="400" height="240" fill={`url(#${grid})`} />
-    {view === 'field' ? <FluxContours /> : view === 'omega' ? <OmegaWire residual={residual} /> : <GaugeWire dimension={dimension} />}
+    {view === 'omega' ? <OmegaWire residual={residual} /> : <GaugeWire dimension={dimension} />}
   </svg>;
 }
 

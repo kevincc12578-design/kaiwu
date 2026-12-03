@@ -206,6 +206,7 @@ export function DefinedAuroraStage({ euId='eu_L0_df_site', theme: themeProp='dar
   const preset = spectrumFor(palette);
   const art = { preset, ...tuning };
   const narrative = auroraNarrative(semanticContent);
+  const originalTitle = /^Build the AI Frontier®?$/.test(narrative.title);
   const settings = useRef<AuroraFieldSettings>({ palette, light:theme==='light', reducedMotion:still, lowGpu, ...tuning });
   const changeLayout = useCallback((next: AuroraLayout) => {
     if (stage.current && stage.current.dataset.layout !== next) {
@@ -297,45 +298,34 @@ export function DefinedAuroraStage({ euId='eu_L0_df_site', theme: themeProp='dar
     <div className="df-host" ref={host} aria-hidden="true" data-eu-role="3d_stage"/>
     <a className="df-skip" href="#df-cover">Skip to content</a>
     <header className="df-mast" data-eu-id="eu_L1_df_masthead"><Brand/>
-      <div className="df-controls" data-eu-id="eu_L2_df_controls">
-        <button id="df-theme-toggle" type="button" className="df-mode" aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'}
-          title={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} onClick={() => setTheme(theme==='dark'?'light':'dark')}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>
-        </button>
-        <div className="df-toolgroup df-swatches" role="group" aria-label="Field spectrum">
-          {SPECTRA.map(p => <button type="button" key={p.id} data-palette-choice={p.id} aria-label={p.label} title={p.label} aria-pressed={palette===p.id}
-            onClick={() => setPalette(p.id)}><i aria-hidden="true" style={swatchStyle(p)}/></button>)}</div>
-        <div className="df-toolgroup df-layouts" role="group" aria-label="Page layout">
-          {AURORA_LAYOUTS.map(mode => <button type="button" key={mode} data-layout-choice={mode} aria-pressed={layout===mode}
-            onClick={() => changeLayout(mode)}>{mode}</button>)}</div>
-      </div>
       <button type="button" className="df-lab-trigger" id="df-lab-trigger" data-eu-id="eu_L2_df_lab_trigger"
-        aria-haspopup="dialog" aria-controls="df-dialog" aria-expanded={view?.kind==='lab'} onClick={e => open({kind:'lab'},e.currentTarget)}>
-        Field Lab <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="6" cy="18" r="4"/><circle cx="18" cy="18" r="4"/></svg>
+        aria-label="Open the Field Lab" aria-haspopup="dialog" aria-controls="df-dialog" aria-expanded={view?.kind==='lab'}
+        onClick={e => open({kind:'lab'},e.currentTarget)}>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="6" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="6" cy="18" r="4"/><circle cx="18" cy="18" r="4"/></svg>
       </button>
     </header>
 
     <main className="df-stage" ref={stage} data-eu-id="eu_L1_df_stage" data-layout={layout}>
       <section className="df-cover" id="df-cover" tabIndex={-1} data-eu-id="eu_L2_df_hero" data-eu-mutable="LOCKED"
         data-scroll-chapter="ch-frontier" data-scroll-progress="0" aria-labelledby="df-hero-title">
-        <div className="df-hero-frame">
-          <div className="df-hero-port" data-field-window="hero" role="img" aria-label="Iridescent magnetic fluid and suspended droplets"
-            data-eu-id="eu_L3_df_ferro_stage" data-eu-role="3d_stage" data-render-budget-tier="shader_single_pass" data-gpu-fallback="true">
-            <AuroraVectorFallback plate="hero" {...art}/></div>
-          <div className="df-hero-card"><p className="df-kicker">Frontier investing since 2014</p>
-            <h1 id="df-hero-title">{narrative.title}</h1><p className="df-hero-summary">{narrative.summary}</p>
-            <div className="df-actions"><button type="button" className="df-cta" aria-haspopup="dialog" onClick={e => open({kind:'manifesto'},e.currentTarget)}>
-              Read our manifesto <span aria-hidden="true">↗</span></button><a href="#df-portfolio">Explore the portfolio ↓</a></div>
+        <div className="df-hero-port" data-field-window="hero" role="img" aria-label="Iridescent magnetic fluid and suspended droplets"
+          data-eu-id="eu_L3_df_ferro_stage" data-eu-role="3d_stage" data-render-budget-tier="shader_single_pass" data-gpu-fallback="true">
+          <AuroraVectorFallback plate="hero" {...art}/>
+        </div>
+        <div className="df-hero-card">
+          <h1 id="df-hero-title">{originalTitle ? <>Build the<br/>AI Frontier<sup>®</sup></> : narrative.title}</h1>
+          <div className="df-actions">
+            <button type="button" className="df-cta" aria-haspopup="dialog" aria-controls="df-dialog"
+              onClick={e => open({kind:'manifesto'},e.currentTarget)}>Read our manifesto</button>
+            <a className="df-cta" href="#df-portfolio">Explore 40+ outliers <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        <div className="df-caption"><span><i aria-hidden="true" style={swatchStyle(preset)}/>{preset.label}</span><span>Ferrofluid study · Defined</span></div>
       </section>
       <section className="df-statement" id="df-manifesto" data-eu-id="eu_L2_df_manifesto" data-scroll-chapter="ch-intelligence"
         data-scroll-progress="0" aria-labelledby="df-intelligence"><div className="df-dot-port" data-field-window="dots" aria-hidden="true">
           <AuroraVectorFallback plate="dots" {...art}/></div>
         <div className="df-statement-copy"><p className="df-kicker">Our thesis</p><h2 id="df-intelligence">The era defined by intelligence.</h2>
-          <p>We map it. We back what’s next.</p></div></section>
+          <p>We map it. We back what’s next.</p><p>{narrative.summary}</p></div></section>
       <Portfolio prefix={plates} still={still || lowGpu || documentLowGpu} open={open}/><Builders still={still || lowGpu || documentLowGpu}/><Principles/>
       <section className="df-section df-network" id="df-network" data-eu-id="eu_L2_df_network" data-eu-mutable="LOCKED"
         data-scroll-chapter="ch-network" data-scroll-progress="0" aria-labelledby="df-network-title">
@@ -358,7 +348,8 @@ export function DefinedAuroraStage({ euId='eu_L0_df_site', theme: themeProp='dar
       onKeyDown={event => {
         if (event.key==='Escape') { event.preventDefault(); close(); return; }
         if (event.key!=='Tab') return;
-        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'));
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'))
+          .filter(control => control.getClientRects().length > 0);
         const first = controls[0], last = controls.at(-1);
         if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last?.focus(); }
         if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first?.focus(); }
@@ -366,10 +357,21 @@ export function DefinedAuroraStage({ euId='eu_L0_df_site', theme: themeProp='dar
       <div className="df-dialog-head"><span className="df-kicker">{view?.kind==='detail'?view.note.label:view?.kind==='manifesto'?'Manifesto':'Defined'}</span>
         <button type="button" className="df-close" id="df-dialog-close" aria-label="Close dialog" onClick={() => close()}>×</button></div>
       <h2 id="df-dialog-title">{view?.kind==='detail'?view.note.title:view?.kind==='manifesto'?narrative.title:'Field Lab'}</h2>
-      {view?.kind==='lab' && <>
+      <div hidden={view?.kind!=='lab'}>
         <AuroraVectorFallback plate="hero" preview {...art}/>
-        <div className="df-presets" role="group" aria-label="Spectrum presets">{SPECTRA.map(p =>
-          <button type="button" key={p.id} data-preset={p.id} aria-pressed={p.id===palette} onClick={() => setPalette(p.id)}>{p.label}</button>)}</div>
+        <div className="df-controls" data-eu-id="eu_L2_df_controls" role="group" aria-label="Field Lab preferences">
+          <div className="df-presets" role="group" aria-label="Field spectrum">{SPECTRA.map(p =>
+            <button type="button" key={p.id} data-preset={p.id} data-palette-choice={p.id} aria-pressed={p.id===palette}
+              onClick={() => setPalette(p.id)}><i aria-hidden="true" style={swatchStyle(p)}/>{p.label}</button>)}</div>
+          <div className="df-toolgroup df-layouts" role="group" aria-label="Page layout">
+            {AURORA_LAYOUTS.map(mode => <button type="button" key={mode} data-layout-choice={mode} aria-pressed={layout===mode}
+              onClick={() => changeLayout(mode)}>{mode}</button>)}
+          </div>
+          <button id="df-theme-toggle" type="button" className="df-small-button" aria-pressed={theme==='light'}
+            aria-label={'Switch to '+(theme==='dark'?'light':'dark')+' theme'} onClick={() => setTheme(theme==='dark'?'light':'dark')}>
+            {theme==='dark'?'Light theme':'Dark theme'}
+          </button>
+        </div>
         <div className="df-sliders">{TUNING.map(({ key,label,min,max,step }) => <label htmlFor={key} key={key}>{label}
           <input id={key} type="range" min={min} max={max} step={step} value={tuning[key]}
             onChange={e => { const v = e.currentTarget.valueAsNumber; setTuning(old => ({...old,[key]:v})); }}/>
@@ -379,11 +381,14 @@ export function DefinedAuroraStage({ euId='eu_L0_df_site', theme: themeProp='dar
             onClick={() => field.current?.setVector(!vector)}>{vector?'Restore GPU':'Simulate GPU loss'}</button></div>
         <nav className="df-lab-nav" aria-label="Chapter navigation">{CHAPTER_LINKS.map(([href,label]) =>
           <a href={'#'+href} key={href} onClick={() => close(false)}>{label}</a>)}</nav>
-      </>}
+      </div>
       {view?.kind==='manifesto' && <article>
         <p>Intelligence is becoming a general-purpose resource. Its effects will reach far beyond software, from the machines that make things to the experiments that uncover new medicines.</p>
-        <h3>Back the work before it looks inevitable</h3><p>We look for founders who can work backward from a first principle, build the first useful proof, and change direction when evidence demands it.</p>
-        <h3>Keep moving with the evidence</h3><p>Patient conviction makes room for faster learning, candid conversations, and ambitious changes of course.</p>
+        <p>At a frontier, there is no reliable map. We look for founders who can work backward from a first principle, build the first useful proof, and change direction when evidence demands it.</p>
+        <h3>Back the work before it looks inevitable</h3>
+        <p>We want to understand the machinery of an idea and see what makes it possible now, where it fails, and who will use it first. We bring technical depth and the operating networks to help get it into the world.</p>
+        <h3>Keep moving with the evidence</h3>
+        <p>Breakthroughs rarely take the route their founders expected. Patient conviction makes room for faster learning, candid conversations, and ambitious changes of course.</p>
         <a className="df-text-link" href="#df-approach" onClick={() => close(false)}>Explore our approach ↓</a></article>}
       {view?.kind==='detail' && <article><p>{view.note.body}</p></article>}
     </dialog>

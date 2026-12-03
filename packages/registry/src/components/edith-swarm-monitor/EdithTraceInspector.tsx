@@ -8,10 +8,11 @@ export interface EdithTraceInspectorProps {
   traceCount: number;
   onClose: () => void;
   onStepTrace: (delta: -1 | 1) => void;
+  children?: React.ReactNode;
 }
 
 const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 export function EdithTraceInspector({
   open,
@@ -20,6 +21,7 @@ export function EdithTraceInspector({
   traceCount,
   onClose,
   onStepTrace,
+  children,
 }: EdithTraceInspectorProps): React.ReactElement {
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -40,7 +42,7 @@ export function EdithTraceInspector({
     if (event.key === 'Tab' && drawerRef.current) {
       const focusables = Array.from(
         drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      );
+      ).filter(control => control.getClientRects().length > 0);
       if (focusables.length === 0) return;
       const first = focusables[0]!;
       const last = focusables[focusables.length - 1]!;
@@ -105,6 +107,7 @@ export function EdithTraceInspector({
               Confidence {(trace.confidence * 100).toFixed(0)}%
             </span>
           </div>
+          <code>{trace.kind} {trace.command}</code>
           <p>{trace.summary}</p>
           <p className="ed-mono-meta">{trace.policy}</p>
         </div>
@@ -178,6 +181,8 @@ export function EdithTraceInspector({
             })}
           </div>
         </section>
+
+        {children}
 
         <footer className="ed-drawer-foot">
           <button

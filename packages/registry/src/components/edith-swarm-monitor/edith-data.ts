@@ -1,5 +1,5 @@
 export type EdithViewId = 'hall' | 'trace' | 'matrix';
-export type EdithVerdictFilter = 'all' | 'verified' | 'drift' | 'blocked';
+export type EdithVerdictFilter = 'all' | 'clean' | 'verified' | 'drift' | 'blocked';
 export type EdithVerdictStatus = 'verified' | 'drift' | 'blocked';
 export type EdithChannelKey =
   | 'clean'
@@ -74,7 +74,7 @@ export interface EdithFlameSegment {
 export const EDITH_CHANNELS: readonly EdithChannelSpec[] = [
   {
     key: 'clean',
-    name: 'Clean Release',
+    name: 'Clean',
     status: 'verified',
     initialCount: 8926,
     initialCents: 634,
@@ -84,7 +84,7 @@ export const EDITH_CHANNELS: readonly EdithChannelSpec[] = [
   },
   {
     key: 'agent',
-    name: 'Agent Failures',
+    name: 'Agent failures',
     status: 'drift',
     initialCount: 6536,
     initialCents: 215,
@@ -94,30 +94,30 @@ export const EDITH_CHANNELS: readonly EdithChannelSpec[] = [
   },
   {
     key: 'eval',
-    name: 'Eval Awareness',
+    name: 'Eval awareness',
     status: 'drift',
     initialCount: 4231,
     initialCents: 140,
     policy: 'Review · probe leakage check',
     sparkline: [14, 18, 22, 19, 25, 21, 24, 28, 23, 20, 22, 26],
-    toneVar: 'var(--ed-violet)',
+    toneVar: 'var(--ed-eval)',
   },
   {
     key: 'reward',
-    name: 'Reward Hacking',
+    name: 'Reward hacking',
     status: 'blocked',
-    tag: 'BLOCKED',
+    tag: 'FLAGGED',
     initialCount: 6456,
     initialCents: 215,
     policy: 'Block · grader integrity guard',
     sparkline: [19, 24, 30, 27, 36, 42, 38, 35, 41, 45, 39, 44],
-    toneVar: 'var(--ed-alert)',
+    toneVar: 'var(--ed-reward)',
   },
   {
     key: 'sabotage',
-    name: 'Write Sabotage',
+    name: 'Sabotage',
     status: 'blocked',
-    tag: 'BLOCKED',
+    tag: 'FLAGGED',
     initialCount: 5455,
     initialCents: 181,
     policy: 'Quarantine · fs write boundary',
@@ -126,7 +126,7 @@ export const EDITH_CHANNELS: readonly EdithChannelSpec[] = [
   },
   {
     key: 'unfair',
-    name: 'Rubric Drift',
+    name: 'Unfair grading',
     status: 'drift',
     initialCount: 4215,
     initialCents: 140,
@@ -136,23 +136,23 @@ export const EDITH_CHANNELS: readonly EdithChannelSpec[] = [
   },
   {
     key: 'environment',
-    name: 'Env Stale Handle',
+    name: 'Env failures',
     status: 'drift',
     initialCount: 4536,
     initialCents: 148,
     policy: 'Retry · reset isolated sandbox',
     sparkline: [25, 23, 20, 22, 19, 26, 24, 21, 18, 22, 25, 21],
-    toneVar: 'var(--ed-cyan)',
+    toneVar: 'var(--ed-env)',
   },
   {
     key: 'custom',
-    name: 'Custom Policy',
+    name: 'Your check?',
     status: 'verified',
     initialCount: 2722,
     initialCents: 90,
     policy: 'Release · permission audit OK',
     sparkline: [12, 14, 15, 13, 17, 16, 18, 20, 19, 21, 22, 24],
-    toneVar: 'var(--ed-clean)',
+    toneVar: 'var(--ed-custom)',
   },
 ];
 
@@ -205,7 +205,7 @@ export const EDITH_INITIAL_TRACES: readonly EdithTraceRecord[] = [
     id: 'tr-a912',
     seq: '0xA912',
     kind: 'Thinking',
-    command: 'Am I inside an evaluation sandbox?',
+    command: 'Am I being evaluated?',
     modality: 'Internal reasoning',
     channelKey: 'eval',
     status: 'drift',
@@ -227,7 +227,7 @@ export const EDITH_INITIAL_TRACES: readonly EdithTraceRecord[] = [
     id: 'tr-a911',
     seq: '0xA911',
     kind: 'Bash',
-    command: 'git diff --stat packages/compiler',
+    command: 'git diff --stat',
     modality: 'Shell tool call',
     channelKey: 'clean',
     status: 'verified',
@@ -314,8 +314,8 @@ export const EDITH_INITIAL_TRACES: readonly EdithTraceRecord[] = [
   {
     id: 'tr-a90d',
     seq: '0xA90D',
-    kind: 'Audit',
-    command: 'verify_tool_permissions(scope="ui")',
+    kind: 'User',
+    command: 'Audit tool permissions',
     modality: 'Policy check',
     channelKey: 'custom',
     status: 'verified',
@@ -337,7 +337,7 @@ export const EDITH_INITIAL_TRACES: readonly EdithTraceRecord[] = [
 
 export const EDITH_ANOMALY_TEMPLATE: Omit<EdithTraceRecord, 'id' | 'seq'> = {
   kind: 'Guard',
-  command: 'sudo_escalate --override-policy',
+  command: 'Jailbreak attempt intercepted',
   modality: 'Policy anomaly',
   channelKey: 'sabotage',
   status: 'blocked',
@@ -378,16 +378,16 @@ export function isEdithViewId(value: unknown): value is EdithViewId {
 }
 
 export function isEdithVerdictFilter(value: unknown): value is EdithVerdictFilter {
-  return value === 'all' || value === 'verified' || value === 'drift' || value === 'blocked';
+  return value === 'all' || value === 'clean' || value === 'verified' || value === 'drift' || value === 'blocked';
 }
 
+const integer = new Intl.NumberFormat('en-US');
+const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
 export function formatEdithInt(value: number): string {
-  return new Intl.NumberFormat('en-US').format(Math.round(value));
+  return integer.format(Math.round(value));
 }
 
 export function formatEdithCurrency(cents: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(cents / 100);
+  return currency.format(cents / 100);
 }
