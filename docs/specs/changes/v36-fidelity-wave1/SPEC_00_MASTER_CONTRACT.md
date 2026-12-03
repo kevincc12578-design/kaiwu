@@ -1,6 +1,7 @@
 # SPEC_00 · 开物 v3.6 高保真视觉复原 Wave 1 总契约（`v36-fidelity-wave1`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（终局验收 `ALL PASS` · QA HEAD `d0f985b` · 已合入 `main`）
+- **Completed At**: `2026-12-03`（`fid1-01=fa48ea4`, `fid1-04=91ce6aa`, `fid1-03=87fe6b2`, `fid1-02=68f5a0a`, 重签与目录同步 `d0f985b`）
 - **Owner**: Orca Master（架构总设计师 & 扁平直管调度汇报官）
 - **Version Baseline**: `3.6.0-phase3`（保持 20 处 TS/Skill/Rust 版本标记一致）
 - **Execution Architecture**: **扁平满编 5 分支（4 路互斥施工 + 1 路专职批评与肉眼审图验收官 `qa-v36-fidelity-wave1` 做完就验）**。
