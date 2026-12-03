@@ -34,16 +34,16 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   width: 92px;
   height: 44px;
   border-radius: 999px;
-  border: 1px solid var(--um-line);
-  background: var(--um-elev) linear-gradient(180deg, var(--um-elev) 0%, var(--um-elev) 100%);
+  border: 1px solid color-mix(in srgb, var(--um-sheen) 16%, var(--um-elev));
+  background: var(--um-elev) linear-gradient(180deg, color-mix(in srgb, var(--um-sheen) 0%, var(--um-elev)), color-mix(in srgb, var(--um-sheen) 6%, var(--um-elev)));
   padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-inline: 14px;
-  transition: background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: background var(--um-dur-spring) ease,
+              border-color var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um02-switch {
   background: var(--um-accent) linear-gradient(180deg, var(--um-accent) 0%, var(--um-sheen) 100%);
@@ -55,8 +55,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: grid;
   place-items: center;
   color: var(--um-muted);
-  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition: color var(--um-dur-spring) ease,
+              transform var(--um-dur-spring) cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um02-switch .um02-moon { color: var(--um-card); transform: scale(1.08); }
 .um-sample[data-phase="0"] .um02-switch .um02-sun { color: var(--um-card); transform: rotate(35deg) scale(1.08); }
@@ -69,7 +69,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-radius: 50%;
   background: var(--um-accent) linear-gradient(180deg, var(--um-accent) 0%, var(--um-sheen) 100%);
   box-shadow: 0 3px 10px rgb(0 0 0 / 45%);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um02-switch .um02-thumb { transform: translateX(48px); }`,
   '03': `/* Live Search */
@@ -77,7 +77,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   width: 118px;
   border-radius: 10px;
   border: 1px solid var(--um-line);
-  background: var(--um-card);
+  background: color-mix(in srgb, var(--um-sheen) 4%, var(--um-card));
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -112,7 +112,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  transition: opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: opacity var(--um-dur-spring) ease;
 }
 .um03-row {
   display: flex;
@@ -123,7 +123,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   font-size: 10.5px;
   color: var(--um-muted);
   cursor: pointer;
-  transition: background calc(180ms * var(--um-slow-scale)) ease, color calc(180ms * var(--um-slow-scale)) ease, transform calc(180ms * var(--um-slow-scale)) ease;
+  transition: background var(--um-dur-spring) ease, color var(--um-dur-spring) ease, transform var(--um-dur-spring) ease;
 }
 .um03-row.is-active, .um03-row:hover {
   background: var(--um-elev);
@@ -139,14 +139,14 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   height: 56px;
   border-radius: 50%;
   border: 1px solid var(--um-track);
-  background: var(--um-elev) linear-gradient(180deg, var(--um-elev), var(--um-card));
-  color: var(--um-ink);
+  background: var(--um-elev) linear-gradient(180deg, color-mix(in srgb, var(--um-sheen) 38%, var(--um-elev)), color-mix(in srgb, var(--um-sheen) 23%, var(--um-elev)));
+  color: var(--um-accent-ink);
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.65, 0.64, 1),
-              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.65, 0.64, 1),
+              background var(--um-dur-spring) ease,
+              border-color var(--um-dur-spring) ease;
 }
 .um04-like:active { transform: scale(0.88); }
 .um-sample[data-phase="1"] .um04-like {
@@ -158,7 +158,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
 .um-sample[data-phase="1"] .um04-like .um04-heart {
   fill: var(--um-card);
   stroke: var(--um-card);
-  animation: um04-pop calc(420ms * var(--um-slow-scale)) cubic-bezier(0.34, 1.75, 0.64, 1);
+  animation: um04-pop calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.75, 0.64, 1);
 }
 @keyframes um04-pop {
   0% { transform: scale(0.7); }
@@ -177,7 +177,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   opacity: 0;
   transform-origin: center;
 }
-.um-sample[data-phase="1"] .um04-like .um04-sparks i { animation: um04-spark calc(520ms * var(--um-slow-scale)) ease-out forwards; }
+.um-sample[data-phase="1"] .um04-like .um04-sparks i { animation: um04-spark calc(260ms * var(--um-slow-scale)) ease-out forwards; }
 .um04-sparks i:nth-child(1) { --r: 0deg; }
 .um04-sparks i:nth-child(2) { --r: 45deg; }
 .um04-sparks i:nth-child(3) { --r: 90deg; }
@@ -201,24 +201,24 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   padding: 0 14px;
   border-radius: 10px;
   border: 1px solid var(--um-track);
-  background: var(--um-elev) linear-gradient(180deg, var(--um-elev), var(--um-card));
+  background: var(--um-elev) linear-gradient(180deg, color-mix(in srgb, var(--um-sheen) 34%, var(--um-elev)), color-mix(in srgb, var(--um-sheen) 18%, var(--um-elev)));
   color: var(--um-ink);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um05-check {
   width: 0;
   opacity: 0;
   transform: scale(0.5);
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um05-save {
   min-width: 96px;
   border-color: var(--um-accent);
   background: var(--um-accent) linear-gradient(180deg, var(--um-accent) 0%, var(--um-sheen) 100%);
-  color: var(--um-card);
+  color: var(--um-accent-ink);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--um-accent) 16%, transparent);
 }
 .um-sample[data-phase="1"] .um05-save .um05-check {
@@ -296,7 +296,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .um08-ck {
   font-style: normal;
@@ -326,7 +326,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   inset: 0;
   background: rgb(0 0 0 / 45%);
   opacity: 0;
-  transition: opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: opacity var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um09-phone .um09-backdrop { opacity: 1; }
 .um09-bg-card {
@@ -361,7 +361,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   flex-direction: column;
   gap: 4px;
   transform: translateY(36px);
-  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um-sample[data-phase="1"] .um09-phone .um09-sheet { transform: translateY(0); }
 .um09-grab {
@@ -383,12 +383,12 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   height: 52px;
   border-radius: 50%;
   border: 1px solid var(--um-track);
-  background: var(--um-track) linear-gradient(180deg, var(--um-track) 0%, var(--um-line) 100%);
+  background: var(--um-elev) linear-gradient(180deg, color-mix(in srgb, var(--um-sheen) 28%, var(--um-elev)), color-mix(in srgb, var(--um-sheen) 10%, var(--um-elev)));
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
-              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1),
+              background var(--um-dur-spring) ease;
 }
 .um10-media:active { transform: scale(0.9); }
 .um-sample[data-phase="1"] .um10-media {
@@ -402,8 +402,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-top: 9px solid transparent;
   border-bottom: 9px solid transparent;
   border-left: 15px solid var(--um-accent);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
-              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity var(--um-dur-spring) ease;
 }
 .um10-pause {
   position: absolute;
@@ -411,8 +411,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   gap: 5px;
   opacity: 0;
   transform: scale(0.5) rotate(-25deg);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
-              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity var(--um-dur-spring) ease;
 }
 .um10-pause i {
   width: 4.5px;
@@ -433,7 +433,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   align-items: center;
   padding: 0 6px 0 10px;
   gap: 6px;
-  transition: border-color calc(180ms * var(--um-slow-scale)) ease;
+  transition: border-color var(--um-dur-spring) ease;
 }
 .um11-wrap:focus-within { border-color: var(--um-muted); }
 .um11-input {
@@ -463,9 +463,9 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   place-items: center;
   transform: scale(0);
   opacity: 0;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.55, 0.64, 1),
-              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease,
-              background calc(150ms * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.55, 0.64, 1),
+              opacity var(--um-dur-spring) ease,
+              background var(--um-dur-spring) ease;
 }
 .um11-wrap.has-val .um11-clear { transform: scale(1); opacity: 1; }
 .um11-clear:hover { background: var(--um-accent); }`,
@@ -509,7 +509,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   gap: 9px;
   cursor: pointer;
   padding: 2px 4px;
-  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: color var(--um-dur-spring) ease;
 }
 .um13-item.is-on { color: var(--um-ink); }
 .um13-ring {
@@ -519,8 +519,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border: 1.8px solid var(--um-track);
   display: grid;
   place-items: center;
-  transition: border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: border-color var(--um-dur-spring) ease,
+              background var(--um-dur-spring) ease;
 }
 .um13-ring i {
   width: 7px;
@@ -528,7 +528,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-radius: 50%;
   background: var(--um-card);
   transform: scale(0);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.6, 0.64, 1);
 }
 .um13-item.is-on .um13-ring {
   border-color: var(--um-accent);
@@ -540,9 +540,9 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   fill: var(--um-line);
   stroke: var(--um-track);
   stroke-width: 1.5;
-  transition: fill calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              stroke calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              filter calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: fill var(--um-dur-spring) ease,
+              stroke var(--um-dur-spring) ease,
+              filter var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um14-node[data-step="0"],
 .um-sample[data-phase="1"] .um14-node[data-step="1"],
@@ -553,7 +553,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
 }
 .um14-beam {
   opacity: 0.72;
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um14-beam { opacity: 0; }
 .um-sample[data-phase="0"] .um14-beam[data-step="0"],
@@ -581,8 +581,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity var(--um-dur-spring) ease;
 }
 .um15-row i { width: 5px; height: 5px; border-radius: 50%; background: var(--um-muted); }
 .um15-row b { height: 4px; border-radius: 4px; background: var(--um-track); flex: 1; }
@@ -609,8 +609,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   transform: translateY(14px) scale(0.92);
   opacity: 0;
   pointer-events: none;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um15-stage .um15-toast {
   transform: translateY(0) scale(1);
@@ -634,7 +634,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: border-color calc(220ms * var(--um-slow-scale)) ease, background calc(220ms * var(--um-slow-scale)) ease;
+  transition: border-color var(--um-dur-spring) ease, background var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um16-item[data-idx="0"],
 .um-sample[data-phase="0"] .um16-item[data-idx="1"],
@@ -655,14 +655,14 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   height: 100%;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--um-muted) 0%, var(--um-accent) 100%);
-  transition: width calc(var(--um-dur-spring) * 1.4 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um16-st {
   font-size: 9px;
   color: var(--um-accent);
   opacity: 0;
   transform: scale(0.4);
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um16-item[data-idx="0"] .um16-st,
 .um-sample[data-phase="2"] .um16-item[data-idx="0"] .um16-st,
@@ -695,7 +695,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um17-pill:hover, .um-sample[data-phase="1"] .um17-pill {
   border-color: var(--um-accent);
@@ -705,7 +705,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
 }
 .um17-arrow {
   display: inline-block;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .um17-pill:hover .um17-arrow,
 .um-sample[data-phase="1"] .um17-pill .um17-arrow {
@@ -772,7 +772,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-radius: 5px;
   background: var(--um-accent) linear-gradient(180deg, var(--um-accent) 0%, var(--um-sheen) 100%);
   box-shadow: 0 4px 10px rgb(0 0 0 / 35%);
-  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .um-sample[data-phase="0"] .um19-folder .um19-doc { transform: translateY(-10px) rotate(-4deg); }
 .um-sample[data-phase="1"] .um19-folder .um19-doc { transform: translateY(7px) rotate(0deg); }
@@ -802,12 +802,11 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   height: 34px;
   border-radius: 9px;
   border: 1px solid var(--um-muted);
-  background: linear-gradient(180deg, rgba(118, 118, 128, 0.85) 0%, rgba(62, 62, 70, 0.92) 100%);
-  backdrop-filter: blur(4px);
+  background: var(--um-elev) linear-gradient(180deg, color-mix(in srgb, var(--um-sheen) 48%, var(--um-elev)), color-mix(in srgb, var(--um-sheen) 18%, var(--um-elev)));
   display: grid;
   place-items: center;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1),
-              border-color calc(200ms * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.4, 0.64, 1),
+              border-color var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um19-folder .um19-front {
   border-color: var(--um-sheen);
@@ -819,7 +818,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   color: var(--um-accent);
   opacity: 0;
   transform: scale(0.4);
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.34, 1.6, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um19-folder .um19-ck { opacity: 1; transform: scale(1); }`,
   '20': `/* Scale Fade */
@@ -859,8 +858,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   font-size: 10.5px;
   font-weight: 700;
   transform-origin: right bottom;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
-              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity var(--um-dur-spring) ease;
 }
 .um21-bar {
   height: 28px;
@@ -883,7 +882,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background calc(180ms * var(--um-slow-scale)) ease, transform calc(180ms * var(--um-slow-scale)) ease;
+  transition: background var(--um-dur-spring) ease, transform var(--um-dur-spring) ease;
 }
 .um21-send:hover { background: var(--um-accent); transform: scale(1.08); }
 @keyframes um21-send { from { opacity: 0; transform: translateY(8px) scale(.88); } }
@@ -901,7 +900,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  transition: background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: background var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um22-mute {
   background: var(--um-line) linear-gradient(180deg, var(--um-line) 0%, var(--um-elev) 100%);
@@ -912,7 +911,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: grid;
   place-items: center;
   color: var(--um-elev);
-  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: color var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um22-mute .um22-off { color: var(--um-accent); }
 .um-sample[data-phase="0"] .um22-mute .um22-mic { color: var(--um-accent); }
@@ -926,7 +925,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-radius: 50%;
   background: var(--um-elev) linear-gradient(180deg, var(--um-elev) 0%, var(--um-card) 100%);
   box-shadow: 0 3px 8px rgb(0 0 0 / 45%);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um22-mute .um22-knob { transform: translateX(48px); }`,
   '23': `/* Twin Pulse */
@@ -973,7 +972,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.6, 0.64, 1);
 }
 .um24-btn.is-active {
   background: var(--um-accent) linear-gradient(180deg, var(--um-accent) 0%, var(--um-sheen) 100%);
@@ -990,8 +989,8 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
 }
 .um25-shackle {
   transform-origin: 43px 31px;
-  transition: transform calc(var(--um-dur-spring) * 1.1 * var(--um-slow-scale)) cubic-bezier(0.34, 1.55, 0.64, 1),
-              stroke calc(220ms * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.55, 0.64, 1),
+              stroke var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um25-lock .um25-shackle {
   transform: translateY(-7px) rotate(14deg);
@@ -1011,10 +1010,10 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .um26-pin svg {
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um26-pin {
   border-color: var(--um-accent);
@@ -1080,7 +1079,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   height: 18px;
   border-radius: 999px;
   background: var(--um-accent);
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 .um-sample[data-phase="1"] .um29-wrap .um29-ind { transform: translateX(31px); }
 .um29-opt {
@@ -1089,7 +1088,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   font-size: 11px;
   color: var(--um-muted);
   text-align: center;
-  transition: color calc(180ms * var(--um-slow-scale)) ease;
+  transition: color var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um29-wrap .o-list,
 .um-sample[data-phase="1"] .um29-wrap .o-grid { color: var(--um-card); }
@@ -1102,7 +1101,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   position: absolute;
   border-radius: 5px;
   background: var(--um-sheen) linear-gradient(180deg, var(--um-sheen) 0%, var(--um-muted) 100%);
-  transition: all calc(var(--um-dur-spring) * 1.1 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 /* List state */
 .um-sample[data-phase="0"] .um29-wrap .b1 { left: 0; top: 0; width: 84px; height: 8px; }
@@ -1122,13 +1121,13 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   cursor: pointer;
 }
 .um30-shield {
-  transition: stroke calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
-              filter calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+  transition: stroke var(--um-dur-spring) ease,
+              filter var(--um-dur-spring) ease;
 }
 .um30-halo {
   transform-origin: 32px 34px;
-  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
-              fill calc(200ms * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.34, 1.5, 0.64, 1),
+              fill var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="1"] .um30-gate .um30-shield {
   stroke: var(--um-accent);
@@ -1160,7 +1159,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   border-color: var(--um-sheen);
   border-style: solid;
   border-width: 0;
-  transition: border-color calc(200ms * var(--um-slow-scale)) ease, transform calc(220ms * var(--um-slow-scale)) ease;
+  transition: border-color var(--um-dur-spring) ease, transform var(--um-dur-spring) ease;
 }
 .um31-corner.tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
 .um31-corner.tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
@@ -1202,7 +1201,7 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   width: 62px;
   height: 46px;
   border: 1.4px solid color-mix(in srgb, var(--um-accent) 78%, transparent);
-  transition: all calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1);
 }
 .um-sample[data-phase="1"] .um32-stage .um32-box { left: 18px; top: 6px; width: 46px; height: 48px; }
 .um-sample[data-phase="2"] .um32-stage .um32-box { left: 8px; top: 15px; width: 66px; height: 32px; }
@@ -1246,10 +1245,10 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-              border-color calc(200ms * var(--um-slow-scale)) ease,
-              background calc(200ms * var(--um-slow-scale)) ease,
-              box-shadow calc(200ms * var(--um-slow-scale)) ease;
+  transition: transform var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color var(--um-dur-spring) ease,
+              background var(--um-dur-spring) ease,
+              box-shadow var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um34-row[data-step="0"],
 .um-sample[data-phase="1"] .um34-row[data-step="1"],
@@ -1350,9 +1349,9 @@ export const MOMENT_RULES: Readonly<Record<string, string>> = {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  transition: width calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-              height calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-              border-color calc(200ms * var(--um-slow-scale)) ease;
+  transition: width var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1),
+              height var(--um-dur-spring) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color var(--um-dur-spring) ease;
 }
 .um-sample[data-phase="0"] .um36-stage .um36-frame { width: 56px; height: 36px; }
 .um-sample[data-phase="1"] .um36-stage .um36-frame { width: 76px; height: 48px; border-color: var(--um-sheen); }
@@ -1404,11 +1403,16 @@ html { background-color: var(--um-bg); color: var(--um-ink); }
 body { margin: 0; background-color: var(--um-bg); color: var(--um-ink); font-family: var(--um-font-body); }
 .um-gallery, .um-gallery *, .um-gallery *::before, .um-gallery *::after { box-sizing: border-box; }
 .um-gallery {
-  width: min(100%, 1536px); min-height: 100vh; margin: 0 auto;
-  padding: clamp(16px, 2.8vw, 42px) clamp(14px, 3.1vw, 48px) 32px;
-  background-color: var(--um-bg); color: var(--um-ink); font: 400 14px/1.45 var(--um-font-body);
+  --um-card-shade: color-mix(in srgb, var(--um-card) 84%, var(--um-elev));
+  min-height: 100vh;
+  padding: 18px 22px 40px;
+  background: radial-gradient(ellipse 960px 380px at 50% -80px, rgb(255 255 255 / 5%), transparent 72%), var(--um-bg);
+  color: var(--um-ink);
+  font: 400 13.5px/1.45 var(--um-font-body);
   -webkit-font-smoothing: antialiased;
 }
+html[data-theme="dark"][data-palette="oled-mono"] .um-gallery { --um-card-shade: #111114; }
+.um-gallery > :is(.um-topbar, .um-stage, .um-index) { max-width: 1240px; margin-inline: auto; }
 .um-gallery :where(h1,h2,h3,p,ul,dl,dd) { margin: 0; }
 .um-gallery :where(button,input,select) { font-family: inherit; }
 .um-gallery button, .um-gallery select, .um-gallery summary { cursor: pointer; }
@@ -1416,71 +1420,129 @@ body { margin: 0; background-color: var(--um-bg); color: var(--um-ink); font-fam
 .um-gallery button:disabled { cursor: default; }
 .um-skip { position: absolute; top: 4px; left: 16px; z-index: 3; padding: 7px 12px; transform: translateY(-140%); background: var(--um-accent); color: var(--um-accent-ink); }
 .um-skip:focus { transform: none; }
-.um-header { display: grid; gap: 22px; margin-bottom: 14px; }
-.um-mast, .um-controls, .um-index-head, .um-card-head, .um-caption, .um-dialog-head, .um-code-head, .um-family-filter {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--um-gap);
+
+.um-topbar, .um-toolbar, .um-brand, .um-topbar-actions, .um-clock, .um-filter, .um-exports {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
-.um-heading { min-width: 0; }
-.um-kicker, .um-id, .um-caption > span, .um-family-filter > span, .um-exports > span, .um-credit {
-  color: var(--um-muted); font: 500 10px/1.35 var(--um-font-mono); letter-spacing: .08em;
+.um-topbar {
+  justify-content: space-between;
+  min-height: 62px;
+  gap: var(--um-gap);
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--um-line);
+  border-radius: var(--um-radius);
+  background-color: color-mix(in srgb, var(--um-card) 90%, transparent);
+  backdrop-filter: blur(10px);
 }
-.um-kicker { display: inline-flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .15em; }
-.um-kicker svg { fill: var(--um-accent); }
-.um-heading h1 { margin: 5px 0 5px; font-size: var(--um-title-size); font-weight: 600; letter-spacing: -.07em; line-height: 1; overflow-wrap: anywhere; }
-.um-heading p { color: var(--um-muted); font-size: 14px; }
-.um-display, .um-clock, .um-filter, .um-exports { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.um-display { justify-content: flex-end; }
-.um-layout { margin-left: 7px; }
-.um-select, .um-tool, .um-segment, .um-filter { min-height: 32px; border: 1px solid var(--um-line); border-radius: 8px; }
-.um-tool, .um-select, .um-segment button, .um-filter button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: var(--um-ink);
-  font: 600 12px/1.2 var(--um-font-body);
+.um-brand { align-items: baseline; gap: 6px 10px; }
+.um-brand h1 { font: 700 var(--um-title-size)/1.08 var(--um-font-body); letter-spacing: -.03em; }
+.um-count { font-size: 13px; font-weight: 500; color: var(--um-muted); }
+.um-edition {
+  padding: 2px 8px;
+  border: 1px solid var(--um-line);
+  border-radius: 999px;
+  color: var(--um-muted);
+  font: 400 11.5px/1.45 var(--um-font-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
-.um-select, .um-tool { background-color: var(--um-card); }
-.um-tool { padding: 6px 11px; }
-.um-tool:hover, .um-select:hover, .um-inspect:hover { border-color: var(--um-muted); }
-.um-tool b { font: 600 10px/1.3 var(--um-font-mono); border-radius: 4px; background: var(--um-elev); color: var(--um-ink); padding: 2px 4px; }
+.um-toolbar, .um-topbar-actions, .um-clock, .um-exports { gap: 8px; }
+.um-toolbar { justify-content: space-between; }
+.um-filter { gap: 4px; }
+.um-filter button, .um-tool, .um-segment button {
+  min-height: 28px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--um-muted);
+  font: 600 12.5px/1.2 var(--um-font-body);
+  transition: color var(--um-dur-spring) ease, background-color var(--um-dur-spring) ease, border-color var(--um-dur-spring) ease;
+}
+.um-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-color: var(--um-line);
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--um-card) 84%, var(--um-track));
+  color: var(--um-ink);
+  font-size: 12px;
+}
+.um-topbar :is(.um-filter button, .um-tool) { font-family: Arial, sans-serif; }
+.um-tool b {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: var(--um-elev);
+  font: 700 10px/1.1 var(--um-font-mono);
+}
+.um-tool:hover, .um-tool[aria-pressed="true"] { border-color: var(--um-track); background-color: var(--um-elev); }
 .um-tool:disabled { color: var(--um-muted); }
-.um-select { position: relative; padding: 0 6px 0 23px; }
-.um-select select { padding: 5px 0; max-width: 100%; min-height: 30px; border: 0; color: var(--um-ink); background: var(--um-card); font-size: 12px; font-weight: 600; }
-.um-swatch { position: absolute; left: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--um-sheen); pointer-events: none; }
-#um-theme-toggle, .um-layout button { text-transform: capitalize; }
-.um-segment, .um-filter { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--um-card); }
-.um-segment button, .um-filter button { min-height: 26px; border: 0; border-radius: 5px; padding: 5px 9px; color: var(--um-muted); background: transparent; }
-.um-segment button:hover, .um-filter button:hover { color: var(--um-ink); }
-.um-segment button[aria-pressed="true"] { background: var(--um-elev); color: var(--um-ink); }
-.um-filter button[aria-pressed="true"] { background: var(--um-accent); color: var(--um-accent-ink); }
-.um-controls { justify-content: flex-start; flex-wrap: wrap; gap: 7px; padding: 12px 0; border-block: 1px solid var(--um-line); }
-.um-clock { margin-left: auto; }
-.um-led { width: 6px; height: 6px; border-radius: 50%; background: var(--um-track); }
-.um-tool[aria-pressed="true"] .um-led { background: var(--um-accent); box-shadow: 0 0 7px color-mix(in srgb, var(--um-accent) 45%, transparent); }
+.um-segment { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--um-line); border-radius: 8px; }
+.um-filter button:hover, .um-segment button:hover { color: var(--um-ink); background-color: var(--um-elev); }
+.um-segment button[aria-pressed="true"] { color: var(--um-ink); background-color: var(--um-elev); }
+.um-filter button[aria-pressed="true"] { background-color: var(--um-accent); color: var(--um-accent-ink); }
+.um-led { width: 6px; height: 6px; border-radius: 50%; background-color: var(--um-track); }
+.um-tool[aria-pressed="true"] .um-led { background-color: var(--um-accent); box-shadow: 0 0 7px var(--um-accent); }
+
 .um-stage { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--um-gap); scroll-margin: 15px; }
 .um-stage[data-layout="spotlight"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .um-stage[data-layout="spotlight"] .um-card[data-lead] { grid-column: span 2; grid-row: span 2; }
 .um-stage[data-layout="spotlight"] .um-card[data-lead] .um-demo > * { scale: 1.4; }
 .um-stage[data-layout="compact"] { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 .um-card {
-  display: flex; flex-direction: column; min-width: 0; min-height: var(--um-card-height); position: relative; padding: 9px 13px 12px;
-  border: 1px solid var(--um-line); border-radius: var(--um-radius); background-color: var(--um-card);
-  background-image: linear-gradient(150deg, color-mix(in srgb, var(--um-elev) 40%, transparent), transparent 65%);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: var(--um-card-height);
+  position: relative;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--um-line);
+  border-radius: var(--um-radius);
+  background: var(--um-card) linear-gradient(180deg, var(--um-card-shade), var(--um-card));
+  transition: border-color var(--um-dur-spring) ease, transform var(--um-dur-spring) var(--um-ease), box-shadow var(--um-dur-spring) ease;
 }
-.um-card:hover, .um-card:focus-within { border-color: var(--um-muted); }
-.um-card[data-current] .um-id::before { background-color: var(--um-accent); }
-.um-card-head { gap: 3px; }
-.um-id { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; }
-.um-id::before { content: ''; width: 4px; height: 4px; background: var(--um-track); border-radius: 50%; }
+.um-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgb(0 0 0 / 45%); }
+.um-card:hover, .um-card:focus-within { border-color: var(--um-track); }
+.um-index-head, .um-card-head, .um-dialog-head, .um-code-head, .um-family-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--um-gap);
+}
+.um-kicker, .um-id, .um-family-filter > span, .um-exports > span, .um-credit {
+  color: var(--um-muted);
+  font: 500 11px/1.35 var(--um-font-mono);
+  letter-spacing: .04em;
+}
+.um-kicker { text-transform: uppercase; letter-spacing: .12em; }
 .um-inspect {
-  border: 1px solid transparent; border-radius: 5px; width: 25px; height: 25px; background: transparent; color: var(--um-muted);
-  display: grid; place-items: center; font: 15px/1 var(--um-font-body);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: color-mix(in srgb, var(--um-muted) 76%, var(--um-card));
+  font: 11px/1 var(--um-font-body);
 }
-.um-demo { display: grid; flex: 1; place-items: center; min-width: 0; min-height: 95px; }
-.um-caption { align-items: baseline; gap: 5px; margin-top: 7px; }
-.um-caption h2 { font: 600 14px/1.18 var(--um-font-body); letter-spacing: -.024em; overflow-wrap: anywhere; }
-.um-caption > span { flex: none; font-size: 9px; }
+.um-inspect:hover, .um-inspect:focus-visible { border-color: var(--um-track); color: var(--um-ink); }
+.um-demo { display: grid; flex: 1; place-items: center; min-width: 0; min-height: 106px; }
+.um-caption {
+  text-align: center;
+  color: color-mix(in srgb, var(--um-muted) 76%, var(--um-ink));
+  font: 500 12.5px/1.45 var(--um-font-body);
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
 .um-stage[data-layout="compact"] .um-card { padding: 5px 8px 8px; min-height: 132px; border-radius: 9px; }
 .um-stage[data-layout="compact"] .um-demo { min-height: 76px; }
-.um-stage[data-layout="compact"] .um-caption h2 { font-size: 12px; }
-.um-stage[data-layout="compact"] .um-caption > span { display: none; }
+.um-stage[data-layout="compact"] .um-caption { font-size: 12px; }
 .um-index { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--um-line); }
 .um-index-head, .um-dialog-head { flex-wrap: wrap; margin-bottom: 16px; }
 .um-index h2, .um-dialog h2 { color: var(--um-ink); font: 600 clamp(24px, 3vw, 36px)/1.12 var(--um-font-body); letter-spacing: -.055em; }
@@ -1527,6 +1589,7 @@ body { margin: 0; background-color: var(--um-bg); color: var(--um-ink); font-fam
 }
 .um-toast { position: fixed; bottom: 18px; right: 18px; z-index: 3; max-width: calc(100% - 36px); border-radius: 8px; color: var(--um-accent-ink); background: var(--um-accent); font: 600 12px/1.4 var(--um-font-body); }
 .um-toast[data-state="open"] { padding: 9px 15px; }
+.um-gallery[data-low-gpu="true"] .um-topbar { backdrop-filter: none; }
 .um-gallery[data-low-gpu="true"] .um-card, .um-gallery[data-low-gpu="true"] .um-dialog, .um-gallery[data-low-gpu="true"] .um-demo * { box-shadow: none; filter: none; }
 @media (max-width: 1180px) {
   .um-stage { grid-template-columns: repeat(4,minmax(0,1fr)); }
@@ -1534,24 +1597,17 @@ body { margin: 0; background-color: var(--um-bg); color: var(--um-ink); font-fam
   .um-stage[data-layout="compact"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
 @media (max-width: 860px) {
-  .um-mast { align-items: flex-start; }
-  .um-display { max-width: 310px; }
   .um-families { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .um-stage[data-layout="compact"] { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
-@media (max-width: 650px) {
-  .um-mast { align-items: stretch; flex-direction: column; }
-  .um-display { justify-content: flex-start; max-width: 100%; }
-  .um-layout { margin-left: 0; }
-  .um-header { gap: 12px; }
-  .um-stage, .um-stage[data-layout="spotlight"], .um-stage[data-layout="compact"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (max-width: 740px) {
+  .um-gallery { padding: 12px 12px 32px; }
+  .um-stage, .um-stage[data-layout="spotlight"], .um-stage[data-layout="compact"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .um-stage[data-layout="spotlight"] .um-card[data-lead] { min-height: 208px; grid-row: auto; }
-  .um-card { min-height: 154px; padding-inline: 10px; }
-  .um-stage { gap: 8px; }
-  .um-filter { flex-wrap: wrap; }
+  .um-card { min-height: 162px; }
+  .um-stage { gap: 10px; }
   .um-filter button { font-size: 11px; padding-inline: 7px; }
-  .um-clock { margin-left: 0; }
-  .um-families { gap: 7px; }
+  .um-families { gap: 8px; }
 }
 @media (max-width: 370px) {
   .um-stage, .um-stage[data-layout="spotlight"], .um-stage[data-layout="compact"], .um-families { grid-template-columns: minmax(0,1fr); }

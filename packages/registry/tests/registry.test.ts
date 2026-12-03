@@ -775,9 +775,9 @@ describe('@kaiwu/registry', () => {
     }
     expect(klHtml).toMatch(/data-eu-id="eu_L1_kl_clockbar"[^>]*data-eu-mutable="LOCKED"/);
     expect(klHtml).toMatch(/data-eu-id="eu_L1_kl_catalog"[^>]*data-eu-mutable="LOCKED"/);
-    expect(klHtml).toContain('data-layout-choice="matrix"');
-    expect(klHtml).toContain('data-layout-choice="compare"');
-    expect(klHtml).toContain('data-layout-choice="blueprint"');
+    expect(renderToStaticMarkup(React.createElement(KineticLoadersGallery, { layout: 'matrix' }))).toMatch(/data-layout="matrix".*class="kl-card"/s);
+    expect(renderToStaticMarkup(React.createElement(KineticLoadersGallery, { layout: 'compare' }))).toMatch(/data-layout="compare".*class="kl-compare-stage"/s);
+    expect(renderToStaticMarkup(React.createElement(KineticLoadersGallery, { layout: 'blueprint' }))).toMatch(/data-layout="blueprint".*class="kl-blueprint-row"/s);
   });
 
   it('validates all 6 harvested flagship primitives and pure engines', () => {

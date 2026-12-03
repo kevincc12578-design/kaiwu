@@ -11,14 +11,14 @@ export const COLOR_TOKENS = [
 ] as const;
 
 export const STATIC_TOKENS = {
-  '--um-font-body': 'Inter, "Segoe UI", system-ui, sans-serif',
-  '--um-font-mono': '"IBM Plex Mono", Consolas, ui-monospace, monospace',
-  '--um-title-size': 'clamp(2.5rem, 5vw, 4.5rem)',
+  '--um-font-body': '"Segoe UI", system-ui, sans-serif',
+  '--um-font-mono': 'ui-monospace, Consolas, monospace',
+  '--um-title-size': 'clamp(20px, 2.2vw, 30px)',
   '--um-radius': '14px',
   '--um-gap': '12px',
-  '--um-card-height': '170px',
+  '--um-card-height': '174px',
   '--um-focus-width': '2px',
-  '--um-dur-spring': '360ms',
+  '--um-dur-spring': '200ms',
   '--um-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
   '--um-slow-scale': '1',
 } as const;
@@ -34,7 +34,7 @@ function swatch(...values: ColorValues<typeof COLOR_TOKENS>) {
 export const PALETTES = {
   'oled-mono': {
     label: 'OLED Mono',
-    dark: swatch('#080809', '#121214', '#202023', '#333337', '#5e5e65', '#f5f4ef', '#b1afb3', '#efeee8', '#151517', '#c2c1c6'),
+    dark: swatch('#000000', '#0c0c0e', '#1b1b20', '#222227', '#64646e', '#f5f5f7', '#8a8a94', '#f5f5f7', '#111114', '#c8c8d0'),
     light: swatch('#f3f2ee', '#fdfcf8', '#e9e8e4', '#c7c6c2', '#949399', '#19191b', '#57565c', '#232325', '#fcfbf6', '#67666c'),
   },
   'cobalt-craft': {
@@ -71,7 +71,7 @@ const config: ThemeConfig<MomentPalette> = {
   compoundOverrides: PALETTE_IDS.map(id => ({
     selector: `html[data-theme="light"][data-palette="${id}"]`, tokens: PALETTES[id].light,
   })),
-  transitionDurationMs: 300,
+  transitionDurationMs: 200,
 };
 
 export const MOMENT_THEME_CSS = buildThemeCss(config);
