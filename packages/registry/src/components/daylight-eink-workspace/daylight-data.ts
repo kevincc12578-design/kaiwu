@@ -1,13 +1,13 @@
 export const DAYLIGHT_NARRATIVE = {
   workspace_title: 'Daylight Sol:OS',
-  study_summary: 'Personal reading journal',
+  study_summary: 'LivePaper · Zero Blue-Light Reflection',
 } as const;
 
 export const DAYLIGHT_ROUTES = [
-  { id: 'read', label: 'Read', path: 'M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2Zm9 2v14' },
-  { id: 'notes', label: 'Notes', path: 'M4 4h12v16H4z M9 14l2-5 7-7 3 3-7 7z' },
-  { id: 'focus', label: 'Focus', path: 'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3v5l3 2M9 2h6' },
-  { id: 'log', label: 'Log', path: 'M4 3v17h17 M8 16V9m5 7V5m5 11v-6' },
+  { id: 'read', label: 'Read' },
+  { id: 'notes', label: 'Notes', tag: 'Note' },
+  { id: 'focus', label: 'Focus' },
+  { id: 'log', label: 'Log' },
 ] as const;
 export type Route = typeof DAYLIGHT_ROUTES[number]['id'];
 
@@ -25,7 +25,7 @@ export interface LedgerEntry {
 
 export const DAYLIGHT_LEDGER: readonly LedgerEntry[] = [
   { id: 1, category: 'Reading', title: 'Ambient Backlight Discipline', source: 'Ch. 04 · 38 min', status: 'Clipped' },
-  { id: 2, category: 'Notes', title: 'Chunked Focus Intervals', source: 'Deep note · 25 min', status: 'Verified' },
+  { id: 2, category: 'Notes', title: 'Chunked Focus Intervals', source: 'Deep Note · 25 min', status: 'Verified' },
   { id: 3, category: 'Tasks', title: 'Audit Blue-Light Cutoff', source: 'Sol:OS · 45 min', status: 'Queued' },
   { id: 4, category: 'Reading', title: 'Zero-Flicker Frame Pacing', source: 'Ch. 06 · 32 min', status: 'Clipped' },
 ];
@@ -39,11 +39,11 @@ interface ReadingPage {
 
 export const DAYLIGHT_PAGES: readonly [ReadingPage, ReadingPage, ReadingPage] = [
   { page: 42, heading: 'Designing Calm Interfaces Without Glare',
-    passage: 'True paper legibility pairs high contrast ink with unhurried spacing.',
+    passage: 'True paper legibility pairs high contrast ink with unhurried spacing. Tap any excerpt below to clip it into your study ledger.',
     excerpts: [
-      { heading: 'Reflectance first', text: 'Surfaces reflect room luminance rather than blasting pixels.', category: 'Reading' },
-      { heading: 'Unhurried cadence', text: 'Single-column rhythm preserves working memory under deep reading.', category: 'Notes' },
-      { heading: 'Clean state clears', text: 'Intentional paper refreshes eliminate phantom animation noise.', category: 'Tasks' },
+      { heading: 'Reflectance First', text: 'Surfaces reflect room luminance rather than blasting pixels.', category: 'Reading' },
+      { heading: 'Unhurried Cadence', text: 'Single-column rhythm preserves working memory under deep reading.', category: 'Notes' },
+      { heading: 'Clean State Clears', text: 'Intentional paper refreshes eliminate phantom animation noise.', category: 'Tasks' },
     ] },
   { page: 43, heading: 'Reading in the Margin',
     passage: 'A short marginal note records the moment a sentence became worth returning to.',

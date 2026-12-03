@@ -29,6 +29,7 @@ function readChoice<T extends string>(choices: readonly T[], value: unknown): T 
 
 function useWorkspace(props: DaylightEinkWorkspaceProps) {
   const stage = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const firstRects = useRef<Map<string, DOMRect> | null>(null);
   const previous = useRef(props);
   const reducedMotion = useReducedMotion(props.reducedMotion || undefined);
@@ -46,7 +47,7 @@ function useWorkspace(props: DaylightEinkWorkspaceProps) {
 
   function changeLayout(next: typeof layout) {
     if (next === layout) return;
-    const element = stage.current;
+    const element = content.current;
     cancelFlipAnimations(element);
     firstRects.current = element && !reducedMotion ? captureChildRects(element) : null;
     setLayout(next);
@@ -63,16 +64,16 @@ function useWorkspace(props: DaylightEinkWorkspaceProps) {
   }, [props.theme, props.palette, props.layout]);
 
   useBrowserLayout(() => {
-    const element = stage.current;
-    applyDocumentThemeState(element?.ownerDocument, { theme, palette, layout });
+    const element = content.current;
+    applyDocumentThemeState(stage.current?.ownerDocument, { theme, palette, layout });
     const before = firstRects.current;
     firstRects.current = null;
     if (reducedMotion) cancelFlipAnimations(element);
-    else if (element && before) playFlipFromRects(element, before, { durationMs: 460, easingCssVar: '--dl-ease', reducedMotion });
+    else if (element && before) playFlipFromRects(element, before, { durationMs: 200, easingCssVar: '--dl-ease', reducedMotion });
   }, [theme, palette, layout, reducedMotion]);
 
   useEffect(() => {
-    const element = stage.current;
+    const element = content.current;
     return () => cancelFlipAnimations(element);
   }, []);
 
@@ -80,7 +81,7 @@ function useWorkspace(props: DaylightEinkWorkspaceProps) {
     const value = props.semanticContent?.narrativeAtoms['dl.narrative.' + key];
     return typeof value === 'string' && value.trim() ? value : DAYLIGHT_NARRATIVE[key];
   }
-  return { stage, theme, setTheme, palette, setPalette, layout, changeLayout, reducedMotion, narrative };
+  return { stage, content, theme, setTheme, palette, setPalette, layout, changeLayout, reducedMotion, narrative };
 }
 
 function Glyph({ path }: { path: string }) {
@@ -94,9 +95,10 @@ function Rail({ route, navigate, reducedMotion, lowGpu }: {
   return <RefractiveGlassDock className="dl-rail" mode="icon-rail" euId="eu_L1_dl_nav" navEuId="eu_L2_dl_route_dock"
     ariaLabel="Daylight Sol:OS views" activeRouteId={route} reducedMotion={reducedMotion} lowGpu={lowGpu}
     physics={{ radiusPx: 74, maxScale: 1.26 }}
-    brandSlot={<span className="dl-brand" aria-label="Daylight Sol:OS">DC</span>}
-    groups={[{ id: 'views', euId: 'eu_L3_dl_route_group', items: DAYLIGHT_ROUTES.map(({ id, label, path }) => ({
-      id, label, euId: 'eu_L4_dl_route_' + id, icon: <Glyph path={path} />,
+    brandSlot={<span className="dl-brand" aria-label="Daylight Sol:OS">DC1</span>}
+    footerSlot={<span className="dl-rail-status">60 FPS<br />E-INK</span>}
+    groups={[{ id: 'views', euId: 'eu_L3_dl_route_group', items: DAYLIGHT_ROUTES.map((item) => ({
+      id: item.id, label: item.label, euId: 'eu_L4_dl_route_' + item.id, icon: 'tag' in item ? item.tag : item.label,
     })) }]}
     onSelectRoute={(id) => {
       const next = DAYLIGHT_ROUTES.find((item) => item.id === id);
@@ -182,34 +184,36 @@ function ReadingCharts({ reducedMotion, lowGpu }: { reducedMotion: boolean; lowG
   const activeDays = DAYLIGHT_HEAT.filter((level) => level > 0).length;
   return <>
     <div className="dl-chart dl-week-chart">
-      <div className="dl-week-label"><h2>Weekly reading log</h2><span className="dl-caption">Minutes per day</span></div>
-      <div className="dl-week-data"><ExactGlyphReel euId="eu_L3_dl_minutes_reel" label="Total minutes"
-        value={String(minutes)} compact showControls={false} fontSizePx={30} reducedMotion={reducedMotion} lowGpu={lowGpu} />
-        <svg className="dl-bars" viewBox="0 0 308 124" role="img" aria-label="Seven days of reading time in minutes">
-          <line x1="2" y1="99" x2="306" y2="99" />
+      <div className="dl-chart-head"><h2>Weekly reading log (min/day)</h2>
+        <ExactGlyphReel euId="eu_L3_dl_minutes_reel" label="Total minutes" value={String(minutes)}
+          compact showControls={false} fontSizePx={24} reducedMotion={reducedMotion} lowGpu={lowGpu} />
+      </div>
+        <svg className="dl-bars" viewBox="0 0 390 120" role="img" aria-label="Seven days of reading time in minutes">
+          <line x1="12" y1="96" x2="378" y2="96" />
           {DAYLIGHT_WEEK.map(({ day, minutes }, i) => {
-            const x = 23 + i * 44;
+            const x = 31 + i * 52;
+            const height = Math.round(minutes / 85 * 76);
             return <g key={day}><title>{`${day}: ${minutes} minutes`}</title>
-              <rect x={x - 10} y={99 - minutes} width="20" height={minutes} data-peak={minutes === 78} />
-              <text x={x} y={92 - minutes}>{minutes}</text><text x={x} y="116">{day}</text>
+              <rect x={x - 13} y={96 - height} width="26" height={height} rx="3" data-peak={minutes === 78} />
+              <text x={x} y={92 - height}>{minutes}m</text><text x={x} y="112">{day}</text>
             </g>;
           })}
         </svg>
-      </div>
     </div>
     <figure className="dl-chart dl-focus-chart" data-eu-id="eu_L3_dl_focus_ring">
-      <figcaption>Deep Focus</figcaption>
-      <svg viewBox="0 0 108 108" role="img" aria-label={DAYLIGHT_FOCUS + '% deep focus'}>
-        <circle className="dl-track" cx="54" cy="54" r="40" />
-        <circle className="dl-arc" cx="54" cy="54" r="40" pathLength="100" strokeDasharray={DAYLIGHT_FOCUS + ' 100'}
-          transform="rotate(-90 54 54)" />
-        <text x="54" y="60" textAnchor="middle">{DAYLIGHT_FOCUS}%</text>
-      </svg><p>Target ≥ 80%</p>
+      <figcaption className="dl-chart-head">Deep focus ratio <strong>{DAYLIGHT_FOCUS}%</strong></figcaption>
+      <svg viewBox="0 0 112 112" role="img" aria-label={DAYLIGHT_FOCUS + '% deep focus'}>
+        <circle className="dl-track" cx="56" cy="56" r="38" />
+        <circle className="dl-arc" cx="56" cy="56" r="38" pathLength="100" strokeDasharray={DAYLIGHT_FOCUS + ' 100'}
+          transform="rotate(-90 56 56)" />
+        <text x="56" y="60" textAnchor="middle">{DAYLIGHT_FOCUS}%</text>
+      </svg><p className="dl-chart-foot">Target ≥ 80%</p>
     </figure>
     <figure className="dl-chart dl-heat-chart" data-eu-id="eu_L3_dl_heat_matrix">
-      <figcaption>28-day streak</figcaption><div className="dl-heat" role="img" aria-label={activeDays + ' active reading days out of 28'}>
-        {DAYLIGHT_HEAT.map((level, i) => <span key={i} data-level={level} title={`Day ${i + 1}, activity level ${level} of 3`} />)}
-      </div><p>{activeDays} active days</p>
+      <figcaption className="dl-chart-head">28D streak matrix <strong>{activeDays}/28 D</strong></figcaption>
+      <div className="dl-heat" role="img" aria-label={activeDays + ' active reading days out of 28'}>
+        {DAYLIGHT_HEAT.map((level, i) => <span key={i} data-level={level} title={`Day ${i + 1}, activity level ${level} of 3`}>{i + 1}</span>)}
+      </div><p className="dl-chart-foot">Avg {Math.floor(minutes / DAYLIGHT_WEEK.length)} min / day</p>
     </figure>
   </>;
 }
@@ -251,7 +255,7 @@ export function DaylightEinkWorkspace(props: DaylightEinkWorkspaceProps = {}): R
   const [route, setRoute] = useState<Route>('read');
   const [amber, setAmber] = useState(32);
   const [pageIndex, setPageIndex] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
+  const [picked, setPicked] = useState<number | null>(0);
   const [entries, setEntries] = useState<readonly LedgerEntry[]>(DAYLIGHT_LEDGER);
   const [filter, setFilter] = useState<NoteCategory | 'All'>('All');
   const nextId = useRef(DAYLIGHT_LEDGER.length + 1);
@@ -259,7 +263,7 @@ export function DaylightEinkWorkspace(props: DaylightEinkWorkspaceProps = {}): R
   const timer = useFocusTimer();
   const page = DAYLIGHT_PAGES[pageIndex]!;
   const visible = entries.filter((entry) => filter === 'All' || entry.category === filter);
-  const paperStyle = { '--kw-reading-paper': `color-mix(in srgb, var(--dl-surface) ${100 - amber}%, var(--dl-amber) ${amber}%)` } as React.CSSProperties;
+  const paperStyle = { '--dl-backlight-level': amber + '%' } as React.CSSProperties;
 
   useEffect(() => {
     if (view.reducedMotion) refreshAnimation.current?.cancel();
@@ -315,57 +319,71 @@ export function DaylightEinkWorkspace(props: DaylightEinkWorkspaceProps = {}): R
     <Rail route={route} navigate={setRoute} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
     <main className="dl-stage" data-eu-id="eu_L1_dl_stage" id="dl-stage" ref={view.stage}
       data-layout={view.layout} data-route={route} tabIndex={-1} aria-labelledby="dl-workspace-title">
-      <header className="dl-topbar" data-eu-id="eu_L2_dl_topbar">
-        <div className="dl-heading"><h1 id="dl-workspace-title">{view.narrative('workspace_title')}</h1>
-          <p>{view.narrative('study_summary')}</p></div>
-        <div className="dl-backlight" data-eu-id="eu_L3_dl_backlight">
-          <label htmlFor="dl-amber-range">Amber Backlight <output htmlFor="dl-amber-range">{amber}%</output></label>
-          <input id="dl-amber-range" type="range" min="0" max="100" step="1" value={amber}
-            aria-valuetext={amber + '% amber'} onChange={(event) => setAmber(event.currentTarget.valueAsNumber)} />
-          <button type="button" id="dl-refresh" onClick={refresh}>E-Ink Refresh</button>
-        </div>
-        <Appearance view={view} />
-        <button type="button" className="dl-primary" ref={feedback.trigger} id="dl-annotate-trigger"
-          data-eu-id="eu_L3_dl_dialog_trigger" aria-haspopup="dialog" aria-controls="dl-dialog"
-          aria-expanded={feedback.open} onClick={feedback.show}>+ Annotate</button>
-      </header>
-      <section className="dl-reading" data-eu-id="eu_L2_dl_reading" hidden={route !== 'read' && route !== 'focus'}>
-        <article className="dl-reader" data-eu-id="eu_L3_dl_reader_card" data-amber={amber} data-page={page.page}>
-          <div className="dl-folio"><span>Calm computing · Ch. 04</span><span>P. {page.page}</span></div>
-          <div hidden={route === 'focus'}>
-            <h2>{page.heading}</h2><p className="dl-passage">{page.passage}</p>
-            <div className="dl-excerpts" role="group" aria-label="Clip an excerpt">
-              {page.excerpts.map((excerpt, i) => <button type="button" key={excerpt.heading} id={'dl-excerpt-' + (i + 1)}
-                aria-pressed={picked === i} onClick={() => clip(i)} title={'Clip ' + excerpt.heading}>
-                <strong>{excerpt.heading}</strong><span>{excerpt.text}</span>
-                <svg aria-hidden="true" viewBox="0 0 16 20"><path d="M3 2h10v16l-5-4-5 4z" /></svg>
-              </button>)}
+      <div className="dl-content" ref={view.content}>
+        <header className="dl-topbar" data-eu-id="eu_L2_dl_topbar">
+          <div className="dl-heading"><h1 id="dl-workspace-title">{view.narrative('workspace_title')}</h1>
+            <p>{view.narrative('study_summary')}</p></div>
+          <div className="dl-backlight" data-eu-id="eu_L3_dl_backlight">
+            <label htmlFor="dl-amber-range">Amber Backlight <output htmlFor="dl-amber-range">{amber}%</output></label>
+            <input id="dl-amber-range" type="range" min="0" max="100" step="1" value={amber}
+              aria-valuetext={amber + '% amber'} onChange={(event) => setAmber(event.currentTarget.valueAsNumber)} />
+            <button type="button" id="dl-refresh" onClick={refresh}>E-Ink Refresh</button>
+          </div>
+          <div className="dl-top-actions">
+            <div className="dl-filters dl-modes" role="group" aria-label="Reading workspace">
+              <button type="button" aria-pressed={route === 'read'} onClick={() => setRoute('read')}>Reader</button>
+              <button type="button" aria-pressed={route === 'notes'} onClick={() => setRoute('notes')}>Annotations</button>
             </div>
-            <div className="dl-pagination"><button type="button" disabled={pageIndex === 0} onClick={() => turnPage(pageIndex - 1)}>← Previous page</button>
-              <button type="button" disabled={pageIndex === DAYLIGHT_PAGES.length - 1} onClick={() => turnPage(pageIndex + 1)}>Next page →</button></div>
+            <button type="button" className="dl-primary" ref={feedback.trigger} id="dl-annotate-trigger"
+              data-eu-id="eu_L3_dl_dialog_trigger" aria-haspopup="dialog" aria-controls="dl-dialog"
+              aria-expanded={feedback.open} onClick={feedback.show}>+ Annotate</button>
           </div>
-          {route === 'focus' && <h2>Focus session</h2>}
-          <div className="dl-timer"><div><span className="dl-caption">Focus timer</span>
-            <strong role="timer" aria-live="off">{timer.clock}</strong></div>
-            <button type="button" className="dl-primary" id="dl-timer-toggle" aria-pressed={timer.running}
-              onClick={timer.toggle}>{timer.running ? 'Pause sprint' : 'Start sprint'}</button>
+        </header>
+        <section className="dl-reading" data-eu-id="eu_L2_dl_reading" hidden={route !== 'read' && route !== 'focus'}>
+          <article className="dl-reader" data-eu-id="eu_L3_dl_reader_card" data-amber={amber} data-page={page.page}>
+            <div className="dl-folio"><span>Calm computing · Ch. 04</span><span>P. {page.page} / 186</span></div>
+            <div hidden={route === 'focus'}>
+              <h2>{page.heading}</h2><p className="dl-passage">{page.passage}</p>
+              <div className="dl-excerpts" role="group" aria-label="Clip an excerpt">
+                {page.excerpts.map((excerpt, i) => <button type="button" key={excerpt.heading} id={'dl-excerpt-' + (i + 1)}
+                  aria-pressed={picked === i} onClick={() => clip(i)} title={'Clip ' + excerpt.heading}>
+                  <strong>0{i + 1} · {excerpt.heading}</strong><span>{excerpt.text}</span>
+                </button>)}
+              </div>
+            </div>
+            {route === 'focus' && <h2>Focus session</h2>}
+            <div className="dl-timer"><div><span className="dl-caption">Focus timer</span>
+              <strong role="timer" aria-live="off">{timer.clock}</strong></div>
+              <div>
+                <button type="button" className="dl-primary" id="dl-timer-toggle" aria-pressed={timer.running}
+                  onClick={timer.toggle}>{timer.running ? 'Pause Sprint' : 'Start Sprint'}</button>
+                {route === 'read' && <>
+                  {pageIndex > 0 && <button type="button" onClick={() => turnPage(pageIndex - 1)}>← Previous Page</button>}
+                  <button type="button" disabled={pageIndex === DAYLIGHT_PAGES.length - 1}
+                    onClick={() => turnPage(pageIndex + 1)}>Next Page →</button>
+                </>}
+              </div>
+            </div>
+          </article>
+        </section>
+        <section className="dl-analytics" data-eu-id="eu_L2_dl_analytics" aria-label="Reading analytics" hidden={route === 'notes'}>
+          <ReadingCharts reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
+        </section>
+        <section className="dl-ledger" data-eu-id="eu_L2_dl_ledger" hidden={route === 'focus' || route === 'log'}>
+          <div className="dl-card-head">
+            <div className="dl-filters" role="group" aria-label="Ledger category"><h2>Paper Study Ledger</h2>
+            {(['All', ...DAYLIGHT_CATEGORIES] as const).map((c) => <button type="button" key={c} data-filter={c}
+              aria-pressed={c === filter} onClick={() => setFilter(c)}>{c}</button>)}</div>
+            <button type="button" onClick={exportLedger}>Export Notes .CSV</button>
           </div>
-        </article>
-      </section>
-      <section className="dl-analytics" data-eu-id="eu_L2_dl_analytics" aria-label="Reading analytics" hidden={route === 'notes'}>
-        <ReadingCharts reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
-      </section>
-      <section className="dl-ledger" data-eu-id="eu_L2_dl_ledger" hidden={route === 'focus' || route === 'log'}>
-        <div className="dl-card-head"><h2>Paper Study Ledger</h2><button type="button" onClick={exportLedger}>Export notes CSV</button></div>
-        <div className="dl-filters" role="group" aria-label="Ledger category">
-          {(['All', ...DAYLIGHT_CATEGORIES] as const).map((c) => <button type="button" key={c} data-filter={c}
-            aria-pressed={c === filter} onClick={() => setFilter(c)}>{c}</button>)}</div>
-        <ul className="dl-entries" data-eu-id="eu_L3_dl_ledger_entries" data-filter={filter}>
-          {visible.map((entry) => <li key={entry.id}><div><span>{entry.category}</span><span>{entry.status}</span></div>
-            <h3>{entry.title}</h3>{entry.quote && <blockquote>{entry.quote}</blockquote>}<p>{entry.source}</p></li>)}
-          {!visible.length && <li>No entries in this category.</li>}
-        </ul>
-      </section>
+          <ul className="dl-entries" data-eu-id="eu_L3_dl_ledger_entries" data-filter={filter}>
+            {visible.map((entry) => <li key={entry.id}><div><span>{entry.category}</span><span>{entry.status}</span></div>
+              <h3>{entry.title}</h3>{entry.quote && <blockquote>{entry.quote}</blockquote>}<p>{entry.source}</p></li>)}
+            {!visible.length && <li>No entries in this category.</li>}
+          </ul>
+        </section>
+      </div>
+      <footer className="dl-page-footer"><Appearance view={view} /></footer>
     </main>
     <Editor feedback={feedback} title="Clip paper annotation" submit={submit}>
       <label>Note headline<input name="title" data-initial-focus required pattern={'.*\\S.*'} maxLength={160} /></label>
