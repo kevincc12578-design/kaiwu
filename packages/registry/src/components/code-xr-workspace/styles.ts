@@ -100,7 +100,7 @@ ${buildCodeXrThemeCss()}
     --kw-dock-w-expanded: var(--cx-dock-width);
     --kw-dock-w-collapsed: 66px;
     --kw-dock-radius: var(--cx-radius-panel);
-    --kw-dock-dur: 480ms;
+    --kw-dock-dur: 190ms;
     --kw-dock-border: #fff2df70;
     --kw-dock-hover-bg: #fff5ef24;
     --kw-dock-active-bg: #fffaf5;
@@ -312,8 +312,6 @@ ${buildCodeXrThemeCss()}
     background-color: var(--cx-glass-face);
     background-image: linear-gradient(145deg, #fff5ed21, transparent 52%, #d58e5d0c);
     box-shadow: inset 0 1px 0 #fff7ed52, var(--cx-shadow);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
   }
   html[data-theme="dark"] .cx-card { border-color: var(--cx-border); box-shadow: inset 0 1px 0 #fff1, var(--cx-shadow); }
   .cx-card h2 { font-size: 18px; line-height: 1.22; letter-spacing: -.015em; }
@@ -500,7 +498,7 @@ ${buildCodeXrThemeCss()}
   }
   .cx-reel { display: inline-flex; align-items: baseline; }
   .cx-reel-slot { display: inline-block; height: 1lh; overflow: hidden; vertical-align: bottom; }
-  .cx-reel-wheel { display: block; transform: translateY(-2lh); animation: cx-roll 620ms var(--cx-ease) backwards; }
+  .cx-reel-wheel { display: block; transform: translateY(-2lh); animation: cx-roll 280ms var(--cx-ease) backwards; }
   .cx-reel-wheel > span { display: block; height: 1lh; }
   @keyframes cx-roll {
     from { transform: translateY(0); }
