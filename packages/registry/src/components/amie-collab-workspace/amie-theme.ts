@@ -9,16 +9,16 @@ export const AMIE_PALETTES = {
   'coral-paper': {
     label: 'Coral paper',
     light: {
-      '--am-bg': '#fff5ee',
-      '--am-surface': '#fffdf9',
-      '--am-inset': '#fff9f3',
-      '--am-tint': '#ffe4dc',
-      '--am-line': '#e6ccc3',
-      '--am-ink': '#33212a',
-      '--am-muted': '#674b51',
-      '--am-primary': '#be123c',
+      '--am-bg': '#fcfcfd',
+      '--am-surface': '#fcfcfd',
+      '--am-inset': '#f3f4f8',
+      '--am-tint': '#f3f4f8',
+      '--am-line': '#e4e6ef',
+      '--am-ink': '#111827',
+      '--am-muted': '#5b6375',
+      '--am-primary': '#d92c51',
       '--am-on-primary': '#ffffff',
-      '--am-accent': '#99233c',
+      '--am-accent': '#ab2441',
       '--am-positive': '#285944',
       '--am-secondary': '#4a4788',
     },
@@ -102,14 +102,14 @@ export const AMIE_PALETTES = {
 } as const;
 
 const staticTokens = {
-  '--am-font-sans': '"Inter", "Segoe UI", system-ui, sans-serif',
-  '--am-font-display': '"Bricolage Grotesque", "Trebuchet MS", sans-serif',
-  '--am-font-mono': '"IBM Plex Mono", Consolas, monospace',
-  '--am-radius': '18px',
+  '--am-font-sans': '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  '--am-font-display': 'var(--am-font-sans)',
+  '--am-font-mono': 'ui-monospace, Consolas, monospace',
+  '--am-radius': '16px',
   '--am-gap': '16px',
-  '--am-rail': '62px',
+  '--am-rail': '76px',
   '--am-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
-  '--am-duration': '180ms',
+  '--am-duration': '200ms',
 } as const;
 const defaultPalette = AMIE_PALETTES['coral-paper'];
 export const AMIE_TOKENS_REQUIRED = [...Object.keys(defaultPalette.light), ...Object.keys(staticTokens)];

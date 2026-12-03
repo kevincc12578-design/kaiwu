@@ -68,7 +68,7 @@ function useWorkspace(props: AmieCollabWorkspaceProps) {
     const before = firstRects.current;
     firstRects.current = null;
     if (reducedMotion) cancelFlipAnimations(element);
-    else if (element && before) playFlipFromRects(element, before, { durationMs: 460, easingCssVar: '--am-ease', reducedMotion });
+    else if (element && before) playFlipFromRects(element, before, { durationMs: 200, easingCssVar: '--am-ease', reducedMotion });
   }, [theme, palette, layout, reducedMotion]);
 
   useEffect(() => {
@@ -94,9 +94,9 @@ function Rail({ route, navigate, reducedMotion, lowGpu }: {
   return <RefractiveGlassDock className="am-rail" mode="icon-rail" euId="eu_L1_am_nav" navEuId="eu_L2_am_route_dock"
     ariaLabel="Amie views" activeRouteId={route} reducedMotion={reducedMotion} lowGpu={lowGpu}
     physics={{ radiusPx: 74, maxScale: 1.26 }}
-    brandSlot={<span className="am-brand" aria-label="Amie">a</span>}
-    groups={[{ id: 'views', euId: 'eu_L3_am_route_group', items: AMIE_ROUTES.map(({ id, label, path }) => ({
-      id, label, euId: 'eu_L4_am_route_' + id, icon: <Glyph path={path} />,
+    brandSlot={<span className="am-brand" aria-label="Amie">A</span>}
+    groups={[{ id: 'views', euId: 'eu_L3_am_route_group', items: AMIE_ROUTES.map(({ id, label, railLabel }) => ({
+      id, label, euId: 'eu_L4_am_route_' + id, icon: railLabel,
     })) }]}
     onSelectRoute={(id) => {
       const next = AMIE_ROUTES.find((item) => item.id === id);
@@ -106,7 +106,7 @@ function Rail({ route, navigate, reducedMotion, lowGpu }: {
 
 const layoutIcons = ['M3 4h18v16H3zM13 4v16', 'M3 4h18v16H3zM3 10h18', 'M3 4h7v6H3zM14 4h7v6h-7zM3 14h7v6H3zM14 14h7v6h-7z'];
 function Appearance({ view }: { view: ReturnType<typeof useWorkspace> }) {
-  return <div className="am-appearance">
+  return <footer className="am-appearance" aria-label="Appearance">
     <div role="group" aria-label="Workspace layout" className="am-layouts">
       {AMIE_LAYOUTS.map((id, i) => <button type="button" key={id} data-layout-choice={id}
         aria-pressed={id === view.layout} aria-label={id + ' layout'} title={id + ' layout'}
@@ -123,7 +123,7 @@ function Appearance({ view }: { view: ReturnType<typeof useWorkspace> }) {
       <Glyph path={view.theme === 'light' ? 'M20 14a8 8 0 0 1-10-10 9 9 0 1 0 10 10Z' :
         'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0-5v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2'} />
     </button>
-  </div>;
+  </footer>;
 }
 
 function useFeedback() {
@@ -182,18 +182,15 @@ function Transcript({ active, advance, schedule }: {
 }) {
   const timestamp = AMIE_TRANSCRIPT[active]!.time;
   return <article className="am-transcript am-card" data-eu-id="eu_L3_am_transcript_card">
-    <div className="am-card-head"><span className="am-caption">AI meeting notes</span><span className="am-runtime">47 sec</span></div>
-    <h2>Weekly Design Sync</h2>
-    <div className="am-tape" aria-hidden="true">
-      {AMIE_TRANSCRIPT.map((line, i) => <span key={line.time} data-current={active === i}>{line.time}</span>)}
+    <div className="am-card-head"><h2>Weekly Design Sync — AI Transcript</h2>
+      <button type="button" onClick={advance}>Advance Highlight</button>
     </div>
     <div className="am-transcript-lines" data-eu-id="eu_L4_am_transcript_lines" data-timestamp={timestamp} role="group" aria-label="Meeting transcript">
       {AMIE_TRANSCRIPT.map((line, i) => <button key={line.time} type="button" id={'am-line-' + line.time.replace(':', '')}
         className="am-line" data-time={line.time} aria-pressed={active === i} onClick={() => schedule(i)}>
-        <time>{line.time}</time><span>{line.quote}</span><span className="am-line-add" aria-label="Add to schedule">+</span>
+        <time>{line.time}</time><span>{line.quote}</span><span className="am-line-add">+ Add Block</span>
       </button>)}
     </div>
-    <button type="button" className="am-advance" onClick={advance}>Advance Highlight <span aria-hidden="true">→</span></button>
   </article>;
 }
 
@@ -217,7 +214,7 @@ export function AmieCollabWorkspace(props: AmieCollabWorkspaceProps = {}): React
   const [filter, setFilter] = useState<BlockCategory | 'All'>('All');
   const [highlight, setHighlight] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [reply, setReply] = useState('Summarize your focus time or reserve a Friday block.');
+  const [reply, setReply] = useState('Ready to organize your 47-second call notes into Week 47 schedule blocks.');
   const visible = blocks.filter((block) => filter === 'All' || block.category === filter);
   const hours = blocks.reduce((sum, block) => sum + block.hours, 0);
 
@@ -266,56 +263,72 @@ export function AmieCollabWorkspace(props: AmieCollabWorkspaceProps = {}): React
       <header className="am-topbar" data-eu-id="eu_L2_am_topbar">
         <div className="am-heading"><h1 id="am-workspace-title">{view.narrative('workspace_title')}</h1>
           <p>{view.narrative('sync_summary')}</p></div>
-        <Appearance view={view} />
-        <button type="button" className="am-primary" ref={feedback.trigger} id="am-new-block-trigger"
-          data-eu-id="eu_L3_am_dialog_trigger" aria-haspopup="dialog" aria-controls="am-dialog"
-          aria-expanded={feedback.open} onClick={feedback.show}>+ New block</button>
+        <nav className="am-routes" aria-label="Planner views">
+          {AMIE_ROUTES.filter(({ id }) => id !== 'faq').map(({ id, label }) =>
+            <button type="button" key={id} aria-current={route === id ? 'page' : undefined} onClick={() => setRoute(id)}>{label}</button>)}
+        </nav>
+        <div className="am-top-actions">
+          <button type="button" aria-expanded={expanded && (route === 'notes' || route === 'week')} aria-controls="am-prompts" onClick={() => {
+            if (route !== 'notes' && route !== 'week') setRoute('notes');
+            setExpanded(true);
+          }}>Ask Amie</button>
+          <button type="button" className="am-primary" ref={feedback.trigger} id="am-new-block-trigger"
+            data-eu-id="eu_L3_am_dialog_trigger" aria-haspopup="dialog" aria-controls="am-dialog"
+            aria-expanded={feedback.open} onClick={feedback.show}>+ New Block</button>
+        </div>
       </header>
+      <div className="am-hero" hidden={route !== 'notes'}>
+        <span className="am-runtime">WITHIN 47 SECONDS</span>
+        <h2>Turn every voice sync into joyful, scheduled momentum.</h2>
+      </div>
       <section className="am-notes" data-eu-id="eu_L2_am_notes" aria-label="Meeting notes" hidden={route !== 'notes'}>
         <Transcript active={highlight} advance={() => setHighlight((i) => (i + 1) % AMIE_TRANSCRIPT.length)} schedule={scheduleLine} />
       </section>
       <aside className="am-assistant" data-eu-id="eu_L2_am_assistant" hidden={route !== 'notes' && route !== 'week'}>
         <div className="am-card am-capsule" data-eu-id="eu_L3_am_ask_capsule" data-expanded={expanded}>
-          <svg className="am-capsule-mark" viewBox="0 0 70 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path d="M12 36C1 27 8 11 20 12c7 0 12 10 16 15s12 12 20 6c9-7 5-21-5-23-8-2-14 7-20 14S18 40 12 36Z" />
-            <path d="m58 3 1.8 4.8L65 10l-5.2 1.8L58 17l-2-5.2-4.8-1.8L56 7.8Z" fill="currentColor" stroke="none" />
-          </svg>
-          <h2>Ask Amie Capsule</h2><p aria-live="polite">{reply}</p>
-          <button type="button" className="am-capsule-toggle" id="am-ask-toggle" aria-expanded={expanded}
-            aria-controls="am-prompts" onClick={() => setExpanded(!expanded)}>{expanded ? 'Collapse' : 'Expand'} <span aria-hidden="true">{expanded ? '−' : '+'}</span></button>
-          <div id="am-prompts" className="am-prompts" hidden={!expanded}>
-            <button type="button" onClick={() => {
-              const focus = blocks.filter((b) => b.category === 'Focus');
-              const total = focus.reduce((sum, block) => sum + block.hours, 0);
-              setReply(`${total}h of Focus across ${focus.length} ${focus.length === 1 ? 'block' : 'blocks'} this week.`);
-            }}>Summarize Focus</button>
-            <button type="button" onClick={() => {
-              addBlock({ title: 'Friday deep work', day: 'Fri 28', category: 'Deep Work', hours: 2 });
-              setReply('Friday deep work is on your calendar for 2h.');
-            }}>Book Friday 2h</button>
+          <div className="am-card-head"><span className="am-ask-dot" aria-hidden="true" /><h2>Ask Amie Capsule</h2>
+            <button type="button" id="am-ask-toggle" aria-expanded={expanded}
+              aria-controls="am-prompts" onClick={() => setExpanded(!expanded)}>{expanded ? 'Collapse' : 'Expand'}</button></div>
+          <div className="am-reply"><p aria-live="polite">{reply}</p>
+            <div id="am-prompts" className="am-prompts" hidden={!expanded}>
+              <button type="button" onClick={() => {
+                const focus = blocks.filter((block) => block.category === 'Focus');
+                const total = focus.reduce((sum, block) => sum + block.hours, 0);
+                setReply(`${total}h of Focus across ${focus.length} ${focus.length === 1 ? 'block' : 'blocks'} this week.`);
+              }}>Summarize Focus</button>
+              <button type="button" onClick={() => {
+                addBlock({ title: 'Friday deep work', day: 'Fri 28', category: 'Deep Work', hours: 2 });
+                setReply('Friday deep work is on your calendar for 2h.');
+              }}>Book Friday 2h</button>
+            </div>
           </div>
+          <div className="am-marquee" aria-hidden="true">LINEAR · VERCEL · RAYCAST · STRIPE · FIGMA · LOOM ·</div>
         </div>
       </aside>
       <section className="am-card am-schedule" data-eu-id="eu_L2_am_schedule" aria-label="Week 47 schedule" hidden={route !== 'notes' && route !== 'week'}>
-        <div className="am-schedule-intro"><div><span className="am-caption">24–28 November</span>
-          <h2>Week 47 Schedule Matrix</h2><p>{blocks.length} scheduled blocks</p></div>
-          <div className="am-reel"><ExactGlyphReel euId="eu_L3_am_hours_reel" value={hours + 'h'} label="Committed"
-            compact showControls={false} fontSizePx={34} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} /></div>
-        </div>
+        <div className="am-reel"><ExactGlyphReel euId="eu_L3_am_hours_reel" value={hours + 'h'} label="Committed hours"
+          compact showControls={false} fontSizePx={24} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} /></div>
         <div className="am-toolbar" data-eu-id="eu_L3_am_filter_export">
-          <div role="group" aria-label="Schedule category" className="am-filters">
-            {(['All', ...AMIE_CATEGORIES] as const).map((item) => <button key={item} type="button"
-              id={'am-filter-' + item.toLowerCase().replaceAll(' ', '-')} aria-pressed={item === filter}
-              onClick={() => setFilter(item)}>{item}</button>)}
-          </div><button type="button" onClick={exportWeek}>Export CSV</button>
+          <div className="am-schedule-filters"><h2>Week 47 Schedule Matrix</h2>
+            <div role="group" aria-label="Schedule category" className="am-filters">
+              {(['All', ...AMIE_CATEGORIES] as const).map((item) => <button key={item} type="button"
+                id={'am-filter-' + item.toLowerCase().replaceAll(' ', '-')} aria-pressed={item === filter}
+                onClick={() => setFilter(item)}>{item}</button>)}
+            </div>
+          </div>
+          <button type="button" onClick={exportWeek}>Export Schedule CSV</button>
         </div>
         <ul className="am-blocks" data-eu-id="eu_L3_am_schedule_cards" data-filter={filter}>
           {visible.map((block) => <li key={block.id} data-category={block.category}>
-            <span className="am-block-day">{block.day}</span><h3>{block.title}</h3>
-            <div className="am-block-meta"><span>{block.category}</span><strong>{block.hours}h</strong></div>
+            <span className="am-block-day">{block.day} · {block.category}</span><h3>{block.title}</h3>
+            <span className="am-block-meta">{block.hours}h committed</span>
           </li>)}
           {visible.length === 0 && <li>No blocks in this category.</li>}
         </ul>
+        <details className="am-schedule-faq" open>
+          <summary>Day 1–7 Onboarding Rhythm · How Ask Amie adapts to calendar velocity</summary>
+          <p>Select a timestamp to add its action and owner’s time estimate to the schedule, or create a block manually.</p>
+        </details>
       </section>
       <div className="am-guide-wrap" hidden={route !== 'onboarding'}><Onboarding /></div>
       {route === 'faq' && <article className="am-card am-guide"><h2>Frequently asked questions</h2>
@@ -324,6 +337,7 @@ export function AmieCollabWorkspace(props: AmieCollabWorkspaceProps = {}): React
         <details><summary>How are committed hours calculated?</summary><p>Committed hours include every block scheduled in Week 47.</p></details>
       </article>}
     </main>
+    <Appearance view={view} />
     <Editor feedback={feedback} title="Schedule new block" submit={submit}>
       <label>Block title<input name="title" data-initial-focus required pattern={'.*\\S.*'} maxLength={160} /></label>
       <div className="am-form-row"><label>Day<select name="day">{AMIE_DAYS.map((d) => <option key={d}>{d}</option>)}</select></label>
