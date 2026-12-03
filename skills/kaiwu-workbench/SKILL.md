@@ -14,7 +14,7 @@ description: >-
 
 | 版本 | 路径 | 端口与用途 |
 | --- | --- | --- |
-| **开物 v3.6（现行主力）** | `D:\orca库\开物v3.6` | 控制域 `4360`，预览沙箱 `4361`。五域 `uiux` / `web` / `3d` / `kit` / `visual` 共 20 条规则。隔离 Node/Chromium 验证并在写域外签发 Ed25519 Witness。 |
+| **开物 v3.6（现行主力）** | `D:\orca库\开物v3.6` | 控制域 `4360`，预览沙箱 `4361`。五域 `uiux` / `web` / `3d` / `kit` / `visual` 共 20 条规则。原生 CDP 驱动隔离 Chromium 取证，在写域外签发 Ed25519 Witness。 |
 | **开物 v3.5（只读历史仓）** | `D:\orca库\开物v3.5\开物v3.5` | 历史控制域 `4350`，预览 `4351`。用于历史实现与实拍对照，严禁修改。 |
 | **开物 v3.4 / v3.3（只读参考仓）** | `D:\gemini库\开物v3.3` | 历史工作台 `4340`。用于参考解析器、静图、录屏和历史案例，严禁修改。 |
 
@@ -30,9 +30,15 @@ description: >-
 
 规则、工具字段、组件 ID 和只读旧仓案例见 [CLI 与规则速查](references/cli-and-rules.md)。
 
+## 原生 Rust 引擎
+
+`rust/` 的 8 个 crate 为 `kaiwu-contracts`、`kaiwu-fonts`、`kaiwu-preview`、`kaiwu-kernel`、`kaiwu-compiler`、`kaiwu-verifier`、`kaiwu-server`、`kaiwu-cli`。工作台与 MCP 使用同一个原生二进制 `rust/bin/kaiwu.exe`。`kaiwu mcp` 默认将同配置会话经轻量 Stdio 代理多路复用到一个共享的 `kaiwu daemon`，消除多会话重复启动 Node/tsx/esbuild 带来的虚拟内存膨胀。证伪器通过原生 CDP 驱动隔离 Chromium，采集 DOM、布局、交互回放和截图。
+
+用 `pnpm build` 构建前端，`pnpm build:rust` 生成二进制，再用 `pnpm workbench` 启动工作台。原生 Workspace 测试用 `pnpm test:rust`，32 套旗舰语义审计用 `kaiwu audit-semantics`。直接执行子命令时使用仓库内二进制路径，或将 `rust/bin` 加入 PATH。
+
 ## 工程铁律
 
-1. **先建契约树后写视觉。** `EUContractGraph` 保持 L0–L5 逐级连续、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。`pnpm check:arch` 执行 19 项架构守卫，要求 32 套模板的 EU 展示名中 `eu_L*_` 裸 ID 为 0。
+1. **先建契约树后写视觉。** `EUContractGraph` 保持 L0–L5 逐级连续、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。`pnpm check:arch` 执行 20 项架构检查，覆盖 Rust Workspace 与静态资产，并核对 32 套模板的 EU 展示名中 `eu_L*_` 裸 ID 为 0。
 2. **局部 CSS 和可回滚的锁区保护。** 固定五层 `@layer reset, tokens, base-layout, patch-eu, locked-eu-guard`。为开放 EU 提交 `stylePatches`，由 AST 审计生成 `@scope ([data-eu-id="…"]) to ([data-eu-mutable="LOCKED"])`。用 1440 / 768 / 390 三断点真机对比锁区几何，有漂移即拒绝落盘。三轮失败或连续两轮同签名触发熔断并保留最后通过的修订。
 3. **复用独立引擎。** 主题、布局、组件参数、预算级别进入契约或 registry 元数据。两条导出轨道复用同一份语义与行为声明。编译器及引擎内禁止按旗舰 ID 开特判。
 4. **一画布一 WebGL2 Context。** Stage 0 `shader_single_pass` 用全屏大三角形和透明视窗，Stage 1 `instanced_mesh` 合批实例化网格。按 `spatialBudgetsByTier` 验证预算、代理投影、隐藏停绘和资源回收。Context 丢失或 Low GPU 时在 `<20ms` 切换 SVG，减弱动效时定格逐像素画面。

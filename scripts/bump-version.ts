@@ -6,8 +6,13 @@ import { stageAtomicFile, writeAtomicFile } from './atomic-file.js';
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const protocolFile = 'packages/core-contracts/src/protocol.ts';
 const skillFile = 'skills/kaiwu-workbench/SKILL.md';
+const cargoWorkspaceFile = 'rust/Cargo.toml';
+const rustProtocolFile = 'rust/crates/kaiwu-contracts/src/protocol.rs';
 const protocolMarker = /^(export const KAIWU_VERSION = ')([^'\r\n]*)';[\t ]*\r?$/m;
 const skillMarker = /^(\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n<!-- kaiwu-version: )([^\s]*)(?: -->)(?=\r?\n|$)/;
+// Stop at the next TOML table so only the inherited workspace package version is changed.
+const cargoWorkspaceMarker = /^(\uFEFF?[\t ]*\[[\t ]*workspace\.package[\t ]*\][\t ]*(?:#[^\r\n]*)?\r?\n(?:(?!^[\t ]*\[)[^\r\n]*\r?\n)*?[\t ]*version[\t ]*=[\t ]*")([^"\r\n]*)"[\t ]*(?:#[^\r\n]*)?\r?$/m;
+const rustProtocolMarker = /^([\t ]*pub const KAIWU_VERSION: &str = ")([^"\r\n]*)";[\t ]*(?:\/\/[^\r\n]*)?\r?$/m;
 
 interface VersionSpan {
   version: string;
@@ -26,7 +31,9 @@ function workspacePackageFiles(repoRoot: string) {
       if (statSync(path.join(repoRoot, manifest), { throwIfNoEntry: false })) files.push(manifest);
     }
   }
-  return ['package.json', ...files.sort(), protocolFile, skillFile];
+  const rustFiles = [cargoWorkspaceFile, rustProtocolFile]
+    .filter((file) => statSync(path.join(repoRoot, file), { throwIfNoEntry: false }));
+  return ['package.json', ...files.sort(), protocolFile, skillFile, ...rustFiles];
 }
 
 function packageVersionSpan(source: string): VersionSpan | null {
@@ -57,7 +64,13 @@ function packageVersionSpan(source: string): VersionSpan | null {
 
 function versionSpan(file: string, source: string): VersionSpan | null {
   if (file.endsWith('package.json')) return packageVersionSpan(source);
-  const match = (file === protocolFile ? protocolMarker : skillMarker).exec(source);
+  const markers: Record<string, RegExp> = {
+    [protocolFile]: protocolMarker,
+    [skillFile]: skillMarker,
+    [cargoWorkspaceFile]: cargoWorkspaceMarker,
+    [rustProtocolFile]: rustProtocolMarker,
+  };
+  const match = markers[file]?.exec(source);
   if (!match) return null;
   const version = match[2]!;
   const start = match.index + match[1]!.length;

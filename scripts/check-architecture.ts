@@ -170,10 +170,40 @@ function checkFlagshipSemantics() {
   console.log(`[PASS] All ${strictCount} v36-dual flagships scored 100/100 for semantic health`);
 }
 
+async function checkRustWorkspaceAndAssets() {
+  const rustRoot = path.join(repoRoot, 'rust');
+  const manifest = await readFile(path.join(rustRoot, 'Cargo.toml'), 'utf8');
+  const workspace = /^\uFEFF?[\t ]*\[[\t ]*workspace[\t ]*\][\t ]*\r?\n((?:(?!^[\t ]*\[)[\s\S])*)/m
+    .exec(manifest.replace(/#[^\r\n]*/g, ''))?.[1];
+  const members = /^[\t ]*members[\t ]*=[\t ]*\[([^\]]*)\]/m.exec(workspace ?? '')?.[1];
+  assert.ok(members, 'rust/Cargo.toml is missing [workspace] members');
+  const expectedMembers = [
+    'kaiwu-cli', 'kaiwu-compiler', 'kaiwu-contracts', 'kaiwu-fonts',
+    'kaiwu-kernel', 'kaiwu-preview', 'kaiwu-server', 'kaiwu-verifier',
+  ].map((crate) => `crates/${crate}`);
+  const declaredMembers = members.trim().replace(/,$/, '').split(',').map((entry) => {
+    const member = /^(['"])([^'"]+)\1$/.exec(entry.trim());
+    assert.ok(member, `Invalid Rust workspace member: ${entry.trim()}`);
+    return member[2];
+  });
+  assert.deepEqual(declaredMembers.sort(), expectedMembers, 'Rust workspace members differ');
+  for (const member of expectedMembers) {
+    assert.ok((await stat(path.join(rustRoot, member))).isDirectory(), `Rust crate directory missing: ${member}`);
+  }
+
+  const catalog = JSON.parse(await readFile(path.join(rustRoot, 'assets', 'registry-catalog.json'), 'utf8'));
+  for (const [field, expected] of Object.entries({ componentCount: 51, recipeCount: 2, shellStyleCount: 32 })) {
+    assert.equal(catalog[field], expected, `Rust registry catalog ${field} differs`);
+  }
+  const probe = await readFile(path.join(rustRoot, 'assets', 'browser-probe.js'), 'utf8');
+  assert.ok(probe.trim(), 'rust/assets/browser-probe.js is empty');
+  console.log('[PASS] Rust 8-crate workspace and static assets (51 components, 32 shells, probe) verified');
+}
+
 for (const check of [
   checkManifest, checkTemplateEuLevels, checkTemplateEuDisplayNames, checkRegistryConsumers, checkModuleSizes,
   checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
-  checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics,
+  checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics, checkRustWorkspaceAndAssets,
 ]) {
   try {
     await check();
