@@ -67,7 +67,7 @@ function useDisplay(props: FluxbeamKinetixWorkspaceProps) {
   useDocumentLayout(() => {
     const element = stage.current;
     if (element && firstRects.current) {
-      playFlipFromRects(element, firstRects.current, { durationMs: 460, easingCssVar: '--fb-ease', reducedMotion: reduced });
+      playFlipFromRects(element, firstRects.current, { durationMs: 200, easingCssVar: '--fb-ease', reducedMotion: reduced });
     }
     firstRects.current = null;
     return () => cancelFlipAnimations(element);
@@ -139,12 +139,13 @@ function Icon({ name }: { name: keyof typeof glyphs }) {
     strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[name]}/></svg>;
 }
 
-function Optics({ host, peer, packet, reduced, title }: { host: HostId; peer: DeviceId; packet: number; reduced: boolean; title: string }) {
+function Optics({ host, peer, packet, reduced, label }: { host: HostId; peer: DeviceId; packet: number; reduced: boolean; label: string }) {
   const id = useId(), beam = id + '-beam', glow = id + '-glow';
   return <section className="fb-optics" data-eu-id="eu_L2_fb_optics_hero" data-host={host} data-peer={peer}
     aria-labelledby="fb-workspace-title">
-    <div className="fb-optics-heading"><div><small>局域网光路</small><h1 id="fb-workspace-title">{title}</h1></div>
-      <span className="fb-state"><i data-online={DEVICES[peer].paired}/>{DEVICES[peer].paired ? '已配对' : '离线设备'}</span></div>
+    <div className="fb-optics-heading"><small>{label}</small><h1 id="fb-workspace-title">{DEVICES[peer].name}</h1>
+      <div className="fb-peer-meta"><span>{DEVICES[peer].system}</span>
+        <span className="fb-state"><i data-online={DEVICES[peer].paired}/>{DEVICES[peer].paired ? '已配对' : '离线设备'}</span></div></div>
     <figure><svg viewBox="0 0 564 146" role="img" aria-label={DEVICES[host].name + ' 到 ' + DEVICES[peer].name + ' 的光学耦合路径'}>
       <defs>
         <linearGradient id={beam}><stop stopColor="var(--fb-beam)" stopOpacity=".38"/><stop offset=".22" stopColor="var(--fb-beam)"/>
@@ -398,21 +399,20 @@ export function FluxbeamKinetixWorkspace(props: FluxbeamKinetixWorkspaceProps = 
   return <div lang="zh-CN" className="fb-surface" data-eu-id={props.euId ?? 'eu_L0_fb_workspace'} data-reduced-motion={display.reduced} data-low-gpu={Boolean(props.lowGpu)}>
     <a className="fb-skip" href="#fb-stage">跳到当前会话</a>
     <header className="fb-topbar" data-eu-id="eu_L1_fb_topbar"><div className="fb-rail">
-      <div className="fb-brand"><svg viewBox="0 0 32 34" aria-hidden="true" fill="currentColor"><path d="m6 5 23-3-3 6-14 3-3 5 12-2-3 6-13 3-4 8-2-3Z"/></svg><b>FluxBeam</b></div>
+      <div className="fb-brand"><span className="fb-mark" aria-hidden="true"><i/><i/><i/></span><b>FluxBeam</b></div>
       <SlidingSegmentedControl euId="eu_L2_fb_views" className="fb-views" options={VIEWS} value={view} onChange={setView}
         ariaLabel="会话视图" reducedMotion={display.reduced}/>
       <div className="fb-host" data-eu-id="eu_L2_fb_host" role="group" aria-label="本机视角">{(['pc','phone'] as const).map((id) =>
-        <button id={'fb-host-'+id} type="button" key={id} aria-pressed={id===host} onClick={() => switchHost(id)}>
-          <Icon name={DEVICES[id].icon}/>{id==='pc'?'电脑视角':'手机视角'}</button>)}</div>
-      <Appearance display={display}/>
+        <button id={'fb-host-'+id} type="button" key={id} aria-pressed={id===host} onClick={() => switchHost(id)}
+          title={id==='pc'?'电脑视角':'手机视角'} aria-label={id==='pc'?'电脑视角':'手机视角'}>
+          <Icon name={DEVICES[id].icon}/>{id===host && (id==='pc'?'电脑视角':'手机视角')}</button>)}</div>
     </div></header>
     <main ref={display.stage} id="fb-stage" tabIndex={-1} className="fb-stage" data-eu-id="eu_L1_fb_stage" data-layout={display.layout} data-route={peer}>
       <RefractiveGlassDock className="fb-dock" euId="eu_L2_fb_route_dock" groups={groups} activeRouteId={peer} onSelectRoute={chooseDevice}
         brandSlot={<h2>我的设备</h2>} ariaLabel="我的设备" reducedMotion={display.reduced} lowGpu={props.lowGpu}
         footerSlot={<div className="fb-local"><Icon name={DEVICES[host].icon}/><span><small>本机设备</small><b>{DEVICES[host].name}</b></span></div>}/>
-      <Optics host={host} peer={peer} packet={packet} reduced={display.reduced} title={display.narrative('fb.narrative.workspace_title')}/>
-      <section className="fb-chat" data-eu-id="eu_L2_fb_chat_panel" data-view={view} aria-labelledby="fb-conversation">
-        <div className="fb-chat-head"><div><small>{view==='messages'?'设备会话':'设备文件'}</small><h2 id="fb-conversation">{peerDevice.name}</h2></div><span>{peerDevice.system}</span></div>
+      <Optics host={host} peer={peer} packet={packet} reduced={display.reduced} label={view==='messages' ? display.narrative('fb.narrative.workspace_title') : '设备文件'}/>
+      <section className="fb-chat" data-eu-id="eu_L2_fb_chat_panel" data-view={view} aria-labelledby="fb-workspace-title">
         <div role="log" ref={timeline} className="fb-timeline" data-eu-id="eu_L3_fb_timeline" aria-label="消息记录" aria-live="polite"
           data-state={lastSent===pair?'sent':'ready'} hidden={view!=='messages'} tabIndex={0}>
           {entries.map((entry) => 'text' in entry ? <MessageBubble key={entry.id} message={entry} mine={entry.from===host}
@@ -460,5 +460,6 @@ export function FluxbeamKinetixWorkspace(props: FluxbeamKinetixWorkspaceProps = 
         : <p className="fb-empty">当前会话尚无资料链接。</p>}
     </dialog>
     <div className="fb-toast" data-eu-id="eu_L1_fb_toast" role="status" aria-live="polite">{notice}</div>
+    <footer className="fb-footer"><Appearance display={display}/></footer>
   </div>;
 }

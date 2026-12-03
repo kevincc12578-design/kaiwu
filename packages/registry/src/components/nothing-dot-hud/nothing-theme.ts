@@ -7,10 +7,10 @@ export const NOTHING_PALETTES = {
   'nothing-red': {
     id: 'nothing-red', label: 'Nothing red',
     tokens: {
-      '--nd-bg': '#000000', '--nd-panel': '#0d0d0e', '--nd-raised': '#1b1b1d',
-      '--nd-line': '#3a3a3d', '--nd-ink': '#f6f5f4', '--nd-muted': '#bebebd',
+      '--nd-bg': '#000000', '--nd-panel': '#111111', '--nd-raised': '#1b1b1d',
+      '--nd-line': '#262626', '--nd-ink': '#ffffff', '--nd-muted': '#8a8a8f',
       '--nd-accent': '#d71921', '--nd-accent-ink': '#ffffff', '--nd-signal': '#ff9394',
-      '--nd-trace': '#dededf', '--nd-grid': '#29292b', '--nd-shadow': '#080809',
+      '--nd-trace': '#ffffff', '--nd-grid': '#151515', '--nd-shadow': '#080809',
     },
     light: {
       '--nd-bg': '#f3f3f1', '--nd-panel': '#ffffff', '--nd-raised': '#e9e9e6',
@@ -61,12 +61,12 @@ export const NOTHING_THEME_CSS = buildThemeCss({
     selector: `html[data-theme="light"][data-palette="${p.id}"]`, tokens: p.light,
   })),
   staticTokens: {
-    '--nd-font-body': '"Space Mono", Consolas, monospace',
-    '--nd-font-mono': '"IBM Plex Mono", Consolas, monospace',
-    '--nd-gap': '12px',
-    '--nd-gutter': 'clamp(16px, 4vw, 64px)',
-    '--nd-radius': '3px',
-    '--nd-measure': '1320px',
+    '--nd-font-body': 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace',
+    '--nd-font-mono': 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace',
+    '--nd-gap': '14px',
+    '--nd-gutter': 'clamp(10px, 1.25vw, 18px)',
+    '--nd-radius': '16px',
+    '--nd-measure': '1380px',
     '--nd-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
     '--nd-tempo': '180ms',
   },
