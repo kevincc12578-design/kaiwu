@@ -86,7 +86,7 @@
       },
       {
         "id": "eu_L1_ed_topbar",
-        "name": "顶栏视图与流控操作区",
+        "name": "集群标识与实时流控",
         "level": "L1",
         "parentId": "eu_L0_ed_monitor",
         "childrenIds": [
@@ -127,10 +127,11 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Compact single-row command bar (<=64px at 1440x900) uniting model identity, FLIP view tabs, real-time trace search, stream playback controls, and inspector launch.",
+          "intent": "Identify the live swarm and model with pause, anomaly injection, and trace inspection actions.",
           "domainEntities": [
-            "ViewMode",
-            "StreamControl"
+            "ModelIdentity",
+            "StreamControl",
+            "PolicyIncident"
           ],
           "density": "dense_data",
           "visualPriority": "chrome",
@@ -139,7 +140,7 @@
       },
       {
         "id": "eu_L2_ed_brand",
-        "name": "Edith 集群标题与契约态势标识",
+        "name": "实时集群字标与运行指示",
         "level": "L2",
         "parentId": "eu_L1_ed_topbar",
         "childrenIds": [],
@@ -152,9 +153,7 @@
           "ed.clean",
           "ed.accent-text",
           "ed.font-display",
-          "ed.font-mono",
-          "ed.narrative.title",
-          "ed.narrative.subtitle"
+          "ed.font-mono"
         ],
         "epistemic": {
           "origin": "observed",
@@ -176,10 +175,10 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Display contract-driven swarm model title, live stream heartbeat indicator, and multimodal context window subtitle.",
+          "intent": "Display the swarm name, scope, and playback heartbeat.",
           "domainEntities": [
-            "ModelIdentity",
-            "ContextWindow"
+            "SwarmCluster",
+            "StreamControl"
           ],
           "density": "editorial",
           "visualPriority": "primary",
@@ -188,12 +187,12 @@
       },
       {
         "id": "eu_L2_ed_view_tabs",
-        "name": "Hall / Trace / Matrix 三视图 FLIP 导航",
+        "name": "模型标识与上下文窗口",
         "level": "L2",
         "parentId": "eu_L1_ed_topbar",
         "childrenIds": [],
-        "nodeKind": "chrome.nav",
-        "role": "navigation",
+        "nodeKind": "chrome.brand",
+        "role": "group",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -202,7 +201,10 @@
           "ed.accent",
           "ed.accent-ink",
           "ed.radius-pill",
-          "ed.ease"
+          "ed.ease",
+          "ed.violet",
+          "ed.narrative.title",
+          "ed.narrative.subtitle"
         ],
         "epistemic": {
           "origin": "observed",
@@ -224,25 +226,25 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Segmented view switcher triggering WAAPI FLIP layout reflow across Hall overview, Trace causal tree, and Matrix cluster benchmark views.",
+          "intent": "Show the Edith model, its context window, and the current inspector-controlled view.",
           "domainEntities": [
-            "HallView",
-            "TraceView",
-            "MatrixView"
+            "ModelIdentity",
+            "ContextWindow",
+            "ViewMode"
           ],
           "density": "dense_data",
           "visualPriority": "primary",
-          "dataBindingKey": "edith.viewMode"
+          "dataBindingKey": "edith.narrative.model"
         }
       },
       {
         "id": "eu_L2_ed_search",
-        "name": "通道与轨迹实时搜索框",
+        "name": "注入异常轨迹",
         "level": "L2",
         "parentId": "eu_L1_ed_topbar",
         "childrenIds": [],
-        "nodeKind": "chrome.search",
-        "role": "search",
+        "nodeKind": "chrome.action",
+        "role": "button",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -272,13 +274,14 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Real-time text query filter narrowing both classification channels and live trajectory feed rows.",
+          "intent": "Inject a quarantined trace, increment the sabotage channel, and expose the incident to the inspector.",
           "domainEntities": [
-            "SearchQuery"
+            "PolicyIncident",
+            "ClassificationGate"
           ],
           "density": "dense_data",
           "visualPriority": "chrome",
-          "dataBindingKey": "edith.searchQuery"
+          "dataBindingKey": "edith.stream.inject"
         }
       },
       {
@@ -413,13 +416,12 @@
       },
       {
         "id": "eu_L1_ed_stage",
-        "name": "三栏 FLIP 轨迹判别主舞台",
+        "name": "双栏粒子轨迹判别舞台",
         "level": "L1",
         "parentId": "eu_L0_ed_monitor",
         "childrenIds": [
           "eu_L2_ed_channel_panel",
-          "eu_L2_ed_primary_stage",
-          "eu_L2_ed_metrics_dock"
+          "eu_L2_ed_primary_stage"
         ],
         "nodeKind": "workbench.stage",
         "role": "main",
@@ -453,7 +455,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "FLIP-animated multi-panel workspace container coordinating channel gates, causal DAG trajectory stream, and realtime telemetry dock.",
+          "intent": "Render an offline Canvas 2D replay and route particles into eight real-time classification channels.",
           "domainEntities": [
             "SwarmWorkspaceStage"
           ],
@@ -511,7 +513,7 @@
       },
       {
         "id": "eu_L2_ed_channel_filter",
-        "name": "判别状态筛选器（All / Verified / Drift / Blocked）",
+        "name": "全部、异常与干净轨迹筛选",
         "level": "L3",
         "parentId": "eu_L2_ed_channel_panel",
         "childrenIds": [],
@@ -585,7 +587,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Verdict confidence filter toggling visible classification channels and live trajectory rows across All, Verified, Drift, and Blocked states.",
+          "intent": "Show all routes, the two flagged channels, or the clean route and highlight the corresponding paths.",
           "domainEntities": [
             "VerdictFilter"
           ],
@@ -649,11 +651,12 @@
       },
       {
         "id": "eu_L2_ed_primary_stage",
-        "name": "核心轨迹流与因果 DAG 判别主视图",
+        "name": "Canvas 星尘粒子轨迹场",
         "level": "L2",
         "parentId": "eu_L1_ed_stage",
         "childrenIds": [
-          "eu_L2_ed_trace_feed"
+          "eu_L2_ed_trace_feed",
+          "eu_L2_ed_metrics_dock"
         ],
         "nodeKind": "workbench.timeline_board",
         "role": "region",
@@ -691,7 +694,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Primary focal stage rendering the Planner -> Retriever -> Verifier -> Critic causal DAG pipeline (Hall/Trace) and 6-cluster evaluation matrix (Matrix) above the live verdict stream.",
+          "intent": "Align localized replay labels, a deterministic Canvas 2D particle field, and eight decision gates.",
           "domainEntities": [
             "CausalDecisionDAG",
             "ClusterEvaluationMatrix",
@@ -700,7 +703,7 @@
           "density": "dense_data",
           "visualPriority": "focal",
           "dataBindingKey": "edith.stage.primary",
-          "lockRationale": "Core trajectory discrimination canvas and causal DAG pipeline anchors the flagship focal composition and must remain unobstructed across local refinements."
+          "lockRationale": "Keep replay sources and decisions aligned across viewport changes and view transitions."
         }
       },
       {
@@ -754,14 +757,12 @@
       },
       {
         "id": "eu_L2_ed_metrics_dock",
-        "name": "核心判别指标与火焰条遥测坞",
-        "level": "L2",
-        "parentId": "eu_L1_ed_stage",
-        "childrenIds": [
-          "eu_L2_ed_telemetry_reel"
-        ],
-        "nodeKind": "workbench.kpi_strip",
-        "role": "region",
+        "name": "八枚霓虹决策门",
+        "level": "L3",
+        "parentId": "eu_L2_ed_primary_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.route_gates",
+        "role": "img",
         "templateSlot": null,
         "rendered": true,
         "mutable": "LOCKED",
@@ -785,7 +786,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L1_ed_stage"
+              "eu_L2_ed_primary_stage"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -798,23 +799,22 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Locked telemetry dock combining the Exact-Glyph-Rect live counter (p95 latency / guard rate / active contexts) with the 5-stage Token & Tool-Call flame bar and quarantine totals.",
+          "intent": "Align eight bracket-shaped gates and their signal colors with the canvas routing field.",
           "domainEntities": [
-            "P95Latency",
-            "HallucinationGuardRate",
-            "TokenLatencyFlame"
+            "ClassificationGate",
+            "AgentTrajectory"
           ],
           "density": "dense_data",
           "visualPriority": "focal",
-          "dataBindingKey": "edith.telemetry.dock",
-          "lockRationale": "Core discrimination metrics and flame telemetry guarantee operators continuous visibility of latency SLA and interception rates across every view mode."
+          "dataBindingKey": "edith.routing.gates",
+          "lockRationale": "Tie canvas routing coordinates to the visible decision gate centers."
         }
       },
       {
         "id": "eu_L2_ed_telemetry_reel",
         "name": "零畸变数字滚轮实时读数槽位",
-        "level": "L3",
-        "parentId": "eu_L2_ed_metrics_dock",
+        "level": "L2",
+        "parentId": "eu_L1_ed_inspector",
         "childrenIds": [],
         "nodeKind": "workbench.focal_metric",
         "role": "region",
@@ -836,7 +836,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L2_ed_metrics_dock"
+              "eu_L1_ed_inspector"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -911,7 +911,9 @@
         "name": "焦点陷阱轨迹检视抽屉",
         "level": "L1",
         "parentId": "eu_L0_ed_monitor",
-        "childrenIds": [],
+        "childrenIds": [
+          "eu_L2_ed_telemetry_reel"
+        ],
         "nodeKind": "overlay.drawer",
         "role": "dialog",
         "templateSlot": null,
@@ -1002,7 +1004,7 @@
         "edgeType": "FILTERS_VIEW",
         "sourceEuId": "eu_L2_ed_channel_filter",
         "targetEuId": "eu_L2_ed_channel_list",
-        "label": "点击 Blocked 状态筛选胶囊，更新可见通道列表与筛选计数",
+        "label": "点击 Flagged Only，筛出 Reward hacking 与 Sabotage 并高亮对应路线。",
         "evidenceRef": "ev-master-spec",
         "replayPlan": {
           "steps": [
@@ -1058,6 +1060,25 @@
             }
           ]
         }
+      },
+      {
+        "edgeId": "edge-ed-inject-anomaly",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_ed_search",
+        "targetEuId": "eu_L1_ed_stage",
+        "label": "注入异常后在判别舞台登记隔离轨迹，并更新 Sabotage 通道。",
+        "evidenceRef": "ev-master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ed-inject-anomaly",
+              "action": "click",
+              "expectAttr": "data-incident",
+              "expectAttrValue": "quarantined",
+              "expectTextDelta": true
+            }
+          ]
+        }
       }
     ],
     "atoms": {
@@ -1066,10 +1087,7 @@
           "atomId": "ed.bg",
           "name": "指挥台底层画布色",
           "cssVar": "--ed-bg",
-          "value": {
-            "dark": "#090B0E",
-            "light": "#F5F4F0"
-          },
+          "value": "#070809",
           "unit": null,
           "usedBy": [
             "eu_L0_ed_monitor",
@@ -1102,10 +1120,7 @@
           "atomId": "ed.surface",
           "name": "仪器卡片表面色",
           "cssVar": "--ed-surface",
-          "value": {
-            "dark": "#11151B",
-            "light": "#FFFFFF"
-          },
+          "value": "#0D1015",
           "unit": null,
           "usedBy": [
             "eu_L1_ed_topbar",
@@ -1139,10 +1154,7 @@
           "atomId": "ed.surface-elev",
           "name": "抬升交互面色",
           "cssVar": "--ed-surface-elev",
-          "value": {
-            "dark": "#171D26",
-            "light": "#EAE8E0"
-          },
+          "value": "#141821",
           "unit": null,
           "usedBy": [
             "eu_L2_ed_stream_toggle",
@@ -1170,10 +1182,7 @@
           "atomId": "ed.border",
           "name": "发丝边框线",
           "cssVar": "--ed-border",
-          "value": {
-            "dark": "#242D3B",
-            "light": "#D5D2C8"
-          },
+          "value": "#202634",
           "unit": null,
           "usedBy": [
             "eu_L1_ed_topbar",
@@ -1207,10 +1216,7 @@
           "atomId": "ed.ink",
           "name": "主文本墨色",
           "cssVar": "--ed-ink",
-          "value": {
-            "dark": "#F1F5F9",
-            "light": "#121417"
-          },
+          "value": "#F4F6FA",
           "unit": null,
           "usedBy": [
             "eu_L0_ed_monitor",
@@ -1241,10 +1247,7 @@
           "atomId": "ed.muted",
           "name": "次级遥测文字色",
           "cssVar": "--ed-muted",
-          "value": {
-            "dark": "#9BA8B8",
-            "light": "#4E5561"
-          },
+          "value": "#98A2B6",
           "unit": null,
           "usedBy": [
             "eu_L1_ed_topbar",
@@ -1368,10 +1371,7 @@
           "atomId": "ed.clean",
           "name": "Verified 正常轨迹绿",
           "cssVar": "--ed-clean",
-          "value": {
-            "dark": "#34D399",
-            "light": "#046C4E"
-          },
+          "value": "#2EE58D",
           "unit": null,
           "usedBy": [
             "eu_L2_ed_brand",
@@ -1401,10 +1401,7 @@
           "atomId": "ed.warn",
           "name": "Drift 漂移警告色",
           "cssVar": "--ed-warn",
-          "value": {
-            "dark": "#FBBF24",
-            "light": "#9A4A06"
-          },
+          "value": "#F5A918",
           "unit": null,
           "usedBy": [
             "eu_L2_ed_stream_toggle",
@@ -1434,10 +1431,7 @@
           "atomId": "ed.alert",
           "name": "Blocked 幻觉阻断红",
           "cssVar": "--ed-alert",
-          "value": {
-            "dark": "#FB7185",
-            "light": "#BE123C"
-          },
+          "value": "#FF5869",
           "unit": null,
           "usedBy": [
             "eu_L2_ed_channel_list",
@@ -1495,14 +1489,12 @@
           "atomId": "ed.violet",
           "name": "评估通道信号紫",
           "cssVar": "--ed-violet",
-          "value": {
-            "dark": "#C084FC",
-            "light": "#6D28D9"
-          },
+          "value": "#B47AFF",
           "unit": null,
           "usedBy": [
             "eu_L2_ed_channel_list",
-            "eu_L2_ed_metrics_dock"
+            "eu_L2_ed_metrics_dock",
+            "eu_L2_ed_view_tabs"
           ],
           "epistemic": {
             "origin": "observed",
@@ -1699,10 +1691,10 @@
           "atomId": "ed.narrative.title",
           "name": "指挥台主标题",
           "cssVar": null,
-          "value": "Edith-1.1",
+          "value": "edith-1.1",
           "unit": null,
           "usedBy": [
-            "eu_L2_ed_brand"
+            "eu_L2_ed_view_tabs"
           ],
           "epistemic": {
             "origin": "observed",
@@ -1724,10 +1716,10 @@
           "atomId": "ed.narrative.subtitle",
           "name": "指挥台副标题与模态说明",
           "cssVar": null,
-          "value": "Live Agent Swarm · 1M ctx · multimodal",
+          "value": "1M ctx · multimodal",
           "unit": null,
           "usedBy": [
-            "eu_L2_ed_brand"
+            "eu_L2_ed_view_tabs"
           ],
           "epistemic": {
             "origin": "observed",
@@ -1790,15 +1782,15 @@
       "domain": "AI Agent Swarm Observability & Hallucination Discrimination Workbench",
       "audience": "AI safety engineers, evaluation operators, and multi-agent platform leads",
       "narrativeArc": [
-        "Topbar establishes live swarm health, view-mode FLIP navigation (Hall/Trace/Matrix), search and stream controls",
-        "Classification gate sidebar exposes 8 real-time discrimination channels with sparklines and verdict status filters",
-        "Locked causal DAG stage visualizes Planner -> Retriever -> Verifier -> Critic steps alongside the live verdict feed",
-        "Locked telemetry dock pairs zero-distortion Exact-Glyph-Rect readouts with Token & Tool-Call latency flame bars",
-        "Focus-trapped Trace Inspector drawer surfaces full payload JSON, 8-gate score vectors, and keyboard-safe Escape return"
+        "The masthead identifies the model and exposes playback, anomaly injection, and trace inspection.",
+        "Local traces pass through eight illuminated decision gates and fan into the classification channels.",
+        "Channel cards show counts, costs, and sparklines. Route filters isolate flagged activity or clean output.",
+        "The footer reports throughput and screening cost. Trace and matrix views add causal and benchmark detail.",
+        "The trace inspector exposes the intercepted command, payload, gate scores, and replay telemetry with keyboard focus return."
       ],
-      "artDirectionThesis": "Precision optical instrumentation for high-density multi-agent verification: four WCAG-AA calibrated optical palettes (Obsidian Emerald, Telemetry Amber, Ice Cobalt, Paper Ink) with dark/light dual mode, crisp hairline telemetry cards, and zero-jitter WAAPI FLIP layout choreography.",
+      "artDirectionThesis": "Live star trails and lilac brackets connect local replay to eight compact classification channels. Four palettes and dark and light themes preserve the route hierarchy.",
       "contentQualityBar": {
-        "minInteractiveFlows": 4,
+        "minInteractiveFlows": 5,
         "minDistinctStates": 4,
         "supportsMultiPalette": true,
         "supportsDualTheme": true,
@@ -1813,13 +1805,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:e0677513f053f67709ca805d1c63ad5ab859b45e5487c7b484fa19f9425cf9ed",
+  "artifactHash": "sha256:90ae2991a286aa70348fe8ff683f2d9ec8ce26d29640ddc60db4ab4b1a4818ad",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "flagship-edith-monitor/87e2b670-935e-4ddf-a099-4c070d9535ba@sha256:854280b3276ae6b3b987a4a57cb1fcb56ecb1337e5e4f6b41efe8ee6e15ce9cf",
-    "observedAt": "2026-12-02T11:59:50.619Z",
-    "contractHash": "sha256:77b4ffb3f1872589b1d6d68e8a97dfa79f09f7d51d273305644a77b8ff5dac67",
-    "artifactHash": "sha256:e0677513f053f67709ca805d1c63ad5ab859b45e5487c7b484fa19f9425cf9ed",
+    "observationId": "flagship-edith-monitor/1975a7b6-0ecd-4de1-9fd3-1185a11eeece@sha256:19a61f0d9ff10cd81e4f3a4c3845d8ac98cb9c562631f2ffe9bc82c5e539966d",
+    "observedAt": "2026-12-03T05:10:22.091Z",
+    "contractHash": "sha256:52e3e7df9c9c2e15cb25c0bb7dcfe0522b38c3c532decf9de570db32ff96985b",
+    "artifactHash": "sha256:90ae2991a286aa70348fe8ff683f2d9ec8ce26d29640ddc60db4ab4b1a4818ad",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -1877,55 +1869,55 @@
           "eu_L1_ed_topbar",
           "eu_L2_ed_brand",
           "eu_L2_ed_view_tabs",
-          "eu_L2_ed_search",
           "eu_L2_ed_stream_toggle",
+          "eu_L2_ed_search",
           "eu_L2_ed_inspect_btn",
           "eu_L1_ed_stage",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_trace_feed",
           "eu_L2_ed_channel_panel",
           "eu_L2_ed_channel_filter",
           "eu_L2_ed_channel_list",
-          "eu_L2_ed_primary_stage",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_metrics_dock",
-          "eu_L2_ed_telemetry_reel",
           "eu_L1_ed_footer",
-          "eu_L1_ed_inspector"
+          "eu_L1_ed_inspector",
+          "eu_L2_ed_telemetry_reel"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 191,
-        "interactiveControlCount": 34,
+        "textNodeCount": 80,
+        "interactiveControlCount": 22,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ed-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(9, 11, 14)"
+            "resolvedValue": "rgb(7, 8, 9)"
           },
           "--ed-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(17, 21, 27)"
+            "resolvedValue": "rgb(13, 16, 21)"
           },
           "--ed-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(23, 29, 38)"
+            "resolvedValue": "rgb(20, 24, 33)"
           },
           "--ed-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(36, 45, 59)"
+            "resolvedValue": "rgb(32, 38, 52)"
           },
           "--ed-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(241, 245, 249)"
+            "resolvedValue": "rgb(244, 246, 250)"
           },
           "--ed-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(155, 168, 184)"
+            "resolvedValue": "rgb(152, 162, 182)"
           },
           "--ed-accent": {
             "declared": true,
@@ -1945,17 +1937,17 @@
           "--ed-clean": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(52, 211, 153)"
+            "resolvedValue": "rgb(46, 229, 141)"
           },
           "--ed-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 191, 36)"
+            "resolvedValue": "rgb(245, 169, 24)"
           },
           "--ed-alert": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 113, 133)"
+            "resolvedValue": "rgb(255, 88, 105)"
           },
           "--ed-cyan": {
             "declared": true,
@@ -1965,7 +1957,7 @@
           "--ed-violet": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(192, 132, 252)"
+            "resolvedValue": "rgb(180, 122, 255)"
           },
           "--ed-font-sans": {
             "declared": true,
@@ -2010,55 +2002,55 @@
           "eu_L1_ed_topbar",
           "eu_L2_ed_brand",
           "eu_L2_ed_view_tabs",
-          "eu_L2_ed_search",
           "eu_L2_ed_stream_toggle",
+          "eu_L2_ed_search",
           "eu_L2_ed_inspect_btn",
           "eu_L1_ed_stage",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_trace_feed",
           "eu_L2_ed_channel_panel",
           "eu_L2_ed_channel_filter",
           "eu_L2_ed_channel_list",
-          "eu_L2_ed_primary_stage",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_metrics_dock",
-          "eu_L2_ed_telemetry_reel",
           "eu_L1_ed_footer",
-          "eu_L1_ed_inspector"
+          "eu_L1_ed_inspector",
+          "eu_L2_ed_telemetry_reel"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 191,
-        "interactiveControlCount": 34,
+        "textNodeCount": 80,
+        "interactiveControlCount": 22,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ed-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(9, 11, 14)"
+            "resolvedValue": "rgb(7, 8, 9)"
           },
           "--ed-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(17, 21, 27)"
+            "resolvedValue": "rgb(13, 16, 21)"
           },
           "--ed-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(23, 29, 38)"
+            "resolvedValue": "rgb(20, 24, 33)"
           },
           "--ed-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(36, 45, 59)"
+            "resolvedValue": "rgb(32, 38, 52)"
           },
           "--ed-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(241, 245, 249)"
+            "resolvedValue": "rgb(244, 246, 250)"
           },
           "--ed-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(155, 168, 184)"
+            "resolvedValue": "rgb(152, 162, 182)"
           },
           "--ed-accent": {
             "declared": true,
@@ -2078,17 +2070,17 @@
           "--ed-clean": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(52, 211, 153)"
+            "resolvedValue": "rgb(46, 229, 141)"
           },
           "--ed-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 191, 36)"
+            "resolvedValue": "rgb(245, 169, 24)"
           },
           "--ed-alert": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 113, 133)"
+            "resolvedValue": "rgb(255, 88, 105)"
           },
           "--ed-cyan": {
             "declared": true,
@@ -2098,7 +2090,7 @@
           "--ed-violet": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(192, 132, 252)"
+            "resolvedValue": "rgb(180, 122, 255)"
           },
           "--ed-font-sans": {
             "declared": true,
@@ -2131,9 +2123,7 @@
             "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
           }
         },
-        "occludedTextEuIds": [
-          "eu_L2_ed_view_tabs"
-        ]
+        "occludedTextEuIds": []
       },
       {
         "viewport": "390x844",
@@ -2145,55 +2135,55 @@
           "eu_L1_ed_topbar",
           "eu_L2_ed_brand",
           "eu_L2_ed_view_tabs",
-          "eu_L2_ed_search",
           "eu_L2_ed_stream_toggle",
+          "eu_L2_ed_search",
           "eu_L2_ed_inspect_btn",
           "eu_L1_ed_stage",
+          "eu_L2_ed_primary_stage",
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_trace_feed",
           "eu_L2_ed_channel_panel",
           "eu_L2_ed_channel_filter",
           "eu_L2_ed_channel_list",
-          "eu_L2_ed_primary_stage",
-          "eu_L2_ed_trace_feed",
-          "eu_L2_ed_metrics_dock",
-          "eu_L2_ed_telemetry_reel",
           "eu_L1_ed_footer",
-          "eu_L1_ed_inspector"
+          "eu_L1_ed_inspector",
+          "eu_L2_ed_telemetry_reel"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 161,
-        "interactiveControlCount": 34,
+        "textNodeCount": 80,
+        "interactiveControlCount": 22,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ed-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(9, 11, 14)"
+            "resolvedValue": "rgb(7, 8, 9)"
           },
           "--ed-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(17, 21, 27)"
+            "resolvedValue": "rgb(13, 16, 21)"
           },
           "--ed-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(23, 29, 38)"
+            "resolvedValue": "rgb(20, 24, 33)"
           },
           "--ed-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(36, 45, 59)"
+            "resolvedValue": "rgb(32, 38, 52)"
           },
           "--ed-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(241, 245, 249)"
+            "resolvedValue": "rgb(244, 246, 250)"
           },
           "--ed-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(155, 168, 184)"
+            "resolvedValue": "rgb(152, 162, 182)"
           },
           "--ed-accent": {
             "declared": true,
@@ -2213,17 +2203,17 @@
           "--ed-clean": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(52, 211, 153)"
+            "resolvedValue": "rgb(46, 229, 141)"
           },
           "--ed-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 191, 36)"
+            "resolvedValue": "rgb(245, 169, 24)"
           },
           "--ed-alert": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(251, 113, 133)"
+            "resolvedValue": "rgb(255, 88, 105)"
           },
           "--ed-cyan": {
             "declared": true,
@@ -2233,7 +2223,7 @@
           "--ed-violet": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(192, 132, 252)"
+            "resolvedValue": "rgb(180, 122, 255)"
           },
           "--ed-font-sans": {
             "declared": true,
@@ -2315,6 +2305,17 @@
         }
       },
       {
+        "edgeId": "edge-ed-inject-anomaly",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
         "edgeId": "keyboard-focus:eu_L0_ed_monitor",
         "edgeType": "RESTORES_FOCUS",
         "executed": true,
@@ -2374,7 +2375,7 @@
       "contextLostFallbackMs": null,
       "contextLostFallbackVisible": false,
       "reducedMotionZeroed": true,
-      "telemetryP95FrameMs": 16.700000000000045
+      "telemetryP95FrameMs": 16.799999999999955
     },
     "kitProbes": [],
     "visualComposition": [
@@ -2382,8 +2383,8 @@
         "viewport": "1440x900",
         "viewportHeight": 900,
         "docHeight": 900,
-        "headerHeight": 55,
-        "headerRatio": 0.06111111111111111,
+        "headerHeight": 88.234375,
+        "headerRatio": 0.09803819444444445,
         "firstFoldDocRatio": 1,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
@@ -2391,27 +2392,27 @@
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 1478,
-        "headerHeight": 55,
-        "headerRatio": 0.0537109375,
-        "firstFoldDocRatio": 1.443359375,
+        "docHeight": 1042,
+        "headerHeight": 130.953125,
+        "headerRatio": 0.1278839111328125,
+        "firstFoldDocRatio": 1.017578125,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 2119,
-        "headerHeight": 181.34375,
-        "headerRatio": 0.21486226303317535,
-        "firstFoldDocRatio": 2.5106635071090047,
+        "docHeight": 1163,
+        "headerHeight": 133.953125,
+        "headerRatio": 0.15871223341232227,
+        "firstFoldDocRatio": 1.377962085308057,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 191,
-      "minObservedRatio": 6.803039968540813,
+      "checkedNodes": 62,
+      "minObservedRatio": 7.143782571406102,
       "violations": []
     },
     "lockedGeometry": [
@@ -2423,111 +2424,111 @@
           {
             "euId": "eu_L2_ed_primary_stage",
             "rect": {
-              "x": 300,
-              "y": 121,
-              "width": 788,
-              "height": 474.48
+              "x": 33.39,
+              "y": 89.23,
+              "width": 1016.19,
+              "height": 758.67
             },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L2_ed_metrics_dock",
             "rect": {
-              "x": 1100,
-              "y": 121,
-              "width": 326,
-              "height": 457.28
+              "x": 575.34,
+              "y": 181.39,
+              "width": 42,
+              "height": 630.69
             },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          }
-        ],
-        "scrollAnchors": [],
-        "proxies": [],
-        "sentinelDigest": "sha256:80229bd0ba4539c4192656ef4b7b838d755e20dff81b8b4322854365bf55267d"
-      },
-      {
-        "viewport": "768x1024",
-        "docWidth": 768,
-        "docHeight": 1478,
-        "lockedNodes": [
-          {
-            "euId": "eu_L2_ed_primary_stage",
-            "rect": {
-              "x": 14,
-              "y": 149.17,
-              "width": 740,
-              "height": 542.27
-            },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          },
-          {
-            "euId": "eu_L2_ed_metrics_dock",
-            "rect": {
-              "x": 14,
-              "y": 703.44,
-              "width": 740,
-              "height": 384.66
-            },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          }
-        ],
-        "scrollAnchors": [],
-        "proxies": [],
-        "sentinelDigest": "sha256:c2326d173784b8d53ca6f6a1ad9bed750328a2cdb202d269f7bc0501d386aa84"
-      },
-      {
-        "viewport": "390x844",
-        "docWidth": 390,
-        "docHeight": 2119,
-        "lockedNodes": [
-          {
-            "euId": "eu_L2_ed_primary_stage",
-            "rect": {
-              "x": 10,
-              "y": 322.38,
-              "width": 370,
-              "height": 730.05
-            },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          },
-          {
-            "euId": "eu_L2_ed_metrics_dock",
-            "rect": {
-              "x": 10,
-              "y": 1064.42,
-              "width": 370,
-              "height": 384.66
-            },
-            "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:9d5147cad329615a6d36e90aaab5964714bd8fed214f8d741529bd4c5ec74471"
+        "sentinelDigest": "sha256:e0c771384b89a90487b7e4af533bedbfb7f218712ed6b8fa5bfad65ca71ca0b6"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1042,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ed_primary_stage",
+            "rect": {
+              "x": 18.27,
+              "y": 131.95,
+              "width": 731.47,
+              "height": 499.8
+            },
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L2_ed_metrics_dock",
+            "rect": {
+              "x": 370.31,
+              "y": 203.2,
+              "width": 42,
+              "height": 405.52
+            },
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:3a6b21b23da0a68291127ee9db3217711e4512ad5cfc9eabab32470552639cdb"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1163,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ed_primary_stage",
+            "rect": {
+              "x": 15,
+              "y": 134.95,
+              "width": 360,
+              "height": 475
+            },
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L2_ed_metrics_dock",
+            "rect": {
+              "x": 171.8,
+              "y": 183.95,
+              "width": 32,
+              "height": 221
+            },
+            "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:e68809577111033a1f092251aa4d33b64dc8a0b6a5ffe8a8a86e353c7f38f23d"
       }
     ],
-    "observationHash": "sha256:4db1f9b6f07cd091008663ebccee84fec96743ccc3bff11535ff7006bd165178",
+    "observationHash": "sha256:277c16e8aa50a537d7eff06464a9b21545d7ab9b72da0347d6918536d6fc01bf",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:0eb82a3cc38a317d3aaa2e15eec34380163388b10c3df892d05516a0461c65f7",
-      "signature": "O1SYSFDylxUe6OQ6xsonSjfUUzyJiGOT2ODTgixkSh11X0qm8IIsSFwLYmZhrIvg9f5B9w9hvLJZumvZZrtbDA",
-      "signedAt": "2026-12-02T11:59:50.619Z"
+      "payloadHash": "sha256:01a674f122db89767ca947369c69ccb64b94af8358d7b42dbb9d8afe632ccb95",
+      "signature": "S4yWXPdv_oM_aqTXeBLi1VznxU11IfpakUdwjNLz18gXLy8-K_wjJM5g5aCDg3j1AqLSmm3OcmQRtEMjv-HjBA",
+      "signedAt": "2026-12-03T05:10:22.091Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T11:59:50.619Z",
+    "issuedAt": "2026-12-03T05:10:22.091Z",
     "projectId": "flagship-edith-monitor",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:77b4ffb3f1872589b1d6d68e8a97dfa79f09f7d51d273305644a77b8ff5dac67",
-    "artifactHash": "sha256:e0677513f053f67709ca805d1c63ad5ab859b45e5487c7b484fa19f9425cf9ed",
+    "contractHash": "sha256:52e3e7df9c9c2e15cb25c0bb7dcfe0522b38c3c532decf9de570db32ff96985b",
+    "artifactHash": "sha256:90ae2991a286aa70348fe8ff683f2d9ec8ce26d29640ddc60db4ab4b1a4818ad",
     "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2594,7 +2595,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:cbd90940e46d5bc294e51666c2cc81d6399471e6bf6e9164956cc5bd0f231e81",
+        "metric": "sha256:b2da3a3b0bfd78c073a52b1fef62eb8597e0bdf566e7652055c85df127426dd7",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -2651,7 +2652,7 @@
         "name": "FSM and keyboard replay",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "replays=4/4",
+        "metric": "replays=5/5",
         "detail": "Executed replays must satisfy the declared interaction or focus contract.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2681,7 +2682,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.06111111111111111/0.1, doc_ratio=1/1.45",
+        "metric": "header_ratio=0.09803819444444445/0.1, doc_ratio=1/1.45",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2697,7 +2698,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 191 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 62 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -2723,19 +2724,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:854280b3276ae6b3b987a4a57cb1fcb56ecb1337e5e4f6b41efe8ee6e15ce9cf",
+    "visualContractHash": "sha256:19a61f0d9ff10cd81e4f3a4c3845d8ac98cb9c562631f2ffe9bc82c5e539966d",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:4db1f9b6f07cd091008663ebccee84fec96743ccc3bff11535ff7006bd165178",
+    "observationHash": "sha256:277c16e8aa50a537d7eff06464a9b21545d7ab9b72da0347d6918536d6fc01bf",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:0eb82a3cc38a317d3aaa2e15eec34380163388b10c3df892d05516a0461c65f7",
-      "signature": "O1SYSFDylxUe6OQ6xsonSjfUUzyJiGOT2ODTgixkSh11X0qm8IIsSFwLYmZhrIvg9f5B9w9hvLJZumvZZrtbDA",
-      "signedAt": "2026-12-02T11:59:50.619Z"
+      "payloadHash": "sha256:01a674f122db89767ca947369c69ccb64b94af8358d7b42dbb9d8afe632ccb95",
+      "signature": "S4yWXPdv_oM_aqTXeBLi1VznxU11IfpakUdwjNLz18gXLy8-K_wjJM5g5aCDg3j1AqLSmm3OcmQRtEMjv-HjBA",
+      "signedAt": "2026-12-03T05:10:22.091Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -2746,23 +2747,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:0c598ef201b3c6da490f402f9613e953e65a9f9511d7adf9c3b52b19bfebfe48",
+    "witnessId": "sha256:e70a9bbcf7b7f261df44ebb01d790a389eee85465be561c94bd3d5fff0e480fa",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:0c598ef201b3c6da490f402f9613e953e65a9f9511d7adf9c3b52b19bfebfe48",
-      "signature": "vRQKQiSmgc0DusN9ND92YU2anAz4pIiAa0q-mNYzWq8VyRjpMbmLcI7_0MVLMvzI5R5DPbFcAg4C0eqG545RAw",
-      "signedAt": "2026-12-02T11:59:54.196Z"
+      "payloadHash": "sha256:e70a9bbcf7b7f261df44ebb01d790a389eee85465be561c94bd3d5fff0e480fa",
+      "signature": "xQc5VIQjHOAi_g92dc7ACeuF2wr0C_6XUsjaGHyyiOaQ9isnwcmu1K5eK8j_i_6EZSjEHoi7GpYM8Z9Oo7cWAg",
+      "signedAt": "2026-12-03T05:10:30.561Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:3d2090bcdcc3ae97ac4a6bf625e3ec546fb24a499f9391c5b7d68f0979d27c81",
+    "artifactHash": "sha256:de31c7f2b4305c0d3f2764e7dea75a7a548f40ad8ee169b752e7ad8e9b4f9be8",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "flagship-edith-monitor/82c46887-b65d-4725-b2e5-9903be1e4b64@sha256:854280b3276ae6b3b987a4a57cb1fcb56ecb1337e5e4f6b41efe8ee6e15ce9cf",
-      "observedAt": "2026-12-02T11:59:56.146Z",
-      "contractHash": "sha256:77b4ffb3f1872589b1d6d68e8a97dfa79f09f7d51d273305644a77b8ff5dac67",
-      "artifactHash": "sha256:3d2090bcdcc3ae97ac4a6bf625e3ec546fb24a499f9391c5b7d68f0979d27c81",
+      "observationId": "flagship-edith-monitor/6732a158-334a-45c0-af12-d5aeb213bf30@sha256:19a61f0d9ff10cd81e4f3a4c3845d8ac98cb9c562631f2ffe9bc82c5e539966d",
+      "observedAt": "2026-12-03T05:10:32.663Z",
+      "contractHash": "sha256:52e3e7df9c9c2e15cb25c0bb7dcfe0522b38c3c532decf9de570db32ff96985b",
+      "artifactHash": "sha256:de31c7f2b4305c0d3f2764e7dea75a7a548f40ad8ee169b752e7ad8e9b4f9be8",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -2820,55 +2821,55 @@
             "eu_L1_ed_topbar",
             "eu_L2_ed_brand",
             "eu_L2_ed_view_tabs",
-            "eu_L2_ed_search",
             "eu_L2_ed_stream_toggle",
+            "eu_L2_ed_search",
             "eu_L2_ed_inspect_btn",
             "eu_L1_ed_stage",
+            "eu_L2_ed_primary_stage",
+            "eu_L2_ed_metrics_dock",
+            "eu_L2_ed_trace_feed",
             "eu_L2_ed_channel_panel",
             "eu_L2_ed_channel_filter",
             "eu_L2_ed_channel_list",
-            "eu_L2_ed_primary_stage",
-            "eu_L2_ed_trace_feed",
-            "eu_L2_ed_metrics_dock",
-            "eu_L2_ed_telemetry_reel",
             "eu_L1_ed_footer",
-            "eu_L1_ed_inspector"
+            "eu_L1_ed_inspector",
+            "eu_L2_ed_telemetry_reel"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 191,
-          "interactiveControlCount": 34,
+          "textNodeCount": 80,
+          "interactiveControlCount": 22,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ed-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(9, 11, 14)"
+              "resolvedValue": "rgb(7, 8, 9)"
             },
             "--ed-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(17, 21, 27)"
+              "resolvedValue": "rgb(13, 16, 21)"
             },
             "--ed-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(23, 29, 38)"
+              "resolvedValue": "rgb(20, 24, 33)"
             },
             "--ed-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(36, 45, 59)"
+              "resolvedValue": "rgb(32, 38, 52)"
             },
             "--ed-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(241, 245, 249)"
+              "resolvedValue": "rgb(244, 246, 250)"
             },
             "--ed-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(155, 168, 184)"
+              "resolvedValue": "rgb(152, 162, 182)"
             },
             "--ed-accent": {
               "declared": true,
@@ -2888,17 +2889,17 @@
             "--ed-clean": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(52, 211, 153)"
+              "resolvedValue": "rgb(46, 229, 141)"
             },
             "--ed-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 191, 36)"
+              "resolvedValue": "rgb(245, 169, 24)"
             },
             "--ed-alert": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 113, 133)"
+              "resolvedValue": "rgb(255, 88, 105)"
             },
             "--ed-cyan": {
               "declared": true,
@@ -2908,7 +2909,7 @@
             "--ed-violet": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(192, 132, 252)"
+              "resolvedValue": "rgb(180, 122, 255)"
             },
             "--ed-font-sans": {
               "declared": true,
@@ -2938,7 +2939,7 @@
             "--ed-ease": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+              "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
             }
           },
           "occludedTextEuIds": []
@@ -2953,55 +2954,55 @@
             "eu_L1_ed_topbar",
             "eu_L2_ed_brand",
             "eu_L2_ed_view_tabs",
-            "eu_L2_ed_search",
             "eu_L2_ed_stream_toggle",
+            "eu_L2_ed_search",
             "eu_L2_ed_inspect_btn",
             "eu_L1_ed_stage",
+            "eu_L2_ed_primary_stage",
+            "eu_L2_ed_metrics_dock",
+            "eu_L2_ed_trace_feed",
             "eu_L2_ed_channel_panel",
             "eu_L2_ed_channel_filter",
             "eu_L2_ed_channel_list",
-            "eu_L2_ed_primary_stage",
-            "eu_L2_ed_trace_feed",
-            "eu_L2_ed_metrics_dock",
-            "eu_L2_ed_telemetry_reel",
             "eu_L1_ed_footer",
-            "eu_L1_ed_inspector"
+            "eu_L1_ed_inspector",
+            "eu_L2_ed_telemetry_reel"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 191,
-          "interactiveControlCount": 34,
+          "textNodeCount": 80,
+          "interactiveControlCount": 22,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ed-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(9, 11, 14)"
+              "resolvedValue": "rgb(7, 8, 9)"
             },
             "--ed-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(17, 21, 27)"
+              "resolvedValue": "rgb(13, 16, 21)"
             },
             "--ed-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(23, 29, 38)"
+              "resolvedValue": "rgb(20, 24, 33)"
             },
             "--ed-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(36, 45, 59)"
+              "resolvedValue": "rgb(32, 38, 52)"
             },
             "--ed-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(241, 245, 249)"
+              "resolvedValue": "rgb(244, 246, 250)"
             },
             "--ed-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(155, 168, 184)"
+              "resolvedValue": "rgb(152, 162, 182)"
             },
             "--ed-accent": {
               "declared": true,
@@ -3021,17 +3022,17 @@
             "--ed-clean": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(52, 211, 153)"
+              "resolvedValue": "rgb(46, 229, 141)"
             },
             "--ed-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 191, 36)"
+              "resolvedValue": "rgb(245, 169, 24)"
             },
             "--ed-alert": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 113, 133)"
+              "resolvedValue": "rgb(255, 88, 105)"
             },
             "--ed-cyan": {
               "declared": true,
@@ -3041,7 +3042,7 @@
             "--ed-violet": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(192, 132, 252)"
+              "resolvedValue": "rgb(180, 122, 255)"
             },
             "--ed-font-sans": {
               "declared": true,
@@ -3071,12 +3072,10 @@
             "--ed-ease": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+              "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
             }
           },
-          "occludedTextEuIds": [
-            "eu_L2_ed_view_tabs"
-          ]
+          "occludedTextEuIds": []
         },
         {
           "viewport": "390x844",
@@ -3088,55 +3087,55 @@
             "eu_L1_ed_topbar",
             "eu_L2_ed_brand",
             "eu_L2_ed_view_tabs",
-            "eu_L2_ed_search",
             "eu_L2_ed_stream_toggle",
+            "eu_L2_ed_search",
             "eu_L2_ed_inspect_btn",
             "eu_L1_ed_stage",
+            "eu_L2_ed_primary_stage",
+            "eu_L2_ed_metrics_dock",
+            "eu_L2_ed_trace_feed",
             "eu_L2_ed_channel_panel",
             "eu_L2_ed_channel_filter",
             "eu_L2_ed_channel_list",
-            "eu_L2_ed_primary_stage",
-            "eu_L2_ed_trace_feed",
-            "eu_L2_ed_metrics_dock",
-            "eu_L2_ed_telemetry_reel",
             "eu_L1_ed_footer",
-            "eu_L1_ed_inspector"
+            "eu_L1_ed_inspector",
+            "eu_L2_ed_telemetry_reel"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 161,
-          "interactiveControlCount": 34,
+          "textNodeCount": 80,
+          "interactiveControlCount": 22,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ed-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(9, 11, 14)"
+              "resolvedValue": "rgb(7, 8, 9)"
             },
             "--ed-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(17, 21, 27)"
+              "resolvedValue": "rgb(13, 16, 21)"
             },
             "--ed-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(23, 29, 38)"
+              "resolvedValue": "rgb(20, 24, 33)"
             },
             "--ed-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(36, 45, 59)"
+              "resolvedValue": "rgb(32, 38, 52)"
             },
             "--ed-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(241, 245, 249)"
+              "resolvedValue": "rgb(244, 246, 250)"
             },
             "--ed-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(155, 168, 184)"
+              "resolvedValue": "rgb(152, 162, 182)"
             },
             "--ed-accent": {
               "declared": true,
@@ -3156,17 +3155,17 @@
             "--ed-clean": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(52, 211, 153)"
+              "resolvedValue": "rgb(46, 229, 141)"
             },
             "--ed-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 191, 36)"
+              "resolvedValue": "rgb(245, 169, 24)"
             },
             "--ed-alert": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(251, 113, 133)"
+              "resolvedValue": "rgb(255, 88, 105)"
             },
             "--ed-cyan": {
               "declared": true,
@@ -3176,7 +3175,7 @@
             "--ed-violet": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(192, 132, 252)"
+              "resolvedValue": "rgb(180, 122, 255)"
             },
             "--ed-font-sans": {
               "declared": true,
@@ -3206,7 +3205,7 @@
             "--ed-ease": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+              "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
             }
           },
           "occludedTextEuIds": []
@@ -3255,6 +3254,17 @@
           "metrics": {
             "planSteps": 2,
             "stepsPassed": 2
+          }
+        },
+        {
+          "edgeId": "edge-ed-inject-anomaly",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
           }
         },
         {
@@ -3325,8 +3335,8 @@
           "viewport": "1440x900",
           "viewportHeight": 900,
           "docHeight": 900,
-          "headerHeight": 55.34375,
-          "headerRatio": 0.06149305555555556,
+          "headerHeight": 88.234375,
+          "headerRatio": 0.09803819444444445,
           "firstFoldDocRatio": 1,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
@@ -3334,27 +3344,27 @@
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 1479,
-          "headerHeight": 55.34375,
-          "headerRatio": 0.054046630859375,
-          "firstFoldDocRatio": 1.4443359375,
+          "docHeight": 1042,
+          "headerHeight": 130.953125,
+          "headerRatio": 0.1278839111328125,
+          "firstFoldDocRatio": 1.017578125,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 2099,
-          "headerHeight": 182.34375,
-          "headerRatio": 0.2160470971563981,
-          "firstFoldDocRatio": 2.4869668246445498,
+          "docHeight": 1163,
+          "headerHeight": 133.953125,
+          "headerRatio": 0.15871223341232227,
+          "firstFoldDocRatio": 1.377962085308057,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 191,
-        "minObservedRatio": 6.803039968540813,
+        "checkedNodes": 62,
+        "minObservedRatio": 7.143782571406102,
         "violations": []
       },
       "lockedGeometry": [
@@ -3366,111 +3376,111 @@
             {
               "euId": "eu_L2_ed_primary_stage",
               "rect": {
-                "x": 300,
-                "y": 121.34,
-                "width": 788,
-                "height": 474.48
+                "x": 33.39,
+                "y": 89.23,
+                "width": 1016.19,
+                "height": 758.67
               },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L2_ed_metrics_dock",
               "rect": {
-                "x": 1100,
-                "y": 121.34,
-                "width": 326,
-                "height": 408.59
+                "x": 575.34,
+                "y": 181.39,
+                "width": 42,
+                "height": 630.69
               },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            }
-          ],
-          "scrollAnchors": [],
-          "proxies": [],
-          "sentinelDigest": "sha256:70f2a30fc0993ab74c97283b685911da1d5f0153fa4856d7e5e9f92abaecc546"
-        },
-        {
-          "viewport": "768x1024",
-          "docWidth": 768,
-          "docHeight": 1479,
-          "lockedNodes": [
-            {
-              "euId": "eu_L2_ed_primary_stage",
-              "rect": {
-                "x": 14,
-                "y": 149.52,
-                "width": 740,
-                "height": 542.27
-              },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            },
-            {
-              "euId": "eu_L2_ed_metrics_dock",
-              "rect": {
-                "x": 14,
-                "y": 703.78,
-                "width": 740,
-                "height": 384.66
-              },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            }
-          ],
-          "scrollAnchors": [],
-          "proxies": [],
-          "sentinelDigest": "sha256:87216e5ab25d6324ef4521c94c30701dc15efa3555b7054538e2eca0f14c157b"
-        },
-        {
-          "viewport": "390x844",
-          "docWidth": 390,
-          "docHeight": 2099,
-          "lockedNodes": [
-            {
-              "euId": "eu_L2_ed_primary_stage",
-              "rect": {
-                "x": 10,
-                "y": 323.38,
-                "width": 370,
-                "height": 708.86
-              },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            },
-            {
-              "euId": "eu_L2_ed_metrics_dock",
-              "rect": {
-                "x": 10,
-                "y": 1044.23,
-                "width": 370,
-                "height": 384.66
-              },
-              "styleSignature": "rgb(241, 245, 249)|rgb(17, 21, 27)|13px|18.85px|400|flex|visible|1|auto",
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:f045ed86ea8f374c1689e940c0d38fef59fb57991c8548b971a15a2979dcaaa3"
+          "sentinelDigest": "sha256:e0c771384b89a90487b7e4af533bedbfb7f218712ed6b8fa5bfad65ca71ca0b6"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1042,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ed_primary_stage",
+              "rect": {
+                "x": 18.27,
+                "y": 131.95,
+                "width": 731.47,
+                "height": 499.8
+              },
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L2_ed_metrics_dock",
+              "rect": {
+                "x": 370.31,
+                "y": 203.2,
+                "width": 42,
+                "height": 405.52
+              },
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:3a6b21b23da0a68291127ee9db3217711e4512ad5cfc9eabab32470552639cdb"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1163,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ed_primary_stage",
+              "rect": {
+                "x": 15,
+                "y": 134.95,
+                "width": 360,
+                "height": 475
+              },
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L2_ed_metrics_dock",
+              "rect": {
+                "x": 171.8,
+                "y": 183.95,
+                "width": 32,
+                "height": 221
+              },
+              "styleSignature": "rgb(244, 246, 250)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:e68809577111033a1f092251aa4d33b64dc8a0b6a5ffe8a8a86e353c7f38f23d"
         }
       ],
-      "observationHash": "sha256:818f12f8b2d28031a6c9f0d41c3ca84781540d8f41c79e7216e2f91b30bef4f4",
+      "observationHash": "sha256:ead5b3537da1430d26984a49a7167bfed6b9cdd3177f1e23e484641d436e6382",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:a87091334f62354542d4b03846ed1febff5ba1def05e36f9f9c5906642b01410",
-        "signature": "SDt6nS1NfMHl1W15u0AVHGk8bQc_0cD5SF0PCGpMae56CanxqSJRgtappjb2ODKy5Qy2EGEnahvzh81-tlJ_CA",
-        "signedAt": "2026-12-02T11:59:56.146Z"
+        "payloadHash": "sha256:b2d498c43bbf26193d0622159563001efcaf7ad030fffe6e83140e0e45777fb8",
+        "signature": "yUYAg4rrkTeKBdtlY_4C5-zDnE6t3AEtMienhZBZuXXWj9UKmjLKHFCM81-pS3JEOngEBlxOENoLEhM9d-XHDw",
+        "signedAt": "2026-12-03T05:10:32.663Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T11:59:56.146Z",
+      "issuedAt": "2026-12-03T05:10:32.663Z",
       "projectId": "flagship-edith-monitor",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:77b4ffb3f1872589b1d6d68e8a97dfa79f09f7d51d273305644a77b8ff5dac67",
-      "artifactHash": "sha256:3d2090bcdcc3ae97ac4a6bf625e3ec546fb24a499f9391c5b7d68f0979d27c81",
+      "contractHash": "sha256:52e3e7df9c9c2e15cb25c0bb7dcfe0522b38c3c532decf9de570db32ff96985b",
+      "artifactHash": "sha256:de31c7f2b4305c0d3f2764e7dea75a7a548f40ad8ee169b752e7ad8e9b4f9be8",
       "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3537,7 +3547,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:cbd90940e46d5bc294e51666c2cc81d6399471e6bf6e9164956cc5bd0f231e81",
+          "metric": "sha256:b2da3a3b0bfd78c073a52b1fef62eb8597e0bdf566e7652055c85df127426dd7",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -3594,7 +3604,7 @@
           "name": "FSM and keyboard replay",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "replays=4/4",
+          "metric": "replays=5/5",
           "detail": "Executed replays must satisfy the declared interaction or focus contract.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3624,7 +3634,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.06149305555555556/0.1, doc_ratio=1/1.45",
+          "metric": "header_ratio=0.09803819444444445/0.1, doc_ratio=1/1.45",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3640,7 +3650,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 191 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 62 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -3666,19 +3676,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:854280b3276ae6b3b987a4a57cb1fcb56ecb1337e5e4f6b41efe8ee6e15ce9cf",
+      "visualContractHash": "sha256:19a61f0d9ff10cd81e4f3a4c3845d8ac98cb9c562631f2ffe9bc82c5e539966d",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:818f12f8b2d28031a6c9f0d41c3ca84781540d8f41c79e7216e2f91b30bef4f4",
+      "observationHash": "sha256:ead5b3537da1430d26984a49a7167bfed6b9cdd3177f1e23e484641d436e6382",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:a87091334f62354542d4b03846ed1febff5ba1def05e36f9f9c5906642b01410",
-        "signature": "SDt6nS1NfMHl1W15u0AVHGk8bQc_0cD5SF0PCGpMae56CanxqSJRgtappjb2ODKy5Qy2EGEnahvzh81-tlJ_CA",
-        "signedAt": "2026-12-02T11:59:56.146Z"
+        "payloadHash": "sha256:b2d498c43bbf26193d0622159563001efcaf7ad030fffe6e83140e0e45777fb8",
+        "signature": "yUYAg4rrkTeKBdtlY_4C5-zDnE6t3AEtMienhZBZuXXWj9UKmjLKHFCM81-pS3JEOngEBlxOENoLEhM9d-XHDw",
+        "signedAt": "2026-12-03T05:10:32.663Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -3689,13 +3699,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:eb8db6181b91a6bea00b165d055c8f55146acc9ba2794b1ce6b5b539348aa214",
+      "witnessId": "sha256:d8d0b845c5df0dc345963765717729511bfe591b943200ca3e49970181305d26",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:eb8db6181b91a6bea00b165d055c8f55146acc9ba2794b1ce6b5b539348aa214",
-        "signature": "zTxLoVOJYMRo2E-sMIgQ4Iqvxg8-Syy-u7eW9xyou5sK-ZRntSTeZVTv1AFr9oDZ7By05Qt9dms10j2ITtsRCg",
-        "signedAt": "2026-12-02T11:59:59.380Z"
+        "payloadHash": "sha256:d8d0b845c5df0dc345963765717729511bfe591b943200ca3e49970181305d26",
+        "signature": "WBjEb6NuzY_71CxzNEMUKeid1H69vxVVfc2VDgw-hPmQC5sjDKeGwlwJCpo35mJ03GwcSAEkQ0GYLmk5SZvDDg",
+        "signedAt": "2026-12-03T05:10:40.498Z"
       }
     }
   }

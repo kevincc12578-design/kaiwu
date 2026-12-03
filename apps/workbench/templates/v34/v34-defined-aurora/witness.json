@@ -83,7 +83,6 @@
         "parentId": "eu_L0_df_site",
         "childrenIds": [
           "eu_L2_df_brand",
-          "eu_L2_df_controls",
           "eu_L2_df_lab_trigger"
         ],
         "nodeKind": "chrome.topbar",
@@ -179,7 +178,7 @@
         "id": "eu_L2_df_controls",
         "name": "主题光谱与版式选择器",
         "level": "L2",
-        "parentId": "eu_L1_df_masthead",
+        "parentId": "eu_L1_df_dialog",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "group",
@@ -204,7 +203,7 @@
               "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_01_aurora-dual.md"
             ],
             "parentRefs": [
-              "eu_L1_df_masthead"
+              "eu_L1_df_dialog"
             ],
             "operatorRef": "v36-all-phase-a",
             "ruleRevRefs": [
@@ -216,7 +215,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "切换明暗、四组光谱及三种具备重排动画的版式。",
+          "intent": "在光场实验室抽屉内切换明暗、四组光谱及三种具备重排动画的版式。",
           "domainEntities": [
             "光谱选择"
           ],
@@ -331,7 +330,7 @@
       },
       {
         "id": "eu_L2_df_hero",
-        "name": "磁流体封面与切角标题卡",
+        "name": "全出血磁流体封面与直角宣言",
         "level": "L2",
         "parentId": "eu_L1_df_stage",
         "childrenIds": [
@@ -350,8 +349,7 @@
           "df.cut",
           "ev-df-source",
           "ev-df-spec",
-          "df.narrative.hero_title",
-          "df.narrative.thesis_summary"
+          "df.narrative.hero_title"
         ],
         "epistemic": {
           "origin": "observed",
@@ -375,14 +373,14 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "在彩色磁流体上呈现投资主张、摘要和宣言入口。",
+          "intent": "以覆盖整个视口的磁流体承托右下纯黑宣言，并提供宣言与组合公司入口。",
           "domainEntities": [
             "首屏投资主张"
           ],
           "density": "hero",
           "visualPriority": "focal",
           "dataBindingKey": "df.hero",
-          "lockRationale": "首屏切角卡和磁流体共用画幅，锁定窗口及其文案阅读区域，防止后续局部编辑错开几何基准。"
+          "lockRationale": "锁定首屏画布与宣言之间的视觉构图。"
         }
       },
       {
@@ -468,7 +466,8 @@
           "df.muted",
           "df.secondary",
           "ev-df-source",
-          "ev-df-spec"
+          "ev-df-spec",
+          "df.narrative.thesis_summary"
         ],
         "epistemic": {
           "origin": "observed",
@@ -1183,7 +1182,9 @@
         "name": "光场实验室与档案抽屉",
         "level": "L1",
         "parentId": "eu_L0_df_site",
-        "childrenIds": [],
+        "childrenIds": [
+          "eu_L2_df_controls"
+        ],
         "nodeKind": "overlay.dialog",
         "role": "dialog",
         "templateSlot": null,
@@ -1413,7 +1414,7 @@
           "atomId": "df.bg",
           "name": "展览纸面",
           "cssVar": "--df-bg",
-          "value": "#0b1013",
+          "value": "#000000",
           "unit": null,
           "usedBy": [
             "eu_L0_df_site",
@@ -1442,9 +1443,9 @@
         },
         "df.surface": {
           "atomId": "df.surface",
-          "name": "切角卡片底色",
+          "name": "研究图版与抽屉底色",
           "cssVar": "--df-surface",
-          "value": "#131a1e",
+          "value": "#0b0d14",
           "unit": null,
           "usedBy": [
             "eu_L1_df_masthead",
@@ -1477,7 +1478,7 @@
           "atomId": "df.raised",
           "name": "弹窗与输入面",
           "cssVar": "--df-raised",
-          "value": "#1d282d",
+          "value": "#151a25",
           "unit": null,
           "usedBy": [
             "eu_L1_df_dialog",
@@ -1505,7 +1506,7 @@
           "atomId": "df.ink",
           "name": "主文与标题",
           "cssVar": "--df-ink",
-          "value": "#f3f6ee",
+          "value": "#ffffff",
           "unit": null,
           "usedBy": [
             "eu_L0_df_site",
@@ -1542,7 +1543,7 @@
           "atomId": "df.muted",
           "name": "次级正文",
           "cssVar": "--df-muted",
-          "value": "#b4c2c3",
+          "value": "#a8b3c4",
           "unit": null,
           "usedBy": [
             "eu_L2_df_manifesto",
@@ -1572,7 +1573,7 @@
           "atomId": "df.line",
           "name": "分隔与轮廓",
           "cssVar": "--df-line",
-          "value": "#39474c",
+          "value": "#39444f",
           "unit": null,
           "usedBy": [
             "eu_L1_df_masthead",
@@ -1724,7 +1725,7 @@
           "atomId": "df.display",
           "name": "标题字族",
           "cssVar": "--df-display",
-          "value": "\"Inter\", Arial, sans-serif",
+          "value": "\"Space Grotesk\", \"Inter\", Arial, sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L2_df_brand",
@@ -1966,9 +1967,9 @@
         },
         "df.cut": {
           "atomId": "df.cut",
-          "name": "封面切角",
+          "name": "桌面宣言卡左侧留白",
           "cssVar": "--df-cut",
-          "value": "clamp(20px, 3vw, 48px)",
+          "value": "clamp(240px, calc(44vw - 188px), 456px)",
           "unit": null,
           "usedBy": [
             "eu_L2_df_hero"
@@ -2072,7 +2073,7 @@
           "atomId": "df.narrative.hero_title",
           "name": "首屏标题",
           "cssVar": null,
-          "value": "Build the AI Frontier",
+          "value": "Build the AI Frontier®",
           "unit": null,
           "usedBy": [
             "eu_L2_df_hero"
@@ -2097,12 +2098,12 @@
         },
         "df.narrative.thesis_summary": {
           "atomId": "df.narrative.thesis_summary",
-          "name": "首屏投资主张",
+          "name": "投资宣言摘要",
           "cssVar": null,
           "value": "We back founders bringing intelligence into the physical world, from open models to new medicines.",
           "unit": null,
           "usedBy": [
-            "eu_L2_df_hero"
+            "eu_L2_df_manifesto"
           ],
           "epistemic": {
             "origin": "observed",
@@ -2203,7 +2204,7 @@
         "转动罗盘，阅读四项投资原则的决策依据。",
         "从研究网络走向前沿新闻与通讯订阅。"
       ],
-      "artDirectionThesis": "以磁流体的蓝金褶皱与半调科研图版贯穿五幕，纸面、切角标题卡与精密字形滚轮提供清晰的阅读层次。",
+      "artDirectionThesis": "全出血磁流体的蓝金褶皱与半调科研图版贯穿五幕，透明品牌导航、纯黑直角宣言与精密字形滚轮建立阅读层次。",
       "contentQualityBar": {
         "minInteractiveFlows": 5,
         "minDistinctStates": 8,
@@ -2230,13 +2231,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:50f690c5249d917494f61f1b4362c7ca2f4407d64255a4b89a059f60464dffd6",
+  "artifactHash": "sha256:0f057a25c88e372beaaffd4747b393be0f7d5a4903f2a5c98828db5e87ed0fc4",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "v34-defined-aurora/5b20dd01-551f-460c-9b62-7015c5e67677@sha256:e7e64dc397a83d895612739f58b09432285b35d87452accd69c4a1707ad0e827",
-    "observedAt": "2026-12-02T15:08:46.967Z",
-    "contractHash": "sha256:82278c5a17d4a91cace79c962d06f81fa612984e63b5edf68b8b6e5ad26ff146",
-    "artifactHash": "sha256:50f690c5249d917494f61f1b4362c7ca2f4407d64255a4b89a059f60464dffd6",
+    "observationId": "v34-defined-aurora/93ac075c-5999-4f32-a835-edfdb135eeff@sha256:d7a0a89fcac1a8077efb71a3093c10f2b84152bfaccaa844e21f492c00a24974",
+    "observedAt": "2026-12-03T05:09:42.415Z",
+    "contractHash": "sha256:f6f9951054b9a80f085bf6a847794fea9dd515e75428282d320ff848c68ff2e3",
+    "artifactHash": "sha256:0f057a25c88e372beaaffd4747b393be0f7d5a4903f2a5c98828db5e87ed0fc4",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -2297,7 +2298,6 @@
           "eu_L0_df_site",
           "eu_L1_df_masthead",
           "eu_L2_df_brand",
-          "eu_L2_df_controls",
           "eu_L2_df_lab_trigger",
           "eu_L1_df_stage",
           "eu_L2_df_hero",
@@ -2317,43 +2317,44 @@
           "eu_L3_df_frontier_compass",
           "eu_L3_df_insights",
           "eu_L1_df_dialog",
+          "eu_L2_df_controls",
           "eu_L1_df_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 104,
-        "interactiveControlCount": 38,
+        "textNodeCount": 99,
+        "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--df-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#0b1013"
+            "resolvedValue": "#000000"
           },
           "--df-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#131a1e"
+            "resolvedValue": "#0b0d14"
           },
           "--df-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1d282d"
+            "resolvedValue": "#151a25"
           },
           "--df-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f6ee"
+            "resolvedValue": "#ffffff"
           },
           "--df-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#b4c2c3"
+            "resolvedValue": "#a8b3c4"
           },
           "--df-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#39474c"
+            "resolvedValue": "#39444f"
           },
           "--df-accent": {
             "declared": true,
@@ -2378,7 +2379,7 @@
           "--df-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", Arial, sans-serif"
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
           },
           "--df-body": {
             "declared": true,
@@ -2418,7 +2419,7 @@
           "--df-cut": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(20px, 3vw, 48px)"
+            "resolvedValue": "clamp(240px, calc(44vw - 188px), 456px)"
           },
           "--df-ease": {
             "declared": true,
@@ -2437,7 +2438,6 @@
           "eu_L0_df_site",
           "eu_L1_df_masthead",
           "eu_L2_df_brand",
-          "eu_L2_df_controls",
           "eu_L2_df_lab_trigger",
           "eu_L1_df_stage",
           "eu_L2_df_hero",
@@ -2457,43 +2457,44 @@
           "eu_L3_df_frontier_compass",
           "eu_L3_df_insights",
           "eu_L1_df_dialog",
+          "eu_L2_df_controls",
           "eu_L1_df_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 104,
-        "interactiveControlCount": 38,
+        "textNodeCount": 99,
+        "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--df-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#0b1013"
+            "resolvedValue": "#000000"
           },
           "--df-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#131a1e"
+            "resolvedValue": "#0b0d14"
           },
           "--df-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1d282d"
+            "resolvedValue": "#151a25"
           },
           "--df-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f6ee"
+            "resolvedValue": "#ffffff"
           },
           "--df-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#b4c2c3"
+            "resolvedValue": "#a8b3c4"
           },
           "--df-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#39474c"
+            "resolvedValue": "#39444f"
           },
           "--df-accent": {
             "declared": true,
@@ -2518,7 +2519,7 @@
           "--df-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", Arial, sans-serif"
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
           },
           "--df-body": {
             "declared": true,
@@ -2558,7 +2559,7 @@
           "--df-cut": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(20px, 3vw, 48px)"
+            "resolvedValue": "clamp(240px, calc(44vw - 188px), 456px)"
           },
           "--df-ease": {
             "declared": true,
@@ -2577,7 +2578,6 @@
           "eu_L0_df_site",
           "eu_L1_df_masthead",
           "eu_L2_df_brand",
-          "eu_L2_df_controls",
           "eu_L2_df_lab_trigger",
           "eu_L1_df_stage",
           "eu_L2_df_hero",
@@ -2597,43 +2597,44 @@
           "eu_L3_df_frontier_compass",
           "eu_L3_df_insights",
           "eu_L1_df_dialog",
+          "eu_L2_df_controls",
           "eu_L1_df_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 104,
-        "interactiveControlCount": 38,
+        "textNodeCount": 99,
+        "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--df-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#0b1013"
+            "resolvedValue": "#000000"
           },
           "--df-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#131a1e"
+            "resolvedValue": "#0b0d14"
           },
           "--df-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1d282d"
+            "resolvedValue": "#151a25"
           },
           "--df-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f6ee"
+            "resolvedValue": "#ffffff"
           },
           "--df-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#b4c2c3"
+            "resolvedValue": "#a8b3c4"
           },
           "--df-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#39474c"
+            "resolvedValue": "#39444f"
           },
           "--df-accent": {
             "declared": true,
@@ -2658,7 +2659,7 @@
           "--df-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", Arial, sans-serif"
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
           },
           "--df-body": {
             "declared": true,
@@ -2698,7 +2699,7 @@
           "--df-cut": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(20px, 3vw, 48px)"
+            "resolvedValue": "clamp(240px, calc(44vw - 188px), 456px)"
           },
           "--df-ease": {
             "declared": true,
@@ -2801,37 +2802,37 @@
           }
         },
         {
-          "scrollY": 952,
+          "scrollY": 991,
           "chapters": {
             "ch-frontier": 1,
-            "ch-intelligence": 0.4292,
+            "ch-intelligence": 0.1896,
             "ch-outliers": 0,
             "ch-compass": 0,
             "ch-network": 0
           }
         },
         {
-          "scrollY": 1904,
+          "scrollY": 1981,
           "chapters": {
             "ch-frontier": 1,
             "ch-intelligence": 1,
-            "ch-outliers": 0.4191,
+            "ch-outliers": 0.3715,
             "ch-compass": 0,
             "ch-network": 0
           }
         },
         {
-          "scrollY": 2856,
+          "scrollY": 2972,
           "chapters": {
             "ch-frontier": 1,
             "ch-intelligence": 1,
-            "ch-outliers": 1,
-            "ch-compass": 0.0193,
+            "ch-outliers": 0.9842,
+            "ch-compass": 0,
             "ch-network": 0
           }
         },
         {
-          "scrollY": 3808,
+          "scrollY": 3962,
           "chapters": {
             "ch-frontier": 1,
             "ch-intelligence": 1,
@@ -2852,7 +2853,7 @@
       "undisposedResourcesDelta": 0,
       "pausedWhenHidden": true,
       "maxDomSyncDriftPx": 0,
-      "contextLostFallbackMs": 8.5,
+      "contextLostFallbackMs": 9.700000002980232,
       "contextLostFallbackVisible": true,
       "reducedMotionZeroed": true,
       "telemetryP95FrameMs": 16.799999999999955
@@ -2862,92 +2863,92 @@
       {
         "viewport": "1440x900",
         "viewportHeight": 900,
-        "docHeight": 4708,
-        "headerHeight": 58,
-        "headerRatio": 0.06444444444444444,
-        "firstFoldDocRatio": 5.231111111111111,
+        "docHeight": 4862,
+        "headerHeight": 64,
+        "headerRatio": 0.07111111111111111,
+        "firstFoldDocRatio": 5.402222222222222,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 4460,
-        "headerHeight": 58,
-        "headerRatio": 0.056640625,
-        "firstFoldDocRatio": 4.35546875,
+        "docHeight": 4766,
+        "headerHeight": 64,
+        "headerRatio": 0.0625,
+        "firstFoldDocRatio": 4.654296875,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 4644,
-        "headerHeight": 95,
-        "headerRatio": 0.11255924170616113,
-        "firstFoldDocRatio": 5.502369668246446,
+        "docHeight": 4833,
+        "headerHeight": 64,
+        "headerRatio": 0.07582938388625593,
+        "firstFoldDocRatio": 5.726303317535545,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 87,
-      "minObservedRatio": 9.584199652566278,
+      "checkedNodes": 82,
+      "minObservedRatio": 9.159910215630854,
       "violations": []
     },
     "lockedGeometry": [
       {
         "viewport": "1440x900",
         "docWidth": 1440,
-        "docHeight": 4708,
+        "docHeight": 4862,
         "lockedNodes": [
           {
             "euId": "eu_L2_df_hero",
             "rect": {
-              "x": 50.39,
-              "y": 58,
-              "width": 1339.22,
-              "height": 688
+              "x": 0,
+              "y": 0,
+              "width": 1440,
+              "height": 900
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L2_df_network",
             "rect": {
               "x": 50.39,
-              "y": 3483.84,
+              "y": 3637.84,
               "width": 1339.22,
               "height": 1224.63
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [
           {
             "id": "ch-frontier",
-            "top": 58,
-            "height": 688
+            "top": 0,
+            "height": 900
           },
           {
             "id": "ch-intelligence",
-            "top": 746,
+            "top": 900,
             "height": 480
           },
           {
             "id": "ch-outliers",
-            "top": 1226,
+            "top": 1380,
             "height": 1100.27
           },
           {
             "id": "ch-compass",
-            "top": 2843.63,
+            "top": 2997.63,
             "height": 640.22
           },
           {
             "id": "ch-network",
-            "top": 3483.84,
+            "top": 3637.84,
             "height": 1224.63
           }
         ],
@@ -2956,7 +2957,7 @@
             "id": "eu_L3_df_network_sphere",
             "rect": {
               "x": 80.19,
-              "y": 3748.86,
+              "y": 3902.86,
               "width": 286.66,
               "height": 286.66
             }
@@ -2965,66 +2966,66 @@
             "id": "eu_L3_df_frontier_compass",
             "rect": {
               "x": 762.03,
-              "y": 3748.86,
+              "y": 3902.86,
               "width": 286.66,
               "height": 286.66
             }
           }
         ],
-        "sentinelDigest": "sha256:f4e0eaa44a6d5246034ddef8ff3393ff8cf4c57f7578a87abb8e985ad1fa5cfd"
+        "sentinelDigest": "sha256:47e42dc50f676f84c6591c4a27ada12ae0c9819e6b53738d8b1f856be11255d4"
       },
       {
         "viewport": "768x1024",
         "docWidth": 768,
-        "docHeight": 4460,
+        "docHeight": 4766,
         "lockedNodes": [
           {
             "euId": "eu_L2_df_hero",
             "rect": {
-              "x": 26.88,
-              "y": 58,
-              "width": 714.25,
-              "height": 660
+              "x": 0,
+              "y": 0,
+              "width": 768,
+              "height": 1024
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L2_df_network",
             "rect": {
               "x": 26.88,
-              "y": 3402.06,
+              "y": 3708.06,
               "width": 714.25,
               "height": 1058.23
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [
           {
             "id": "ch-frontier",
-            "top": 58,
-            "height": 660
+            "top": 0,
+            "height": 1024
           },
           {
             "id": "ch-intelligence",
-            "top": 718,
+            "top": 1024,
             "height": 314.88
           },
           {
             "id": "ch-outliers",
-            "top": 1032.88,
+            "top": 1338.88,
             "height": 1531.86
           },
           {
             "id": "ch-compass",
-            "top": 2903.95,
+            "top": 3209.95,
             "height": 498.11
           },
           {
             "id": "ch-network",
-            "top": 3402.06,
+            "top": 3708.06,
             "height": 1058.23
           }
         ],
@@ -3033,7 +3034,7 @@
             "id": "eu_L3_df_network_sphere",
             "rect": {
               "x": 92.17,
-              "y": 3557.23,
+              "y": 3863.23,
               "width": 220,
               "height": 220
             }
@@ -3042,66 +3043,66 @@
             "id": "eu_L3_df_frontier_compass",
             "rect": {
               "x": 455.81,
-              "y": 3557.23,
+              "y": 3863.23,
               "width": 220,
               "height": 220
             }
           }
         ],
-        "sentinelDigest": "sha256:1b45da92235edff88b7e0f3b028c4c8ad7bf40f4db1724e7b2bc529858b3abbd"
+        "sentinelDigest": "sha256:0f1519539e5ad6ca6c135803354f6d0b734cc8a9f4a4238e404fe7c1371d0bc0"
       },
       {
         "viewport": "390x844",
         "docWidth": 390,
-        "docHeight": 4644,
+        "docHeight": 4833,
         "lockedNodes": [
           {
             "euId": "eu_L2_df_hero",
             "rect": {
-              "x": 16,
-              "y": 95,
-              "width": 358,
-              "height": 560
+              "x": 0,
+              "y": 0,
+              "width": 390,
+              "height": 844
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L2_df_network",
             "rect": {
               "x": 16,
-              "y": 3364.2,
+              "y": 3553.2,
               "width": 358,
               "height": 1279.91
             },
-            "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+            "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [
           {
             "id": "ch-frontier",
-            "top": 95,
-            "height": 560
+            "top": 0,
+            "height": 844
           },
           {
             "id": "ch-intelligence",
-            "top": 655,
+            "top": 844,
             "height": 260
           },
           {
             "id": "ch-outliers",
-            "top": 915,
+            "top": 1104,
             "height": 1201.03
           },
           {
             "id": "ch-compass",
-            "top": 2675.38,
+            "top": 2864.38,
             "height": 688.83
           },
           {
             "id": "ch-network",
-            "top": 3364.2,
+            "top": 3553.2,
             "height": 1279.91
           }
         ],
@@ -3110,7 +3111,7 @@
             "id": "eu_L3_df_network_sphere",
             "rect": {
               "x": 29,
-              "y": 3540.98,
+              "y": 3729.98,
               "width": 160,
               "height": 160
             }
@@ -3119,31 +3120,31 @@
             "id": "eu_L3_df_frontier_compass",
             "rect": {
               "x": 29,
-              "y": 3738.98,
+              "y": 3927.98,
               "width": 160,
               "height": 160
             }
           }
         ],
-        "sentinelDigest": "sha256:f51ade809fdf773325ed601e16d0f1b916cee3cbe6a966f449aae9e356e04098"
+        "sentinelDigest": "sha256:0ae9afdaa7a2ba77b993429d92c0668f8dfcbf96c046fc3654597fbfc6b79cc9"
       }
     ],
-    "observationHash": "sha256:f77af4bd459edb5c11b0b1491e128c4f747e1c09b1fd83d05915f673bfc7e546",
+    "observationHash": "sha256:3b22d444bd393ac94c18b580538203f62e10f41e5f29c4748b0e4f7b13d73954",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:c2c83dd5fb69ca0d923926dce49b4fdb7f844cdb3eb74e2b84e8a62094d6e7fe",
-      "signature": "6n3lIhXvf8VsaE1d3jAwWZrG79BqBAgbMuyAfyYBkhh7-XQsq6QSmB0zcM5EfmePgwRQRaw2x7gyQNP-56-GAg",
-      "signedAt": "2026-12-02T15:08:46.967Z"
+      "payloadHash": "sha256:c73399be47d963f977aa25cd113a4ef4afdb36a1459d438b3d1f705ce1165e6f",
+      "signature": "jus1zid7cr2-0S7Y03UBKSCL2PRHkpsP1X76adQXXQtI43Qm7QUS6D08PJIGr7eCjro6K9xZbFzkuwg3ECjuBA",
+      "signedAt": "2026-12-03T05:09:42.415Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T15:08:46.967Z",
+    "issuedAt": "2026-12-03T05:09:42.415Z",
     "projectId": "v34-defined-aurora",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:82278c5a17d4a91cace79c962d06f81fa612984e63b5edf68b8b6e5ad26ff146",
-    "artifactHash": "sha256:50f690c5249d917494f61f1b4362c7ca2f4407d64255a4b89a059f60464dffd6",
+    "contractHash": "sha256:f6f9951054b9a80f085bf6a847794fea9dd515e75428282d320ff848c68ff2e3",
+    "artifactHash": "sha256:0f057a25c88e372beaaffd4747b393be0f7d5a4903f2a5c98828db5e87ed0fc4",
     "ruleSetRev": "sha256:f54b77b807f6a1b861cfe7cf2246be555176f3bef42426551a925fed62995b65",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3210,7 +3211,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:cc5e262fb83921d7c76dae2d1be0bc4382b238eca7926864973d3e2832862817",
+        "metric": "sha256:e445a437f89c7a073b047a2d58b247f137dee864eabe06fe32139e7d053db33d",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -3311,7 +3312,7 @@
         "name": "Responsive narrative visibility",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "overflow_px=0, min_visible_text_nodes=104, occluded_eus=0",
+        "metric": "overflow_px=0, min_visible_text_nodes=99, occluded_eus=0",
         "detail": "Narrative text must be visible and unobstructed, with no horizontal overflow at any breakpoint.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -3372,7 +3373,7 @@
         "name": "Context-loss and motion degradation",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "fallback_ms=8.5/50, visible=true, reduced_motion=true",
+        "metric": "fallback_ms=9.700000002980232/50, visible=true, reduced_motion=true",
         "detail": "Context loss must yield visible fallback within budget, and reduced motion must suppress animation.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -3387,7 +3388,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.06444444444444444/0.25, doc_ratio=5.231111111111111/25",
+        "metric": "header_ratio=0.07111111111111111/0.25, doc_ratio=5.402222222222222/25",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -3403,7 +3404,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 87 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 82 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -3429,19 +3430,19 @@
       }
     ],
     "policyId": "flagship_strict_v36",
-    "visualContractHash": "sha256:e7e64dc397a83d895612739f58b09432285b35d87452accd69c4a1707ad0e827",
+    "visualContractHash": "sha256:d7a0a89fcac1a8077efb71a3093c10f2b84152bfaccaa844e21f492c00a24974",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:f77af4bd459edb5c11b0b1491e128c4f747e1c09b1fd83d05915f673bfc7e546",
+    "observationHash": "sha256:3b22d444bd393ac94c18b580538203f62e10f41e5f29c4748b0e4f7b13d73954",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:c2c83dd5fb69ca0d923926dce49b4fdb7f844cdb3eb74e2b84e8a62094d6e7fe",
-      "signature": "6n3lIhXvf8VsaE1d3jAwWZrG79BqBAgbMuyAfyYBkhh7-XQsq6QSmB0zcM5EfmePgwRQRaw2x7gyQNP-56-GAg",
-      "signedAt": "2026-12-02T15:08:46.967Z"
+      "payloadHash": "sha256:c73399be47d963f977aa25cd113a4ef4afdb36a1459d438b3d1f705ce1165e6f",
+      "signature": "jus1zid7cr2-0S7Y03UBKSCL2PRHkpsP1X76adQXXQtI43Qm7QUS6D08PJIGr7eCjro6K9xZbFzkuwg3ECjuBA",
+      "signedAt": "2026-12-03T05:09:42.415Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -3452,23 +3453,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:8287d34682e60aaf083f1c48a83279757757df5a3bfae4135b12b543ae53adba",
+    "witnessId": "sha256:98cb9254ad0b99b587c7a8764ec52749194ab77a24f836020ba93921e499eb6e",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:8287d34682e60aaf083f1c48a83279757757df5a3bfae4135b12b543ae53adba",
-      "signature": "QiUSb9lduc_aEJDO4_LXTjDMupG1hzJ8SiJDgux4cotoOGqW3l4XyNhxSWC2VnnyaJ9Fzxjb73mEPz-8gZmnBg",
-      "signedAt": "2026-12-02T15:08:54.954Z"
+      "payloadHash": "sha256:98cb9254ad0b99b587c7a8764ec52749194ab77a24f836020ba93921e499eb6e",
+      "signature": "0cOMAtzcdKgdRqVCnzy1WB3iff1sHeYKRaR-mVNxXPXu2jI23xUnuepiGgBTqPB3yvNwNuTHcbhkNeE0WNXGAw",
+      "signedAt": "2026-12-03T05:09:49.525Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:d554787e660b527bcf81068def0484fcf3fd55593631f84f68e3727575f060a9",
+    "artifactHash": "sha256:d30c35b6dd31ac264df5096cb9e480a1e16efb48668154dc29a13b20d8f33265",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "v34-defined-aurora/28643585-4665-491c-8900-cba52ad07018@sha256:e7e64dc397a83d895612739f58b09432285b35d87452accd69c4a1707ad0e827",
-      "observedAt": "2026-12-02T15:08:57.190Z",
-      "contractHash": "sha256:82278c5a17d4a91cace79c962d06f81fa612984e63b5edf68b8b6e5ad26ff146",
-      "artifactHash": "sha256:d554787e660b527bcf81068def0484fcf3fd55593631f84f68e3727575f060a9",
+      "observationId": "v34-defined-aurora/2472f711-647b-4a09-b269-f76a534c926d@sha256:d7a0a89fcac1a8077efb71a3093c10f2b84152bfaccaa844e21f492c00a24974",
+      "observedAt": "2026-12-03T05:09:51.746Z",
+      "contractHash": "sha256:f6f9951054b9a80f085bf6a847794fea9dd515e75428282d320ff848c68ff2e3",
+      "artifactHash": "sha256:d30c35b6dd31ac264df5096cb9e480a1e16efb48668154dc29a13b20d8f33265",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -3529,7 +3530,6 @@
             "eu_L0_df_site",
             "eu_L1_df_masthead",
             "eu_L2_df_brand",
-            "eu_L2_df_controls",
             "eu_L2_df_lab_trigger",
             "eu_L1_df_stage",
             "eu_L2_df_hero",
@@ -3549,43 +3549,44 @@
             "eu_L3_df_frontier_compass",
             "eu_L3_df_insights",
             "eu_L1_df_dialog",
+            "eu_L2_df_controls",
             "eu_L1_df_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 104,
-          "interactiveControlCount": 38,
+          "textNodeCount": 99,
+          "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--df-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#0b1013"
+              "resolvedValue": "#000000"
             },
             "--df-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#131a1e"
+              "resolvedValue": "#0b0d14"
             },
             "--df-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1d282d"
+              "resolvedValue": "#151a25"
             },
             "--df-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f6ee"
+              "resolvedValue": "#ffffff"
             },
             "--df-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#b4c2c3"
+              "resolvedValue": "#a8b3c4"
             },
             "--df-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#39474c"
+              "resolvedValue": "#39444f"
             },
             "--df-accent": {
               "declared": true,
@@ -3610,7 +3611,7 @@
             "--df-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", Arial, sans-serif"
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
             },
             "--df-body": {
               "declared": true,
@@ -3650,7 +3651,7 @@
             "--df-cut": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(20px, 3vw, 48px)"
+              "resolvedValue": "clamp(240px, calc(44vw - 188px) , 456px)"
             },
             "--df-ease": {
               "declared": true,
@@ -3669,7 +3670,6 @@
             "eu_L0_df_site",
             "eu_L1_df_masthead",
             "eu_L2_df_brand",
-            "eu_L2_df_controls",
             "eu_L2_df_lab_trigger",
             "eu_L1_df_stage",
             "eu_L2_df_hero",
@@ -3689,43 +3689,44 @@
             "eu_L3_df_frontier_compass",
             "eu_L3_df_insights",
             "eu_L1_df_dialog",
+            "eu_L2_df_controls",
             "eu_L1_df_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 104,
-          "interactiveControlCount": 38,
+          "textNodeCount": 99,
+          "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--df-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#0b1013"
+              "resolvedValue": "#000000"
             },
             "--df-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#131a1e"
+              "resolvedValue": "#0b0d14"
             },
             "--df-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1d282d"
+              "resolvedValue": "#151a25"
             },
             "--df-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f6ee"
+              "resolvedValue": "#ffffff"
             },
             "--df-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#b4c2c3"
+              "resolvedValue": "#a8b3c4"
             },
             "--df-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#39474c"
+              "resolvedValue": "#39444f"
             },
             "--df-accent": {
               "declared": true,
@@ -3750,7 +3751,7 @@
             "--df-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", Arial, sans-serif"
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
             },
             "--df-body": {
               "declared": true,
@@ -3790,7 +3791,7 @@
             "--df-cut": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(20px, 3vw, 48px)"
+              "resolvedValue": "clamp(240px, calc(44vw - 188px) , 456px)"
             },
             "--df-ease": {
               "declared": true,
@@ -3809,7 +3810,6 @@
             "eu_L0_df_site",
             "eu_L1_df_masthead",
             "eu_L2_df_brand",
-            "eu_L2_df_controls",
             "eu_L2_df_lab_trigger",
             "eu_L1_df_stage",
             "eu_L2_df_hero",
@@ -3829,43 +3829,44 @@
             "eu_L3_df_frontier_compass",
             "eu_L3_df_insights",
             "eu_L1_df_dialog",
+            "eu_L2_df_controls",
             "eu_L1_df_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 104,
-          "interactiveControlCount": 38,
+          "textNodeCount": 99,
+          "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--df-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#0b1013"
+              "resolvedValue": "#000000"
             },
             "--df-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#131a1e"
+              "resolvedValue": "#0b0d14"
             },
             "--df-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1d282d"
+              "resolvedValue": "#151a25"
             },
             "--df-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f6ee"
+              "resolvedValue": "#ffffff"
             },
             "--df-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#b4c2c3"
+              "resolvedValue": "#a8b3c4"
             },
             "--df-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#39474c"
+              "resolvedValue": "#39444f"
             },
             "--df-accent": {
               "declared": true,
@@ -3890,7 +3891,7 @@
             "--df-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", Arial, sans-serif"
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", Arial, sans-serif"
             },
             "--df-body": {
               "declared": true,
@@ -3930,7 +3931,7 @@
             "--df-cut": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(20px, 3vw, 48px)"
+              "resolvedValue": "clamp(240px, calc(44vw - 188px) , 456px)"
             },
             "--df-ease": {
               "declared": true,
@@ -4033,37 +4034,37 @@
             }
           },
           {
-            "scrollY": 957,
+            "scrollY": 996,
             "chapters": {
               "ch-frontier": 1,
-              "ch-intelligence": 0.4396,
+              "ch-intelligence": 0.2,
               "ch-outliers": 0,
               "ch-compass": 0,
               "ch-network": 0
             }
           },
           {
-            "scrollY": 1915,
+            "scrollY": 1992,
             "chapters": {
               "ch-frontier": 1,
               "ch-intelligence": 1,
-              "ch-outliers": 0.4206,
+              "ch-outliers": 0.3736,
               "ch-compass": 0,
               "ch-network": 0
             }
           },
           {
-            "scrollY": 2872,
+            "scrollY": 2987,
             "chapters": {
               "ch-frontier": 1,
               "ch-intelligence": 1,
-              "ch-outliers": 1,
-              "ch-compass": 0.0121,
+              "ch-outliers": 0.9809,
+              "ch-compass": 0,
               "ch-network": 0
             }
           },
           {
-            "scrollY": 3829,
+            "scrollY": 3983,
             "chapters": {
               "ch-frontier": 1,
               "ch-intelligence": 1,
@@ -4084,102 +4085,102 @@
         "undisposedResourcesDelta": 0,
         "pausedWhenHidden": true,
         "maxDomSyncDriftPx": 0,
-        "contextLostFallbackMs": 8.399999998509884,
+        "contextLostFallbackMs": 9.299999997019768,
         "contextLostFallbackVisible": true,
         "reducedMotionZeroed": true,
-        "telemetryP95FrameMs": 16.799999999999955
+        "telemetryP95FrameMs": 16.700000000000045
       },
       "kitProbes": [],
       "visualComposition": [
         {
           "viewport": "1440x900",
           "viewportHeight": 900,
-          "docHeight": 4729,
-          "headerHeight": 58,
-          "headerRatio": 0.06444444444444444,
-          "firstFoldDocRatio": 5.254444444444444,
+          "docHeight": 4883,
+          "headerHeight": 64,
+          "headerRatio": 0.07111111111111111,
+          "firstFoldDocRatio": 5.4255555555555555,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 4471,
-          "headerHeight": 58,
-          "headerRatio": 0.056640625,
-          "firstFoldDocRatio": 4.3662109375,
+          "docHeight": 4777,
+          "headerHeight": 64,
+          "headerRatio": 0.0625,
+          "firstFoldDocRatio": 4.6650390625,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 4641,
-          "headerHeight": 95,
-          "headerRatio": 0.11255924170616113,
-          "firstFoldDocRatio": 5.498815165876778,
+          "docHeight": 4830,
+          "headerHeight": 64,
+          "headerRatio": 0.07582938388625593,
+          "firstFoldDocRatio": 5.722748815165877,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 87,
-        "minObservedRatio": 9.584199652566278,
+        "checkedNodes": 82,
+        "minObservedRatio": 9.159910215630854,
         "violations": []
       },
       "lockedGeometry": [
         {
           "viewport": "1440x900",
           "docWidth": 1440,
-          "docHeight": 4729,
+          "docHeight": 4883,
           "lockedNodes": [
             {
               "euId": "eu_L2_df_hero",
               "rect": {
-                "x": 50.39,
-                "y": 58,
-                "width": 1339.22,
-                "height": 688
+                "x": 0,
+                "y": 0,
+                "width": 1440,
+                "height": 900
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L2_df_network",
               "rect": {
                 "x": 50.39,
-                "y": 3504.45,
+                "y": 3658.45,
                 "width": 1339.22,
                 "height": 1224.63
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [
             {
               "id": "ch-frontier",
-              "top": 58,
-              "height": 688
+              "top": 0,
+              "height": 900
             },
             {
               "id": "ch-intelligence",
-              "top": 746,
+              "top": 900,
               "height": 480
             },
             {
               "id": "ch-outliers",
-              "top": 1226,
+              "top": 1380,
               "height": 1100.27
             },
             {
               "id": "ch-compass",
-              "top": 2864.23,
+              "top": 3018.23,
               "height": 640.22
             },
             {
               "id": "ch-network",
-              "top": 3504.45,
+              "top": 3658.45,
               "height": 1224.63
             }
           ],
@@ -4188,7 +4189,7 @@
               "id": "eu_L3_df_network_sphere",
               "rect": {
                 "x": 80.19,
-                "y": 3769.47,
+                "y": 3923.47,
                 "width": 286.66,
                 "height": 286.66
               }
@@ -4197,66 +4198,66 @@
               "id": "eu_L3_df_frontier_compass",
               "rect": {
                 "x": 762.03,
-                "y": 3769.47,
+                "y": 3923.47,
                 "width": 286.66,
                 "height": 286.66
               }
             }
           ],
-          "sentinelDigest": "sha256:3d731e114f0f2207ea22e6c14876f5898c241b45d88f8b20481cb627e7c8dfa6"
+          "sentinelDigest": "sha256:e942f4b658216a254f00a96f5b6cfc2ad188e52b4b4f10231ab150a49a4b2826"
         },
         {
           "viewport": "768x1024",
           "docWidth": 768,
-          "docHeight": 4471,
+          "docHeight": 4777,
           "lockedNodes": [
             {
               "euId": "eu_L2_df_hero",
               "rect": {
-                "x": 26.88,
-                "y": 58,
-                "width": 714.25,
-                "height": 660
+                "x": 0,
+                "y": 0,
+                "width": 768,
+                "height": 1024
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L2_df_network",
               "rect": {
                 "x": 26.88,
-                "y": 3412.28,
+                "y": 3718.28,
                 "width": 714.25,
                 "height": 1058.23
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [
             {
               "id": "ch-frontier",
-              "top": 58,
-              "height": 660
+              "top": 0,
+              "height": 1024
             },
             {
               "id": "ch-intelligence",
-              "top": 718,
+              "top": 1024,
               "height": 314.88
             },
             {
               "id": "ch-outliers",
-              "top": 1032.88,
+              "top": 1338.88,
               "height": 1531.86
             },
             {
               "id": "ch-compass",
-              "top": 2938.17,
+              "top": 3244.17,
               "height": 474.11
             },
             {
               "id": "ch-network",
-              "top": 3412.28,
+              "top": 3718.28,
               "height": 1058.23
             }
           ],
@@ -4265,7 +4266,7 @@
               "id": "eu_L3_df_network_sphere",
               "rect": {
                 "x": 92.17,
-                "y": 3567.45,
+                "y": 3873.45,
                 "width": 220,
                 "height": 220
               }
@@ -4274,66 +4275,66 @@
               "id": "eu_L3_df_frontier_compass",
               "rect": {
                 "x": 455.81,
-                "y": 3567.45,
+                "y": 3873.45,
                 "width": 220,
                 "height": 220
               }
             }
           ],
-          "sentinelDigest": "sha256:05aac33e239abd88bafc5b4d4249c29d6db9b5bce7007bf925e41cfb570bbc1f"
+          "sentinelDigest": "sha256:2677af20dffbbe455ea9bdb6536df742ab73ca2975bff90af9a548f39c7d759c"
         },
         {
           "viewport": "390x844",
           "docWidth": 390,
-          "docHeight": 4641,
+          "docHeight": 4830,
           "lockedNodes": [
             {
               "euId": "eu_L2_df_hero",
               "rect": {
-                "x": 16,
-                "y": 95,
-                "width": 358,
-                "height": 560
+                "x": 0,
+                "y": 0,
+                "width": 390,
+                "height": 844
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|grid|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L2_df_network",
               "rect": {
                 "x": 16,
-                "y": 3397.05,
+                "y": 3586.05,
                 "width": 358,
                 "height": 1243.86
               },
-              "styleSignature": "rgb(243, 246, 238)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
+              "styleSignature": "rgb(255, 255, 255)|rgba(0, 0, 0, 0)|16px|24px|400|block|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [
             {
               "id": "ch-frontier",
-              "top": 95,
-              "height": 560
+              "top": 0,
+              "height": 844
             },
             {
               "id": "ch-intelligence",
-              "top": 655,
+              "top": 844,
               "height": 260
             },
             {
               "id": "ch-outliers",
-              "top": 915,
+              "top": 1104,
               "height": 1181.53
             },
             {
               "id": "ch-compass",
-              "top": 2708.22,
+              "top": 2897.22,
               "height": 688.83
             },
             {
               "id": "ch-network",
-              "top": 3397.05,
+              "top": 3586.05,
               "height": 1243.86
             }
           ],
@@ -4342,7 +4343,7 @@
               "id": "eu_L3_df_network_sphere",
               "rect": {
                 "x": 29,
-                "y": 3537.78,
+                "y": 3726.78,
                 "width": 160,
                 "height": 160
               }
@@ -4351,31 +4352,31 @@
               "id": "eu_L3_df_frontier_compass",
               "rect": {
                 "x": 29,
-                "y": 3735.78,
+                "y": 3924.78,
                 "width": 160,
                 "height": 160
               }
             }
           ],
-          "sentinelDigest": "sha256:a4bf8df63c5e4836951d5b34d6ff3dada9080efce09b0a77ceefd9b5afa942df"
+          "sentinelDigest": "sha256:ad6264cc9ad112f9fe4e3a92b0ee6ae8a0786ead14644e28cb50f86ededeebaf"
         }
       ],
-      "observationHash": "sha256:95a8813595b7406dd6d694234dc1309ebd6e9190406c428618fd56be2969b074",
+      "observationHash": "sha256:835c5f1ad063b40b2145ee2363e37cf3409fcbac8628e38612271fc0efbd75f5",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:2d66ed9dea9800f6e94ccdcfd34a7dc9cae611c9ae33f9d1d2e84b93c202eb37",
-        "signature": "xOg6P6OnYp9KhEoAzT6xLGY6pnvZ1WplMEhrUz_o1xksOuo44_HsxakaLVtg2-KpH0_PbWzziZU79BXH1KMoAg",
-        "signedAt": "2026-12-02T15:08:57.190Z"
+        "payloadHash": "sha256:980cfb5cdcfddbe82f6043b9dd6b6e67a3bd7abc4c5a8af80ac9cc0a94ed6330",
+        "signature": "g2-7etvZBSSkgm92dAGwXZdx8WUoGsQ29ebRYANbWJMV072BEXEgcIQwfpt38ErzhLSpXgOhmqVXrMeYHxGrCQ",
+        "signedAt": "2026-12-03T05:09:51.746Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T15:08:57.190Z",
+      "issuedAt": "2026-12-03T05:09:51.746Z",
       "projectId": "v34-defined-aurora",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:82278c5a17d4a91cace79c962d06f81fa612984e63b5edf68b8b6e5ad26ff146",
-      "artifactHash": "sha256:d554787e660b527bcf81068def0484fcf3fd55593631f84f68e3727575f060a9",
+      "contractHash": "sha256:f6f9951054b9a80f085bf6a847794fea9dd515e75428282d320ff848c68ff2e3",
+      "artifactHash": "sha256:d30c35b6dd31ac264df5096cb9e480a1e16efb48668154dc29a13b20d8f33265",
       "ruleSetRev": "sha256:f54b77b807f6a1b861cfe7cf2246be555176f3bef42426551a925fed62995b65",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -4442,7 +4443,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:cc5e262fb83921d7c76dae2d1be0bc4382b238eca7926864973d3e2832862817",
+          "metric": "sha256:e445a437f89c7a073b047a2d58b247f137dee864eabe06fe32139e7d053db33d",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -4543,7 +4544,7 @@
           "name": "Responsive narrative visibility",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "overflow_px=0, min_visible_text_nodes=104, occluded_eus=0",
+          "metric": "overflow_px=0, min_visible_text_nodes=99, occluded_eus=0",
           "detail": "Narrative text must be visible and unobstructed, with no horizontal overflow at any breakpoint.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -4604,7 +4605,7 @@
           "name": "Context-loss and motion degradation",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "fallback_ms=8.399999998509884/50, visible=true, reduced_motion=true",
+          "metric": "fallback_ms=9.299999997019768/50, visible=true, reduced_motion=true",
           "detail": "Context loss must yield visible fallback within budget, and reduced motion must suppress animation.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -4619,7 +4620,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.06444444444444444/0.25, doc_ratio=5.254444444444444/25",
+          "metric": "header_ratio=0.07111111111111111/0.25, doc_ratio=5.4255555555555555/25",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -4635,7 +4636,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 87 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 82 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -4661,19 +4662,19 @@
         }
       ],
       "policyId": "flagship_strict_v36",
-      "visualContractHash": "sha256:e7e64dc397a83d895612739f58b09432285b35d87452accd69c4a1707ad0e827",
+      "visualContractHash": "sha256:d7a0a89fcac1a8077efb71a3093c10f2b84152bfaccaa844e21f492c00a24974",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:95a8813595b7406dd6d694234dc1309ebd6e9190406c428618fd56be2969b074",
+      "observationHash": "sha256:835c5f1ad063b40b2145ee2363e37cf3409fcbac8628e38612271fc0efbd75f5",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:2d66ed9dea9800f6e94ccdcfd34a7dc9cae611c9ae33f9d1d2e84b93c202eb37",
-        "signature": "xOg6P6OnYp9KhEoAzT6xLGY6pnvZ1WplMEhrUz_o1xksOuo44_HsxakaLVtg2-KpH0_PbWzziZU79BXH1KMoAg",
-        "signedAt": "2026-12-02T15:08:57.190Z"
+        "payloadHash": "sha256:980cfb5cdcfddbe82f6043b9dd6b6e67a3bd7abc4c5a8af80ac9cc0a94ed6330",
+        "signature": "g2-7etvZBSSkgm92dAGwXZdx8WUoGsQ29ebRYANbWJMV072BEXEgcIQwfpt38ErzhLSpXgOhmqVXrMeYHxGrCQ",
+        "signedAt": "2026-12-03T05:09:51.746Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -4684,13 +4685,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:8547c1649d10d8d095a2c2c4144e4cc42bf3abdc10707c24747cc60f28faf7e6",
+      "witnessId": "sha256:2633cd15943ecacf44c4f8aa8879b206d3a4767fe984565cfd406b50b2ff3a67",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:8547c1649d10d8d095a2c2c4144e4cc42bf3abdc10707c24747cc60f28faf7e6",
-        "signature": "YlULSmfnI-FSPwHhmTCK0ja9a3s_hTBtGgexPod6PHvOtVtbHJo8aoqKqIa3ufEfD-kjd-nW71cAuUq1fr7BAQ",
-        "signedAt": "2026-12-02T15:09:04.975Z"
+        "payloadHash": "sha256:2633cd15943ecacf44c4f8aa8879b206d3a4767fe984565cfd406b50b2ff3a67",
+        "signature": "g8zdAwx4f5HqlJik87D52g6CZqNMzrXi6Z9ms-QGDqr1GJDak4ZvWleBzQwkp316nmnA9i7PAH2pYa-WIE2FCA",
+        "signedAt": "2026-12-03T05:09:59.109Z"
       }
     }
   }
