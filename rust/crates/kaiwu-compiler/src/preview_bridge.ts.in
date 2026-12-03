@@ -1,0 +1,78 @@
+export interface BridgeHandlers {
+  onHighlightEu?: (euId: string | null) => void;
+  onSetParams?: (euId: string, params: Record<string, number | string | boolean>) => void;
+  onSetSimulation?: (sim: { theme: 'light' | 'dark'; reducedMotion: boolean; lowGpu: boolean }) => void;
+}
+
+export function findEuElement(euId: string): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>('[data-eu-id]'));
+  return all.find((el) => el.dataset.euId === euId) ?? null;
+}
+
+export function attachPreviewBridge(handlers: BridgeHandlers): {
+  selectEu: (euId: string) => void;
+  sendTelemetry: (activeWebGLContexts: number, scrollProgress: number) => void;
+  dispose: () => void;
+} {
+  let port: MessagePort | null = null;
+
+  const onPortMessage = (evt: MessageEvent) => {
+    const msg = evt.data;
+    if (!msg || typeof msg !== 'object' || msg.proto !== PROTO) return;
+    if (msg.type === 'HIGHLIGHT_EU') {
+      for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-kaiwu-active]'))) {
+        el.removeAttribute('data-kaiwu-active');
+      }
+      if (typeof msg.euId === 'string') {
+        const target = findEuElement(msg.euId);
+        target?.setAttribute('data-kaiwu-active', 'true');
+      }
+      handlers.onHighlightEu?.(msg.euId ?? null);
+    } else if (msg.type === 'SET_PARAMS' && typeof msg.euId === 'string' && msg.params) {
+      handlers.onSetParams?.(msg.euId, msg.params);
+    } else if (msg.type === 'SET_SIMULATION') {
+      handlers.onSetSimulation?.({
+        theme: msg.theme === 'dark' ? 'dark' : 'light',
+        reducedMotion: Boolean(msg.reducedMotion),
+        lowGpu: Boolean(msg.lowGpu),
+      });
+    }
+  };
+
+  const onWindowMessage = (event: MessageEvent) => {
+    if (event.origin !== ALLOWED_CONTROL_ORIGIN) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object' || msg.proto !== PROTO || msg.type !== 'HANDSHAKE_INIT') {
+      return;
+    }
+    const transferredPort = event.ports[0];
+    if (!transferredPort) return;
+    port?.close();
+    port = transferredPort;
+    port.onmessage = onPortMessage;
+    port.start();
+    port.postMessage({ proto: PROTO, rev: CONTRACT_REV, type: 'HANDSHAKE_ACK' });
+  };
+
+  window.addEventListener('message', onWindowMessage);
+
+  return {
+    selectEu(euId: string) {
+      port?.postMessage({ proto: PROTO, rev: CONTRACT_REV, type: 'SELECT_EU', euId });
+    },
+    sendTelemetry(activeWebGLContexts: number, scrollProgress: number) {
+      port?.postMessage({
+        proto: PROTO,
+        rev: CONTRACT_REV,
+        type: 'RUNTIME_TELEMETRY',
+        activeWebGLContexts,
+        scrollProgress,
+      });
+    },
+    dispose() {
+      window.removeEventListener('message', onWindowMessage);
+      port?.close();
+      port = null;
+    },
+  };
+}
