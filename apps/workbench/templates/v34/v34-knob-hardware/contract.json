@@ -19,7 +19,7 @@
       "在铝合金试用台上按键、转动编码器并查看琥珀屏读数。",
       "按模块查阅规格并选择预购配置。"
     ],
-    "artDirectionThesis": "电黄色标记、暖灰凹面键帽与雕刻字标围绕一台拉丝铝机身组织，琥珀点阵屏显示刚刚发生的操作。",
+    "artDirectionThesis": "悬浮的阳极氧化铝机身、暖灰凹面键帽和琥珀液晶屏置于深炭黑底色上，左下为细衬线标题与柠檬绿购买按钮。",
     "contentQualityBar": {
       "minInteractiveFlows": 5,
       "minDistinctStates": 8,
@@ -117,9 +117,7 @@
       "level": "L1",
       "parentId": "eu_L0_kb_site",
       "childrenIds": [
-        "eu_L2_kb_product_lines",
-        "eu_L2_kb_appearance",
-        "eu_L2_kb_order_trigger"
+        "eu_L2_kb_product_lines"
       ],
       "nodeKind": "chrome.topbar",
       "role": "banner",
@@ -152,7 +150,7 @@
       },
       "assertions": [],
       "contentBrief": {
-        "intent": "在产品目录、外观设置与预购之间导航。",
+        "intent": "在四条产品线之间导航并登记固件与到货更新邮箱。",
         "domainEntities": [
           "硬件产品导航栏"
         ],
@@ -211,7 +209,7 @@
       "id": "eu_L2_kb_appearance",
       "name": "展台显示设置",
       "level": "L2",
-      "parentId": "eu_L1_kb_topbar",
+      "parentId": "eu_L1_kb_stage",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "group",
@@ -232,7 +230,7 @@
             "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
           "parentRefs": [
-            "eu_L1_kb_topbar"
+            "eu_L1_kb_stage"
           ],
           "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
@@ -257,7 +255,7 @@
       "id": "eu_L2_kb_order_trigger",
       "name": "键盘预购入口",
       "level": "L2",
-      "parentId": "eu_L1_kb_topbar",
+      "parentId": "eu_L1_kb_stage",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "button",
@@ -278,7 +276,7 @@
             "packages/registry/src/components/knob-hardware-showcase/index.tsx"
           ],
           "parentRefs": [
-            "eu_L1_kb_topbar"
+            "eu_L1_kb_stage"
           ],
           "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
@@ -307,7 +305,9 @@
       "childrenIds": [
         "eu_L2_kb_hero",
         "eu_L2_kb_hardware_rig",
-        "eu_L2_kb_specs_band"
+        "eu_L2_kb_specs_band",
+        "eu_L2_kb_order_trigger",
+        "eu_L2_kb_appearance"
       ],
       "nodeKind": "narrative.stage",
       "role": "main",
@@ -868,7 +868,7 @@
       },
       "assertions": [],
       "contentBrief": {
-        "intent": "核对单价、数量和总价并保存预购清单。",
+        "intent": "核对并下载预购清单或邮箱更新请求。",
         "domainEntities": [
           "键盘预购配置单"
         ],
@@ -935,7 +935,7 @@
       "replayPlan": {
         "steps": [
           {
-            "selector": ".kb-lines [role=\"tab\"]:nth-of-type(2)",
+            "selector": "[data-eu-id=\"eu_L2_kb_product_lines\"] [role=\"tab\"]:nth-of-type(2)",
             "action": "click",
             "expectAttr": "data-line",
             "expectAttrValue": "numpad"
@@ -989,7 +989,7 @@
       "replayPlan": {
         "steps": [
           {
-            "selector": "[data-filter=\"Controls\"]",
+            "selector": "[data-eu-id=\"eu_L3_kb_spec_filters\"] button[data-filter=\"Controls\"]",
             "action": "click",
             "expectAttr": "data-filter",
             "expectAttrValue": "Controls"
@@ -1038,7 +1038,7 @@
         "cssVar": "--kb-bg",
         "value": {
           "anodized-volt": {
-            "dark": "#171815",
+            "dark": "#070708",
             "light": "#e8e8dd"
           },
           "rust-graphite": {
@@ -1077,7 +1077,7 @@
         "cssVar": "--kb-panel",
         "value": {
           "anodized-volt": {
-            "dark": "#20221e",
+            "dark": "#111110",
             "light": "#f5f3ea"
           },
           "rust-graphite": {
@@ -1119,7 +1119,7 @@
         "cssVar": "--kb-raised",
         "value": {
           "anodized-volt": {
-            "dark": "#2e3029",
+            "dark": "#262622",
             "light": "#ddddd1"
           },
           "rust-graphite": {
@@ -1241,7 +1241,7 @@
         "cssVar": "--kb-line",
         "value": {
           "anodized-volt": {
-            "dark": "#606157",
+            "dark": "#41413b",
             "light": "#858477"
           },
           "rust-graphite": {
@@ -1282,8 +1282,8 @@
         "cssVar": "--kb-accent",
         "value": {
           "anodized-volt": {
-            "dark": "#d4e600",
-            "light": "#d4e600"
+            "dark": "#d4ec13",
+            "light": "#d4ec13"
           },
           "rust-graphite": {
             "dark": "#f2a37e",
@@ -1591,7 +1591,7 @@
         "atomId": "kb.hero-size",
         "name": "主标题字号",
         "cssVar": "--kb-hero-size",
-        "value": "clamp(2.7rem, 5.1vw, 5.35rem)",
+        "value": "clamp(2.9rem, 4.65vw, 4.45rem)",
         "unit": null,
         "usedBy": [
           "eu_L2_kb_hero"
@@ -1646,7 +1646,7 @@
         "atomId": "kb.gutter",
         "name": "页面边距",
         "cssVar": "--kb-gutter",
-        "value": "clamp(16px, 4.2vw, 72px)",
+        "value": "clamp(16px, 3vw, 52px)",
         "unit": null,
         "usedBy": [
           "eu_L0_kb_site",
@@ -1756,7 +1756,7 @@
         "atomId": "kb.narrative.hardware_tagline",
         "name": "机台介绍",
         "cssVar": null,
-        "value": "Sculpted keycaps, two programmable knobs and a live display, machined into one low-profile aluminum body.",
+        "value": "The k.no.b.1 is a low-profile mechanical keyboard with sculpted keycaps, two programmable knobs and a full-color display.",
         "unit": null,
         "usedBy": [
           "eu_L2_kb_hero"

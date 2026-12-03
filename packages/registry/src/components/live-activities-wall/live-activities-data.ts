@@ -1,6 +1,6 @@
 export const NARRATIVE = {
   'la.narrative.wall_title': 'Live Activities',
-  'la.narrative.telemetry_summary': 'Fifteen OLED widgets for media, deliveries and health.',
+  'la.narrative.telemetry_summary': 'OLED REAL-TIME WIDGET WALL · 15 LIVE CONTROLS',
 } as const;
 export const FAMILIES = {
   media: { label: 'Media', description: 'Playback, match day, calls and recordings.' },
@@ -10,7 +10,12 @@ export const FAMILIES = {
 export type Family = keyof typeof FAMILIES;
 export type Category = 'all' | Family;
 export const FAMILY_IDS = Object.keys(FAMILIES) as Family[];
-export const FILTERS = [{ id: 'all' as const, label: 'All 15' }, ...FAMILY_IDS.map(id => ({ id, label: FAMILIES[id].label }))];
+export const FILTERS: { id: Category; label: string }[] = [
+  { id: 'all', label: 'All 15' },
+  { id: 'media', label: 'Media & Comms' },
+  { id: 'delivery', label: 'Delivery & Travel' },
+  { id: 'health', label: 'Health & Env' },
+];
 
 export const ACTIVITIES = [
   { id: '01', name: 'Now Playing', family: 'media', signal: 'pink', motion: 'Track transport and a twelve-band spectrum' },
@@ -73,7 +78,7 @@ export function readings(s: Telemetry) {
   return {
     match: mmss(Math.min(5400, 4339 + s.elapsed)), score: s.home + ' – ' + s.away,
     breathRound: 1 + (3 + s.breathOffset + Math.floor(s.elapsed / 8)) % 6,
-    inhale: s.elapsed % 8 < 4, bpm: 157 + Math.round(Math.sin(s.elapsed / 5) * 4),
+    inhale: s.elapsed % 8 >= 4, bpm: 157 + Math.round(Math.sin(s.elapsed / 5) * 4),
     distance: (4.16 + s.elapsed / 339).toFixed(2), pace: mmss(339 + Math.round(Math.sin(s.elapsed / 8) * 4)),
     flight: flightMinutes ? Math.floor(flightMinutes / 60) + 'h ' + String(flightMinutes % 60).padStart(2, '0') + 'm' : 'Landed',
     rainMinutes: Math.max(0, 13 - Math.floor(s.elapsed / 60)), rainChance: 72 + Math.round(5 * Math.sin(s.elapsed / 18)),

@@ -1,10 +1,10 @@
 export const NOGOOD_NARRATIVE = {
-  'ng.narrative.hero_title': 'Retro tech. Open web. Counterculture.',
+  'ng.narrative.hero_title': 'Illustration inspired by retro tech and fuelled by open web counterculture.',
   'ng.narrative.radio_banner': 'NOGOOD RADIO',
 } as const;
 
 export const NOGOOD_ROUTES = [
-  { id: 'work', label: 'Work', title: NOGOOD_NARRATIVE['ng.narrative.hero_title'], copy: 'Thomas, aka NoGood. An independent illustrator in Amsterdam, drawing machines, masks and the people who live online.' },
+  { id: 'work', label: 'Work', title: NOGOOD_NARRATIVE['ng.narrative.hero_title'], copy: 'I’m Thomas, aka NoGood, an illustrator based in Amsterdam. I started working under the pseudonym in 2021 to experiment and make work I found meaningful.' },
   { id: 'sketchbook', label: 'Sketchbook', title: 'Ink studies from the visor archive.', copy: 'Pencil constructions, lens reflections and halftone separations pulled from the daily sketchbook.' },
   { id: 'shop', label: 'Shop', title: 'The NoGood Book, Vol. 1.', copy: 'A self-published monograph in an edition of 400. A selection of printed covers, finished plates and drawings from the studio.' },
   { id: 'about', label: 'About', title: 'Drawn in Amsterdam since 2021.', copy: 'NoGood is the pseudonym of Thomas, an illustrator working across retro hardware, open-web publishing and hand-drawn type.' },
