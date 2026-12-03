@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import { cancelFlipAnimations, captureChildRects, playFlipFromRects } from '@kaiwu/layout-engine';
-import { applyDocumentThemeState, isThemeMode, type ThemeMode } from '@kaiwu/theme-engine';
+import { applyDocumentThemeState, isThemeMode } from '@kaiwu/theme-engine';
 import { useReducedMotion } from '../../shared/hooks.js';
 import { ExactGlyphReel } from '../exact-glyph-reel/index.js';
-import { SlidingSegmentedControl, useGlassSheen } from '../refractive-glass-dock/index.js';
+import { SlidingSegmentedControl } from '../refractive-glass-dock/index.js';
 import { AXIOM_COLUMNS, AXIOM_COPY, AXIOM_INITIAL_QUERY, AXIOM_SERVICES, AXIOM_VIEWS, AXIOM_WINDOWS,
   axiomClock, axiomExecute, axiomHistogram, axiomScan, type AxiomEvent, type AxiomView, type AxiomWindow } from './axiom-data.js';
-import { AXIOM_LAYOUTS, AXIOM_PALETTES, AXIOM_PALETTE_ORDER } from './axiom-theme.js';
+import { AXIOM_LAYOUTS, AXIOM_PALETTE_ORDER } from './axiom-theme.js';
 import { AXIOM_STYLES_CSS } from './styles.js';
 
 type Palette = (typeof AXIOM_PALETTE_ORDER)[number];
@@ -29,8 +29,8 @@ export interface AxiomTelemetryHudProps {
 function useWorkspace(props: AxiomTelemetryHudProps) {
   const preference = useReducedMotion();
   const still = preference || props.reducedMotion === true || props.lowGpu === true;
-  const [theme, setTheme] = useState<ThemeMode>(isThemeMode(props.theme) ? props.theme : 'dark');
-  const [palette, setPalette] = useState<Palette>(isPalette(props.palette) ? props.palette : AXIOM_PALETTE_ORDER[0]);
+  const theme = isThemeMode(props.theme) ? props.theme : 'dark';
+  const palette = isPalette(props.palette) ? props.palette : AXIOM_PALETTE_ORDER[0];
   const [layout, setLayout] = useState<Layout>(isLayout(props.layout) ? props.layout : AXIOM_LAYOUTS[0]);
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string } | null>(null);
@@ -38,10 +38,9 @@ function useWorkspace(props: AxiomTelemetryHudProps) {
   const modal = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const firstRects = useRef<Map<string, DOMRect> | null>(null);
-  const lastLayoutProp = useRef(props.layout);
 
   useInsertionEffect(() => {
-    if (document.getElementById('kaiwu-axiom-styles')) return;
+    if (typeof document === 'undefined' || document.getElementById('kaiwu-axiom-styles')) return;
     const sheet = document.createElement('style');
     sheet.id = 'kaiwu-axiom-styles';
     sheet.textContent = AXIOM_STYLES_CSS;
@@ -55,11 +54,8 @@ function useWorkspace(props: AxiomTelemetryHudProps) {
     setLayout(next);
   }, [layout, still]);
 
-  useDocumentLayout(() => { if (isThemeMode(props.theme)) setTheme(props.theme); }, [props.theme]);
-  useDocumentLayout(() => { if (isPalette(props.palette)) setPalette(props.palette); }, [props.palette]);
   useDocumentLayout(() => {
-    if (props.layout !== lastLayoutProp.current && isLayout(props.layout)) changeLayout(props.layout);
-    lastLayoutProp.current = props.layout;
+    if (isLayout(props.layout)) changeLayout(props.layout);
   }, [props.layout, changeLayout]);
 
   useDocumentLayout(() => {
@@ -71,7 +67,7 @@ function useWorkspace(props: AxiomTelemetryHudProps) {
     const first = firstRects.current;
     firstRects.current = null;
     if (!element) return;
-    if (first) playFlipFromRects(element, first, { durationMs: 460, easingCssVar: '--ax-ease', reducedMotion: still });
+    if (first) playFlipFromRects(element, first, { durationMs: 190, easingCssVar: '--ax-ease', reducedMotion: still });
     return () => cancelFlipAnimations(element);
   }, [layout, still]);
 
@@ -81,9 +77,10 @@ function useWorkspace(props: AxiomTelemetryHudProps) {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  function openDialog() {
+  function openDialog(event: React.MouseEvent<HTMLButtonElement>) {
     const dialog = modal.current;
     if (!dialog || dialog.open) return;
+    opener.current = event.currentTarget;
     dialog.showModal();
     setOpen(true);
     dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus();
@@ -96,32 +93,11 @@ function useWorkspace(props: AxiomTelemetryHudProps) {
   function message(text: string) { setNotice({ text }); }
   function copy(key: string, fallback: string) {
     const text = props.semanticContent?.narrativeAtoms['ax.narrative.' + key];
-    return typeof text === 'string' ? text : fallback;
+    return typeof text === 'string' && text.trim() ? text : fallback;
   }
-  return { theme, setTheme, palette, setPalette, layout, changeLayout, stage, modal, opener, open,
-    openDialog, restoreFocus, still, notice, message, copy };
+  return { layout, stage, modal, open, openDialog, restoreFocus, still, notice, message, copy };
 }
 type Workspace = ReturnType<typeof useWorkspace>;
-
-function Appearance({ ui }: { ui: Workspace }) {
-  return <div className="ax-appearance" data-eu-id="eu_L2_ax_appearance">
-    <button id="ax-theme-toggle" type="button" className="ax-tool" aria-label={'Switch to ' + (ui.theme === 'dark' ? 'light' : 'dark') + ' mode'}
-      aria-pressed={ui.theme === 'dark'} title="Toggle light and dark" onClick={() => ui.setTheme(ui.theme === 'dark' ? 'light' : 'dark')}>
-      <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <circle cx="10" cy="10" r="6.8"/><path d="M10 3.2a6.8 6.8 0 0 1 0 13.6Z" fill="currentColor"/></svg>
-    </button>
-    <div className="ax-swatches" role="group" aria-label="Color palette">{AXIOM_PALETTE_ORDER.map((id) =>
-      <button type="button" key={id} className="ax-swatch" data-palette-choice={id} title={AXIOM_PALETTES[id].label}
-        aria-label={AXIOM_PALETTES[id].label} aria-pressed={ui.palette === id} onClick={() => ui.setPalette(id)}>
-        <i style={{ backgroundColor: AXIOM_PALETTES[id][ui.theme]['--ax-accent'] }} /></button>)}</div>
-    <div className="ax-layouts" role="group" aria-label="Workspace layout">{AXIOM_LAYOUTS.map((id, index) =>
-      <button type="button" key={id} className="ax-tool" data-layout-choice={id} title={id + ' layout'}
-        aria-label={id + ' layout'} aria-pressed={ui.layout === id} onClick={() => ui.changeLayout(id)}>
-        <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <rect x="2" y="3" width="14" height="12" rx="1"/>
-          <path d={['M8 3v12M8 9h8','M2 8h14M11 8v7','M2 7h14M2 11h14'][index]}/></svg></button>)}</div>
-  </div>;
-}
 
 function trapTab(event: React.KeyboardEvent<HTMLDialogElement>) {
   if (event.key !== 'Tab') return;
@@ -153,12 +129,13 @@ function exportCsv(filename: string, rows: readonly (readonly (string | number)[
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const overview = {
-  query: ['Query workspace', 'Write APL and inspect matching events.'],
-  stream: ['Event stream', 'Tail the latest events from the telemetry capture.'],
-  dashboards: ['Service dashboards', 'Compare throughput and p95 duration across services.'],
-  monitors: ['Service monitors', 'Inspect error counts against a 25% error-rate threshold.'],
-  datasets: ['Dataset catalog', 'Open a service partition in the query editor.'],
+const marketingLinks = [
+  { id: 'query', label: 'Platform' }, { id: 'stream', label: 'Solutions' },
+  { id: 'dashboards', label: 'Use cases' }, { id: 'monitors', label: 'Pricing' },
+  { id: 'datasets', label: 'Docs' },
+] as const;
+const windowLabels: Record<AxiomWindow, string> = {
+  '15m': 'Last 15 mins', '30m': 'Last 30 mins', '6h': 'Last 6 hours', '24h': 'Last 24 hours',
 } as const;
 const number = new Intl.NumberFormat('en-US');
 const pageSize = 6;
@@ -200,9 +177,13 @@ export function AxiomTelemetryHud(props: AxiomTelemetryHudProps = {}) {
   const [scope, setScope] = useState('query');
   const numbers = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
-  const sheen = useGlassSheen(ui.still);
-  const scan = React.useMemo(() => axiomScan(windowId, run), [windowId, run]);
-  const matches = React.useMemo(() => axiomExecute(applied, scan.events), [applied, scan]);
+  const focusEditorOnSelect = useRef(false);
+  const { scan, matches, elapsed } = React.useMemo(() => {
+    const started = performance.now();
+    const nextScan = axiomScan(windowId, run);
+    const matchingEvents = axiomExecute(applied, nextScan.events);
+    return { scan: nextScan, matches: matchingEvents, elapsed: performance.now() - started };
+  }, [applied, run, windowId]);
   const series = React.useMemo(() => axiomHistogram(matches, scan.start, scan.end), [matches, scan]);
   const source = view === 'stream' ? scan.events : matches;
   const rows = source.filter((r) => service === 'all' || service === r.service);
@@ -210,6 +191,18 @@ export function AxiomTelemetryHud(props: AxiomTelemetryHudProps = {}) {
   const currentPage = Math.min(page, lastPage);
   const maximum = Math.max(1, ...series);
   const builder = builderQuery(builderService, builderStatus);
+  const title = ui.copy('hero_title', AXIOM_COPY.title);
+
+  useDocumentLayout(() => {
+    if (view !== 'query' || !focusEditorOnSelect.current) return;
+    focusEditorOnSelect.current = false;
+    editor.current?.focus();
+  }, [view]);
+
+  function selectView(id: AxiomView) {
+    setView(id);
+    setPage(0);
+  }
 
   function execute(text = mode === 'builder' ? builder : draft) {
     try {
@@ -240,70 +233,129 @@ export function AxiomTelemetryHud(props: AxiomTelemetryHudProps = {}) {
     setToken('xaat_sandbox_' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''));
     ui.message('Workspace token provisioned');
   }
-  return <div className="ax-root" data-eu-id={props.euId ?? 'eu_L0_ax_workspace'} data-reduced-motion={ui.still}>
+  function focusQuery() {
+    execute();
+    if (view === 'query') editor.current?.focus();
+    else {
+      focusEditorOnSelect.current = true;
+      selectView('query');
+    }
+  }
+  return <div className="ax-root" data-eu-id={props.euId ?? 'eu_L0_ax_workspace'} data-reduced-motion={ui.still} data-layout={ui.layout}>
     <a className="ax-skip" href="#ax-stage">Skip to query workspace</a>
-    <header className="ax-topbar" data-eu-id="eu_L1_ax_topbar"><div className="ax-brand">
-      <svg width="28" height="27" viewBox="0 0 30 29" fill="none" aria-hidden="true"><path d="M2 25 13.5 4l6 11H13l-5 10zM17 18h6l4 7h-6Z" fill="currentColor"/></svg>
-      <strong>Axiom</strong></div>
-      <SlidingSegmentedControl euId="eu_L2_ax_views" className="ax-views" options={AXIOM_VIEWS} value={view}
-        onChange={(id) => { setView(id); setPage(0); }} ariaLabel="Workspace view" variant="underline" reducedMotion={ui.still}/>
-      <Appearance ui={ui}/><button className="ax-button" type="button" id="ax-token-trigger" data-eu-id="eu_L2_ax_token_trigger" ref={ui.opener}
-        aria-expanded={ui.open} aria-haspopup="dialog" aria-controls="ax-dialog" aria-label="Workspace token" onClick={ui.openDialog}><span className="ax-token-prefix">Workspace</span> Token</button></header>
-    <main id="ax-stage" className="ax-stage" data-eu-id="eu_L1_ax_stage" data-layout={ui.layout} data-view={view} ref={ui.stage} tabIndex={-1} aria-labelledby="ax-hero-title">
-      <section className="ax-overview" data-eu-id="eu_L2_ax_overview"><div className="ax-heading"><div className="ax-path"><i/>Telemetry / {overview[view][0]}</div>
-        <h1 id="ax-hero-title">{ui.copy('hero_title', AXIOM_COPY.title)}</h1><p>{view === 'query' ? ui.copy('hero_lead', AXIOM_COPY.lead) : overview[view][1]}</p></div>
-        <svg className="ax-raster" viewBox="0 0 240 90" aria-hidden="true">
-          {Array.from({ length: 31 }, (_, i) => <path key={i} d={'M' + (5 + i * 7) + ' 82v-' + (9 + Math.abs(Math.sin(i * .37) * Math.cos(i * .12)) * 70)}
-            stroke={i % 4 ? 'var(--ax-line)' : 'var(--ax-signal)'} strokeWidth="3" strokeDasharray="2 3"/>)}</svg>
-        <ServiceViews view={view} rows={scan.events} select={openPartition}/></section>
-      <section className="ax-panel ax-hud" data-eu-id="eu_L2_ax_query_hud" aria-label="APL query workspace" hidden={view !== 'query'}>
-        <div className="ax-panel-head"><h2><span aria-hidden="true">⌘</span> Query console</h2><span className="ax-meta">telemetry.apl</span></div>
-        <div className="ax-query-tools" data-eu-id="eu_L3_ax_query_controls"><div className="ax-modes" role="group" aria-label="Query mode">
-          <button className="ax-button" id="ax-builder" aria-pressed={mode === 'builder'} onClick={() => setMode('builder')}>Builder</button>
-          <button className="ax-button" aria-pressed={mode === 'editor'} onClick={() => setMode('editor')}>{'</> Editor'}</button></div>
-          <select aria-label="Time window" value={windowId} onChange={(e) => { setWindowId(e.target.value as AxiomWindow); setPage(0); }}>
-            {Object.keys(AXIOM_WINDOWS).map((id) => <option key={id} value={id}>Last {id}</option>)}</select>
-          <button type="button" className="ax-button ax-primary" id="ax-run" data-eu-id="eu_L4_ax_run" onClick={() => execute()}>
-            <svg width="11" height="13" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M1 1 9 6 1 11Z"/></svg>Run</button></div>
-        <div className="ax-editor" data-eu-id="eu_L3_ax_apl_editor" data-mode={mode}>
-          {mode === 'builder' && <div className="ax-builder"><label>Service <select value={builderService} onChange={(e) => setBuilderService(e.target.value)}>
-            <option value="all">All services</option>{AXIOM_SERVICES.map((s) => <option key={s}>{s}</option>)}</select></label>
-            <label>Minimum HTTP status <select value={builderStatus} onChange={(e) => setBuilderStatus(e.target.value)}>
-              {['200','400','500'].map((s) => <option key={s}>{s}</option>)}</select></label></div>}
-          <div className="ax-editor-lines"><div className="ax-line-numbers" ref={numbers} aria-hidden="true">{(mode === 'builder' ? builder : draft).split('\n').map((_, i) => <div key={i}>{i + 1}</div>)}</div>
-            <textarea ref={editor} data-eu-id="eu_L4_ax_query_input" aria-label="APL query" autoCapitalize="off" spellCheck={false} wrap="off"
-              readOnly={mode === 'builder'} value={mode === 'builder' ? builder : draft} onChange={(e) => setDraft(e.target.value)}
-              onScroll={(e) => { if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop; }}
-              onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); execute(); } }}/></div>
-          {error && <p className="ax-error" role="alert">{error}</p>}</div>
-        <div className="ax-foot"><span>{mode === 'editor' ? 'APL editor' : 'Generated APL'}</span><kbd>Ctrl + Enter</kbd></div>
+    <header className="ax-topbar" data-eu-id="eu_L1_ax_topbar">
+      <div className="ax-brand">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" strokeWidth="2" aria-hidden="true">
+          <path d="M12 3 21 19H3Z" stroke="currentColor" /><path d="M7 14h10" stroke="var(--ax-accent)" />
+        </svg>
+        <strong>AXIOM</strong>
+      </div>
+      <nav className="ax-nav" data-eu-id="eu_L2_ax_views" aria-label="Axiom navigation">
+        {marketingLinks.map(({ id, label }) => <button key={id} type="button" aria-current={id === view ? 'true' : undefined}
+          onClick={() => selectView(id)}>{label}</button>)}
+      </nav>
+      <div className="ax-auth">
+        <button className="ax-button ax-sign-in" type="button" data-eu-id="eu_L2_ax_appearance" aria-haspopup="dialog"
+          aria-controls="ax-dialog" onClick={ui.openDialog}>Sign in</button>
+        <button className="ax-button ax-primary" type="button" id="ax-token-trigger" data-eu-id="eu_L2_ax_token_trigger"
+          aria-expanded={ui.open} aria-haspopup="dialog" aria-controls="ax-dialog" onClick={ui.openDialog}>Start free →</button>
+      </div>
+    </header>
+    <main id="ax-stage" className="ax-stage" data-eu-id="eu_L1_ax_stage" data-view={view} ref={ui.stage} tabIndex={-1} aria-labelledby="ax-hero-title">
+      <section className="ax-overview" data-eu-id="eu_L2_ax_overview">
+        <h1 id="ax-hero-title">{title === AXIOM_COPY.title ? <>The modern<br />machine data platform.</> : title}</h1>
+        <p>{ui.copy('hero_lead', AXIOM_COPY.lead)}</p>
+        <div className="ax-ctas">
+          <button className="ax-button ax-primary" type="button" aria-haspopup="dialog" aria-controls="ax-dialog" onClick={ui.openDialog}>Start free →</button>
+          <button className="ax-button" type="button" onClick={focusQuery}>Talk to sales</button>
+        </div>
       </section>
-      <section className="ax-panel ax-distribution" data-run={run} data-eu-id="eu_L2_ax_distribution" {...sheen}>
-        <div className="ax-panel-head"><h2>Event distribution</h2><span className="ax-meta">{windowId} / UTC</span></div>
-        <div className="ax-chart-body"><figure className="ax-buckets" data-eu-id="eu_L3_ax_buckets"><div className="ax-bars" role="img"
-          aria-label={'16 buckets containing ' + matches.length + ' matching events'}>{series.map((count, i) =>
-            <i key={i} data-bucket={i} data-count={count} title={'Bucket ' + (i + 1) + ' · ' + count + ' events'}
-              style={{ height: (count / maximum * 100) + '%' }}/>)}</div>
-          <figcaption><span>{axiomClock(scan.start).slice(0, 5)}</span><span>{axiomClock(scan.end).slice(0, 5)}</span></figcaption></figure>
-          <ExactGlyphReel euId="eu_L3_ax_scanned" value={number.format(scan.events.length)} label="EVENTS SCANNED" fontSizePx={30}
-            tabularMono compact showControls={false} reducedMotion={ui.still} lowGpu={ui.still}/></div>
-        <div className="ax-foot"><span>{number.format(matches.length)} matched</span><span>16 time buckets</span></div>
-      </section>
-      <section className="ax-panel ax-events" data-eu-id="eu_L2_ax_events" aria-label="Telemetry events">
-        <div className="ax-panel-head"><h2>{view === 'stream' ? 'Event stream' : 'Telemetry logs'}</h2><span className="ax-meta">{number.format(rows.length)} events</span></div>
-        <div className="ax-filters" data-eu-id="eu_L3_ax_filters"><div className="ax-filter-list" role="group" aria-label="Filter service">{['all', ...AXIOM_SERVICES].map((s) =>
-          <button key={s} className="ax-button" id={'ax-filter-' + s} aria-pressed={s === service} onClick={() => { setService(s); setPage(0); }}>{s === 'all' ? 'All services' : s}</button>)}</div>
-          <button className="ax-button" onClick={exportRows}>Export CSV</button></div>
-        <div className="ax-table-wrap" tabIndex={0} role="region" aria-label="Scrollable event records">
-          <table data-eu-id="eu_L3_ax_log_table" data-service={service}><thead><tr>{AXIOM_COLUMNS.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-            <tbody>{rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((r) => <tr key={r.trace}>
-              <td>{axiomClock(r.time)}</td><td>{r.service}</td><td>{r.reason}</td><td><span className="ax-http" data-error={r.status >= 400}>{r.status}</span></td><td>{r.duration.toFixed(1)}</td><td>{r.trace}</td></tr>)}
-              {!rows.length && <tr><td colSpan={6}>No matching events.</td></tr>}</tbody></table></div>
-        <div className="ax-foot"><span>Page {currentPage + 1} / {lastPage + 1}</span><div>
-          {view === 'stream' && <button className="ax-button" onClick={() => { setRun((n) => n + 1); setPage(0); }}>Read latest</button>}
-          <button className="ax-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
-          <button className="ax-button" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</button></div></div>
-      </section>
+      <div className="ax-hud">
+        <SlidingSegmentedControl className="ax-hud-tabs" options={AXIOM_VIEWS} value={view}
+          onChange={selectView} ariaLabel="Telemetry workbench" variant="underline" reducedMotion={ui.still} />
+        <section className="ax-query" data-eu-id="eu_L2_ax_query_hud" aria-label="APL query workspace" hidden={view !== 'query'}>
+          <div className="ax-query-tools" data-eu-id="eu_L3_ax_query_controls">
+            <div className="ax-modes" role="group" aria-label="Query mode">
+              <button className="ax-button" id="ax-builder" aria-pressed={mode === 'builder'} onClick={() => setMode('builder')}>Builder</button>
+              <button className="ax-button" aria-pressed={mode === 'editor'} onClick={() => setMode('editor')}>{'</> Editor'}</button>
+            </div>
+            <select aria-label="Time window" value={windowId} onChange={(e) => { setWindowId(e.target.value as AxiomWindow); setPage(0); }}>
+              {Object.keys(AXIOM_WINDOWS).map((id) => <option key={id} value={id}>{windowLabels[id as AxiomWindow]}</option>)}
+            </select>
+            <button type="button" className="ax-button ax-run" id="ax-run" data-eu-id="eu_L4_ax_run" onClick={() => execute()}>
+              <svg width="11" height="13" viewBox="0 0 10 12" fill="currentColor" aria-hidden="true"><path d="M1 1 9 6 1 11Z"/></svg>Run</button>
+            <span className="ax-run-meta">Last execution: {elapsed < 1 ? '<1' : Math.round(elapsed)} ms</span>
+          </div>
+          <div className="ax-editor" data-eu-id="eu_L3_ax_apl_editor" data-mode={mode}>
+            {mode === 'builder' && <div className="ax-builder">
+              <label>Service <select value={builderService} onChange={(e) => setBuilderService(e.target.value)}>
+                <option value="all">All services</option>{AXIOM_SERVICES.map((s) => <option key={s}>{s}</option>)}</select></label>
+              <label>Minimum HTTP status <select value={builderStatus} onChange={(e) => setBuilderStatus(e.target.value)}>
+                {['200', '400', '500'].map((s) => <option key={s}>{s}</option>)}</select></label>
+            </div>}
+            <div className="ax-editor-lines">
+              <div className="ax-line-numbers" ref={numbers} aria-hidden="true">
+                {(mode === 'builder' ? builder : draft).split('\n').map((_, i) => <div key={i}>{i + 1}</div>)}
+              </div>
+              <textarea ref={editor} data-eu-id="eu_L4_ax_query_input" aria-label="APL query" autoCapitalize="off" spellCheck={false} wrap="off"
+                readOnly={mode === 'builder'} value={mode === 'builder' ? builder : draft} onChange={(e) => setDraft(e.target.value)}
+                onScroll={(e) => { if (numbers.current) numbers.current.scrollTop = e.currentTarget.scrollTop; }}
+                onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); execute(); } }} />
+            </div>
+            {error && <p className="ax-error" role="alert">{error}</p>}
+          </div>
+        </section>
+        <ServiceViews view={view} rows={scan.events} select={openPartition} />
+        <div className="ax-results">
+          <section className="ax-distribution" data-run={run} data-eu-id="eu_L2_ax_distribution" aria-label="Event distribution">
+            <div className="ax-results-toolbar">
+              <div className="ax-results-title">
+                <h2>Results</h2><span className="ax-meta">Event distribution ({windowId.toUpperCase()} buckets)</span>
+                <div className="ax-scanned">
+                  <ExactGlyphReel euId="eu_L3_ax_scanned" value={number.format(scan.events.length)} label="Events scanned" fontSizePx={24}
+                    durationMs={180} compact showControls={false} reducedMotion={ui.still} lowGpu={ui.still} />
+                  <span>scanned</span>
+                </div>
+              </div>
+              <div className="ax-filters" data-eu-id="eu_L3_ax_filters" role="group" aria-label="Filter service and export">
+                {['all', ...AXIOM_SERVICES].map((s) => <button type="button" key={s} className="ax-button ax-filter"
+                  id={'ax-filter-' + s} aria-pressed={s === service}
+                  onClick={() => { setService(s); setPage(0); }}>{s === 'all' ? 'All Services' : s}</button>)}
+                <button type="button" className="ax-button ax-export" onClick={exportRows}>Export CSV</button>
+              </div>
+            </div>
+            <figure className="ax-buckets" data-eu-id="eu_L3_ax_buckets">
+              <div className="ax-bars" role="img" aria-label={'16 buckets containing ' + matches.length + ' matching events'}>
+                {series.map((count, i) => <i key={i} data-bucket={i} data-count={count} title={'Bucket ' + (i + 1) + ' · ' + count + ' events'}
+                  style={{ height: (count / maximum * 92) + '%' }} />)}
+              </div>
+            </figure>
+          </section>
+          <section className="ax-events" data-eu-id="eu_L2_ax_events" aria-label="Telemetry events">
+            <div className="ax-table-wrap" tabIndex={0} role="region" aria-label="Scrollable event records">
+              <table data-eu-id="eu_L3_ax_log_table" data-service={service}>
+                <thead><tr>{AXIOM_COLUMNS.map((c) => <th key={c} scope="col">{c === 'reason' ? 'decline.reason' : c}</th>)}</tr></thead>
+                <tbody>
+                  {rows.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map((r) => <tr key={r.trace}>
+                    <td>{axiomClock(r.time)}</td><td>{r.service}</td><td>{r.reason}</td>
+                    <td><span className="ax-http" data-error={r.status >= 400}>{r.status}</span></td>
+                    <td>{r.duration.toFixed(1)} ms</td><td>{r.trace}</td>
+                  </tr>)}
+                  {!rows.length && <tr><td colSpan={6}>No matching events.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+            <div className="ax-foot">
+              <span>{number.format(rows.length)} events · Page {currentPage + 1} / {lastPage + 1}</span>
+              <div>
+                {view === 'stream' && <button className="ax-button" onClick={() => { setRun((n) => n + 1); setPage(0); }}>Read latest</button>}
+                <button className="ax-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
+                <button className="ax-button" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
     </main>
     <WorkspaceDialog ui={ui} title="Provision Workspace Token"><label>Sandbox scope <select value={scope} onChange={(e) => { setScope(e.target.value); setToken(''); }}>
       <option value="query">Query events</option><option value="ingest">Ingest events</option></select></label>

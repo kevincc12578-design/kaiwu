@@ -672,7 +672,9 @@
         "kx.gap",
         "kx.inset",
         "kx.ease",
-        "kx.motion-ms"
+        "kx.motion-ms",
+        "kx.narrative.studio_title",
+        "kx.narrative.cluster_summary"
       ],
       "contentBrief": {
         "intent": "根据当前路由显示对应工作视图，以三种仪表布局重新组织主次关系。",
@@ -723,15 +725,14 @@
         "kx.surface",
         "kx.line",
         "kx.ink",
-        "kx.muted",
-        "kx.narrative.studio_title",
-        "kx.narrative.cluster_summary"
+        "kx.muted"
       ],
       "contentBrief": {
-        "intent": "呈现算力中枢标题、集群摘要与主题、色板、布局及操作入口。",
+        "intent": "展示控制平面路由和在线节点，提供动效重播、快捷命令盘和压测入口。",
         "domainEntities": [
-          "ClusterSummary",
-          "LabPalette"
+          "ComputeRoute",
+          "OnlineNodes",
+          "StressJob"
         ],
         "density": "editorial",
         "visualPriority": "chrome",
@@ -1139,7 +1140,7 @@
         "kx.radius"
       ],
       "contentBrief": {
-        "intent": "调节推理配额、检查优先级分配与每次压测任务的执行状态。",
+        "intent": "调整并发配额，读取预计 P95 与显存占比，跟踪 P0、P1、P2 分配和压测任务。",
         "domainEntities": [
           "ConcurrencyQuota",
           "StressJob",
@@ -1386,11 +1387,11 @@
         "name": "仪表底色",
         "cssVar": "--kx-bg",
         "value": {
-          "dark": "#101113",
+          "dark": "#0d0e11",
           "light": "#EFEEE9",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#101113",
+              "dark": "#0d0e11",
               "light": "#EFEEE9"
             },
             "jade-cryo": {
@@ -1430,11 +1431,11 @@
         "name": "面板表面",
         "cssVar": "--kx-surface",
         "value": {
-          "dark": "#1B1C1E",
+          "dark": "#171719",
           "light": "#FFFEFA",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#1B1C1E",
+              "dark": "#171719",
               "light": "#FFFEFA"
             },
             "jade-cryo": {
@@ -1480,11 +1481,11 @@
         "name": "抬升控件表面",
         "cssVar": "--kx-raised",
         "value": {
-          "dark": "#28282B",
+          "dark": "#1b1a1b",
           "light": "#F1EEE7",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#28282B",
+              "dark": "#1b1a1b",
               "light": "#F1EEE7"
             },
             "jade-cryo": {
@@ -1533,11 +1534,11 @@
         "name": "内嵌仪器底色",
         "cssVar": "--kx-well",
         "value": {
-          "dark": "#131416",
+          "dark": "#151414",
           "light": "#F7F5EE",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#131416",
+              "dark": "#151414",
               "light": "#F7F5EE"
             },
             "jade-cryo": {
@@ -1578,11 +1579,11 @@
         "name": "精密边框",
         "cssVar": "--kx-line",
         "value": {
-          "dark": "#494643",
+          "dark": "#3c3733",
           "light": "#C4BCAF",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#494643",
+              "dark": "#3c3733",
               "light": "#C4BCAF"
             },
             "jade-cryo": {
@@ -1627,11 +1628,11 @@
         "name": "仪表主文字",
         "cssVar": "--kx-ink",
         "value": {
-          "dark": "#F8F5EF",
+          "dark": "#f5f3ee",
           "light": "#231F1A",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#F8F5EF",
+              "dark": "#f5f3ee",
               "light": "#231F1A"
             },
             "jade-cryo": {
@@ -1730,11 +1731,11 @@
         "name": "主光谱与吞吐强调色",
         "cssVar": "--kx-amber",
         "value": {
-          "dark": "#F6B267",
+          "dark": "#f2a950",
           "light": "#81460D",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#F6B267",
+              "dark": "#f2a950",
               "light": "#81460D"
             },
             "jade-cryo": {
@@ -1785,11 +1786,11 @@
         "name": "主动作文字",
         "cssVar": "--kx-on-amber",
         "value": {
-          "dark": "#281A0E",
+          "dark": "#21170e",
           "light": "#FFFFFF",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#281A0E",
+              "dark": "#21170e",
               "light": "#FFFFFF"
             },
             "jade-cryo": {
@@ -1828,11 +1829,11 @@
         "name": "第二光谱与在线状态",
         "cssVar": "--kx-jade",
         "value": {
-          "dark": "#73DFCD",
+          "dark": "#5eead4",
           "light": "#146254",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#73DFCD",
+              "dark": "#5eead4",
               "light": "#146254"
             },
             "jade-cryo": {
@@ -1877,11 +1878,11 @@
         "name": "刻度与辅助序列",
         "cssVar": "--kx-ice",
         "value": {
-          "dark": "#C1D6E5",
+          "dark": "#ccdbe8",
           "light": "#334F62",
           "palettes": {
             "obsidian-amber": {
-              "dark": "#C1D6E5",
+              "dark": "#ccdbe8",
               "light": "#334F62"
             },
             "jade-cryo": {
@@ -1964,7 +1965,7 @@
         "atomId": "kx.font-sans",
         "name": "工作界面字体",
         "cssVar": "--kx-font-sans",
-        "value": "\"Inter\", \"Segoe UI\", \"Microsoft YaHei UI\", system-ui, sans-serif",
+        "value": "\"Segoe UI\", \"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_kx_workspace",
@@ -1992,7 +1993,7 @@
         "atomId": "kx.font-mono",
         "name": "数值等宽字体",
         "cssVar": "--kx-font-mono",
-        "value": "\"IBM Plex Mono\", \"Cascadia Mono\", Consolas, monospace",
+        "value": "\"Cascadia Mono\", \"SFMono-Regular\", Consolas, monospace",
         "unit": null,
         "usedBy": [
           "eu_L3_kx_throughput_card",
@@ -2021,7 +2022,7 @@
         "atomId": "kx.font-display",
         "name": "仪表展示字体",
         "cssVar": "--kx-font-display",
-        "value": "\"Bahnschrift\", \"Barlow Condensed\", \"Segoe UI\", sans-serif",
+        "value": "\"Bahnschrift\", \"DIN Alternate\", \"Segoe UI\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L1_kx_rail",
@@ -2050,7 +2051,7 @@
         "atomId": "kx.radius",
         "name": "面板圆角",
         "cssVar": "--kx-radius",
-        "value": 15,
+        "value": 16,
         "unit": "px",
         "usedBy": [
           "eu_L2_kx_route_dock",
@@ -2082,7 +2083,7 @@
         "atomId": "kx.gap",
         "name": "仪表间距",
         "cssVar": "--kx-gap",
-        "value": 14,
+        "value": 16,
         "unit": "px",
         "usedBy": [
           "eu_L0_kx_workspace",
@@ -2110,7 +2111,7 @@
         "atomId": "kx.inset",
         "name": "卡片内边距",
         "cssVar": "--kx-inset",
-        "value": 19,
+        "value": 20,
         "unit": "px",
         "usedBy": [
           "eu_L1_kx_stage",
@@ -2168,7 +2169,7 @@
         "atomId": "kx.motion-ms",
         "name": "布局重排时长",
         "cssVar": "--kx-motion-ms",
-        "value": 460,
+        "value": 200,
         "unit": "ms",
         "usedBy": [
           "eu_L0_kx_workspace",
@@ -2203,7 +2204,7 @@
         "value": "算力中枢总览",
         "unit": null,
         "usedBy": [
-          "eu_L2_kx_topbar"
+          "eu_L1_kx_stage"
         ],
         "epistemic": {
           "origin": "observed",
@@ -2226,10 +2227,10 @@
         "atomId": "kx.narrative.cluster_summary",
         "name": "集群摘要",
         "cssVar": null,
-        "value": "东亚推理集群 · 张江、前海、东京",
+        "value": "推理服务健康、GPU 效能与负载调度",
         "unit": null,
         "usedBy": [
-          "eu_L2_kx_topbar"
+          "eu_L1_kx_stage"
         ],
         "epistemic": {
           "origin": "observed",
