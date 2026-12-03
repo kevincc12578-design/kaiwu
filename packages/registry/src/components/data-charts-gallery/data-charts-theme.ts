@@ -1,6 +1,8 @@
 import { buildThemeCss } from '@kaiwu/theme-engine';
 
 export const LAYOUTS = ['gallery', 'spotlight', 'compact'] as const;
+export const CHART_TRANSITION_MS = 200;
+export const CHART_SLOW_FACTOR = 4;
 export type Layout = typeof LAYOUTS[number];
 
 const colors = [
@@ -16,7 +18,7 @@ function swatch(...values: Swatch<typeof colors>) {
 export const PALETTES = {
   'midnight-spectrum': {
     id: 'midnight-spectrum', label: 'Midnight Spectrum',
-    tokens: swatch('#0c0d16', '#131522', '#1e2030', '#393c50', '#f6f4ff', '#bfc0d1', '#c7b2ff', '#211632', '#303244', '#5c5b70'),
+    tokens: swatch('#050508', '#0b0b11', '#101019', '#1f202c', '#f6f7fb', '#888ba0', '#fbbc52', '#211632', '#1e2030', '#232432'),
     light: swatch('#f4f1f9', '#fffcff', '#eae5f4', '#c4bcd0', '#201d32', '#514b62', '#55378a', '#ffffff', '#d9d2e4', '#a9a0b9'),
   },
   'ocean-telemetry': {
@@ -33,14 +35,14 @@ export const PALETTES = {
 export type Palette = keyof typeof PALETTES;
 export const PALETTE_IDS = Object.keys(PALETTES) as Palette[];
 const staticTokens = {
-  '--dc-font-body': '"Inter", "Segoe UI", system-ui, sans-serif',
-  '--dc-font-mono': '"IBM Plex Mono", Consolas, monospace',
-  '--dc-title-size': 'clamp(2.4rem, 5vw, 4.4rem)',
-  '--dc-gutter': 'clamp(14px, 4vw, 60px)',
-  '--dc-gap': '14px',
-  '--dc-radius': '18px',
-  '--dc-plot-height': '330px',
-  '--dc-tempo': '880ms',
+  '--dc-font-body': '-apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif',
+  '--dc-font-mono': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  '--dc-title-size': 'clamp(22px, 2.3vw, 31px)',
+  '--dc-gutter': '22px',
+  '--dc-gap': '12px',
+  '--dc-radius': '16px',
+  '--dc-plot-height': '412px',
+  '--dc-tempo': CHART_TRANSITION_MS + 'ms',
   '--dc-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
   '--dc-slow-scale': '1',
 } as const;
