@@ -1,0 +1,33 @@
+  const [paramOverrides, setParamOverrides] = useState<Record<string, Record<string, number | string | boolean>>>({});
+  const [simulation, setSimulation] = useState<{ theme: 'light' | 'dark'; reducedMotion: boolean; lowGpu: boolean }>({
+    theme: /* KAIWU_DEFAULT_MODE */,
+    reducedMotion: false,
+    lowGpu: false,
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-kw-mode', simulation.theme);
+    document.documentElement.setAttribute('data-kw-reduced-motion', String(simulation.reducedMotion));
+  }, [simulation.theme, simulation.reducedMotion]);
+
+  useEffect(() => {
+    const bridge = attachPreviewBridge({
+      onSetParams(euId, params) {
+        setParamOverrides((prev) => ({ ...prev, [euId]: { ...(prev[euId] ?? {}), ...params } }));
+      },
+      onSetSimulation(sim) {
+        setSimulation(sim);
+      },
+    });
+    const onClick = (evt: MouseEvent) => {
+      const target = (evt.target as HTMLElement | null)?.closest<HTMLElement>('[data-eu-id]');
+      if (target?.dataset.euId) {
+        bridge.selectEu(target.dataset.euId);
+      }
+    };
+    document.addEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('click', onClick);
+      bridge.dispose();
+    };
+  }, []);
