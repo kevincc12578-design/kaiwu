@@ -16,6 +16,7 @@ export interface PreviewStageProps {
   viewport: ViewportPreset;
   selectedEuId: string | null;
   simulation: PreviewSimulationState;
+  previewThemeOverride: PreviewSimulationState['theme'] | null;
   liveParamCommand: { euId: string; params: Record<string, ParamValue>; seq: number } | null;
   onSelectEuFromPreview: (euId: string) => void;
 }
@@ -34,6 +35,7 @@ export function PreviewStage(props: PreviewStageProps) {
     viewport,
     selectedEuId,
     simulation,
+    previewThemeOverride,
     liveParamCommand,
     onSelectEuFromPreview,
   } = props;
@@ -83,7 +85,7 @@ export function PreviewStage(props: PreviewStageProps) {
   useEffect(() => {
     if (!previewUrl) return;
     bridgeRef.current?.prepare(iframeRef.current, revision);
-  }, [previewUrl, revision]);
+  }, [previewOrigin, previewUrl, revision]);
 
   // 同步高亮节点
   useEffect(() => {
@@ -92,8 +94,10 @@ export function PreviewStage(props: PreviewStageProps) {
 
   // 同步环境模拟参数
   useEffect(() => {
-    bridgeRef.current?.setSimulation(simulation);
-  }, [simulation]);
+    const simulationEnabled =
+      previewThemeOverride !== null || simulation.reducedMotion || simulation.lowGpu;
+    bridgeRef.current?.setSimulation(simulation, simulationEnabled);
+  }, [previewOrigin, previewUrl, revision, simulation, previewThemeOverride]);
 
   // 实时同步滑块参数到隔离预览
   useEffect(() => {

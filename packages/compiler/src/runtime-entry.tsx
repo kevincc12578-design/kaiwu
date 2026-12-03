@@ -134,7 +134,6 @@ export function KaiwuRuntimeApp({
   const [theme, setTheme] = useState<'light' | 'dark'>(payload.mode);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [lowGpu, setLowGpu] = useState<boolean>(Boolean(payload.lowGpu));
-  const simThemeChangedRef = useRef(false);
 
   const nodeMap = useMemo(
     () => new Map(contract.nodes.map((node) => [node.id, node])),
@@ -171,12 +170,16 @@ export function KaiwuRuntimeApp({
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.documentElement.setAttribute('data-kw-mode', theme);
-    document.documentElement.setAttribute('data-kw-reduced-motion', String(reducedMotion));
-    if (simThemeChangedRef.current) {
-      document.documentElement.setAttribute('data-theme', theme);
+    const html = document.documentElement;
+    if (html.getAttribute('data-kw-mode') !== theme) {
+      html.setAttribute('data-kw-mode', theme);
     }
-  }, [theme, reducedMotion]);
+  }, [theme]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.setAttribute('data-kw-reduced-motion', String(reducedMotion));
+  }, [reducedMotion]);
 
   // Only initialize MessageChannel preview bridge when explicitly enabled (includeBridge: true).
   useEffect(() => {
@@ -187,6 +190,28 @@ export function KaiwuRuntimeApp({
     const rawOrigin = payload.controlOrigin?.trim() || DEFAULT_CONTROL_ORIGIN;
     const controlOrigin = rawOrigin === '*' ? DEFAULT_CONTROL_ORIGIN : rawOrigin.replace(/\/+$/, '');
     let port: MessagePort | null = null;
+
+    const applyTheme = (nextTheme: 'light' | 'dark') => {
+      const html = document.documentElement;
+      if (html.getAttribute('data-theme') !== nextTheme) {
+        html.setAttribute('data-theme', nextTheme);
+      }
+      if (html.getAttribute('data-kw-mode') !== nextTheme) {
+        html.setAttribute('data-kw-mode', nextTheme);
+      }
+      setTheme(nextTheme);
+    };
+
+    const applyParams = (euId: string, params: Record<string, number | string | boolean>) => {
+      setParamsByEu((prev) => ({
+        ...prev,
+        [euId]: { ...(prev[euId] ?? {}), ...params },
+      }));
+      const nextTheme = params.theme;
+      if (nextTheme === 'light' || nextTheme === 'dark') {
+        applyTheme(nextTheme);
+      }
+    };
 
     const sendTelemetry = () => {
       if (!port) return;
@@ -213,14 +238,16 @@ export function KaiwuRuntimeApp({
           findEuElement(msg.euId)?.setAttribute('data-kaiwu-active', 'true');
         }
       } else if (msg.type === 'SET_PARAMS' && typeof msg.euId === 'string' && msg.params) {
-        setParamsByEu((prev) => ({
-          ...prev,
-          [msg.euId]: { ...(prev[msg.euId] ?? {}), ...msg.params },
-        }));
+        applyParams(msg.euId, msg.params);
       } else if (msg.type === 'SET_SIMULATION') {
-        if (msg.theme === 'light' || msg.theme === 'dark') {
-          simThemeChangedRef.current = true;
-          setTheme(msg.theme);
+        const html = document.documentElement;
+        const currentMode = html.getAttribute('data-kw-mode');
+        const currentTheme = html.getAttribute('data-theme') ?? currentMode;
+        if (
+          (msg.theme === 'light' || msg.theme === 'dark') &&
+          (msg.theme !== currentTheme || msg.theme !== currentMode)
+        ) {
+          applyTheme(msg.theme);
         }
         if (typeof msg.reducedMotion === 'boolean') setReducedMotion(msg.reducedMotion);
         if (typeof msg.lowGpu === 'boolean') setLowGpu(msg.lowGpu);
@@ -287,10 +314,7 @@ export function KaiwuRuntimeApp({
     const onCustomSetParams = (evt: Event) => {
       const detail = (evt as CustomEvent<{ euId?: string; params?: Record<string, number | string | boolean> }>).detail;
       if (detail?.euId && detail.params) {
-        setParamsByEu((prev) => ({
-          ...prev,
-          [detail.euId!]: { ...(prev[detail.euId!] ?? {}), ...detail.params },
-        }));
+        applyParams(detail.euId, detail.params);
       }
     };
 
@@ -342,7 +366,7 @@ export function KaiwuRuntimeApp({
           markSubtreeRendered(node.childrenIds);
           const explicitOverrideTheme = paramsByEu[node.id]?.theme;
           mergedProps.theme =
-            explicitOverrideTheme === 'light' || explicitOverrideTheme === 'dark'
+            node !== rootNode && (explicitOverrideTheme === 'light' || explicitOverrideTheme === 'dark')
               ? explicitOverrideTheme
               : theme;
           mergedProps.semanticContent = semanticContent;

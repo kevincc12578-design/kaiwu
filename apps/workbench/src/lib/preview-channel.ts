@@ -82,6 +82,10 @@ export class PreviewChannelBridge {
    */
   prepare(iframe: HTMLIFrameElement | null, revision: string): void {
     this.disconnectPortOnly();
+    if (this.activeIframe !== iframe || this.currentRev !== revision) {
+      this.pendingSimulation = null;
+      this.pendingParams.clear();
+    }
     this.activeIframe = iframe;
     this.currentRev = revision;
     const seq = ++this.handshakeSeq;
@@ -160,8 +164,11 @@ export class PreviewChannelBridge {
     });
   }
 
-  setSimulation(simulation: PreviewSimulationState): void {
-    this.pendingSimulation = { ...simulation };
+  setSimulation(simulation: PreviewSimulationState, enabled = true): void {
+    const wasEnabled = this.pendingSimulation !== null;
+    this.pendingSimulation = enabled ? { ...simulation } : null;
+    // Disabling the last simulation only resets a runtime that received an override.
+    if (!enabled && !wasEnabled) return;
     if (!this.connected || !this.port || !this.currentRev) return;
     this.sendTyped({
       proto: KAIWU_PROTOCOL_VERSION,
