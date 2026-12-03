@@ -128,12 +128,12 @@
       },
       {
         "id": "eu_L2_ax_views",
-        "name": "遥测视图切换栏",
+        "name": "AXIOM 顶栏导航",
         "level": "L2",
         "parentId": "eu_L1_ax_topbar",
         "childrenIds": [],
         "nodeKind": "chrome.nav",
-        "role": "tablist",
+        "role": "navigation",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -163,9 +163,9 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "切换查询、事件流、仪表板、监控和数据集。",
+          "intent": "通过产品导航切换查询、事件流、仪表板、监控和数据集。",
           "domainEntities": [
-            "遥测视图切换栏",
+            "AXIOM 顶栏导航",
             "结构化事件查询与服务可观测性"
           ],
           "density": "ambient",
@@ -175,12 +175,12 @@
       },
       {
         "id": "eu_L2_ax_appearance",
-        "name": "终端外观设置",
+        "name": "登录入口",
         "level": "L2",
         "parentId": "eu_L1_ax_topbar",
         "childrenIds": [],
         "nodeKind": "chrome.action",
-        "role": "group",
+        "role": "button",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -209,14 +209,14 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "选择终端色板、明暗模式与主区布局。",
+          "intent": "从顶栏的 Sign in 进入工作区令牌配置。",
           "domainEntities": [
-            "终端外观设置",
+            "登录入口",
             "结构化事件查询与服务可观测性"
           ],
           "density": "ambient",
           "visualPriority": "chrome",
-          "dataBindingKey": "ax.appearance"
+          "dataBindingKey": "ax.sign_in"
         }
       },
       {
@@ -613,6 +613,7 @@
         "level": "L2",
         "parentId": "eu_L1_ax_stage",
         "childrenIds": [
+          "eu_L3_ax_filters",
           "eu_L3_ax_buckets",
           "eu_L3_ax_scanned"
         ],
@@ -755,7 +756,6 @@
         "level": "L2",
         "parentId": "eu_L1_ax_stage",
         "childrenIds": [
-          "eu_L3_ax_filters",
           "eu_L3_ax_log_table"
         ],
         "nodeKind": "workbench.feed_list",
@@ -802,7 +802,7 @@
         "id": "eu_L3_ax_filters",
         "name": "服务筛选与导出",
         "level": "L3",
-        "parentId": "eu_L2_ax_events",
+        "parentId": "eu_L2_ax_distribution",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "group",
@@ -822,7 +822,7 @@
               "packages/registry/src/components/axiom-telemetry-hud/index.tsx"
             ],
             "parentRefs": [
-              "eu_L2_ax_events"
+              "eu_L2_ax_distribution"
             ],
             "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
@@ -1101,7 +1101,7 @@
           "value": {
             "void-ember": {
               "light": "#f5f2ed",
-              "dark": "#080a0d"
+              "dark": "#050608"
             },
             "cobalt-trace": {
               "light": "#edf2f9",
@@ -1141,7 +1141,7 @@
           "value": {
             "void-ember": {
               "light": "#fffdf9",
-              "dark": "#101318"
+              "dark": "#0b0d11"
             },
             "cobalt-trace": {
               "light": "#fafdff",
@@ -1185,7 +1185,7 @@
           "value": {
             "void-ember": {
               "light": "#eee9e3",
-              "dark": "#181c22"
+              "dark": "#1f242d"
             },
             "cobalt-trace": {
               "light": "#e4ebf6",
@@ -1227,7 +1227,7 @@
           "value": {
             "void-ember": {
               "light": "#cac4bb",
-              "dark": "#343a44"
+              "dark": "#1f242d"
             },
             "cobalt-trace": {
               "light": "#b5c3d9",
@@ -1270,7 +1270,7 @@
           "value": {
             "void-ember": {
               "light": "#171a20",
-              "dark": "#f3f4f5"
+              "dark": "#f3f4f6"
             },
             "cobalt-trace": {
               "light": "#14243a",
@@ -1480,7 +1480,7 @@
           "value": {
             "void-ember": {
               "light": "#923600",
-              "dark": "#ffac7b"
+              "dark": "#93c5fd"
             },
             "cobalt-trace": {
               "light": "#204d9a",
@@ -1562,7 +1562,7 @@
           "value": {
             "void-ember": {
               "light": "#783031",
-              "dark": "#ffad9b"
+              "dark": "#e8642c"
             },
             "cobalt-trace": {
               "light": "#6f3d4d",
@@ -1601,7 +1601,7 @@
           "atomId": "ax.font-body",
           "name": "正文字族",
           "cssVar": "--ax-font-body",
-          "value": "Inter, \"Segoe UI\", system-ui, sans-serif",
+          "value": "\"Segoe UI\", Inter, system-ui, sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L0_ax_workspace"
@@ -1627,7 +1627,7 @@
           "atomId": "ax.font-mono",
           "name": "数据等宽字族",
           "cssVar": "--ax-font-mono",
-          "value": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace",
+          "value": "ui-monospace, monospace",
           "unit": null,
           "usedBy": [
             "eu_L3_ax_apl_editor",
@@ -1656,7 +1656,7 @@
           "atomId": "ax.font-display",
           "name": "标题字族",
           "cssVar": "--ax-font-display",
-          "value": "Inter, \"Segoe UI\", system-ui, sans-serif",
+          "value": "\"Segoe UI\", Inter, system-ui, sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L2_ax_overview"
@@ -1684,7 +1684,7 @@
           "atomId": "ax.maxw",
           "name": "阅读区最大宽度",
           "cssVar": "--ax-maxw",
-          "value": "1344px",
+          "value": "1240px",
           "unit": null,
           "usedBy": [
             "eu_L0_ax_workspace"
@@ -1736,7 +1736,7 @@
           "atomId": "ax.radius",
           "name": "控件圆角",
           "cssVar": "--ax-radius",
-          "value": "5px",
+          "value": "8px",
           "unit": null,
           "usedBy": [
             "eu_L2_ax_appearance",
@@ -1764,7 +1764,7 @@
           "atomId": "ax.gutter",
           "name": "舞台边距",
           "cssVar": "--ax-gutter",
-          "value": "clamp(12px, 3vw, 46px)",
+          "value": "28px",
           "unit": null,
           "usedBy": [
             "eu_L0_ax_workspace"
@@ -1847,7 +1847,7 @@
           "atomId": "ax.narrative.hero_lead",
           "name": "工作区简介",
           "cssVar": null,
-          "value": "Query structured events, trace service errors and inspect every matching record.",
+          "value": "Petabyte-scale, schema-less ingest on a fully managed event store, so you keep every byte without the operational cost of running it yourself.",
           "unit": null,
           "usedBy": [
             "eu_L2_ax_overview"
@@ -1926,13 +1926,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:17038f0a28d1da7727d5724388ca3b09c224cf2d8ea3d8320f2dfbd1083a023e",
+  "artifactHash": "sha256:2c759d99024040e5c98dae70ba7e9855fa9b0e150d22765d50bf0d59586c7a5a",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "v34-axiom-hud/9b9db7d1-2a21-4378-8ee7-7ef06991b664@sha256:13f73607a500bc88964d2f78e6e450f4a3008530dabd3550b74424f4c58071ea",
-    "observedAt": "2026-12-02T17:36:48.361Z",
-    "contractHash": "sha256:14db1658c70f266925cc3f05040ed1deb0691e0774e64aa41795d02ecc18d689",
-    "artifactHash": "sha256:17038f0a28d1da7727d5724388ca3b09c224cf2d8ea3d8320f2dfbd1083a023e",
+    "observationId": "v34-axiom-hud/3fef678e-be5b-40cf-b53a-3add1fb0db68@sha256:437edb1cac38cfb2ae057449b950c47f89cbbeb8eecef0d652908ddd65dc006c",
+    "observedAt": "2026-12-03T06:57:57.951Z",
+    "contractHash": "sha256:5b78e1a89f44d405443cfe72ee97712f0105b16193703902ff2c5e640f54aebd",
+    "artifactHash": "sha256:2c759d99024040e5c98dae70ba7e9855fa9b0e150d22765d50bf0d59586c7a5a",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -1970,6 +1970,7 @@
         "eu_L2_ax_overview",
         "eu_L2_ax_query_hud",
         "eu_L2_ax_token_trigger",
+        "eu_L2_ax_views",
         "eu_L3_ax_apl_editor",
         "eu_L3_ax_buckets",
         "eu_L3_ax_filters",
@@ -2001,44 +2002,44 @@
           "eu_L3_ax_apl_editor",
           "eu_L4_ax_query_input",
           "eu_L2_ax_distribution",
-          "eu_L3_ax_buckets",
           "eu_L3_ax_scanned",
-          "eu_L2_ax_events",
           "eu_L3_ax_filters",
+          "eu_L3_ax_buckets",
+          "eu_L2_ax_events",
           "eu_L3_ax_log_table",
           "eu_L1_ax_dialog",
           "eu_L1_ax_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 93,
-        "interactiveControlCount": 27,
+        "textNodeCount": 97,
+        "interactiveControlCount": 28,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ax-canvas": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#080a0d"
+            "resolvedValue": "#050608"
           },
           "--ax-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101318"
+            "resolvedValue": "#0b0d11"
           },
           "--ax-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#181c22"
+            "resolvedValue": "#1f242d"
           },
           "--ax-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#343a44"
+            "resolvedValue": "#1f242d"
           },
           "--ax-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f4f5"
+            "resolvedValue": "#f3f4f6"
           },
           "--ax-muted": {
             "declared": true,
@@ -2063,7 +2064,7 @@
           "--ax-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffac7b"
+            "resolvedValue": "#93c5fd"
           },
           "--ax-good": {
             "declared": true,
@@ -2073,27 +2074,27 @@
           "--ax-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffad9b"
+            "resolvedValue": "#e8642c"
           },
           "--ax-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+            "resolvedValue": "ui-monospace, monospace"
           },
           "--ax-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-maxw": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1344px"
+            "resolvedValue": "1240px"
           },
           "--ax-gap": {
             "declared": true,
@@ -2103,12 +2104,12 @@
           "--ax-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "5px"
+            "resolvedValue": "8px"
           },
           "--ax-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(12px, 3vw, 46px)"
+            "resolvedValue": "28px"
           },
           "--ax-ease": {
             "declared": true,
@@ -2137,44 +2138,44 @@
           "eu_L3_ax_apl_editor",
           "eu_L4_ax_query_input",
           "eu_L2_ax_distribution",
-          "eu_L3_ax_buckets",
           "eu_L3_ax_scanned",
-          "eu_L2_ax_events",
           "eu_L3_ax_filters",
+          "eu_L3_ax_buckets",
+          "eu_L2_ax_events",
           "eu_L3_ax_log_table",
           "eu_L1_ax_dialog",
           "eu_L1_ax_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 93,
-        "interactiveControlCount": 27,
+        "textNodeCount": 97,
+        "interactiveControlCount": 28,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ax-canvas": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#080a0d"
+            "resolvedValue": "#050608"
           },
           "--ax-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101318"
+            "resolvedValue": "#0b0d11"
           },
           "--ax-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#181c22"
+            "resolvedValue": "#1f242d"
           },
           "--ax-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#343a44"
+            "resolvedValue": "#1f242d"
           },
           "--ax-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f4f5"
+            "resolvedValue": "#f3f4f6"
           },
           "--ax-muted": {
             "declared": true,
@@ -2199,7 +2200,7 @@
           "--ax-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffac7b"
+            "resolvedValue": "#93c5fd"
           },
           "--ax-good": {
             "declared": true,
@@ -2209,27 +2210,27 @@
           "--ax-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffad9b"
+            "resolvedValue": "#e8642c"
           },
           "--ax-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+            "resolvedValue": "ui-monospace, monospace"
           },
           "--ax-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-maxw": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1344px"
+            "resolvedValue": "1240px"
           },
           "--ax-gap": {
             "declared": true,
@@ -2239,12 +2240,12 @@
           "--ax-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "5px"
+            "resolvedValue": "8px"
           },
           "--ax-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(12px, 3vw, 46px)"
+            "resolvedValue": "28px"
           },
           "--ax-ease": {
             "declared": true,
@@ -2273,44 +2274,44 @@
           "eu_L3_ax_apl_editor",
           "eu_L4_ax_query_input",
           "eu_L2_ax_distribution",
-          "eu_L3_ax_buckets",
           "eu_L3_ax_scanned",
-          "eu_L2_ax_events",
           "eu_L3_ax_filters",
+          "eu_L3_ax_buckets",
+          "eu_L2_ax_events",
           "eu_L3_ax_log_table",
           "eu_L1_ax_dialog",
           "eu_L1_ax_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 92,
-        "interactiveControlCount": 27,
+        "textNodeCount": 97,
+        "interactiveControlCount": 28,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--ax-canvas": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#080a0d"
+            "resolvedValue": "#050608"
           },
           "--ax-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101318"
+            "resolvedValue": "#0b0d11"
           },
           "--ax-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#181c22"
+            "resolvedValue": "#1f242d"
           },
           "--ax-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#343a44"
+            "resolvedValue": "#1f242d"
           },
           "--ax-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f3f4f5"
+            "resolvedValue": "#f3f4f6"
           },
           "--ax-muted": {
             "declared": true,
@@ -2335,7 +2336,7 @@
           "--ax-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffac7b"
+            "resolvedValue": "#93c5fd"
           },
           "--ax-good": {
             "declared": true,
@@ -2345,27 +2346,27 @@
           "--ax-warn": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#ffad9b"
+            "resolvedValue": "#e8642c"
           },
           "--ax-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+            "resolvedValue": "ui-monospace, monospace"
           },
           "--ax-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+            "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
           },
           "--ax-maxw": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1344px"
+            "resolvedValue": "1240px"
           },
           "--ax-gap": {
             "declared": true,
@@ -2375,12 +2376,12 @@
           "--ax-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "5px"
+            "resolvedValue": "8px"
           },
           "--ax-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(12px, 3vw, 46px)"
+            "resolvedValue": "28px"
           },
           "--ax-ease": {
             "declared": true,
@@ -2477,19 +2478,19 @@
           "chapters": {}
         },
         {
-          "scrollY": 0,
+          "scrollY": 38,
           "chapters": {}
         },
         {
-          "scrollY": 0,
+          "scrollY": 77,
           "chapters": {}
         },
         {
-          "scrollY": 0,
+          "scrollY": 115,
           "chapters": {}
         },
         {
-          "scrollY": 0,
+          "scrollY": 153,
           "chapters": {}
         }
       ],
@@ -2507,160 +2508,160 @@
       "contextLostFallbackMs": null,
       "contextLostFallbackVisible": false,
       "reducedMotionZeroed": true,
-      "telemetryP95FrameMs": 16.80000000000001
+      "telemetryP95FrameMs": 16.799999999999997
     },
     "kitProbes": [],
     "visualComposition": [
       {
         "viewport": "1440x900",
         "viewportHeight": 900,
-        "docHeight": 900,
-        "headerHeight": 54,
-        "headerRatio": 0.06,
-        "firstFoldDocRatio": 1,
+        "docHeight": 1053,
+        "headerHeight": 71,
+        "headerRatio": 0.07888888888888888,
+        "firstFoldDocRatio": 1.17,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 1024,
-        "headerHeight": 90,
-        "headerRatio": 0.087890625,
-        "firstFoldDocRatio": 1,
+        "docHeight": 1037,
+        "headerHeight": 71,
+        "headerRatio": 0.0693359375,
+        "firstFoldDocRatio": 1.0126953125,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 1243,
-        "headerHeight": 90,
-        "headerRatio": 0.1066350710900474,
-        "firstFoldDocRatio": 1.4727488151658767,
+        "docHeight": 1108,
+        "headerHeight": 94,
+        "headerRatio": 0.11137440758293839,
+        "firstFoldDocRatio": 1.3127962085308056,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 89,
-      "minObservedRatio": 5.588282148614752,
+      "checkedNodes": 94,
+      "minObservedRatio": 5.825019881959487,
       "violations": []
     },
     "lockedGeometry": [
       {
         "viewport": "1440x900",
         "docWidth": 1440,
-        "docHeight": 900,
+        "docHeight": 1053,
         "lockedNodes": [
           {
             "euId": "eu_L2_ax_query_hud",
             "rect": {
-              "x": 91.19,
-              "y": 218.95,
-              "width": 665.19,
-              "height": 248.25
+              "x": 101,
+              "y": 411.97,
+              "width": 1238,
+              "height": 142.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_ax_apl_editor",
             "rect": {
-              "x": 92.19,
-              "y": 319.7,
-              "width": 663.19,
-              "height": 115
+              "x": 101,
+              "y": 462.97,
+              "width": 1238,
+              "height": 91.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:a1da87131bd2810c3b080a4d919949ba162c4cccc73497b1e655ac5b4e6227cd"
+        "sentinelDigest": "sha256:aa8b3e10104ae9c0083ef46fa2f2db066521a6addc18f746980f70ccc5efdea0"
       },
       {
         "viewport": "768x1024",
         "docWidth": 768,
-        "docHeight": 1024,
+        "docHeight": 1037,
         "lockedNodes": [
           {
             "euId": "eu_L2_ax_query_hud",
             "rect": {
-              "x": 23.03,
-              "y": 237.86,
-              "width": 378.66,
-              "height": 248.25
+              "x": 29,
+              "y": 369.56,
+              "width": 710,
+              "height": 142.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_ax_apl_editor",
             "rect": {
-              "x": 24.03,
-              "y": 338.61,
-              "width": 376.66,
-              "height": 115
+              "x": 29,
+              "y": 420.56,
+              "width": 710,
+              "height": 91.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:e70deb41f7e512b3201e7ea5a911598eb43ee421a6d4153ef8c6b762b292a713"
+        "sentinelDigest": "sha256:5068c828cd88d7b83f59d9f33a43d299ceb0e55cb3b8989979f91afedb6be55d"
       },
       {
         "viewport": "390x844",
         "docWidth": 390,
-        "docHeight": 1243,
+        "docHeight": 1108,
         "lockedNodes": [
           {
             "euId": "eu_L2_ax_query_hud",
             "rect": {
-              "x": 12,
-              "y": 271.13,
-              "width": 366,
-              "height": 248.25
+              "x": 15,
+              "y": 387.56,
+              "width": 360,
+              "height": 180.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_ax_apl_editor",
             "rect": {
-              "x": 13,
-              "y": 371.88,
-              "width": 364,
-              "height": 115
+              "x": 15,
+              "y": 476.56,
+              "width": 360,
+              "height": 91.39
             },
-            "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+            "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:f06b724b801e97693b589b0f2bdb974863f172923e6c5c5f73a069cb93fea7f9"
+        "sentinelDigest": "sha256:0a5b937b4729bc19105ca7e7e7c5cf33d350f34567abc5c23bd9ed201f4dbb79"
       }
     ],
-    "observationHash": "sha256:fd817666bd543d6d44285d81e16a758994bba652c64915b57da114e0272966ee",
+    "observationHash": "sha256:7d74955a32fd739a6adb96c19ac60bf50dec6866e7a582662bde70fd6310a969",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:cec2aac86bfea29cefd9146ab1aa49f320478a8f0f6d3d3fba03418a3490009d",
-      "signature": "6ciYiu1diEUJ8tdgTW3I9M_OkSe4uS318WBkVhUyPJuIZjL2O3uvkSmUKXrM6dy9RnLNK1uBu3xRhHEgj_S-Bw",
-      "signedAt": "2026-12-02T17:36:48.361Z"
+      "payloadHash": "sha256:2b9b1cc00b8bf789177c2e416c038192e993747963977be37526acb29640d5f9",
+      "signature": "9yQX-nznojSzWtXCy211EeScNO0xxzIixwSK16s6fz6xWL--H_i_mi-TSsJz7sYOyTgYMeI_kJyE6BkQ6w3bAA",
+      "signedAt": "2026-12-03T06:57:57.951Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T17:36:48.361Z",
+    "issuedAt": "2026-12-03T06:57:57.951Z",
     "projectId": "v34-axiom-hud",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:14db1658c70f266925cc3f05040ed1deb0691e0774e64aa41795d02ecc18d689",
-    "artifactHash": "sha256:17038f0a28d1da7727d5724388ca3b09c224cf2d8ea3d8320f2dfbd1083a023e",
+    "contractHash": "sha256:5b78e1a89f44d405443cfe72ee97712f0105b16193703902ff2c5e640f54aebd",
+    "artifactHash": "sha256:2c759d99024040e5c98dae70ba7e9855fa9b0e150d22765d50bf0d59586c7a5a",
     "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2727,7 +2728,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:6856001e6a64bf6dffa5cc65f84d4de8075937327c9122663c2c648105ba49fa",
+        "metric": "sha256:a424b101769686ee351b1ce47c104a39693b7db3fcb989c63c3860a0010d5312",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -2814,7 +2815,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.06/0.1, doc_ratio=1/1.45",
+        "metric": "header_ratio=0.07888888888888888/0.1, doc_ratio=1.17/1.45",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2830,7 +2831,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 89 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 94 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -2856,19 +2857,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:13f73607a500bc88964d2f78e6e450f4a3008530dabd3550b74424f4c58071ea",
+    "visualContractHash": "sha256:437edb1cac38cfb2ae057449b950c47f89cbbeb8eecef0d652908ddd65dc006c",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:fd817666bd543d6d44285d81e16a758994bba652c64915b57da114e0272966ee",
+    "observationHash": "sha256:7d74955a32fd739a6adb96c19ac60bf50dec6866e7a582662bde70fd6310a969",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:cec2aac86bfea29cefd9146ab1aa49f320478a8f0f6d3d3fba03418a3490009d",
-      "signature": "6ciYiu1diEUJ8tdgTW3I9M_OkSe4uS318WBkVhUyPJuIZjL2O3uvkSmUKXrM6dy9RnLNK1uBu3xRhHEgj_S-Bw",
-      "signedAt": "2026-12-02T17:36:48.361Z"
+      "payloadHash": "sha256:2b9b1cc00b8bf789177c2e416c038192e993747963977be37526acb29640d5f9",
+      "signature": "9yQX-nznojSzWtXCy211EeScNO0xxzIixwSK16s6fz6xWL--H_i_mi-TSsJz7sYOyTgYMeI_kJyE6BkQ6w3bAA",
+      "signedAt": "2026-12-03T06:57:57.951Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -2879,23 +2880,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:2fee0bfa40991b2ef62419b05486c66013180410bdd40b650da692f6e724c593",
+    "witnessId": "sha256:07189bc7c0832f8ce06eaeab69703718733279dc36d338ad6090c10bca1bc81f",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:2fee0bfa40991b2ef62419b05486c66013180410bdd40b650da692f6e724c593",
-      "signature": "v8k5Zw7mxQAAKs2wO2x9RLhHXrhNNePbAjangxRVb0kSg7FN8F5klClJbEFAedKtEs-L1-E6NzUY9b7TF5zHCw",
-      "signedAt": "2026-12-02T17:36:52.398Z"
+      "payloadHash": "sha256:07189bc7c0832f8ce06eaeab69703718733279dc36d338ad6090c10bca1bc81f",
+      "signature": "I0X6EUkUXl_uvajatqCKJ3-vbLUMs7mJgGTOPusFXLxqZVPMGLXInY5sIp2EnOj3l_z50u9-_5_kgwXQn9JXCQ",
+      "signedAt": "2026-12-03T06:58:01.448Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:a0640fe46ade5cb57597c887c13448e13b1d46f5fdaff09104dd2a82c1ab9e03",
+    "artifactHash": "sha256:a7525906696cfc42ec272eb3307fd36286c70799156e752da4198cef18222511",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "v34-axiom-hud/744810c3-537f-43d8-981e-a8a819e2e96a@sha256:13f73607a500bc88964d2f78e6e450f4a3008530dabd3550b74424f4c58071ea",
-      "observedAt": "2026-12-02T17:36:54.418Z",
-      "contractHash": "sha256:14db1658c70f266925cc3f05040ed1deb0691e0774e64aa41795d02ecc18d689",
-      "artifactHash": "sha256:a0640fe46ade5cb57597c887c13448e13b1d46f5fdaff09104dd2a82c1ab9e03",
+      "observationId": "v34-axiom-hud/62a019cd-fb78-40ca-bc2f-06ba9e3cea6e@sha256:437edb1cac38cfb2ae057449b950c47f89cbbeb8eecef0d652908ddd65dc006c",
+      "observedAt": "2026-12-03T06:58:03.483Z",
+      "contractHash": "sha256:5b78e1a89f44d405443cfe72ee97712f0105b16193703902ff2c5e640f54aebd",
+      "artifactHash": "sha256:a7525906696cfc42ec272eb3307fd36286c70799156e752da4198cef18222511",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -2933,6 +2934,7 @@
           "eu_L2_ax_overview",
           "eu_L2_ax_query_hud",
           "eu_L2_ax_token_trigger",
+          "eu_L2_ax_views",
           "eu_L3_ax_apl_editor",
           "eu_L3_ax_buckets",
           "eu_L3_ax_filters",
@@ -2964,44 +2966,44 @@
             "eu_L3_ax_apl_editor",
             "eu_L4_ax_query_input",
             "eu_L2_ax_distribution",
-            "eu_L3_ax_buckets",
             "eu_L3_ax_scanned",
-            "eu_L2_ax_events",
             "eu_L3_ax_filters",
+            "eu_L3_ax_buckets",
+            "eu_L2_ax_events",
             "eu_L3_ax_log_table",
             "eu_L1_ax_dialog",
             "eu_L1_ax_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 93,
-          "interactiveControlCount": 27,
+          "textNodeCount": 97,
+          "interactiveControlCount": 28,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ax-canvas": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#080a0d"
+              "resolvedValue": "#050608"
             },
             "--ax-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101318"
+              "resolvedValue": "#0b0d11"
             },
             "--ax-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#181c22"
+              "resolvedValue": "#1f242d"
             },
             "--ax-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#343a44"
+              "resolvedValue": "#1f242d"
             },
             "--ax-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f4f5"
+              "resolvedValue": "#f3f4f6"
             },
             "--ax-muted": {
               "declared": true,
@@ -3026,7 +3028,7 @@
             "--ax-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffac7b"
+              "resolvedValue": "#93c5fd"
             },
             "--ax-good": {
               "declared": true,
@@ -3036,27 +3038,27 @@
             "--ax-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffad9b"
+              "resolvedValue": "#e8642c"
             },
             "--ax-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+              "resolvedValue": "ui-monospace, monospace"
             },
             "--ax-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-maxw": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1344px"
+              "resolvedValue": "1240px"
             },
             "--ax-gap": {
               "declared": true,
@@ -3066,12 +3068,12 @@
             "--ax-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "5px"
+              "resolvedValue": "8px"
             },
             "--ax-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(12px, 3vw, 46px)"
+              "resolvedValue": "28px"
             },
             "--ax-ease": {
               "declared": true,
@@ -3100,44 +3102,44 @@
             "eu_L3_ax_apl_editor",
             "eu_L4_ax_query_input",
             "eu_L2_ax_distribution",
-            "eu_L3_ax_buckets",
             "eu_L3_ax_scanned",
-            "eu_L2_ax_events",
             "eu_L3_ax_filters",
+            "eu_L3_ax_buckets",
+            "eu_L2_ax_events",
             "eu_L3_ax_log_table",
             "eu_L1_ax_dialog",
             "eu_L1_ax_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 93,
-          "interactiveControlCount": 27,
+          "textNodeCount": 97,
+          "interactiveControlCount": 28,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ax-canvas": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#080a0d"
+              "resolvedValue": "#050608"
             },
             "--ax-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101318"
+              "resolvedValue": "#0b0d11"
             },
             "--ax-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#181c22"
+              "resolvedValue": "#1f242d"
             },
             "--ax-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#343a44"
+              "resolvedValue": "#1f242d"
             },
             "--ax-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f4f5"
+              "resolvedValue": "#f3f4f6"
             },
             "--ax-muted": {
               "declared": true,
@@ -3162,7 +3164,7 @@
             "--ax-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffac7b"
+              "resolvedValue": "#93c5fd"
             },
             "--ax-good": {
               "declared": true,
@@ -3172,27 +3174,27 @@
             "--ax-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffad9b"
+              "resolvedValue": "#e8642c"
             },
             "--ax-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+              "resolvedValue": "ui-monospace, monospace"
             },
             "--ax-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-maxw": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1344px"
+              "resolvedValue": "1240px"
             },
             "--ax-gap": {
               "declared": true,
@@ -3202,12 +3204,12 @@
             "--ax-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "5px"
+              "resolvedValue": "8px"
             },
             "--ax-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(12px, 3vw, 46px)"
+              "resolvedValue": "28px"
             },
             "--ax-ease": {
               "declared": true,
@@ -3236,44 +3238,44 @@
             "eu_L3_ax_apl_editor",
             "eu_L4_ax_query_input",
             "eu_L2_ax_distribution",
-            "eu_L3_ax_buckets",
             "eu_L3_ax_scanned",
-            "eu_L2_ax_events",
             "eu_L3_ax_filters",
+            "eu_L3_ax_buckets",
+            "eu_L2_ax_events",
             "eu_L3_ax_log_table",
             "eu_L1_ax_dialog",
             "eu_L1_ax_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 92,
-          "interactiveControlCount": 27,
+          "textNodeCount": 97,
+          "interactiveControlCount": 28,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--ax-canvas": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#080a0d"
+              "resolvedValue": "#050608"
             },
             "--ax-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101318"
+              "resolvedValue": "#0b0d11"
             },
             "--ax-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#181c22"
+              "resolvedValue": "#1f242d"
             },
             "--ax-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#343a44"
+              "resolvedValue": "#1f242d"
             },
             "--ax-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f3f4f5"
+              "resolvedValue": "#f3f4f6"
             },
             "--ax-muted": {
               "declared": true,
@@ -3298,7 +3300,7 @@
             "--ax-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffac7b"
+              "resolvedValue": "#93c5fd"
             },
             "--ax-good": {
               "declared": true,
@@ -3308,27 +3310,27 @@
             "--ax-warn": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#ffad9b"
+              "resolvedValue": "#e8642c"
             },
             "--ax-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"IBM Plex Mono\", Consolas, ui-monospace, monospace"
+              "resolvedValue": "ui-monospace, monospace"
             },
             "--ax-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "Inter, \"Segoe UI\", system-ui, sans-serif"
+              "resolvedValue": "\"Segoe UI\", Inter, system-ui, sans-serif"
             },
             "--ax-maxw": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1344px"
+              "resolvedValue": "1240px"
             },
             "--ax-gap": {
               "declared": true,
@@ -3338,12 +3340,12 @@
             "--ax-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "5px"
+              "resolvedValue": "8px"
             },
             "--ax-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(12px, 3vw, 46px)"
+              "resolvedValue": "28px"
             },
             "--ax-ease": {
               "declared": true,
@@ -3440,19 +3442,19 @@
             "chapters": {}
           },
           {
-            "scrollY": 0,
+            "scrollY": 38,
             "chapters": {}
           },
           {
-            "scrollY": 0,
+            "scrollY": 77,
             "chapters": {}
           },
           {
-            "scrollY": 0,
+            "scrollY": 115,
             "chapters": {}
           },
           {
-            "scrollY": 0,
+            "scrollY": 153,
             "chapters": {}
           }
         ],
@@ -3470,160 +3472,160 @@
         "contextLostFallbackMs": null,
         "contextLostFallbackVisible": false,
         "reducedMotionZeroed": true,
-        "telemetryP95FrameMs": 16.799999999999955
+        "telemetryP95FrameMs": 16.700000000000045
       },
       "kitProbes": [],
       "visualComposition": [
         {
           "viewport": "1440x900",
           "viewportHeight": 900,
-          "docHeight": 900,
-          "headerHeight": 54,
-          "headerRatio": 0.06,
-          "firstFoldDocRatio": 1,
+          "docHeight": 1053,
+          "headerHeight": 71,
+          "headerRatio": 0.07888888888888888,
+          "firstFoldDocRatio": 1.17,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 1024,
-          "headerHeight": 90,
-          "headerRatio": 0.087890625,
-          "firstFoldDocRatio": 1,
+          "docHeight": 1037,
+          "headerHeight": 71,
+          "headerRatio": 0.0693359375,
+          "firstFoldDocRatio": 1.0126953125,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 1243,
-          "headerHeight": 90,
-          "headerRatio": 0.1066350710900474,
-          "firstFoldDocRatio": 1.4727488151658767,
+          "docHeight": 1108,
+          "headerHeight": 94,
+          "headerRatio": 0.11137440758293839,
+          "firstFoldDocRatio": 1.3127962085308056,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 89,
-        "minObservedRatio": 5.588282148614752,
+        "checkedNodes": 94,
+        "minObservedRatio": 5.825019881959487,
         "violations": []
       },
       "lockedGeometry": [
         {
           "viewport": "1440x900",
           "docWidth": 1440,
-          "docHeight": 900,
+          "docHeight": 1053,
           "lockedNodes": [
             {
               "euId": "eu_L2_ax_query_hud",
               "rect": {
-                "x": 91.19,
-                "y": 218.95,
-                "width": 665.19,
-                "height": 248.25
+                "x": 101,
+                "y": 411.97,
+                "width": 1238,
+                "height": 142.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_ax_apl_editor",
               "rect": {
-                "x": 92.19,
-                "y": 319.7,
-                "width": 663.19,
-                "height": 115
+                "x": 101,
+                "y": 462.97,
+                "width": 1238,
+                "height": 91.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:a1da87131bd2810c3b080a4d919949ba162c4cccc73497b1e655ac5b4e6227cd"
+          "sentinelDigest": "sha256:aa8b3e10104ae9c0083ef46fa2f2db066521a6addc18f746980f70ccc5efdea0"
         },
         {
           "viewport": "768x1024",
           "docWidth": 768,
-          "docHeight": 1024,
+          "docHeight": 1037,
           "lockedNodes": [
             {
               "euId": "eu_L2_ax_query_hud",
               "rect": {
-                "x": 23.03,
-                "y": 217.56,
-                "width": 378.66,
-                "height": 248.25
+                "x": 29,
+                "y": 369.56,
+                "width": 710,
+                "height": 142.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_ax_apl_editor",
               "rect": {
-                "x": 24.03,
-                "y": 318.31,
-                "width": 376.66,
-                "height": 115
+                "x": 29,
+                "y": 420.56,
+                "width": 710,
+                "height": 91.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:8232a7f8491ae521536e163d103e915bd74004117f85a329136ba2df9bd96ce7"
+          "sentinelDigest": "sha256:5068c828cd88d7b83f59d9f33a43d299ceb0e55cb3b8989979f91afedb6be55d"
         },
         {
           "viewport": "390x844",
           "docWidth": 390,
-          "docHeight": 1243,
+          "docHeight": 1108,
           "lockedNodes": [
             {
               "euId": "eu_L2_ax_query_hud",
               "rect": {
-                "x": 12,
-                "y": 271.13,
-                "width": 366,
-                "height": 248.25
+                "x": 15,
+                "y": 387.56,
+                "width": 360,
+                "height": 180.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(16, 19, 24)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|rgba(0, 0, 0, 0)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_ax_apl_editor",
               "rect": {
-                "x": 13,
-                "y": 371.88,
-                "width": 364,
-                "height": 115
+                "x": 15,
+                "y": 476.56,
+                "width": 360,
+                "height": 91.39
               },
-              "styleSignature": "rgb(243, 244, 245)|rgb(8, 10, 13)|14px|20.3px|450|block|visible|1|auto",
+              "styleSignature": "rgb(243, 244, 246)|color(srgb 0.0290196 0.0345098 0.0454902)|13.5px|20.25px|400|block|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:f06b724b801e97693b589b0f2bdb974863f172923e6c5c5f73a069cb93fea7f9"
+          "sentinelDigest": "sha256:0a5b937b4729bc19105ca7e7e7c5cf33d350f34567abc5c23bd9ed201f4dbb79"
         }
       ],
-      "observationHash": "sha256:31aa77c35636b85646d1db94ed0c6eae857b23d2a3d5f9f379d59e9d442e13c2",
+      "observationHash": "sha256:f17b4b35f936ce5b21aca45cb43f8e9218d6d3dd6d3bf92fa76ad1cfdb5ba14a",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:9ac95f3b0a2be1739167c4b5b895f8c3935a6f498d17aef811787aa21400f062",
-        "signature": "dXwDA3yDfu7I_2V3TW2KVknb_eX527ZNfX09GMIOBJ7dvq8ibKcDr5_1GjQNVwCrkTnrR8KL4GKNMdVO7pYABw",
-        "signedAt": "2026-12-02T17:36:54.418Z"
+        "payloadHash": "sha256:dac81811a7b36375305a5ee0c47fac291548390f0b7cb3756bdc29748f5b59f6",
+        "signature": "SkCk8lfrq7qUgeDCLjrQZ-EBEoPjqKUo-9S8xYemUVsQlKpUSU_wZU0IudxuzJLQ5bF-O7ywQlopo50etWNVCg",
+        "signedAt": "2026-12-03T06:58:03.483Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T17:36:54.418Z",
+      "issuedAt": "2026-12-03T06:58:03.483Z",
       "projectId": "v34-axiom-hud",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:14db1658c70f266925cc3f05040ed1deb0691e0774e64aa41795d02ecc18d689",
-      "artifactHash": "sha256:a0640fe46ade5cb57597c887c13448e13b1d46f5fdaff09104dd2a82c1ab9e03",
+      "contractHash": "sha256:5b78e1a89f44d405443cfe72ee97712f0105b16193703902ff2c5e640f54aebd",
+      "artifactHash": "sha256:a7525906696cfc42ec272eb3307fd36286c70799156e752da4198cef18222511",
       "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3690,7 +3692,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:6856001e6a64bf6dffa5cc65f84d4de8075937327c9122663c2c648105ba49fa",
+          "metric": "sha256:a424b101769686ee351b1ce47c104a39693b7db3fcb989c63c3860a0010d5312",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -3777,7 +3779,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.06/0.1, doc_ratio=1/1.45",
+          "metric": "header_ratio=0.07888888888888888/0.1, doc_ratio=1.17/1.45",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3793,7 +3795,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 89 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 94 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -3819,19 +3821,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:13f73607a500bc88964d2f78e6e450f4a3008530dabd3550b74424f4c58071ea",
+      "visualContractHash": "sha256:437edb1cac38cfb2ae057449b950c47f89cbbeb8eecef0d652908ddd65dc006c",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:31aa77c35636b85646d1db94ed0c6eae857b23d2a3d5f9f379d59e9d442e13c2",
+      "observationHash": "sha256:f17b4b35f936ce5b21aca45cb43f8e9218d6d3dd6d3bf92fa76ad1cfdb5ba14a",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:9ac95f3b0a2be1739167c4b5b895f8c3935a6f498d17aef811787aa21400f062",
-        "signature": "dXwDA3yDfu7I_2V3TW2KVknb_eX527ZNfX09GMIOBJ7dvq8ibKcDr5_1GjQNVwCrkTnrR8KL4GKNMdVO7pYABw",
-        "signedAt": "2026-12-02T17:36:54.418Z"
+        "payloadHash": "sha256:dac81811a7b36375305a5ee0c47fac291548390f0b7cb3756bdc29748f5b59f6",
+        "signature": "SkCk8lfrq7qUgeDCLjrQZ-EBEoPjqKUo-9S8xYemUVsQlKpUSU_wZU0IudxuzJLQ5bF-O7ywQlopo50etWNVCg",
+        "signedAt": "2026-12-03T06:58:03.483Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -3842,13 +3844,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:b5a20bc3241eb1a1177da3dc1974fda91bd4c193ed579a592d36c16db29f5897",
+      "witnessId": "sha256:6b8e9b6ed216416876c37895704a5bd4dd0fae5ec396d28e0caef80757715287",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:b5a20bc3241eb1a1177da3dc1974fda91bd4c193ed579a592d36c16db29f5897",
-        "signature": "fhWnw47cJFhCa3Pm7Io0fbQeY5CZZb1uD10Qq8sbIwUREfcsxqAa1LEAatUO9dFGe4ldJCcDMDaZwsOgCv8fBw",
-        "signedAt": "2026-12-02T17:36:58.129Z"
+        "payloadHash": "sha256:6b8e9b6ed216416876c37895704a5bd4dd0fae5ec396d28e0caef80757715287",
+        "signature": "U6dcKlgxZU_WW37f0CuyTt1B5z65YSBB6VKkGT5to3NC1PboZUkYC-djeVXHQ0EqQbWikTZIO-CtvZMXcic3Bg",
+        "signedAt": "2026-12-03T06:58:06.836Z"
       }
     }
   }

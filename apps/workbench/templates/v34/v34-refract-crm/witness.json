@@ -957,7 +957,8 @@
           "rf.cyan",
           "rf.coral",
           "rf.font-mono",
-          "rf.radius-pill"
+          "rf.radius-pill",
+          "rf.narrative.quota_summary"
         ],
         "epistemic": {
           "origin": "observed",
@@ -1132,10 +1133,11 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "在紧凑顶栏并置视图标题、配额摘要、命令检索和工作区控制。",
+          "intent": "在顶栏呈现问候、日期、命令检索入口和新建商机操作。",
           "domainEntities": [
             "StageHeading",
-            "WorkspacePreferences"
+            "WorkspaceRoute",
+            "Opportunity"
           ],
           "density": "editorial",
           "visualPriority": "chrome",
@@ -1144,7 +1146,7 @@
       },
       {
         "id": "eu_L3_rf_greeting",
-        "name": "当前视图标题与配额摘要",
+        "name": "当前视图标题与问候",
         "level": "L3",
         "parentId": "eu_L2_rf_topbar",
         "childrenIds": [],
@@ -1157,8 +1159,7 @@
           "rf.ink",
           "rf.muted",
           "rf.font-sans",
-          "rf.narrative.stage_title",
-          "rf.narrative.quota_summary"
+          "rf.narrative.stage_title"
         ],
         "epistemic": {
           "origin": "observed",
@@ -1181,10 +1182,10 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "在总览中直接渲染 stage_title 和 quota_summary 两颗可编辑叙事原子。",
+          "intent": "在销售总览渲染契约驱动的问候与日期行，切换路由时显示对应视图标题。",
           "domainEntities": [
             "StageTitle",
-            "QuotaSummary"
+            "WorkspaceRoute"
           ],
           "density": "editorial",
           "visualPriority": "primary",
@@ -1277,11 +1278,8 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "切换明暗、三套色板和三种布局，并打开新建商机表单。",
+          "intent": "重播折光动效并打开新建商机表单。",
           "domainEntities": [
-            "ThemeMode",
-            "ThemePalette",
-            "LayoutPreset",
             "Opportunity"
           ],
           "density": "editorial",
@@ -2010,7 +2008,7 @@
           "name": "工作区背景深色",
           "cssVar": "--rf-bg",
           "value": {
-            "dark": "#221814",
+            "dark": "#271B16",
             "light": "#F5EFE9",
             "palettes": {
               "cyan-quartz": {
@@ -2051,7 +2049,7 @@
           "name": "光影百叶亮端色",
           "cssVar": "--rf-bg-slat",
           "value": {
-            "dark": "#4F3A2D",
+            "dark": "#5B4334",
             "light": "#EAD5C5",
             "palettes": {
               "cyan-quartz": {
@@ -2090,7 +2088,7 @@
           "name": "液态玻璃卡片底色",
           "cssVar": "--rf-surface",
           "value": {
-            "dark": "rgba(34, 27, 24, 0.86)",
+            "dark": "rgba(44, 36, 32, 0.70)",
             "light": "#FFFDFB",
             "palettes": {
               "cyan-quartz": {
@@ -2186,7 +2184,7 @@
           "name": "玻璃卡片细边线",
           "cssVar": "--rf-border",
           "value": {
-            "dark": "#73584B",
+            "dark": "rgba(255, 232, 211, 0.35)",
             "light": "#CFB4A6",
             "palettes": {
               "cyan-quartz": {
@@ -2354,7 +2352,7 @@
           "name": "当前色板强调色",
           "cssVar": "--rf-accent",
           "value": {
-            "dark": "#FF9B7B",
+            "dark": "#FF6B3D",
             "light": "#983A23",
             "palettes": {
               "cyan-quartz": {
@@ -2409,7 +2407,7 @@
           "name": "强调面反色文字",
           "cssVar": "--rf-accent-ink",
           "value": {
-            "dark": "#221814",
+            "dark": "#26140C",
             "light": "#FFFFFF",
             "palettes": {
               "cyan-quartz": {
@@ -2582,7 +2580,7 @@
           "name": "磁吸侧栏折光表面",
           "cssVar": "--rf-dock-bg",
           "value": {
-            "dark": "rgba(41, 29, 24, 0.94)",
+            "dark": "rgba(38, 31, 27, 0.68)",
             "light": "#FFF6EE",
             "palettes": {
               "cyan-quartz": {
@@ -2622,7 +2620,7 @@
           "name": "磁吸侧栏外边线",
           "cssVar": "--rf-dock-border",
           "value": {
-            "dark": "#836655",
+            "dark": "rgba(255, 232, 211, 0.35)",
             "light": "#CAAB9C",
             "palettes": {
               "cyan-quartz": {
@@ -2727,7 +2725,7 @@
           "atomId": "rf.radius-card",
           "name": "液态玻璃卡片圆角",
           "cssVar": "--rf-radius-card",
-          "value": 20,
+          "value": 24,
           "unit": "px",
           "usedBy": [
             "eu_L1_rf_nav_dock",
@@ -2816,7 +2814,7 @@
           "atomId": "rf.motion-ms",
           "name": "布局 FLIP 与玻璃过渡时长",
           "cssVar": "--rf-motion-ms",
-          "value": 360,
+          "value": 190,
           "unit": "ms",
           "usedBy": [
             "eu_L0_rf_workspace",
@@ -2849,7 +2847,7 @@
           "atomId": "rf.narrative.stage_title",
           "name": "销售总览主标题",
           "cssVar": null,
-          "value": "Refract Revenue Pipeline",
+          "value": "Good morning, Leah",
           "unit": null,
           "usedBy": [
             "eu_L3_rf_greeting"
@@ -2874,10 +2872,10 @@
           "atomId": "rf.narrative.quota_summary",
           "name": "销售总览季度配额摘要",
           "cssVar": null,
-          "value": "Q4 quota 92% · $386k closed of $420k target",
+          "value": "$386k of $420k · $33.6k to go",
           "unit": null,
           "usedBy": [
-            "eu_L3_rf_greeting"
+            "eu_L3_rf_quota_card"
           ],
           "epistemic": {
             "origin": "observed",
@@ -2943,13 +2941,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:a0e0b5dc4042d78c0420a0a70bfb78a60347d35da8980648ba3fa0cff7a8b9e8",
+  "artifactHash": "sha256:cae540cf7c1aeb9efb37b833640cb44cd0e78d4a4e16d5035ce916fa4e1b1043",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "v34-refract-crm/c28bbae9-6030-4ffa-8704-93ca6ad63517@sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
-    "observedAt": "2026-12-02T12:01:00.516Z",
-    "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
-    "artifactHash": "sha256:a0e0b5dc4042d78c0420a0a70bfb78a60347d35da8980648ba3fa0cff7a8b9e8",
+    "observationId": "v34-refract-crm/dd101d58-8928-414b-9c9c-03f9210c3448@sha256:ee0076450cb92668dfbcd61a5342ab97c96ef53c22c2413e0e8f87ccba1cad1c",
+    "observedAt": "2026-12-03T06:57:15.327Z",
+    "contractHash": "sha256:6c76b5da8af88d4f77cd1fb722cea804a4e95471a8be9b60d17411cf9d07fe52",
+    "artifactHash": "sha256:cae540cf7c1aeb9efb37b833640cb44cd0e78d4a4e16d5035ce916fa4e1b1043",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -3047,25 +3045,25 @@
           "eu_L1_rf_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 135,
-        "interactiveControlCount": 29,
+        "textNodeCount": 117,
+        "interactiveControlCount": 25,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--rf-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(39, 27, 22)"
           },
           "--rf-bg-slat": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(79, 58, 45)"
+            "resolvedValue": "rgb(91, 67, 52)"
           },
           "--rf-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            "resolvedValue": "rgba(44, 36, 32, 0.7)"
           },
           "--rf-surface-elevated": {
             "declared": true,
@@ -3075,7 +3073,7 @@
           "--rf-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(115, 88, 75)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-ink": {
             "declared": true,
@@ -3090,12 +3088,12 @@
           "--rf-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 155, 123)"
+            "resolvedValue": "rgb(255, 107, 61)"
           },
           "--rf-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(38, 20, 12)"
           },
           "--rf-cyan": {
             "declared": true,
@@ -3115,12 +3113,12 @@
           "--rf-dock-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            "resolvedValue": "rgba(38, 31, 27, 0.68)"
           },
           "--rf-dock-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(131, 102, 85)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-font-sans": {
             "declared": true,
@@ -3135,7 +3133,7 @@
           "--rf-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "20px"
+            "resolvedValue": "24px"
           },
           "--rf-radius-pill": {
             "declared": true,
@@ -3150,7 +3148,7 @@
           "--rf-motion-ms": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "360ms"
+            "resolvedValue": "190ms"
           }
         },
         "occludedTextEuIds": []
@@ -3201,25 +3199,25 @@
           "eu_L1_rf_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 117,
-        "interactiveControlCount": 29,
+        "textNodeCount": 99,
+        "interactiveControlCount": 25,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--rf-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(39, 27, 22)"
           },
           "--rf-bg-slat": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(79, 58, 45)"
+            "resolvedValue": "rgb(91, 67, 52)"
           },
           "--rf-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            "resolvedValue": "rgba(44, 36, 32, 0.7)"
           },
           "--rf-surface-elevated": {
             "declared": true,
@@ -3229,7 +3227,7 @@
           "--rf-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(115, 88, 75)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-ink": {
             "declared": true,
@@ -3244,12 +3242,12 @@
           "--rf-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 155, 123)"
+            "resolvedValue": "rgb(255, 107, 61)"
           },
           "--rf-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(38, 20, 12)"
           },
           "--rf-cyan": {
             "declared": true,
@@ -3269,12 +3267,12 @@
           "--rf-dock-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            "resolvedValue": "rgba(38, 31, 27, 0.68)"
           },
           "--rf-dock-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(131, 102, 85)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-font-sans": {
             "declared": true,
@@ -3289,7 +3287,7 @@
           "--rf-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "20px"
+            "resolvedValue": "24px"
           },
           "--rf-radius-pill": {
             "declared": true,
@@ -3304,7 +3302,7 @@
           "--rf-motion-ms": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "360ms"
+            "resolvedValue": "190ms"
           }
         },
         "occludedTextEuIds": [
@@ -3357,25 +3355,25 @@
           "eu_L1_rf_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 120,
-        "interactiveControlCount": 29,
+        "textNodeCount": 102,
+        "interactiveControlCount": 25,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--rf-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(39, 27, 22)"
           },
           "--rf-bg-slat": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(79, 58, 45)"
+            "resolvedValue": "rgb(91, 67, 52)"
           },
           "--rf-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(34, 27, 24, 0.86)"
+            "resolvedValue": "rgba(44, 36, 32, 0.7)"
           },
           "--rf-surface-elevated": {
             "declared": true,
@@ -3385,7 +3383,7 @@
           "--rf-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(115, 88, 75)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-ink": {
             "declared": true,
@@ -3400,12 +3398,12 @@
           "--rf-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 155, 123)"
+            "resolvedValue": "rgb(255, 107, 61)"
           },
           "--rf-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(34, 24, 20)"
+            "resolvedValue": "rgb(38, 20, 12)"
           },
           "--rf-cyan": {
             "declared": true,
@@ -3425,12 +3423,12 @@
           "--rf-dock-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgba(41, 29, 24, 0.94)"
+            "resolvedValue": "rgba(38, 31, 27, 0.68)"
           },
           "--rf-dock-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(131, 102, 85)"
+            "resolvedValue": "rgba(255, 232, 211, 0.35)"
           },
           "--rf-font-sans": {
             "declared": true,
@@ -3445,7 +3443,7 @@
           "--rf-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "20px"
+            "resolvedValue": "24px"
           },
           "--rf-radius-pill": {
             "declared": true,
@@ -3460,12 +3458,11 @@
           "--rf-motion-ms": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "360ms"
+            "resolvedValue": "190ms"
           }
         },
         "occludedTextEuIds": [
-          "eu_L0_rf_workspace",
-          "eu_L3_rf_brand_prism"
+          "eu_L0_rf_workspace"
         ]
       }
     ],
@@ -3585,7 +3582,7 @@
       "contextLostFallbackMs": null,
       "contextLostFallbackVisible": false,
       "reducedMotionZeroed": true,
-      "telemetryP95FrameMs": 16.799999999999955
+      "telemetryP95FrameMs": 16.700000000000045
     },
     "kitProbes": [],
     "visualComposition": [
@@ -3593,8 +3590,8 @@
         "viewport": "1440x900",
         "viewportHeight": 900,
         "docHeight": 900,
-        "headerHeight": 67.296875,
-        "headerRatio": 0.07477430555555556,
+        "headerHeight": 87.984375,
+        "headerRatio": 0.09776041666666667,
         "firstFoldDocRatio": 1,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
@@ -3602,27 +3599,27 @@
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 1119,
-        "headerHeight": 104.171875,
-        "headerRatio": 0.1017303466796875,
-        "firstFoldDocRatio": 1.0927734375,
+        "docHeight": 1024,
+        "headerHeight": 126.890625,
+        "headerRatio": 0.1239166259765625,
+        "firstFoldDocRatio": 1,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 2014,
-        "headerHeight": 192.171875,
-        "headerRatio": 0.22769179502369669,
-        "firstFoldDocRatio": 2.3862559241706163,
+        "docHeight": 2233,
+        "headerHeight": 174.890625,
+        "headerRatio": 0.20721638033175355,
+        "firstFoldDocRatio": 2.645734597156398,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 92,
-      "minObservedRatio": 6.429315890195896,
+      "checkedNodes": 86,
+      "minObservedRatio": 6.248994778434847,
       "violations": []
     },
     "lockedGeometry": [
@@ -3634,10 +3631,10 @@
           {
             "euId": "eu_L2_rf_route_dock",
             "rect": {
-              "x": 31,
-              "y": 93,
-              "width": 196,
-              "height": 470.17
+              "x": 27,
+              "y": 77,
+              "width": 220,
+              "height": 442
             },
             "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
             "hitTestable": true
@@ -3645,31 +3642,31 @@
           {
             "euId": "eu_L3_rf_revenue_chart",
             "rect": {
-              "x": 254,
-              "y": 230.48,
-              "width": 754.75,
-              "height": 344.22
+              "x": 280,
+              "y": 289.98,
+              "width": 716.53,
+              "height": 370
             },
-            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:24d072278dc48620cbc56c8c810b6dde475b5cd1c5c4d4b89aa5fc7cf6488ca0"
+        "sentinelDigest": "sha256:4dd82b53468cdc31b90336290ac4a51a023853d293657861d98ccaa570b2dacd"
       },
       {
         "viewport": "768x1024",
         "docWidth": 768,
-        "docHeight": 1119,
+        "docHeight": 1024,
         "lockedNodes": [
           {
             "euId": "eu_L2_rf_route_dock",
             "rect": {
               "x": 17,
-              "y": 116,
-              "width": 164.81,
-              "height": 400
+              "y": 75,
+              "width": 60,
+              "height": 376
             },
             "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
             "hitTestable": true
@@ -3677,31 +3674,31 @@
           {
             "euId": "eu_L3_rf_revenue_chart",
             "rect": {
-              "x": 198.81,
-              "y": 386.55,
-              "width": 357.19,
-              "height": 406
+              "x": 98,
+              "y": 494.89,
+              "width": 656,
+              "height": 370
             },
-            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:1dcf121d5ab4fd4298d1f2353a6b29e734e0da30bbbb8757a3d8a8342da909bc"
+        "sentinelDigest": "sha256:1f9a4045e19170e1dbfbeeb9cc7cd32e8077bf6c6d3acb021da09ff4b5b54538"
       },
       {
         "viewport": "390x844",
         "docWidth": 390,
-        "docHeight": 2014,
+        "docHeight": 2233,
         "lockedNodes": [
           {
             "euId": "eu_L2_rf_route_dock",
             "rect": {
               "x": 19,
-              "y": 76.3,
-              "width": 230.95,
-              "height": 42
+              "y": 77.19,
+              "width": 352,
+              "height": 40
             },
             "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
             "hitTestable": true
@@ -3710,35 +3707,35 @@
             "euId": "eu_L3_rf_revenue_chart",
             "rect": {
               "x": 10,
-              "y": 852.22,
+              "y": 987.08,
               "width": 370,
-              "height": 378.22
+              "height": 389.55
             },
-            "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+            "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:1d2575b45b6fabc7cfd065f29dbedbe79b75ae9bd83953a627eccfae9ab2e552"
+        "sentinelDigest": "sha256:28fd223be4d7362f8761e77b2e46f4be53d7182e4abc9de3a7dfece02af59805"
       }
     ],
-    "observationHash": "sha256:848aea1da68d46ea904239f10d7db9a8b7594b1a5d4c1e7d8d39899671e90f1d",
+    "observationHash": "sha256:1546d35b1d79b4824fbbee1a93d8776c7af27a288d5aaf0e646668b2bbcc9950",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:0d2d6a856a77bf1c270cdd03395c65ae30b09fde343d38416449db7f0c6422cf",
-      "signature": "ObE_64U5TN1zLsnl-7btvb80zOhmAtAARMoSVSEb9fXZqXim_2uFvIuiJo1hwY6ebFcZhMRYjOWxuAOV9dcHDw",
-      "signedAt": "2026-12-02T12:01:00.516Z"
+      "payloadHash": "sha256:eee79db9149a7b313e68e5bcd82b3ea4c587fd38144596e49b65f64249f7fed3",
+      "signature": "gfag3vzBA-U8xOXbARECdXBT62CEJcsEgXgKW-QKH6wfCS_UTgwqFWzARhB73pImkfGTv3PbivbjZmvWn5XfBA",
+      "signedAt": "2026-12-03T06:57:15.327Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T12:01:00.516Z",
+    "issuedAt": "2026-12-03T06:57:15.327Z",
     "projectId": "v34-refract-crm",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
-    "artifactHash": "sha256:a0e0b5dc4042d78c0420a0a70bfb78a60347d35da8980648ba3fa0cff7a8b9e8",
+    "contractHash": "sha256:6c76b5da8af88d4f77cd1fb722cea804a4e95471a8be9b60d17411cf9d07fe52",
+    "artifactHash": "sha256:cae540cf7c1aeb9efb37b833640cb44cd0e78d4a4e16d5035ce916fa4e1b1043",
     "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3805,7 +3802,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:ae5434a6a8008bcf3ee66f72d5438b61d681365a574209b3f5b801d02507ba2f",
+        "metric": "sha256:d22a4f2fcef7fa10245b141f9b2f5528c6c1cd19fd87905de19db261cafe0085",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -3892,7 +3889,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.07477430555555556/0.1, doc_ratio=1/1.45",
+        "metric": "header_ratio=0.09776041666666667/0.1, doc_ratio=1/1.45",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -3908,7 +3905,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 92 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 86 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -3934,19 +3931,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+    "visualContractHash": "sha256:ee0076450cb92668dfbcd61a5342ab97c96ef53c22c2413e0e8f87ccba1cad1c",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:848aea1da68d46ea904239f10d7db9a8b7594b1a5d4c1e7d8d39899671e90f1d",
+    "observationHash": "sha256:1546d35b1d79b4824fbbee1a93d8776c7af27a288d5aaf0e646668b2bbcc9950",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:0d2d6a856a77bf1c270cdd03395c65ae30b09fde343d38416449db7f0c6422cf",
-      "signature": "ObE_64U5TN1zLsnl-7btvb80zOhmAtAARMoSVSEb9fXZqXim_2uFvIuiJo1hwY6ebFcZhMRYjOWxuAOV9dcHDw",
-      "signedAt": "2026-12-02T12:01:00.516Z"
+      "payloadHash": "sha256:eee79db9149a7b313e68e5bcd82b3ea4c587fd38144596e49b65f64249f7fed3",
+      "signature": "gfag3vzBA-U8xOXbARECdXBT62CEJcsEgXgKW-QKH6wfCS_UTgwqFWzARhB73pImkfGTv3PbivbjZmvWn5XfBA",
+      "signedAt": "2026-12-03T06:57:15.327Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -3957,23 +3954,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:61cd100b2e6b69f7b925475ca37cf65fa862617e0b8ff5caf4810f3638774bdd",
+    "witnessId": "sha256:b2ebdfd30cdc47cc29b9e491031c76356b07ba5482ecefe29c2582bc1e4be1e8",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:61cd100b2e6b69f7b925475ca37cf65fa862617e0b8ff5caf4810f3638774bdd",
-      "signature": "n1oInfg1EoK7ikwNDBCAC63HSUr0fsxutGxprGlNhy567Q347dlo4OSfiFtFhqWN4UvTTkv8F095SD0MjrOgCQ",
-      "signedAt": "2026-12-02T12:01:06.612Z"
+      "payloadHash": "sha256:b2ebdfd30cdc47cc29b9e491031c76356b07ba5482ecefe29c2582bc1e4be1e8",
+      "signature": "9vqIwZq8A00fAh_giQ_q_RkCKNDp7HnPiE0rynCa80XtRTHaEI1Boj1ldcI3a09lk_N3TJ_vaLJtgv5tknUbBA",
+      "signedAt": "2026-12-03T06:57:22.493Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:d28546ca506f6be2995a1501600ad8a1f76c9cf72fe45a316e9825ea9e8c76bc",
+    "artifactHash": "sha256:d40403039db4b01e2df3f284027f98f57879db44b4d7216961ba0b8a0e3b7987",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "v34-refract-crm/38f45acb-8e52-497b-bf70-9a670a87fb74@sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
-      "observedAt": "2026-12-02T12:01:08.704Z",
-      "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
-      "artifactHash": "sha256:d28546ca506f6be2995a1501600ad8a1f76c9cf72fe45a316e9825ea9e8c76bc",
+      "observationId": "v34-refract-crm/99dcdc1e-8e10-4b6b-9842-5b48f7b905e1@sha256:ee0076450cb92668dfbcd61a5342ab97c96ef53c22c2413e0e8f87ccba1cad1c",
+      "observedAt": "2026-12-03T06:57:24.686Z",
+      "contractHash": "sha256:6c76b5da8af88d4f77cd1fb722cea804a4e95471a8be9b60d17411cf9d07fe52",
+      "artifactHash": "sha256:d40403039db4b01e2df3f284027f98f57879db44b4d7216961ba0b8a0e3b7987",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -4071,25 +4068,25 @@
             "eu_L1_rf_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 135,
-          "interactiveControlCount": 29,
+          "textNodeCount": 117,
+          "interactiveControlCount": 25,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--rf-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(39, 27, 22)"
             },
             "--rf-bg-slat": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(79, 58, 45)"
+              "resolvedValue": "rgb(91, 67, 52)"
             },
             "--rf-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+              "resolvedValue": "rgba(44, 36, 32, 0.7)"
             },
             "--rf-surface-elevated": {
               "declared": true,
@@ -4099,7 +4096,7 @@
             "--rf-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(115, 88, 75)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-ink": {
               "declared": true,
@@ -4114,12 +4111,12 @@
             "--rf-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 155, 123)"
+              "resolvedValue": "rgb(255, 107, 61)"
             },
             "--rf-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(38, 20, 12)"
             },
             "--rf-cyan": {
               "declared": true,
@@ -4139,12 +4136,12 @@
             "--rf-dock-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+              "resolvedValue": "rgba(38, 31, 27, 0.68)"
             },
             "--rf-dock-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(131, 102, 85)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-font-sans": {
               "declared": true,
@@ -4159,7 +4156,7 @@
             "--rf-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "20px"
+              "resolvedValue": "24px"
             },
             "--rf-radius-pill": {
               "declared": true,
@@ -4174,7 +4171,7 @@
             "--rf-motion-ms": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": ".36s"
+              "resolvedValue": ".19s"
             }
           },
           "occludedTextEuIds": []
@@ -4225,25 +4222,25 @@
             "eu_L1_rf_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 117,
-          "interactiveControlCount": 29,
+          "textNodeCount": 99,
+          "interactiveControlCount": 25,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--rf-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(39, 27, 22)"
             },
             "--rf-bg-slat": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(79, 58, 45)"
+              "resolvedValue": "rgb(91, 67, 52)"
             },
             "--rf-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+              "resolvedValue": "rgba(44, 36, 32, 0.7)"
             },
             "--rf-surface-elevated": {
               "declared": true,
@@ -4253,7 +4250,7 @@
             "--rf-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(115, 88, 75)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-ink": {
               "declared": true,
@@ -4268,12 +4265,12 @@
             "--rf-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 155, 123)"
+              "resolvedValue": "rgb(255, 107, 61)"
             },
             "--rf-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(38, 20, 12)"
             },
             "--rf-cyan": {
               "declared": true,
@@ -4293,12 +4290,12 @@
             "--rf-dock-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+              "resolvedValue": "rgba(38, 31, 27, 0.68)"
             },
             "--rf-dock-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(131, 102, 85)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-font-sans": {
               "declared": true,
@@ -4313,7 +4310,7 @@
             "--rf-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "20px"
+              "resolvedValue": "24px"
             },
             "--rf-radius-pill": {
               "declared": true,
@@ -4328,7 +4325,7 @@
             "--rf-motion-ms": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": ".36s"
+              "resolvedValue": ".19s"
             }
           },
           "occludedTextEuIds": []
@@ -4379,25 +4376,25 @@
             "eu_L1_rf_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 120,
-          "interactiveControlCount": 29,
+          "textNodeCount": 102,
+          "interactiveControlCount": 25,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--rf-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(39, 27, 22)"
             },
             "--rf-bg-slat": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(79, 58, 45)"
+              "resolvedValue": "rgb(91, 67, 52)"
             },
             "--rf-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(34, 27, 24, 0.86)"
+              "resolvedValue": "rgba(44, 36, 32, 0.7)"
             },
             "--rf-surface-elevated": {
               "declared": true,
@@ -4407,7 +4404,7 @@
             "--rf-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(115, 88, 75)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-ink": {
               "declared": true,
@@ -4422,12 +4419,12 @@
             "--rf-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 155, 123)"
+              "resolvedValue": "rgb(255, 107, 61)"
             },
             "--rf-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(34, 24, 20)"
+              "resolvedValue": "rgb(38, 20, 12)"
             },
             "--rf-cyan": {
               "declared": true,
@@ -4447,12 +4444,12 @@
             "--rf-dock-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgba(41, 29, 24, 0.94)"
+              "resolvedValue": "rgba(38, 31, 27, 0.68)"
             },
             "--rf-dock-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(131, 102, 85)"
+              "resolvedValue": "rgba(255, 232, 211, 0.35)"
             },
             "--rf-font-sans": {
               "declared": true,
@@ -4467,7 +4464,7 @@
             "--rf-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "20px"
+              "resolvedValue": "24px"
             },
             "--rf-radius-pill": {
               "declared": true,
@@ -4482,12 +4479,10 @@
             "--rf-motion-ms": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": ".36s"
+              "resolvedValue": ".19s"
             }
           },
-          "occludedTextEuIds": [
-            "eu_L3_rf_brand_prism"
-          ]
+          "occludedTextEuIds": []
         }
       ],
       "interactions": [
@@ -4614,8 +4609,8 @@
           "viewport": "1440x900",
           "viewportHeight": 900,
           "docHeight": 900,
-          "headerHeight": 67.296875,
-          "headerRatio": 0.07477430555555556,
+          "headerHeight": 87.984375,
+          "headerRatio": 0.09776041666666667,
           "firstFoldDocRatio": 1,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
@@ -4623,27 +4618,27 @@
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 1119,
-          "headerHeight": 104.171875,
-          "headerRatio": 0.1017303466796875,
-          "firstFoldDocRatio": 1.0927734375,
+          "docHeight": 1024,
+          "headerHeight": 126.890625,
+          "headerRatio": 0.1239166259765625,
+          "firstFoldDocRatio": 1,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 2014,
-          "headerHeight": 192.171875,
-          "headerRatio": 0.22769179502369669,
-          "firstFoldDocRatio": 2.3862559241706163,
+          "docHeight": 2233,
+          "headerHeight": 174.890625,
+          "headerRatio": 0.20721638033175355,
+          "firstFoldDocRatio": 2.645734597156398,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 92,
-        "minObservedRatio": 6.429315890195896,
+        "checkedNodes": 86,
+        "minObservedRatio": 6.248994778434847,
         "violations": []
       },
       "lockedGeometry": [
@@ -4655,10 +4650,10 @@
             {
               "euId": "eu_L2_rf_route_dock",
               "rect": {
-                "x": 31,
-                "y": 93,
-                "width": 196,
-                "height": 470.17
+                "x": 27,
+                "y": 77,
+                "width": 220,
+                "height": 442
               },
               "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
               "hitTestable": true
@@ -4666,31 +4661,31 @@
             {
               "euId": "eu_L3_rf_revenue_chart",
               "rect": {
-                "x": 254,
-                "y": 230.48,
-                "width": 754.75,
-                "height": 344.22
+                "x": 280,
+                "y": 289.98,
+                "width": 716.53,
+                "height": 370
               },
-              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:24d072278dc48620cbc56c8c810b6dde475b5cd1c5c4d4b89aa5fc7cf6488ca0"
+          "sentinelDigest": "sha256:4dd82b53468cdc31b90336290ac4a51a023853d293657861d98ccaa570b2dacd"
         },
         {
           "viewport": "768x1024",
           "docWidth": 768,
-          "docHeight": 1119,
+          "docHeight": 1024,
           "lockedNodes": [
             {
               "euId": "eu_L2_rf_route_dock",
               "rect": {
                 "x": 17,
-                "y": 116,
-                "width": 133.75,
-                "height": 400
+                "y": 75,
+                "width": 60,
+                "height": 376
               },
               "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
               "hitTestable": true
@@ -4698,31 +4693,31 @@
             {
               "euId": "eu_L3_rf_revenue_chart",
               "rect": {
-                "x": 167.75,
-                "y": 386.55,
-                "width": 377.53,
-                "height": 406
+                "x": 98,
+                "y": 494.89,
+                "width": 656,
+                "height": 370
               },
-              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:e885421e6a580a42e7b47110162ae7ebd194ea064a21df71b31ab80c1645a008"
+          "sentinelDigest": "sha256:1f9a4045e19170e1dbfbeeb9cc7cd32e8077bf6c6d3acb021da09ff4b5b54538"
         },
         {
           "viewport": "390x844",
           "docWidth": 390,
-          "docHeight": 2014,
+          "docHeight": 2233,
           "lockedNodes": [
             {
               "euId": "eu_L2_rf_route_dock",
               "rect": {
                 "x": 19,
-                "y": 76.3,
-                "width": 187.81,
-                "height": 42
+                "y": 77.19,
+                "width": 352,
+                "height": 40
               },
               "styleSignature": "rgb(247, 243, 239)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
               "hitTestable": true
@@ -4731,35 +4726,35 @@
               "euId": "eu_L3_rf_revenue_chart",
               "rect": {
                 "x": 10,
-                "y": 852.22,
+                "y": 987.08,
                 "width": 370,
-                "height": 378.22
+                "height": 389.55
               },
-              "styleSignature": "rgb(247, 243, 239)|rgba(34, 27, 24, 0.86)|14px|19.88px|500|block|visible|1|auto",
+              "styleSignature": "rgb(247, 243, 239)|rgba(44, 36, 32, 0.7)|14px|19.88px|500|flex|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:4cc5e4ecf7f7728b86a65e8490a8b51ba8ab896d6f0691e1d6a837b752aec80c"
+          "sentinelDigest": "sha256:28fd223be4d7362f8761e77b2e46f4be53d7182e4abc9de3a7dfece02af59805"
         }
       ],
-      "observationHash": "sha256:b04111a5140ecfd7ca57f92a9f7001e2aa62acf74c81cba675ebe050d3f80578",
+      "observationHash": "sha256:a9e031b1b4f5d14ee6c11fa1089c6ac21bff89cfa042f17bc34712b10771d467",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:4197d3b2f5df68530730f08ed92baf835cfe87a67fcec6b2ea77ebde5c976e8c",
-        "signature": "xuxW6-heRsHFx62yIzSR3C2SAE2WxoKGx4jfsSu9XhwzXIJ7FhyEEgygt2__VFEOXz_xhK9DeBdwxcXMS540Dg",
-        "signedAt": "2026-12-02T12:01:08.704Z"
+        "payloadHash": "sha256:75671fd6bed8c3a697f647fd95aded3ebf1d533e945d4462fdc12f304f3291b0",
+        "signature": "N651XIM1jg4hzig8LIuAf6jGpbLsIn-RghS1NYFBFrEhSb5jfVLB5kt5ij52RYYlCV7IXvZgN7qtt7BPjuA-Cg",
+        "signedAt": "2026-12-03T06:57:24.686Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T12:01:08.704Z",
+      "issuedAt": "2026-12-03T06:57:24.686Z",
       "projectId": "v34-refract-crm",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:4031658d27c3fc0fbb907194fd74a4de223005278c495fe3d92a11638cba3a99",
-      "artifactHash": "sha256:d28546ca506f6be2995a1501600ad8a1f76c9cf72fe45a316e9825ea9e8c76bc",
+      "contractHash": "sha256:6c76b5da8af88d4f77cd1fb722cea804a4e95471a8be9b60d17411cf9d07fe52",
+      "artifactHash": "sha256:d40403039db4b01e2df3f284027f98f57879db44b4d7216961ba0b8a0e3b7987",
       "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -4826,7 +4821,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:ae5434a6a8008bcf3ee66f72d5438b61d681365a574209b3f5b801d02507ba2f",
+          "metric": "sha256:d22a4f2fcef7fa10245b141f9b2f5528c6c1cd19fd87905de19db261cafe0085",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -4913,7 +4908,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.07477430555555556/0.1, doc_ratio=1/1.45",
+          "metric": "header_ratio=0.09776041666666667/0.1, doc_ratio=1/1.45",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -4929,7 +4924,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 92 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 86 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -4955,19 +4950,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:2959201852dea89bb647b298560cd0021cbcba9f46146ce8cec6597abff12a24",
+      "visualContractHash": "sha256:ee0076450cb92668dfbcd61a5342ab97c96ef53c22c2413e0e8f87ccba1cad1c",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:b04111a5140ecfd7ca57f92a9f7001e2aa62acf74c81cba675ebe050d3f80578",
+      "observationHash": "sha256:a9e031b1b4f5d14ee6c11fa1089c6ac21bff89cfa042f17bc34712b10771d467",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:4197d3b2f5df68530730f08ed92baf835cfe87a67fcec6b2ea77ebde5c976e8c",
-        "signature": "xuxW6-heRsHFx62yIzSR3C2SAE2WxoKGx4jfsSu9XhwzXIJ7FhyEEgygt2__VFEOXz_xhK9DeBdwxcXMS540Dg",
-        "signedAt": "2026-12-02T12:01:08.704Z"
+        "payloadHash": "sha256:75671fd6bed8c3a697f647fd95aded3ebf1d533e945d4462fdc12f304f3291b0",
+        "signature": "N651XIM1jg4hzig8LIuAf6jGpbLsIn-RghS1NYFBFrEhSb5jfVLB5kt5ij52RYYlCV7IXvZgN7qtt7BPjuA-Cg",
+        "signedAt": "2026-12-03T06:57:24.686Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -4978,13 +4973,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:f17efdb4f0d9fdec35ae042c366cf0f770da0f66eb370a49e594c2c93635db45",
+      "witnessId": "sha256:c13284fd274c18d714202e63903d39d5b4e9e4219b802904d89874c2a78f9164",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:f17efdb4f0d9fdec35ae042c366cf0f770da0f66eb370a49e594c2c93635db45",
-        "signature": "QWAumsSwbBQvF1rS0szdqebP_Qh2HPUbi7Bn_D6L8eUPGitY0gmjhmJk4donzc618zPabVkggZz2FDDHEJFwCg",
-        "signedAt": "2026-12-02T12:01:14.249Z"
+        "payloadHash": "sha256:c13284fd274c18d714202e63903d39d5b4e9e4219b802904d89874c2a78f9164",
+        "signature": "aUoU-qcJLHycD55DsEVZgYr2oBLZTMGe3uAtto8TADyd5iqOq4-OduNs2GgqsnjqpZpnkyIB1OysMXGwEud0Cw",
+        "signedAt": "2026-12-03T06:57:30.790Z"
       }
     }
   }
