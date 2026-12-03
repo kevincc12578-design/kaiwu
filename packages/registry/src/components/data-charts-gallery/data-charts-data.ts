@@ -1,6 +1,6 @@
 export const NARRATIVE = {
   'dc.narrative.gallery_title': 'One dataset. 12 charts.',
-  'dc.narrative.dataset_summary': 'Hourly visitors across one day, seen through twelve chart forms.',
+  'dc.narrative.dataset_summary': 'VISITORS BY HOUR · 24 VALUES',
 } as const;
 
 const visitors = [
@@ -35,18 +35,30 @@ export const FAMILY_IDS = Object.keys(FAMILIES) as Family[];
 export const FILTERS = [{ id: 'all' as const, label: 'All 12' }, ...FAMILY_IDS.map(id => ({ id, label: FAMILIES[id].label }))];
 
 export const CHARTS = [
-  { id: '01', key: 'column', name: 'Column', family: 'cartesian', encoding: 'Compare hourly volumes on a common baseline.' },
-  { id: '02', key: 'line', name: 'Line', family: 'cartesian', encoding: 'Trace the trend from midnight to the evening peak.' },
-  { id: '03', key: 'area', name: 'Area', family: 'cartesian', encoding: 'Fill the space under the hourly traffic curve.' },
-  { id: '04', key: 'rose', name: 'Rose', family: 'polar', encoding: 'Read equal angles of time by the area of each petal.' },
-  { id: '05', key: 'radial', name: 'Radial bars', family: 'polar', encoding: 'Compare hourly lengths around a twenty-four-hour dial.' },
-  { id: '06', key: 'donut', name: 'Donut', family: 'polar', encoding: 'Read each hour as a fraction of the daily total.' },
-  { id: '07', key: 'bubbles', name: 'Bubbles', family: 'distribution', encoding: 'Compare the area of one packed bubble per hour.' },
-  { id: '08', key: 'beeswarm', name: 'Beeswarm', family: 'distribution', encoding: 'Read volume horizontally and see nearby hours stack.' },
-  { id: '09', key: 'heatmap', name: 'Heatmap', family: 'distribution', encoding: 'Find low and high traffic in a four-by-six hour grid.' },
-  { id: '10', key: 'treemap', name: 'Treemap', family: 'hierarchy', encoding: 'Partition the day into rectangles weighted by visitors.' },
-  { id: '11', key: 'ranked', name: 'Ranked bars', family: 'hierarchy', encoding: 'Order the hourly volumes from largest to smallest.' },
-  { id: '12', key: 'waterfall', name: 'Waterfall', family: 'hierarchy', encoding: 'Accumulate each hour until the full day is accounted for.' },
+  { id: '01', key: 'column', name: 'Column', family: 'cartesian', encoding: 'Compare hourly volumes on a common baseline.',
+    purpose: 'COMPARE VALUES ACROSS CATEGORIES', shortPurpose: 'COMPARE VALUES' },
+  { id: '02', key: 'line', name: 'Line', family: 'cartesian', encoding: 'Trace the trend from midnight to the evening peak.',
+    purpose: 'SHOW A TREND OVER TIME', shortPurpose: 'TREND OVER TIME' },
+  { id: '03', key: 'area', name: 'Area', family: 'cartesian', encoding: 'Fill the space under the hourly traffic curve.',
+    purpose: 'SHOW VOLUME OVER TIME', shortPurpose: 'VOLUME OVER TIME' },
+  { id: '04', key: 'rose', name: 'Rose', family: 'polar', encoding: 'Compare hourly volumes by how far each petal reaches.',
+    purpose: 'REVEAL CYCLICAL PATTERNS', shortPurpose: 'CYCLICAL PATTERNS' },
+  { id: '05', key: 'radial', name: 'Radial bars', family: 'polar', encoding: 'Compare hourly lengths around a twenty-four-hour dial.',
+    purpose: 'A COMPACT VIEW OF A CYCLE', shortPurpose: 'COMPACT CYCLE' },
+  { id: '06', key: 'donut', name: 'Donut', family: 'polar', encoding: 'Read each hour as a fraction of the daily total.',
+    purpose: 'SHOW PARTS OF A WHOLE', shortPurpose: 'PARTS OF A WHOLE' },
+  { id: '07', key: 'bubbles', name: 'Bubbles', family: 'distribution', encoding: 'Compare the area of one packed bubble per hour.',
+    purpose: 'COMPARE MAGNITUDE AT A GLANCE', shortPurpose: 'COMPARE MAGNITUDE' },
+  { id: '08', key: 'beeswarm', name: 'Beeswarm', family: 'distribution', encoding: 'Read volume horizontally and see nearby hours stack.',
+    purpose: 'SHOW HOW VALUES ARE DISTRIBUTED', shortPurpose: 'VALUE DISTRIBUTION' },
+  { id: '09', key: 'heatmap', name: 'Heatmap', family: 'distribution', encoding: 'Find low and high traffic in a four-by-six hour grid.',
+    purpose: 'SPOT HOT AND COLD ZONES', shortPurpose: 'HOT & COLD ZONES' },
+  { id: '10', key: 'treemap', name: 'Treemap', family: 'hierarchy', encoding: 'Partition the day into rectangles weighted by visitors.',
+    purpose: 'SHOW PROPORTIONS BY AREA', shortPurpose: 'PROPORTIONS BY AREA' },
+  { id: '11', key: 'ranked', name: 'Ranked bars', family: 'hierarchy', encoding: 'Order the hourly volumes from largest to smallest.',
+    purpose: 'RANK FROM HIGHEST TO LOWEST', shortPurpose: 'HIGHEST TO LOWEST' },
+  { id: '12', key: 'waterfall', name: 'Waterfall', family: 'hierarchy', encoding: 'Accumulate each hour until the full day is accounted for.',
+    purpose: 'SHOW HOW A TOTAL BUILDS UP', shortPurpose: 'CUMULATIVE TOTAL' },
 ] as const;
 export type Chart = typeof CHARTS[number];
 export type ChartKey = Chart['key'];
