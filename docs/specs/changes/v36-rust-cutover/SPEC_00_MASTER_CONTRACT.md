@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 全面 Rust 化 Wave 3 终局总装与全面切换总契约（`v36-rust-cutover`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（已合入 `main` 提交 `6397938`，8-Crate 全 Workspace 98/98 测试 + `clippy -D warnings` 0 警告，Release `rust/bin/kaiwu.exe` 13.05 MB，原生 Rust `verify:gate:mcp` 8/8 PASS，`pnpm check:arch` 20/20 PASS；实机压测 1 Daemon + 8 MCP 代理总 Commit 仅 12.54 MiB [较旧 Node 2,680 MiB 降 99.53%]、原生双端口 Workbench Commit 仅 5.52 MiB [较旧 430 MiB 降 98.72%]）
 - **Owner**: Orca Master（架构总设计师 & 扁平直管调度汇报官）
 - **Version Baseline**: `3.6.0-phase3`（含全仓 TS + Skill + Rust `rust/Cargo.toml` + `rust/crates/kaiwu-contracts/src/protocol.rs` 一致）
 - **Rust Toolchain**: `rustc 1.99.1` / `cargo 1.99.1` / `stable-x86_64-pc-windows-msvc` / Edition `2024`
