@@ -16,7 +16,7 @@
 ---
 
 > **主干切换与历史归档说明**
-> 本仓库 `main` 主干已全面升级为 **开物 v3.6（`3.6.0-phase3`）** TypeScript Monorepo 架构。
+> **开物 v3.6（`3.6.0-phase3`）** 采用原生 Rust 引擎与 React / TypeScript 工作台前端。
 > 历史版本 **开物 v3.4** 已无损归档至 [`archive/v3.4`](../../tree/archive/v3.4) 分支与 [`v3.4.0`](../../releases/tag/v3.4.0) 标签，可随时检出对照。
 
 ---
@@ -34,10 +34,10 @@
      - **`single-file-html`**：零外链、内联自托管 WOFF2 字体与内联样式的离线单文件 HTML。
    - **锁区保护与熔断机制**：固定五层 `@layer reset, tokens, base-layout, patch-eu, locked-eu-guard` + AST 审计生成的 `@scope ([data-eu-id="…"]) to ([data-eu-mutable="LOCKED"])`；以 `1440 / 768 / 390` 三断点真机比对锁区几何，漂移即拒收；3 轮失败或连续 2 轮同签名自动熔断回滚至最后通过修订。
 3. **隔离真机证伪 + 写域外 Ed25519 签发**
-   - **5 域 20 条可机判规则**（`uiux` / `web` / `3d` / `kit` / `visual`），通过隔离 Node / Chromium 真机探针采集真实 DOM、几何、布局、交互、WebGL2 VAO/FBO/RBO 资源与五态实拍截图。
+   - **5 域 20 条可机判规则**（`uiux` / `web` / `3d` / `kit` / `visual`），由原生证伪器通过 Chrome DevTools Protocol（CDP）驱动隔离 Chromium，采集真实 DOM、几何、布局、交互、WebGL2 VAO/FBO/RBO 资源与五态实拍截图。
    - 验真观测与契约哈希、产物哈希绑定为 **`ScopedProofWitness`**，由写域外 Ed25519 私钥签发并支持全离线验签（Tier 0 / Tier 1 / Tier 2 分级重裁）。
 4. **独立零特判引擎 + 高级动效与空间图形原语**
-   - `scripts/check-architecture.ts` 执行 19 项架构守卫，包括编译器、主题与布局引擎零模板特判，以及全仓 32 套模板 EU 展示名中 `eu_L*_` 裸 ID 为 0。
+   - `scripts/check-architecture.ts` 执行 20 项架构检查，覆盖 Rust Workspace 与静态资产、编译器和主题布局引擎零模板特判，以及 32 套模板 EU 展示名中 `eu_L*_` 裸 ID 为 0。
    - **一画布一 WebGL2 Context 预算分级**：Stage 0 `shader_single_pass` 全屏着色器 ↔ Stage 1 `instanced_mesh` 实例化合批，Context 丢失或 Low GPU 在 `< 20ms` 切换至 SVG 降级。
    - **Exact-Glyph-Rect 零畸变数字滚轮**：基于 `document.createRange()` 实测字盒与共享 `rAF` 2D `translateY` 动画，落定四轴误差 `<= 0.05px`。
 
@@ -45,8 +45,13 @@
 
 ## 仓库架构（Monorepo）
 
+`rust/` 是由 8 个 crate 组成的 Cargo Workspace。底层为 `kaiwu-contracts`、`kaiwu-fonts`、`kaiwu-preview`，引擎层为 `kaiwu-kernel`、`kaiwu-compiler`、`kaiwu-verifier`、`kaiwu-server`，由 `kaiwu-cli` 总装为单一原生二进制 `rust/bin/kaiwu.exe`（Unix 为 `rust/bin/kaiwu`）。
+
+`kaiwu mcp` 默认复用同仓、同版本、数据、模板和信任根路径匹配的单实例 `kaiwu daemon`，通过轻量 Stdio 代理多路复用请求。多个宿主会话共享一个引擎进程，消除每个会话分别常驻 Node/tsx/esbuild 带来的虚拟内存膨胀。`kaiwu mcp --standalone` 用于隔离验证。工作台由 Rust 服务托管 React 静态前端和独立预览域。
+
 ```text
 kaiwu/
+├── rust/                   # Cargo Workspace、组件目录快照与浏览器探针
 ├── apps/
 │   └── workbench/          # 三域隔离工作台（控制域 :4360 / 预览沙箱 :4361）+ 32 套单源模板库
 ├── packages/
@@ -59,7 +64,7 @@ kaiwu/
 │   ├── registry/           # 51 枚活体组件（含 32 枚自包含壳层）与艺术指导 Recipes
 │   ├── compiler/           # 双轨编译器（react-source + single-file-html）与 AST 样式审计
 │   ├── verifier/           # 隔离 Chromium 真机探针、五态实拍、Ed25519 Witness 签发与离线验签
-│   └── mcp-server/         # kaiwu-mcp：10 项 Stdio 工具服务，面向 AI Agent 闭环协同
+│   └── mcp-server/         # 10 项 Stdio 工具的 TypeScript 实现，用于兼容性门禁与历史对照
 ├── skills/
 │   └── kaiwu-workbench/    # 单源内置 Agent 技能规范与空间旗舰重构 SOP
 ├── scripts/                # 架构守卫、语义审计、Witness 签发、双轨基准、版本与宿主集成同步
@@ -131,7 +136,7 @@ kaiwu/
 | `kaiwu_contract_lift` | 基于 manifest 与草稿契约执行提升，输出覆盖率、激活规则与未满足义务 |
 | `kaiwu_contract_patch` | 以 `expectedBaseRevision` 提交语义补丁与局部 `stylePatches`，输出变更账本与锁区几何验证证据 |
 | `kaiwu_artifact_export` | 导出脱壳 `react-source` 或离线 `single-file-html`（支持渲染与字体内联选项） |
-| `kaiwu_verify_run` | 在隔离 Node / Chromium 中证伪运行，支持导出 5 态实拍 PNG |
+| `kaiwu_verify_run` | 用原生 CDP 证伪器驱动隔离 Chromium，支持导出 5 态实拍 PNG |
 | `kaiwu_witness_verify` | 离线校验 `ScopedProofWitness` 的 Ed25519 签名与契约/产物哈希绑定 |
 | `kaiwu_assumptions_manage` | 签认、全签或重置显式假设，并基于既有实证执行 Tier 0 重裁 |
 | `kaiwu_visual_review_signoff` | 提交审图人、结论与已查截图记录，绑定最新已验 Witness 完成视觉签收 |
@@ -144,7 +149,8 @@ kaiwu/
 
 - **Node.js**：`>= 22.0.0`
 - **pnpm**：`12.23.0`（支持 `corepack enable`）
-- **Chromium / Edge / Chrome**：隔离真机验真与实拍截图需本机具备可用 Chromium 内核浏览器（`playwright-core` 自动探测或通过环境变量指定）
+- **Rust / Cargo**：构建 Rust 2024 Edition Workspace，Windows 使用 MSVC 工具链
+- **Chromium / Edge / Chrome**：原生 CDP 证伪器自动发现本机 Chromium 内核浏览器，也可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 指定
 
 ### 安装与启动工作台
 
@@ -152,8 +158,9 @@ kaiwu/
 # 1. 安装依赖
 pnpm install
 
-# 2. 构建全仓 workspace
+# 2. 构建前端与原生二进制
 pnpm build
+pnpm build:rust
 
 # 3. 启动开物 v3.6 三域工作台
 #    控制域 UI & API : http://127.0.0.1:4360
@@ -161,13 +168,16 @@ pnpm build
 pnpm workbench
 ```
 
+在 Windows 上，可从仓库根目录运行 `./rust/bin/kaiwu.exe mcp`、`./rust/bin/kaiwu.exe daemon` 或 `./rust/bin/kaiwu.exe audit-semantics`。把 `rust/bin` 加入 PATH 后可简写为 `kaiwu mcp`、`kaiwu daemon` 和 `kaiwu audit-semantics`。
+
 ### 常用验证与工程脚本
 
 ```bash
 # 基础静态与单元测试
 pnpm typecheck                  # 全仓 16 个包 TypeScript 类型检查
 pnpm test                       # 全仓 Vitest 单元测试
-pnpm check:arch                 # 19 项架构守卫，含 32 套模板 EU 连续性与 0 裸 ID 展示名
+pnpm test:rust                  # 8 个原生 crate 的 Workspace 测试
+pnpm check:arch                 # 20 项架构检查，含 Rust 资产和 32 套模板 EU 连续性与展示名
 
 # 语义审计、Witness 签发与性能基准
 pnpm audit:semantics            # 审计 32 套 v36-dual 旗舰语义完整度（目标 100/100）
@@ -187,7 +197,7 @@ pnpm verify:gate:w12            # Wave 1-2 内核与契约门禁
 
 ### 版本发布与本机 AI 宿主同步
 
-开物 v3.6 内置单源技能目录 `skills/kaiwu-workbench/` 与宿主同步脚本，可在本地一键将 `kaiwu-mcp` 与 Skill 同步注册到 Antigravity / Codex 等本机宿主配置：
+开物 v3.6 内置单源技能目录 `skills/kaiwu-workbench/`。宿主同步将 `kaiwu-mcp` 注册为 `rust/bin/kaiwu.exe` 加 `mcp` 参数，并向本机宿主部署 Skill。`pnpm bump:version --check` 核对 20 处版本标记，涵盖 TypeScript、Skill、Cargo Workspace 和 Rust 协议常量。
 
 ```bash
 # 预演同步差异（不写入宿主文件）
