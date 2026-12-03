@@ -9,7 +9,7 @@ export type Family = keyof typeof FAMILIES;
 export type Category = 'all' | Family;
 export const FAMILY_IDS = Object.keys(FAMILIES) as Family[];
 export const GALLERY_TITLE = 'UI Moments';
-export const MOTION_SUMMARY = '36 micro-interactions across four motion families.';
+export const MOTION_SUMMARY = '36 Animations · 6 × 6';
 
 export interface Moment {
   id: string;
@@ -28,7 +28,7 @@ function specimen(id: string, name: string, family: Family, curve: string, actio
 export const MOMENTS: readonly Moment[] = [
   specimen('01', 'Eight Dot Orbit', 'loaders', 'linear / 1.4s orbit', 'Switch orbit speed', ['Orbit', 'Fast orbit'], 0),
   specimen('02', 'Theme Switch', 'controls', 'cubic-bezier(0.34, 1.45, 0.64, 1)', 'Switch theme', ['Light', 'Dark'], 1),
-  specimen('03', 'Live Search', 'workspace', 'cubic-bezier(0.22, 1, 0.36, 1)', 'Search destinations', ['In', 'Inv', 'Int', 'Inbox'], 0),
+  specimen('03', 'Live Search', 'workspace', 'cubic-bezier(0.22, 1, 0.36, 1)', 'Search destinations', ['Inbox', 'Inv', 'Int', 'In'], 0),
   specimen('04', 'Like Button', 'feedback', 'cubic-bezier(0.34, 1.65, 0.64, 1)', 'Toggle like', ['Unliked', 'Liked'], 0),
   specimen('05', 'Save Status', 'feedback', 'cubic-bezier(0.22, 1, 0.36, 1)', 'Toggle save', ['Save', 'Saved'], 1),
   specimen('06', 'Wave Scanner', 'loaders', 'sine-envelope / 1.8s sweep', 'Boost the scan', ['Scanning', 'Boosted'], 0),

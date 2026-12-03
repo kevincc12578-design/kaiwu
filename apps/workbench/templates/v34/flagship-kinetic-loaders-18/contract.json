@@ -15,8 +15,8 @@
     "domain": "Swiss Industrial Kinetic Loaders Exhibition & Motion Specimen Kit",
     "audience": "Design systems engineers, industrial UI designers, and motion technologists",
     "narrativeArc": [
-      "Minimalist Swiss topbar frames KINETIC / 18 identity, FLIP layout switcher (Matrix / Compare / Blueprint), and 4 industrial color palettes",
-      "Locked global physics clock bar governs 0.5x-2.0x shared rAF speed, category filtering, and deterministic Still representative frames",
+      "Single 86 px Swiss masthead with the gallery mark, category pills, playback speeds and a round light/dark control",
+      "The inspector drives Matrix / Compare / Blueprint layout and four palettes. The locked playback group synchronizes the shared clock and the drawer provides a Still comparison.",
       "Locked specimen gallery presents 3 groups x 6 deterministic SVG physics loaders synchronized on a single rAF clock without React frame re-renders",
       "Focus-trapped inspector drawer magnifies any specimen with stroke calibration and one-click 64-frame CSS @keyframes + React 19 JSX export"
     ],
@@ -114,13 +114,11 @@
     },
     {
       "id": "eu_L1_kl_header",
-      "name": "瑞士展馆顶栏与排布切换区",
+      "name": "瑞士展馆单行顶栏",
       "level": "L1",
       "parentId": "eu_L0_kl_gallery",
       "childrenIds": [
-        "eu_L2_kl_brand",
-        "eu_L2_kl_layout_tabs",
-        "eu_L2_kl_theme_btn"
+        "eu_L2_kl_brand"
       ],
       "nodeKind": "chrome.topbar",
       "role": "banner",
@@ -133,10 +131,9 @@
         "kl.ink"
       ],
       "contentBrief": {
-        "intent": "Compact exhibition masthead (<=68px) pairing gallery mark, Matrix/Compare/Blueprint FLIP tabs, 4 industrial palettes, and light/dark mode switch.",
+        "intent": "The original 86 px Swiss masthead groups the kinetic mark, four category pills, three speeds, and a round theme control.",
         "domainEntities": [
-          "ExhibitionMasthead",
-          "LayoutSwitcher"
+          "ExhibitionMasthead"
         ],
         "density": "editorial",
         "visualPriority": "chrome",
@@ -182,7 +179,7 @@
         "kl.narrative.title"
       ],
       "contentBrief": {
-        "intent": "Contract-driven gallery wordmark displaying KINETIC / 18 badge and industrial physics archive edition caption.",
+        "intent": "The contract-driven KINETIC / 18 wordmark and orange rotating-bead symbol.",
         "domainEntities": [
           "GalleryBrand"
         ],
@@ -212,24 +209,23 @@
     },
     {
       "id": "eu_L2_kl_layout_tabs",
-      "name": "Matrix / Compare / Blueprint 三排布 FLIP 导航",
+      "name": "标本排布与对照区",
       "level": "L2",
-      "parentId": "eu_L1_kl_header",
+      "parentId": "eu_L1_kl_catalog",
       "childrenIds": [],
-      "nodeKind": "chrome.nav",
-      "role": "navigation",
+      "nodeKind": "narrative.comparison_deck",
+      "role": "region",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
       "atomRefs": [
+        "kl.bg",
         "kl.surface",
-        "kl.invert-bg",
-        "kl.invert-ink",
-        "kl.radius-pill",
+        "kl.radius-card",
         "kl.ease"
       ],
       "contentBrief": {
-        "intent": "Layout preset switcher triggering WAAPI FLIP rearrangement between 3x6 Matrix grid, Dual Compare stage, and Blueprint spec directory.",
+        "intent": "The rendered arrangement switches between the Swiss matrix, the dual comparison deck and the blueprint directory in response to the workbench layout parameter.",
         "domainEntities": [
           "MatrixLayout",
           "CompareLayout",
@@ -247,7 +243,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L1_kl_header"
+            "eu_L1_kl_catalog"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -263,7 +259,7 @@
       "id": "eu_L2_kl_theme_btn",
       "name": "纸面与暗黑双模切换按钮",
       "level": "L2",
-      "parentId": "eu_L1_kl_header",
+      "parentId": "eu_L1_kl_footer",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "button",
@@ -293,7 +289,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L1_kl_header"
+            "eu_L1_kl_footer"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -307,13 +303,11 @@
     },
     {
       "id": "eu_L1_kl_clockbar",
-      "name": "全局共享 rAF 物理时钟与策展控制栏",
+      "name": "分类筛选与共享物理时钟",
       "level": "L1",
       "parentId": "eu_L0_kl_gallery",
       "childrenIds": [
-        "eu_L2_kl_category_filter",
-        "eu_L2_kl_speed_control",
-        "eu_L2_kl_still_toggle"
+        "eu_L2_kl_category_filter"
       ],
       "nodeKind": "workbench.kpi_strip",
       "role": "region",
@@ -324,12 +318,10 @@
         "kl.surface",
         "kl.border",
         "kl.accent-text",
-        "kl.radius-card",
-        "kl.narrative.curator_note",
-        "kl.narrative.clock_caption"
+        "kl.radius-card"
       ],
       "contentBrief": {
-        "intent": "Locked physics transport bar combining contract-driven curatorial note with category filters, 0.5x-2.0x shared rAF clock speed, and Still frame toggle.",
+        "intent": "The locked category and playback controls occupy the center and right of the original masthead.",
         "domainEntities": [
           "GlobalPhysicsClock",
           "CuratorialNote"
@@ -337,7 +329,7 @@
         "density": "editorial",
         "visualPriority": "focal",
         "dataBindingKey": "kinetic.clockbar",
-        "lockRationale": "Global single-rAF physics transport bar is the primary deterministic timing authority for all 18 loader specimens and must remain anchored above the gallery."
+        "lockRationale": "The category and clock controls remain jointly mounted as the actuator for filtering and shared playback."
       },
       "epistemic": {
         "origin": "observed",
@@ -362,12 +354,12 @@
     },
     {
       "id": "eu_L2_kl_category_filter",
-      "name": "物理分类筛选器（All / Mechanical / Orbital / Signals）",
+      "name": "Mechanics / Dynamics / Signals / All 18 分类",
       "level": "L2",
       "parentId": "eu_L1_kl_clockbar",
       "childrenIds": [],
       "nodeKind": "chrome.nav",
-      "role": "group",
+      "role": "navigation",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -378,7 +370,7 @@
         "kl.radius-pill"
       ],
       "contentBrief": {
-        "intent": "Filter the 18 kinetic specimens across All, Mechanical (01-06), Orbital (07-12), and Signals (13-18) physical chapters.",
+        "intent": "The four original category pills select one six-specimen chapter or the complete gallery.",
         "domainEntities": [
           "PhysicsCategoryFilter"
         ],
@@ -447,9 +439,9 @@
     },
     {
       "id": "eu_L2_kl_speed_control",
-      "name": "物理时钟倍速选择器（0.5× / 1.0× / 1.5× / 2.0×）",
+      "name": "共享物理时钟倍速（0.5× / 1.0× / 1.5×）",
       "level": "L2",
-      "parentId": "eu_L1_kl_clockbar",
+      "parentId": "eu_L1_kl_footer",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "group",
@@ -463,7 +455,7 @@
         "kl.font-mono"
       ],
       "contentBrief": {
-        "intent": "Modulate the shared rAF angular velocity multiplier synchronously across all 18 loader specimens and exported CSS durations.",
+        "intent": "Three original playback presets adjust the shared clock. The workbench speed parameter also supports 2.0×.",
         "domainEntities": [
           "ClockSpeedMultiplier"
         ],
@@ -479,7 +471,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L1_kl_clockbar"
+            "eu_L1_kl_footer"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -532,9 +524,9 @@
     },
     {
       "id": "eu_L2_kl_still_toggle",
-      "name": "Still 减动效代表帧对照开关",
+      "name": "检视抽屉静帧对照按钮",
       "level": "L2",
-      "parentId": "eu_L1_kl_clockbar",
+      "parentId": "eu_L1_kl_inspector",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "button",
@@ -548,7 +540,7 @@
         "kl.radius-pill"
       ],
       "contentBrief": {
-        "intent": "Freeze all 18 loader animations at their deterministic representative still phases for motion accessibility inspection.",
+        "intent": "Freeze the catalog and enlarged specimen on representative frames from the inspector drawer.",
         "domainEntities": [
           "ReducedMotionStillSwitch"
         ],
@@ -564,7 +556,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L1_kl_clockbar"
+            "eu_L1_kl_inspector"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -584,7 +576,8 @@
       "childrenIds": [
         "eu_L2_kl_group_mechanics",
         "eu_L2_kl_group_dynamics",
-        "eu_L2_kl_group_signals"
+        "eu_L2_kl_group_signals",
+        "eu_L2_kl_layout_tabs"
       ],
       "nodeKind": "narrative.specimen_grid",
       "role": "main",
@@ -799,12 +792,15 @@
     },
     {
       "id": "eu_L1_kl_footer",
-      "name": "展馆实时规格与导出状态底栏",
+      "name": "倍速与明暗操作组",
       "level": "L1",
       "parentId": "eu_L0_kl_gallery",
-      "childrenIds": [],
-      "nodeKind": "feedback.status_bar",
-      "role": "contentinfo",
+      "childrenIds": [
+        "eu_L2_kl_theme_btn",
+        "eu_L2_kl_speed_control"
+      ],
+      "nodeKind": "chrome.action",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -816,13 +812,13 @@
         "kl.font-mono"
       ],
       "contentBrief": {
-        "intent": "Summary bar reporting visible specimen count, active layout preset, clock speed multiplier, and 64-frame CSS/React export readiness.",
+        "intent": "The right-hand transport houses the shared clock controls and the original light/dark circle.",
         "domainEntities": [
-          "ExhibitionStatusBar"
+          "GalleryTransport"
         ],
-        "density": "dense_data",
+        "density": "editorial",
         "visualPriority": "chrome",
-        "dataBindingKey": "kinetic.footer"
+        "dataBindingKey": "kinetic.transport"
       },
       "epistemic": {
         "origin": "observed",
@@ -849,7 +845,9 @@
       "name": "焦点陷阱标本代码与动效检视抽屉",
       "level": "L1",
       "parentId": "eu_L0_kl_gallery",
-      "childrenIds": [],
+      "childrenIds": [
+        "eu_L2_kl_still_toggle"
+      ],
       "nodeKind": "overlay.drawer",
       "role": "dialog",
       "templateSlot": null,
@@ -929,9 +927,8 @@
           {
             "selector": "[data-speed=\"1.5\"]",
             "action": "click",
-            "expectAttr": "data-speed",
-            "expectAttrValue": "1.5",
-            "expectTextDelta": true
+            "expectAttr": "data-state",
+            "expectAttrValue": "speed-1.5"
           }
         ]
       }
@@ -1005,12 +1002,13 @@
         "name": "瑞士展馆画布底色",
         "cssVar": "--kl-bg",
         "value": {
-          "light": "#F5F4F0",
-          "dark": "#0C0D10"
+          "light": "#EAEAE5",
+          "dark": "#111214"
         },
         "unit": null,
         "usedBy": [
           "eu_L0_kl_gallery",
+          "eu_L2_kl_layout_tabs",
           "eu_L1_kl_catalog",
           "eu_L2_kl_group_mechanics",
           "eu_L2_kl_group_dynamics",
@@ -1039,8 +1037,8 @@
         "name": "标本面板底色",
         "cssVar": "--kl-surface",
         "value": {
-          "light": "#FFFFFF",
-          "dark": "#15171C"
+          "light": "#F6F6F2",
+          "dark": "#1A1B1E"
         },
         "unit": null,
         "usedBy": [
@@ -1079,8 +1077,8 @@
         "name": "交互悬停表面色",
         "cssVar": "--kl-surface-elev",
         "value": {
-          "light": "#EAE8E0",
-          "dark": "#1E2128"
+          "light": "#FFFFFF",
+          "dark": "#222428"
         },
         "unit": null,
         "usedBy": [
@@ -1108,8 +1106,8 @@
         "name": "瑞士发丝边框色",
         "cssVar": "--kl-border",
         "value": {
-          "light": "#D4D1C7",
-          "dark": "#2C303A"
+          "light": "#DFDFD8",
+          "dark": "#292B30"
         },
         "unit": null,
         "usedBy": [
@@ -1144,8 +1142,8 @@
         "name": "加载器底轨与标尺线色",
         "cssVar": "--kl-track",
         "value": {
-          "light": "#C5C2B7",
-          "dark": "#3B404C"
+          "light": "#D8D8D1",
+          "dark": "#2E3036"
         },
         "unit": null,
         "usedBy": [
@@ -1174,8 +1172,8 @@
         "name": "主文本与轨迹描边墨色",
         "cssVar": "--kl-ink",
         "value": {
-          "light": "#141517",
-          "dark": "#F3F4F6"
+          "light": "#141414",
+          "dark": "#F4F4EF"
         },
         "unit": null,
         "usedBy": [
@@ -1207,8 +1205,8 @@
         "name": "高对比次级编号与标尺色",
         "cssVar": "--kl-muted",
         "value": {
-          "light": "#4E525A",
-          "dark": "#9BA3B0"
+          "light": "#63635D",
+          "dark": "#9A9A92"
         },
         "unit": null,
         "usedBy": [
@@ -1238,8 +1236,8 @@
         "name": "工业信号点与强调色",
         "cssVar": "--kl-accent",
         "value": {
-          "light": "#C4341D",
-          "dark": "#FF6B4A"
+          "light": "#FF4F17",
+          "dark": "#FF5E2B"
         },
         "unit": null,
         "usedBy": [
@@ -1301,7 +1299,7 @@
         "name": "信号强调按钮反色文字",
         "cssVar": "--kl-accent-ink",
         "value": {
-          "light": "#FFFFFF",
+          "light": "#160900",
           "dark": "#140805"
         },
         "unit": null,
@@ -1331,13 +1329,12 @@
         "name": "反色选中胶囊底色",
         "cssVar": "--kl-invert-bg",
         "value": {
-          "light": "#141517",
-          "dark": "#F3F4F6"
+          "light": "#141414",
+          "dark": "#F4F4EF"
         },
         "unit": null,
         "usedBy": [
           "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_category_filter",
           "eu_L2_kl_speed_control"
         ],
@@ -1363,13 +1360,12 @@
         "name": "反色选中胶囊文字色",
         "cssVar": "--kl-invert-ink",
         "value": {
-          "light": "#FFFFFF",
-          "dark": "#101216"
+          "light": "#F6F6F2",
+          "dark": "#1A1B1E"
         },
         "unit": null,
         "usedBy": [
           "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_category_filter",
           "eu_L2_kl_speed_control"
         ],
@@ -1396,7 +1392,7 @@
         "atomId": "kl.font-sans",
         "name": "界面正文字体",
         "cssVar": "--kl-font-sans",
-        "value": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+        "value": "\"Noto Sans SC\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_kl_gallery"
@@ -1421,7 +1417,7 @@
         "atomId": "kl.font-display",
         "name": "展馆章节标题字体",
         "cssVar": "--kl-font-display",
-        "value": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+        "value": "\"Noto Sans SC\", system-ui, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L2_kl_brand",
@@ -1450,7 +1446,7 @@
         "atomId": "kl.font-mono",
         "name": "参数编号与代码等宽字体",
         "cssVar": "--kl-font-mono",
-        "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+        "value": "\"Noto Sans SC\", ui-monospace, monospace",
         "unit": null,
         "usedBy": [
           "eu_L2_kl_brand",
@@ -1483,9 +1479,10 @@
         "atomId": "kl.radius-card",
         "name": "标本卡片圆角",
         "cssVar": "--kl-radius-card",
-        "value": "14px",
+        "value": "22px",
         "unit": null,
         "usedBy": [
+          "eu_L2_kl_layout_tabs",
           "eu_L1_kl_clockbar",
           "eu_L1_kl_catalog"
         ],
@@ -1512,7 +1509,6 @@
         "value": "999px",
         "unit": null,
         "usedBy": [
-          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_theme_btn",
           "eu_L2_kl_category_filter",
           "eu_L2_kl_still_toggle"
@@ -1573,56 +1569,6 @@
         "unit": null,
         "usedBy": [
           "eu_L2_kl_brand"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v36-flagship-semantics-rebirth",
-            "ruleRevRefs": [
-              "GN-03"
-            ],
-            "baseSnapshotRev": "v36-0001"
-          }
-        }
-      },
-      "kl.narrative.curator_note": {
-        "atomId": "kl.narrative.curator_note",
-        "name": "瑞士展馆策展导语",
-        "cssVar": null,
-        "value": "Swiss Industrial Kinetic Archive · 18 deterministic SVG physical loaders driven by 1 shared rAF clock",
-        "unit": null,
-        "usedBy": [
-          "eu_L1_kl_clockbar"
-        ],
-        "epistemic": {
-          "origin": "observed",
-          "validation": "pending",
-          "lineage": {
-            "sourceRefs": [
-              "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
-            ],
-            "parentRefs": [],
-            "operatorRef": "v36-flagship-semantics-rebirth",
-            "ruleRevRefs": [
-              "GN-03"
-            ],
-            "baseSnapshotRev": "v36-0001"
-          }
-        }
-      },
-      "kl.narrative.clock_caption": {
-        "atomId": "kl.narrative.clock_caption",
-        "name": "物理时钟总线标语",
-        "cssVar": null,
-        "value": "SINGLE-RAF DETERMINISTIC PHASE BUS",
-        "unit": null,
-        "usedBy": [
-          "eu_L1_kl_clockbar"
         ],
         "epistemic": {
           "origin": "observed",

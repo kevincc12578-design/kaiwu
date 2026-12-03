@@ -10,15 +10,12 @@ import {
   KINETIC_GROUPS,
   KINETIC_SPECIMENS,
   KINETIC_SPEED_PRESETS,
-  isKineticCategoryFilter,
   isKineticGalleryLayout,
   type KineticCategoryFilter,
   type KineticGalleryLayout,
   type KineticModelSpec,
 } from './kinetic-specs.js';
 import {
-  KINETIC_PALETTES,
-  KINETIC_PALETTE_ORDER,
   applyKineticDocumentTheme,
   isKineticPaletteId,
   isKineticThemeMode,
@@ -71,7 +68,8 @@ export function KineticLoadersGallery({
   lowGpu = false,
   semanticContent,
 }: KineticLoadersGalleryProps): React.ReactElement {
-  const reducedMotion = useReducedMotion(reducedMotionProp);
+  const motionPreference = useReducedMotion();
+  const reducedMotion = Boolean(reducedMotionProp) || motionPreference;
 
   const initialTheme: KineticThemeMode = isKineticThemeMode(themeProp) ? themeProp : 'light';
   const initialPalette: KineticPaletteId = isKineticPaletteId(paletteProp)
@@ -92,10 +90,11 @@ export function KineticLoadersGallery({
   const [inspectedId, setInspectedId] = useState<string>('01');
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
 
-  const catalogRef = useRef<HTMLElement | null>(null);
+  const catalogRef = useRef<HTMLDivElement | null>(null);
   const pendingFlipRectsRef = useRef<Map<string, DOMRect> | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const partNodesRef = useRef<Map<string, SVGElement>>(new Map());
+  const elapsedRef = useRef(0);
   const speedRef = useRef<number>(speed);
   speedRef.current = speed;
 
@@ -115,6 +114,16 @@ export function KineticLoadersGallery({
       if (isKineticThemeMode(themeProp)) setTheme(themeProp);
     }
   }, [themeProp]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    // The workbench also writes the document theme when SET_PARAMS repeats the previous prop.
+    const observer = new MutationObserver(() => {
+      if (isKineticThemeMode(root.dataset.theme)) setTheme(root.dataset.theme);
+    });
+    observer.observe(root, { attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (paletteProp !== prevPalettePropRef.current) {
@@ -188,7 +197,7 @@ export function KineticLoadersGallery({
     if (catalogEl && firstRects) {
       pendingFlipRectsRef.current = null;
       playFlipFromRects(catalogEl, firstRects, {
-        durationMs: 420,
+        durationMs: 200,
         easingCssVar: '--kl-ease',
         reducedMotion,
       });
@@ -231,7 +240,6 @@ export function KineticLoadersGallery({
     }
 
     let rafId: number | null = null;
-    let elapsed = 0;
     let lastStamp: number | null = null;
 
     const tick = (stamp: number) => {
@@ -241,10 +249,10 @@ export function KineticLoadersGallery({
         return;
       }
       if (lastStamp !== null) {
-        elapsed += ((stamp - lastStamp) * speedRef.current) / 1000;
+        elapsedRef.current += ((stamp - lastStamp) * speedRef.current) / 1000;
       }
       lastStamp = stamp;
-      applyAll(elapsed, false);
+      applyAll(elapsedRef.current, false);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -259,7 +267,7 @@ export function KineticLoadersGallery({
       }
     };
 
-    applyAll(0, false);
+    applyAll(elapsedRef.current, false);
     rafId = requestAnimationFrame(tick);
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', onVisibility);
@@ -273,16 +281,31 @@ export function KineticLoadersGallery({
     };
   }, [effectiveStill, layout, inspectorOpen, compareIds, category]);
 
-  const switchLayout = useCallback(
-    (nextLayout: KineticGalleryLayout) => {
-      if (nextLayout === layout) return;
-      if (catalogRef.current && !reducedMotion) {
-        pendingFlipRectsRef.current = captureChildRects(catalogRef.current);
+  useIsomorphicLayoutEffect(() => {
+    const chapters = catalogRef.current?.querySelectorAll<HTMLElement>('.kl-chapter');
+    if (!chapters?.length) return;
+
+    const updateMeters = () => {
+      const height = window.innerHeight;
+      const extent = Math.max(0, document.documentElement.scrollHeight - height);
+      const y = clamp(window.scrollY, 0, extent);
+      for (const chapter of chapters) {
+        if (chapter.hidden) continue;
+        const bounds = chapter.getBoundingClientRect();
+        const start = clamp(bounds.top + y - height * .62, 0, extent);
+        const end = clamp(bounds.bottom + y - height * .34, 0, extent);
+        const progress = extent ? clamp((y - start) / Math.max(1, end - start), 0, 1) : 1;
+        chapter.style.setProperty('--kl-chapter-progress', progress.toFixed(4));
       }
-      setLayout(nextLayout);
-    },
-    [layout, reducedMotion],
-  );
+    };
+    updateMeters();
+    window.addEventListener('scroll', updateMeters, { passive: true });
+    window.addEventListener('resize', updateMeters);
+    return () => {
+      window.removeEventListener('scroll', updateMeters);
+      window.removeEventListener('resize', updateMeters);
+    };
+  }, [category, layout]);
 
   const openInspector = useCallback((modelId: string, trigger?: HTMLElement | null) => {
     returnFocusRef.current = trigger ?? null;
@@ -290,17 +313,14 @@ export function KineticLoadersGallery({
     setInspectorOpen(true);
   }, []);
 
-  const closeInspector = useCallback(() => {
-    setInspectorOpen(false);
-    const target = returnFocusRef.current;
-    if (target) {
-      if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => target.focus({ preventScroll: true }));
-      } else {
-        target.focus({ preventScroll: true });
-      }
+  const closeInspector = useCallback(() => setInspectorOpen(false), []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!inspectorOpen) {
+      returnFocusRef.current?.focus({ preventScroll: true });
+      returnFocusRef.current = null;
     }
-  }, []);
+  }, [inspectorOpen]);
 
   const renderSpecimenSvg = useCallback(
     (model: KineticModelSpec, slotPrefix: string, className?: string): React.ReactElement => {
@@ -409,28 +429,8 @@ export function KineticLoadersGallery({
     [compareIds],
   );
 
-  const visibleCount = useMemo(
-    () =>
-      category === 'all'
-        ? KINETIC_SPECIMENS.length
-        : KINETIC_SPECIMENS.filter((item) => item.group === category).length,
-    [category],
-  );
-
   const galleryTitle = readNarrativeString(semanticContent, 'kl.narrative.title', 'KINETIC / 18');
-  const curatorNote = readNarrativeString(
-    semanticContent,
-    'kl.narrative.curator_note',
-    'Swiss Industrial Kinetic Archive · 18 deterministic SVG physical loaders driven by 1 shared rAF clock',
-  );
-  const clockCaption = readNarrativeString(
-    semanticContent,
-    'kl.narrative.clock_caption',
-    'SINGLE-RAF DETERMINISTIC PHASE BUS',
-  );
-
   const speedState = `speed-${speed.toFixed(1)}`;
-  const catalogState = `${category}:${speedState}:${effectiveStill ? 'still' : 'live'}`;
 
   return (
     <div className="kl-shell">
@@ -439,390 +439,220 @@ export function KineticLoadersGallery({
         data-eu-id={euId}
         data-eu-role="application"
         data-eu-mutable="SLOT_ONLY"
-        data-low-gpu={String(Boolean(lowGpu))}
+        data-layout={layout}
+        data-reduced-motion={reducedMotion}
+        data-low-gpu={lowGpu}
         data-loader-mode={effectiveStill ? 'still' : 'kinetic'}
       >
-        <header
-          className="kl-topbar"
-          data-eu-id="eu_L1_kl_header"
-          data-eu-role="banner"
-          data-eu-mutable="OPEN"
-        >
-          <div className="kl-brand" data-eu-id="eu_L2_kl_brand" data-eu-mutable="OPEN">
-            <span className="kl-brand-mark" aria-hidden="true">
-              18
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <h1 id="kl-gallery-title">{galleryTitle}</h1>
-              <span className="kl-brand-sub">Industrial Physics Exhibition · v3.6</span>
-            </div>
-          </div>
-
-          <nav
-            className="kl-segmented"
-            aria-label="Exhibition layout presets"
-            data-eu-id="eu_L2_kl_layout_tabs"
-            data-eu-mutable="OPEN"
-          >
-            {(
-              [
-                { id: 'matrix', label: 'Matrix' },
-                { id: 'compare', label: 'Compare' },
-                { id: 'blueprint', label: 'Blueprint' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                data-layout-choice={opt.id}
-                aria-current={layout === opt.id ? 'page' : undefined}
-                aria-pressed={layout === opt.id}
-                onClick={() => switchLayout(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="kl-topbar-right">
-            <div className="kl-palette-strip" role="group" aria-label="Exhibition color palette">
-              {KINETIC_PALETTE_ORDER.map((id) => {
-                const meta = KINETIC_PALETTES[id];
-                const active = palette === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className="kl-palette-btn"
-                    data-palette-choice={id}
-                    aria-pressed={active}
-                    onClick={() => setPalette(id)}
-                  >
-                    <span
-                      className="kl-swatch"
-                      style={{ backgroundColor: theme === 'dark' ? meta.darkAccent : meta.lightAccent }}
-                      aria-hidden="true"
-                    />
-                    {meta.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              id="kl-theme-toggle"
-              type="button"
-              className="kl-btn"
-              data-eu-id="eu_L2_kl_theme_btn"
-              data-eu-mutable="OPEN"
-              data-state={theme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              aria-pressed={theme === 'dark'}
-              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            >
-              {theme === 'dark' ? 'Paper' : 'Dark'}
-            </button>
-          </div>
-        </header>
-
-        <section
-          className="kl-clockbar"
-          aria-label="Global physics clock and category filters"
-          data-eu-id="eu_L1_kl_clockbar"
-          data-eu-mutable="LOCKED"
-        >
-          <div className="kl-curator-block">
-            <span className="kl-curator-kicker" id="kl-clock-caption">
-              {clockCaption} · {effectiveStill ? 'STILL REPRESENTATIVE FRAMES' : `${speed.toFixed(1)}× LIVE`}
-            </span>
-            <p className="kl-curator-note" id="kl-curator-note">
-              {curatorNote}
-            </p>
-          </div>
-
-          <div className="kl-clock-controls">
-            <div
-              className="kl-segmented"
-              role="group"
-              aria-label="Specimen category filter"
+        <header className="kl-masthead" data-eu-id="eu_L1_kl_header" data-eu-mutable="OPEN">
+          <h1 className="kl-brand" id="kl-gallery-title" data-eu-id="eu_L2_kl_brand" data-eu-mutable="OPEN">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle className="kl-svg-track" cx="12" cy="12" r="8.5" />
+              <path className="kl-svg-trace" d="M4 14.9A8.5 8.5 0 0 1 12 3.5" />
+              <circle className="kl-svg-dot" cx="12" cy="3.5" r="2.1" />
+            </svg>
+            {galleryTitle === 'KINETIC / 18' ? <span>KINETIC <span className="kl-brand-slash">/</span> 18</span> : galleryTitle}
+          </h1>
+          <div className="kl-clockbar" data-eu-id="eu_L1_kl_clockbar" data-eu-mutable="LOCKED">
+            <nav
+              className="kl-filters"
+              aria-label="Loader categories"
               data-eu-id="eu_L2_kl_category_filter"
               data-eu-mutable="OPEN"
               data-state={category}
             >
-              {(
-                [
-                  { id: 'all', label: 'All' },
-                  { id: 'mechanics', label: 'Mechanical' },
-                  { id: 'dynamics', label: 'Orbital' },
-                  { id: 'signals', label: 'Signals' },
-                ] as const
-              ).map((item) => (
+              {KINETIC_GROUPS.map(group => (
                 <button
-                  key={item.id}
+                  key={group.id}
                   type="button"
-                  data-category={item.id}
-                  aria-pressed={category === item.id}
-                  onClick={() => {
-                    if (isKineticCategoryFilter(item.id)) setCategory(item.id);
-                  }}
+                  data-category={group.id}
+                  aria-pressed={category === group.id}
+                  onClick={() => setCategory(group.id)}
                 >
-                  {item.label}
+                  {group.displayName} <span className="kl-pill-range">{group.indexRange}</span>
                 </button>
               ))}
-            </div>
-
-            <div
-              className="kl-segmented"
-              role="group"
-              aria-label="Global clock speed multiplier"
-              data-eu-id="eu_L2_kl_speed_control"
-              data-eu-mutable="OPEN"
-              data-state={speedState}
-            >
-              {KINETIC_SPEED_PRESETS.map((mult) => {
-                const active = Math.abs(speed - mult) < 0.05;
-                return (
+              <button type="button" data-category="all" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
+                All 18
+              </button>
+            </nav>
+            <div className="kl-transport" role="group" aria-label="Playback and theme" data-eu-id="eu_L1_kl_footer" data-eu-mutable="OPEN">
+              <div
+                className="kl-speeds"
+                role="group"
+                aria-label="Playback speed"
+                data-eu-id="eu_L2_kl_speed_control"
+                data-eu-mutable="OPEN"
+                data-state={speedState}
+              >
+                {KINETIC_SPEED_PRESETS.map(mult => (
                   <button
                     key={mult}
                     type="button"
                     data-speed={mult.toFixed(1)}
-                    aria-pressed={active}
+                    aria-pressed={speed === mult}
                     onClick={() => setSpeed(mult)}
                   >
                     {mult.toFixed(1)}×
                   </button>
-                );
-              })}
+                ))}
+              </div>
+              <button
+                id="kl-theme-toggle"
+                type="button"
+                className="kl-theme"
+                data-eu-id="eu_L2_kl_theme_btn"
+                data-eu-mutable="OPEN"
+                data-state={theme}
+                aria-label="Dark theme"
+                aria-pressed={theme === 'dark'}
+                onClick={() => setTheme(prev => prev === 'dark' ? 'light' : 'dark')}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  {theme === 'dark' ? <>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+                  </> : <path d="M20.9 13.8A8.9 8.9 0 0 1 10.2 3.1 9.1 9.1 0 1 0 20.9 13.8Z" />}
+                </svg>
+              </button>
             </div>
-
-            <button
-              id="kl-still-toggle"
-              type="button"
-              className="kl-btn"
-              data-eu-id="eu_L2_kl_still_toggle"
-              data-eu-mutable="OPEN"
-              data-state={effectiveStill ? 'still' : 'live'}
-              aria-pressed={effectiveStill}
-              onClick={() => setStillMode((prev) => !prev)}
-            >
-              Still
-            </button>
           </div>
-        </section>
-
-        {layout === 'compare' && (
-          <section className="kl-compare-stage" aria-label="Dual specimen kinematic comparison deck">
-            {(
-              [
-                { slot: 'A', prefix: 'compareA', model: compareModelA, idx: 0 },
-                { slot: 'B', prefix: 'compareB', model: compareModelB, idx: 1 },
-              ] as const
-            ).map(({ slot, prefix, model, idx }) => (
-              <article key={slot} className="kl-compare-slot">
-                <div className="kl-compare-head">
-                  <strong className="kl-curator-kicker">CHANNEL {slot}</strong>
-                  <select
-                    className="kl-compare-select"
-                    aria-label={`Select comparison specimen ${slot}`}
-                    value={model.id}
-                    onChange={(event) => {
-                      const nextVal = event.target.value;
-                      setCompareIds((prev) =>
-                        idx === 0 ? [nextVal, prev[1]] : [prev[0], nextVal],
-                      );
-                    }}
-                  >
-                    {KINETIC_SPECIMENS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.id} · {opt.name} ({opt.period.toFixed(2)}s)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="kl-compare-viewport">{renderSpecimenSvg(model, prefix)}</div>
-                <div className="kl-compare-meta">
-                  <div>
-                    <span>CYCLE</span>
-                    <strong>{(model.period / speed).toFixed(2)}s</strong>
-                  </div>
-                  <div>
-                    <span>FREQ</span>
-                    <strong>{(model.frequencyHz * speed).toFixed(2)} Hz</strong>
-                  </div>
-                  <div>
-                    <span>NODES</span>
-                    <strong>
-                      {model.primitiveCount} · {model.svgBytes}B
-                    </strong>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </section>
-        )}
+        </header>
 
         <main
-          ref={catalogRef}
           id="kl-catalog"
-          className="kl-catalog"
+          className="kl-gallery"
           data-eu-id="eu_L1_kl_catalog"
           data-eu-mutable="LOCKED"
-          data-state={catalogState}
+          data-state={speedState}
           data-speed={speed.toFixed(1)}
           data-category={category}
           aria-label="18 industrial kinetic loader specimens"
         >
-          {(
-            [
-              { group: KINETIC_GROUPS[0]!, staticId: 'eu_L2_kl_group_mechanics' },
-              { group: KINETIC_GROUPS[1]!, staticId: 'eu_L2_kl_group_dynamics' },
-              { group: KINETIC_GROUPS[2]!, staticId: 'eu_L2_kl_group_signals' },
-            ] as const
-          ).map(({ group }) => {
-            const models = KINETIC_SPECIMENS.filter((item) => item.group === group.id);
-            const groupHidden = category !== 'all' && category !== group.id;
-            const body = (
-              <>
-                <header className="kl-chapter-head">
-                  <h2>{group.displayName}</h2>
-                  <span className="kl-chapter-sub">
-                    {group.indexRange} · {group.subtitle}
-                  </span>
-                </header>
-
-                <div className="kl-grid">
-                  {models.map((model) => {
-                    const isOpen = inspectorOpen && inspectedId === model.id;
-                    const inCompare =
-                      layout === 'compare' &&
-                      (compareIds[0] === model.id || compareIds[1] === model.id);
-
-                    if (layout === 'blueprint') {
+          <section className="kl-collection" data-eu-id="eu_L2_kl_layout_tabs" data-eu-mutable="OPEN" aria-label="Specimen arrangement">
+            {layout === 'compare' && (
+              <section className="kl-compare-stage" aria-label="Dual specimen kinematic comparison deck">
+                {(
+                  [
+                    { slot: 'A', prefix: 'compareA', model: compareModelA, idx: 0 },
+                    { slot: 'B', prefix: 'compareB', model: compareModelB, idx: 1 },
+                  ] as const
+                ).map(({ slot, prefix, model, idx }) => (
+                  <article key={slot} className="kl-compare-slot">
+                    <div className="kl-compare-head">
+                      <strong className="kl-curator-kicker">CHANNEL {slot}</strong>
+                      <select
+                        className="kl-compare-select"
+                        aria-label={`Select comparison specimen ${slot}`}
+                        value={model.id}
+                        onChange={(event) => {
+                          const nextVal = event.target.value;
+                          setCompareIds((prev) =>
+                            idx === 0 ? [nextVal, prev[1]] : [prev[0], nextVal],
+                          );
+                        }}
+                      >
+                        {KINETIC_SPECIMENS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.id} · {opt.name} ({opt.period.toFixed(2)}s)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="kl-compare-viewport">{renderSpecimenSvg(model, prefix)}</div>
+                    <div className="kl-compare-meta">
+                      <div>
+                        <span>CYCLE</span>
+                        <strong>{(model.period / speed).toFixed(2)}s</strong>
+                      </div>
+                      <div>
+                        <span>FREQ</span>
+                        <strong>{(model.frequencyHz * speed).toFixed(2)} Hz</strong>
+                      </div>
+                      <div>
+                        <span>NODES</span>
+                        <strong>
+                          {model.primitiveCount} · {model.svgBytes}B
+                        </strong>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
+            <div ref={catalogRef} className="kl-catalog">
+              {KINETIC_GROUPS.map(group => (
+                <section
+                  key={group.id}
+                  className="kl-chapter"
+                  data-eu-id={group.euId}
+                  data-eu-mutable="OPEN"
+                  data-inspector-state={inspectorOpen ? 'open' : 'closed'}
+                  hidden={category !== 'all' && category !== group.id}
+                  aria-labelledby={`kl-chapter-${group.id}`}
+                >
+                  <div className="kl-chapter-head">
+                    <h2 id={`kl-chapter-${group.id}`}>{group.displayName}</h2>
+                    <span className="kl-chapter-meter" aria-hidden="true" />
+                  </div>
+                  <div className="kl-grid">
+                    {KINETIC_SPECIMENS.filter(model => model.group === group.id).map(model => {
+                      const isOpen = inspectorOpen && inspectedId === model.id;
+                      const inCompare = layout === 'compare' && compareIds.includes(model.id);
+                      if (layout === 'blueprint') {
+                        return (
+                          <button
+                            key={model.id}
+                            id={`kl-specimen-${model.id}`}
+                            type="button"
+                            className="kl-blueprint-row"
+                            data-loader-id={model.id}
+                            data-loader-group={model.group}
+                            aria-haspopup="dialog"
+                            aria-controls="kl-inspector-drawer"
+                            aria-expanded={isOpen}
+                            onClick={(event) => openInspector(model.id, event.currentTarget)}
+                          >
+                            <span>{model.id}</span>
+                            {renderSpecimenSvg(model, 'grid', 'kl-blueprint-thumb')}
+                            <strong>{model.name}</strong>
+                            <span className="kl-blueprint-curve">{model.curve}</span>
+                            <span>{(model.period / speed).toFixed(2)}s</span>
+                            <span className="kl-blueprint-hide-sm">{model.primitiveCount} prim</span>
+                            <span className="kl-blueprint-hide-sm">{model.svgBytes} B</span>
+                          </button>
+                        );
+                      }
                       return (
                         <button
                           key={model.id}
                           id={`kl-specimen-${model.id}`}
                           type="button"
-                          className="kl-blueprint-row"
+                          className="kl-card"
                           data-loader-id={model.id}
                           data-loader-group={model.group}
+                          data-selected={inCompare ? 'true' : undefined}
                           aria-haspopup="dialog"
                           aria-controls="kl-inspector-drawer"
                           aria-expanded={isOpen}
-                          onClick={(event) => openInspector(model.id, event.currentTarget)}
+                          onClick={(event) => {
+                            if (layout === 'compare') {
+                              setCompareIds(prev => prev[0] === model.id ? prev : [prev[1], model.id]);
+                            }
+                            openInspector(model.id, event.currentTarget);
+                          }}
                         >
-                          <span>{model.id}</span>
-                          {renderSpecimenSvg(model, 'grid', 'kl-blueprint-thumb')}
-                          <strong>{model.name}</strong>
-                          <span className="kl-blueprint-curve">{model.curve}</span>
-                          <span>{(model.period / speed).toFixed(2)}s</span>
-                          <span className="kl-blueprint-hide-sm">{model.primitiveCount} prim</span>
-                          <span className="kl-blueprint-hide-sm">{model.svgBytes} B</span>
+                          {renderSpecimenSvg(model, 'grid', 'kl-card-svg')}
+                          <span className="kl-card-label"><span>{model.id}</span>{model.name}</span>
                         </button>
                       );
-                    }
-
-                    return (
-                      <button
-                        key={model.id}
-                        id={`kl-specimen-${model.id}`}
-                        type="button"
-                        className="kl-card"
-                        data-loader-id={model.id}
-                        data-loader-group={model.group}
-                        data-selected={inCompare ? 'true' : 'false'}
-                        aria-haspopup="dialog"
-                        aria-controls="kl-inspector-drawer"
-                        aria-expanded={isOpen}
-                        onClick={(event) => {
-                          if (layout === 'compare') {
-                            setCompareIds((prev) =>
-                              prev[0] === model.id ? prev : [prev[1], model.id],
-                            );
-                          }
-                          openInspector(model.id, event.currentTarget);
-                        }}
-                      >
-                        <span className="kl-card-top">
-                          <span>{model.id}</span>
-                          <span className="kl-card-period">
-                            {(model.period / speed).toFixed(2)}s
-                          </span>
-                        </span>
-                        {renderSpecimenSvg(model, 'grid', 'kl-card-svg')}
-                        <span className="kl-card-foot">
-                          <span className="kl-card-name">{model.name}</span>
-                          <span className="kl-card-cat">{model.categoryLabel}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            );
-
-            if (group.id === 'mechanics') {
-              return (
-                <section
-                  key="mechanics"
-                  className="kl-chapter"
-                  data-eu-id="eu_L2_kl_group_mechanics"
-                  data-flip-id="eu_L2_kl_group_mechanics"
-                  data-eu-mutable="OPEN"
-                  data-inspector-state={inspectorOpen ? 'open' : 'closed'}
-                  hidden={groupHidden}
-                  aria-label={group.displayName}
-                >
-                  {body}
+                    })}
+                  </div>
                 </section>
-              );
-            }
-            if (group.id === 'dynamics') {
-              return (
-                <section
-                  key="dynamics"
-                  className="kl-chapter"
-                  data-eu-id="eu_L2_kl_group_dynamics"
-                  data-flip-id="eu_L2_kl_group_dynamics"
-                  data-eu-mutable="OPEN"
-                  hidden={groupHidden}
-                  aria-label={group.displayName}
-                >
-                  {body}
-                </section>
-              );
-            }
-            return (
-              <section
-                key="signals"
-                className="kl-chapter"
-                data-eu-id="eu_L2_kl_group_signals"
-                data-flip-id="eu_L2_kl_group_signals"
-                data-eu-mutable="OPEN"
-                hidden={groupHidden}
-                aria-label={group.displayName}
-              >
-                {body}
-              </section>
-            );
-          })}
+              ))}
+            </div>
+          </section>
         </main>
-
-        <footer
-          className="kl-footer"
-          data-eu-id="eu_L1_kl_footer"
-          data-eu-mutable="OPEN"
-          aria-label="Exhibition technical summary"
-        >
-          <span>
-            Showing <strong>{visibleCount}</strong> / 18 specimens · Layout{' '}
-            <strong>{layout.toUpperCase()}</strong>
-          </span>
-          <span>
-            Clock <strong>{effectiveStill ? 'STILL' : `${speed.toFixed(1)}×`}</strong> ·{' '}
-            <strong>64-frame CSS</strong> &amp; <strong>React 19</strong> export enabled
-          </span>
-        </footer>
 
         <KineticInspectorDrawer
           open={inspectorOpen}
