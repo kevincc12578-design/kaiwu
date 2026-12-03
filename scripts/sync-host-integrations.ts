@@ -1,4 +1,4 @@
-import { constants, copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, unlinkSync } from 'node:fs';
+import { constants, copyFileSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, statSync, unlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,10 @@ export interface SyncHostOptions {
   antigravityMcpPath?: string;
   codexConfigPath?: string;
   skillsTargetDir?: string;
+  /** @deprecated Host MCP entries now use kaiwuExecutable. */
   nodeExecutable?: string;
+  kaiwuExecutable?: string;
+  allowMissingBinary?: boolean;
   chromeExecutable?: string | null;
   skipAntigravity?: boolean;
   skipCodex?: boolean;
@@ -121,7 +124,7 @@ export function upsertCodexMcpToml(existingToml: string, name: string, entry: Co
       `tool_timeout_sec = ${tomlFloat(entry.toolTimeoutSec)}`,
     ] },
     { header: `[${base}.env]`, values: Object.entries(entry.env).map(([key, value]) =>
-      `${quotedKey(key)} = ${key === 'TSX_DISABLE_CACHE' ? JSON.stringify(value) : tomlString(value)}`) },
+      `${quotedKey(key)} = ${tomlString(value)}`) },
   ];
   const newline = existingToml.match(/\r?\n/)?.[0] ?? '\n';
   const bom = existingToml.startsWith('\uFEFF') ? '\uFEFF' : '';
@@ -282,16 +285,21 @@ function skillPlan(source: string, target: string, skip: boolean | undefined) {
 
 export function syncHostIntegrations(options: SyncHostOptions = {}): SyncHostResult {
   const repoRoot = path.resolve(options.repoRoot ?? defaultRepoRoot);
+  const binName = process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu';
+  const kaiwuExecutable = path.resolve(repoRoot, options.kaiwuExecutable ?? path.join('rust', 'bin', binName));
+  const writing = !options.checkOnly && !options.dryRun;
+  if (writing && !options.allowMissingBinary && !statSync(kaiwuExecutable, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`[kaiwu] Native Rust binary not found at ${kaiwuExecutable}. Run "pnpm build:rust" first.`);
+  }
   const gemini = path.join(homedir(), '.gemini', 'config');
   const chrome = options.chromeExecutable === undefined ? resolveLocalChromiumPath() : options.chromeExecutable;
   const entry = {
-    command: options.nodeExecutable ?? process.execPath,
-    args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp'],
+    command: kaiwuExecutable,
+    args: ['mcp'],
     cwd: repoRoot,
     env: {
       KAIWU_REPO_ROOT: repoRoot,
       KAIWU_TEMPLATES_ROOT: path.join(repoRoot, 'apps', 'workbench', 'templates', 'v34'),
-      TSX_DISABLE_CACHE: '1',
       ...(chrome ? { PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chrome } : {}),
     },
   };
@@ -301,7 +309,7 @@ export function syncHostIntegrations(options: SyncHostOptions = {}): SyncHostRes
     options.skipCodex, (original) => upsertCodexMcpToml(original, serverName, { ...entry, startupTimeoutSec: 30, toolTimeoutSec: 300 }));
   const skills = skillPlan(path.join(repoRoot, 'skills', skillName),
     path.resolve(options.skillsTargetDir ?? path.join(gemini, 'skills', skillName)), options.skipSkills);
-  if (!options.checkOnly && !options.dryRun) {
+  if (writing) {
     for (const plan of [antigravity, codex, skills]) plan.apply();
   }
   return { antigravity: antigravity.status, codex: codex.status, skills: skills.status };

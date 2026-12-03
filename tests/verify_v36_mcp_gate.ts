@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -324,6 +325,12 @@ async function seedTrustRoot(trustRootDir: string) {
 }
 
 async function main() {
+  const runtime = process.env.KAIWU_MCP_RUNTIME ?? 'rust';
+  assert.ok(runtime === 'rust' || runtime === 'ts', 'KAIWU_MCP_RUNTIME must be rust or ts');
+  const rustBinPath = path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
+  if (runtime === 'rust' && !statSync(rustBinPath, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`[kaiwu] Native Rust binary not found at ${rustBinPath}. Run "pnpm build:rust" first.`);
+  }
   const initial = await readBaselines();
   const scratch = await mkdtemp(path.join(tmpdir(), 'kaiwu-mcp-gate-'));
   const cwd = path.join(scratch, 'stdio');
@@ -365,11 +372,14 @@ async function main() {
     await gate(1, async () => {
       assert.ok(chromePath, 'Local Chromium executable is required');
       await seedTrustRoot(trustRootDir);
+      const launch = runtime === 'rust'
+        ? { command: rustBinPath, args: ['mcp', '--standalone'] }
+        : { command: process.execPath, args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp'] };
       transport = new StdioClientTransport({
-        command: process.execPath,
-        args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp'], cwd,
+        ...launch, cwd,
         env: {
-          ...profile, TEMP: temp, TMP: temp, TMPDIR: temp, TSX_DISABLE_CACHE: '1',
+          ...profile, TEMP: temp, TMP: temp, TMPDIR: temp,
+          ...(runtime === 'rust' ? { KAIWU_DATA_DIR: dataDir } : { TSX_DISABLE_CACHE: '1' }),
           KAIWU_REPO_ROOT: repoRoot, KAIWU_TEMPLATES_ROOT: templatesRoot,
           KAIWU_TRUST_ROOT_DIR: trustRootDir, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chromePath,
         }, stderr: 'inherit',
@@ -397,7 +407,9 @@ async function main() {
       await client.close();
       assert.equal(transport?.pid, null, 'Stdio child is still running');
       assert.ok(initialized, 'Stdio child never initialized');
-      assert.deepEqual((await readdir(temp)).filter((file) => !file.startsWith('tsx-')), [], 'Stdio TEMP leaked files');
+      const tempEntries = await readdir(temp);
+      assert.deepEqual(runtime === 'ts' ? tempEntries.filter((file) => !file.startsWith('tsx-')) : tempEntries,
+        [], 'Stdio TEMP leaked files');
       assert.deepEqual(await readBaselines(), initial);
       return 'Stdio TEMP empty and all three historical baselines plus both original flagship HTML SHA-256 digests unchanged';
     });
