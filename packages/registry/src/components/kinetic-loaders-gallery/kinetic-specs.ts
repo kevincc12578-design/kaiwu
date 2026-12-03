@@ -28,7 +28,7 @@ export const KINETIC_GROUPS: readonly KineticGroupMeta[] = [
   {
     id: 'mechanics',
     euId: 'eu_L2_kl_group_mechanics',
-    displayName: '01 · Mechanical & Cyclical',
+    displayName: 'Mechanics',
     filterLabel: 'Mechanical',
     indexRange: '01–06',
     subtitle: 'Circular rotation, lemniscate sweep, spring rebound, and articulated linkages',
@@ -36,7 +36,7 @@ export const KINETIC_GROUPS: readonly KineticGroupMeta[] = [
   {
     id: 'dynamics',
     euId: 'eu_L2_kl_group_dynamics',
-    displayName: '02 · Orbital & Elastic Dynamics',
+    displayName: 'Dynamics',
     filterLabel: 'Orbital',
     indexRange: '07–12',
     subtitle: 'Parabolic trajectories, harmonic shuttle beams, morphing contours, and spiral collapse',
@@ -44,14 +44,14 @@ export const KINETIC_GROUPS: readonly KineticGroupMeta[] = [
   {
     id: 'signals',
     euId: 'eu_L2_kl_group_signals',
-    displayName: '03 · Signals & Telemetry Gauges',
+    displayName: 'Signals',
     filterLabel: 'Signals',
     indexRange: '13–18',
     subtitle: 'Concentric phase pulses, waypoint grid scan, isometric traversal, and dial readouts',
   },
 ] as const;
 
-export const KINETIC_SPEED_PRESETS = [0.5, 1.0, 1.5, 2.0] as const;
+export const KINETIC_SPEED_PRESETS = [0.5, 1.0, 1.5] as const;
 
 const GROUP_LABEL_MAP: Readonly<Record<KineticLoaderGroup, string>> = {
   mechanics: 'Mechanical',

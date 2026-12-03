@@ -20,6 +20,7 @@ import {
   REFRACT_REVENUE,
   REFRACT_REVENUE_RANGES,
   REFRACT_ROUTE_GROUPS,
+  REFRACT_STAGE_SUBTITLE,
   REFRACT_STAGE_TITLE,
   REFRACT_TASKS,
   formatRefractAmount,
@@ -33,17 +34,12 @@ import {
   type RefractRoute,
 } from './refract-data.js';
 import {
-  REFRACT_LAYOUTS,
   REFRACT_MOTION_MS,
-  REFRACT_PALETTES,
-  REFRACT_PALETTE_ORDER,
   applyRefractDocumentTheme,
   isRefractLayoutId,
   isRefractPaletteId,
   isRefractThemeMode,
   type RefractLayoutId,
-  type RefractPaletteId,
-  type RefractThemeMode,
 } from './refract-theme.js';
 import { REFRACT_STYLE_ID, REFRACT_STYLES_CSS } from './styles.js';
 
@@ -73,15 +69,16 @@ const ICON_PATHS = {
   download: 'M12 3v12m-4-4 4 4 4-4M4 18v2h16v-2',
   left: 'm15 6-6 6 6 6',
   right: 'm9 6 6 6-6 6',
+  previous: 'm11 17-5-5 5-5m7 10-5-5 5-5',
+  next: 'm13 17 5-5-5-5M6 17l5-5-5-5',
   phone: 'M8 3H4c0 9 7 16 16 16v-4l-4-2-2 2a13 13 0 0 1-5-5l2-2-3-5Z',
   hangup: 'M3 14v-3c5-5 13-5 18 0v3h-5v-3H8v3z',
-  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11 1.5 1.5m0-14-1.5 1.5m-11 11L5 19',
-  moon: 'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',
+  replay: 'M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7',
 } as const;
 
-function Icon({ name, size = 18 }: { name: keyof typeof ICON_PATHS; size?: number }): React.ReactElement {
+function Icon({ name, size = 18, solid = false }: { name: keyof typeof ICON_PATHS; size?: number; solid?: boolean }): React.ReactElement {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={solid ? 'currentColor' : 'none'} stroke={solid ? 'none' : 'currentColor'} strokeWidth="1.65"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d={ICON_PATHS[name]} />
     </svg>
@@ -96,14 +93,16 @@ function Avatar({ initials }: { initials: string }): React.ReactElement {
   );
 }
 
-function Sparkline({ points, tone }: { points: readonly number[]; tone: 'coral' | 'cyan' }): React.ReactElement {
+function Sparkline({ points, tone }: { points: readonly number[]; tone: 'coral' | 'cyan' | 'violet' }): React.ReactElement {
   const min = Math.min(...points);
   const range = Math.max(...points) - min || 1;
-  const coordinates = points.map((value, index) => `${2 + 64 * index / (points.length - 1)},${24 - 20 * (value - min) / range}`);
+  const coordinates = points.map((value, index) => [2 + 64 * index / (points.length - 1), 24 - 20 * (value - min) / range] as const);
+  const [lastX, lastY] = coordinates.at(-1)!;
   return (
     <svg className="rf-sparkline" viewBox="0 0 68 28" data-tone={tone} aria-hidden="true" focusable="false">
-      <polyline points={coordinates.join(' ')} fill="none" stroke="currentColor" strokeWidth="2"
+      <polyline points={coordinates.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="2"
         strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={lastX} cy={lastY} r="2.3" fill="#fff" stroke="currentColor" />
     </svg>
   );
 }
@@ -115,8 +114,8 @@ function KpiStrip({ pipelineValue, reducedMotion, lowGpu }: {
   const metrics = [
     { label: 'Won this month', value: '$229k', delta: '+12.2%', points: [18, 21, 19, 25, 29, 27, 34], tone: 'coral' },
     { label: 'Open pipeline', value: formatRefractCompactAmount(pipelineValue), delta: '+8.2%', points: [42, 46, 44, 51, 56, 58, 63], tone: 'cyan' },
-    { label: 'Win rate', value: '36%', delta: '+3.3%' },
-    { label: 'Leads this week', value: '14', delta: '+27.3%', points: [4, 9, 6, 11, 8, 12, 14], tone: 'cyan' },
+    { label: 'Win rate', delta: '+3.3%' },
+    { label: 'Leads this week', value: '14', delta: '+27.3%', points: [4, 9, 6, 11, 8, 12, 14], tone: 'violet' },
   ] as const;
   return (
     <section className="rf-kpis" data-eu-id="eu_L2_rf_kpi_strip" aria-label="Sales KPIs">
@@ -126,20 +125,20 @@ function KpiStrip({ pipelineValue, reducedMotion, lowGpu }: {
             <span>{metric.label}</span>
             <span className="rf-chip" data-tone="positive">{metric.delta}</span>
           </h2>
-          <div className="rf-kpi-reading">
+          {'points' in metric ? <div className="rf-kpi-reading">
             <span className="rf-sr-only">{metric.value}</span>
             <div className="rf-reel" aria-hidden="true">
               {/* A null ID omits the primitive's standalone EU binding inside the KPI strip. */}
-              <ExactGlyphReel euId={null!} value={metric.value} label={metric.label} fontSizePx={34}
-                compact showControls={false} reducedMotion={reducedMotion} lowGpu={lowGpu} />
+              <ExactGlyphReel euId={null!} value={metric.value} label={metric.label} fontSizePx={38}
+                compact showControls={false} durationMs={180}
+                reducedMotion={reducedMotion || metric.value.replace(/\D/g, '').length > 5} lowGpu={lowGpu} />
             </div>
-            {'points' in metric ? <Sparkline points={metric.points} tone={metric.tone} /> : (
-              <div aria-hidden="true">
-                <OrbitProgressArc className="rf-win-orbit" percent={36} size={55} strokeWidth={5}
-                  label="Win rate" valueColor="var(--rf-coral)" />
-              </div>
-            )}
-          </div>
+            <Sparkline points={metric.points} tone={metric.tone} />
+          </div> : <div className="rf-win-reading">
+            <OrbitProgressArc className="rf-win-orbit" percent={36} size={68} strokeWidth={7}
+              label="Win rate" valueColor="var(--rf-coral)" pointColor="#FFE1C8" />
+            <p><strong>4</strong> deals won this quarter, <strong>18</strong> still open.</p>
+          </div>}
         </article>
       ))}
     </section>
@@ -149,19 +148,17 @@ function KpiStrip({ pipelineValue, reducedMotion, lowGpu }: {
 function RevenueArea({ rows }: { rows: RefractRevenueSeries['rows'] }): React.ReactElement {
   const fillId = useId();
   const width = 600;
-  const height = 144;
-  const tick = Math.ceil(Math.max(...rows.map(([, revenue, target]) => Math.max(revenue, target))) / 100) * 25;
-  const top = tick * 4;
+  const height = 170;
+  const values = rows.flatMap(([, revenue, target]) => [revenue, target]);
+  const top = Math.max(...values) * 1.12;
+  const bottom = Math.min(...values) * .85;
   const x = (index: number) => index * width / (rows.length - 1);
-  const y = (value: number) => 3 + (1 - value / top) * (height - 6);
+  const y = (value: number) => (1 - (value - bottom) / (top - bottom)) * height;
   const path = (column: 1 | 2) => rows.map((row, index) => `${index === 0 ? 'M' : 'L'}${x(index)},${y(row[column])}`).join(' ');
   const actualPath = path(1);
 
   return (
     <figure className="rf-chart" aria-label="Closed-won revenue and target in thousands of dollars">
-      <div className="rf-chart-scale" aria-hidden="true">
-        {[4, 3, 2, 1, 0].map((step) => <span key={step}>${step * tick}k</span>)}
-      </div>
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={fillId} x2="0" y2="1">
@@ -169,15 +166,17 @@ function RevenueArea({ rows }: { rows: RefractRevenueSeries['rows'] }): React.Re
             <stop offset="100%" stopColor="var(--rf-coral)" stopOpacity="0.03" />
           </linearGradient>
         </defs>
-        {[0, 1, 2, 3, 4].map((step) => (
-          <line key={step} x1="0" x2={width} y1={y(step * tick)} y2={y(step * tick)}
-            stroke="var(--rf-border)" vectorEffect="non-scaling-stroke" />
+        {[0, 1, 2, 3].map((step) => (
+          <path key={step} d={`M0 ${height * step / 3}h${width}`}
+            stroke="var(--rf-border)" strokeOpacity=".58" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
         ))}
-        <path d={`${actualPath} L${width},${y(0)} L0,${y(0)} Z`} fill={`url(#${fillId})`} />
-        <path d={path(2)} fill="none" stroke="var(--rf-cyan)" strokeWidth="2" strokeDasharray="5 4"
+        <path d={`${actualPath} L${width},${height} L0,${height} Z`} fill={`url(#${fillId})`} />
+        <path d={path(2)} fill="none" stroke="var(--rf-muted)" strokeOpacity=".72" strokeWidth="1.6" strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         <path d={actualPath} fill="none" stroke="var(--rf-coral)" strokeWidth="2.7" vectorEffect="non-scaling-stroke"
           strokeLinecap="round" strokeLinejoin="round" />
+        {rows.map(([period, revenue], index) => <circle key={period} cx={x(index)} cy={y(revenue)} r={index === rows.length - 1 ? 4.5 : 3.5}
+          fill="var(--rf-coral)" stroke="#fff" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />)}
       </svg>
       <div className="rf-chart-periods">{rows.map(([period]) => <span key={period}>{period}</span>)}</div>
     </figure>
@@ -198,7 +197,7 @@ function RevenueCard({ range, setRange, exportCsv, reducedMotion, overview = fal
       <header className="rf-card-head">
         <div>
           <h2>Revenue</h2>
-          <p className="rf-caption">{series.annualTotals ? 'Closed-won vs. target · selected months' : 'Closed-won vs. target'}</p>
+          <p className="rf-caption">Closed-won against target</p>
         </div>
         <div className="rf-revenue-controls" id="rf-revenue-filters" data-eu-id={overview ? 'eu_L4_rf_rev_filter' : undefined}>
           <SlidingSegmentedControl options={REFRACT_REVENUE_RANGES} value={range} onChange={setRange}
@@ -251,7 +250,6 @@ const routeTitles: Record<RefractRoute, string> = {
   leads: 'Leads', contacts: 'Contacts', quotes: 'Quotes', reports: 'Reports',
 };
 
-const layoutLabels: Record<RefractLayoutId, string> = { pipeline: 'Pipeline', focus: 'Focus', compact: 'Compact' };
 const tabletRailQuery = '(min-width: 741px) and (max-width: 880px)';
 const tabStops = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]';
 
@@ -268,12 +266,14 @@ export function RefractCrmWorkspace({
   euId = 'eu_L0_rf_workspace', theme: themeProp, palette: paletteProp, layout: layoutProp,
   reducedMotion: reducedMotionProp, lowGpu = false, semanticContent,
 }: RefractCrmWorkspaceProps): React.ReactElement {
-  const reducedMotion = useReducedMotion(reducedMotionProp);
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = Boolean(reducedMotionProp) || prefersReducedMotion;
   const sheen = useGlassSheen(reducedMotion || lowGpu);
   const instanceId = useId();
-  const [theme, setTheme] = useState<RefractThemeMode>(isRefractThemeMode(themeProp) ? themeProp : 'dark');
-  const [palette, setPalette] = useState<RefractPaletteId>(isRefractPaletteId(paletteProp) ? paletteProp : 'prism-amber');
+  const theme = isRefractThemeMode(themeProp) ? themeProp : 'dark';
+  const palette = isRefractPaletteId(paletteProp) ? paletteProp : 'prism-amber';
   const [layout, setLayout] = useState<RefractLayoutId>(isRefractLayoutId(layoutProp) ? layoutProp : 'pipeline');
+  const [replay, setReplay] = useState(0);
   const [tabletRail, setTabletRail] = useState(false);
   const [collapsePreference, setCollapsePreference] = useState<boolean>();
   const [route, setRoute] = useState<RefractRoute>('overview');
@@ -332,14 +332,6 @@ export function RefractCrmWorkspace({
     return () => media.removeEventListener('change', sync);
   }, []);
 
-  useEffect(() => {
-    if (isRefractThemeMode(themeProp)) setTheme(themeProp);
-  }, [themeProp]);
-
-  useEffect(() => {
-    if (isRefractPaletteId(paletteProp)) setPalette(paletteProp);
-  }, [paletteProp]);
-
   const switchLayout = useCallback((next: RefractLayoutId) => {
     if (next === layout) return;
     const stage = stageRef.current;
@@ -361,9 +353,8 @@ export function RefractCrmWorkspace({
     const first = flipRectsRef.current;
     flipRectsRef.current = null;
     if (!first) return;
-    const duration = stage.ownerDocument.defaultView?.getComputedStyle(stage).getPropertyValue('--rf-motion-ms');
     playFlipFromRects(stage, first, {
-      durationMs: Math.max(460, Number.parseFloat(duration ?? '') || REFRACT_MOTION_MS),
+      durationMs: REFRACT_MOTION_MS,
       easingCssVar: '--rf-ease',
       reducedMotion,
     });
@@ -503,12 +494,12 @@ export function RefractCrmWorkspace({
     id, label, euId: groupEuId,
     items: routes.map(({ id: routeId, label: routeLabel, icon, euId: routeEuId }) => ({
       id: routeId, label: routeLabel, euId: routeEuId, icon: <Icon name={icon} />,
-      badge: badges[routeId] || undefined, badgeTone: routeId === 'inbox' ? 'hot' : 'neutral',
+      badge: badges[routeId] || undefined, badgeTone: routeId === 'inbox' || routeId === 'tasks' ? 'hot' : 'neutral',
     })),
   }));
 
   const routeSummaries: Record<RefractRoute, string> = {
-    overview: quotaSummary,
+    overview: REFRACT_STAGE_SUBTITLE,
     inbox: `${unread.size} unread conversations`,
     calendar: 'Sales schedule · November 23–27, 2026',
     tasks: taskSummary,
@@ -533,40 +524,33 @@ export function RefractCrmWorkspace({
           <section key="middle" className="rf-mid-band" data-eu-id="eu_L2_rf_mid_band" aria-label="Revenue and call desk">
             <RevenueCard {...revenueProps} overview />
             <article className="rf-panel rf-glass rf-dial" data-eu-id="eu_L3_rf_call_desk"
-              data-state={call.active ? 'calling' : 'ready'} {...sheen}>
-              <header className="rf-card-head">
-                <h2>Call desk</h2>
-                <span className="rf-chip" data-tone={call.active ? 'positive' : undefined}>
-                  {call.active ? 'In call' : `${contactIndex + 1} / ${REFRACT_CONTACTS.length}`}
-                </span>
-              </header>
-              <div className="rf-contact-name rf-dial-heading">
+              data-state={call.active ? 'calling' : 'ready'} aria-label="Call desk" {...sheen}>
+              <header className="rf-contact-name rf-dial-heading">
                 <Avatar initials={contact.initials} />
-                <div><h3>{contact.name}</h3><p>{contact.title}</p></div>
-              </div>
-              <div>
-                <p className="rf-dial-subject">{contact.subject}</p>
-                <p className="rf-dial-context">{contact.deal}</p>
-              </div>
+                <div><h2>{contact.name}</h2><p>{contact.title}</p></div>
+              </header>
+              <p className="rf-dial-subject">{contact.subject}</p>
+              <p className="rf-dial-context">{contact.deal}</p>
+              <p className="rf-dial-next">{call.active ? 'In call' : `Up next · ${contactIndex + 1} of ${REFRACT_CONTACTS.length}`}</p>
               <div className="rf-dialer-controls" data-eu-id="eu_L4_rf_dialer_ctrl">
                 <div className="rf-dialer-meta">
-                  <span><strong>{call.completed}</strong> completed</span><span>{contact.phone}</span>
+                  <span><strong>{Math.min(5, call.completed)}</strong> of 5 done</span><span>{contact.phone}</span>
                 </div>
                 <div className="rf-dial-buttons">
                   <button type="button" className="rf-button rf-icon-button" aria-label="Previous contact" disabled={call.active}
                     onClick={() => setContactIndex((index) => (index + REFRACT_CONTACTS.length - 1) % REFRACT_CONTACTS.length)}>
-                    <Icon name="left" />
+                    <Icon name="previous" />
                   </button>
-                  <button type="button" className="rf-button rf-primary rf-call" ref={callButtonRef} aria-pressed={call.active}
+                  <button type="button" className="rf-button rf-call" ref={callButtonRef} aria-pressed={call.active} aria-label={call.active ? 'End call' : 'Start call'}
                     onClick={() => {
                       setCall((current) => ({ active: !current.active, completed: current.completed + Number(current.active) }));
                       if (call.active) setToast({ message: `Call logged for ${contact.name}` });
                     }}>
-                    <Icon name={call.active ? 'hangup' : 'phone'} /> {call.active ? 'End call' : 'Start call'}
+                    <Icon name={call.active ? 'hangup' : 'phone'} size={20} solid />
                   </button>
                   <button type="button" className="rf-button rf-icon-button" aria-label="Next contact" disabled={call.active}
                     onClick={() => setContactIndex((index) => (index + 1) % REFRACT_CONTACTS.length)}>
-                    <Icon name="right" />
+                    <Icon name="next" />
                   </button>
                 </div>
               </div>
@@ -765,10 +749,9 @@ export function RefractCrmWorkspace({
 
   const dialogOpen = dialogMode !== null;
   const collapseLabel = collapsed ? 'Expand navigation' : 'Collapse navigation';
-  const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
-    <div className="rf-shell" data-eu-id={euId} data-reduced-motion={reducedMotion} data-low-gpu={lowGpu}>
+    <div className="rf-shell" data-eu-id={euId} data-theme={theme} data-palette={palette} data-reduced-motion={reducedMotion} data-low-gpu={lowGpu}>
       <a className="rf-sr-only rf-skip" href="#rf-stage">Skip to workspace</a>
       <div className="rf-room">
         <RefractiveGlassDock euId="eu_L1_rf_nav_dock" navEuId="eu_L2_rf_route_dock" className="rf-dock"
@@ -779,10 +762,11 @@ export function RefractCrmWorkspace({
             <div className="rf-brand-head">
               <div className="rf-brand" data-eu-id="eu_L3_rf_brand_prism" title="Refract CRM">
                 <svg className="rf-prism" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-                  <path d="M18 5 30 12v12l-12 7L6 24V12z M6 12l12 7 12-7M18 19v12M18 5v14M6 24l12-5 12 5"
-                    fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
+                  <path d="m18 10 7.5 13h-15Z" fill="color-mix(in srgb, currentColor 28%, transparent)"
+                    stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
                 </svg>
-                <span className="rf-brand-copy"><strong>Refract</strong><small>SALES CRM</small></span>
+                <span className="rf-brand-copy"><strong>Refract</strong></span>
+                <span className="rf-brand-tag">CRM</span>
               </div>
               <button type="button" className="kw-rg-dock-action kw-rg-dock-toggle rf-collapse"
                 data-eu-id="eu_L3_rf_rail_collapse" data-state={collapsed ? 'collapsed' : 'expanded'} aria-expanded={!collapsed}
@@ -796,7 +780,7 @@ export function RefractCrmWorkspace({
               <div className="rf-quota" data-eu-id="eu_L3_rf_quota_card">
                 <div className="rf-quota-title"><span className="rf-quota-label">Q4 quota</span><strong>92%</strong></div>
                 <progress value={92} max={100} aria-label="Q4 sales quota" />
-                <small className="rf-quota-caption">$386k of $420k closed</small>
+                <small className="rf-quota-caption">{quotaSummary}</small>
               </div>
               <div className="rf-profile" data-eu-id="eu_L3_rf_profile_row" role="group" aria-label="Leah Moreno, Head of Sales" title="Leah Moreno">
                 <Avatar initials="LM" /><span className="rf-profile-copy"><strong>Leah Moreno</strong><small>Head of Sales</small></span>
@@ -811,38 +795,26 @@ export function RefractCrmWorkspace({
               <h1 id="rf-stage-title">{route === 'overview' ? stageTitle : routeTitles[route]}</h1>
               <p>{routeSummaries[route]}</p>
             </div>
-            <button type="button" id="rf-cmd-trigger" className="rf-button rf-command" ref={commandRef}
-              data-eu-id="eu_L3_rf_cmd_trigger" data-focused={commandFocused} aria-haspopup="dialog"
-              aria-expanded={dialogMode === 'cmd'} aria-controls={`${instanceId}-dialog`}
-              aria-keyshortcuts="Control+K Meta+K" onFocus={() => setCommandFocused(true)} onBlur={() => setCommandFocused(false)}
-              onClick={(event) => openDialog('cmd', event.currentTarget)}>
-              <Icon name="search" size={16} /> Commands <kbd aria-hidden="true">⌘K</kbd>
-            </button>
-            <div className="rf-actions" data-eu-id="eu_L3_rf_top_actions">
-              <button type="button" id="rf-theme-toggle" className="rf-button rf-icon-button" aria-label={themeLabel}
-                title={themeLabel} onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}>
-                <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+            <div className="rf-top-tools">
+              <button type="button" id="rf-cmd-trigger" className="rf-button rf-command" ref={commandRef}
+                data-eu-id="eu_L3_rf_cmd_trigger" data-focused={commandFocused} aria-haspopup="dialog"
+                aria-expanded={dialogMode === 'cmd'} aria-controls={`${instanceId}-dialog`}
+                aria-keyshortcuts="Control+K Meta+K" onFocus={() => setCommandFocused(true)} onBlur={() => setCommandFocused(false)}
+                onClick={(event) => openDialog('cmd', event.currentTarget)}>
+                <span><Icon name="search" size={14} /> Search or jump to...</span><kbd aria-hidden="true">⌘K</kbd>
               </button>
-              <select className="rf-select" aria-label="Palette" value={palette} onChange={(event) => {
-                const next = event.currentTarget.value;
-                if (isRefractPaletteId(next)) setPalette(next);
-              }}>
-                {REFRACT_PALETTE_ORDER.map((id) => <option key={id} value={id}>{REFRACT_PALETTES[id].label}</option>)}
-              </select>
-              <div className="rf-layout-controls" role="group" aria-label="Workspace layout">
-                {REFRACT_LAYOUTS.map((choice) => (
-                  <button type="button" key={choice} className="rf-button" data-layout-choice={choice} aria-pressed={layout === choice}
-                    onClick={() => switchLayout(choice)}>{layoutLabels[choice]}</button>
-                ))}
+              <div className="rf-actions" data-eu-id="eu_L3_rf_top_actions">
+                <button type="button" className="rf-button rf-replay" onClick={() => setReplay((value) => value + 1)}><Icon name="replay" size={15} />Replay</button>
+                <button type="button" className="rf-button rf-primary" aria-haspopup="dialog" aria-controls={`${instanceId}-dialog`}
+                  aria-expanded={dialogMode === 'deal'} onClick={(event) => openDialog('deal', event.currentTarget)}>+ New deal</button>
               </div>
-              <button type="button" className="rf-button rf-primary" aria-haspopup="dialog" aria-controls={`${instanceId}-dialog`}
-                aria-expanded={dialogMode === 'deal'} onClick={(event) => openDialog('deal', event.currentTarget)}>+ New deal</button>
             </div>
           </header>
           {route === 'overview' ? routeView : <div className="rf-route-view" data-flip-id="route-view">{routeView}</div>}
         </main>
       </div>
 
+      {replay > 0 && !reducedMotion && !lowGpu && <span key={replay} className="rf-replay-light" aria-hidden="true" />}
       <dialog ref={dialogRef} id={`${instanceId}-dialog`} className="rf-dialog" data-eu-id="eu_L1_rf_dialog"
         data-state={dialogOpen ? 'open' : 'closed'} data-mode={dialogMode ?? undefined} aria-labelledby={`${instanceId}-dialog-title`}
         onKeyDown={handleDialogKey} onCancel={(event) => { event.preventDefault(); setDialogMode(null); }}>

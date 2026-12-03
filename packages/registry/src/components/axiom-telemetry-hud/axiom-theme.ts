@@ -20,18 +20,18 @@ export const AXIOM_PALETTES = {
       '--ax-warn': '#783031',
     },
     dark: {
-      '--ax-canvas': '#080a0d',
-      '--ax-panel': '#101318',
-      '--ax-raised': '#181c22',
-      '--ax-line': '#343a44',
-      '--ax-ink': '#f3f4f5',
+      '--ax-canvas': '#050608',
+      '--ax-panel': '#0b0d11',
+      '--ax-raised': '#1f242d',
+      '--ax-line': '#1f242d',
+      '--ax-ink': '#f3f4f6',
       '--ax-muted': '#8b94a3',
       '--ax-accent': '#e8642c',
       '--ax-accent-ink': '#050608',
       '--ax-tint': '#402a20',
-      '--ax-signal': '#ffac7b',
+      '--ax-signal': '#93c5fd',
       '--ax-good': '#91d7ab',
-      '--ax-warn': '#ffad9b',
+      '--ax-warn': '#e8642c',
     },
   },
   'cobalt-trace': {
@@ -99,13 +99,13 @@ export const AXIOM_PALETTES = {
 } as const;
 
 const staticTokens = {
-  '--ax-font-body': 'Inter, "Segoe UI", system-ui, sans-serif',
-  '--ax-font-mono': '"IBM Plex Mono", Consolas, ui-monospace, monospace',
-  '--ax-font-display': 'Inter, "Segoe UI", system-ui, sans-serif',
-  '--ax-maxw': '1344px',
+  '--ax-font-body': '"Segoe UI", Inter, system-ui, sans-serif',
+  '--ax-font-mono': 'ui-monospace, monospace',
+  '--ax-font-display': '"Segoe UI", Inter, system-ui, sans-serif',
+  '--ax-maxw': '1240px',
   '--ax-gap': '14px',
-  '--ax-radius': '5px',
-  '--ax-gutter': 'clamp(12px, 3vw, 46px)',
+  '--ax-radius': '8px',
+  '--ax-gutter': '28px',
   '--ax-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 const defaultPalette = AXIOM_PALETTES['void-ember'];

@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import { cancelFlipAnimations, captureChildRects, playFlipFromRects } from '@kaiwu/layout-engine';
 import { applyDocumentThemeState, isThemeMode, type ThemeMode } from '@kaiwu/theme-engine';
 import { useReducedMotion } from '../../shared/hooks.js';
 import { KineticMicroPack, type KineticVariant } from '../kinetic-micro-pack/index.js';
 import { FAMILIES, FAMILY_IDS, GALLERY_TITLE, MOMENTS, MOTION_SUMMARY, scopedMoments, type Category, type Moment } from './ui-moments-data.js';
-import { isLayout, isPalette, LAYOUT_IDS, PALETTES, PALETTE_IDS, paletteTokens, type MomentLayout, type MomentPalette } from './ui-moments-theme.js';
+import { isLayout, isPalette, paletteTokens, type MomentLayout, type MomentPalette } from './ui-moments-theme.js';
 import { MOMENT_RULES, SAMPLE_BASE_CSS, SAMPLE_STILL_CSS, SPIN_CSS, UI_MOMENTS_STYLES_CSS } from './styles.js';
 
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -116,9 +116,9 @@ const ARTWORK: Readonly<Record<string, React.ReactElement>> = {
   '14': (
     <svg className="um14-svg" viewBox="0 0 100 88" width="84" height="74">
       <polygon className="um14-tri" points="50,14 84,72 16,72" fill="none" stroke="var(--um-line)" strokeWidth="1.6" />
-      <line className="um14-beam" x1="84" y1="72" x2="16" y2="72" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="2" />
-      <line className="um14-beam" x1="50" y1="14" x2="84" y2="72" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="1" />
-      <line className="um14-beam" x1="16" y1="72" x2="50" y2="14" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="0" />
+      <line className="um14-beam" x1="84" y1="72" x2="16" y2="72" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="1" />
+      <line className="um14-beam" x1="50" y1="14" x2="84" y2="72" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="0" />
+      <line className="um14-beam" x1="16" y1="72" x2="50" y2="14" stroke="var(--um-accent)" strokeWidth="2" strokeLinecap="round" data-step="2" />
       <circle className="um14-node" data-step="0" cx="50" cy="14" r="7.5" />
       <circle className="um14-node" data-step="1" cx="84" cy="72" r="7.5" />
       <circle className="um14-node" data-step="2" cx="16" cy="72" r="7.5" />
@@ -368,11 +368,14 @@ function EditableSample({ moment, state, change }: PlayerProps) {
   const setText = (value: string) => change({ phase, text: value });
 
   if (moment.id === '03') {
-    const matches = DESTINATIONS.filter(item => item.toLowerCase().includes(text.trim().toLowerCase())).slice(0, 2);
+    const isInitial = state.text === undefined && phase === moment.initial;
+    const matches = isInitial
+      ? DESTINATIONS.slice(0, 2)
+      : DESTINATIONS.filter(item => item.toLowerCase().includes(text.trim().toLowerCase())).slice(0, 2);
     return (
       <div className="um03-box">
         <div className="um03-input-row">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
+          <svg className="um03-mag" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true">
             <circle cx="6.5" cy="6.5" r="4" /><path d="m10 10 4 4" />
           </svg>
           <input className="um03-input" aria-label="Search destinations" value={text} onChange={event => setText(event.target.value)} />
@@ -625,32 +628,24 @@ function narrative(content: SemanticContentPayload | undefined, key: string, fal
   return typeof value === 'string' && value.trim() ? value : fallback;
 }
 
-const layoutPaths: Record<MomentLayout, React.ReactNode> = {
-  matrix: <path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" />,
-  spotlight: <path d="M2 2h7v12H2zM12 2h2v4h-2zM12 10h2v4h-2z" />,
-  compact: <path d="M2 3h12v2H2zM2 8h12v2H2zM2 13h12v1H2z" />,
-};
-
 export function UiMomentsMatrix({
   euId = 'eu_L0_um_gallery', theme: themeProp = 'dark', palette: paletteProp = 'oled-mono',
   layout: layoutProp = 'matrix', reducedMotion, lowGpu = false, semanticContent,
 }: UiMomentsMatrixProps): React.ReactElement {
   const preferredStill = useReducedMotion();
   const still = Boolean(reducedMotion) || preferredStill;
-  const [theme, setTheme] = useState<ThemeMode>(isThemeMode(themeProp) ? themeProp : 'dark');
-  const [palette, setPalette] = useState<MomentPalette>(isPalette(paletteProp) ? paletteProp : 'oled-mono');
+  const theme = isThemeMode(themeProp) ? themeProp : 'dark';
+  const palette = isPalette(paletteProp) ? paletteProp : 'oled-mono';
   const [layout, setLayout] = useState<MomentLayout>(isLayout(layoutProp) ? layoutProp : 'matrix');
   const [category, setCategory] = useState<Category>('all');
   const [slow, setSlow] = useState(false);
   const [auto, setAuto] = useState(true);
-  const [tourId, setTourId] = useState('');
   const [states, setStates] = useState<Record<string, SampleState>>({});
   const [inspected, setInspected] = useState(MOMENTS[0]!);
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<{ text: string } | null>(null);
   const stage = useRef<HTMLElement>(null);
   const previousRects = useRef<Map<string, DOMRect> | null>(null);
-  const previousLayoutProp = useRef(layoutProp);
   const opener = useRef<HTMLElement | null>(null);
   const lastManual = useRef(new Map<string, number>());
   const cursor = useRef(0);
@@ -664,19 +659,11 @@ export function UiMomentsMatrix({
     document.head.prepend(sheet);
   }, []);
 
-  const switchLayout = useCallback((next: MomentLayout) => {
-    if (next === layout) return;
+  useBrowserLayoutEffect(() => {
+    if (!isLayout(layoutProp) || layout === layoutProp) return;
     previousRects.current = stage.current && !still ? captureChildRects(stage.current) : null;
-    setLayout(next);
-  }, [layout, still]);
-
-  useEffect(() => { if (isThemeMode(themeProp)) setTheme(themeProp); }, [themeProp]);
-  useEffect(() => { if (isPalette(paletteProp)) setPalette(paletteProp); }, [paletteProp]);
-  useEffect(() => {
-    if (previousLayoutProp.current === layoutProp) return;
-    previousLayoutProp.current = layoutProp;
-    if (isLayout(layoutProp)) switchLayout(layoutProp);
-  }, [layoutProp, switchLayout]);
+    setLayout(layoutProp);
+  }, [layoutProp, layout, still]);
 
   useBrowserLayoutEffect(() => {
     const el = stage.current;
@@ -685,7 +672,7 @@ export function UiMomentsMatrix({
     el.ownerDocument.documentElement.style.colorScheme = theme;
     const rects = previousRects.current;
     previousRects.current = null;
-    if (rects) playFlipFromRects(el, rects, { durationMs: 460, easingCssVar: '--um-ease', reducedMotion: still });
+    if (rects) playFlipFromRects(el, rects, { durationMs: 200, easingCssVar: '--um-ease', reducedMotion: still });
     if (still) cancelFlipAnimations(el);
   }, [theme, palette, layout, slow, still]);
 
@@ -701,7 +688,6 @@ export function UiMomentsMatrix({
       if (document.hidden) return;
       const moment = visible[cursor.current % visible.length]!;
       cursor.current += 1;
-      setTourId(moment.id);
       if (Date.now() - (lastManual.current.get(moment.id) ?? 0) < 12000 ||
           document.activeElement?.closest('[data-moment-id]')?.getAttribute('data-moment-id') === moment.id ||
           moment.states.includes('Paused') && moment.family === 'loaders') return;
@@ -719,7 +705,6 @@ export function UiMomentsMatrix({
   function filter(next: Category) {
     setCategory(next);
     cursor.current = 0;
-    setTourId('');
   }
   function inspect(moment: Moment, source: HTMLElement) {
     opener.current = source;
@@ -747,42 +732,27 @@ export function UiMomentsMatrix({
   return <main className="um-gallery" data-eu-id={euId} data-eu-mutable="SLOT_ONLY" data-eu-role="application"
     data-still={String(still)} data-low-gpu={String(lowGpu)}>
     <a className="um-skip" href="#um-stage">Skip to specimens</a>
-    <header className="um-header" data-eu-id="eu_L1_um_header" data-eu-mutable="OPEN">
-      <div className="um-mast" data-eu-id="eu_L2_um_masthead" data-eu-mutable="OPEN">
-        <div className="um-heading"><div className="um-kicker"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-          <circle cx="5" cy="5" r="3.1" /><circle cx="14" cy="5" r="3.1" /><circle cx="5" cy="14" r="3.1" /><circle cx="14" cy="14" r="3.1" opacity=".5" /></svg>
-          Micro interactions / 06</div>
-          <h1 id="um-gallery-title">{narrative(semanticContent, 'um.narrative.gallery_title', GALLERY_TITLE)}</h1>
-          <p>{narrative(semanticContent, 'um.narrative.motion_summary', MOTION_SUMMARY)}</p>
-        </div>
-        <div className="um-display">
-          <label className="um-select"><span className="um-swatch" aria-hidden="true" /><select aria-label="Palette" value={palette} onChange={event => {
-            if (isPalette(event.target.value)) setPalette(event.target.value);
-          }}>{PALETTE_IDS.map(id => <option key={id} value={id}>{PALETTES[id].label}</option>)}</select></label>
-          <button type="button" id="um-theme-toggle" className="um-tool" data-state={theme} aria-label={'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' theme'}
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-              {theme === 'dark' ? <path d="M15 11.5A6.4 6.4 0 0 1 6.5 3 6.5 6.5 0 1 0 15 11.5Z" /> : <><circle cx="9" cy="9" r="3.3" /><path d="M9 1v2m0 12v2M1 9h2m12 0h2M3 3l1.5 1.5m9 9L15 15M15 3l-1.5 1.5m-9 9L3 15" /></>}
-            </svg>{theme}</button>
-          <div className="um-segment um-layout" aria-label="Gallery layout">
-            {LAYOUT_IDS.map(id => <button type="button" key={id} aria-label={id} aria-pressed={layout === id} data-layout-choice={id} onClick={() => switchLayout(id)}>
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">{layoutPaths[id]}</svg>{id}</button>)}
-          </div>
-        </div>
+    <header className="um-topbar" data-eu-id="eu_L1_um_header" data-eu-mutable="OPEN">
+      <div className="um-brand" data-eu-id="eu_L2_um_masthead" data-eu-mutable="OPEN">
+        <h1 id="um-gallery-title">{narrative(semanticContent, 'um.narrative.gallery_title', GALLERY_TITLE)}</h1>
+        <span className="um-count">{narrative(semanticContent, 'um.narrative.motion_summary', MOTION_SUMMARY)}</span>
+        <span className="um-edition">Micro Interactions 06</span>
       </div>
-      <div className="um-controls" data-eu-id="eu_L2_um_controls" data-eu-mutable="LOCKED">
+      <div className="um-toolbar" data-eu-id="eu_L2_um_controls" data-eu-mutable="LOCKED">
         <nav className="um-filter" data-eu-id="eu_L3_um_filters" data-eu-mutable="OPEN" aria-label="Filter specimens">
           {(['all', ...FAMILY_IDS] as const).map(id => <button type="button" key={id} data-category={id} aria-pressed={category === id}
             onClick={() => filter(id)}>{id === 'all' ? 'All 36' : FAMILIES[id].label}</button>)}
         </nav>
-        <div className="um-clock" data-eu-id="eu_L3_um_clock" data-eu-mutable="OPEN">
-          <button type="button" className="um-tool" id="um-auto-cycle" aria-pressed={auto && !still} disabled={still} onClick={() => { setAuto(!auto); setTourId(''); }}>
-            <span className="um-led" aria-hidden="true" />Auto Cycle</button>
-          <button type="button" className="um-tool" id="um-slow-toggle" aria-pressed={slow} onClick={() => setSlow(!slow)}>Slow Mo <b>{speed}</b></button>
+        <div className="um-topbar-actions">
+          <div className="um-clock" data-eu-id="eu_L3_um_clock" data-eu-mutable="OPEN">
+            <button type="button" className="um-tool" id="um-auto-cycle" aria-pressed={auto && !still} disabled={still} onClick={() => setAuto(!auto)}>
+              <span className="um-led" aria-hidden="true" />Auto Cycle</button>
+            <button type="button" className="um-tool" id="um-slow-toggle" aria-pressed={slow} onClick={() => setSlow(!slow)}>Slow Mo <b>{speed}</b></button>
+          </div>
+          <button type="button" id="um-specs-trigger" data-eu-id="eu_L3_um_specs" data-eu-mutable="OPEN" className="um-tool" aria-haspopup="dialog" aria-controls="um-specs-dialog"
+            aria-expanded={open && opener.current?.id === 'um-specs-trigger'} onClick={event => inspect(scope.find(m => m.id === inspected.id) ?? scope[0]!, event.currentTarget)}>
+            Specs</button>
         </div>
-        <button type="button" id="um-specs-trigger" data-eu-id="eu_L3_um_specs" data-eu-mutable="OPEN" className="um-tool" aria-haspopup="dialog" aria-controls="um-specs-dialog"
-          aria-expanded={open && opener.current?.id === 'um-specs-trigger'} onClick={event => inspect(scope.find(m => m.id === inspected.id) ?? scope[0]!, event.currentTarget)}>
-          Specs <span aria-hidden="true">↗</span></button>
       </div>
     </header>
     <section ref={stage} className="um-stage" id="um-stage" tabIndex={-1} aria-label="Micro-interaction specimens"
@@ -799,7 +769,6 @@ export function UiMomentsMatrix({
           data-moment-id={moment.id} data-family={moment.family} data-flip-id={moment.id} data-lead={scope[0]?.id === moment.id || undefined}
           data-eu-id={liked ? 'eu_L2_um_like' : undefined} data-eu-mutable={liked ? 'OPEN' : undefined}
           data-state={liked ? state.phase ? 'liked' : 'unliked' : stateName(moment, state)}
-          data-current={auto && !still && tourId === moment.id || undefined}
           onClick={event => {
             if ((event.target as Element).closest('button, label, input')) return;
             const action = event.currentTarget.querySelector<HTMLElement>('.um-demo button, .um-demo input');
@@ -808,7 +777,7 @@ export function UiMomentsMatrix({
           }}>
           <div className="um-card-head"><span className="um-id">{moment.id}</span>
             <button type="button" className="um-inspect" aria-label={'Inspect ' + moment.name} aria-haspopup="dialog" aria-controls="um-specs-dialog"
-              onClick={event => inspect(moment, event.currentTarget)}>↗</button></div>
+              onClick={event => inspect(moment, event.currentTarget)}><span aria-hidden="true">↗</span></button></div>
           <div className="um-demo">{ARTWORK[moment.id] ?
             <button type="button" className="um-sample" data-phase={state.phase} data-action="play" title={moment.action}
               id={liked ? 'um-like-toggle' : undefined} data-eu-id={liked ? 'eu_L3_um_heart' : undefined} data-eu-mutable={liked ? 'OPEN' : undefined}
@@ -817,7 +786,7 @@ export function UiMomentsMatrix({
               aria-label={moment.action + ' · ' + moment.states[state.phase]}
               onClick={() => change({ phase: (state.phase + 1) % moment.states.length })}>{ARTWORK[moment.id]}</button> :
             <EditableSample moment={moment} state={state} change={change} />}</div>
-          <div className="um-caption"><h2>{moment.name}</h2><span title={FAMILIES[moment.family].label}>{FAMILIES[moment.family].code}</span></div>
+          <h2 className="um-caption">{moment.name}</h2>
         </article>;
       })}
     </section>

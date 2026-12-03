@@ -90,13 +90,11 @@
       },
       {
         "id": "eu_L1_kl_header",
-        "name": "瑞士展馆顶栏与排布切换区",
+        "name": "瑞士展馆单行顶栏",
         "level": "L1",
         "parentId": "eu_L0_kl_gallery",
         "childrenIds": [
-          "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
-          "eu_L2_kl_theme_btn"
+          "eu_L2_kl_brand"
         ],
         "nodeKind": "chrome.topbar",
         "role": "banner",
@@ -128,10 +126,9 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Compact exhibition masthead (<=68px) pairing gallery mark, Matrix/Compare/Blueprint FLIP tabs, 4 industrial palettes, and light/dark mode switch.",
+          "intent": "The original 86 px Swiss masthead groups the kinetic mark, four category pills, three speeds, and a round theme control.",
           "domainEntities": [
-            "ExhibitionMasthead",
-            "LayoutSwitcher"
+            "ExhibitionMasthead"
           ],
           "density": "editorial",
           "visualPriority": "chrome",
@@ -177,7 +174,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Contract-driven gallery wordmark displaying KINETIC / 18 badge and industrial physics archive edition caption.",
+          "intent": "The contract-driven KINETIC / 18 wordmark and orange rotating-bead symbol.",
           "domainEntities": [
             "GalleryBrand"
           ],
@@ -188,20 +185,19 @@
       },
       {
         "id": "eu_L2_kl_layout_tabs",
-        "name": "Matrix / Compare / Blueprint 三排布 FLIP 导航",
+        "name": "标本排布与对照区",
         "level": "L2",
-        "parentId": "eu_L1_kl_header",
+        "parentId": "eu_L1_kl_catalog",
         "childrenIds": [],
-        "nodeKind": "chrome.nav",
-        "role": "navigation",
+        "nodeKind": "narrative.comparison_deck",
+        "role": "region",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
         "atomRefs": [
+          "kl.bg",
           "kl.surface",
-          "kl.invert-bg",
-          "kl.invert-ink",
-          "kl.radius-pill",
+          "kl.radius-card",
           "kl.ease"
         ],
         "epistemic": {
@@ -212,7 +208,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L1_kl_header"
+              "eu_L1_kl_catalog"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -224,7 +220,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Layout preset switcher triggering WAAPI FLIP rearrangement between 3x6 Matrix grid, Dual Compare stage, and Blueprint spec directory.",
+          "intent": "The rendered arrangement switches between the Swiss matrix, the dual comparison deck and the blueprint directory in response to the workbench layout parameter.",
           "domainEntities": [
             "MatrixLayout",
             "CompareLayout",
@@ -239,7 +235,7 @@
         "id": "eu_L2_kl_theme_btn",
         "name": "纸面与暗黑双模切换按钮",
         "level": "L2",
-        "parentId": "eu_L1_kl_header",
+        "parentId": "eu_L1_kl_footer",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "button",
@@ -260,7 +256,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L1_kl_header"
+              "eu_L1_kl_footer"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -283,13 +279,11 @@
       },
       {
         "id": "eu_L1_kl_clockbar",
-        "name": "全局共享 rAF 物理时钟与策展控制栏",
+        "name": "分类筛选与共享物理时钟",
         "level": "L1",
         "parentId": "eu_L0_kl_gallery",
         "childrenIds": [
-          "eu_L2_kl_category_filter",
-          "eu_L2_kl_speed_control",
-          "eu_L2_kl_still_toggle"
+          "eu_L2_kl_category_filter"
         ],
         "nodeKind": "workbench.kpi_strip",
         "role": "region",
@@ -300,9 +294,7 @@
           "kl.surface",
           "kl.border",
           "kl.accent-text",
-          "kl.radius-card",
-          "kl.narrative.curator_note",
-          "kl.narrative.clock_caption"
+          "kl.radius-card"
         ],
         "epistemic": {
           "origin": "observed",
@@ -325,7 +317,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Locked physics transport bar combining contract-driven curatorial note with category filters, 0.5x-2.0x shared rAF clock speed, and Still frame toggle.",
+          "intent": "The locked category and playback controls occupy the center and right of the original masthead.",
           "domainEntities": [
             "GlobalPhysicsClock",
             "CuratorialNote"
@@ -333,17 +325,17 @@
           "density": "editorial",
           "visualPriority": "focal",
           "dataBindingKey": "kinetic.clockbar",
-          "lockRationale": "Global single-rAF physics transport bar is the primary deterministic timing authority for all 18 loader specimens and must remain anchored above the gallery."
+          "lockRationale": "The category and clock controls remain jointly mounted as the actuator for filtering and shared playback."
         }
       },
       {
         "id": "eu_L2_kl_category_filter",
-        "name": "物理分类筛选器（All / Mechanical / Orbital / Signals）",
+        "name": "Mechanics / Dynamics / Signals / All 18 分类",
         "level": "L2",
         "parentId": "eu_L1_kl_clockbar",
         "childrenIds": [],
         "nodeKind": "chrome.nav",
-        "role": "group",
+        "role": "navigation",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -412,7 +404,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Filter the 18 kinetic specimens across All, Mechanical (01-06), Orbital (07-12), and Signals (13-18) physical chapters.",
+          "intent": "The four original category pills select one six-specimen chapter or the complete gallery.",
           "domainEntities": [
             "PhysicsCategoryFilter"
           ],
@@ -423,9 +415,9 @@
       },
       {
         "id": "eu_L2_kl_speed_control",
-        "name": "物理时钟倍速选择器（0.5× / 1.0× / 1.5× / 2.0×）",
+        "name": "共享物理时钟倍速（0.5× / 1.0× / 1.5×）",
         "level": "L2",
-        "parentId": "eu_L1_kl_clockbar",
+        "parentId": "eu_L1_kl_footer",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "group",
@@ -446,7 +438,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L1_kl_clockbar"
+              "eu_L1_kl_footer"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -497,7 +489,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Modulate the shared rAF angular velocity multiplier synchronously across all 18 loader specimens and exported CSS durations.",
+          "intent": "Three original playback presets adjust the shared clock. The workbench speed parameter also supports 2.0×.",
           "domainEntities": [
             "ClockSpeedMultiplier"
           ],
@@ -508,9 +500,9 @@
       },
       {
         "id": "eu_L2_kl_still_toggle",
-        "name": "Still 减动效代表帧对照开关",
+        "name": "检视抽屉静帧对照按钮",
         "level": "L2",
-        "parentId": "eu_L1_kl_clockbar",
+        "parentId": "eu_L1_kl_inspector",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "button",
@@ -531,7 +523,7 @@
               "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
             ],
             "parentRefs": [
-              "eu_L1_kl_clockbar"
+              "eu_L1_kl_inspector"
             ],
             "operatorRef": "v36-flagship-semantics-rebirth",
             "ruleRevRefs": [
@@ -543,7 +535,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Freeze all 18 loader animations at their deterministic representative still phases for motion accessibility inspection.",
+          "intent": "Freeze the catalog and enlarged specimen on representative frames from the inspector drawer.",
           "domainEntities": [
             "ReducedMotionStillSwitch"
           ],
@@ -560,7 +552,8 @@
         "childrenIds": [
           "eu_L2_kl_group_mechanics",
           "eu_L2_kl_group_dynamics",
-          "eu_L2_kl_group_signals"
+          "eu_L2_kl_group_signals",
+          "eu_L2_kl_layout_tabs"
         ],
         "nodeKind": "narrative.specimen_grid",
         "role": "main",
@@ -775,12 +768,15 @@
       },
       {
         "id": "eu_L1_kl_footer",
-        "name": "展馆实时规格与导出状态底栏",
+        "name": "倍速与明暗操作组",
         "level": "L1",
         "parentId": "eu_L0_kl_gallery",
-        "childrenIds": [],
-        "nodeKind": "feedback.status_bar",
-        "role": "contentinfo",
+        "childrenIds": [
+          "eu_L2_kl_theme_btn",
+          "eu_L2_kl_speed_control"
+        ],
+        "nodeKind": "chrome.action",
+        "role": "group",
         "templateSlot": null,
         "rendered": true,
         "mutable": "OPEN",
@@ -811,13 +807,13 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "Summary bar reporting visible specimen count, active layout preset, clock speed multiplier, and 64-frame CSS/React export readiness.",
+          "intent": "The right-hand transport houses the shared clock controls and the original light/dark circle.",
           "domainEntities": [
-            "ExhibitionStatusBar"
+            "GalleryTransport"
           ],
-          "density": "dense_data",
+          "density": "editorial",
           "visualPriority": "chrome",
-          "dataBindingKey": "kinetic.footer"
+          "dataBindingKey": "kinetic.transport"
         }
       },
       {
@@ -825,7 +821,9 @@
         "name": "焦点陷阱标本代码与动效检视抽屉",
         "level": "L1",
         "parentId": "eu_L0_kl_gallery",
-        "childrenIds": [],
+        "childrenIds": [
+          "eu_L2_kl_still_toggle"
+        ],
         "nodeKind": "overlay.drawer",
         "role": "dialog",
         "templateSlot": null,
@@ -905,9 +903,8 @@
             {
               "selector": "[data-speed=\"1.5\"]",
               "action": "click",
-              "expectAttr": "data-speed",
-              "expectAttrValue": "1.5",
-              "expectTextDelta": true
+              "expectAttr": "data-state",
+              "expectAttrValue": "speed-1.5"
             }
           ]
         }
@@ -981,12 +978,13 @@
           "name": "瑞士展馆画布底色",
           "cssVar": "--kl-bg",
           "value": {
-            "light": "#F5F4F0",
-            "dark": "#0C0D10"
+            "light": "#EAEAE5",
+            "dark": "#111214"
           },
           "unit": null,
           "usedBy": [
             "eu_L0_kl_gallery",
+            "eu_L2_kl_layout_tabs",
             "eu_L1_kl_catalog",
             "eu_L2_kl_group_mechanics",
             "eu_L2_kl_group_dynamics",
@@ -1015,8 +1013,8 @@
           "name": "标本面板底色",
           "cssVar": "--kl-surface",
           "value": {
-            "light": "#FFFFFF",
-            "dark": "#15171C"
+            "light": "#F6F6F2",
+            "dark": "#1A1B1E"
           },
           "unit": null,
           "usedBy": [
@@ -1055,8 +1053,8 @@
           "name": "交互悬停表面色",
           "cssVar": "--kl-surface-elev",
           "value": {
-            "light": "#EAE8E0",
-            "dark": "#1E2128"
+            "light": "#FFFFFF",
+            "dark": "#222428"
           },
           "unit": null,
           "usedBy": [
@@ -1084,8 +1082,8 @@
           "name": "瑞士发丝边框色",
           "cssVar": "--kl-border",
           "value": {
-            "light": "#D4D1C7",
-            "dark": "#2C303A"
+            "light": "#DFDFD8",
+            "dark": "#292B30"
           },
           "unit": null,
           "usedBy": [
@@ -1120,8 +1118,8 @@
           "name": "加载器底轨与标尺线色",
           "cssVar": "--kl-track",
           "value": {
-            "light": "#C5C2B7",
-            "dark": "#3B404C"
+            "light": "#D8D8D1",
+            "dark": "#2E3036"
           },
           "unit": null,
           "usedBy": [
@@ -1150,8 +1148,8 @@
           "name": "主文本与轨迹描边墨色",
           "cssVar": "--kl-ink",
           "value": {
-            "light": "#141517",
-            "dark": "#F3F4F6"
+            "light": "#141414",
+            "dark": "#F4F4EF"
           },
           "unit": null,
           "usedBy": [
@@ -1183,8 +1181,8 @@
           "name": "高对比次级编号与标尺色",
           "cssVar": "--kl-muted",
           "value": {
-            "light": "#4E525A",
-            "dark": "#9BA3B0"
+            "light": "#63635D",
+            "dark": "#9A9A92"
           },
           "unit": null,
           "usedBy": [
@@ -1214,8 +1212,8 @@
           "name": "工业信号点与强调色",
           "cssVar": "--kl-accent",
           "value": {
-            "light": "#C4341D",
-            "dark": "#FF6B4A"
+            "light": "#FF4F17",
+            "dark": "#FF5E2B"
           },
           "unit": null,
           "usedBy": [
@@ -1277,7 +1275,7 @@
           "name": "信号强调按钮反色文字",
           "cssVar": "--kl-accent-ink",
           "value": {
-            "light": "#FFFFFF",
+            "light": "#160900",
             "dark": "#140805"
           },
           "unit": null,
@@ -1307,13 +1305,12 @@
           "name": "反色选中胶囊底色",
           "cssVar": "--kl-invert-bg",
           "value": {
-            "light": "#141517",
-            "dark": "#F3F4F6"
+            "light": "#141414",
+            "dark": "#F4F4EF"
           },
           "unit": null,
           "usedBy": [
             "eu_L2_kl_brand",
-            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_category_filter",
             "eu_L2_kl_speed_control"
           ],
@@ -1339,13 +1336,12 @@
           "name": "反色选中胶囊文字色",
           "cssVar": "--kl-invert-ink",
           "value": {
-            "light": "#FFFFFF",
-            "dark": "#101216"
+            "light": "#F6F6F2",
+            "dark": "#1A1B1E"
           },
           "unit": null,
           "usedBy": [
             "eu_L2_kl_brand",
-            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_category_filter",
             "eu_L2_kl_speed_control"
           ],
@@ -1372,7 +1368,7 @@
           "atomId": "kl.font-sans",
           "name": "界面正文字体",
           "cssVar": "--kl-font-sans",
-          "value": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+          "value": "\"Noto Sans SC\", system-ui, sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L0_kl_gallery"
@@ -1397,7 +1393,7 @@
           "atomId": "kl.font-display",
           "name": "展馆章节标题字体",
           "cssVar": "--kl-font-display",
-          "value": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+          "value": "\"Noto Sans SC\", system-ui, sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L2_kl_brand",
@@ -1426,7 +1422,7 @@
           "atomId": "kl.font-mono",
           "name": "参数编号与代码等宽字体",
           "cssVar": "--kl-font-mono",
-          "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+          "value": "\"Noto Sans SC\", ui-monospace, monospace",
           "unit": null,
           "usedBy": [
             "eu_L2_kl_brand",
@@ -1459,9 +1455,10 @@
           "atomId": "kl.radius-card",
           "name": "标本卡片圆角",
           "cssVar": "--kl-radius-card",
-          "value": "14px",
+          "value": "22px",
           "unit": null,
           "usedBy": [
+            "eu_L2_kl_layout_tabs",
             "eu_L1_kl_clockbar",
             "eu_L1_kl_catalog"
           ],
@@ -1488,7 +1485,6 @@
           "value": "999px",
           "unit": null,
           "usedBy": [
-            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_theme_btn",
             "eu_L2_kl_category_filter",
             "eu_L2_kl_still_toggle"
@@ -1565,56 +1561,6 @@
               "baseSnapshotRev": "v36-0001"
             }
           }
-        },
-        "kl.narrative.curator_note": {
-          "atomId": "kl.narrative.curator_note",
-          "name": "瑞士展馆策展导语",
-          "cssVar": null,
-          "value": "Swiss Industrial Kinetic Archive · 18 deterministic SVG physical loaders driven by 1 shared rAF clock",
-          "unit": null,
-          "usedBy": [
-            "eu_L1_kl_clockbar"
-          ],
-          "epistemic": {
-            "origin": "observed",
-            "validation": "pending",
-            "lineage": {
-              "sourceRefs": [
-                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
-              ],
-              "parentRefs": [],
-              "operatorRef": "v36-flagship-semantics-rebirth",
-              "ruleRevRefs": [
-                "GN-03"
-              ],
-              "baseSnapshotRev": "v36-0001"
-            }
-          }
-        },
-        "kl.narrative.clock_caption": {
-          "atomId": "kl.narrative.clock_caption",
-          "name": "物理时钟总线标语",
-          "cssVar": null,
-          "value": "SINGLE-RAF DETERMINISTIC PHASE BUS",
-          "unit": null,
-          "usedBy": [
-            "eu_L1_kl_clockbar"
-          ],
-          "epistemic": {
-            "origin": "observed",
-            "validation": "pending",
-            "lineage": {
-              "sourceRefs": [
-                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
-              ],
-              "parentRefs": [],
-              "operatorRef": "v36-flagship-semantics-rebirth",
-              "ruleRevRefs": [
-                "GN-03"
-              ],
-              "baseSnapshotRev": "v36-0001"
-            }
-          }
         }
       },
       "evidence": {
@@ -1636,8 +1582,8 @@
       "domain": "Swiss Industrial Kinetic Loaders Exhibition & Motion Specimen Kit",
       "audience": "Design systems engineers, industrial UI designers, and motion technologists",
       "narrativeArc": [
-        "Minimalist Swiss topbar frames KINETIC / 18 identity, FLIP layout switcher (Matrix / Compare / Blueprint), and 4 industrial color palettes",
-        "Locked global physics clock bar governs 0.5x-2.0x shared rAF speed, category filtering, and deterministic Still representative frames",
+        "Single 86 px Swiss masthead with the gallery mark, category pills, playback speeds and a round light/dark control",
+        "The inspector drives Matrix / Compare / Blueprint layout and four palettes. The locked playback group synchronizes the shared clock and the drawer provides a Still comparison.",
         "Locked specimen gallery presents 3 groups x 6 deterministic SVG physics loaders synchronized on a single rAF clock without React frame re-renders",
         "Focus-trapped inspector drawer magnifies any specimen with stroke calibration and one-click 64-frame CSS @keyframes + React 19 JSX export"
       ],
@@ -1658,13 +1604,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:11bef1b966b8ee2e4a205d43a8999f140f420d37982c837073a7cd5048e03335",
+  "artifactHash": "sha256:f32d897ffd4410953d49dc729d072942c262e693b813b6855afe59dd0601f224",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "flagship-kinetic-loaders-18/c15b871d-2214-42c4-bf55-8ceef765bf75@sha256:75353931708b32a5910826bcf0b68bd8e6c8ddfa19b8b9f7dccb9718c101a40c",
-    "observedAt": "2026-12-02T12:00:15.632Z",
-    "contractHash": "sha256:1ca3bce805559826bb7417502be015cadb4300685c052227794d09b42766df97",
-    "artifactHash": "sha256:11bef1b966b8ee2e4a205d43a8999f140f420d37982c837073a7cd5048e03335",
+    "observationId": "flagship-kinetic-loaders-18/6f467bb8-3787-457e-a98e-675f7d842ed6@sha256:80ef50b26222bc50a8b6d3a5f4237d8aae774995b5c71962598cf7320c0fd0a9",
+    "observedAt": "2026-12-03T06:58:22.979Z",
+    "contractHash": "sha256:a5d0a09b0deb35a02b40266edcbd66b68e0a1ccb6ac5ace1f820eda7bf2a8cb5",
+    "artifactHash": "sha256:f32d897ffd4410953d49dc729d072942c262e693b813b6855afe59dd0601f224",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -1699,9 +1645,6 @@
         "eu_L1_kl_inspector",
         "eu_L2_kl_brand",
         "eu_L2_kl_category_filter",
-        "eu_L2_kl_group_dynamics",
-        "eu_L2_kl_group_mechanics",
-        "eu_L2_kl_group_signals",
         "eu_L2_kl_layout_tabs",
         "eu_L2_kl_speed_control",
         "eu_L2_kl_still_toggle",
@@ -1720,64 +1663,64 @@
           "eu_L0_kl_gallery",
           "eu_L1_kl_header",
           "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
-          "eu_L2_kl_theme_btn",
           "eu_L1_kl_clockbar",
           "eu_L2_kl_category_filter",
+          "eu_L1_kl_footer",
           "eu_L2_kl_speed_control",
-          "eu_L2_kl_still_toggle",
+          "eu_L2_kl_theme_btn",
           "eu_L1_kl_catalog",
+          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_group_mechanics",
           "eu_L2_kl_group_dynamics",
           "eu_L2_kl_group_signals",
-          "eu_L1_kl_footer",
-          "eu_L1_kl_inspector"
+          "eu_L1_kl_inspector",
+          "eu_L2_kl_still_toggle"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 143,
-        "interactiveControlCount": 35,
+        "textNodeCount": 57,
+        "interactiveControlCount": 26,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--kl-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(245, 244, 240)"
+            "resolvedValue": "rgb(234, 234, 229)"
           },
           "--kl-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(234, 232, 224)"
+            "resolvedValue": "rgb(255, 255, 255)"
           },
           "--kl-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(212, 209, 199)"
+            "resolvedValue": "rgb(223, 223, 216)"
           },
           "--kl-track": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(197, 194, 183)"
+            "resolvedValue": "rgb(216, 216, 209)"
           },
           "--kl-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(78, 82, 90)"
+            "resolvedValue": "rgb(99, 99, 93)"
           },
           "--kl-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(196, 52, 29)"
+            "resolvedValue": "rgb(255, 79, 23)"
           },
           "--kl-accent-text": {
             "declared": true,
@@ -1787,37 +1730,37 @@
           "--kl-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(22, 9, 0)"
           },
           "--kl-invert-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-invert-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-font-sans": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
           },
           "--kl-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "14px"
+            "resolvedValue": "22px"
           },
           "--kl-radius-pill": {
             "declared": true,
@@ -1841,64 +1784,64 @@
           "eu_L0_kl_gallery",
           "eu_L1_kl_header",
           "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
-          "eu_L2_kl_theme_btn",
           "eu_L1_kl_clockbar",
           "eu_L2_kl_category_filter",
+          "eu_L1_kl_footer",
           "eu_L2_kl_speed_control",
-          "eu_L2_kl_still_toggle",
+          "eu_L2_kl_theme_btn",
           "eu_L1_kl_catalog",
+          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_group_mechanics",
           "eu_L2_kl_group_dynamics",
           "eu_L2_kl_group_signals",
-          "eu_L1_kl_footer",
-          "eu_L1_kl_inspector"
+          "eu_L1_kl_inspector",
+          "eu_L2_kl_still_toggle"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 143,
-        "interactiveControlCount": 35,
+        "textNodeCount": 57,
+        "interactiveControlCount": 26,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--kl-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(245, 244, 240)"
+            "resolvedValue": "rgb(234, 234, 229)"
           },
           "--kl-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(234, 232, 224)"
+            "resolvedValue": "rgb(255, 255, 255)"
           },
           "--kl-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(212, 209, 199)"
+            "resolvedValue": "rgb(223, 223, 216)"
           },
           "--kl-track": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(197, 194, 183)"
+            "resolvedValue": "rgb(216, 216, 209)"
           },
           "--kl-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(78, 82, 90)"
+            "resolvedValue": "rgb(99, 99, 93)"
           },
           "--kl-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(196, 52, 29)"
+            "resolvedValue": "rgb(255, 79, 23)"
           },
           "--kl-accent-text": {
             "declared": true,
@@ -1908,37 +1851,37 @@
           "--kl-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(22, 9, 0)"
           },
           "--kl-invert-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-invert-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-font-sans": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
           },
           "--kl-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "14px"
+            "resolvedValue": "22px"
           },
           "--kl-radius-pill": {
             "declared": true,
@@ -1962,64 +1905,64 @@
           "eu_L0_kl_gallery",
           "eu_L1_kl_header",
           "eu_L2_kl_brand",
-          "eu_L2_kl_layout_tabs",
-          "eu_L2_kl_theme_btn",
           "eu_L1_kl_clockbar",
           "eu_L2_kl_category_filter",
+          "eu_L1_kl_footer",
           "eu_L2_kl_speed_control",
-          "eu_L2_kl_still_toggle",
+          "eu_L2_kl_theme_btn",
           "eu_L1_kl_catalog",
+          "eu_L2_kl_layout_tabs",
           "eu_L2_kl_group_mechanics",
           "eu_L2_kl_group_dynamics",
           "eu_L2_kl_group_signals",
-          "eu_L1_kl_footer",
-          "eu_L1_kl_inspector"
+          "eu_L1_kl_inspector",
+          "eu_L2_kl_still_toggle"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 143,
-        "interactiveControlCount": 35,
+        "textNodeCount": 57,
+        "interactiveControlCount": 26,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
         "computedTokens": {
           "--kl-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(245, 244, 240)"
+            "resolvedValue": "rgb(234, 234, 229)"
           },
           "--kl-surface": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-surface-elev": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(234, 232, 224)"
+            "resolvedValue": "rgb(255, 255, 255)"
           },
           "--kl-border": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(212, 209, 199)"
+            "resolvedValue": "rgb(223, 223, 216)"
           },
           "--kl-track": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(197, 194, 183)"
+            "resolvedValue": "rgb(216, 216, 209)"
           },
           "--kl-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(78, 82, 90)"
+            "resolvedValue": "rgb(99, 99, 93)"
           },
           "--kl-accent": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(196, 52, 29)"
+            "resolvedValue": "rgb(255, 79, 23)"
           },
           "--kl-accent-text": {
             "declared": true,
@@ -2029,37 +1972,37 @@
           "--kl-accent-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(22, 9, 0)"
           },
           "--kl-invert-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(20, 21, 23)"
+            "resolvedValue": "rgb(20, 20, 20)"
           },
           "--kl-invert-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "rgb(255, 255, 255)"
+            "resolvedValue": "rgb(246, 246, 242)"
           },
           "--kl-font-sans": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-display": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
           },
           "--kl-font-mono": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
           },
           "--kl-radius-card": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "14px"
+            "resolvedValue": "22px"
           },
           "--kl-radius-pill": {
             "declared": true,
@@ -2150,19 +2093,19 @@
           "chapters": {}
         },
         {
-          "scrollY": 2,
+          "scrollY": 458,
           "chapters": {}
         },
         {
-          "scrollY": 4,
+          "scrollY": 915,
           "chapters": {}
         },
         {
-          "scrollY": 6,
+          "scrollY": 1373,
           "chapters": {}
         },
         {
-          "scrollY": 8,
+          "scrollY": 1830,
           "chapters": {}
         }
       ],
@@ -2180,160 +2123,160 @@
       "contextLostFallbackMs": null,
       "contextLostFallbackVisible": false,
       "reducedMotionZeroed": true,
-      "telemetryP95FrameMs": 16.800000000000182
+      "telemetryP95FrameMs": 16.8
     },
     "kitProbes": [],
     "visualComposition": [
       {
         "viewport": "1440x900",
         "viewportHeight": 900,
-        "docHeight": 908,
-        "headerHeight": 58,
-        "headerRatio": 0.06444444444444444,
-        "firstFoldDocRatio": 1.008888888888889,
+        "docHeight": 2730,
+        "headerHeight": 86,
+        "headerRatio": 0.09555555555555556,
+        "firstFoldDocRatio": 3.033333333333333,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 1569,
-        "headerHeight": 101,
-        "headerRatio": 0.0986328125,
-        "firstFoldDocRatio": 1.5322265625,
+        "docHeight": 3582,
+        "headerHeight": 120,
+        "headerRatio": 0.1171875,
+        "firstFoldDocRatio": 3.498046875,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 2281,
-        "headerHeight": 182.59375,
-        "headerRatio": 0.21634330568720378,
-        "firstFoldDocRatio": 2.7026066350710902,
+        "docHeight": 4877,
+        "headerHeight": 157,
+        "headerRatio": 0.18601895734597157,
+        "firstFoldDocRatio": 5.778436018957346,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 140,
-      "minObservedRatio": 5.543494149385777,
+      "checkedNodes": 55,
+      "minObservedRatio": 5.009327722351928,
       "violations": []
     },
     "lockedGeometry": [
       {
         "viewport": "1440x900",
         "docWidth": 1440,
-        "docHeight": 908,
+        "docHeight": 2730,
         "lockedNodes": [
           {
             "euId": "eu_L1_kl_clockbar",
             "rect": {
-              "x": 16,
-              "y": 70,
-              "width": 1408,
-              "height": 59
+              "x": 357.3,
+              "y": 24,
+              "width": 922.7,
+              "height": 37
             },
-            "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L1_kl_catalog",
             "rect": {
-              "x": 16,
-              "y": 141,
-              "width": 1408,
-              "height": 702.25
+              "x": 160,
+              "y": 86,
+              "width": 1120,
+              "height": 2644.39
             },
-            "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
-            "hitTestable": true
-          }
-        ],
-        "scrollAnchors": [],
-        "proxies": [],
-        "sentinelDigest": "sha256:ecbea85869a8e66bc17ddd413c39147c1518f4fdb7bf98c2d66ef26a6da5efaa"
-      },
-      {
-        "viewport": "768x1024",
-        "docWidth": 768,
-        "docHeight": 1569,
-        "lockedNodes": [
-          {
-            "euId": "eu_L1_kl_clockbar",
-            "rect": {
-              "x": 16,
-              "y": 113,
-              "width": 736,
-              "height": 101.72
-            },
-            "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          },
-          {
-            "euId": "eu_L1_kl_catalog",
-            "rect": {
-              "x": 16,
-              "y": 226.72,
-              "width": 736,
-              "height": 1277.5
-            },
-            "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
-            "hitTestable": true
-          }
-        ],
-        "scrollAnchors": [],
-        "proxies": [],
-        "sentinelDigest": "sha256:22ad69711046dd874d6a3616da611319007607d417145e06b9d19c0f38e51daa"
-      },
-      {
-        "viewport": "390x844",
-        "docWidth": 390,
-        "docHeight": 2281,
-        "lockedNodes": [
-          {
-            "euId": "eu_L1_kl_clockbar",
-            "rect": {
-              "x": 10,
-              "y": 194.59,
-              "width": 370,
-              "height": 164.84
-            },
-            "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
-            "hitTestable": true
-          },
-          {
-            "euId": "eu_L1_kl_catalog",
-            "rect": {
-              "x": 10,
-              "y": 371.44,
-              "width": 370,
-              "height": 1822.75
-            },
-            "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
             "hitTestable": false
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:e0c33cef92571e349a6f137af26e2f8b0c0ebd87144ba9b14db76846db89d4ac"
+        "sentinelDigest": "sha256:7b18cff665e98dfa218c27a96cd8a12593352e7ba17f81ffd3ad3b9c588f37cd"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 3582,
+        "lockedNodes": [
+          {
+            "euId": "eu_L1_kl_clockbar",
+            "rect": {
+              "x": 30.72,
+              "y": 16,
+              "width": 706.55,
+              "height": 87
+            },
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+            "hitTestable": false
+          },
+          {
+            "euId": "eu_L1_kl_catalog",
+            "rect": {
+              "x": 30.72,
+              "y": 120,
+              "width": 706.55,
+              "height": 3461.59
+            },
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:106d207a55b0bad6359f0d727bc41b340b1a0cb323ce85db741f5a5317974a49"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 4877,
+        "lockedNodes": [
+          {
+            "euId": "eu_L1_kl_clockbar",
+            "rect": {
+              "x": 16,
+              "y": 16,
+              "width": 358,
+              "height": 124
+            },
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L1_kl_catalog",
+            "rect": {
+              "x": 16,
+              "y": 157,
+              "width": 358,
+              "height": 4719.75
+            },
+            "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:ca800de23f9f28afe723f64ac09573ab3feb58814afc488cb735feb101d1928f"
       }
     ],
-    "observationHash": "sha256:6dba68d46c7c199389805d1dac69fd73569de68bf0de33c078ecb0b5506a8d72",
+    "observationHash": "sha256:a7d2362889432a1f1958f1b1f0ab2b060638d5da600786c9f05cbe80b1c55ce5",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:060dbffe05d137aca019240ef8eaf69f5dbd771d59d83e90e9f790fdd4c61934",
-      "signature": "pUeYVtxHJMcIX80TviiXEuz_IE4w22l8qy57JLa7m982muhqrMi1GXUcndtZkKv7LcS322biza64a15NJjHeAA",
-      "signedAt": "2026-12-02T12:00:15.632Z"
+      "payloadHash": "sha256:3ec69e5e39d5cacade9ee2287e0b766f49a5d57279edf152624f00969f19c102",
+      "signature": "uvd3jHGAmlOvOLc3YF_j04n2qPBSR9gzpVIemHrrkjPcd44FRnv-OnUPAhwB3m_G70XGGeYUiO5_I1Q6hIYPCQ",
+      "signedAt": "2026-12-03T06:58:22.979Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T12:00:15.632Z",
+    "issuedAt": "2026-12-03T06:58:22.979Z",
     "projectId": "flagship-kinetic-loaders-18",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:1ca3bce805559826bb7417502be015cadb4300685c052227794d09b42766df97",
-    "artifactHash": "sha256:11bef1b966b8ee2e4a205d43a8999f140f420d37982c837073a7cd5048e03335",
+    "contractHash": "sha256:a5d0a09b0deb35a02b40266edcbd66b68e0a1ccb6ac5ace1f820eda7bf2a8cb5",
+    "artifactHash": "sha256:f32d897ffd4410953d49dc729d072942c262e693b813b6855afe59dd0601f224",
     "ruleSetRev": "sha256:e58ab99e1a4301894cf5d41b0b4b5cba243ae83fcf32783275f7460a23be1f35",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2400,7 +2343,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:0f6241ed34dfcf76a0a8c32e7bf3a24289311b1c91ae46f6e76ab662a3696a12",
+        "metric": "sha256:87ef41fd4096575ec9b4f9c4b45df8e190af47ec9d684191fc654b9fb4c418f1",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -2501,7 +2444,7 @@
         "name": "Responsive narrative visibility",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "overflow_px=0, min_visible_text_nodes=143, occluded_eus=0",
+        "metric": "overflow_px=0, min_visible_text_nodes=57, occluded_eus=0",
         "detail": "Narrative text must be visible and unobstructed, with no horizontal overflow at any breakpoint.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2516,7 +2459,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.06444444444444444/0.25, doc_ratio=1.008888888888889/25",
+        "metric": "header_ratio=0.09555555555555556/0.25, doc_ratio=3.033333333333333/25",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2532,7 +2475,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 140 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 55 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -2558,19 +2501,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:75353931708b32a5910826bcf0b68bd8e6c8ddfa19b8b9f7dccb9718c101a40c",
+    "visualContractHash": "sha256:80ef50b26222bc50a8b6d3a5f4237d8aae774995b5c71962598cf7320c0fd0a9",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:6dba68d46c7c199389805d1dac69fd73569de68bf0de33c078ecb0b5506a8d72",
+    "observationHash": "sha256:a7d2362889432a1f1958f1b1f0ab2b060638d5da600786c9f05cbe80b1c55ce5",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:060dbffe05d137aca019240ef8eaf69f5dbd771d59d83e90e9f790fdd4c61934",
-      "signature": "pUeYVtxHJMcIX80TviiXEuz_IE4w22l8qy57JLa7m982muhqrMi1GXUcndtZkKv7LcS322biza64a15NJjHeAA",
-      "signedAt": "2026-12-02T12:00:15.632Z"
+      "payloadHash": "sha256:3ec69e5e39d5cacade9ee2287e0b766f49a5d57279edf152624f00969f19c102",
+      "signature": "uvd3jHGAmlOvOLc3YF_j04n2qPBSR9gzpVIemHrrkjPcd44FRnv-OnUPAhwB3m_G70XGGeYUiO5_I1Q6hIYPCQ",
+      "signedAt": "2026-12-03T06:58:22.979Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -2581,23 +2524,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:87cbd6b1db13f1ebb05cde3467b43429cbf7f9af7df5ae977ea51616c6631f17",
+    "witnessId": "sha256:7ebb8a8bbd5c58d5e81dd371a543e970449c7cda23302064a8421c30aa96f6c3",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:87cbd6b1db13f1ebb05cde3467b43429cbf7f9af7df5ae977ea51616c6631f17",
-      "signature": "vfM5RdLc_kz8tTdL9oRymPgIz7PkrndHHUJLTkYkgZMYidU8hcjowe7qGSZPf77i8Via3cLI32meM6hBOgU_Cg",
-      "signedAt": "2026-12-02T12:00:21.594Z"
+      "payloadHash": "sha256:7ebb8a8bbd5c58d5e81dd371a543e970449c7cda23302064a8421c30aa96f6c3",
+      "signature": "PiATWzpHRGD45LzErKd8bx0_zcQ7n0Ibh34U0aVA98uhsbhsJWmv_g3h2u6f6NrA5rFJsSJFqDEkLG0qsq2hAA",
+      "signedAt": "2026-12-03T06:58:28.646Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:5d5b9d03e2758469b5cb4ec5e3614da2f695c4c1eef69fb28407caddaf41042c",
+    "artifactHash": "sha256:f6c627bd6c3a25860f6cbc3b2873c36cbc3021d5bc017dd6cb37e8df6944c834",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "flagship-kinetic-loaders-18/59422166-15e0-4ec1-994c-126d9fe57791@sha256:75353931708b32a5910826bcf0b68bd8e6c8ddfa19b8b9f7dccb9718c101a40c",
-      "observedAt": "2026-12-02T12:00:23.604Z",
-      "contractHash": "sha256:1ca3bce805559826bb7417502be015cadb4300685c052227794d09b42766df97",
-      "artifactHash": "sha256:5d5b9d03e2758469b5cb4ec5e3614da2f695c4c1eef69fb28407caddaf41042c",
+      "observationId": "flagship-kinetic-loaders-18/268f7c1a-dea7-4ea2-aa5d-d3d1bab447db@sha256:80ef50b26222bc50a8b6d3a5f4237d8aae774995b5c71962598cf7320c0fd0a9",
+      "observedAt": "2026-12-03T06:58:30.632Z",
+      "contractHash": "sha256:a5d0a09b0deb35a02b40266edcbd66b68e0a1ccb6ac5ace1f820eda7bf2a8cb5",
+      "artifactHash": "sha256:f6c627bd6c3a25860f6cbc3b2873c36cbc3021d5bc017dd6cb37e8df6944c834",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -2632,9 +2575,6 @@
           "eu_L1_kl_inspector",
           "eu_L2_kl_brand",
           "eu_L2_kl_category_filter",
-          "eu_L2_kl_group_dynamics",
-          "eu_L2_kl_group_mechanics",
-          "eu_L2_kl_group_signals",
           "eu_L2_kl_layout_tabs",
           "eu_L2_kl_speed_control",
           "eu_L2_kl_still_toggle",
@@ -2653,64 +2593,64 @@
             "eu_L0_kl_gallery",
             "eu_L1_kl_header",
             "eu_L2_kl_brand",
-            "eu_L2_kl_layout_tabs",
-            "eu_L2_kl_theme_btn",
             "eu_L1_kl_clockbar",
             "eu_L2_kl_category_filter",
+            "eu_L1_kl_footer",
             "eu_L2_kl_speed_control",
-            "eu_L2_kl_still_toggle",
+            "eu_L2_kl_theme_btn",
             "eu_L1_kl_catalog",
+            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_group_mechanics",
             "eu_L2_kl_group_dynamics",
             "eu_L2_kl_group_signals",
-            "eu_L1_kl_footer",
-            "eu_L1_kl_inspector"
+            "eu_L1_kl_inspector",
+            "eu_L2_kl_still_toggle"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 143,
-          "interactiveControlCount": 35,
+          "textNodeCount": 57,
+          "interactiveControlCount": 26,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--kl-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(245, 244, 240)"
+              "resolvedValue": "rgb(234, 234, 229)"
             },
             "--kl-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(234, 232, 224)"
+              "resolvedValue": "rgb(255, 255, 255)"
             },
             "--kl-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(212, 209, 199)"
+              "resolvedValue": "rgb(223, 223, 216)"
             },
             "--kl-track": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(197, 194, 183)"
+              "resolvedValue": "rgb(216, 216, 209)"
             },
             "--kl-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(78, 82, 90)"
+              "resolvedValue": "rgb(99, 99, 93)"
             },
             "--kl-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(196, 52, 29)"
+              "resolvedValue": "rgb(255, 79, 23)"
             },
             "--kl-accent-text": {
               "declared": true,
@@ -2720,37 +2660,37 @@
             "--kl-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(22, 9, 0)"
             },
             "--kl-invert-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-invert-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-font-sans": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+              "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
             },
             "--kl-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "14px"
+              "resolvedValue": "22px"
             },
             "--kl-radius-pill": {
               "declared": true,
@@ -2774,64 +2714,64 @@
             "eu_L0_kl_gallery",
             "eu_L1_kl_header",
             "eu_L2_kl_brand",
-            "eu_L2_kl_layout_tabs",
-            "eu_L2_kl_theme_btn",
             "eu_L1_kl_clockbar",
             "eu_L2_kl_category_filter",
+            "eu_L1_kl_footer",
             "eu_L2_kl_speed_control",
-            "eu_L2_kl_still_toggle",
+            "eu_L2_kl_theme_btn",
             "eu_L1_kl_catalog",
+            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_group_mechanics",
             "eu_L2_kl_group_dynamics",
             "eu_L2_kl_group_signals",
-            "eu_L1_kl_footer",
-            "eu_L1_kl_inspector"
+            "eu_L1_kl_inspector",
+            "eu_L2_kl_still_toggle"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 143,
-          "interactiveControlCount": 35,
+          "textNodeCount": 57,
+          "interactiveControlCount": 26,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--kl-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(245, 244, 240)"
+              "resolvedValue": "rgb(234, 234, 229)"
             },
             "--kl-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(234, 232, 224)"
+              "resolvedValue": "rgb(255, 255, 255)"
             },
             "--kl-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(212, 209, 199)"
+              "resolvedValue": "rgb(223, 223, 216)"
             },
             "--kl-track": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(197, 194, 183)"
+              "resolvedValue": "rgb(216, 216, 209)"
             },
             "--kl-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(78, 82, 90)"
+              "resolvedValue": "rgb(99, 99, 93)"
             },
             "--kl-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(196, 52, 29)"
+              "resolvedValue": "rgb(255, 79, 23)"
             },
             "--kl-accent-text": {
               "declared": true,
@@ -2841,37 +2781,37 @@
             "--kl-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(22, 9, 0)"
             },
             "--kl-invert-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-invert-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-font-sans": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+              "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
             },
             "--kl-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "14px"
+              "resolvedValue": "22px"
             },
             "--kl-radius-pill": {
               "declared": true,
@@ -2895,64 +2835,64 @@
             "eu_L0_kl_gallery",
             "eu_L1_kl_header",
             "eu_L2_kl_brand",
-            "eu_L2_kl_layout_tabs",
-            "eu_L2_kl_theme_btn",
             "eu_L1_kl_clockbar",
             "eu_L2_kl_category_filter",
+            "eu_L1_kl_footer",
             "eu_L2_kl_speed_control",
-            "eu_L2_kl_still_toggle",
+            "eu_L2_kl_theme_btn",
             "eu_L1_kl_catalog",
+            "eu_L2_kl_layout_tabs",
             "eu_L2_kl_group_mechanics",
             "eu_L2_kl_group_dynamics",
             "eu_L2_kl_group_signals",
-            "eu_L1_kl_footer",
-            "eu_L1_kl_inspector"
+            "eu_L1_kl_inspector",
+            "eu_L2_kl_still_toggle"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 143,
-          "interactiveControlCount": 35,
+          "textNodeCount": 57,
+          "interactiveControlCount": 26,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
           "computedTokens": {
             "--kl-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(245, 244, 240)"
+              "resolvedValue": "rgb(234, 234, 229)"
             },
             "--kl-surface": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-surface-elev": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(234, 232, 224)"
+              "resolvedValue": "rgb(255, 255, 255)"
             },
             "--kl-border": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(212, 209, 199)"
+              "resolvedValue": "rgb(223, 223, 216)"
             },
             "--kl-track": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(197, 194, 183)"
+              "resolvedValue": "rgb(216, 216, 209)"
             },
             "--kl-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(78, 82, 90)"
+              "resolvedValue": "rgb(99, 99, 93)"
             },
             "--kl-accent": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(196, 52, 29)"
+              "resolvedValue": "rgb(255, 79, 23)"
             },
             "--kl-accent-text": {
               "declared": true,
@@ -2962,37 +2902,37 @@
             "--kl-accent-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(22, 9, 0)"
             },
             "--kl-invert-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(20, 21, 23)"
+              "resolvedValue": "rgb(20, 20, 20)"
             },
             "--kl-invert-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "rgb(255, 255, 255)"
+              "resolvedValue": "rgb(246, 246, 242)"
             },
             "--kl-font-sans": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-display": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+              "resolvedValue": "\"Noto Sans SC\", system-ui, sans-serif"
             },
             "--kl-font-mono": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+              "resolvedValue": "\"Noto Sans SC\", ui-monospace, monospace"
             },
             "--kl-radius-card": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "14px"
+              "resolvedValue": "22px"
             },
             "--kl-radius-pill": {
               "declared": true,
@@ -3083,19 +3023,19 @@
             "chapters": {}
           },
           {
-            "scrollY": 2,
+            "scrollY": 458,
             "chapters": {}
           },
           {
-            "scrollY": 4,
+            "scrollY": 915,
             "chapters": {}
           },
           {
-            "scrollY": 6,
+            "scrollY": 1373,
             "chapters": {}
           },
           {
-            "scrollY": 8,
+            "scrollY": 1830,
             "chapters": {}
           }
         ],
@@ -3113,160 +3053,160 @@
         "contextLostFallbackMs": null,
         "contextLostFallbackVisible": false,
         "reducedMotionZeroed": true,
-        "telemetryP95FrameMs": 16.80000000000001
+        "telemetryP95FrameMs": 16.799999999999955
       },
       "kitProbes": [],
       "visualComposition": [
         {
           "viewport": "1440x900",
           "viewportHeight": 900,
-          "docHeight": 908,
-          "headerHeight": 58,
-          "headerRatio": 0.06444444444444444,
-          "firstFoldDocRatio": 1.008888888888889,
+          "docHeight": 2730,
+          "headerHeight": 86,
+          "headerRatio": 0.09555555555555556,
+          "firstFoldDocRatio": 3.033333333333333,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 1545,
-          "headerHeight": 101,
-          "headerRatio": 0.0986328125,
-          "firstFoldDocRatio": 1.5087890625,
+          "docHeight": 3582,
+          "headerHeight": 120,
+          "headerRatio": 0.1171875,
+          "firstFoldDocRatio": 3.498046875,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 2281,
-          "headerHeight": 182.59375,
-          "headerRatio": 0.21634330568720378,
-          "firstFoldDocRatio": 2.7026066350710902,
+          "docHeight": 4877,
+          "headerHeight": 157,
+          "headerRatio": 0.18601895734597157,
+          "firstFoldDocRatio": 5.778436018957346,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 140,
-        "minObservedRatio": 5.543494149385777,
+        "checkedNodes": 55,
+        "minObservedRatio": 5.009327722351928,
         "violations": []
       },
       "lockedGeometry": [
         {
           "viewport": "1440x900",
           "docWidth": 1440,
-          "docHeight": 908,
+          "docHeight": 2730,
           "lockedNodes": [
             {
               "euId": "eu_L1_kl_clockbar",
               "rect": {
-                "x": 16,
-                "y": 70,
-                "width": 1408,
-                "height": 59
+                "x": 357.3,
+                "y": 24,
+                "width": 922.7,
+                "height": 37
               },
-              "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L1_kl_catalog",
               "rect": {
-                "x": 16,
-                "y": 141,
-                "width": 1408,
-                "height": 702.25
+                "x": 160,
+                "y": 86,
+                "width": 1120,
+                "height": 2644.39
               },
-              "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
-              "hitTestable": true
-            }
-          ],
-          "scrollAnchors": [],
-          "proxies": [],
-          "sentinelDigest": "sha256:ecbea85869a8e66bc17ddd413c39147c1518f4fdb7bf98c2d66ef26a6da5efaa"
-        },
-        {
-          "viewport": "768x1024",
-          "docWidth": 768,
-          "docHeight": 1545,
-          "lockedNodes": [
-            {
-              "euId": "eu_L1_kl_clockbar",
-              "rect": {
-                "x": 16,
-                "y": 113,
-                "width": 736,
-                "height": 101.72
-              },
-              "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            },
-            {
-              "euId": "eu_L1_kl_catalog",
-              "rect": {
-                "x": 16,
-                "y": 226.72,
-                "width": 736,
-                "height": 1253.75
-              },
-              "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
-              "hitTestable": true
-            }
-          ],
-          "scrollAnchors": [],
-          "proxies": [],
-          "sentinelDigest": "sha256:fc013a2ab260424bfb32526eb25a5027762fa99b6bc49a59ecbd8d33775f19ab"
-        },
-        {
-          "viewport": "390x844",
-          "docWidth": 390,
-          "docHeight": 2281,
-          "lockedNodes": [
-            {
-              "euId": "eu_L1_kl_clockbar",
-              "rect": {
-                "x": 10,
-                "y": 194.59,
-                "width": 370,
-                "height": 164.84
-              },
-              "styleSignature": "rgb(20, 21, 23)|rgb(255, 255, 255)|13px|18.85px|400|flex|visible|1|auto",
-              "hitTestable": true
-            },
-            {
-              "euId": "eu_L1_kl_catalog",
-              "rect": {
-                "x": 10,
-                "y": 371.44,
-                "width": 370,
-                "height": 1822.75
-              },
-              "styleSignature": "rgb(20, 21, 23)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
               "hitTestable": false
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:e0c33cef92571e349a6f137af26e2f8b0c0ebd87144ba9b14db76846db89d4ac"
+          "sentinelDigest": "sha256:7b18cff665e98dfa218c27a96cd8a12593352e7ba17f81ffd3ad3b9c588f37cd"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 3582,
+          "lockedNodes": [
+            {
+              "euId": "eu_L1_kl_clockbar",
+              "rect": {
+                "x": 30.72,
+                "y": 16,
+                "width": 706.55,
+                "height": 87
+              },
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+              "hitTestable": false
+            },
+            {
+              "euId": "eu_L1_kl_catalog",
+              "rect": {
+                "x": 30.72,
+                "y": 120,
+                "width": 706.55,
+                "height": 3461.59
+              },
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:106d207a55b0bad6359f0d727bc41b340b1a0cb323ce85db741f5a5317974a49"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 4877,
+          "lockedNodes": [
+            {
+              "euId": "eu_L1_kl_clockbar",
+              "rect": {
+                "x": 16,
+                "y": 16,
+                "width": 358,
+                "height": 124
+              },
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L1_kl_catalog",
+              "rect": {
+                "x": 16,
+                "y": 157,
+                "width": 358,
+                "height": 4719.75
+              },
+              "styleSignature": "rgb(20, 20, 20)|rgba(0, 0, 0, 0)|13px|18.85px|400|block|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:ca800de23f9f28afe723f64ac09573ab3feb58814afc488cb735feb101d1928f"
         }
       ],
-      "observationHash": "sha256:2cc78adc745b9795e0cf6e6315add0a68d3b81833d16b579fe5ecb372833d63a",
+      "observationHash": "sha256:0f3b57094bb80dc70f936fbf125e154104466e5f9fc053f28ec6ec6a85c9ef84",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:ef96934da590779ef940dcb8afff951d992ccbcf02232d858de86b27e40bc3ab",
-        "signature": "cjYpZ8hTL6XU3ATbTqhkudpwIPV7vJACy8gnCZZ6VdGUDy0SkuRD-ngiQVu7EQiSwFNw8OsfQtA05zMZ9TpgDw",
-        "signedAt": "2026-12-02T12:00:23.604Z"
+        "payloadHash": "sha256:ee007da7532335451bca2460cefa53a16f4390e0834307e9043fce649fef3367",
+        "signature": "lz9IDZEHuwRR8kkTUjXqK5azWSqI6UpUuAGD6b6DQ_pV7cOoJ4dR9xaM9bIhaQeiuM070tAmtSY20XXRDoUFDw",
+        "signedAt": "2026-12-03T06:58:30.632Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T12:00:23.604Z",
+      "issuedAt": "2026-12-03T06:58:30.632Z",
       "projectId": "flagship-kinetic-loaders-18",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:1ca3bce805559826bb7417502be015cadb4300685c052227794d09b42766df97",
-      "artifactHash": "sha256:5d5b9d03e2758469b5cb4ec5e3614da2f695c4c1eef69fb28407caddaf41042c",
+      "contractHash": "sha256:a5d0a09b0deb35a02b40266edcbd66b68e0a1ccb6ac5ace1f820eda7bf2a8cb5",
+      "artifactHash": "sha256:f6c627bd6c3a25860f6cbc3b2873c36cbc3021d5bc017dd6cb37e8df6944c834",
       "ruleSetRev": "sha256:e58ab99e1a4301894cf5d41b0b4b5cba243ae83fcf32783275f7460a23be1f35",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3333,7 +3273,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:0f6241ed34dfcf76a0a8c32e7bf3a24289311b1c91ae46f6e76ab662a3696a12",
+          "metric": "sha256:87ef41fd4096575ec9b4f9c4b45df8e190af47ec9d684191fc654b9fb4c418f1",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -3434,7 +3374,7 @@
           "name": "Responsive narrative visibility",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "overflow_px=0, min_visible_text_nodes=143, occluded_eus=0",
+          "metric": "overflow_px=0, min_visible_text_nodes=57, occluded_eus=0",
           "detail": "Narrative text must be visible and unobstructed, with no horizontal overflow at any breakpoint.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3449,7 +3389,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.06444444444444444/0.25, doc_ratio=1.008888888888889/25",
+          "metric": "header_ratio=0.09555555555555556/0.25, doc_ratio=3.033333333333333/25",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3465,7 +3405,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 140 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 55 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -3491,19 +3431,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:75353931708b32a5910826bcf0b68bd8e6c8ddfa19b8b9f7dccb9718c101a40c",
+      "visualContractHash": "sha256:80ef50b26222bc50a8b6d3a5f4237d8aae774995b5c71962598cf7320c0fd0a9",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:2cc78adc745b9795e0cf6e6315add0a68d3b81833d16b579fe5ecb372833d63a",
+      "observationHash": "sha256:0f3b57094bb80dc70f936fbf125e154104466e5f9fc053f28ec6ec6a85c9ef84",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:ef96934da590779ef940dcb8afff951d992ccbcf02232d858de86b27e40bc3ab",
-        "signature": "cjYpZ8hTL6XU3ATbTqhkudpwIPV7vJACy8gnCZZ6VdGUDy0SkuRD-ngiQVu7EQiSwFNw8OsfQtA05zMZ9TpgDw",
-        "signedAt": "2026-12-02T12:00:23.604Z"
+        "payloadHash": "sha256:ee007da7532335451bca2460cefa53a16f4390e0834307e9043fce649fef3367",
+        "signature": "lz9IDZEHuwRR8kkTUjXqK5azWSqI6UpUuAGD6b6DQ_pV7cOoJ4dR9xaM9bIhaQeiuM070tAmtSY20XXRDoUFDw",
+        "signedAt": "2026-12-03T06:58:30.632Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -3514,13 +3454,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:3473d3392384f5b2f603ff82548531a48105c72ef3555d293c866b6062bc139b",
+      "witnessId": "sha256:2fdca87e0edf16be461ecb0369e00101e9a75b4ea33ed6e94d1700d7dab768a0",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:3473d3392384f5b2f603ff82548531a48105c72ef3555d293c866b6062bc139b",
-        "signature": "5sieodz6QByYSB7v2H2-bOfqaRGEYQpSNxIewc-S6bJoUizkLIjO9tAfYsxzJRO2KazlbTL8LlIotropyBQnBQ",
-        "signedAt": "2026-12-02T12:00:29.443Z"
+        "payloadHash": "sha256:2fdca87e0edf16be461ecb0369e00101e9a75b4ea33ed6e94d1700d7dab768a0",
+        "signature": "ProuyFRfAjOnOrz_o9JxNwEVguAD1U3TLcFq-YMBeD3RpNp2-4bqrJ42upUP1HxeEdRx5Q75U7tuko7f8-bdBQ",
+        "signedAt": "2026-12-03T06:58:36.089Z"
       }
     }
   }

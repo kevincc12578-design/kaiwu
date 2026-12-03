@@ -26,12 +26,12 @@ export const HAVEN_PALETTES: Readonly<Record<HavenPaletteId, HavenPalette>> = {
   'glacier-glass': {
     label: 'Glacier Glass',
     dark: {
-      '--hv-room-from': '#4E4C4A', '--hv-room-to': '#6D6A64',
-      '--hv-glass-window': 'rgba(30,29,28,0.88)', '--hv-glass-card': 'rgba(42,41,40,0.84)',
-      '--hv-border': '#FFFFFF38', '--hv-ink': '#F7F8FC', '--hv-muted': '#C9D0DA',
-      '--hv-accent': '#60A5FA', '--hv-accent-ink': '#081326',
-      '--hv-dock-bg': 'rgba(47,47,49,0.86)', '--hv-dock-border': '#C3D7F64D',
-      '--hv-dock-active-bg': '#43566B',
+      '--hv-room-from': '#64615C', '--hv-room-to': '#595651',
+      '--hv-glass-window': 'rgba(42,40,38,0.79)', '--hv-glass-card': 'rgba(53,51,49,0.63)',
+      '--hv-border': '#FFFFFF38', '--hv-ink': '#F7F8FC', '--hv-muted': '#E7E5E3',
+      '--hv-accent': '#3B82F6', '--hv-accent-ink': '#081326',
+      '--hv-dock-bg': 'rgba(255,255,255,0.08)', '--hv-dock-border': '#FFFFFF33',
+      '--hv-dock-active-bg': '#C1DCFF25',
     },
     light: {
       '--hv-room-from': '#B4BFCB', '--hv-room-to': '#D8D6CE',
@@ -78,14 +78,14 @@ export const HAVEN_PALETTES: Readonly<Record<HavenPaletteId, HavenPalette>> = {
 };
 
 const defaultPalette = HAVEN_PALETTES['glacier-glass'];
-const dark = { ...defaultPalette.dark, '--hv-positive': '#8BE7BD', '--hv-danger': '#FFB4BA' } as const;
+const dark = { ...defaultPalette.dark, '--hv-positive': '#7AF1AC', '--hv-danger': '#FFB4BA' } as const;
 const light = { ...defaultPalette.light, '--hv-positive': '#196349', '--hv-danger': '#9A2342' } as const;
 
 export const HAVEN_STATIC_TOKENS = {
   '--hv-dock-backplate-bg': 'radial-gradient(ellipse at 50% 0%, #DCEEFF72, #72B7FF26 65%, transparent)',
   '--hv-dock-w': '68px',
   '--hv-font-sans': '"Segoe UI Variable", Inter, system-ui, sans-serif',
-  '--hv-radius': '20px',
+  '--hv-radius': '22px',
   '--hv-gap': '14px',
   '--hv-ease': 'cubic-bezier(0.18, 0.82, 0.24, 1)',
 } as const;
@@ -111,7 +111,7 @@ const themeConfig: ThemeConfig<HavenPaletteId> = {
     selector: `html[data-theme="light"][data-palette="${id}"]`,
     tokens: HAVEN_PALETTES[id].light,
   })),
-  transitionDurationMs: 260,
+  transitionDurationMs: 200,
   transitionEasing: 'var(--hv-ease)',
 };
 

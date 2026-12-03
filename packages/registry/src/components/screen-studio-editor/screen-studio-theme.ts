@@ -2,6 +2,7 @@ import { buildThemeCss, type ThemeConfig } from '@kaiwu/theme-engine';
 
 export const SCREEN_STUDIO_PALETTE_ORDER = ['violet-cinema', 'teal-broadcast', 'studio-daylight'] as const;
 export const SCREEN_STUDIO_LAYOUTS = ['studio', 'timeline', 'compact'] as const;
+export const SCREEN_STUDIO_TRANSITION_MS = 192;
 export type ScreenStudioPalette = typeof SCREEN_STUDIO_PALETTE_ORDER[number];
 export type ScreenStudioLayout = typeof SCREEN_STUDIO_LAYOUTS[number];
 
@@ -24,17 +25,17 @@ export const SCREEN_STUDIO_PALETTES = {
       '--ss-secondary': '#224f87',
     },
     dark: {
-      '--ss-bg': '#111016',
-      '--ss-surface': '#1d1b25',
-      '--ss-raised': '#292534',
-      '--ss-inset': '#15131b',
-      '--ss-line': '#40394e',
-      '--ss-ink': '#f6f3ff',
-      '--ss-muted': '#c7c0d8',
-      '--ss-primary': '#6d28d9',
+      '--ss-bg': '#0e0b1a',
+      '--ss-surface': '#19152b',
+      '--ss-raised': '#201a33',
+      '--ss-inset': '#120f21',
+      '--ss-line': 'rgba(245, 243, 255, 0.12)',
+      '--ss-ink': '#f5f3ff',
+      '--ss-muted': '#a69ec8',
+      '--ss-primary': '#8b5cf6',
       '--ss-on-primary': '#ffffff',
-      '--ss-accent': '#d0b0ff',
-      '--ss-positive': '#83e7ca',
+      '--ss-accent': '#ddd6fe',
+      '--ss-positive': '#5eead4',
       '--ss-warning': '#f0c793',
       '--ss-secondary': '#a5caff',
     },
@@ -112,13 +113,13 @@ const themeConfig: ThemeConfig<ScreenStudioPalette> = {
   defaultPalette: 'violet-cinema',
   colorProperties: [],
   staticTokens: {
-    '--ss-font-sans': '"Inter", "Segoe UI", system-ui, sans-serif',
-    '--ss-font-mono': '"Cascadia Mono", Consolas, ui-monospace, monospace',
+    '--ss-font-sans': '-apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif',
+    '--ss-font-mono': 'ui-monospace, monospace',
     '--ss-radius': '16px',
-    '--ss-gap': '16px',
-    '--ss-rail': '60px',
+    '--ss-gap': '14px',
+    '--ss-rail': '76px',
     '--ss-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
-    '--ss-duration': '220ms',
+    '--ss-duration': SCREEN_STUDIO_TRANSITION_MS + 'ms',
   },
   modes: { light: {}, dark: {} },
   paletteOrder: SCREEN_STUDIO_PALETTE_ORDER,

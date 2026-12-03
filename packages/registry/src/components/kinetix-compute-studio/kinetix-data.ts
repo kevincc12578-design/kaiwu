@@ -1,5 +1,5 @@
 export const STUDIO_TITLE = '算力中枢总览';
-export const CLUSTER_SUMMARY = '东亚推理集群 · 张江、前海、东京';
+export const CLUSTER_SUMMARY = '推理服务健康、GPU 效能与负载调度';
 
 export const ROUTE_GROUPS = [
   { id: 'monitor', label: '算力监测', routes: ['telemetry', 'pipelines', 'latency'] },
@@ -7,12 +7,12 @@ export const ROUTE_GROUPS = [
 ] as const;
 export type Route = (typeof ROUTE_GROUPS)[number]['routes'][number];
 export const ROUTES: Record<Route, { label: string; summary: string }> = {
-  telemetry: { label: '算力总览', summary: '全网推理遥测' },
+  telemetry: { label: '算力中枢总览', summary: '全网推理遥测' },
   pipelines: { label: '流水线编排', summary: '模型阶段、并发预算与调度状态' },
-  latency: { label: '延迟分析', summary: '区域首字延迟与异常采样' },
-  nodes: { label: '集群节点', summary: 'GPU 主机状态、显存与维护控制' },
-  logs: { label: '审计日志', summary: '配置变更、节点告警与限流记录' },
-  policy: { label: '配额策略', summary: '入口限流与模型路由熔断' },
+  latency: { label: '推理延迟分析', summary: '区域首字延迟与异常采样' },
+  nodes: { label: '集群节点矩阵', summary: 'GPU 主机状态、显存与维护控制' },
+  logs: { label: '实时审计日志', summary: '配置变更、节点告警与限流记录' },
+  policy: { label: '配额与安全策略', summary: '入口限流与模型路由熔断' },
 };
 export const isRoute = (value: unknown): value is Route => typeof value === 'string' && Object.hasOwn(ROUTES, value);
 export const LOADS = [
@@ -30,11 +30,11 @@ type Accelerator = (typeof ACCELERATORS)[number]['id'];
 export const WINDOWS = ['1H', '24H', '7D'] as const;
 export type WindowId = (typeof WINDOWS)[number];
 export const REGIONS = [
-  { id: 'zhangjiang', label: '张江', gpu: 'H200', code: 'SHA', share: 0.56, latency: -4,
+  { id: 'zhangjiang', label: '张江', railLabel: '华东 · 张江', topologyLabel: '张江主池', gpu: 'H200', code: 'SHA', share: 0.56, latency: -4,
     samples: [38, 39, 36, 39, 67, 47, 39, 39, 40, 38, 37, 40, 42], anomaly: '13:20 · 冷缓存集中回填', peak: 106 },
-  { id: 'qianhai', label: '前海', gpu: 'H100', code: 'SZX', share: 0.31, latency: 3,
+  { id: 'qianhai', label: '前海', railLabel: '华南 · 前海', topologyLabel: '前海推理池', gpu: 'H100', code: 'SZX', share: 0.31, latency: 3,
     samples: [43, 45, 41, 45, 44, 43, 46, 63, 53, 45, 46, 42, 44], anomaly: '13:35 · 视觉批次积压', peak: 94 },
-  { id: 'tokyo', label: '东京', gpu: 'L40S', code: 'NRT', share: 0.13, latency: 12,
+  { id: 'tokyo', label: '东京', railLabel: '东京 · 边缘', topologyLabel: '东京边缘', gpu: 'L40S', code: 'NRT', share: 0.13, latency: 12,
     samples: [48, 51, 47, 53, 54, 49, 48, 53, 52, 48, 71, 57, 53], anomaly: '13:50 · 边缘路由重试', peak: 112 },
 ] as const;
 export type RegionId = (typeof REGIONS)[number]['id'];

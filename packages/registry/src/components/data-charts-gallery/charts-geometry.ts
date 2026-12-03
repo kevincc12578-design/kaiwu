@@ -4,13 +4,17 @@ export type Point = readonly [number, number];
 export interface Mark { points: readonly Point[]; anchor: Point; opacity: number }
 export type Frame = readonly Mark[];
 export const VERTICES = CONTOUR_VERTICES;
-export const PLOT = { width: 720, height: 320, left: 42, top: 24, right: 684, bottom: 282 } as const;
+export const PLOT = { width: 720, height: 380, left: 58, top: 40, right: 686, bottom: 342 } as const;
 const width = PLOT.right - PLOT.left;
 const height = PLOT.bottom - PLOT.top;
 const step = width / HOURS.length;
-const cx = (PLOT.left + PLOT.right) / 2;
-const cy = (PLOT.top + PLOT.bottom) / 2;
+const cx = PLOT.width / 2;
+const cy = PLOT.height / 2;
 const tau = Math.PI * 2;
+const yByHour = HOURS.map(({ visitors }) => PLOT.bottom - height * visitors / 10000);
+const linePoints = yByHour.map((y, hour) => [PLOT.left + (hour + .5) * step, y] as const);
+export const LINE_PATH = linePoints.map(([x, y], i) => (i ? 'L' : 'M') + x + ' ' + y).join(' ');
+export const AREA_PATH = LINE_PATH + ` L${linePoints.at(-1)![0]} ${PLOT.bottom} L${linePoints[0]![0]} ${PLOT.bottom} Z`;
 
 /** Sample equal distances along a closed boundary, clockwise in screen coordinates. */
 export function sampleClosedContour(outline: readonly Point[]): Point[] {
@@ -37,18 +41,29 @@ const mixPoint = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0])
 function mark(outline: Point[], anchor: Point, opacity = 1): Mark {
   return { points: sampleClosedContour(outline), anchor, opacity };
 }
-function rect(x: number, y: number, w: number, h: number, anchor: Point = [x + w / 2, y + h / 2], opacity = 1) {
-  return mark([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], anchor, opacity);
+function roundedRect(x: number, y: number, w: number, h: number, radius: number, opacity = 1) {
+  const r = Math.min(radius, w / 2, h / 2);
+  const corners = [[x + w - r, y + r], [x + w - r, y + h - r], [x + r, y + h - r], [x + r, y + r]] as const;
+  const outline: Point[] = [[x + w / 2, y]];
+  corners.forEach(([cx, cy], corner) => {
+    for (let i = 0; i <= 6; i++) {
+      const a = (corner - 1 + i / 6) * Math.PI / 2;
+      outline.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  });
+  return mark(outline, [x + w / 2, y], opacity);
 }
 function circle(x: number, y: number, r: number) {
   return mark(Array.from({ length: VERTICES }, (_, i) =>
-    [x + Math.sin(i * tau / VERTICES) * r, y - Math.cos(i * tau / VERTICES) * r]), [x, y]);
+    [x + Math.sin(i * tau / VERTICES) * r, y - Math.cos(i * tau / VERTICES) * r]), [x, y - r]);
 }
-function polar(angle: number, radius: number): Point { return [cx + Math.sin(angle) * radius, cy - Math.cos(angle) * radius]; }
-function sector(start: number, end: number, inner: number, outer: number) {
+function polar(angle: number, radius: number, centerY: number): Point {
+  return [cx + Math.sin(angle) * radius, centerY - Math.cos(angle) * radius];
+}
+function sector(start: number, end: number, inner: number, outer: number, centerY: number) {
   const angles = Array.from({ length: 17 }, (_, i) => start + (end - start) * i / 16);
-  return mark([...angles.map(a => polar(a, outer)), ...angles.reverse().map(a => polar(a, inner))],
-    polar((start + end) / 2, (inner + outer) / 2));
+  return mark([...angles.map(a => polar(a, outer, centerY)), ...angles.reverse().map(a => polar(a, inner, centerY))],
+    polar((start + end) / 2, outer, centerY));
 }
 
 const bySize = [...HOURS].sort((a, b) => b.visitors - a.visitors || a.hour - b.hour);
@@ -95,21 +110,39 @@ function bubbles(): Mark[] {
 
 function treemap(): Mark[] {
   const result: Mark[] = [];
-  function divide(items: typeof bySize, total: number, x: number, y: number, w: number, h: number) {
-    if (items.length === 1) {
-      result[items[0]!.hour] = rect(x + 1, y + 1, w - 2, h - 2);
-      return;
+  let x: number = PLOT.left, y: number = PLOT.top;
+  let w = width, h = height, remaining = TOTAL, start = 0;
+  while (start < bySize.length) {
+    const vertical = w >= h;
+    const breadth = vertical ? w : h, length = vertical ? h : w;
+    let end = start, weight = 0, ratio = Infinity;
+    while (end < bySize.length) {
+      const sum = weight + bySize[end]!.visitors;
+      const size = breadth * sum / remaining;
+      const row = bySize.slice(start, end + 1);
+      const nextRatio = Math.max(...row.map((item) => {
+        const extent = length * item.visitors / sum;
+        return Math.max(size / extent, extent / size);
+      }));
+      if (end > start && nextRatio > ratio) break;
+      end++;
+      weight = sum;
+      ratio = nextRatio;
     }
-    let split = 1, weight = items[0]!.visitors;
-    while (split < items.length - 1 && Math.abs(weight + items[split]!.visitors - total / 2) < Math.abs(weight - total / 2)) {
-      weight += items[split++]!.visitors;
+    const size = breadth * weight / remaining;
+    let cursor = vertical ? y : x;
+    for (const item of bySize.slice(start, end)) {
+      const extent = length * item.visitors / weight;
+      result[item.hour] = vertical
+        ? roundedRect(x + 2, cursor + 2, size - 4, extent - 4, 8)
+        : roundedRect(cursor + 2, y + 2, extent - 4, size - 4, 8);
+      cursor += extent;
     }
-    const fraction = weight / total, wide = w >= h;
-    const dw = wide ? w * fraction : w, dh = wide ? h : h * fraction;
-    divide(items.slice(0, split), weight, x, y, dw, dh);
-    divide(items.slice(split), total - weight, wide ? x + dw : x, wide ? y : y + dh, wide ? w - dw : w, wide ? h : h - dh);
+    if (vertical) { x += size; w -= size; }
+    else { y += size; h -= size; }
+    start = end;
+    remaining -= weight;
   }
-  divide(bySize, TOTAL, PLOT.left, PLOT.top, width, height);
   return result;
 }
 
@@ -117,41 +150,36 @@ function makeFrame(key: ChartKey): Frame {
   if (key === 'bubbles') return bubbles();
   if (key === 'beeswarm') return beeswarm();
   if (key === 'treemap') return treemap();
-  const ys = HOURS.map(d => PLOT.bottom - height * d.visitors / 10000);
   let accumulated = 0;
   return HOURS.map(({ hour, visitors }) => {
-    const x = PLOT.left + (hour + 0.5) * step, y = ys[hour]!, fraction = visitors / 10000;
+    const [x, y] = linePoints[hour]!;
+    const fraction = visitors / 10000;
     const before = accumulated;
     accumulated += visitors;
     switch (key) {
-      case 'column': return rect(x - step * .32, y, step * .64, PLOT.bottom - y, [x, y]);
+      case 'column': return roundedRect(x - step * .31, y, step * .62, PLOT.bottom - y, step * .31);
       case 'line':
-      case 'area': {
-        const l = x - step / 2, r = x + step / 2;
-        const yl = ((ys[hour - 1] ?? y) + y) / 2, yr = ((ys[hour + 1] ?? y) + y) / 2;
-        const base: Point[] = key === 'line' ? [[r, yr + 5], [x, y + 5], [l, yl + 5]] : [[r, PLOT.bottom], [l, PLOT.bottom]];
-        return mark([[l, yl], [x, y], [r, yr], ...base], [x, y]);
-      }
+      case 'area': return circle(x, y, 5.6);
       case 'rose':
       case 'radial': {
-        const angle = (hour + .5) / 24 * tau, inner = key === 'rose' ? 20 : 41;
-        const half = tau / 48 * (key === 'rose' ? .94 : .43);
-        const outer = key === 'rose' ? Math.sqrt(inner ** 2 + fraction * (126 ** 2 - inner ** 2)) : inner + 85 * fraction;
-        return sector(angle - half, angle + half, inner, outer);
+        const angle = (hour + .5) / 24 * tau;
+        const half = key === 'rose' ? tau / 48 - .018 : .035;
+        const inner = key === 'rose' ? 26 : 29;
+        return sector(angle - half, angle + half, inner, Math.max(inner + 8, 26 + 122 * fraction), cy + 4);
       }
-      case 'donut': return sector(tau * before / TOTAL + .006, tau * accumulated / TOTAL - .006, 69, 124);
+      case 'donut': return sector(tau * before / TOTAL + .008, tau * accumulated / TOTAL - .008, 94, 142, cy);
       case 'heatmap': {
-        const w = width / 6, h = height / 4;
-        return rect(PLOT.left + hour % 6 * w + 2, PLOT.top + Math.floor(hour / 6) * h + 2, w - 4, h - 4,
-          undefined, .21 + fraction * .79);
+        const gap = 10, w = (width - gap * 5) / 6, h = (height - gap * 3) / 4;
+        return roundedRect(PLOT.left + hour % 6 * (w + gap), PLOT.top + Math.floor(hour / 6) * (h + gap), w, h, 10,
+          .36 + fraction / .94 * .64);
       }
       case 'ranked': {
         const rank = bySize.findIndex(d => d.hour === hour), h = height / 24;
-        return rect(PLOT.left, PLOT.top + (rank + .12) * h, fraction * width, h * .76);
+        return roundedRect(PLOT.left, PLOT.top + (rank + .16) * h, fraction * (width - 38), h * .68, h * .34);
       }
       case 'waterfall': {
         const top = PLOT.bottom - accumulated / 125000 * height;
-        return rect(x - step * .36, top, step * .72, visitors / 125000 * height, [x, top]);
+        return roundedRect(x - step * .29, top, step * .58, Math.max(5, visitors / 125000 * height), 3.5);
       }
     }
   });

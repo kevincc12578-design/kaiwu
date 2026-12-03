@@ -2,20 +2,21 @@ import { buildThemeCss } from '@kaiwu/theme-engine';
 
 export const POOLSUITE_LAYOUTS = ['desktop', 'deck', 'compact'] as const;
 export const POOLSUITE_PALETTE_ORDER = ['malibu-peach', 'tokyo-mint', 'platinum-nine'] as const;
+export const POOLSUITE_TRANSITION_MS = 192;
 export const POOLSUITE_PALETTES = {
   'malibu-peach': {
     label: 'Malibu Peach',
     light: {
-      '--ps-canvas': '#f3eadb',
-      '--ps-panel': '#fffaf0',
-      '--ps-raised': '#f2ddc5',
-      '--ps-line': '#3b332f',
-      '--ps-ink': '#221e21',
-      '--ps-muted': '#57483f',
-      '--ps-accent': '#2553d6',
-      '--ps-accent-ink': '#ffffff',
+      '--ps-canvas': '#f4ece1',
+      '--ps-panel': '#fbf7f0',
+      '--ps-raised': '#f4ece1',
+      '--ps-line': '#1c1917',
+      '--ps-ink': '#1c1917',
+      '--ps-muted': '#5c5349',
+      '--ps-accent': '#3b6ef6',
+      '--ps-accent-ink': '#050508',
       '--ps-tint': '#ffb7a5',
-      '--ps-signal': '#27479f',
+      '--ps-signal': '#3b6ef6',
       '--ps-good': '#336153',
       '--ps-warn': '#774432',
     },
@@ -37,15 +38,15 @@ export const POOLSUITE_PALETTES = {
   'tokyo-mint': {
     label: 'Tokyo Mint',
     light: {
-      '--ps-canvas': '#e4f1e6',
-      '--ps-panel': '#f5fff4',
+      '--ps-canvas': '#e3f3eb',
+      '--ps-panel': '#f7fcf9',
       '--ps-raised': '#d7e7d8',
       '--ps-line': '#293c38',
       '--ps-ink': '#172e2b',
       '--ps-muted': '#405a4f',
       '--ps-accent': '#234f50',
       '--ps-accent-ink': '#ffffff',
-      '--ps-tint': '#92d8ba',
+      '--ps-tint': '#9ce6c8',
       '--ps-signal': '#29564f',
       '--ps-good': '#275a74',
       '--ps-warn': '#68532e',
@@ -66,17 +67,17 @@ export const POOLSUITE_PALETTES = {
     },
   },
   'platinum-nine': {
-    label: 'Platinum Nine',
+    label: 'Platinum 9',
     light: {
-      '--ps-canvas': '#e5e6ec',
-      '--ps-panel': '#f7f7fc',
+      '--ps-canvas': '#e5e7ec',
+      '--ps-panel': '#f5f6f9',
       '--ps-raised': '#d9dce4',
       '--ps-line': '#383c4d',
       '--ps-ink': '#202332',
       '--ps-muted': '#4d5062',
       '--ps-accent': '#39428a',
       '--ps-accent-ink': '#ffffff',
-      '--ps-tint': '#b9c1de',
+      '--ps-tint': '#bfc8de',
       '--ps-signal': '#38418a',
       '--ps-good': '#305a61',
       '--ps-warn': '#774954',
@@ -99,13 +100,13 @@ export const POOLSUITE_PALETTES = {
 } as const;
 
 const staticTokens = {
-  '--ps-font-body': 'Geneva, Verdana, system-ui, sans-serif',
-  '--ps-font-mono': '"Courier New", ui-monospace, monospace',
-  '--ps-font-display': 'Georgia, "Times New Roman", serif',
-  '--ps-maxw': '1392px',
-  '--ps-gap': '16px',
-  '--ps-radius': '3px',
-  '--ps-gutter': 'clamp(12px, 2.5vw, 38px)',
+  '--ps-font-body': '"Chicago", "Geneva", ui-monospace, Menlo, monospace',
+  '--ps-font-mono': 'var(--ps-font-body)',
+  '--ps-font-display': 'var(--ps-font-body)',
+  '--ps-maxw': '1380px',
+  '--ps-gap': '14px',
+  '--ps-radius': '4px',
+  '--ps-gutter': '18px',
   '--ps-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 const defaultPalette = POOLSUITE_PALETTES['malibu-peach'];
@@ -118,7 +119,7 @@ export const POOLSUITE_THEME_CSS = buildThemeCss({
   palettes: {
     'malibu-peach': { id: 'malibu-peach', label: 'Malibu Peach', tokens: POOLSUITE_PALETTES['malibu-peach'].light },
     'tokyo-mint': { id: 'tokyo-mint', label: 'Tokyo Mint', tokens: POOLSUITE_PALETTES['tokyo-mint'].light },
-    'platinum-nine': { id: 'platinum-nine', label: 'Platinum Nine', tokens: POOLSUITE_PALETTES['platinum-nine'].light },
+    'platinum-nine': { id: 'platinum-nine', label: 'Platinum 9', tokens: POOLSUITE_PALETTES['platinum-nine'].light },
   },
   compoundOverrides: POOLSUITE_PALETTE_ORDER.map((id) => ({
     selector: `html[data-theme="dark"][data-palette="${id}"]`, tokens: POOLSUITE_PALETTES[id].dark,
