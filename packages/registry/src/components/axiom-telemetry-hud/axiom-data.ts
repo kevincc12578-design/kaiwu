@@ -1,6 +1,6 @@
 export const AXIOM_COPY = {
   title: 'The modern machine data platform.',
-  lead: 'Query structured events, trace service errors and inspect every matching record.',
+  lead: 'Petabyte-scale, schema-less ingest on a fully managed event store, so you keep every byte without the operational cost of running it yourself.',
 } as const;
 export const AXIOM_VIEWS = [
   { id: 'query', label: 'Query' }, { id: 'stream', label: 'Stream' },

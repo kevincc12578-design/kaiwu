@@ -4,21 +4,20 @@ export const PALETTE_IDS = ['obsidian-amber', 'jade-cryo', 'ceramic-gold'] as co
 export const LAYOUT_IDS = ['telemetry', 'focus', 'compact'] as const;
 export type Palette = (typeof PALETTE_IDS)[number];
 export type Layout = (typeof LAYOUT_IDS)[number];
-export const LAYOUT_LABELS: Record<Layout, string> = { telemetry: '遥测', focus: '聚焦', compact: '紧凑' };
 export const KINETIX_COLOR_TOKENS = [
   '--kx-bg', '--kx-surface', '--kx-raised', '--kx-well', '--kx-line', '--kx-ink',
   '--kx-muted', '--kx-amber', '--kx-on-amber', '--kx-jade', '--kx-ice', '--kx-alert',
 ] as const;
 
 export const KINETIX_STATIC_TOKENS = {
-  '--kx-font-sans': '"Inter", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif',
-  '--kx-font-mono': '"IBM Plex Mono", "Cascadia Mono", Consolas, monospace',
-  '--kx-font-display': '"Bahnschrift", "Barlow Condensed", "Segoe UI", sans-serif',
-  '--kx-radius': '15px',
-  '--kx-gap': '14px',
-  '--kx-inset': '19px',
+  '--kx-font-sans': '"Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif',
+  '--kx-font-mono': '"Cascadia Mono", "SFMono-Regular", Consolas, monospace',
+  '--kx-font-display': '"Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif',
+  '--kx-radius': '16px',
+  '--kx-gap': '16px',
+  '--kx-inset': '20px',
   '--kx-ease': 'cubic-bezier(0.18, 0.82, 0.24, 1)',
-  '--kx-motion-ms': '460ms',
+  '--kx-motion-ms': '200ms',
 } as const;
 
 type Colors = Record<(typeof KINETIX_COLOR_TOKENS)[number], string>;
@@ -27,17 +26,17 @@ export const PALETTES = {
   'obsidian-amber': {
     label: '黑曜琥珀',
     dark: {
-      '--kx-bg': '#101113',
-      '--kx-surface': '#1B1C1E',
-      '--kx-raised': '#28282B',
-      '--kx-well': '#131416',
-      '--kx-line': '#494643',
-      '--kx-ink': '#F8F5EF',
+      '--kx-bg': '#0d0e11',
+      '--kx-surface': '#171719',
+      '--kx-raised': '#1b1a1b',
+      '--kx-well': '#151414',
+      '--kx-line': '#3c3733',
+      '--kx-ink': '#f5f3ee',
       '--kx-muted': '#C5C1BA',
-      '--kx-amber': '#F6B267',
-      '--kx-on-amber': '#281A0E',
-      '--kx-jade': '#73DFCD',
-      '--kx-ice': '#C1D6E5',
+      '--kx-amber': '#f2a950',
+      '--kx-on-amber': '#21170e',
+      '--kx-jade': '#5eead4',
+      '--kx-ice': '#ccdbe8',
       '--kx-alert': '#FFB0A5',
     },
     light: {
@@ -139,7 +138,7 @@ const config: ThemeConfig<Palette> = {
   compoundOverrides: PALETTE_IDS.map((id) => ({
     selector: `html[data-theme="light"][data-palette="${id}"]`, tokens: PALETTES[id].light,
   })),
-  transitionDurationMs: 260,
+  transitionDurationMs: 200,
   transitionEasing: 'var(--kx-ease)',
 };
 
