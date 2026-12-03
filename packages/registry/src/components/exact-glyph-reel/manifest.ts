@@ -61,6 +61,12 @@ export const exactGlyphReelManifest: ComponentManifest = ComponentManifestSchema
       type: 'boolean',
       defaultValue: true,
     },
+    {
+      key: 'showStatusBadge',
+      label: '显示调试状态',
+      type: 'boolean',
+      defaultValue: false,
+    },
   ],
   physicsPresets: {
     snappy: { presetValue: '$148,400', fontSizePx: 44, durationMs: 420, tabularMono: true },

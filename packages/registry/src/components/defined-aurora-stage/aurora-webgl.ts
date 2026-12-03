@@ -23,7 +23,7 @@ out vec4 pixel;
 uniform vec2 uResolution, uPointer;
 uniform vec4 uView, uHero, uDots, uSphere, uCompass;
 uniform vec4 uTune; // viscosity, dot pitch, hue in radians, pointer force
-uniform float uTime, uLight, uDissolve;
+uniform float uTime, uLight, uDissolve, uCustomSpectrum;
 uniform vec3 uInks[5];
 const float PI = 3.14159265;
 
@@ -42,7 +42,20 @@ float noise2(vec2 p) {
   return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
              mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
 }
+float fbm(vec2 p) {
+  mat2 octave = mat2(1.65,1.32,-1.32,1.65);
+  float value = .53*noise2(p);
+  p = octave*p+7.3;
+  value += .26*noise2(p);
+  p = octave*p+7.3;
+  value += .13*noise2(p);
+  return value+.065*noise2(octave*p+7.3);
+}
 float bell(float x) { return exp(-x*x); }
+float bubble(vec2 p, vec2 center, vec2 radii) {
+  vec2 d = (p-center)/radii;
+  return exp(-dot(d,d));
+}
 vec3 chroma(vec3 rgb) {
   vec3 axis = vec3(.57735027);
   float c = cos(uTune.z), s = sin(uTune.z);
@@ -50,44 +63,82 @@ vec3 chroma(vec3 rgb) {
 }
 vec3 bead(vec3 field, vec2 p, float radius) {
   p /= radius;
-  float d = dot(p,p);
-  if (d > 1.22) return field;
-  float z = sqrt(max(0.,1.-d));
-  vec3 normal = vec3(p,z);
-  float light = max(0.,dot(normal,normalize(vec3(-.46,-.62,.77))));
-  float rim = pow(1.-z,2.8);
-  vec3 glass = mix(uInks[0]*.12,uInks[1],.28*light) + rim*(field*.6+uInks[2]*.21);
-  glass += vec3(.86,.95,.92)*pow(light,38.)*.91;
-  return mix(glass,field,smoothstep(.97,1.04,d));
+  float r = length(p);
+  if (r > 1.23) return field;
+  float depth = sqrt(max(0.,1.-dot(p,p)));
+  float arc = clamp(-p.x*.62-p.y*.75+.16,0.,1.);
+  float rim = pow(1.-depth,2.8);
+  float glint = bell(length((p-vec2(-.34,-.4))*vec2(3.2,5.)));
+  float band = bell((p.y+.1+.25*p.x*p.x)*5.7);
+  float light = pow(max(0.,dot(vec3(p,depth),normalize(vec3(-.43,-.54,.72)))),17.);
+  vec3 fluid = vec3(.003,.013,.049)+field*(.085+.37*rim*arc);
+  fluid += vec3(.008,.08,.19)*(max(depth-.26,0.)*band+.85*light);
+  fluid += vec3(.48,.67,.24)*glint*.67+uInks[2]*rim*arc*.32;
+  field *= 1.-bell((r-1.06)*10.)*(.44-arc*.22);
+  field += bell((r-1.10)*22.)*arc*.075*uInks[2];
+  return mix(fluid,field,smoothstep(.978,1.028,r));
 }
 vec3 oil(vec2 uv, float aspect) {
-  float t = uTime * mix(.21,.075,uTune.x/1.8);
+  float t = uTime*mix(.36,.11,clamp(uTune.x/1.8,0.,1.));
   vec2 stretch = vec2(aspect,1.);
   vec2 pointer = (uPointer-uHero.xy)/max(uHero.zw,vec2(1.));
   vec2 delta = (uv-pointer)*stretch;
-  vec2 flow = pointer+turn(delta,uTune.w*.9*exp(-dot(delta,delta)*8.))/stretch;
-  vec2 p = flow*vec2(3.85,3.10)+vec2(-.46,.37);
-  p += .12*vec2(sin(t*.6+flow.y*7.),cos(flow.x*9.+t*.43));
-  float q = .68*noise2(p)+.32*noise2(turn(p,1.2)*2.3);
-  float r = noise2(p+vec2(2.7*q,-2.0*q+t*.07));
-  float f = noise2(p+vec2(r,q)*2.8);
-  float fold = 4.1*f+1.52*r+2.5*flow.y-.95*flow.x;
-  float sheet = .5+.5*sin(fold*7.0);
-  float pleat = .5+.5*sin(fold*15.4+q*2.);
-  vec3 col = mix(uInks[0]*.52,uInks[1],.12+.88*sheet);
-  float stream = bell((flow.y-.43+.33*flow.x+.13*sin(flow.x*8.+2.4*q))/.095);
-  col = mix(col,uInks[2],stream*(.6+.4*sheet));
-  float basin = 1.-smoothstep(.32,1.12,length((flow-vec2(.21,.77))/vec2(.34,.43))+.65*(r-.5));
-  col = mix(col,mix(uInks[2]*.35,uInks[3],.36+.64*pleat),basin*(.47+.53*sheet));
-  float bloom = 1.-smoothstep(.12,1.,length((flow-vec2(.33,.075))/vec2(.30,.33))+.6*(q-.5));
-  col = mix(col,mix(uInks[4]*.48,uInks[4],pleat),bloom);
-  col *= .6+.36*sheet+.14*pleat;
-  col += pow(pleat,12.)*(.05+.28*sheet)*mix(uInks[2],uInks[3],basin);
-  col += .036*pow(.5+.5*sin(fold*64.+r*3.),7.);
-  col += (hash21(floor(gl_FragCoord.xy))-.5)*.038;
-  col = bead(col,(uv-vec2(.171+.009*sin(t),.551))*stretch,.067);
-  col = bead(col,(uv-vec2(.322,.328+.008*cos(t)))*stretch,.044);
-  col = bead(col,(uv-vec2(.413,.323))*stretch,.015);
+  float force = uTune.w*exp(-dot(delta,delta)*17.);
+  float twist = force*(.85+.36*sin(35.*length(delta)-9.*uTime));
+  vec2 flow = pointer+turn(delta,twist)/stretch;
+  flow.x += .044*sin(flow.y*8.4+.4+t*.45)+.016*sin(flow.y*22.+flow.x*10.+t);
+  flow.y += .038*sin(flow.x*9.-1.6+t*.35);
+  vec2 p = flow*vec2(4.15,3.55)+vec2(-.46,.37)+vec2(t*.17,-t*.24);
+  float q = fbm(p);
+  float r = fbm(p+vec2(2.4*q,-1.85*q+sin(flow.y*4.-t)*.33));
+  float f = fbm(p+2.8*vec2(r,q));
+  vec2 w = flow+vec2(r-.48,q-.48)*vec2(.21,.18);
+  float fold = 5.7*f+1.45*r+2.7*w.y-.97*w.x;
+  float sheet = .5+.5*sin(fold*7.1);
+  float pleat = .5+.5*sin(fold*15.4+q*2.1);
+  float filament = .5+.5*sin(fold*49.+r*2.);
+
+  vec3 midnight = mix(vec3(.0015,.003,.028),uInks[0]*.18,uCustomSpectrum);
+  vec3 cobalt = mix(vec3(.01,.24,.91),uInks[1],uCustomSpectrum);
+  vec3 cyanInk = mix(vec3(.012,.83,.97),uInks[2],uCustomSpectrum);
+  vec3 goldInk = mix(vec3(1.,.77,.095),uInks[3],uCustomSpectrum);
+  vec3 orchidInk = mix(vec3(1.,.065,.67),uInks[4],uCustomSpectrum);
+  vec3 col = mix(midnight,cobalt,.16+.71*smoothstep(.19,.78,sheet));
+  float river = bell((w.y-(.41-.32*w.x+.085*sin(10.*w.x+.6)))/.086);
+  float cyan = max(river*(.63+.37*sheet),bubble(w,vec2(.90,.43),vec2(.27,.22))*(.34+.56*sheet));
+  col = mix(col,cyanInk,clamp(cyan,0.,1.));
+
+  float basin = bubble(w,vec2(.155,.76),vec2(.287,.385));
+  float green = smoothstep(.26,.74,basin+.18*(q-.5));
+  vec3 mineral = mix(vec3(.26,.69,.16),mix(cyanInk,goldInk,.4),uCustomSpectrum);
+  col = mix(col,mix(mineral*.19,mineral,.22+.57*sheet),green*.94);
+  float goldFlow = .11*sin(w.x*17.+f*5.)+.055*cos(w.y*11.);
+  float gold = smoothstep(.32,.85,basin+goldFlow)*smoothstep(.27,.78,.50*sheet+.35*f+.28);
+  col = mix(col,mix(goldInk*vec3(.76,.4,.18),goldInk,.39+.59*pleat),gold*.96);
+  float amberThread = bell((w.y-.68+.13*sin(w.x*14.+q*3.9))*19.);
+  col = mix(col,goldInk*vec3(1.,.7,.45),amberThread*green*sheet*.62);
+
+  float bloom = max(bubble(w,vec2(.24,.128),vec2(.105,.139)),
+                    max(bubble(w,vec2(.48,-.055),vec2(.143,.13)),bubble(w,vec2(.057,.074),vec2(.064,.12))));
+  float orchid = smoothstep(.18,.72,bloom+(f-.40)*.24);
+  vec3 pink = mix(orchidInk*vec3(.24,.11,.97),orchidInk,.36+.56*sheet);
+  pink = mix(pink,mix(orchidInk,vec3(1.),.54),pow(pleat,6.)*bloom*.73);
+  pink = mix(pink,goldInk*vec3(1.,.3,.27),bubble(w,vec2(.319,.154),vec2(.053,.096))*sheet);
+  col = mix(col,pink,orchid);
+
+  vec2 abyssCenter = vec2(.64,.14+.06*sin(w.x*11.4));
+  float abyss = 1.-smoothstep(.58,1.18,length((w-abyssCenter)/vec2(.32,.24))+(r-.49)*.54);
+  float gulf = 1.-smoothstep(.7,1.15,length((w-vec2(.077,.14))/vec2(.101,.10))+f*.18);
+  float creases = .68+.28*sheet+.17*pleat+.12*filament;
+  col = mix(col*creases,midnight,max(abyss,gulf*.83)*(1.-.68*cyan-.44*orchid));
+  col += .077*pow(pleat,11.)*(1.-abyss)*mix(cyanInk,goldInk,green);
+  float speck = hash21(floor((flow+vec2(.0008*f,.0009*r))*uHero.zw*1.43));
+  float crystal = smoothstep(.82,.995,speck)*(.8+.2*sin(speck*141.3+uTime*1.7));
+  float luster = smoothstep(.08,.88,max(col.r,col.g))*(.28+.72*gold);
+  col = col*(.79+.26*speck)+crystal*(.095*cyan+luster*.57)*mix(cyanInk*.57+.3,goldInk,green);
+  col = bead(col,(uv-vec2(.171+.012*sin(t),.551))*stretch,.066);
+  col = bead(col,(uv-vec2(.322,.328+.01*cos(t)))*stretch,.052);
+  col = bead(col,(uv-vec2(.413,.327))*stretch,.015);
   return chroma(col);
 }
 float stipple(vec2 grid, float r) {
@@ -147,7 +198,7 @@ void main() {
 }`;
 
 const UNIFORMS = ['uView', 'uResolution', 'uHero', 'uDots', 'uSphere', 'uCompass',
-  'uInks[0]', 'uTime', 'uPointer', 'uTune', 'uLight', 'uDissolve'] as const;
+  'uInks[0]', 'uTime', 'uPointer', 'uTune', 'uLight', 'uDissolve', 'uCustomSpectrum'] as const;
 
 function makePipeline(gl: WebGL2RenderingContext) {
   const program = gl.createProgram();
@@ -210,7 +261,11 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
   let cropScale = 1;
   let reflowing = false;
   let staticKey = '';
-  let time = 1.35;
+  let drawKey = '';
+  let lastDraw = -Infinity;
+  let scissor: Rect = [0,0,0,0];
+  const seedTime = .24;
+  let time = seedTime;
   let dissolve = 0;
   let pointer = [0,0] as [number,number];
   let force = 0;
@@ -230,6 +285,7 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
   function measure() {
     const viewWidth = doc.clientWidth, viewHeight = doc.clientHeight;
     viewport = [0,0,viewWidth,viewHeight];
+    let left = viewWidth, top = viewHeight, right = 0, bottom = 0;
     ports.forEach((port, i) => {
       const r = port.getBoundingClientRect();
       const prev = rects[i]!;
@@ -240,8 +296,15 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
         if (visible || visiblePorts[i]) geometryVersion++;
       }
       visiblePorts[i] = visible;
+      if (visible) {
+        left = Math.min(left,Math.max(0,r.left));
+        top = Math.min(top,Math.max(0,r.top));
+        right = Math.max(right,Math.min(viewWidth,r.right));
+        bottom = Math.max(bottom,Math.min(viewHeight,r.bottom));
+      }
     });
-    const hide = !visiblePorts.some(Boolean);
+    const hide = right <= left || bottom <= top;
+    scissor = hide ? [0,0,0,0] : [left,top,right,bottom];
     if (host.hidden !== hide) host.hidden = hide;
   }
 
@@ -271,6 +334,7 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
       cropScale = 0;
       lastPalette = undefined;
       staticKey = '';
+      drawKey = '';
       reflect(!pipeline);
       return Boolean(pipeline);
     },
@@ -278,17 +342,22 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
       if (!pipeline || suspended) return;
       measure();
       const s = getSettings();
-      const key = [geometryVersion, canvas.width, canvas.height, s.palette, s.light, s.viscosity, s.dotPitch, s.spectrum, dissolve].join(',');
+      const key = [geometryVersion, canvas.width, canvas.height, s.palette, s.light, s.viscosity, s.dotPitch, s.spectrum, dissolve, reflowing].join(',');
       if (s.reducedMotion && key === staticKey) return;
       staticKey = s.reducedMotion ? key : '';
+      if (!s.reducedMotion) time += dt;
+      force = s.reducedMotion ? 0 : Math.max(0,force-dt*1.6);
+      if (host.hidden) return;
+      const now = performance.now();
+      if (software && !s.reducedMotion && key === drawKey && now-lastDraw < 42) return;
+      drawKey = key;
+      lastDraw = now;
       const gl = raw as WebGL2RenderingContext;
       const { program, loc, vao } = pipeline;
       if (lastPalette !== s.palette) {
         inks = new Float32Array(spectrumFor(s.palette).inks.flatMap(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255)));
         lastPalette = s.palette;
       }
-      if (!s.reducedMotion) time += dt;
-      force = s.reducedMotion ? 0 : Math.max(0,force-dt*1.6);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
@@ -304,6 +373,14 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
       const width = Math.max(1,Math.round(canvas.width*scale));
       const height = Math.max(1,Math.round(canvas.height*scale));
       gl.viewport(0,0,width,height);
+      // Clear the shared canvas before clipping work to the visible optical plates.
+      gl.clearColor(0,0,0,0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      const xScale = width / viewport[2], yScale = height / viewport[3];
+      const [left,top,right,bottom] = scissor;
+      const x = Math.floor(left*xScale), y = height-Math.ceil(bottom*yScale);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(x,y,Math.ceil(right*xScale)-x,height-Math.floor(top*yScale)-y);
       gl.useProgram(program);
       gl.bindVertexArray(vao);
       gl.uniform4fv(loc.uView,viewport);
@@ -316,10 +393,12 @@ export function mountAuroraField(id: string, root: HTMLElement, host: HTMLElemen
       gl.uniform4f(loc.uTune,s.viscosity,s.dotPitch,s.spectrum*Math.PI/180,force);
       gl.uniform2fv(loc.uPointer,pointer);
       gl.uniform1f(loc.uLight,Number(s.light));
-      gl.uniform1f(loc.uTime,s.reducedMotion ? 1.35 : time);
+      gl.uniform1f(loc.uTime,s.reducedMotion ? seedTime : time);
       gl.uniform1f(loc.uDissolve,dissolve);
+      gl.uniform1f(loc.uCustomSpectrum,Number(s.palette !== 'magnetic-aurora'));
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
+      gl.disable(gl.SCISSOR_TEST);
     },
     onContextLost() {
       reflect(true);

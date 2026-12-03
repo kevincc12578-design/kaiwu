@@ -19,7 +19,7 @@
       "在护目镜图版旁接通电台并筛选工作室日志。",
       "将限量专著加入购物车并核对金额。"
     ],
-    "artDirectionThesis": "以粗黑网格固定荧光纸、朱红书封和护目镜分色图版，硬直角与巨幅黑体还原独立印刷物的纸面秩序。",
+    "artDirectionThesis": "酸绿全宽版面以一像素黑线分隔复古面罩插画、正常字宽的创作宣言和紧凑朱红书卡。",
     "contentQualityBar": {
       "minInteractiveFlows": 5,
       "minDistinctStates": 8,
@@ -114,8 +114,7 @@
         "eu_L2_ng_ticker",
         "eu_L2_ng_routes",
         "eu_L2_ng_radio",
-        "eu_L2_ng_cart",
-        "eu_L2_ng_appearance"
+        "eu_L2_ng_cart"
       ],
       "nodeKind": "chrome.topbar",
       "role": "banner",
@@ -396,7 +395,7 @@
       "id": "eu_L2_ng_appearance",
       "name": "刊物版式设置",
       "level": "L2",
-      "parentId": "eu_L1_ng_topbar",
+      "parentId": "eu_L1_ng_stage",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "group",
@@ -417,7 +416,7 @@
             "packages/registry/src/components/nogood-brutal-site/index.tsx"
           ],
           "parentRefs": [
-            "eu_L1_ng_topbar"
+            "eu_L1_ng_stage"
           ],
           "operatorRef": "v36-all-phase-c",
           "ruleRevRefs": [
@@ -446,7 +445,8 @@
       "childrenIds": [
         "eu_L2_ng_artwork_hero",
         "eu_L2_ng_shop_card",
-        "eu_L2_ng_system_log"
+        "eu_L2_ng_system_log",
+        "eu_L2_ng_appearance"
       ],
       "nodeKind": "narrative.stage",
       "role": "main",
@@ -929,7 +929,7 @@
       "replayPlan": {
         "steps": [
           {
-            "selector": ".ng-routes [role=\"tab\"]:nth-of-type(2)",
+            "selector": "[data-eu-id=\"eu_L2_ng_routes\"] [role=\"tab\"]:nth-of-type(2)",
             "action": "click",
             "expectAttr": "data-route",
             "expectAttrValue": "sketchbook"
@@ -983,7 +983,7 @@
       "replayPlan": {
         "steps": [
           {
-            "selector": "[data-filter=\"Audio\"]",
+            "selector": "[data-eu-id=\"eu_L3_ng_log_filters\"] button[data-filter=\"Audio\"]",
             "action": "click",
             "expectAttr": "data-filter",
             "expectAttrValue": "Audio"
@@ -1033,7 +1033,7 @@
         "value": {
           "acid-signal": {
             "dark": "#25291c",
-            "light": "#d9ee9e"
+            "light": "#c7f544"
           },
           "risograph-paper": {
             "dark": "#272127",
@@ -1072,7 +1072,7 @@
         "value": {
           "acid-signal": {
             "dark": "#1d2118",
-            "light": "#f0f1df"
+            "light": "#c7f544"
           },
           "risograph-paper": {
             "dark": "#322a30",
@@ -1114,7 +1114,7 @@
         "value": {
           "acid-signal": {
             "dark": "#343a29",
-            "light": "#dfe7c5"
+            "light": "#def98f"
           },
           "risograph-paper": {
             "dark": "#443540",
@@ -1358,16 +1358,16 @@
         "cssVar": "--ng-shop",
         "value": {
           "acid-signal": {
-            "dark": "#c92a1b",
-            "light": "#c92a1b"
+            "dark": "#c4281b",
+            "light": "#c4281b"
           },
           "risograph-paper": {
-            "dark": "#c92a1b",
-            "light": "#c92a1b"
+            "dark": "#c4281b",
+            "light": "#c4281b"
           },
           "obsidian-acid": {
-            "dark": "#c92a1b",
-            "light": "#c92a1b"
+            "dark": "#c4281b",
+            "light": "#c4281b"
           }
         },
         "unit": null,
@@ -1439,7 +1439,7 @@
         "value": {
           "acid-signal": {
             "dark": "#e3e0cf",
-            "light": "#e9e6d6"
+            "light": "#eae7df"
           },
           "risograph-paper": {
             "dark": "#f1dfc6",
@@ -1478,7 +1478,7 @@
         "atomId": "ng.font-body",
         "name": "正文字族",
         "cssVar": "--ng-font-body",
-        "value": "\"Archivo Narrow\", \"Arial Narrow\", Arial, sans-serif",
+        "value": "\"Inter\", \"Segoe UI\", Arial, sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_ng_site"
@@ -1504,7 +1504,7 @@
         "atomId": "ng.font-display",
         "name": "刊头字族",
         "cssVar": "--ng-font-display",
-        "value": "\"Archivo Black\", Impact, \"Arial Black\", sans-serif",
+        "value": "\"Geist\", \"Inter\", \"Segoe UI\", sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L3_ng_manifesto"
@@ -1585,7 +1585,7 @@
         "atomId": "ng.hero-size",
         "name": "主标题字号",
         "cssVar": "--ng-hero-size",
-        "value": "clamp(2.5rem, 4.25vw, 4.8rem)",
+        "value": "clamp(2.15rem, 3.55vw, 3.65rem)",
         "unit": null,
         "usedBy": [
           "eu_L3_ng_manifesto"
@@ -1613,7 +1613,7 @@
         "atomId": "ng.rule",
         "name": "硬网格线宽",
         "cssVar": "--ng-rule",
-        "value": "1.5px",
+        "value": "1px",
         "unit": null,
         "usedBy": [
           "eu_L1_ng_topbar",
@@ -1641,7 +1641,7 @@
         "atomId": "ng.gutter",
         "name": "页面边距",
         "cssVar": "--ng-gutter",
-        "value": "clamp(12px, 3vw, 52px)",
+        "value": "clamp(9px, 1.12vw, 17px)",
         "unit": null,
         "usedBy": [
           "eu_L1_ng_stage"
@@ -1724,7 +1724,7 @@
         "atomId": "ng.narrative.hero_title",
         "name": "插画宣言标题",
         "cssVar": null,
-        "value": "Retro tech. Open web. Counterculture.",
+        "value": "Illustration inspired by retro tech and fuelled by open web counterculture.",
         "unit": null,
         "usedBy": [
           "eu_L3_ng_manifesto"

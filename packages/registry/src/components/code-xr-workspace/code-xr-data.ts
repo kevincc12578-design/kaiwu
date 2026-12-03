@@ -1,23 +1,25 @@
 export const CODE_XR_NARRATIVE = {
   greetingTitle: '下午好，Code XR',
-  sprintSummary: '第 24 期冲刺稳定交付 · 核心里程碑按期推进',
+  sprintSummary: '2026年11月9日 星期一 · 7 项待办需要关注',
 } as const;
 
 export const CODE_XR_GLYPHS = {
-  mark: 'm12 2 8 5v10l-8 5-8-5V7l8-5Zm0 0v10m8-5-8 5-8-5m8 5v10',
+  mark: 'm5 19 7-13m-1 13 6-15m2 2h.75',
   home: 'M3 10 12 3l9 7v10h-6v-6H9v6H3z',
-  chart: 'M4 20V5m0 15h16M8 16v-4m5 4V8m5 8V5',
+  chart: 'M11 3a9 9 0 1 0 10 10H11ZM15 3v6h6a8 8 0 0 0-6-6Z',
   people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm3-4a4 4 0 0 1 0 8',
   calendar: 'M4 5h16v15H4zM4 9h16M8 3v4m8-4v4m-8 6h2m4 0h2m-8 4h2',
-  file: 'M4 7h6l2 2h8v11H4zM7 14h10m-10 3h6',
-  inbox: 'M3 13 6 5h12l3 8v6H3v-6Zm0 0h5l2 3h4l2-3h5',
-  activity: 'M3 12h4l3-7 4 14 3-7h4',
-  settings: 'M4 7h16M4 17h16M8 4v6m8 4v6',
+  file: 'M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm12 4 6-3v10l-6-3',
+  inbox: 'M21 11a8 8 0 0 1-8 8H4l1.7-3.7A8 8 0 1 1 21 11Z',
+  activity: 'm13 2-9 12h7l-1 8 10-12h-7z',
+  settings: 'm10 3-1 3-3 1-3 2v4l2 2 1 3 3 2 3-1 3 1 3-2 1-3 2-2V9l-3-2-3-1-1-3Zm5 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
   bell: 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3a2 2 0 0 0 4 0',
   search: 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 5 5',
   left: 'm14 6-6 6 6 6',
   right: 'm10 6 6 6-6 6',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
+  arrowUpRight: 'm6 18 12-12m-9 0h9v9',
   sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
   moon: 'M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z',
   plus: 'M12 5v14M5 12h14',
@@ -74,10 +76,18 @@ export const CODE_XR_SPRINT = {
   stats: [
     { value: '12', label: '进行中项目' },
     { value: '7', label: '今日到期' },
-    { value: '98%', label: '准时交付率' },
+    { value: '98%', label: '准时交付' },
   ],
   releases: ['插画资产包', '工作台正式发布', '11 月工作室官网'],
 } as const;
+
+export const CODE_XR_ORBIT = [
+  { member: 0, x: 27, y: 15 },
+  { member: 1, x: 69, y: 12 },
+  { member: 2, x: 92, y: 47 },
+  { member: 3, x: 73, y: 85 },
+  { member: 4, x: 12, y: 56 },
+] as const;
 
 export const CODE_XR_WEEK = [
   { day: 9, label: '一' }, { day: 10, label: '二' }, { day: 11, label: '三' }, { day: 12, label: '四' },
@@ -102,9 +112,9 @@ export const CODE_XR_EVENTS: readonly CodeXrEvent[] = [
 ];
 
 export const CODE_XR_RANGES = [
-  { id: '3M', label: '3M', months: 3 },
-  { id: '6M', label: '6M', months: 6 },
-  { id: '12M', label: '12M', months: 12 },
+  { id: '3M', label: '近 3 个月', months: 3 },
+  { id: '6M', label: '近 6 个月', months: 6 },
+  { id: '12M', label: '近 12 个月', months: 12 },
 ] as const;
 export type CodeXrRangeId = (typeof CODE_XR_RANGES)[number]['id'];
 export interface CodeXrMonth {
@@ -127,6 +137,25 @@ export const CODE_XR_CHANNELS = [
   { label: '客户推荐', value: 58000, color: 'var(--cx-chart-cost)' },
   { label: '社媒获客', value: 49100, color: 'var(--cx-channel-social)' },
   { label: '合作伙伴', value: 20400, color: 'var(--cx-channel-partners)' },
+] as const;
+
+export const CODE_XR_KPIS = [
+  {
+    id: 'people', icon: 'people', label: '活跃成员', detail: '当前 24 人在线', delta: '↑ 12%',
+    spark: 'M3 33 12 27 20 29 32 21 39 22 50 13 62 14 76 5', end: [76, 5],
+  },
+  {
+    id: 'deals', icon: 'briefcase', label: '跟进中商机', detail: '管线总额 $4.8M', delta: '↑ 8%',
+    spark: 'M3 34 10 29 17 32 27 24 38 25 48 16 58 17 73 8', end: [73, 8],
+  },
+  {
+    id: 'revenue', icon: 'coin', label: '本月营收', detail: '上月营收 $44.7K', delta: '↓ 5%',
+    spark: 'M3 8 13 19 20 16 30 25 39 21 49 28 57 26 73 34', end: [73, 34],
+  },
+  {
+    id: 'uptime', icon: 'server', label: '系统可用性', detail: '近 30 天 · 全绿运行', delta: '↑ 0.4%',
+    spark: 'M3 34 12 24 22 28 34 13 44 11 52 19 61 8 73 8', end: [73, 8],
+  },
 ] as const;
 
 export const CODE_XR_QUICK_ACTIONS = [

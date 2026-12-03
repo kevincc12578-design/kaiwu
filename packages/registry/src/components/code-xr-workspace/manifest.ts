@@ -33,7 +33,7 @@ export const codeXrWorkspaceManifest: ComponentManifest = ComponentManifestSchem
   description: '折光玻璃工作台，集成磁吸导航、冲刺周历、数字滚轮、营收分析和全局检索。',
   entryFile: 'index.tsx',
   dependencies: ['react'],
-  registryDependencies: ['@kaiwu/refractive-glass-dock', '@kaiwu/exact-glyph-reel'],
+  registryDependencies: ['@kaiwu/refractive-glass-dock'],
   tokensRequired: [
     '--kw-bg',
     '--kw-surface',

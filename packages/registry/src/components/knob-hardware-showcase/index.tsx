@@ -102,8 +102,11 @@ function useDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  function show() {
+  const [kind, setKind] = useState<'order' | 'updates'>('order');
+  function show(next: typeof kind, opener: HTMLButtonElement | null) {
     if (!dialog.current || dialog.current.open) return;
+    trigger.current = opener;
+    setKind(next);
     dialog.current.showModal();
     setOpen(true);
     dialog.current.querySelector('button')?.focus();
@@ -112,7 +115,7 @@ function useDialog() {
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
   }
-  return { dialog, trigger, open, show, restore, close: () => dialog.current?.close() };
+  return { dialog, kind, open, show, restore, close: () => dialog.current?.close() };
 }
 
 function trapTab(event: React.KeyboardEvent<HTMLDialogElement>) {
@@ -156,7 +159,6 @@ function Encoder({ label, value, min, max, step, onChange }: {
           else adjust(e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : -1);
         }
       }}><i style={{ transform: 'rotate(' + (-135 + (value - min) * 270 / (max - min)) + 'deg)' }} /></button>
-    <span>{label}</span>
   </div>;
 }
 
@@ -165,30 +167,31 @@ function HardwareRig({ line, reduced }: { line: KnobLine; reduced: boolean }) {
   const [lastKey, setLastKey] = useState('READY');
   const [lux, setLux] = useState(78), [bpm, setBpm] = useState(124);
   function resetTilt() { chassis.current?.style.removeProperty('transform'); }
-  useEffect(() => { if (reduced) resetTilt(); }, [reduced]);
+  useDocumentLayout(() => { if (reduced) resetTilt(); }, [reduced]);
   function tilt(e: React.PointerEvent<HTMLElement>) {
     if (reduced || e.pointerType === 'touch' || !chassis.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5, y = (e.clientY - rect.top) / rect.height - 0.5;
-    chassis.current.style.transform = 'rotateX(' + (12 - y * 8) + 'deg) rotateY(' + (x * 9) + 'deg) rotateZ(-3deg)';
+    chassis.current.style.transform = 'rotateZ(-10deg) rotateY(' + (-21 + x * 8) + 'deg) rotateX(' + (21 - y * 6) + 'deg)';
   }
   return <section className="kb-rig" data-eu-id="eu_L2_kb_hardware_rig" aria-label="Interactive k.no.b.1 keyboard"
     onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
-    <div className="kb-figure-label"><span>WORK LOUDER</span><span>k.no.b.1 / 68%</span></div>
     <div className="kb-pedestal"><div className="kb-chassis" ref={chassis}>
-      <div className="kb-nameplate"><strong>k.no.b.1</strong><i aria-hidden="true"/><span>LOW PROFILE</span></div>
+      <div className="kb-nameplate" aria-hidden="true"><span>k.no.b.1</span><i /></div>
       <div className="kb-keys" data-eu-id="eu_L3_kb_key_matrix" role="group" aria-label="Keyboard switches">
         {KNOB_KEYS.map((key) => <button key={key} type="button" data-k={key} data-rust={['ESC','TAB','FN'].includes(key)}
-          className={key === 'SHIFT' ? 'kb-wide' : undefined} onClick={() => setLastKey(key)}>{key}</button>)}
+          className={key === 'SHIFT' ? 'kb-wide' : undefined} onClick={() => setLastKey(key)}><span>{key}</span></button>)}
       </div>
       <div className="kb-console">
         <div className="kb-lcd" data-eu-id="eu_L3_kb_lcd" data-key={lastKey} data-mode={line} role="status" aria-live="polite">
-          <div className="kb-lcd-mode"><span>{line.toUpperCase()}</span><span>KEY: {lastKey}</span></div>
+          <div className="kb-lcd-mode"><span>MODE: {line.toUpperCase()}</span><span>KEY: {lastKey}</span></div>
           <div className="kb-readings">{(['LUX','BPM'] as const).map((label) =>
-            <div className="kb-reading" key={label}><small>{label}</small><div className="kb-reel">
+            <div className="kb-reading" key={label}>
+              {label === 'LUX' && <small>LUX</small>}<div className="kb-reel">
               <ExactGlyphReel euId={label === 'LUX' ? 'eu_L4_kb_lux' : 'eu_L4_kb_bpm'} label={label}
-                value={label === 'LUX' ? lux + '%' : String(bpm)} fontSizePx={24} compact tabularMono showControls={false} reducedMotion={reduced}/>
-            </div></div>)}</div>
+                value={label === 'LUX' ? lux + '%' : String(bpm)} fontSizePx={17} compact tabularMono showControls={false} reducedMotion={reduced}/>
+              </div>{label === 'BPM' && <small>BPM</small>}
+            </div>)}</div>
         </div>
         <div className="kb-dials" data-eu-id="eu_L3_kb_encoders" role="group" aria-label="Rotary encoders">
           <Encoder label="LUX" value={lux} min={10} max={100} step={6} onChange={setLux}/>
@@ -196,8 +199,18 @@ function HardwareRig({ line, reduced }: { line: KnobLine; reduced: boolean }) {
         </div>
       </div>
     </div></div>
-    <div className="kb-figure-foot"><span>ANODIZED ALUMINUM</span><span>Press a key · Turn a dial</span></div>
   </section>;
+}
+
+function saveText(filename: string, lines: string[]) {
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function KnobHardwareShowcase(props: KnobHardwareShowcaseProps = {}) {
@@ -205,41 +218,53 @@ export function KnobHardwareShowcase(props: KnobHardwareShowcaseProps = {}) {
   const [line, setLine] = useState<KnobLine>('keyboard');
   const [filter, setFilter] = useState<KnobFilter>('All');
   const [quantity, setQuantity] = useState(1), [toast, setToast] = useState('');
+  const [email, setEmail] = useState('');
+  const updatesTrigger = useRef<HTMLButtonElement>(null);
   const active = KNOB_LINES.find((item) => item.id === line)!;
   const specs = KNOB_SPECS.filter((spec) => filter === 'All' || spec.group === filter);
-  function saveOrder() {
-    const slip = ['KNOB / Work Louder', 'k.no.b.1 pre-order selection', 'Quantity: ' + quantity, 'Unit price: USD 439', 'Total: USD ' + quantity * 439].join('\n');
-    const url = URL.createObjectURL(new Blob([slip], { type: 'text/plain;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'knob-preorder.txt';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const ordering = panel.kind === 'order';
+  function saveSelection() {
+    if (ordering) {
+      saveText('knob-preorder.txt', ['KNOB / Work Louder', 'k.no.b.1 pre-order selection', 'Quantity: ' + quantity,
+        'Unit price: USD 439', 'Total: USD ' + quantity * 439]);
+      setToast('Pre-order sheet saved · ' + quantity + ' × k.no.b.1');
+    } else {
+      saveText('knob-updates.txt', ['KNOB / Work Louder', 'Firmware & restock updates', 'Email: ' + email]);
+      setToast('Update request saved');
+    }
     panel.close();
-    setToast('Pre-order sheet saved · ' + quantity + ' × k.no.b.1');
   }
   return <div className="kb-surface" data-eu-id={props.euId ?? 'eu_L0_kb_site'} data-reduced-motion={display.reduced} data-low-gpu={Boolean(props.lowGpu)}>
     <a href="#kb-stage" className="kb-skip">Skip to hardware</a>
     <header className="kb-top" data-eu-id="eu_L1_kb_topbar"><div className="kb-rail">
-      <div className="kb-brand"><strong>KNOB<span>.</span></strong><small>by work louder</small></div>
-      <SlidingSegmentedControl euId="eu_L2_kb_product_lines" className="kb-lines" options={KNOB_LINES}
-        value={line} onChange={setLine} ariaLabel="Hardware lines" variant="underline" reducedMotion={display.reduced}/>
-      <Appearance display={display}/>
-      <button type="button" className="kb-order" id="kb-order-trigger" data-eu-id="eu_L2_kb_order_trigger" ref={panel.trigger}
-        aria-haspopup="dialog" aria-expanded={panel.open} onClick={panel.show}>Pre-order <span>↗</span></button>
+      <div className="kb-brand"><strong>KNOB</strong><small>by work louder</small></div>
+      <nav className="kb-nav" aria-label="Products">
+        <SlidingSegmentedControl euId="eu_L2_kb_product_lines" className="kb-lines" options={KNOB_LINES}
+          value={line} onChange={setLine} ariaLabel="Hardware lines" variant="underline" reducedMotion={display.reduced}/>
+        <span className="kb-new" aria-hidden="true">NEW</span>
+      </nav>
+      <form className="kb-updates" onSubmit={event => {
+        event.preventDefault();
+        panel.show('updates', updatesTrigger.current);
+      }}>
+        <input type="email" aria-label="Email address" placeholder="your email address" autoComplete="email"
+          required value={email} onChange={event => setEmail(event.target.value)}/>
+        <button type="submit" ref={updatesTrigger} aria-haspopup="dialog" aria-expanded={panel.open && !ordering}>Get Updates</button>
+      </form>
     </div></header>
     <main id="kb-stage" tabIndex={-1} ref={display.stage} data-eu-id="eu_L1_kb_stage" data-layout={display.layout} className="kb-stage">
+      <HardwareRig line={line} reduced={display.reduced}/>
       <section className="kb-hero" data-eu-id="eu_L2_kb_hero" data-line={line} aria-labelledby="kb-hero-title">
-        <div className="kb-model"><i aria-hidden="true"/>{active.model}</div>
         <h1 id="kb-hero-title">{line === 'keyboard' ? display.narrative('kb.narrative.hero_title') : active.title}</h1>
         <p>{line === 'keyboard' ? display.narrative('kb.narrative.hardware_tagline') : active.lead}</p>
-        <div className="kb-price"><b>$439</b><span>USD / k.no.b.1</span></div>
       </section>
-      <HardwareRig line={line} reduced={display.reduced}/>
+      <div className="kb-purchase">
+        <button type="button" className="kb-order" id="kb-order-trigger" data-eu-id="eu_L2_kb_order_trigger"
+          aria-haspopup="dialog" aria-expanded={panel.open && ordering} onClick={event => panel.show('order', event.currentTarget)}>Order Today for $439 USD</button>
+        <span>In stock, ships in 1-3 business days</span>
+      </div>
       <section className="kb-specs" data-eu-id="eu_L2_kb_specs_band" aria-labelledby="kb-spec-title">
-        <div className="kb-spec-head"><h2 id="kb-spec-title">Hardware specifications</h2>
+        <div className="kb-spec-head"><h2 id="kb-spec-title">Engineered Modules &amp; Tactile Details</h2>
           <div className="kb-filters" role="group" aria-label="Hardware specification category" data-eu-id="eu_L3_kb_spec_filters">
             {KNOB_FILTERS.map((name) => <button type="button" data-filter={name} aria-pressed={name === filter} key={name} onClick={() => setFilter(name)}>{name}</button>)}
           </div>
@@ -251,14 +276,17 @@ export function KnobHardwareShowcase(props: KnobHardwareShowcaseProps = {}) {
           </li>)}
         </ul>
       </section>
+      <Appearance display={display}/>
     </main>
     <dialog ref={panel.dialog} data-eu-id="eu_L1_kb_dialog" data-state={panel.open ? 'open' : 'closed'} aria-labelledby="kb-dialog-title"
       className="kb-dialog" onClose={panel.restore} onKeyDown={trapTab}>
-      <div className="kb-dialog-head"><h2 id="kb-dialog-title">Pre-order k.no.b.1</h2><button id="kb-dialog-close" type="button" onClick={panel.close}>Close</button></div>
-      <p>Low-profile aluminum keyboard · $439 USD each</p><div className="kb-order-detail">
+      <div className="kb-dialog-head"><h2 id="kb-dialog-title">{ordering ? 'Pre-order k.no.b.1' : 'Firmware & restock updates'}</h2>
+        <button id="kb-dialog-close" type="button" onClick={panel.close}>Close</button></div>
+      {ordering ? <><p>Low-profile aluminum keyboard · $439 USD each</p><div className="kb-order-detail">
         <label>Quantity <select value={quantity} onChange={(e) => setQuantity(Number(e.target.value))}>{[1,2,3,4].map((n) => <option key={n}>{n}</option>)}</select></label>
         <strong>${quantity * 439} USD</strong>
-      </div><button type="button" className="kb-save" onClick={saveOrder}>Save pre-order sheet</button>
+      </div></> : <p>{email}</p>}
+      <button type="button" className="kb-save" onClick={saveSelection}>{ordering ? 'Save pre-order sheet' : 'Save update request'}</button>
     </dialog>
     <div className="kb-toast" data-eu-id="eu_L1_kb_toast" role="status" aria-live="polite">{toast}</div>
   </div>;

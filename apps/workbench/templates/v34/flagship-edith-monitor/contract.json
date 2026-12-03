@@ -14,15 +14,15 @@
     "domain": "AI Agent Swarm Observability & Hallucination Discrimination Workbench",
     "audience": "AI safety engineers, evaluation operators, and multi-agent platform leads",
     "narrativeArc": [
-      "Topbar establishes live swarm health, view-mode FLIP navigation (Hall/Trace/Matrix), search and stream controls",
-      "Classification gate sidebar exposes 8 real-time discrimination channels with sparklines and verdict status filters",
-      "Locked causal DAG stage visualizes Planner -> Retriever -> Verifier -> Critic steps alongside the live verdict feed",
-      "Locked telemetry dock pairs zero-distortion Exact-Glyph-Rect readouts with Token & Tool-Call latency flame bars",
-      "Focus-trapped Trace Inspector drawer surfaces full payload JSON, 8-gate score vectors, and keyboard-safe Escape return"
+      "The masthead identifies the model and exposes playback, anomaly injection, and trace inspection.",
+      "Local traces pass through eight illuminated decision gates and fan into the classification channels.",
+      "Channel cards show counts, costs, and sparklines. Route filters isolate flagged activity or clean output.",
+      "The footer reports throughput and screening cost. Trace and matrix views add causal and benchmark detail.",
+      "The trace inspector exposes the intercepted command, payload, gate scores, and replay telemetry with keyboard focus return."
     ],
-    "artDirectionThesis": "Precision optical instrumentation for high-density multi-agent verification: four WCAG-AA calibrated optical palettes (Obsidian Emerald, Telemetry Amber, Ice Cobalt, Paper Ink) with dark/light dual mode, crisp hairline telemetry cards, and zero-jitter WAAPI FLIP layout choreography.",
+    "artDirectionThesis": "Live star trails and lilac brackets connect local replay to eight compact classification channels. Four palettes and dark and light themes preserve the route hierarchy.",
     "contentQualityBar": {
-      "minInteractiveFlows": 4,
+      "minInteractiveFlows": 5,
       "minDistinctStates": 4,
       "supportsMultiPalette": true,
       "supportsDualTheme": true,
@@ -111,7 +111,7 @@
     },
     {
       "id": "eu_L1_ed_topbar",
-      "name": "顶栏视图与流控操作区",
+      "name": "集群标识与实时流控",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
       "childrenIds": [
@@ -133,10 +133,11 @@
         "ed.muted"
       ],
       "contentBrief": {
-        "intent": "Compact single-row command bar (<=64px at 1440x900) uniting model identity, FLIP view tabs, real-time trace search, stream playback controls, and inspector launch.",
+        "intent": "Identify the live swarm and model with pause, anomaly injection, and trace inspection actions.",
         "domainEntities": [
-          "ViewMode",
-          "StreamControl"
+          "ModelIdentity",
+          "StreamControl",
+          "PolicyIncident"
         ],
         "density": "dense_data",
         "visualPriority": "chrome",
@@ -164,7 +165,7 @@
     },
     {
       "id": "eu_L2_ed_brand",
-      "name": "Edith 集群标题与契约态势标识",
+      "name": "实时集群字标与运行指示",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
@@ -177,15 +178,13 @@
         "ed.clean",
         "ed.accent-text",
         "ed.font-display",
-        "ed.font-mono",
-        "ed.narrative.title",
-        "ed.narrative.subtitle"
+        "ed.font-mono"
       ],
       "contentBrief": {
-        "intent": "Display contract-driven swarm model title, live stream heartbeat indicator, and multimodal context window subtitle.",
+        "intent": "Display the swarm name, scope, and playback heartbeat.",
         "domainEntities": [
-          "ModelIdentity",
-          "ContextWindow"
+          "SwarmCluster",
+          "StreamControl"
         ],
         "density": "editorial",
         "visualPriority": "primary",
@@ -213,12 +212,12 @@
     },
     {
       "id": "eu_L2_ed_view_tabs",
-      "name": "Hall / Trace / Matrix 三视图 FLIP 导航",
+      "name": "模型标识与上下文窗口",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "chrome.nav",
-      "role": "navigation",
+      "nodeKind": "chrome.brand",
+      "role": "group",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -227,18 +226,21 @@
         "ed.accent",
         "ed.accent-ink",
         "ed.radius-pill",
-        "ed.ease"
+        "ed.ease",
+        "ed.violet",
+        "ed.narrative.title",
+        "ed.narrative.subtitle"
       ],
       "contentBrief": {
-        "intent": "Segmented view switcher triggering WAAPI FLIP layout reflow across Hall overview, Trace causal tree, and Matrix cluster benchmark views.",
+        "intent": "Show the Edith model, its context window, and the current inspector-controlled view.",
         "domainEntities": [
-          "HallView",
-          "TraceView",
-          "MatrixView"
+          "ModelIdentity",
+          "ContextWindow",
+          "ViewMode"
         ],
         "density": "dense_data",
         "visualPriority": "primary",
-        "dataBindingKey": "edith.viewMode"
+        "dataBindingKey": "edith.narrative.model"
       },
       "epistemic": {
         "origin": "observed",
@@ -262,12 +264,12 @@
     },
     {
       "id": "eu_L2_ed_search",
-      "name": "通道与轨迹实时搜索框",
+      "name": "注入异常轨迹",
       "level": "L2",
       "parentId": "eu_L1_ed_topbar",
       "childrenIds": [],
-      "nodeKind": "chrome.search",
-      "role": "search",
+      "nodeKind": "chrome.action",
+      "role": "button",
       "templateSlot": null,
       "rendered": true,
       "mutable": "OPEN",
@@ -278,13 +280,14 @@
         "ed.radius-pill"
       ],
       "contentBrief": {
-        "intent": "Real-time text query filter narrowing both classification channels and live trajectory feed rows.",
+        "intent": "Inject a quarantined trace, increment the sabotage channel, and expose the incident to the inspector.",
         "domainEntities": [
-          "SearchQuery"
+          "PolicyIncident",
+          "ClassificationGate"
         ],
         "density": "dense_data",
         "visualPriority": "chrome",
-        "dataBindingKey": "edith.searchQuery"
+        "dataBindingKey": "edith.stream.inject"
       },
       "epistemic": {
         "origin": "observed",
@@ -438,13 +441,12 @@
     },
     {
       "id": "eu_L1_ed_stage",
-      "name": "三栏 FLIP 轨迹判别主舞台",
+      "name": "双栏粒子轨迹判别舞台",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
       "childrenIds": [
         "eu_L2_ed_channel_panel",
-        "eu_L2_ed_primary_stage",
-        "eu_L2_ed_metrics_dock"
+        "eu_L2_ed_primary_stage"
       ],
       "nodeKind": "workbench.stage",
       "role": "main",
@@ -458,7 +460,7 @@
         "ed.ease"
       ],
       "contentBrief": {
-        "intent": "FLIP-animated multi-panel workspace container coordinating channel gates, causal DAG trajectory stream, and realtime telemetry dock.",
+        "intent": "Render an offline Canvas 2D replay and route particles into eight real-time classification channels.",
         "domainEntities": [
           "SwarmWorkspaceStage"
         ],
@@ -536,7 +538,7 @@
     },
     {
       "id": "eu_L2_ed_channel_filter",
-      "name": "判别状态筛选器（All / Verified / Drift / Blocked）",
+      "name": "全部、异常与干净轨迹筛选",
       "level": "L3",
       "parentId": "eu_L2_ed_channel_panel",
       "childrenIds": [],
@@ -552,7 +554,7 @@
         "ed.radius-pill"
       ],
       "contentBrief": {
-        "intent": "Verdict confidence filter toggling visible classification channels and live trajectory rows across All, Verified, Drift, and Blocked states.",
+        "intent": "Show all routes, the two flagged channels, or the clean route and highlight the corresponding paths.",
         "domainEntities": [
           "VerdictFilter"
         ],
@@ -674,11 +676,12 @@
     },
     {
       "id": "eu_L2_ed_primary_stage",
-      "name": "核心轨迹流与因果 DAG 判别主视图",
+      "name": "Canvas 星尘粒子轨迹场",
       "level": "L2",
       "parentId": "eu_L1_ed_stage",
       "childrenIds": [
-        "eu_L2_ed_trace_feed"
+        "eu_L2_ed_trace_feed",
+        "eu_L2_ed_metrics_dock"
       ],
       "nodeKind": "workbench.timeline_board",
       "role": "region",
@@ -696,7 +699,7 @@
         "ed.font-mono"
       ],
       "contentBrief": {
-        "intent": "Primary focal stage rendering the Planner -> Retriever -> Verifier -> Critic causal DAG pipeline (Hall/Trace) and 6-cluster evaluation matrix (Matrix) above the live verdict stream.",
+        "intent": "Align localized replay labels, a deterministic Canvas 2D particle field, and eight decision gates.",
         "domainEntities": [
           "CausalDecisionDAG",
           "ClusterEvaluationMatrix",
@@ -705,7 +708,7 @@
         "density": "dense_data",
         "visualPriority": "focal",
         "dataBindingKey": "edith.stage.primary",
-        "lockRationale": "Core trajectory discrimination canvas and causal DAG pipeline anchors the flagship focal composition and must remain unobstructed across local refinements."
+        "lockRationale": "Keep replay sources and decisions aligned across viewport changes and view transitions."
       },
       "epistemic": {
         "origin": "observed",
@@ -779,14 +782,12 @@
     },
     {
       "id": "eu_L2_ed_metrics_dock",
-      "name": "核心判别指标与火焰条遥测坞",
-      "level": "L2",
-      "parentId": "eu_L1_ed_stage",
-      "childrenIds": [
-        "eu_L2_ed_telemetry_reel"
-      ],
-      "nodeKind": "workbench.kpi_strip",
-      "role": "region",
+      "name": "八枚霓虹决策门",
+      "level": "L3",
+      "parentId": "eu_L2_ed_primary_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.route_gates",
+      "role": "img",
       "templateSlot": null,
       "rendered": true,
       "mutable": "LOCKED",
@@ -803,16 +804,15 @@
         "ed.font-mono"
       ],
       "contentBrief": {
-        "intent": "Locked telemetry dock combining the Exact-Glyph-Rect live counter (p95 latency / guard rate / active contexts) with the 5-stage Token & Tool-Call flame bar and quarantine totals.",
+        "intent": "Align eight bracket-shaped gates and their signal colors with the canvas routing field.",
         "domainEntities": [
-          "P95Latency",
-          "HallucinationGuardRate",
-          "TokenLatencyFlame"
+          "ClassificationGate",
+          "AgentTrajectory"
         ],
         "density": "dense_data",
         "visualPriority": "focal",
-        "dataBindingKey": "edith.telemetry.dock",
-        "lockRationale": "Core discrimination metrics and flame telemetry guarantee operators continuous visibility of latency SLA and interception rates across every view mode."
+        "dataBindingKey": "edith.routing.gates",
+        "lockRationale": "Tie canvas routing coordinates to the visible decision gate centers."
       },
       "epistemic": {
         "origin": "observed",
@@ -822,7 +822,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L1_ed_stage"
+            "eu_L2_ed_primary_stage"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -838,8 +838,8 @@
     {
       "id": "eu_L2_ed_telemetry_reel",
       "name": "零畸变数字滚轮实时读数槽位",
-      "level": "L3",
-      "parentId": "eu_L2_ed_metrics_dock",
+      "level": "L2",
+      "parentId": "eu_L1_ed_inspector",
       "childrenIds": [],
       "nodeKind": "workbench.focal_metric",
       "role": "region",
@@ -870,7 +870,7 @@
             "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
           ],
           "parentRefs": [
-            "eu_L2_ed_metrics_dock"
+            "eu_L1_ed_inspector"
           ],
           "operatorRef": "v36-flagship-semantics-rebirth",
           "ruleRevRefs": [
@@ -936,7 +936,9 @@
       "name": "焦点陷阱轨迹检视抽屉",
       "level": "L1",
       "parentId": "eu_L0_ed_monitor",
-      "childrenIds": [],
+      "childrenIds": [
+        "eu_L2_ed_telemetry_reel"
+      ],
       "nodeKind": "overlay.drawer",
       "role": "dialog",
       "templateSlot": null,
@@ -1027,7 +1029,7 @@
       "edgeType": "FILTERS_VIEW",
       "sourceEuId": "eu_L2_ed_channel_filter",
       "targetEuId": "eu_L2_ed_channel_list",
-      "label": "点击 Blocked 状态筛选胶囊，更新可见通道列表与筛选计数",
+      "label": "点击 Flagged Only，筛出 Reward hacking 与 Sabotage 并高亮对应路线。",
       "evidenceRef": "ev-master-spec",
       "replayPlan": {
         "steps": [
@@ -1083,6 +1085,25 @@
           }
         ]
       }
+    },
+    {
+      "edgeId": "edge-ed-inject-anomaly",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ed_search",
+      "targetEuId": "eu_L1_ed_stage",
+      "label": "注入异常后在判别舞台登记隔离轨迹，并更新 Sabotage 通道。",
+      "evidenceRef": "ev-master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ed-inject-anomaly",
+            "action": "click",
+            "expectAttr": "data-incident",
+            "expectAttrValue": "quarantined",
+            "expectTextDelta": true
+          }
+        ]
+      }
     }
   ],
   "atoms": {
@@ -1091,10 +1112,7 @@
         "atomId": "ed.bg",
         "name": "指挥台底层画布色",
         "cssVar": "--ed-bg",
-        "value": {
-          "dark": "#090B0E",
-          "light": "#F5F4F0"
-        },
+        "value": "#070809",
         "unit": null,
         "usedBy": [
           "eu_L0_ed_monitor",
@@ -1127,10 +1145,7 @@
         "atomId": "ed.surface",
         "name": "仪器卡片表面色",
         "cssVar": "--ed-surface",
-        "value": {
-          "dark": "#11151B",
-          "light": "#FFFFFF"
-        },
+        "value": "#0D1015",
         "unit": null,
         "usedBy": [
           "eu_L1_ed_topbar",
@@ -1164,10 +1179,7 @@
         "atomId": "ed.surface-elev",
         "name": "抬升交互面色",
         "cssVar": "--ed-surface-elev",
-        "value": {
-          "dark": "#171D26",
-          "light": "#EAE8E0"
-        },
+        "value": "#141821",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_stream_toggle",
@@ -1195,10 +1207,7 @@
         "atomId": "ed.border",
         "name": "发丝边框线",
         "cssVar": "--ed-border",
-        "value": {
-          "dark": "#242D3B",
-          "light": "#D5D2C8"
-        },
+        "value": "#202634",
         "unit": null,
         "usedBy": [
           "eu_L1_ed_topbar",
@@ -1232,10 +1241,7 @@
         "atomId": "ed.ink",
         "name": "主文本墨色",
         "cssVar": "--ed-ink",
-        "value": {
-          "dark": "#F1F5F9",
-          "light": "#121417"
-        },
+        "value": "#F4F6FA",
         "unit": null,
         "usedBy": [
           "eu_L0_ed_monitor",
@@ -1266,10 +1272,7 @@
         "atomId": "ed.muted",
         "name": "次级遥测文字色",
         "cssVar": "--ed-muted",
-        "value": {
-          "dark": "#9BA8B8",
-          "light": "#4E5561"
-        },
+        "value": "#98A2B6",
         "unit": null,
         "usedBy": [
           "eu_L1_ed_topbar",
@@ -1393,10 +1396,7 @@
         "atomId": "ed.clean",
         "name": "Verified 正常轨迹绿",
         "cssVar": "--ed-clean",
-        "value": {
-          "dark": "#34D399",
-          "light": "#046C4E"
-        },
+        "value": "#2EE58D",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_brand",
@@ -1426,10 +1426,7 @@
         "atomId": "ed.warn",
         "name": "Drift 漂移警告色",
         "cssVar": "--ed-warn",
-        "value": {
-          "dark": "#FBBF24",
-          "light": "#9A4A06"
-        },
+        "value": "#F5A918",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_stream_toggle",
@@ -1459,10 +1456,7 @@
         "atomId": "ed.alert",
         "name": "Blocked 幻觉阻断红",
         "cssVar": "--ed-alert",
-        "value": {
-          "dark": "#FB7185",
-          "light": "#BE123C"
-        },
+        "value": "#FF5869",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_channel_list",
@@ -1520,14 +1514,12 @@
         "atomId": "ed.violet",
         "name": "评估通道信号紫",
         "cssVar": "--ed-violet",
-        "value": {
-          "dark": "#C084FC",
-          "light": "#6D28D9"
-        },
+        "value": "#B47AFF",
         "unit": null,
         "usedBy": [
           "eu_L2_ed_channel_list",
-          "eu_L2_ed_metrics_dock"
+          "eu_L2_ed_metrics_dock",
+          "eu_L2_ed_view_tabs"
         ],
         "epistemic": {
           "origin": "observed",
@@ -1724,10 +1716,10 @@
         "atomId": "ed.narrative.title",
         "name": "指挥台主标题",
         "cssVar": null,
-        "value": "Edith-1.1",
+        "value": "edith-1.1",
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_brand"
+          "eu_L2_ed_view_tabs"
         ],
         "epistemic": {
           "origin": "observed",
@@ -1749,10 +1741,10 @@
         "atomId": "ed.narrative.subtitle",
         "name": "指挥台副标题与模态说明",
         "cssVar": null,
-        "value": "Live Agent Swarm · 1M ctx · multimodal",
+        "value": "1M ctx · multimodal",
         "unit": null,
         "usedBy": [
-          "eu_L2_ed_brand"
+          "eu_L2_ed_view_tabs"
         ],
         "epistemic": {
           "origin": "observed",
