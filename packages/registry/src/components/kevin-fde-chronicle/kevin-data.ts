@@ -2,8 +2,9 @@ import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import { clamp } from '../../shared/hooks.js';
 
 export const KEVIN_CHAPTERS = [
-  { id: 'forge', label: '个人简介' }, { id: 'reports', label: '工程战报' },
-  { id: 'career', label: '编年履历' }, { id: 'sandbox', label: '工程沙盒' },
+  { id: 'forge', label: '个人简介' }, { id: 'reports', label: '项目实践' },
+  { id: 'career', label: '教育与经历' }, { id: 'sandbox', label: '工程沙盒' },
+  { id: 'contact', label: '联系方式' },
   { id: 'instruments', label: '专业能力' },
 ] as const;
 

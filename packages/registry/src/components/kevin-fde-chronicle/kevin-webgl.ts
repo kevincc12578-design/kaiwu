@@ -355,7 +355,7 @@ void main() {
     float pitch = 4.8 * uDotPitch;
     float dotMask = 1.0 - smoothstep(.34, .48, length(fract(local / pitch) - .5));
     float isoline = 1.0 - smoothstep(.03, .1, abs(fract(energy * 11.0) - .5));
-    float dissolve = smoothstep(.62, 1.12, uv.x * .66 + uv.y * .36 + uDissolve * .7);
+    float dissolve = smoothstep(.44, .98, uv.x * .30 + uv.y * .13 + uDissolve * 2.6);
     ink = mix(ink, ink * dotMask * .8 + uIce * isoline * .22, dissolve);
   } else if (inside(xy, uPorts[1])) {
     ink = stampingSurface(instrumentUV(xy, uPorts[1]));
@@ -467,7 +467,8 @@ export function mountKevinField(root: HTMLElement, host: HTMLElement, id: string
   let mode: KevinGpuMode | undefined;
   let acquired = false;
   let progress = 0;
-  let seconds = 2.4;
+  const seedTime = .24;
+  let seconds = seedTime;
   let visible = false;
   let software = false;
   let lastDraw = -Infinity;
@@ -487,12 +488,13 @@ export function mountKevinField(root: HTMLElement, host: HTMLElement, id: string
     if (next !== mode) { mode = next; onMode(next); }
   }
   function project() {
+    const { clientWidth, clientHeight } = document.documentElement;
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     windows.forEach((port, index) => {
       const { x, y, width, height } = port.getBoundingClientRect();
-      if (width && height && x < window.innerWidth && y < window.innerHeight && x + width > 0 && y + height > 0) {
-        left = Math.min(left, x); top = Math.min(top, y);
-        right = Math.max(right, x + width); bottom = Math.max(bottom, y + height);
+      if (width && height && x < clientWidth && y < clientHeight && x + width > 0 && y + height > 0) {
+        left = Math.min(left, Math.max(0,x)); top = Math.min(top, Math.max(0,y));
+        right = Math.max(right, Math.min(clientWidth,x+width)); bottom = Math.max(bottom, Math.min(clientHeight,y+height));
       }
       const prev = rects[index];
       if (prev && prev.x === x && prev.y === y && prev.width === width && prev.height === height) return;
@@ -550,7 +552,7 @@ export function mountKevinField(root: HTMLElement, host: HTMLElement, id: string
       lastDraw = now;
       const state = settings();
       renderer.draw(canvas, host.getBoundingClientRect(), rects, {
-        ...state, scroll: progress, time: state.reduced ? 2.4 : seconds,
+        ...state, scroll: progress, time: state.reduced ? seedTime : seconds,
         pointer: state.reduced ? [.5, .5, 0] : pointer,
       });
     });

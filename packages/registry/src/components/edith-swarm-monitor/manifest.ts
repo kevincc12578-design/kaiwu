@@ -31,7 +31,7 @@ export const edithSwarmMonitorManifest: ComponentManifest = ComponentManifestSch
   category: 'shell-patterns',
   spatialTier: '2D',
   description:
-    'Edith-1.1 AI Swarm 集群轨迹判别指挥台双轨旗舰组件：消费 @kaiwu/theme-engine（4 套光学/仪器色板 + 深浅双模）、@kaiwu/layout-engine（Hall/Trace/Matrix 三视图 WAAPI FLIP 重排）与 @kaiwu/exact-glyph-reel（零畸变实时遥测数字滚轮），集成 Multi-Agent 决策因果泳道、Token/Tool-Call 火焰条、置信度筛选、单步回放与焦点陷阱 Trace Inspector 抽屉。',
+    'Edith-1.1 集群轨迹判别台，以 Canvas 2D 星尘流连接八枚决策门和实时分类通道。支持四套色板、深浅双模与三视图重排，轨迹检查器提供决策树、分数与遥测读数。',
   entryFile: 'index.tsx',
   dependencies: ['react'],
   registryDependencies: ['@kaiwu/exact-glyph-reel'],
@@ -76,8 +76,8 @@ export const edithSwarmMonitorManifest: ComponentManifest = ComponentManifestSch
     silk: { theme: 'light', palette: 'paper-ink', view: 'matrix' },
   },
   degradation: {
-    reducedMotion: '通过 locked-eu-guard 与双减动效守卫清零 WAAPI FLIP、脉冲与滚轮过渡，保留完整轨迹回放与检视能力。',
-    lowGpu: '关闭阴影与柔光滤镜，保留高对比仪器网格与精准状态边界线。',
+    reducedMotion: '定格整幅星尘轨迹并停止动画帧，保留通道筛选、异常注入与轨迹检查。',
+    lowGpu: '降低活动粒子的数量和画布像素密度，保留静态粒子、通道路线和判别结果。',
   },
   assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'V-01', 'V-02', 'V-03'],
   defaultEuRole: 'application',

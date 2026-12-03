@@ -39,15 +39,14 @@ function Arrow({ down = false }: { down?: boolean }) {
   </svg>;
 }
 
-function PaletteChoices({ palette, select, labels = false }: {
-  palette: KevinPalette; select: (p: KevinPalette) => void; labels?: boolean;
+function PaletteChoices({ palette, select }: {
+  palette: KevinPalette; select: (p: KevinPalette) => void;
 }) {
-  return <div className={labels ? 'kf-lab-palettes' : 'kf-swatches'} role="group" aria-label="工程场色板">
+  return <div className="kf-lab-palettes" role="group" aria-label="工程场色板">
     {KEVIN_PALETTE_ORDER.map((id) => <button key={id} type="button" aria-label={KEVIN_PALETTES[id].label}
-      title={KEVIN_PALETTES[id].label} aria-pressed={palette === id}
-      {...(labels ? { 'data-lab-palette': id } : { 'data-palette-choice': id })} onClick={() => select(id)}>
+      aria-pressed={palette === id} data-lab-palette={id} data-palette-choice={id} onClick={() => select(id)}>
       <i aria-hidden="true" style={{ background: `linear-gradient(135deg, ${KEVIN_PALETTES[id].channels[1]} 0 48%, ${KEVIN_PALETTES[id].channels[5]} 50%)` }} />
-      {labels && KEVIN_PALETTES[id].label}
+      {KEVIN_PALETTES[id].label}
     </button>)}
   </div>;
 }
@@ -89,8 +88,10 @@ function Reports({ reduced, lowGpu }: { reduced: boolean; lowGpu: boolean }) {
   </section>;
 }
 
-function KevinLab({ open, pane, setPane, close, palette, setPalette, tuning, setTuning, mode, toggleGpu, summary, notify, message }: {
-  open: boolean; pane: LabPane; setPane: (p: LabPane) => void; close: () => void;
+function KevinLab({ open, pane, setPane, close, theme, setTheme, layout, setLayout, palette, setPalette,
+  tuning, setTuning, mode, toggleGpu, summary, notify, message }: {
+  open: boolean; pane: LabPane; setPane: (p: LabPane) => void; close: (restore?: boolean) => void;
+  theme: KevinTheme; setTheme: (theme: KevinTheme) => void; layout: KevinLayout; setLayout: (layout: KevinLayout) => void;
   palette: KevinPalette; setPalette: (p: KevinPalette) => void; tuning: LabTuning; setTuning: (t: LabTuning) => void;
   mode: KevinGpuMode; toggleGpu: () => void; summary: string; notify: (s: string) => void; message: string;
 }) {
@@ -103,7 +104,7 @@ function KevinLab({ open, pane, setPane, close, palette, setPalette, tuning, set
   function trap(event: React.KeyboardEvent<HTMLDialogElement>) {
     if (event.key === 'Escape') { event.preventDefault(); close(); return; }
     if (event.key !== 'Tab') return;
-    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),summary'))
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),a[href]'))
       .filter((el) => el.getClientRects().length > 0);
     const next = event.shiftKey ? controls.at(-1) : controls[0];
     const edge = event.shiftKey ? controls[0] : controls.at(-1);
@@ -118,18 +119,28 @@ function KevinLab({ open, pane, setPane, close, palette, setPalette, tuning, set
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     notify('已导出 ' + a.download);
   }
-  return <dialog ref={ref} id="kf-lab" data-eu-id="eu_L1_kf_dialog" data-state={open ? 'open' : 'closed'}
+  return <dialog ref={ref} id="kf-lab" data-eu-id="eu_L1_kf_dialog" data-state={open ? 'open' : 'closed'} data-pane={pane}
     aria-labelledby="kf-lab-title" onKeyDown={trap} onCancel={(e) => { e.preventDefault(); close(); }}
     onClose={() => { if (open && !ref.current?.open) close(); }}>
     <div className="kf-dialog-head"><div><p className="kf-kicker">Kevin Wang / FDE</p><h2 id="kf-lab-title">Visual Lab 与履历</h2></div>
-      <button id="kf-lab-close" type="button" aria-label="关闭弹窗" onClick={close}>×</button></div>
+      <button id="kf-lab-close" type="button" aria-label="关闭弹窗" onClick={() => close()}>×</button></div>
     <div className="kf-tabs" role="group" aria-label="选择弹窗内容">
       <button type="button" aria-pressed={pane === 'visual'} onClick={() => setPane('visual')}>Visual Lab</button>
       <button type="button" aria-pressed={pane === 'resume'} onClick={() => setPane('resume')}>完整履历</button></div>
     <div hidden={pane !== 'visual'} className="kf-lab-content">
-      <h3>工程场色板</h3><PaletteChoices labels palette={palette} select={setPalette} />
+      <nav className="kf-lab-nav" aria-label="章节目录">{KEVIN_CHAPTERS.map((ch) =>
+        <a key={ch.id} href={'#kf-' + ch.id} onClick={() => close(false)}>{ch.label}</a>)}</nav>
+      <h3>工程场色板</h3><PaletteChoices palette={palette} select={setPalette} />
       <div className="kf-spectrum" aria-label="八色工程场通道">
         {KEVIN_PALETTES[palette].channels.map((color) => <i key={color} />)}</div>
+      <div className="kf-lab-preferences">
+        <div className="kf-options" role="group" aria-label="章节布局">{KEVIN_LAYOUT_ORDER.map((id) =>
+          <button type="button" key={id} data-layout-choice={id} aria-pressed={layout === id} onClick={() => setLayout(id)}>
+            {KEVIN_LAYOUTS[id]}
+          </button>)}</div>
+        <button id="kf-theme-toggle" type="button" aria-pressed={theme === 'light'}
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '浅色图纸' : '深色图纸'}</button>
+      </div>
       <RangeControl id="kf-viscosity" label="流体黏度" min={.3} max={1.8} step={.01} digits={2} units=""
         value={tuning.viscosity} set={(viscosity) => setTuning({ ...tuning, viscosity })} />
       <RangeControl id="kf-pitch" label="半调点距" min={.58} max={1.8} step={.01} digits={2} units="×"
@@ -241,9 +252,11 @@ export function KevinFdeChronicle(props: KevinFdeChronicleProps = {}) {
   function showLab(from: HTMLButtonElement, page: LabPane) {
     opener.current = from; setPane(page); setMessage(''); setOpen(true);
   }
-  function closeLab() {
+  function closeLab(restore = true) {
     root.current?.querySelector<HTMLDialogElement>('#kf-lab')?.close();
-    setOpen(false); opener.current?.focus({ preventScroll: true });
+    setOpen(false);
+    if (restore) opener.current?.focus({ preventScroll: true });
+    opener.current = null;
   }
   function notify(text: string) {
     window.clearTimeout(timer.current); setMessage(text);
@@ -269,39 +282,46 @@ export function KevinFdeChronicle(props: KevinFdeChronicleProps = {}) {
     data-budget-tier="shader_single_pass" data-gpu-fallback={gpuMode !== 'webgl'}>
     <div className="kf-canvas-host" ref={host} data-eu-role="3d_stage" aria-hidden="true" />
     <header className="kf-mast" data-eu-id="eu_L1_kf_hud"><div className="kf-mast-inner">
-      <a className="kf-brand" href="#kf-forge" aria-label="Kevin Wang 返回个人简介">
-        <svg width="31" height="30" viewBox="0 0 32 30" aria-hidden="true" fill="currentColor"><path d="M2 3h5v10L18 3h7L13 15l11 12h-7L7 16v11H2z M24 6h6l-3 14h-4z" /></svg>
-        <span>KEVIN<span className="kf-accent">.FDE</span></span></a>
-      <nav className="kf-nav" aria-label="章节导航">{KEVIN_CHAPTERS.slice(1, 4).map((ch) =>
+      <a className="kf-brand" href="#kf-forge" aria-label="kevin.fde，返回个人简介">
+        <svg width="9" height="20" viewBox="0 0 14 33" aria-hidden="true">
+          <circle cx="7" cy="7" r="5.2" fill="#ffd97d"/><circle cx="7" cy="25" r="5.1" fill="none" stroke="currentColor" strokeWidth="1.35"/>
+        </svg>
+        <span>kevin.fde</span>
+      </a>
+      <nav className="kf-nav" aria-label="章节导航">{KEVIN_CHAPTERS.slice(1, 5).map((ch) =>
         <a key={ch.id} href={'#kf-' + ch.id}>{ch.label}</a>)}</nav>
-      <div className="kf-toolbar"><PaletteChoices palette={palette} select={setPalette} />
-        <div className="kf-layouts" role="group" aria-label="章节布局">{KEVIN_LAYOUT_ORDER.map((id, i) =>
-          <button type="button" key={id} data-layout-choice={id} aria-pressed={layout === id} title={KEVIN_LAYOUTS[id]} aria-label={KEVIN_LAYOUTS[id] + '布局'}
-            onClick={() => { if (layout !== id) changeLayout(id); }}>
-            <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" stroke="currentColor" fill="none">
-              <path d={['M3 4h14v4H3z M3 12h14v4H3z','M3 4h6v5H3z M12 4h5v5h-5z M3 12h6v5H3z M12 12h5v5h-5z','M3 4h14 M3 8h14 M3 12h14 M3 16h14'][i]} /></svg></button>)}</div>
-        <button id="kf-theme-toggle" className="kf-mode" type="button" aria-pressed={theme === 'light'}
-          aria-label={theme === 'dark' ? '切换浅色工程图纸' : '切换暗色铸锻模式'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor">
-            <circle cx="10" cy="10" r="6.8" /><path d="M10 3.2a6.8 6.8 0 0 0 0 13.6z" fill="currentColor" /></svg></button>
-        <button id="kf-lab-trigger" type="button" data-eu-id="eu_L2_kf_lab_trigger" className="kf-lab-trigger"
-          aria-controls="kf-lab" aria-haspopup="dialog" aria-expanded={open} onClick={(e) => showLab(e.currentTarget, 'visual')}>Visual Lab <span aria-hidden="true">↗</span></button>
-      </div>
+      <button id="kf-lab-trigger" type="button" data-eu-id="eu_L2_kf_lab_trigger" className="kf-lab-trigger"
+        aria-label="打开视觉实验室" aria-controls="kf-lab" aria-haspopup="dialog" aria-expanded={open && pane === 'visual'}
+        onClick={(e) => showLab(e.currentTarget, 'visual')}>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/>
+        </svg>
+      </button>
     </div></header>
     <main ref={stage} className="kf-stage" data-eu-id="eu_L1_kf_stage" data-layout={layout}>
       <section id="kf-forge" className="kf-hero" data-eu-id="eu_L2_kf_hero" data-eu-mutable="LOCKED"
         data-scroll-chapter="forge" data-scroll-progress="0" data-scroll-start="0" data-scroll-end=".22" aria-labelledby="kf-hero-title">
-        <div className="kf-hero-copy"><p className="kf-kicker kf-identity"><i aria-hidden="true" /> 王凯诚 / Forward Deployed Engineer</p>
-          <h1 id="kf-hero-title">{narrative.title}</h1><p className="kf-mission">{narrative.summary}</p>
-          <div className="kf-hero-actions"><a className="kf-primary" href="#kf-reports">浏览项目 <Arrow down /></a>
-            <button type="button" className="kf-secondary" aria-haspopup="dialog" aria-controls="kf-lab" onClick={(e) => showLab(e.currentTarget, 'resume')}>完整履历 <Arrow /></button></div>
+        <figure role="img" className="kf-port kf-hero-port" data-kf-port="field" data-eu-id="eu_L3_kf_field"
+          aria-label="随滚动溶解为半调网点的冲压磁流体工程场"><KevinVectorFallback view="field" /></figure>
+        <div className="kf-hero-card">
+          <div className="kf-hero-copy">
+            <div>
+              <p className="kf-identity">FDE / AI 工业解决方案工程师 · 华中科技大学 材料成型及控制工程</p>
+              <h1 id="kf-hero-title" lang="en">{narrative.title}</h1>
+              <p className="kf-mission">{narrative.summary}</p>
+            </div>
+            <div className="kf-hero-actions">
+              <button type="button" aria-haspopup="dialog" aria-controls="kf-lab" onClick={(e) => showLab(e.currentTarget, 'resume')}>查看完整履历</button>
+              <a href="#kf-reports">浏览项目实践 <Arrow down /></a>
+              <a href="#kf-sandbox">体验工程沙盒 <Arrow /></a>
+            </div>
+          </div>
+          <dl className="kf-hero-index" aria-label="个人关键背景">
+            <div><dt>01 · Education</dt><dd><strong>华中科技大学</strong><small>本科 · 材料成型及控制工程</small></dd></div>
+            <div><dt>02 · Current Focus</dt><dd><strong>冲压成形仿真与自动化</strong><small>AutoForm R13 · CATIA · UG/NX</small></dd></div>
+            <div><dt>03 · FDE Practice</dt><dd><strong>现场业务系统与 AI 原型</strong><small>Codex · 状态校验 · 快速现场交接</small></dd></div>
+          </dl>
         </div>
-        <div className="kf-field-card"><div className="kf-plate-head"><b>冲压磁流工程场</b><span>FIELD / 01</span></div>
-          <figure role="img" className="kf-port kf-hero-port" data-kf-port="field" data-eu-id="eu_L3_kf_field"
-            aria-label="随滚动溶解为半调网点的冲压磁流体工程场"><KevinVectorFallback view="field" /></figure>
-          <div className="kf-field-foot"><span className="kf-ruler" aria-hidden="true" /><span>{KEVIN_PALETTES[palette].label} · 8 色通道</span></div></div>
-        <dl className="kf-hero-index"><div><dt>Education</dt><dd>华中科技大学 · 材料成型</dd></div>
-          <div><dt>Practice</dt><dd>结构设计与成形仿真</dd></div><div><dt>Field work</dt><dd>工业自动化与 AI 应用</dd></div></dl>
       </section>
       <Reports reduced={reduced} lowGpu={gpuMode !== 'webgl'} />
       <Career />
@@ -317,12 +337,13 @@ export function KevinFdeChronicle(props: KevinFdeChronicleProps = {}) {
               aria-controls="kf-skill-list" onClick={() => setDimension(i)}>{s.label}</button>)}</div>
             <ul id="kf-skill-list" aria-live="polite">{KEVIN_SKILLS[dimension]!.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></div>
         </div>
-        <footer className="kf-contacts"><h3>联系王凯诚</h3><div>{Object.entries(KEVIN_CONTACTS).map(([kind, value]) =>
+        <footer className="kf-contacts" id="kf-contact"><h3>联系王凯诚</h3><div>{Object.entries(KEVIN_CONTACTS).map(([kind, value]) =>
           <button type="button" key={kind} data-copy={value} aria-label={'复制' + kind + ' ' + value} onClick={() => void copyContact(value)}>
             <small>{kind}</small><span>{value}</span></button>)}</div><a className="kf-link" href="#kf-forge">回到顶部 ↑</a></footer>
       </section>
     </main>
     <KevinLab open={open} pane={pane} setPane={setPane} close={closeLab} palette={palette} setPalette={setPalette}
+      theme={theme} setTheme={setTheme} layout={layout} setLayout={changeLayout}
       tuning={tuning} setTuning={setTuning} mode={gpuMode} toggleGpu={toggleGpu} summary={narrative.summary} notify={notify} message={message} />
     <div data-eu-id="eu_L1_kf_toast" className="kf-toast" role="status" aria-live="polite">{open ? '' : message}</div>
   </div>;
