@@ -1,6 +1,6 @@
 export const KNOB_NARRATIVE = {
   'kb.narrative.hero_title': 'The low-profile mechanical keyboard of your dreams.',
-  'kb.narrative.hardware_tagline': 'Sculpted keycaps, two programmable knobs and a live display, machined into one low-profile aluminum body.',
+  'kb.narrative.hardware_tagline': 'The k.no.b.1 is a low-profile mechanical keyboard with sculpted keycaps, two programmable knobs and a full-color display.',
 } as const;
 
 export const KNOB_LINES = [

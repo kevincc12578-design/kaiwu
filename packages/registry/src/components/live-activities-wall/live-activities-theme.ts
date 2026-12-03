@@ -16,7 +16,7 @@ function swatch(...values: Swatch<typeof colors>) {
 export const PALETTES = {
   'oled-signal': {
     id: 'oled-signal', label: 'OLED Signal',
-    tokens: swatch('#070b0a', '#101713', '#1b2520', '#354039', '#f3fbf4', '#bdc9c0', '#a6fb81', '#11220d', '#81e6a3', '#ffca71', '#f9a5cc', '#91cfff', '#c7b1ff', '#ffaaa3'),
+    tokens: swatch('#070709', '#020204', '#191920', '#2b2b35', '#f5f6fa', '#a5a6b4', '#aaf66d', '#111a0c', '#aaf66d', '#ffd16c', '#ff80bf', '#7dbaff', '#bc9dff', '#ff737e'),
     light: swatch('#f1f5ef', '#fdfffa', '#e6ede3', '#afc1b1', '#152719', '#435646', '#29632d', '#ffffff', '#1b6438', '#774708', '#85305b', '#1a5482', '#654486', '#913e35'),
   },
   'amber-carbon': {
@@ -35,7 +35,7 @@ export const PALETTE_IDS = Object.keys(PALETTES) as Palette[];
 const staticTokens = {
   '--la-font-body': '"Geist", "Segoe UI", system-ui, sans-serif',
   '--la-font-mono': '"IBM Plex Mono", Consolas, monospace',
-  '--la-gap': '14px',
+  '--la-gap': '12px',
   '--la-radius': '22px',
   '--la-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
   '--la-tempo': '240ms',

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import { cancelFlipAnimations, captureChildRects, playFlipFromRects } from '@kaiwu/layout-engine';
 import { applyDocumentThemeState, isThemeMode, type ThemeMode } from '@kaiwu/theme-engine';
@@ -72,11 +72,13 @@ function useDisplay(props: LiveActivitiesWallProps) {
 function Appearance({ display }: { display: ReturnType<typeof useDisplay> }) {
   const next = display.theme === 'dark' ? 'light' : 'dark';
   return <div className="la-appearance" role="group" aria-label="Display settings">
-    <select aria-label="Color palette" value={display.palette} onChange={e => {
-      if (isPalette(e.target.value)) display.setPalette(e.target.value);
-    }}>{PALETTE_IDS.map(id => <option key={id} value={id}>{PALETTES[id].label}</option>)}</select>
+    <div className="la-swatches" role="group" aria-label="Color palette">{PALETTE_IDS.map(id =>
+      <button type="button" key={id} title={PALETTES[id].label} aria-label={PALETTES[id].label}
+        data-palette-choice={id} aria-pressed={id === display.palette} onClick={() => display.setPalette(id)}>
+        <i style={{ backgroundColor: PALETTES[id].tokens['--la-accent'] }} />
+      </button>)}</div>
     <button type="button" id="la-theme-toggle" data-state={display.theme} aria-label={'Switch to ' + next + ' theme'}
-      onClick={() => display.setTheme(next)}><span aria-hidden="true">{display.theme === 'dark' ? '◑' : '◐'}</span> {display.theme}</button>
+      onClick={() => display.setTheme(next)}><span aria-hidden="true">{display.theme === 'dark' ? '◑' : '◐'}</span></button>
     <div className="la-layouts" role="group" aria-label="Stage layout">{LAYOUTS.map(id =>
       <button type="button" key={id} data-layout-choice={id} aria-pressed={id === display.layout}
         onClick={() => display.chooseLayout(id)}>{id}</button>)}</div>
@@ -147,7 +149,7 @@ function amplitude(wave: Wave, index: number, t: number) {
   const envelope = wave === 'memo' ? Math.cos(t * 2.3 + index * .4) : 1;
   return .15 + .85 * Math.abs(Math.sin(phase) * envelope);
 }
-const breathScale = (t: number) => .7 + .3 * (1 - Math.cos(t * Math.PI / 4)) / 2;
+const breathScale = (t: number) => .72 + .28 * (1 + Math.cos(t * Math.PI / 4)) / 2;
 function planeTransform(t: number) {
   const u = flightFraction(t);
   // M8 34 Q70 2 132 34. The heading follows the tangent of the same curve.
@@ -235,11 +237,23 @@ function Histogram({ data, time, label }: { data: number[]; time: number; label:
 }
 
 function Cover({ track }: { track: number }) {
+  const base = useId();
+  const light = useId();
   return <svg className="la-cover" viewBox="0 0 70 70" aria-hidden="true">
-    <rect width="70" height="70" rx="11" fill={track ? '#203657' : '#51284d'} />
-    <circle cx={track ? 23 : 46} cy="23" r="13" fill={track ? '#a1e7f3' : '#ffc3ac'} />
-    {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M-5 ${36 + i * 4} Q18 ${15 + i * 3} 35 ${36 + i * 3} T77 ${34 + i * 3}`}
-      stroke={track ? '#82b7e7' : '#ff8bbe'} strokeWidth="1.8" fill="none" />)}
+    <defs>
+      <linearGradient id={base} x2=".6" y2="1">
+        <stop stopColor={track ? '#6ed1ff' : '#ffc6a6'} />
+        <stop offset=".58" stopColor={track ? '#4f65f2' : '#fb70a4'} />
+        <stop offset="1" stopColor={track ? '#222078' : '#9241d3'} />
+      </linearGradient>
+      <radialGradient id={light} cx=".65" cy=".85" r=".85">
+        <stop stopColor={track ? '#b7f6ff' : '#ffe1ed'} />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="70" height="70" rx="12" fill={'url(#' + base + ')'} />
+    <path d="M0 55Q26 42 39 56T70 61v-5Q39 26 0 52Z" fill={'url(#' + light + ')'} opacity=".75" />
+    <path d="M6 64Q29 41 66 61M1 60Q29 38 69 58M0 55Q27 32 70 53" stroke="#fff" strokeWidth=".55" opacity=".38" fill="none" />
   </svg>;
 }
 function TransportIcon({ direction }: { direction: 'previous' | 'next' }) {
@@ -278,27 +292,29 @@ function WidgetBody({ activity, s, v, update }: {
             <button type="button" aria-label={s.playing ? 'Pause music' : 'Play music'} onClick={() => update(p => ({ ...p, playing: !p.playing }))}>{s.playing ? 'Ⅱ' : '▶'}</button>
             <button type="button" aria-label="Next track" onClick={() => update(p => changeTrack(p, 1))}><TransportIcon direction="next" /></button></div></div></>;
     }
-    case '02': return <><div className="la-row"><strong className="la-main-value">{ORDER[s.order]}</strong><small>Arrives 7:42</small></div>
-      <div className="la-steps" aria-label="Order progress">{['Confirmed', 'Preparing', 'En route', 'Delivered'].map((label, i) =>
+    case '02': return <><div className="la-row"><strong className="la-main-value">{ORDER[s.order]}</strong><small>Arrives <b>7:42</b></small></div>
+      <div className="la-steps" aria-label="Order progress" style={{ '--step-progress': (s.order / 3) * 100 + '%' } as React.CSSProperties}>
+        {['Confirmed', 'Preparing', 'En route', 'Delivered'].map((label, i) =>
         <button key={label} type="button" aria-label={'Set order to ' + label} aria-pressed={i === s.order} data-done={i <= s.order}
           onClick={() => update(p => ({ ...p, order: i }))}><i>{i < s.order ? '✓' : i + 1}</i><span>{label}</span></button>)}</div></>;
-    case '03': return <><div className="la-row"><div><small>Time remaining</small>
+    case '03': return <><div className="la-row">
+      <div className="la-timer-label"><Ring fraction={s.pasta / s.pastaMax} /><strong>Pasta</strong></div>
       <div className="la-reel la-timer"><ExactGlyphReel euId="eu_L3_la_timer" value={mmss(s.pasta)} label="Pasta countdown" compact
-        showControls={false} reducedMotion fontSizePx={39} /></div></div><Ring fraction={s.pasta / s.pastaMax}>min</Ring></div>
+        showControls={false} reducedMotion fontSizePx={31} /></div></div>
       <div className="la-actions"><button type="button" aria-pressed={s.pastaPaused} onClick={() => update(p => ({ ...p, pastaPaused: !p.pastaPaused }))}>
         {s.pastaPaused ? '▶ Resume' : 'Ⅱ Pause'}</button><button type="button" onClick={() => update(p => {
           const pasta = p.pasta + 60; return { ...p, pasta, pastaMax: Math.max(p.pastaMax, pasta) };
         })}>+1 min</button></div></>;
     case '04': return <><div className="la-score"><button type="button" aria-label="Add Harbor goal" onClick={() => update(p => ({ ...p, home: p.home + 1 }))}>
       <b>HB</b>Harbor</button><div className="la-reel la-score-value"><ExactGlyphReel euId="eu_L3_la_score" value={v.score}
-        label="Match score" compact showControls={false} reducedMotion fontSizePx={34} /></div>
+        label="Match score" compact showControls={false} reducedMotion fontSizePx={29} /></div>
       <button type="button" aria-label="Add Ridge goal" onClick={() => update(p => ({ ...p, away: p.away + 1 }))}><b>RG</b>Ridge</button></div>
       <div className="la-meter"><i style={{ width: 100 * (s.home + 1) / (s.home + s.away + 2) + '%' }} /></div>
       <div className="la-row"><small>{s.elapsed >= 1061 ? 'Full time' : 'Second half'}</small><strong className="la-mono">{v.match}</strong></div></>;
-    case '05': return <><div className="la-row"><svg className="la-halo" viewBox="0 0 72 72" aria-hidden="true">
+    case '05': return <><div className="la-breath"><svg className="la-halo" viewBox="0 0 72 72" aria-hidden="true">
       <g data-breath-halo transform={'translate(36 36) scale(' + breathScale(0) + ')'}>
-        <circle r="35" opacity=".18" /><circle r="27" opacity=".32" /><circle r="18" opacity=".65" /><circle r="9" /></g></svg>
-      <div className="la-right"><small>Round {v.breathRound} of 6</small><strong className="la-main-value">{v.inhale ? 'Breathe in' : 'Breathe out'}</strong></div></div>
+        <circle r="35" opacity=".18" /><circle r="27" opacity=".26" /><circle r="18" opacity=".58" /><circle r="9" /></g></svg>
+      <div><small>Round {v.breathRound} of 6</small><strong className="la-main-value">{v.inhale ? 'Breathe in' : 'Breathe out'}</strong></div></div>
       <div className="la-row"><small>{mmss(Math.max(0, 157 - s.elapsed))} remaining</small>
         <button type="button" onClick={() => update(p => ({ ...p, breathOffset: p.breathOffset + 1 }))}>Next round</button></div></>;
     case '06': return <><div className="la-flight"><strong>LIS</strong><FlightRoute /><strong>NRT</strong></div>
@@ -310,13 +326,19 @@ function WidgetBody({ activity, s, v, update }: {
       <Histogram data={RAIN} time={s.elapsed} label="Forecast precipitation intensity" />
       <div className="la-row la-axis">{['Now', '15m', '30m', '45m'].map(label => <small key={label}>{label}</small>)}</div></>;
     case '09': return <><div className="la-row"><strong className="la-main-value">{v.stops} {v.stops === 1 ? 'stop' : 'stops'} away</strong><small>By 2 PM</small></div>
-      <div className="la-slider"><input type="range" min="0" max="4" step="1" value={s.stop} aria-label="Package delivery stop"
-        aria-valuetext={v.stops + ' stops away'} onChange={e => { const stop = Number(e.target.value); update(p => ({ ...p, stop })); }} />
+      <div className="la-slider" style={{ '--stop-progress': s.stop * 25 + '%' } as React.CSSProperties}>
+        <input type="range" min="0" max="4" step="1" value={s.stop} aria-label="Package delivery stop"
+        aria-valuetext={v.stops + (v.stops === 1 ? ' stop away' : ' stops away')} onChange={e => { const stop = Number(e.target.value); update(p => ({ ...p, stop })); }} />
         <div className="la-stop-labels">{STOPS.map((n, i) => <span key={n} data-current={i === s.stop}>{n}</span>)}</div></div></>;
-    case '10': return <><div className="la-call"><span className="la-avatar">L</span><div><strong>Lena</strong><small>{s.calling ? 'Connected' : 'Disconnected'}</small></div>
-      <Waveform wave="call" count={9} active={s.calling} /></div>
-      <div className="la-row"><strong className="la-mono">{mmss(s.callTime)}</strong>
-        <button type="button" onClick={() => update(p => ({ ...p, calling: !p.calling }))}>{s.calling ? 'End call' : 'Reconnect'}</button></div></>;
+    case '10': return <div className="la-call"><span className="la-avatar" aria-hidden="true">L</span>
+      <div><strong>Lena</strong><small>{s.calling ? mmss(s.callTime) : 'Disconnected'}</small></div>
+      <Waveform wave="call" count={9} active={s.calling} />
+      <button type="button" className="la-call-toggle" aria-label={s.calling ? 'End call' : 'Reconnect'}
+        aria-pressed={s.calling} onClick={() => update(p => ({ ...p, calling: !p.calling }))}>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path d="M2 11.5a15 15 0 0 1 20 0v3a1.5 1.5 0 0 1-2 1.4l-3.5-1.2v-2a12 12 0 0 0-9 0v2L4 15.9a1.5 1.5 0 0 1-2-1.4Z"/>
+        </svg>
+      </button></div>;
     case '11': return <><div className="la-row"><strong className="la-main-value">{v.rideMinutes ? v.rideMinutes + ' min' : 'At pickup'}</strong>
       <small>Silver hatchback</small></div><RideRoute /><div className="la-row"><small>Mara · 7KXR 214</small><strong>{v.miles} mi</strong></div></>;
     case '12': return <><div className="la-row"><div><small>Oat Flat White</small><strong className="la-main-value">{v.coffee ? 'Brewing' : 'Ready'}</strong></div>
@@ -349,6 +371,7 @@ export function LiveActivitiesWall(props: LiveActivitiesWallProps): React.ReactE
   const { receipt, notify } = useReceipt();
   const v = readings(telemetry);
   const scope = ACTIVITIES.filter(a => category === 'all' || a.family === category);
+  const slots = new Map(scope.map((activity, index) => [activity.id, index] as const));
   const speed = slow ? '0.25x' : '1.0x';
   function filter(next: Category) {
     setCategory(next);
@@ -366,11 +389,8 @@ export function LiveActivitiesWall(props: LiveActivitiesWallProps): React.ReactE
     <a className="la-skip" href="#la-stage">Skip to activities</a>
     <header className="la-head" data-eu-id="eu_L1_la_header" data-eu-mutable="OPEN">
       <div className="la-mast" data-eu-id="eu_L2_la_masthead" data-eu-mutable="OPEN">
-        <div className="la-heading"><div className="la-identity"><svg width="43" height="40" viewBox="0 0 43 40" fill="none" aria-hidden="true">
-          <rect x="1" y="3" width="41" height="34" rx="14" /><path d="M7 20h5l3-6 5 15 5-20 4 13 3-4h4" /></svg>
-          <h1 id="la-wall-title">{d.narrative('la.narrative.wall_title')}</h1></div>
-          <p>{d.narrative('la.narrative.telemetry_summary')}</p></div>
-        <Appearance display={d} />
+        <h1 id="la-wall-title">{d.narrative('la.narrative.wall_title')}</h1>
+        <p>{d.narrative('la.narrative.telemetry_summary')}</p>
       </div>
       <div className="la-controls" data-eu-id="eu_L2_la_controls" data-eu-mutable="OPEN">
         <SlidingSegmentedControl<Category> euId="eu_L3_la_filters" className="la-filter" options={FILTERS} value={category}
@@ -378,12 +398,12 @@ export function LiveActivitiesWall(props: LiveActivitiesWallProps): React.ReactE
         <div className="la-clock" data-eu-id="eu_L3_la_clock" data-eu-mutable="OPEN" role="group" aria-label="Activity playback">
           <button type="button" id="la-depth-toggle" aria-pressed={depth} onClick={() => setDepth(!depth)}>Depth Focus</button>
           <button type="button" id="la-live-toggle" aria-pressed={running} disabled={d.still} onClick={() => setLive(!live)}>
-            <span className="la-led" />Live 60fps</button>
+            <span className="la-led" aria-hidden="true" />Live 60fps</button>
           <button type="button" id="la-slow-toggle" aria-pressed={slow} onClick={() => setSlow(!slow)}>Slow Mo <b>{speed}</b></button>
         </div>
         <button type="button" id="la-specs-trigger" className="la-specs" data-eu-id="eu_L3_la_specs" data-eu-mutable="OPEN"
           aria-haspopup="dialog" aria-controls="la-specs-dialog" aria-expanded={panel.open && panel.opener.current?.id === 'la-specs-trigger'}
-          onClick={e => inspect(focused, e.currentTarget)}>Specs ↗</button>
+          onClick={e => inspect(focused, e.currentTarget)}>Specs</button>
       </div>
     </header>
     <section className="la-stage" id="la-stage" ref={d.stage} tabIndex={-1} aria-label="Live activity wall"
@@ -391,20 +411,23 @@ export function LiveActivitiesWall(props: LiveActivitiesWallProps): React.ReactE
       data-speed={speed} data-live={running} data-depth={depth} data-focused={focused.id}>
       {FAMILY_IDS.map(family => {
         const cards = ACTIVITIES.filter(a => a.family === family);
-        return <section key={family} className="la-group" data-family={family} data-lead={family === focused.family}
+        const first = slots.get(cards[0]!.id) ?? 0;
+        const last = slots.get(cards[cards.length - 1]!.id) ?? 0;
+        return <section key={family} className="la-group" data-family={family}
+          style={{ '--first-card': first, '--last-card': last } as React.CSSProperties}
           hidden={category !== 'all' && category !== family} aria-label={FAMILIES[family].label + ' activities'}
           data-eu-id={'eu_L2_la_' + family + '_grp'} data-eu-mutable={family === 'health' ? 'OPEN' : 'LOCKED'}>
-          <div className="la-group-head"><h2>{FAMILIES[family].label}</h2><span>{cards.length} activities</span></div>
-          <div className="la-stack">{cards.map(a => <article key={a.id} className="la-card" data-activity-id={a.id}
+          {cards.map(a => <article key={a.id} className="la-card" data-activity-id={a.id}
+            style={{ '--card-slot': slots.get(a.id) ?? 0 } as React.CSSProperties}
             data-focused={focused.id === a.id} data-signal={a.signal} onClick={event => {
               if (event.target instanceof Element && !event.target.closest('button,input')) focus(a);
             }}>
             <header className="la-card-head"><h3><button type="button" id={'la-focus-' + a.id} aria-pressed={depth && focused.id === a.id}
-              onClick={() => focus(a)}><span className="la-card-id">{a.id}</span>{a.name}</button></h3>
+              aria-label={a.name} onClick={() => focus(a)}>{a.id === '04' ? <span className="la-match-live">LIVE</span> : a.name}</button></h3>
               <button type="button" className="la-inspect" aria-label={'Inspect ' + a.name} aria-haspopup="dialog" aria-controls="la-specs-dialog"
                 onClick={e => inspect(a, e.currentTarget)}>↗</button></header>
             <div className="la-widget"><WidgetBody activity={a} s={telemetry} v={v} update={update} /></div>
-          </article>)}</div>
+          </article>)}
         </section>;
       })}
     </section>
@@ -416,8 +439,9 @@ export function LiveActivitiesWall(props: LiveActivitiesWallProps): React.ReactE
           notify(scope.length + ' activity specifications exported');
         }}>Export CSV ↓</button></div>
       <div className="la-families" data-eu-id="eu_L2_la_families" data-eu-mutable="OPEN">{FAMILY_IDS.map(id =>
-        <button type="button" className="la-family" key={id} aria-pressed={category === id} onClick={() => filter(id)}>
+        <button type="button" className="la-family" key={id} aria-pressed={category === id} onClick={() => filter(category === id ? 'all' : id)}>
           <strong>{FAMILIES[id].label}</strong><span>{FAMILIES[id].description}</span></button>)}</div>
+      <Appearance display={d} />
     </footer>
     <dialog ref={panel.dialog} id="la-specs-dialog" data-eu-id="eu_L1_la_dialog" data-eu-mutable="OPEN" className="la-dialog"
       data-state={panel.open ? 'open' : 'closed'} aria-labelledby="la-dialog-name" onClose={panel.restore} onKeyDown={trapTab}
