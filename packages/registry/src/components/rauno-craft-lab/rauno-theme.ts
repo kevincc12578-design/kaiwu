@@ -7,9 +7,9 @@ export const RAUNO_PALETTES = {
   'amber-craft': {
     id: 'amber-craft', label: 'Amber craft',
     tokens: {
-      '--rn-bg': '#101010', '--rn-panel': '#1b1b1b', '--rn-raised': '#272727',
-      '--rn-line': '#464440', '--rn-ink': '#f5f3ed', '--rn-muted': '#c2bdb4',
-      '--rn-accent': '#f59e0b', '--rn-accent-ink': '#0b0b0c', '--rn-signal': '#f7c879',
+      '--rn-bg': '#0b0b0c', '--rn-panel': '#141416', '--rn-raised': '#1b1b1f',
+      '--rn-line': '#27272a', '--rn-ink': '#f4f4f5', '--rn-muted': '#8e8e98',
+      '--rn-accent': '#f59e0b', '--rn-accent-ink': '#0b0b0c', '--rn-signal': '#f59e0b',
       '--rn-trace': '#bdc6cb', '--rn-grid': '#33322f',
     },
     light: {
@@ -61,12 +61,12 @@ export const RAUNO_THEME_CSS = buildThemeCss({
     selector: `html[data-theme="light"][data-palette="${p.id}"]`, tokens: p.light,
   })),
   staticTokens: {
-    '--rn-font-body': '"Geist", "Segoe UI", sans-serif',
+    '--rn-font-body': '"Segoe UI", "Inter", sans-serif',
     '--rn-font-mono': '"IBM Plex Mono", Consolas, monospace',
     '--rn-gap': '16px',
-    '--rn-gutter': 'clamp(16px, 4vw, 64px)',
-    '--rn-radius': '12px',
-    '--rn-measure': '1264px',
+    '--rn-gutter': 'clamp(14px, 3vw, 28px)',
+    '--rn-radius': '14px',
+    '--rn-measure': '1260px',
     '--rn-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
     '--rn-tempo': '280ms',
     '--rn-slow-scale': '1',
