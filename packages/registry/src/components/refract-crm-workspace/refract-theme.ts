@@ -9,7 +9,7 @@ import {
 
 export const REFRACT_PALETTE_ORDER = ['prism-amber', 'cyan-quartz', 'linen-coral'] as const;
 export const REFRACT_LAYOUTS = ['pipeline', 'focus', 'compact'] as const;
-export const REFRACT_MOTION_MS = 360;
+export const REFRACT_MOTION_MS = 190;
 
 export type RefractPaletteId = (typeof REFRACT_PALETTE_ORDER)[number];
 export type RefractLayoutId = (typeof REFRACT_LAYOUTS)[number];
@@ -28,20 +28,20 @@ export const REFRACT_PALETTES = {
   'prism-amber': {
     label: 'Prism Amber',
     dark: {
-      '--rf-bg': '#221814',
-      '--rf-bg-slat': '#4F3A2D',
-      '--rf-surface': 'rgba(34, 27, 24, 0.86)',
+      '--rf-bg': '#271B16',
+      '--rf-bg-slat': '#5B4334',
+      '--rf-surface': 'rgba(44, 36, 32, 0.70)',
       '--rf-surface-elevated': '#3B2D27',
-      '--rf-border': '#73584B',
+      '--rf-border': 'rgba(255, 232, 211, 0.35)',
       '--rf-ink': '#F7F3EF',
       '--rf-muted': '#D7C6BA',
-      '--rf-accent': '#FF9B7B',
-      '--rf-accent-ink': '#221814',
+      '--rf-accent': '#FF6B3D',
+      '--rf-accent-ink': '#26140C',
       '--rf-cyan': '#38BDF8',
       '--rf-coral': '#FF6B3D',
       '--rf-success': '#83E6AC',
-      '--rf-dock-bg': 'rgba(41, 29, 24, 0.94)',
-      '--rf-dock-border': '#836655',
+      '--rf-dock-bg': 'rgba(38, 31, 27, 0.68)',
+      '--rf-dock-border': 'rgba(255, 232, 211, 0.35)',
     },
     light: {
       '--rf-bg': '#F5EFE9',
@@ -146,7 +146,7 @@ const REFRACT_THEME_CONFIG: ThemeConfig<RefractPaletteId> = {
   staticTokens: {
     '--rf-font-sans': '"Segoe UI Variable", "Inter", system-ui, sans-serif',
     '--rf-font-mono': '"IBM Plex Mono", "Cascadia Code", ui-monospace, monospace',
-    '--rf-radius-card': '20px',
+    '--rf-radius-card': '24px',
     '--rf-radius-pill': '999px',
     '--rf-ease': 'cubic-bezier(0.18, 0.82, 0.24, 1)',
     '--rf-motion-ms': `${REFRACT_MOTION_MS}ms`,

@@ -11,7 +11,7 @@ import {
   type HavenDomain, type HavenRoute, type OrderStatus, type Shift,
 } from './haven-data.js';
 import {
-  applyHavenDocumentTheme, HAVEN_LAYOUTS, HAVEN_PALETTES, HAVEN_PALETTE_ORDER,
+  applyHavenDocumentTheme,
   isHavenLayoutId, isHavenPaletteId, isHavenThemeMode,
   type HavenLayoutId, type HavenPaletteId, type HavenThemeMode,
 } from './haven-theme.js';
@@ -41,12 +41,14 @@ const DEFAULT_LAYOUT = 'bento';
 const FOCUS_START = '09:00';
 const FOCUS_END = '11:00';
 const PLAYBACK_SPEEDS = [1, 1.5, 2] as const;
+const TARGET_METRICS = [['Revenue', '$'], ['Deals', 'D'], ['Calls', 'C'], ['Meetings', 'M']] as const;
+type SalesRange = (typeof SALES_RANGES)[number]['id'];
 const ICONS = {
-  haven: 'M4 19V5m16 14V5M4 12h16m-12-3 4-4 4 4m-8 6 4 4 4-4',
-  settings: 'M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-6 2v4',
-  reset: 'M3 11a9 9 0 1 1 2 6.5M3 5v6h6',
-  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2m10-10h-2M4 12H2m17-7-1.5 1.5M6.5 17.5 5 19m14 0-1.5-1.5M6.5 6.5 5 5',
-  moon: 'M20.4 15.3A9 9 0 0 1 8.7 3.6 9 9 0 1 0 20.4 15.3Z',
+  settings: 'M9 3h6l.6 2.7 2 .9 2.5-.9 3 5-1.9 1.9v2.3l1.9 1.9-3 5-2.5-.9-2 .9-.6 2.2H9l-.6-2.2-2-.9-2.5.9-3-5 1.9-1.9v-2.3L.9 10.7l3-5 2.5.9 2-.9L9 3ZM15 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  reset: 'M12 2v10m5.7-7a8.5 8.5 0 1 1-11.4 0',
+  replay: 'M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7',
+  download: 'M12 3v12m-4-4 4 4 4-4M4 18v2h16v-2',
+  plus: 'M12 5v14M5 12h14',
   play: 'm9 5 10 7-10 7Z', pause: 'M9 5v14m6-14v14',
   prev: 'm15 6-6 6 6 6', next: 'm9 6 6 6-6 6', close: 'm6 6 12 12M18 6 6 18',
 } as const;
@@ -75,6 +77,18 @@ function Icon({ path }: { path: string }): React.ReactElement {
     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={path} /></svg>;
 }
 
+function downloadSalesCsv(domain: HavenDomain, range: SalesRange, target: number) {
+  const { multipliers } = SALES_RANGES.find(({ id }) => id === range)!;
+  const rows = WEEKDAYS.map((day, index) =>
+    [DOMAINS.find(({ id }) => id === domain)!.label, day, (DOMAIN_METRICS[domain].sales[index]! * multipliers[index]!).toFixed(2), target].join(','));
+  const url = URL.createObjectURL(new Blob([['Domain,Day,Sales_K,Target_Pct', ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `haven-${domain}-${range}.csv`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function Card({ sheen, className, ...props }: React.ComponentPropsWithoutRef<'section'> & { sheen: SheenHandlers }) {
   return <section {...props} {...sheen} className={`hv-card ${className ?? ''}`} />;
 }
@@ -83,54 +97,60 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   return <button type="button" className="hv-switch" role="switch" aria-label={label} aria-checked={checked} onClick={onChange} />;
 }
 
-function TrendChart({ values, label, small = false }: { values: readonly number[]; label?: string; small?: boolean }) {
+function TrendChart({ values, label, tone = 'accent' }: { values: readonly number[]; label: string; tone?: 'accent' | 'ink' }) {
   const gradient = useId();
-  const height = small ? 32 : 112;
+  const color = `var(--hv-${tone})`;
+  const height = 92;
   const min = Math.min(...values) * 0.7;
   const spread = Math.max(...values) - min;
   const points = values.map((value, index) => ({
     x: 3 + 354 * index / Math.max(1, values.length - 1),
-    y: height - 4 - (height - 9) * (value - min) / Math.max(1, spread),
+    y: height - 4 - (height - 28) * (value - min) / Math.max(1, spread),
   }));
   const path = points.map(({ x, y }, index) => {
-    const previous = points[index - 1];
-    if (!previous) return `M${x},${y}`;
-    const middle = (x + previous.x) / 2;
-    return `C${middle},${previous.y} ${middle},${y} ${x},${y}`;
+    const start = points[index - 1];
+    if (!start) return `M${x},${y}`;
+    const before = points[index - 2] ?? start;
+    const after = points[index + 1] ?? { x, y };
+    const first = `${start.x + (x - before.x) / 6},${start.y + (y - before.y) / 6}`;
+    const second = `${x - (after.x - start.x) / 6},${y - (after.y - start.y) / 6}`;
+    return `C${first} ${second} ${x},${y}`;
   }).join(' ');
   const last = points.at(-1);
 
   return <svg className="hv-trend" viewBox={`0 0 360 ${height}`} preserveAspectRatio="none"
-    role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
+    role="img" aria-label={label} focusable="false">
     <defs>
       <linearGradient id={gradient} x2="0%" y2="100%">
-        <stop offset="0" stopColor="var(--hv-accent)" stopOpacity=".4" />
-        <stop offset="1" stopColor="var(--hv-accent)" stopOpacity=".03" />
+        <stop offset="0" stopColor={color} stopOpacity=".32" />
+        <stop offset="1" stopColor={color} stopOpacity=".02" />
       </linearGradient>
     </defs>
-    {!small && [0.27, 0.56, 0.85].map((line) => <path key={line} d={`M0 ${height * line}h360`} stroke="var(--hv-border)" strokeDasharray="3 5" />)}
     <path d={`${path} L357,${height} H3 Z`} fill={`url(#${gradient})`} />
-    <path d={path} fill="none" stroke="var(--hv-accent)" strokeWidth={small ? 1.35 : 2.15} vectorEffect="non-scaling-stroke" />
-    {last && !small && <circle cx={last.x} cy={last.y} r="3.2" fill="var(--hv-accent)" stroke="var(--hv-ink)" />}
+    <path d={path} fill="none" stroke={color} strokeWidth="2.15" vectorEffect="non-scaling-stroke" />
+    {last && <circle cx={last.x} cy={last.y} r="3.2" fill="var(--hv-accent)" stroke="var(--hv-ink)" />}
   </svg>;
 }
 
-function Bars({ values, height, labels }: { values: readonly number[]; height: number; labels?: readonly string[] }) {
-  const max = Math.max(1, ...values);
+function Bars({ values, height, labels, highlight = values.indexOf(Math.max(...values)), scaleFloor = 1 }: {
+  values: readonly number[]; height: number; labels?: readonly string[]; highlight?: number; scaleFloor?: number;
+}) {
+  const max = Math.max(scaleFloor, ...values);
   return <div className="hv-bars" aria-hidden={!labels || undefined}>
     {values.map((value, index) => <span key={index} title={labels ? `${labels[index]} · $${value.toFixed(1)}k` : undefined}>
-      <i className={value === max ? 'hv-bar-highlight' : undefined} style={{ height: height * value / max }} />
+      <i className={index === highlight ? 'hv-bar-highlight' : undefined} style={{ height: height * value / max }} />
       {labels && <small>{labels[index]}</small>}
     </span>)}
   </div>;
 }
 
 function formatTime(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 }
 
 function CallPlayer({ active, sheen, notify }: { active: boolean; sheen: SheenHandlers; notify: (text: string) => void }) {
   const audio = useRef<HTMLAudioElement>(null);
+  const transcriptId = useId();
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -166,21 +186,27 @@ function CallPlayer({ active, sheen, notify }: { active: boolean; sheen: SheenHa
   }
 
   const elapsed = duration ? position / duration : 0;
+  const currentBar = Math.min(DISCOVERY_WAVEFORM.length - 1, Math.floor(elapsed * DISCOVERY_WAVEFORM.length));
   return <Card sheen={sheen} className="hv-player" data-eu-id="eu_L3_hv_call_player">
     <div className="hv-row">
-      <div><h2>Discovery Call</h2><p className="hv-muted">Northwind Co. · Call recap</p></div>
-      <button type="button" className="hv-chip" aria-label={`Playback speed ${speed}x`} onClick={() => {
+      <div><h2>Discovery Call · Northwind Co.</h2><p className="hv-muted">Sarah Chen, Head of Ops</p></div>
+      <button type="button" className="hv-chip hv-pill" aria-label={`Playback speed ${speed}x`} onClick={() => {
         const next = PLAYBACK_SPEEDS[(PLAYBACK_SPEEDS.indexOf(speed) + 1) % PLAYBACK_SPEEDS.length]!;
         if (audio.current) audio.current.playbackRate = next;
         setSpeed(next);
       }}>{speed}x</button>
     </div>
     <audio ref={audio} src={DISCOVERY_AUDIO_SRC} preload="metadata"
-      onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+      onLoadedMetadata={({ currentTarget }) => {
+        setDuration(currentTarget.duration);
+        currentTarget.currentTime = currentTarget.duration * 0.5;
+        setPosition(currentTarget.currentTime);
+      }}
       onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
     <div className="hv-playback" data-eu-id="eu_L4_hv_wave_playback">
       <div className="hv-wave" role="slider" tabIndex={0} aria-label="Playback position"
+        aria-describedby={transcriptId}
         aria-valuemin={0} aria-valuemax={duration} aria-valuenow={position}
         aria-valuetext={`${formatTime(position)} of ${formatTime(duration)}`}
         onPointerDown={(event) => {
@@ -197,32 +223,34 @@ function CallPlayer({ active, sheen, notify }: { active: boolean; sheen: SheenHa
           event.preventDefault();
           seek(next);
         }}>
-        {DISCOVERY_WAVEFORM.map((height, index) => <span key={index} aria-hidden="true"
-          data-played={(index + 1) / DISCOVERY_WAVEFORM.length <= elapsed} style={{ height: `${height}%` }} />)}
+        {DISCOVERY_WAVEFORM.map((height, index) => <span key={index} aria-hidden="true" data-current={duration > 0 && index === currentBar}
+          data-played={index < currentBar} style={{ height: `${height}%` }} />)}
       </div>
-      <div className="hv-row hv-transport-time"><span>{formatTime(position)}</span><span>{formatTime(duration)}</span></div>
+      <div className="hv-row hv-transport-time"><span>{formatTime(position)}</span><span className="hv-positive">Positive sentiment</span><span>{formatTime(duration)}</span></div>
       <div className="hv-inline hv-player-controls">
-        <button type="button" className="hv-chip hv-chip--icon" aria-label="Back 1 second" onClick={() => seek(position - 1)}><Icon path={ICONS.prev} /></button>
-        <button type="button" className="hv-chip hv-chip--primary" aria-label={playing ? 'Pause recap' : 'Play recap'} onClick={togglePlayback}>
+        <button type="button" className="hv-chip hv-round" aria-label="Back 1 second" onClick={() => seek(position - 1)}><Icon path={ICONS.prev} /></button>
+        <button type="button" className="hv-chip hv-play" aria-label={playing ? 'Pause recap' : 'Play recap'} onClick={togglePlayback}>
           <Icon path={playing ? ICONS.pause : ICONS.play} />
         </button>
-        <button type="button" className="hv-chip hv-chip--icon" aria-label="Forward 1 second" onClick={() => seek(position + 1)}><Icon path={ICONS.next} /></button>
+        <button type="button" className="hv-chip hv-round" aria-label="Forward 1 second" onClick={() => seek(position + 1)}><Icon path={ICONS.next} /></button>
       </div>
     </div>
-    <details className="hv-transcript"><summary>Transcript</summary><p>{DISCOVERY_TRANSCRIPT}</p></details>
+    <p id={transcriptId} className="hv-sr-only">{DISCOVERY_TRANSCRIPT}</p>
   </Card>;
 }
 
-function Overview({ boardRef, active, sheen, domain, target, setTarget, decisions, decide, reducedMotion, lowGpu, notify }: {
+function Overview({ boardRef, active, sheen, domain, target, setTarget, decisions, decide, reducedMotion, lowGpu, notify,
+  salesRange, setSalesRange, editTarget }: {
   boardRef: React.Ref<HTMLDivElement>; active: boolean; sheen: SheenHandlers; domain: HavenDomain;
   target: number; setTarget: (value: number) => void; decisions: Readonly<Record<string, Decision>>;
   decide: (id: string, decision: Decision) => void; reducedMotion: boolean; lowGpu: boolean; notify: (text: string) => void;
+  salesRange: SalesRange; setSalesRange: (range: SalesRange) => void; editTarget: (trigger: HTMLElement) => void;
 }) {
   const data = DOMAIN_METRICS[domain];
   const domainLabel = DOMAINS.find(({ id }) => id === domain)!.label;
   const [revenueRange, setRevenueRange] = useState<(typeof REVENUE_RANGES)[number]['id']>('today');
-  const [salesRange, setSalesRange] = useState<(typeof SALES_RANGES)[number]['id']>('week');
   const [forecast, setForecast] = useState(true);
+  const [metric, setMetric] = useState<(typeof TARGET_METRICS)[number][0]>('Revenue');
   const [pausedKpis, setPausedKpis] = useState<ReadonlySet<string>>(new Set());
   const period = REVENUE_RANGES.find(({ id }) => id === revenueRange)!;
   const multipliers = SALES_RANGES.find(({ id }) => id === salesRange)!.multipliers;
@@ -234,19 +262,23 @@ function Overview({ boardRef, active, sheen, domain, target, setTarget, decision
   return <div className="hv-board" ref={boardRef} hidden={!active}>
     <div className="hv-target-column" data-eu-id="eu_L2_hv_col_target" data-flip-id="col-target">
       <Card sheen={sheen} className="hv-team" data-eu-id="eu_L3_hv_team_card">
-        <div className="hv-row"><h2>Team</h2><span className="hv-badge"><i className="hv-dot" aria-hidden="true" />{TEAM.length} online</span></div>
+        <div className="hv-row"><div><h2>Team</h2><p className="hv-muted hv-inline"><i className="hv-dot" aria-hidden="true" />{TEAM.length} online now</p></div>
+          <button type="button" className="hv-chip hv-round" aria-label="Edit team target" onClick={(event) => editTarget(event.currentTarget)}><Icon path={ICONS.plus} /></button>
+        </div>
         <ul className="hv-people" aria-label="Online team members">
           {TEAM.map(({ initials, name, role, color }) => <li key={name} title={`${name} · ${role}`}>
             <svg className="hv-avatar" viewBox="0 0 40 40" role="img" aria-label={`${name}, ${role}`} focusable="false">
-              <circle cx="20" cy="20" r="19" fill={color} stroke="#FFFFFF52" />
+              <circle cx="20" cy="20" r="19" fill={color} stroke="#FFFFFFB3" strokeWidth="1.5" />
               <text x="20" y="24" textAnchor="middle">{initials}</text>
             </svg>
-            <span className="hv-muted" aria-hidden="true">{name.split(' ')[0]}</span>
           </li>)}
+          <li aria-label="3 more team members" className="hv-avatar-overflow">+3</li>
         </ul>
       </Card>
       <Card sheen={sheen} className="hv-target-card" data-eu-id="eu_L3_hv_target_dial" data-state={domain}>
-        <div className="hv-row"><div><h2>Quarterly Target</h2><p className="hv-muted">Q4 2026 · {domainLabel}</p></div></div>
+        <div className="hv-row"><div><h2>Quarterly Target</h2><p className="hv-muted">Q4 2026 · {domainLabel}</p></div>
+          <Toggle label="Forecast" checked={forecast} onChange={() => setForecast(!forecast)} />
+        </div>
         <div className="hv-gauge">
           <svg viewBox="0 0 224 224" fill="none" aria-hidden="true" focusable="false">
             <g className="hv-gauge-ticks" stroke="currentColor" strokeLinecap="round">
@@ -259,54 +291,60 @@ function Overview({ boardRef, active, sheen, domain, target, setTarget, decision
           <OrbitProgressArc className="hv-orbit" size={184} strokeWidth={10} percent={target} label="Quarterly attainment"
             caption={forecast ? `${projection}% forecast` : undefined} pointColor="var(--hv-ink)" />
           <div className="hv-gauge-readout" aria-hidden="true">
-            <ExactGlyphReel euId="eu_L4_hv_dial_gauge" value={`${target}%`} compact showControls={false} fontSizePx={46}
-              tabularMono={false} durationMs={380} reducedMotion={reducedMotion} lowGpu={lowGpu} />
-            <span className="hv-gauge-caption">{forecast ? `${projection}% forecast` : 'Achieved'}</span>
+            <ExactGlyphReel euId="eu_L4_hv_dial_gauge" value={`${target}%`} compact showControls={false} fontSizePx={38}
+              tabularMono={false} durationMs={210} reducedMotion={reducedMotion} lowGpu={lowGpu} />
+            <div className="hv-gauge-caption"><span>Achieved</span>{forecast && <strong>{projection}% forecast</strong>}</div>
           </div>
         </div>
         <div className="hv-dial-controls" data-eu-id="eu_L4_hv_dial_controls">
-          <button type="button" className="hv-chip hv-chip--icon" aria-label="Decrease target by 4 percentage points" onClick={() => setTarget(target - 4)}>−</button>
-          <span className="hv-muted"><strong>${Math.round(6.4 * target)}k</strong> of $640k</span>
-          <button type="button" className="hv-chip hv-chip--icon" aria-label="Increase target by 4 percentage points" onClick={() => setTarget(target + 4)}>+</button>
-          <span className="hv-inline hv-muted">Forecast <Toggle label="Forecast" checked={forecast} onChange={() => setForecast(!forecast)} /></span>
+          <button type="button" className="hv-chip hv-round" aria-label="Decrease target by 4 percentage points" onClick={() => setTarget(target - 4)}>−</button>
+          <span>{metric === 'Revenue' ? `$${Math.round(6.4 * target)}k of $640k` : `${target}% of goal`}</span>
+          <button type="button" className="hv-chip hv-round" aria-label="Increase target by 4 percentage points" onClick={() => setTarget(target + 4)}>+</button>
+        </div>
+        <div>
+          <p className="hv-muted">Metric ({metric})</p>
+          <div className="hv-metric-orbs" role="group" aria-label="Target metric">
+            {TARGET_METRICS.map(([label, glyph]) => <button key={label} type="button" aria-pressed={label === metric}
+              onClick={() => setMetric(label)}><span aria-hidden="true">{glyph}</span>{label}</button>)}
+          </div>
         </div>
       </Card>
     </div>
     <div className="hv-commercial" data-eu-id="eu_L2_hv_col_commercial" data-flip-id="col-commercial">
       <Card sheen={sheen} className="hv-revenue" data-eu-id="eu_L3_hv_revenue_area" data-state={domain}>
-        <div className="hv-row"><h2>Revenue</h2>
+        <div className="hv-row">
+          <div><h2 className="hv-muted">Revenue</h2>
+            <strong className="hv-amount">${(data.revenue * period.multiplier).toFixed(1)}k</strong>{' '}
+            <span className="hv-muted">/ ${data.revenueGoal * period.multiplier}k</span>
+            <p className="hv-positive">{data.revenueDelta} {period.comparison}</p>
+          </div>
           <SlidingSegmentedControl className="hv-range" euId="eu_L4_hv_rev_range" ariaLabel="Revenue period"
             options={REVENUE_RANGES} value={revenueRange} onChange={setRevenueRange} reducedMotion={reducedMotion} />
         </div>
-        <div><strong className="hv-amount">${(data.revenue * period.multiplier).toFixed(1)}k</strong>{' '}
-          <span className="hv-muted">/ ${data.revenueGoal * period.multiplier}k</span>
-          <p className="hv-positive">{data.revenueDelta} {period.comparison}</p>
-        </div>
-        <TrendChart label={`${domainLabel} revenue, ${period.label}`} values={period.values.map((value, index) => value + (data.sales[index % data.sales.length] ?? 0) / 3)} />
-        <div className="hv-axis"><span>{revenueRange === 'today' ? '08:00' : period.label === 'Week' ? 'Mon' : 'Day 1'}</span><span>{revenueRange === 'today' ? 'Now' : period.label === 'Week' ? 'Sun' : 'Day 28'}</span></div>
+        <TrendChart tone="ink" label={`${domainLabel} revenue, ${period.label}`} values={period.values.map((value, index) => value + (data.sales[index % data.sales.length] ?? 0) / 10)} />
       </Card>
       <Card sheen={sheen} className="hv-leads" data-eu-id="eu_L3_hv_new_leads">
-        <div><h2>New Leads</h2><p className="hv-muted">This week</p></div>
-        <div><strong className="hv-amount">{data.leads}</strong><p className="hv-positive">{data.leadsDelta}</p></div>
+        <div><p className="hv-muted">This week</p><h2>New Leads</h2></div>
+        <div className="hv-inline"><strong className="hv-amount">{data.leads}</strong><span className="hv-positive hv-delta">{data.leadsDelta}</span></div>
         <Bars values={[28, 38, 46, 55, 72, 92]} height={40} />
       </Card>
       <Card sheen={sheen} className="hv-approvals" data-eu-id="eu_L3_hv_approvals" data-pending={pending.length}>
-        <div className="hv-row"><h2>Approvals</h2><span className="hv-badge" aria-live="polite">{pending.length} pending</span></div>
+        <div><p className="hv-muted" aria-live="polite">{pending.length} pending</p><h2>Approvals</h2></div>
         <div className="hv-approval-detail">
-          {current ? <><strong>{current.amount}</strong><span>{current.account}</span><span className="hv-muted">{current.request}</span></>
+          {current ? <><span className="hv-approval-tag">{current.id}</span><strong>{current.amount}</strong><span className="hv-muted">{current.account} · {current.request}</span></>
             : <span className="hv-muted">All requests reviewed</span>}
         </div>
         <div className="hv-inline" data-eu-id="eu_L4_hv_approve_action">
-          <button id="hv-approve" type="button" className="hv-chip hv-chip--primary" disabled={!current} onClick={() => current && decide(current.id, 'approved')}>Approve</button>
-          <button type="button" className="hv-chip" disabled={!current} onClick={() => current && decide(current.id, 'rejected')}>Reject</button>
+          <button id="hv-approve" type="button" className="hv-chip hv-pill" disabled={!current} onClick={() => current && decide(current.id, 'approved')}>Approve</button>
+          <button type="button" className="hv-chip hv-round" aria-label="Reject approval" disabled={!current} onClick={() => current && decide(current.id, 'rejected')}>×</button>
         </div>
       </Card>
       <Card sheen={sheen} className="hv-sales" data-eu-id="eu_L3_hv_sales_bars">
-        <div className="hv-row"><div><h2>Sales</h2><p className="hv-muted">By weekday · USD</p></div>
+        <div className="hv-row"><h2>Sales (k$)</h2>
           <SlidingSegmentedControl className="hv-range" euId="eu_L4_hv_sales_filter" ariaLabel="Sales period"
             options={SALES_RANGES} value={salesRange} onChange={setSalesRange} reducedMotion={reducedMotion} />
         </div>
-        <Bars values={sales} labels={WEEKDAYS} height={72} />
+        <Bars values={sales} labels={WEEKDAYS} height={70} highlight={2} scaleFloor={40} />
       </Card>
     </div>
     <div className="hv-telemetry" data-eu-id="eu_L2_hv_col_telemetry" data-flip-id="col-telemetry">
@@ -314,13 +352,18 @@ function Overview({ boardRef, active, sheen, domain, target, setTarget, decision
         {KPI_METRICS.map(({ id, label, trend, values }) => {
           const checked = !pausedKpis.has(id);
           return <Card key={id} sheen={sheen} className="hv-kpi">
-            <div className="hv-row"><h3>{label}</h3><Toggle label={label} checked={checked} onChange={() => setPausedKpis((previous) => {
+            <div className="hv-row"><h3 className={id === 'activeUsers' ? 'hv-live' : undefined}>{id === 'activeUsers' ? 'LIVE' : label}</h3><Toggle label={label} checked={checked} onChange={() => setPausedKpis((previous) => {
               const next = new Set(previous);
               if (!next.delete(id)) next.add(id);
               return next;
             })} /></div>
-            {checked ? <><div className="hv-inline"><strong className="hv-amount">{data[id]}</strong><span className="hv-positive">{trend}</span></div>
-              <TrendChart small values={values} /></> : <p className="hv-muted">Paused</p>}
+            {checked ? <>
+              {id === 'pipeline' && <div className="hv-pipeline" aria-hidden="true">{['Lead', 'Qual', 'Won'].map((stage, index) =>
+                <span key={stage}>{stage}<i style={{ width: `${68 - 16 * index}%` }} /></span>)}</div>}
+              <div className="hv-inline"><strong className="hv-amount">{data[id]}</strong>
+                <span className={id === 'tickets' ? 'hv-danger' : 'hv-positive hv-delta'}>{trend}</span></div>
+              {id === 'activeUsers' && <p className="hv-muted">Active Users</p>}
+            </> : <p className="hv-muted">Paused</p>}
           </Card>;
         })}
       </section>
@@ -499,15 +542,18 @@ export function HavenAdminWorkspace({
   layout: layoutProp = DEFAULT_LAYOUT, reducedMotion: reducedMotionProp, lowGpu = false, semanticContent,
 }: HavenAdminWorkspaceProps = {}): React.ReactElement {
   useHavenStyles();
-  const reducedMotion = useReducedMotion(reducedMotionProp);
-  const sheen = useGlassSheen(reducedMotion);
-  const [theme, setTheme] = useState(isHavenThemeMode(themeProp) ? themeProp : DEFAULT_THEME);
-  const [palette, setPalette] = useState(isHavenPaletteId(paletteProp) ? paletteProp : DEFAULT_PALETTE);
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = Boolean(reducedMotionProp) || prefersReducedMotion;
+  const sheen = useGlassSheen(reducedMotion || lowGpu);
+  const theme = isHavenThemeMode(themeProp) ? themeProp : DEFAULT_THEME;
+  const palette = isHavenPaletteId(paletteProp) ? paletteProp : DEFAULT_PALETTE;
   const [layout, setLayout] = useState(isHavenLayoutId(layoutProp) ? layoutProp : DEFAULT_LAYOUT);
   const [route, setRoute] = useState<HavenRoute>('overview');
   const [domain, setDomain] = useState<HavenDomain>('overview');
   const [selectedRecord, setSelectedRecord] = useState<string>();
   const [session, setSession] = useState(createSession);
+  const [salesRange, setSalesRange] = useState<SalesRange>('week');
+  const [replay, setReplay] = useState(0);
   const [resetKey, setResetKey] = useState(0);
   const [toast, setToast] = useState<{ text: string } | null>(null);
   const [dialog, setDialog] = useState<DialogPanel | null>(null);
@@ -517,14 +563,8 @@ export function HavenAdminWorkspace({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement>(null);
   const firstRects = useRef<Map<string, DOMRect> | null>(null);
-  const overviewLayout = useRef<HavenLayoutId | null>(null);
-  const previousLayoutProp = useRef(layoutProp);
 
-  useEffect(() => { if (isHavenThemeMode(themeProp)) setTheme(themeProp); }, [themeProp]);
-  useEffect(() => { if (isHavenPaletteId(paletteProp)) setPalette(paletteProp); }, [paletteProp]);
-  useEffect(() => {
-    if (previousLayoutProp.current === layoutProp) return;
-    previousLayoutProp.current = layoutProp;
+  useBrowserLayoutEffect(() => {
     if (!isHavenLayoutId(layoutProp) || layoutProp === layout) return;
     if (boardRef.current && route === 'overview' && !reducedMotion) firstRects.current = captureChildRects(boardRef.current);
     setLayout(layoutProp);
@@ -538,16 +578,8 @@ export function HavenAdminWorkspace({
     const board = boardRef.current;
     if (!board) return;
     if (reducedMotion || route !== 'overview') cancelFlipAnimations(board);
-    if (route !== 'overview') return;
-    const next = overviewLayout.current;
-    overviewLayout.current = null;
-    if (next && next !== layout) {
-      firstRects.current = reducedMotion ? null : captureChildRects(board);
-      setLayout(next);
-      return;
-    }
     if (firstRects.current) {
-      playFlipFromRects(board, firstRects.current, { reducedMotion, durationMs: 420, easingCssVar: '--hv-ease' });
+      playFlipFromRects(board, firstRects.current, { reducedMotion, durationMs: 200, easingCssVar: '--hv-ease' });
       firstRects.current = null;
     }
   }, [layout, route, reducedMotion, resetKey]);
@@ -593,24 +625,12 @@ export function HavenAdminWorkspace({
     setDialog(panel);
   }
 
-  function chooseLayout(next: HavenLayoutId) {
-    if (route !== 'overview') {
-      overviewLayout.current = next;
-      setRoute('overview');
-      setSelectedRecord(undefined);
-    } else if (next !== layout) {
-      firstRects.current = boardRef.current && !reducedMotion ? captureChildRects(boardRef.current) : null;
-      setLayout(next);
-    }
-  }
-
   function resetSession() {
     setSession(createSession());
     setDomain('overview');
     setSelectedRecord(undefined);
-    setTheme(isHavenThemeMode(themeProp) ? themeProp : DEFAULT_THEME);
-    setPalette(isHavenPaletteId(paletteProp) ? paletteProp : DEFAULT_PALETTE);
-    chooseLayout(isHavenLayoutId(layoutProp) ? layoutProp : DEFAULT_LAYOUT);
+    setRoute('overview');
+    setSalesRange('week');
     setResetKey((key) => key + 1);
     notify('Session reset');
   }
@@ -673,7 +693,6 @@ export function HavenAdminWorkspace({
     <RefractiveGlassDock euId="eu_L1_hv_nav_rail" navEuId="eu_L2_hv_route_dock" className="hv-rail" mode="icon-rail"
       groups={groups} activeRouteId={route} ariaLabel="Haven navigation" reducedMotion={reducedMotion} lowGpu={lowGpu}
       physics={{ kernel: 'gaussian', radiusPx: 46, maxScale: 1.34 }}
-      brandSlot={<div className="hv-brand" role="img" aria-label="Haven"><Icon path={ICONS.haven} /></div>}
       footerEuId="eu_L2_hv_rail_utilities" footerSlot={<>
         <button id="hv-settings-btn" type="button" className="hv-chip hv-chip--icon" data-eu-id="eu_L3_hv_settings_btn"
           title="Edit quarterly target" aria-label="Edit quarterly target" aria-haspopup="dialog" aria-controls="hv-dialog"
@@ -687,31 +706,23 @@ export function HavenAdminWorkspace({
         setRoute(match.id);
       }} />
     <main ref={stageRef} className="hv-stage" data-eu-id="eu_L1_hv_stage" data-layout={layout} data-route={route} data-domain={domain}>
-      <header className="hv-topbar" data-eu-id="eu_L2_hv_topbar">
-        <div className="hv-stage-title">
-          <h1 id="hv-stage-title">{narrative(semanticContent, 'hv.narrative.stage_title', HAVEN_COPY.stageTitle)}</h1>
-          <p id="hv-target-summary" className="hv-muted">{narrative(semanticContent, 'hv.narrative.target_summary', HAVEN_COPY.targetSummary)}</p>
-        </div>
-        <SlidingSegmentedControl options={DOMAINS} value={domain} ariaLabel="Business domain" className="hv-domain-tabs"
+      <header className="hv-topbar" data-eu-id="eu_L2_hv_topbar" aria-labelledby="hv-stage-title" aria-describedby="hv-target-summary">
+        <h1 id="hv-stage-title" className="hv-sr-only">{narrative(semanticContent, 'hv.narrative.stage_title', HAVEN_COPY.stageTitle)}</h1>
+        <p id="hv-target-summary" className="hv-sr-only">{narrative(semanticContent, 'hv.narrative.target_summary', HAVEN_COPY.targetSummary)}</p>
+        <SlidingSegmentedControl options={DOMAINS} value={domain} ariaLabel="Business domain" className="hv-domain-tabs" variant="underline"
           euId="eu_L3_hv_domain_tabs" reducedMotion={reducedMotion} onChange={(next) => { setDomain(next); setRoute('overview'); setSelectedRecord(undefined); }} />
         <div className="hv-actions" data-eu-id="eu_L3_hv_top_actions">
-          <button type="button" id="hv-theme-toggle" className="hv-chip hv-chip--icon" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Icon path={theme === 'dark' ? ICONS.sun : ICONS.moon} /></button>
-          <div className="hv-palette" role="group" aria-label="Color palette">
-            {HAVEN_PALETTE_ORDER.map((id) => <button type="button" key={id} title={HAVEN_PALETTES[id].label}
-              aria-label={HAVEN_PALETTES[id].label} data-palette-choice={id} aria-pressed={palette === id} onClick={() => setPalette(id)}>
-              <span aria-hidden="true" style={{ '--swatch': HAVEN_PALETTES[id].dark['--hv-accent'] } as React.CSSProperties} />
-            </button>)}
-          </div>
-          <div className="hv-layouts" role="group" aria-label="Workspace layout">
-            {HAVEN_LAYOUTS.map(({ id, label }) => <button type="button" key={id} data-layout-choice={id} aria-pressed={layout === id} onClick={() => chooseLayout(id)}>{label}</button>)}
-          </div>
+          <button type="button" className="hv-chip hv-pill" onClick={() => setReplay((value) => value + 1)}><Icon path={ICONS.replay} />Replay</button>
+          {route === 'overview' && <button type="button" className="hv-chip hv-pill" onClick={() => downloadSalesCsv(domain, salesRange, target)}><Icon path={ICONS.download} />CSV</button>}
+          <button type="button" className="hv-chip hv-round hv-add" aria-label="Quick target edit" aria-haspopup="dialog"
+            onClick={(event) => openEditor({ kind: 'target' }, event.currentTarget)}><Icon path={ICONS.plus} /></button>
           <div className="hv-account" role="img" aria-label="Sarah Chen, Head of Operations" title="Sarah Chen · Head of Operations">SC</div>
         </div>
       </header>
 
       <Overview key={resetKey} boardRef={boardRef} active={route === 'overview'} sheen={sheen} domain={domain}
         target={target} setTarget={setTarget} decisions={session.decisions[domain] ?? {}} reducedMotion={reducedMotion} lowGpu={lowGpu} notify={notify}
+        salesRange={salesRange} setSalesRange={setSalesRange} editTarget={(trigger) => openEditor({ kind: 'target' }, trigger)}
         decide={(id, decision) => {
           setSession((state) => ({ ...state, decisions: { ...state.decisions, [domain]: { ...state.decisions[domain], [id]: decision } } }));
           notify(decision === 'approved' ? 'Request approved' : 'Request rejected');
@@ -738,6 +749,7 @@ export function HavenAdminWorkspace({
       </Card>}
     </main>
 
+    {replay > 0 && !reducedMotion && !lowGpu && <span key={replay} className="hv-replay-light" aria-hidden="true" />}
     <dialog ref={dialogRef} id="hv-dialog" className="hv-dialog" data-eu-id="eu_L1_hv_dialog"
       data-state={dialog ? 'open' : 'closed'} aria-labelledby="hv-dialog-title"
       onCancel={(event) => { event.preventDefault(); setDialog(null); }}
