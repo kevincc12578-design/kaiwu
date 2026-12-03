@@ -107,7 +107,6 @@ const staticTokens = {
   '--ps-gap': '14px',
   '--ps-radius': '4px',
   '--ps-gutter': '18px',
-  '--ps-duration': POOLSUITE_TRANSITION_MS + 'ms',
   '--ps-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
 } as const;
 const defaultPalette = POOLSUITE_PALETTES['malibu-peach'];

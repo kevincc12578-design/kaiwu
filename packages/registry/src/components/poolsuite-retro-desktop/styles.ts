@@ -1,4 +1,4 @@
-import { POOLSUITE_THEME_CSS } from './poolsuite-theme.js';
+import { POOLSUITE_THEME_CSS, POOLSUITE_TRANSITION_MS } from './poolsuite-theme.js';
 
 export const POOLSUITE_STYLES_CSS = `
 @layer reset, tokens, base-layout, patch-eu, locked-eu-guard;
@@ -19,7 +19,7 @@ ${POOLSUITE_THEME_CSS}
     --kw-ink: var(--ps-ink);
     --kw-ink-muted: var(--ps-muted);
     --kw-font-mono: var(--ps-font-mono);
-    --kw-dock-dur: var(--ps-duration);
+    --kw-dock-dur: ${POOLSUITE_TRANSITION_MS}ms;
     width: 100%; min-width: 0; min-height: 100vh; padding: 14px var(--ps-gutter);
     background-color: var(--ps-canvas);
     background-image: radial-gradient(color-mix(in srgb, var(--ps-line) 14%, transparent) 1px, transparent 1px);
@@ -60,13 +60,13 @@ ${POOLSUITE_THEME_CSS}
     min-height: 0; padding: 5px 12px; border: 2px solid var(--ps-line); border-radius: var(--ps-radius);
     background: var(--ps-panel); color: var(--ps-ink); font: 400 12px var(--ps-font-mono);
   }
-  .ps-theme-tabs .kw-rg-dock-segment { padding: 4px 11px; background: var(--ps-canvas); transition: box-shadow var(--ps-duration) ease; }
+  .ps-theme-tabs .kw-rg-dock-segment { padding: 4px 11px; background: var(--ps-canvas); transition: box-shadow ${POOLSUITE_TRANSITION_MS}ms ease; }
   .ps-theme-tabs .kw-rg-dock-segment[aria-selected="true"] {
     background: var(--ps-tint); color: var(--ps-tint-ink); box-shadow: 2px 2px 0 var(--ps-line); font-weight: 700;
   }
   .ps-button {
     box-shadow: 2px 2px 0 var(--ps-line);
-    transition: box-shadow var(--ps-duration) var(--ps-ease);
+    transition: box-shadow ${POOLSUITE_TRANSITION_MS}ms var(--ps-ease);
   }
   .ps-button:hover { box-shadow: 3px 3px 0 var(--ps-line); }
   .ps-button:active { box-shadow: 1px 1px 0 var(--ps-line); }
@@ -95,7 +95,7 @@ ${POOLSUITE_THEME_CSS}
   .ps-windows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ps-gap); }
   .ps-window {
     min-width: 0; display: flex; flex-direction: column;
-    transition: box-shadow var(--ps-duration) ease;
+    transition: box-shadow ${POOLSUITE_TRANSITION_MS}ms ease;
   }
   .ps-window[data-front="true"] { box-shadow: 6px 6px 0 var(--ps-line); }
   .ps-titlebar {
@@ -141,7 +141,7 @@ ${POOLSUITE_THEME_CSS}
   }
   .ps-genre { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .ps-donut { display: block; width: 92px; height: 92px; flex: none; }
-  .ps-donut circle { transition: opacity var(--ps-duration) ease; }
+  .ps-donut circle { transition: opacity ${POOLSUITE_TRANSITION_MS}ms ease; }
   .ps-legend-gauge { display: none; }
   .ps-legend { flex: 1; min-width: 100px; display: grid; gap: 5px; font-size: 11.5px; }
   .ps-legend div, .ps-legend dt { display: flex; align-items: center; gap: 6px; }
