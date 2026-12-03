@@ -305,7 +305,8 @@
         "eu_L2_rn_intro",
         "eu_L2_rn_radial_bench",
         "eu_L2_rn_precision_bench",
-        "eu_L2_rn_flashlight_deck"
+        "eu_L2_rn_flashlight_deck",
+        "eu_L2_rn_appearance"
       ],
       "nodeKind": "workbench.stage",
       "role": "main",
@@ -359,7 +360,6 @@
       "level": "L2",
       "parentId": "eu_L1_rn_stage",
       "childrenIds": [
-        "eu_L3_rn_appearance",
         "eu_L3_rn_telemetry"
       ],
       "nodeKind": "narrative.hero",
@@ -405,10 +405,10 @@
       }
     },
     {
-      "id": "eu_L3_rn_appearance",
+      "id": "eu_L2_rn_appearance",
       "name": "实验台显示设置",
-      "level": "L3",
-      "parentId": "eu_L2_rn_intro",
+      "level": "L2",
+      "parentId": "eu_L1_rn_stage",
       "childrenIds": [],
       "nodeKind": "chrome.action",
       "role": "group",
@@ -426,7 +426,7 @@
             "apps/workbench/templates/v34/v34-rauno-craft/template.html"
           ],
           "parentRefs": [
-            "eu_L2_rn_intro"
+            "eu_L1_rn_stage"
           ],
           "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
@@ -452,9 +452,7 @@
       "name": "时间精度遥测",
       "level": "L3",
       "parentId": "eu_L2_rn_intro",
-      "childrenIds": [
-        "eu_L4_rn_clock"
-      ],
+      "childrenIds": [],
       "nodeKind": "workbench.kpi_strip",
       "role": "group",
       "templateSlot": null,
@@ -483,7 +481,7 @@
       },
       "assertions": [],
       "contentBrief": {
-        "intent": "并列读取时间倍率、当前步长和时刻。",
+        "intent": "并列读取时间倍率和当前精度步长。",
         "domainEntities": [
           "时间精度遥测"
         ],
@@ -496,7 +494,7 @@
       "id": "eu_L4_rn_clock",
       "name": "时间尺实时读数",
       "level": "L4",
-      "parentId": "eu_L3_rn_telemetry",
+      "parentId": "eu_L3_rn_precision_ruler",
       "childrenIds": [],
       "nodeKind": "workbench.focal_metric",
       "role": "status",
@@ -514,7 +512,7 @@
             "apps/workbench/templates/v34/v34-rauno-craft/template.html"
           ],
           "parentRefs": [
-            "eu_L3_rn_telemetry"
+            "eu_L3_rn_precision_ruler"
           ],
           "operatorRef": "v36-all-phase-b",
           "ruleRevRefs": [
@@ -681,7 +679,9 @@
       "name": "自适应精度时间尺",
       "level": "L3",
       "parentId": "eu_L2_rn_precision_bench",
-      "childrenIds": [],
+      "childrenIds": [
+        "eu_L4_rn_clock"
+      ],
       "nodeKind": "workbench.chart_panel",
       "role": "group",
       "templateSlot": null,
@@ -1111,7 +1111,7 @@
         "cssVar": "--rn-bg",
         "value": {
           "amber-craft": {
-            "dark": "#101010",
+            "dark": "#0b0b0c",
             "light": "#f6f1e7"
           },
           "emerald-lab": {
@@ -1151,7 +1151,7 @@
         "cssVar": "--rn-panel",
         "value": {
           "amber-craft": {
-            "dark": "#1b1b1b",
+            "dark": "#141416",
             "light": "#fffcf6"
           },
           "emerald-lab": {
@@ -1193,7 +1193,7 @@
         "cssVar": "--rn-raised",
         "value": {
           "amber-craft": {
-            "dark": "#272727",
+            "dark": "#1b1b1f",
             "light": "#ece6d9"
           },
           "emerald-lab": {
@@ -1234,7 +1234,7 @@
         "cssVar": "--rn-line",
         "value": {
           "amber-craft": {
-            "dark": "#464440",
+            "dark": "#27272a",
             "light": "#bdb3a1"
           },
           "emerald-lab": {
@@ -1275,7 +1275,7 @@
         "cssVar": "--rn-ink",
         "value": {
           "amber-craft": {
-            "dark": "#f5f3ed",
+            "dark": "#f4f4f5",
             "light": "#241f18"
           },
           "emerald-lab": {
@@ -1315,7 +1315,7 @@
         "cssVar": "--rn-muted",
         "value": {
           "amber-craft": {
-            "dark": "#c2bdb4",
+            "dark": "#8e8e98",
             "light": "#5d5141"
           },
           "emerald-lab": {
@@ -1436,7 +1436,7 @@
         "cssVar": "--rn-signal",
         "value": {
           "amber-craft": {
-            "dark": "#f7c879",
+            "dark": "#f59e0b",
             "light": "#844805"
           },
           "emerald-lab": {
@@ -1557,7 +1557,7 @@
         "atomId": "rn.font-body",
         "name": "正文字族",
         "cssVar": "--rn-font-body",
-        "value": "\"Geist\", \"Segoe UI\", sans-serif",
+        "value": "\"Segoe UI\", \"Inter\", sans-serif",
         "unit": null,
         "usedBy": [
           "eu_L0_rn_workspace"
@@ -1641,7 +1641,7 @@
         "atomId": "rn.gutter",
         "name": "页边留白",
         "cssVar": "--rn-gutter",
-        "value": "clamp(16px, 4vw, 64px)",
+        "value": "clamp(14px, 3vw, 28px)",
         "unit": null,
         "usedBy": [
           "eu_L1_rn_stage",
@@ -1669,7 +1669,7 @@
         "atomId": "rn.radius",
         "name": "面板圆角",
         "cssVar": "--rn-radius",
-        "value": "12px",
+        "value": "14px",
         "unit": null,
         "usedBy": [
           "eu_L1_rn_dialog",
@@ -1697,7 +1697,7 @@
         "atomId": "rn.measure",
         "name": "舞台最大宽度",
         "cssVar": "--rn-measure",
-        "value": "1264px",
+        "value": "1260px",
         "unit": null,
         "usedBy": [
           "eu_L1_rn_stage",
@@ -1812,7 +1812,7 @@
         "atomId": "rn.narrative.hero_title",
         "name": "原型实验台标题",
         "cssVar": null,
-        "value": "Interaction Craft",
+        "value": "Tactile interfaces built with spring physics and zero latency.",
         "unit": null,
         "usedBy": [
           "eu_L2_rn_intro"
@@ -1837,7 +1837,7 @@
         "atomId": "rn.narrative.hero_eyebrow",
         "name": "实验室题签",
         "cssVar": null,
-        "value": "RAUNO / DESIGN ENGINEERING",
+        "value": "VERCEL DESIGN ENGINEERING · INTERACTION PROTOTYPES",
         "unit": null,
         "usedBy": [
           "eu_L2_rn_intro"

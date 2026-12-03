@@ -7,9 +7,9 @@ export const RAYCAST_PALETTES = {
   'flame-obsidian': {
     id: 'flame-obsidian', label: 'Flame obsidian',
     tokens: {
-      '--ry-bg': '#101014', '--ry-panel': '#1a191f', '--ry-raised': '#29262e',
-      '--ry-line': '#46414b', '--ry-ink': '#f9f5f3', '--ry-muted': '#c5bcc3',
-      '--ry-accent': '#ff6363', '--ry-accent-ink': '#160606', '--ry-signal': '#ffaaa1',
+      '--ry-bg': '#070709', '--ry-panel': '#121318', '--ry-raised': '#1a1b22',
+      '--ry-line': '#27272e', '--ry-ink': '#f4f4f6', '--ry-muted': '#90929c',
+      '--ry-accent': '#ff6363', '--ry-accent-ink': '#160606', '--ry-signal': '#ff6363',
       '--ry-trace': '#bcb5ed', '--ry-grid': '#53404a', '--ry-shadow': '#09090c',
     },
     light: {
@@ -61,12 +61,12 @@ export const RAYCAST_THEME_CSS = buildThemeCss({
     selector: `html[data-theme="light"][data-palette="${p.id}"]`, tokens: p.light,
   })),
   staticTokens: {
-    '--ry-font-body': '"Inter", "Segoe UI", sans-serif',
+    '--ry-font-body': '"Segoe UI", "Inter", sans-serif',
     '--ry-font-mono': '"IBM Plex Mono", Consolas, monospace',
-    '--ry-gap': '16px',
-    '--ry-gutter': 'clamp(16px, 4vw, 64px)',
+    '--ry-gap': '14px',
+    '--ry-gutter': 'clamp(14px, 3vw, 24px)',
     '--ry-radius': '14px',
-    '--ry-measure': '1232px',
+    '--ry-measure': '1160px',
     '--ry-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
     '--ry-tempo': '180ms',
   },
