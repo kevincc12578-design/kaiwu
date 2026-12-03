@@ -1,6 +1,7 @@
 # SPEC_00 · 开物 v3.6 高保真视觉复原 Wave 2 总契约（`v36-fidelity-wave2`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（终局验收 `ALL PASS` · QA HEAD `69c3bf8` · 已合入 `main`）
+- **Completed At**: `2026-12-03`（`fid2-03=f3d088e`, `fid2-04=2769a30`, `fid2-01=e2e1ddc`, `fid2-02=844f01e+c78e6d1`, 12 套重签与目录同步 `69c3bf8`）
 - **Owner**: Orca Master（架构总设计师 & 扁平直管调度汇报官）
 - **Version Baseline**: `3.6.0-phase3`（保持 20 处 TS/Skill/Rust 版本标记一致）
 - **Git Baseline**: `main`（承接 Wave 1 终局基线 `a7e288d`，工作台去漂白与 `ExactGlyphReel` 默认隐藏调试徽章已落地）
