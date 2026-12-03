@@ -31,7 +31,7 @@ export type HavenRoute = (typeof RAIL_GROUPS)[number]['items'][number]['id'];
 
 export const DOMAINS = [
   { id: 'overview', label: 'Overview' }, { id: 'sales', label: 'Sales' },
-  { id: 'marketing', label: 'Marketing' }, { id: 'support', label: 'Support' },
+  { id: 'marketing', label: 'Ops' }, { id: 'support', label: 'Support' },
 ] as const;
 
 export type HavenDomain = (typeof DOMAINS)[number]['id'];
@@ -53,7 +53,7 @@ interface DomainMetrics {
 export const DOMAIN_METRICS: Readonly<Record<HavenDomain, DomainMetrics>> = {
   overview: {
     target: 64, revenue: 23.4, revenueGoal: 28, revenueDelta: '+12.4%', leads: '1,270', leadsDelta: '+18.2%',
-    customers: '2,837', pipeline: '$1.24M', activeUsers: '311', tickets: '18', sales: [31, 34, 29, 36, 24, 27, 19],
+    customers: '2,837', pipeline: '$1.24M', activeUsers: '311', tickets: '18', sales: [31, 34, 28.5, 30, 24, 27, 19],
   },
   sales: {
     target: 76, revenue: 31.8, revenueGoal: 35, revenueDelta: '+16.9%', leads: '1,540', leadsDelta: '+22.4%',
@@ -107,7 +107,7 @@ export const APPROVALS: Readonly<Record<HavenDomain, readonly Approval[]>> = {
 };
 
 export const REVENUE_RANGES = [
-  { id: 'today', label: 'Today', multiplier: 1, comparison: 'vs yesterday', values: [25, 32, 29, 46, 41, 65, 58, 83, 76] },
+  { id: 'today', label: 'Today', multiplier: 1, comparison: 'vs yesterday', values: [25, 31, 43, 56, 72, 85, 89, 83, 69] },
   { id: 'week', label: 'Week', multiplier: 7, comparison: 'vs last week', values: [31, 40, 36, 57, 48, 62, 79, 75, 91] },
   { id: 'month', label: 'Month', multiplier: 28, comparison: 'vs last month', values: [22, 38, 33, 60, 57, 72, 66, 87, 96] },
 ] as const;

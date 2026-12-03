@@ -987,7 +987,8 @@
         "rf.cyan",
         "rf.coral",
         "rf.font-mono",
-        "rf.radius-pill"
+        "rf.radius-pill",
+        "rf.narrative.quota_summary"
       ],
       "contentBrief": {
         "intent": "展示 Q4 销售配额 92% 及已签约金额对目标金额的进度。",
@@ -1142,10 +1143,11 @@
         "rf.radius-card"
       ],
       "contentBrief": {
-        "intent": "在紧凑顶栏并置视图标题、配额摘要、命令检索和工作区控制。",
+        "intent": "在顶栏呈现问候、日期、命令检索入口和新建商机操作。",
         "domainEntities": [
           "StageHeading",
-          "WorkspacePreferences"
+          "WorkspaceRoute",
+          "Opportunity"
         ],
         "density": "editorial",
         "visualPriority": "chrome",
@@ -1174,7 +1176,7 @@
     },
     {
       "id": "eu_L3_rf_greeting",
-      "name": "当前视图标题与配额摘要",
+      "name": "当前视图标题与问候",
       "level": "L3",
       "parentId": "eu_L2_rf_topbar",
       "childrenIds": [],
@@ -1187,14 +1189,13 @@
         "rf.ink",
         "rf.muted",
         "rf.font-sans",
-        "rf.narrative.stage_title",
-        "rf.narrative.quota_summary"
+        "rf.narrative.stage_title"
       ],
       "contentBrief": {
-        "intent": "在总览中直接渲染 stage_title 和 quota_summary 两颗可编辑叙事原子。",
+        "intent": "在销售总览渲染契约驱动的问候与日期行，切换路由时显示对应视图标题。",
         "domainEntities": [
           "StageTitle",
-          "QuotaSummary"
+          "WorkspaceRoute"
         ],
         "density": "editorial",
         "visualPriority": "primary",
@@ -1287,11 +1288,8 @@
         "rf.accent-ink"
       ],
       "contentBrief": {
-        "intent": "切换明暗、三套色板和三种布局，并打开新建商机表单。",
+        "intent": "重播折光动效并打开新建商机表单。",
         "domainEntities": [
-          "ThemeMode",
-          "ThemePalette",
-          "LayoutPreset",
           "Opportunity"
         ],
         "density": "editorial",
@@ -2040,7 +2038,7 @@
         "name": "工作区背景深色",
         "cssVar": "--rf-bg",
         "value": {
-          "dark": "#221814",
+          "dark": "#271B16",
           "light": "#F5EFE9",
           "palettes": {
             "cyan-quartz": {
@@ -2081,7 +2079,7 @@
         "name": "光影百叶亮端色",
         "cssVar": "--rf-bg-slat",
         "value": {
-          "dark": "#4F3A2D",
+          "dark": "#5B4334",
           "light": "#EAD5C5",
           "palettes": {
             "cyan-quartz": {
@@ -2120,7 +2118,7 @@
         "name": "液态玻璃卡片底色",
         "cssVar": "--rf-surface",
         "value": {
-          "dark": "rgba(34, 27, 24, 0.86)",
+          "dark": "rgba(44, 36, 32, 0.70)",
           "light": "#FFFDFB",
           "palettes": {
             "cyan-quartz": {
@@ -2216,7 +2214,7 @@
         "name": "玻璃卡片细边线",
         "cssVar": "--rf-border",
         "value": {
-          "dark": "#73584B",
+          "dark": "rgba(255, 232, 211, 0.35)",
           "light": "#CFB4A6",
           "palettes": {
             "cyan-quartz": {
@@ -2384,7 +2382,7 @@
         "name": "当前色板强调色",
         "cssVar": "--rf-accent",
         "value": {
-          "dark": "#FF9B7B",
+          "dark": "#FF6B3D",
           "light": "#983A23",
           "palettes": {
             "cyan-quartz": {
@@ -2439,7 +2437,7 @@
         "name": "强调面反色文字",
         "cssVar": "--rf-accent-ink",
         "value": {
-          "dark": "#221814",
+          "dark": "#26140C",
           "light": "#FFFFFF",
           "palettes": {
             "cyan-quartz": {
@@ -2612,7 +2610,7 @@
         "name": "磁吸侧栏折光表面",
         "cssVar": "--rf-dock-bg",
         "value": {
-          "dark": "rgba(41, 29, 24, 0.94)",
+          "dark": "rgba(38, 31, 27, 0.68)",
           "light": "#FFF6EE",
           "palettes": {
             "cyan-quartz": {
@@ -2652,7 +2650,7 @@
         "name": "磁吸侧栏外边线",
         "cssVar": "--rf-dock-border",
         "value": {
-          "dark": "#836655",
+          "dark": "rgba(255, 232, 211, 0.35)",
           "light": "#CAAB9C",
           "palettes": {
             "cyan-quartz": {
@@ -2757,7 +2755,7 @@
         "atomId": "rf.radius-card",
         "name": "液态玻璃卡片圆角",
         "cssVar": "--rf-radius-card",
-        "value": 20,
+        "value": 24,
         "unit": "px",
         "usedBy": [
           "eu_L1_rf_nav_dock",
@@ -2846,7 +2844,7 @@
         "atomId": "rf.motion-ms",
         "name": "布局 FLIP 与玻璃过渡时长",
         "cssVar": "--rf-motion-ms",
-        "value": 360,
+        "value": 190,
         "unit": "ms",
         "usedBy": [
           "eu_L0_rf_workspace",
@@ -2879,7 +2877,7 @@
         "atomId": "rf.narrative.stage_title",
         "name": "销售总览主标题",
         "cssVar": null,
-        "value": "Refract Revenue Pipeline",
+        "value": "Good morning, Leah",
         "unit": null,
         "usedBy": [
           "eu_L3_rf_greeting"
@@ -2904,10 +2902,10 @@
         "atomId": "rf.narrative.quota_summary",
         "name": "销售总览季度配额摘要",
         "cssVar": null,
-        "value": "Q4 quota 92% · $386k closed of $420k target",
+        "value": "$386k of $420k · $33.6k to go",
         "unit": null,
         "usedBy": [
-          "eu_L3_rf_greeting"
+          "eu_L3_rf_quota_card"
         ],
         "epistemic": {
           "origin": "observed",

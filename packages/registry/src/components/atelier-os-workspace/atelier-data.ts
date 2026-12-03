@@ -1,5 +1,5 @@
 export const ATELIER_NARRATIVE = {
-  workspaceTitle: '霁云事务所', sprintSummary: '第四季度 · 交付冲刺与经营总览',
+  workspaceTitle: '上午好，沈砚', sprintSummary: '第四季度 · 交付冲刺与经营总览',
 } as const;
 
 export const ATELIER_ROUTES = {
@@ -7,7 +7,7 @@ export const ATELIER_ROUTES = {
   studio: { label: '项目冲刺', euId: 'eu_L4_at_route_studio', summary: '打开委任看板，按业务线筛选并推进工序。' },
   finance: { label: '营收账务', euId: 'eu_L4_at_route_finance', summary: '按季度核对收入与成本，登记账单回款。' },
   team: { label: '主创团队', euId: 'eu_L4_at_route_team', summary: '查看六位主创各自的排班负荷及所负责的委任。' },
-  archive: { label: '交付资产', euId: 'eu_L4_at_route_archive', summary: '检索项目资产、核对交付版本与制作规格。' },
+  archive: { label: '交付资产库', euId: 'eu_L4_at_route_archive', summary: '检索项目资产、核对交付版本与制作规格。' },
   settings: { label: '工作区设置', euId: 'eu_L4_at_route_settings', summary: '管理界面偏好并导出事务所业务备份。' },
 } as const;
 export type AtelierRoute = keyof typeof ATELIER_ROUTES;

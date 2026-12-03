@@ -1,5 +1,6 @@
-export const REFRACT_STAGE_TITLE = 'Refract Revenue Pipeline';
-export const REFRACT_QUOTA_SUMMARY = 'Q4 quota 92% · $386k closed of $420k target';
+export const REFRACT_STAGE_TITLE = 'Good morning, Leah';
+export const REFRACT_STAGE_SUBTITLE = 'Monday, November 23 · Refract Liquid-Glass CRM';
+export const REFRACT_QUOTA_SUMMARY = '$386k of $420k · $33.6k to go';
 
 export const REFRACT_ROUTE_GROUPS = [
   {
