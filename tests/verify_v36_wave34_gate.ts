@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { statSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
@@ -24,7 +26,7 @@ import {
   buildDualReact, buildDualStandalone, collectArtifactProof, repoRoot, requireEquivalentReplay, requireFullPass, writeStandalone,
   type ArtifactProof,
 } from '../scripts/dual-artifact-evidence.js';
-import type { GateEnvironment } from './v36-gate-entrypoints.js';
+import { checkHttpIsolation, type GateEnvironment } from './v36-gate-entrypoints.js';
 import { fixtureContract, fixtureHtml } from './v36-gate-fixtures.js';
 import { legacyState } from './v36-legacy-evidence.js';
 import { checkAssertionTampering, checkDualWorkbenchUi, checkLockedRollback, editFor, veltrixId } from './v36-wave34-workbench.js';
@@ -244,7 +246,84 @@ async function checkBenchmark(contract: EUContractGraph, offline: ArtifactProof,
   assert.ok(csr.firstPaintMs <= 2_000 && csr.firstInteractiveMs <= 2_500 && csr.flipP95FrameMs <= 40);
 }
 
+async function checkNativeWorkbench(environment: GateEnvironment, executable: string) {
+  const child = spawn(executable, ['workbench', '--control-port', '0', '--preview-port', '0'], {
+    cwd: environment.repoRoot,
+    env: {
+      ...process.env,
+      KAIWU_REPO_ROOT: environment.repoRoot,
+      KAIWU_TEMPLATES_ROOT: DEFAULT_TEMPLATE_ROOT,
+      KAIWU_DATA_DIR: path.join(environment.scratch, 'native-workbench-store'),
+      KAIWU_TRUST_ROOT_DIR: environment.trustRootDir,
+      PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: environment.chromePath,
+    },
+    stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
+  });
+  const closed = new Promise<void>((resolve) => child.once('close', () => resolve()));
+  const close = async () => {
+    child.kill();
+    await closed;
+  };
+  const output = createInterface({ input: child.stdout });
+  try {
+    const { controlUrl, previewOrigin } = await new Promise<{ controlUrl: string; previewOrigin: string }>((resolve, reject) => {
+      let controlUrl: string | undefined;
+      let previewOrigin: string | undefined;
+      const timeout = setTimeout(() => reject(new Error('Native Workbench did not announce both origins within 30 seconds')), 30_000);
+      child.once('error', reject);
+      child.once('close', (code, signal) => {
+        clearTimeout(timeout);
+        reject(new Error(`Native Workbench exited during startup (${code ?? signal})`));
+      });
+      output.on('line', (line) => {
+        const match = /^\[kaiwu-workbench\] (Control Server|Preview Origin): (http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
+        if (!match) return;
+        if (match[1] === 'Control Server') controlUrl = match[2];
+        else previewOrigin = match[2];
+        if (controlUrl && previewOrigin) {
+          clearTimeout(timeout);
+          resolve({ controlUrl, previewOrigin });
+        }
+      });
+    });
+    const browser = await chromium.launch({ executablePath: environment.chromePath, headless: true });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      const response = await page.goto(controlUrl);
+      assert.equal(response?.status(), 200, 'Built Workbench UI is required');
+      const sessionToken = await page.locator('meta[name="kaiwu-session"]').getAttribute('content');
+      assert.ok(sessionToken);
+      const isolation = await checkHttpIsolation({ controlUrl, previewOrigin, sessionToken, close });
+      const previewPath = `/preview/${veltrixId}`;
+      const [preview] = await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === previewOrigin && url.pathname === previewPath;
+        }),
+        page.getByRole('combobox', { name: '切换项目契约' }).selectOption(veltrixId),
+      ]);
+      assert.equal(preview.status(), 200);
+      assert.match(await preview.headerValue('x-kaiwu-artifact-hash') ?? '', /^sha256:[0-9a-f]{64}$/);
+      assert.ok(await preview.headerValue('x-kaiwu-revision'));
+      await page.locator(`iframe[src*="${previewPath}"]`).contentFrame()
+        .locator('[data-eu-id="eu_L2_vx_hero_mrr"]').waitFor({ state: 'visible' });
+      return `Native Workbench rendered the selected Veltrix preview. ${isolation}`;
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    output.close();
+    await close();
+  }
+}
+
 async function main() {
+  const runtime = process.env.KAIWU_WORKBENCH_RUNTIME ?? 'rust';
+  assert.ok(runtime === 'rust' || runtime === 'ts', 'KAIWU_WORKBENCH_RUNTIME must be rust or ts');
+  const rustBinPath = path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
+  if (runtime === 'rust' && !statSync(rustBinPath, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`[kaiwu] Native Rust binary not found at ${rustBinPath}. Run "pnpm build:rust" first.`);
+  }
   const initial = await legacyState().then((snapshot) => ({ snapshot }), (error: unknown) => ({ error }));
   const results = new Map<string, boolean>();
   async function gate(number: number, check: () => string | Promise<string>) {
@@ -364,7 +443,11 @@ async function main() {
       assert.equal(digests.size, expected.length);
       return `Both manifest proofs verified against rebuilt artifacts. Five hashed PNGs and visual-report.json archived at ${shotsDir}`;
     });
-    await gate(12, () => checkDualWorkbenchUi(environment));
+    await gate(12, async () => {
+      const historical = await checkDualWorkbenchUi(environment);
+      if (runtime === 'ts') return historical;
+      return `${historical}. ${await checkNativeWorkbench(environment, rustBinPath)}`;
+    });
     await gate(1, async () => {
       if ('error' in initial) throw initial.error;
       assert.equal(initial.snapshot.v33.head, '2557835e013e898bf61414165bb83e0811e214d7');

@@ -68,7 +68,10 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
     'gezhi-mcp': { command: 'node', args: ['gezhi.js'], cwd: 'C:\\Geo' },
     'nx-mcp': { command: 'python', args: ['nx.py'] },
   };
-  const initialJson = JSON.stringify({ preserved: { nested: true }, mcpServers: { ...otherServers, 'kaiwu-mcp': { command: 'old' } } }, null, 2) + '\n';
+  const initialJson = JSON.stringify({
+    preserved: { nested: true },
+    mcpServers: { ...otherServers, 'kaiwu-mcp': { command: 'old', env: { TSX_DISABLE_CACHE: '1' } } },
+  }, null, 2) + '\n';
   const before = [
     '# Keep the prologue', 'instructions = """', '[mcp_servers.kaiwu-mcp]', 'unchanged inside literal content', '"""',
     "[mcp_servers.'solidworks-automation']", "command = 'C:\\Tools\\solidworks.exe'", '',
@@ -82,7 +85,7 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   const initialToml = before + [
     '[mcp_servers . "kaiwu-mcp"] # Keep the server comment', "command = 'old' # Keep the inline comment",
     'args = [', '  [1],', ']', '# Keep the adjacent table comment', '',
-    '[mcp_servers.kaiwu-mcp.env]', "STALE = 'old'", '',
+    '[mcp_servers.kaiwu-mcp.env]', 'TSX_DISABLE_CACHE = "1"', "STALE = 'old'", '',
   ].join('\r\n') + '\r\n' + after;
 
   const skillSource = path.join(repoRoot, 'skills', 'kaiwu-workbench');
@@ -104,7 +107,15 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   assert.equal(await readFile(path.join(skillsTargetDir, 'SKILL.md'), 'utf8'), 'stale skill');
   assert.ok((await readdir(sandbox)).every((file) => !file.includes('.bak-')));
 
-  const first = syncHostIntegrations(options);
+  const missingExecutable = path.join(sandbox, process.platform === 'win32' ? 'missing.exe' : 'missing');
+  assert.throws(() => syncHostIntegrations({ ...options, kaiwuExecutable: missingExecutable, nodeExecutable: process.execPath }),
+    (error) => error instanceof Error && error.message.includes(missingExecutable) && error.message.includes('pnpm build:rust'));
+  assert.equal(await readFile(antigravityMcpPath, 'utf8'), initialJson);
+  assert.equal(await readFile(codexConfigPath, 'utf8'), initialToml);
+  assert.equal(await readFile(path.join(skillsTargetDir, 'SKILL.md'), 'utf8'), 'stale skill');
+  assert.ok((await readdir(sandbox)).every((file) => !file.includes('.bak-')));
+
+  const first = syncHostIntegrations({ ...options, allowMissingBinary: true });
   assert.ok(Object.values(first).every(({ changed }) => changed));
   const backups = (await readdir(sandbox)).filter((name) => /\.bak-\d{14}$/.test(name)).sort();
   assert.equal(backups.length, 2);
@@ -116,21 +127,22 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   const { 'kaiwu-mcp': entry, ...remainingServers } = json.mcpServers;
   assert.deepEqual(remainingServers, otherServers);
   assert.deepEqual(json.preserved, { nested: true });
-  assert.equal(entry.command, process.execPath);
-  assert.deepEqual(entry.args, [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp']);
+  assert.equal(entry.command, path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu'));
+  assert.deepEqual(entry.args, ['mcp']);
   assert.equal(entry.cwd, repoRoot);
   assert.equal(entry.env.KAIWU_REPO_ROOT, repoRoot);
   assert.equal(entry.env.KAIWU_TEMPLATES_ROOT, path.join(repoRoot, 'apps', 'workbench', 'templates', 'v34'));
-  assert.equal(entry.env.TSX_DISABLE_CACHE, '1');
+  assert.equal(Object.hasOwn(entry.env, 'TSX_DISABLE_CACHE'), false);
 
   const toml = await readFile(codexConfigPath, 'utf8');
   assert.ok(toml.startsWith(before) && toml.endsWith(after));
   for (const line of ['# Keep the server comment', '# Keep the inline comment', '# Keep the adjacent table comment',
-    '[mcp_servers.kaiwu-mcp.env]', 'startup_timeout_sec = 30.0', 'tool_timeout_sec = 300.0', 'TSX_DISABLE_CACHE = "1"']) {
+    '[mcp_servers.kaiwu-mcp.env]', 'startup_timeout_sec = 30.0', 'tool_timeout_sec = 300.0', "args = ['mcp']",
+    `KAIWU_REPO_ROOT = '${entry.env.KAIWU_REPO_ROOT}'`, `KAIWU_TEMPLATES_ROOT = '${entry.env.KAIWU_TEMPLATES_ROOT}'`]) {
     assert.ok(toml.includes(line), line);
   }
   assert.ok(toml.includes(`command = '${entry.command}'`) && toml.includes(`cwd = '${repoRoot}'`));
-  assert.doesNotMatch(toml, /STALE|\[1\]|command = 'old'/);
+  assert.doesNotMatch(toml, /TSX_DISABLE_CACHE|STALE|\[1\]|command = 'old'/);
   const expectedFiles = (await readdir(skillSource, { recursive: true, withFileTypes: true })).filter((item) => item.isFile());
   for (const file of expectedFiles) {
     const source = path.join(file.parentPath, file.name);
@@ -139,7 +151,7 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   const targetFiles = (await readdir(skillsTargetDir, { recursive: true, withFileTypes: true })).filter((item) => item.isFile());
   assert.equal(targetFiles.length, expectedFiles.length);
 
-  const second = syncHostIntegrations(options);
+  const second = syncHostIntegrations({ ...options, allowMissingBinary: true });
   assert.ok(Object.values(second).every(({ changed, backupPath }) => !changed && backupPath === undefined));
   assert.deepEqual((await readdir(sandbox)).filter((name) => name.includes('.bak-')).sort(), backups);
   const synced = runSyncScript(repoRoot, sandbox, 'sync-host-integrations.ts', ['--check', ...flags]);
