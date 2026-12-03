@@ -71,6 +71,7 @@ export const HAVEN_STYLES_CSS = [
     --kw-dock-tip-bg: var(--hv-ink);
     --kw-dock-tip-ink: var(--hv-glass-window);
     position: relative;
+    contain: layout;
     display: grid;
     grid-template-columns: var(--hv-dock-w) minmax(0, 1fr);
     align-items: stretch;
@@ -83,12 +84,11 @@ export const HAVEN_STYLES_CSS = [
     border-radius: 30px;
     background-color: var(--hv-glass-window);
     box-shadow: inset 0 1px 0 #FFFFFF6B, 0 28px 65px #0A0C106B;
-    backdrop-filter: blur(12px);
     color: var(--hv-ink);
     font: 500 13.5px/1.42 var(--hv-font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  .hv-shell[data-low-gpu="true"] { backdrop-filter: none; }
+  .hv-shell[data-low-gpu="true"] { contain: none; }
   .hv-shell[data-low-gpu="true"] :is(.hv-card, .hv-rail) { box-shadow: none; }
   .hv-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hv-shell h1 { font-size: clamp(19px, 1.7vw, 25px); line-height: 1.13; letter-spacing: -.045em; overflow-wrap: anywhere; }
@@ -130,6 +130,7 @@ export const HAVEN_STYLES_CSS = [
   .hv-rail .hv-chip { background: transparent; border-color: transparent; min-block-size: 42px; }
   .hv-rail .hv-chip:hover { border-color: var(--hv-border); }
   .hv-stage {
+    contain: layout style;
     display: flex; flex-direction: column; gap: var(--hv-gap); min-inline-size: 0; min-block-size: 0;
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--hv-border) transparent;
   }
