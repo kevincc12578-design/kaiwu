@@ -295,17 +295,19 @@ export function TopBar(props: TopBarProps) {
           </button>
         </div>
 
-        <div className="kw-pill-group" role="group" aria-label="运行时环境模拟">
+        <div className="kw-pill-group" role="group" aria-label="工作台外壳主题">
           <button
             type="button"
             className="kw-pill-btn"
             aria-pressed={theme === 'dark'}
             onClick={onToggleTheme}
-            title="切换宣纸浅色 / 炭墨深色"
+            title="切换工作台外壳主题（宣纸 / 墨夜）"
           >
             {theme === 'light' ? <Sun size={13} /> : <Moon size={13} />}
-            {theme === 'light' ? '宣纸' : '炭墨'}
+            {theme === 'light' ? '宣纸' : '墨夜'}
           </button>
+        </div>
+        <div className="kw-pill-group" role="group" aria-label="预览环境模拟">
           <button
             type="button"
             className="kw-pill-btn"

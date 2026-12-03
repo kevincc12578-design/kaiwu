@@ -36,6 +36,23 @@ import {
   type WitnessV36,
 } from './lib/api-client.js';
 
+function resolveProjectNativeTheme(
+  contract: EUContractGraph | null,
+  components: ComponentManifest[],
+): 'light' | 'dark' {
+  const componentRef =
+    contract?.nodes.find((node) => node.id === contract.rootId)?.componentRef ??
+    contract?.nodes.find((node) => node.componentRef)?.componentRef;
+  const theme = componentRef?.paramOverrides?.theme;
+  if (theme === 'light' || theme === 'dark') return theme;
+
+  const defaultTheme = components.find((component) => component.id === componentRef?.registryId)
+    ?.shellMeta?.defaultHtmlAttrs?.['data-theme'];
+  if (defaultTheme === 'light' || defaultTheme === 'dark') return defaultTheme;
+
+  return contract?.recipeId === 'tactile-editorial' ? 'dark' : 'light';
+}
+
 function defaultParamsFromManifest(
   manifest: ComponentManifest | null,
   overrides?: Record<string, ParamValue>,
@@ -74,6 +91,7 @@ export function App() {
   const [leftCollapsed, setLeftCollapsed] = useState<boolean>(false);
   const [viewport, setViewport] = useState<ViewportPreset>('1440');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [previewThemeOverride, setPreviewThemeOverride] = useState<'light' | 'dark' | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [lowGpu, setLowGpu] = useState<boolean>(false);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('params');
@@ -145,6 +163,8 @@ export function App() {
       if (!api.hasSession()) {
         const local = cloneSeedProjects().find((p) => p.projectId === projectId) ?? null;
         setContract(local);
+        setPreviewThemeOverride(null);
+        setLiveParamCommand(null);
         setLatestWitness(null);
         setWitnessVerifiedOffline(false);
         setEngineeringVerdict('UNKNOWN');
@@ -162,6 +182,8 @@ export function App() {
         if (stale) return;
         const witness = data.latestWitness ?? null;
         setContract(data.contract);
+        setPreviewThemeOverride(null);
+        setLiveParamCommand(null);
         setLatestWitness(witness);
         setWitnessVerifiedOffline(Boolean(data.witnessVerifiedOffline));
         setProjectFormat(data.format ?? summaryHint?.format ?? 'v36-dual');
@@ -337,9 +359,15 @@ export function App() {
       ...prev,
       [activeParamTargetKey]: nextParams,
     }));
+    const params = { ...nextParams };
+    if (key === 'theme' && (value === 'light' || value === 'dark')) {
+      setPreviewThemeOverride(value);
+    } else {
+      delete params.theme;
+    }
     setLiveParamCommand((prev) => ({
       euId: activeParamTargetKey,
-      params: nextParams,
+      params,
       seq: (prev?.seq ?? 0) + 1,
     }));
   };
@@ -353,9 +381,15 @@ export function App() {
       ...prev,
       [activeParamTargetKey]: nextParams,
     }));
+    const params = { ...nextParams };
+    if (presetValues.theme === 'light' || presetValues.theme === 'dark') {
+      setPreviewThemeOverride(presetValues.theme);
+    } else {
+      delete params.theme;
+    }
     setLiveParamCommand((prev) => ({
       euId: activeParamTargetKey,
-      params: nextParams,
+      params,
       seq: (prev?.seq ?? 0) + 1,
     }));
   };
@@ -614,9 +648,14 @@ export function App() {
     }
   };
 
+  const nativeProjectTheme = useMemo(() => resolveProjectNativeTheme(contract, components), [contract, components]);
+  const registryTheme = activeManifest?.shellMeta?.defaultHtmlAttrs?.['data-theme'];
+  const previewTheme = previewThemeOverride ?? (
+    mode === 'registry' ? (registryTheme === 'dark' ? 'dark' : 'light') : nativeProjectTheme
+  );
   const simulation = useMemo(
-    () => ({ theme, reducedMotion, lowGpu }),
-    [theme, reducedMotion, lowGpu],
+    () => ({ theme: previewTheme, reducedMotion, lowGpu }),
+    [previewTheme, reducedMotion, lowGpu],
   );
 
   const bodyStyle = {
@@ -628,6 +667,10 @@ export function App() {
       <TopBar
         mode={mode}
         onModeChange={(nextMode) => {
+          if (nextMode !== mode) {
+            setPreviewThemeOverride(null);
+            setLiveParamCommand(null);
+          }
           setMode(nextMode);
           setExportResult(null);
         }}
@@ -694,6 +737,10 @@ export function App() {
             totalComponentsCount={components.length}
             selectedComponentId={selectedComponentId}
             onSelectComponent={(compId) => {
+              if (compId !== activeManifest?.id) {
+                setPreviewThemeOverride(null);
+                setLiveParamCommand(null);
+              }
               setSelectedComponentId(compId);
               setExportResult(null);
               setInspectorTab('params');
@@ -711,6 +758,7 @@ export function App() {
             viewport={viewport}
             selectedEuId={mode === 'projects' ? selectedEuId : activeParamTargetKey || null}
             simulation={simulation}
+            previewThemeOverride={previewThemeOverride}
             liveParamCommand={liveParamCommand}
             onSelectEuFromPreview={(euId) => {
               if (mode === 'projects') {

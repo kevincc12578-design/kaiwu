@@ -20,6 +20,7 @@ export interface ExactGlyphReelProps {
   tabularMono?: boolean;
   compact?: boolean;
   showControls?: boolean;
+  showStatusBadge?: boolean;
   reducedMotion?: boolean;
   lowGpu?: boolean;
 }
@@ -132,6 +133,7 @@ export function ExactGlyphReel({
   tabularMono = true,
   compact = false,
   showControls = true,
+  showStatusBadge = false,
   reducedMotion: reducedMotionProp,
   lowGpu = false,
 }: ExactGlyphReelProps): React.ReactElement {
@@ -392,20 +394,22 @@ export function ExactGlyphReel({
         >
           {label}
         </span>
-        <span
-          style={{
-            fontFamily: 'var(--kw-font-mono)',
-            fontSize: 11,
-            fontWeight: 600,
-            padding: '2px 8px',
-            borderRadius: 999,
-            border: '1px solid var(--kw-border)',
-            background: 'var(--kw-surface-elevated)',
-            color: 'var(--kw-ink)',
-          }}
-        >
-          {reducedMotion ? 'STILL · 0ms' : settled ? 'SETTLED · ≤0.05px' : 'ROLLING'}
-        </span>
+        {showStatusBadge === true && (
+          <span
+            style={{
+              fontFamily: 'var(--kw-font-mono)',
+              fontSize: 11,
+              fontWeight: 600,
+              padding: '2px 8px',
+              borderRadius: 999,
+              border: '1px solid var(--kw-border)',
+              background: 'var(--kw-surface-elevated)',
+              color: 'var(--kw-ink)',
+            }}
+          >
+            {reducedMotion ? 'STILL · 0ms' : settled ? 'SETTLED · ≤0.05px' : 'ROLLING'}
+          </span>
+        )}
       </header>
 
       <div
