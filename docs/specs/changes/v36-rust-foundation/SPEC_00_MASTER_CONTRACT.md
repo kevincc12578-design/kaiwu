@@ -1,6 +1,6 @@
 # SPEC_00 · 开物 v3.6 全面 Rust 化 Wave 1 基石总契约（`v36-rust-foundation`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（已合入 `main` 提交 `7acfeba`，32/32 Workspace 单测全绿，`clippy -D warnings` 0 警告，32/32 语义 100/100、64/64 证物 128 次真实 Ed25519 离线验签通过，51/2/32 静态目录跨 crate 互读 `EXACT`，19/19 TS 架构守卫全绿）
 - **Owner**: Orca Master（架构总设计师 & 扁平直管调度汇报官）
 - **Version Baseline**: `3.6.0-phase3`（与全仓 18 处 TS/Skill 版本标记完全一致）
 - **Rust Toolchain**: `rustc 1.99.1` / `cargo 1.99.1` / `stable-x86_64-pc-windows-msvc` / Edition `2024`
