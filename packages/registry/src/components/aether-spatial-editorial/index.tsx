@@ -353,7 +353,7 @@ export function AetherSpatialEditorial({ euId = 'eu_L0_ae_site', semanticContent
     if (!main) return;
     let frame: number | undefined;
     if (first.current) {
-      const animated = playFlipFromRects(main, first.current, { durationMs: 460, easingCssVar: '--ae-ease', reducedMotion: reduced });
+      const animated = playFlipFromRects(main, first.current, { durationMs: 200, easingCssVar: '--ae-ease', reducedMotion: reduced });
       first.current = null;
       function projectDuringFlip() {
         if (prism.current) syncAetherProjection(prism.current);
@@ -413,6 +413,19 @@ export function AetherSpatialEditorial({ euId = 'eu_L0_ae_site', semanticContent
       <a className="ae-brand" href="#overview" aria-label="Aether Studio 首页"><Mark /><span>AETHER <small>STUDIO</small></span></a>
       <nav aria-label="图册章节">{AETHER_CHAPTERS.map(c => <a key={c.id} href={'#' + c.id} aria-current={active === c.id ? 'location' : undefined}>{c.label}</a>)}</nav>
       <div className="ae-toolbar">
+        <button id="ae-cmd-trigger" className="ae-cmd-trigger" ref={cmdTrigger} type="button" data-eu-id="eu_L2_ae_cmd_trigger"
+          aria-expanded={dialogPage !== null} aria-haspopup="dialog" aria-controls="ae-dialog" aria-keyshortcuts="Meta+K Control+K"
+          onClick={(e) => open('index', e.currentTarget)}>速览 <kbd>⌘ K</kbd></button>
+      </div></div></header>
+    <main className="ae-stage" ref={stage} data-eu-id="eu_L1_ae_stage" data-layout={layout}>
+      <Cover content={semanticContent} reduced={reduced} lowGpu={lowGpu} />
+      <PrismLab palette={palette} tuning={tuning} selectMaterial={selectMaterial} setTuning={setTuning} reduced={reduced}
+        lowGpu={lowGpu} hostRef={prism} />
+      <Gallery prefix={prefix} open={open} /><Commission notify={notify} />
+    </main>
+    <footer className="ae-footer">
+      <strong>AETHER STUDIO</strong><span>空间建筑与数字体验</span><a href="#overview">返回首屏 ↑</a>
+      <div className="ae-appearance" role="group" aria-label="图册显示设置">
         <button className="ae-icon" type="button" id="ae-theme-toggle" aria-label={theme === 'dark' ? '切换浅色图册' : '切换深色图册'}
           title="切换明暗" aria-pressed={theme === 'light'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="6.8" /><path d="M10 3.2a6.8 6.8 0 0 0 0 13.6z" fill="currentColor" /></svg></button>
@@ -424,17 +437,8 @@ export function AetherSpatialEditorial({ euId = 'eu_L0_ae_site', semanticContent
           <button key={id} type="button" className="ae-icon" data-layout-choice={id} aria-label={AETHER_LAYOUTS[id] + '版式'}
             title={AETHER_LAYOUTS[id]} aria-pressed={id === layout} onClick={() => changeLayout(id)}>
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true"><path d={layoutPaths[id]} /></svg></button>)}</div>
-        <button id="ae-cmd-trigger" className="ae-cmd-trigger" ref={cmdTrigger} type="button" data-eu-id="eu_L2_ae_cmd_trigger"
-          aria-expanded={dialogPage !== null} aria-haspopup="dialog" aria-controls="ae-dialog" aria-keyshortcuts="Meta+K Control+K"
-          onClick={(e) => open('index', e.currentTarget)}>速览 <kbd>⌘ K</kbd></button>
-      </div></div></header>
-    <main className="ae-stage" ref={stage} data-eu-id="eu_L1_ae_stage" data-layout={layout}>
-      <Cover content={semanticContent} reduced={reduced} lowGpu={lowGpu} />
-      <PrismLab palette={palette} tuning={tuning} selectMaterial={selectMaterial} setTuning={setTuning} reduced={reduced}
-        lowGpu={lowGpu} hostRef={prism} />
-      <Gallery prefix={prefix} open={open} /><Commission notify={notify} />
-    </main>
-    <footer className="ae-footer"><strong>AETHER STUDIO</strong><span>空间建筑与数字体验</span><a href="#overview">返回首屏 ↑</a></footer>
+      </div>
+    </footer>
     <SpatialDialog page={dialogPage} setPage={setDialogPage} prefix={prefix} close={close} jump={(id) => {
       close(); const dest = document.getElementById(id); dest?.focus({ preventScroll: true }); dest?.scrollIntoView();
     }} />

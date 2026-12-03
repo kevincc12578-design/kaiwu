@@ -31,21 +31,22 @@ ${AETHER_THEME_CSS}
   .ae-art-library { position: absolute; width: 0; height: 0; pointer-events: none; }
   .ae-nav { background: var(--ae-bg); border-bottom: 1px solid var(--ae-line); }
   .ae-nav-inner, .ae-stage, .ae-footer { width: min(100%, 1600px); margin-inline: auto; padding-inline: var(--ae-gutter); }
-  .ae-nav-inner, .ae-brand, .ae-toolbar, .ae-tool-group, .ae-nav nav { display: flex; align-items: center; }
-  .ae-nav-inner { min-height: 69px; gap: clamp(14px,3vw,52px); }
+  .ae-nav-inner, .ae-brand, .ae-toolbar, .ae-appearance, .ae-tool-group, .ae-nav nav { display: flex; align-items: center; }
+  .ae-nav-inner { min-height: 73px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 28px; }
   .ae-brand { flex: none; gap: 10px; font: 800 18px/1 var(--ae-font-display); letter-spacing: .045em; }
   .ae-brand small { font: 550 10px/1 var(--ae-font-mono); letter-spacing: .13em; }
   .ae-brand svg { color: var(--ae-accent); }
-  .ae-nav nav { gap: clamp(12px,1.5vw,25px); }
+  .ae-nav nav { justify-content: center; gap: clamp(12px,2.2vw,32px); }
   .ae-nav nav a { color: var(--ae-muted); font-size: 13px; white-space: nowrap; padding-block: 7px; }
   .ae-nav nav a[aria-current], .ae-nav nav a:hover { color: var(--ae-ink); }
   .ae-nav nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--ae-accent); text-underline-offset: 6px; }
-  .ae-toolbar { gap: 7px; margin-inline-start: auto; }
+  .ae-toolbar { margin-inline-start: auto; }
+  .ae-appearance { gap: 7px; flex-wrap: wrap; flex-basis: 100%; justify-content: end; }
   .ae-tool-group { padding-inline-start: 7px; border-inline-start: 1px solid var(--ae-line); }
-  .ae-toolbar button.ae-icon { display: grid; place-items: center; width: 28px; height: 31px; padding: 0; background: transparent; border-color: transparent; color: var(--ae-muted); }
-  .ae-toolbar button[data-layout-choice][aria-pressed="true"] { color: var(--ae-accent); border-color: var(--ae-line); background: var(--ae-elevated); }
+  .ae-appearance button.ae-icon { display: grid; place-items: center; width: 28px; height: 31px; padding: 0; background: transparent; border-color: transparent; color: var(--ae-muted); }
+  .ae-appearance button[data-layout-choice][aria-pressed="true"] { color: var(--ae-accent); border-color: var(--ae-line); background: var(--ae-elevated); }
   .ae-swatch { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; }
-  .ae-toolbar [data-palette-choice][aria-pressed="true"] i { outline: 1px solid var(--ae-ink); outline-offset: 3px; }
+  .ae-appearance [data-palette-choice][aria-pressed="true"] i { outline: 1px solid var(--ae-ink); outline-offset: 3px; }
   .ae-toolbar .ae-cmd-trigger { display: flex; align-items: center; gap: 9px; margin-left: 3px; font-size: 13px; font-weight: 600; }
   .ae-cmd-trigger kbd { color: var(--ae-muted); font: 11px/1.2 var(--ae-font-mono); }
   .ae-stage { display: grid; grid-template-columns: minmax(0,1fr); }
@@ -204,8 +205,8 @@ ${AETHER_THEME_CSS}
     .ae-stage[data-layout="matrix"] .ae-chapter { padding-block: 38px; }
   }
   @media (max-width:1030px) {
-    .ae-nav-inner { gap: 12px; flex-wrap: wrap; padding-block: 12px; }
-    .ae-nav nav { order: 3; width: 100%; border-top: 1px solid var(--ae-line); padding-top: 4px; gap: 20px; }
+    .ae-nav-inner { grid-template-columns: minmax(0,1fr) auto; gap: 12px; padding-block: 12px; }
+    .ae-nav nav { grid-column: 1 / -1; grid-row: 2; justify-content: start; border-top: 1px solid var(--ae-line); padding-top: 4px; gap: 20px; }
     .ae-cover-grid { grid-template-columns: minmax(0,.92fr) minmax(0,1fr); }
     .ae-manifesto h1 { font-size: clamp(52px,7.9vw,82px); }
     .ae-studio-grid { grid-template-columns: minmax(0,1.12fr) minmax(260px,.88fr); }
@@ -213,10 +214,9 @@ ${AETHER_THEME_CSS}
     .ae-section-head > p { max-width: 20em; }
   }
   @media (max-width:700px) {
-    .ae-nav-inner { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .ae-nav-inner { gap: 6px; }
     .ae-brand { width: fit-content; }
-    .ae-toolbar { margin: 0; flex-wrap: wrap; gap: 4px; }
-    .ae-toolbar button.ae-icon { width: 27px; }
+    .ae-appearance button.ae-icon { width: 27px; }
     .ae-nav nav { gap: 16px; flex-wrap: wrap; }
     .ae-cover-grid, .ae-stage[data-layout="matrix"] .ae-cover-grid, .ae-studio-grid, .ae-commission-grid { grid-template-columns: minmax(0,1fr); }
     .ae-manifesto h1 { font-size: clamp(62px,12vw,84px); }

@@ -1,5 +1,5 @@
 export const FLUXBEAM_NARRATIVE = {
-  'fb.narrative.workspace_title': '暗金光路',
+  'fb.narrative.workspace_title': '设备会话',
   'fb.narrative.link_summary': '会话链接',
 } as const;
 
