@@ -9,17 +9,17 @@ export const DAYLIGHT_PALETTES = {
   'amber-paper': {
     label: 'Amber paper',
     light: {
-      '--dl-bg': '#e6ddc9',
-      '--dl-surface': '#f9f4e7',
-      '--dl-inset': '#efe9d8',
+      '--dl-bg': '#efe9dc',
+      '--dl-surface': '#fffcf4',
+      '--dl-inset': '#efe9dc',
       '--dl-tint': '#e9dec1',
-      '--dl-line': '#81765e',
-      '--dl-ink': '#242219',
-      '--dl-muted': '#494437',
-      '--dl-primary': '#302d22',
-      '--dl-on-primary': '#fff8e9',
+      '--dl-line': '#c5bcab',
+      '--dl-ink': '#1a1714',
+      '--dl-muted': '#5e574c',
+      '--dl-primary': '#1a1714',
+      '--dl-on-primary': '#efe9dc',
       '--dl-accent': '#4d4128',
-      '--dl-amber': '#e8c684',
+      '--dl-amber': '#e5bc75',
       '--dl-shade': '#8e7953',
     },
     dark: {
@@ -103,11 +103,11 @@ export const DAYLIGHT_PALETTES = {
 
 const staticTokens = {
   '--dl-font-sans': '"Inter", "Segoe UI", system-ui, sans-serif',
-  '--dl-font-display': '"Spectral", Georgia, serif',
-  '--dl-font-mono': '"IBM Plex Mono", Consolas, monospace',
-  '--dl-radius': '4px',
+  '--dl-font-display': 'Georgia, "Times New Roman", serif',
+  '--dl-font-mono': 'ui-monospace, Menlo, monospace',
+  '--dl-radius': '12px',
   '--dl-gap': '14px',
-  '--dl-rail': '62px',
+  '--dl-rail': '76px',
   '--dl-ease': 'cubic-bezier(0.22, 1, 0.36, 1)',
   '--dl-duration': '180ms',
 } as const;
