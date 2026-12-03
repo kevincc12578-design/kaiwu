@@ -276,7 +276,8 @@
           "eu_L2_rn_intro",
           "eu_L2_rn_radial_bench",
           "eu_L2_rn_precision_bench",
-          "eu_L2_rn_flashlight_deck"
+          "eu_L2_rn_flashlight_deck",
+          "eu_L2_rn_appearance"
         ],
         "nodeKind": "workbench.stage",
         "role": "main",
@@ -330,7 +331,6 @@
         "level": "L2",
         "parentId": "eu_L1_rn_stage",
         "childrenIds": [
-          "eu_L3_rn_appearance",
           "eu_L3_rn_telemetry"
         ],
         "nodeKind": "narrative.hero",
@@ -376,10 +376,10 @@
         }
       },
       {
-        "id": "eu_L3_rn_appearance",
+        "id": "eu_L2_rn_appearance",
         "name": "实验台显示设置",
-        "level": "L3",
-        "parentId": "eu_L2_rn_intro",
+        "level": "L2",
+        "parentId": "eu_L1_rn_stage",
         "childrenIds": [],
         "nodeKind": "chrome.action",
         "role": "group",
@@ -397,7 +397,7 @@
               "apps/workbench/templates/v34/v34-rauno-craft/template.html"
             ],
             "parentRefs": [
-              "eu_L2_rn_intro"
+              "eu_L1_rn_stage"
             ],
             "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
@@ -423,9 +423,7 @@
         "name": "时间精度遥测",
         "level": "L3",
         "parentId": "eu_L2_rn_intro",
-        "childrenIds": [
-          "eu_L4_rn_clock"
-        ],
+        "childrenIds": [],
         "nodeKind": "workbench.kpi_strip",
         "role": "group",
         "templateSlot": null,
@@ -454,7 +452,7 @@
         },
         "assertions": [],
         "contentBrief": {
-          "intent": "并列读取时间倍率、当前步长和时刻。",
+          "intent": "并列读取时间倍率和当前精度步长。",
           "domainEntities": [
             "时间精度遥测"
           ],
@@ -467,7 +465,7 @@
         "id": "eu_L4_rn_clock",
         "name": "时间尺实时读数",
         "level": "L4",
-        "parentId": "eu_L3_rn_telemetry",
+        "parentId": "eu_L3_rn_precision_ruler",
         "childrenIds": [],
         "nodeKind": "workbench.focal_metric",
         "role": "status",
@@ -485,7 +483,7 @@
               "apps/workbench/templates/v34/v34-rauno-craft/template.html"
             ],
             "parentRefs": [
-              "eu_L3_rn_telemetry"
+              "eu_L3_rn_precision_ruler"
             ],
             "operatorRef": "v36-all-phase-b",
             "ruleRevRefs": [
@@ -652,7 +650,9 @@
         "name": "自适应精度时间尺",
         "level": "L3",
         "parentId": "eu_L2_rn_precision_bench",
-        "childrenIds": [],
+        "childrenIds": [
+          "eu_L4_rn_clock"
+        ],
         "nodeKind": "workbench.chart_panel",
         "role": "group",
         "templateSlot": null,
@@ -1082,7 +1082,7 @@
           "cssVar": "--rn-bg",
           "value": {
             "amber-craft": {
-              "dark": "#101010",
+              "dark": "#0b0b0c",
               "light": "#f6f1e7"
             },
             "emerald-lab": {
@@ -1122,7 +1122,7 @@
           "cssVar": "--rn-panel",
           "value": {
             "amber-craft": {
-              "dark": "#1b1b1b",
+              "dark": "#141416",
               "light": "#fffcf6"
             },
             "emerald-lab": {
@@ -1164,7 +1164,7 @@
           "cssVar": "--rn-raised",
           "value": {
             "amber-craft": {
-              "dark": "#272727",
+              "dark": "#1b1b1f",
               "light": "#ece6d9"
             },
             "emerald-lab": {
@@ -1205,7 +1205,7 @@
           "cssVar": "--rn-line",
           "value": {
             "amber-craft": {
-              "dark": "#464440",
+              "dark": "#27272a",
               "light": "#bdb3a1"
             },
             "emerald-lab": {
@@ -1246,7 +1246,7 @@
           "cssVar": "--rn-ink",
           "value": {
             "amber-craft": {
-              "dark": "#f5f3ed",
+              "dark": "#f4f4f5",
               "light": "#241f18"
             },
             "emerald-lab": {
@@ -1286,7 +1286,7 @@
           "cssVar": "--rn-muted",
           "value": {
             "amber-craft": {
-              "dark": "#c2bdb4",
+              "dark": "#8e8e98",
               "light": "#5d5141"
             },
             "emerald-lab": {
@@ -1407,7 +1407,7 @@
           "cssVar": "--rn-signal",
           "value": {
             "amber-craft": {
-              "dark": "#f7c879",
+              "dark": "#f59e0b",
               "light": "#844805"
             },
             "emerald-lab": {
@@ -1528,7 +1528,7 @@
           "atomId": "rn.font-body",
           "name": "正文字族",
           "cssVar": "--rn-font-body",
-          "value": "\"Geist\", \"Segoe UI\", sans-serif",
+          "value": "\"Segoe UI\", \"Inter\", sans-serif",
           "unit": null,
           "usedBy": [
             "eu_L0_rn_workspace"
@@ -1612,7 +1612,7 @@
           "atomId": "rn.gutter",
           "name": "页边留白",
           "cssVar": "--rn-gutter",
-          "value": "clamp(16px, 4vw, 64px)",
+          "value": "clamp(14px, 3vw, 28px)",
           "unit": null,
           "usedBy": [
             "eu_L1_rn_stage",
@@ -1640,7 +1640,7 @@
           "atomId": "rn.radius",
           "name": "面板圆角",
           "cssVar": "--rn-radius",
-          "value": "12px",
+          "value": "14px",
           "unit": null,
           "usedBy": [
             "eu_L1_rn_dialog",
@@ -1668,7 +1668,7 @@
           "atomId": "rn.measure",
           "name": "舞台最大宽度",
           "cssVar": "--rn-measure",
-          "value": "1264px",
+          "value": "1260px",
           "unit": null,
           "usedBy": [
             "eu_L1_rn_stage",
@@ -1783,7 +1783,7 @@
           "atomId": "rn.narrative.hero_title",
           "name": "原型实验台标题",
           "cssVar": null,
-          "value": "Interaction Craft",
+          "value": "Tactile interfaces built with spring physics and zero latency.",
           "unit": null,
           "usedBy": [
             "eu_L2_rn_intro"
@@ -1808,7 +1808,7 @@
           "atomId": "rn.narrative.hero_eyebrow",
           "name": "实验室题签",
           "cssVar": null,
-          "value": "RAUNO / DESIGN ENGINEERING",
+          "value": "VERCEL DESIGN ENGINEERING · INTERACTION PROTOTYPES",
           "unit": null,
           "usedBy": [
             "eu_L2_rn_intro"
@@ -1898,13 +1898,13 @@
       ]
     }
   },
-  "artifactHash": "sha256:37dc65bbb6321eae12ed61bcae66d2501b1819f6c1da72866a87b31111040373",
+  "artifactHash": "sha256:f37c5b7a4e486d074e37d762de8eed32cc11b0172d2025c86c73a34a8dac240a",
   "observation": {
     "schemaVersion": "3.6.0",
-    "observationId": "v34-rauno-craft/79ad508b-60a3-426b-a6d3-7f836b479690@sha256:5cd3818fbdd1b0dbff474537db960f2684329f792a7c79108f958617272d8529",
-    "observedAt": "2026-12-02T17:32:11.879Z",
-    "contractHash": "sha256:64e51350180865f9a924cf9335d38228d96de0ac6584db6c8ea996c72c4af012",
-    "artifactHash": "sha256:37dc65bbb6321eae12ed61bcae66d2501b1819f6c1da72866a87b31111040373",
+    "observationId": "v34-rauno-craft/58acc8a9-6ea1-4aa3-8a3d-edf88d81132a@sha256:18047e8e4d8074ea167c1477e2485c491400422ccc06c5193998d3dd68960625",
+    "observedAt": "2026-12-03T07:43:53.523Z",
+    "contractHash": "sha256:2f5b91945b1c02d436e7e8d78b5f812e99476026580a9a6c42fd3efae7d709f8",
+    "artifactHash": "sha256:f37c5b7a4e486d074e37d762de8eed32cc11b0172d2025c86c73a34a8dac240a",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "env": {
       "chromiumVersion": "156.0.8078.4",
@@ -1936,13 +1936,13 @@
         "eu_L1_rn_stage",
         "eu_L1_rn_toast",
         "eu_L1_rn_topbar",
+        "eu_L2_rn_appearance",
         "eu_L2_rn_curves",
         "eu_L2_rn_flashlight_deck",
         "eu_L2_rn_intro",
         "eu_L2_rn_precision_bench",
         "eu_L2_rn_radial_bench",
         "eu_L2_rn_slow",
-        "eu_L3_rn_appearance",
         "eu_L3_rn_category_filters",
         "eu_L3_rn_precision_ruler",
         "eu_L3_rn_radial_menu",
@@ -1967,22 +1967,22 @@
           "eu_L2_rn_curves",
           "eu_L1_rn_stage",
           "eu_L2_rn_intro",
-          "eu_L3_rn_appearance",
           "eu_L3_rn_telemetry",
-          "eu_L4_rn_clock",
           "eu_L2_rn_radial_bench",
           "eu_L3_rn_radial_menu",
           "eu_L2_rn_precision_bench",
           "eu_L3_rn_precision_ruler",
+          "eu_L4_rn_clock",
           "eu_L3_rn_tier_controls",
           "eu_L2_rn_flashlight_deck",
           "eu_L3_rn_category_filters",
           "eu_L3_rn_spotlight_cards",
+          "eu_L2_rn_appearance",
           "eu_L1_rn_dialog",
           "eu_L1_rn_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 68,
+        "textNodeCount": 88,
         "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
@@ -1990,32 +1990,32 @@
           "--rn-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101010"
+            "resolvedValue": "#0b0b0c"
           },
           "--rn-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1b1b1b"
+            "resolvedValue": "#141416"
           },
           "--rn-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#272727"
+            "resolvedValue": "#1b1b1f"
           },
           "--rn-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#464440"
+            "resolvedValue": "#27272a"
           },
           "--rn-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f5f3ed"
+            "resolvedValue": "#f4f4f5"
           },
           "--rn-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#c2bdb4"
+            "resolvedValue": "#8e8e98"
           },
           "--rn-accent": {
             "declared": true,
@@ -2030,7 +2030,7 @@
           "--rn-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f7c879"
+            "resolvedValue": "#f59e0b"
           },
           "--rn-trace": {
             "declared": true,
@@ -2045,7 +2045,7 @@
           "--rn-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
           },
           "--rn-font-mono": {
             "declared": true,
@@ -2060,17 +2060,17 @@
           "--rn-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(16px, 4vw, 64px)"
+            "resolvedValue": "clamp(14px, 3vw, 28px)"
           },
           "--rn-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "12px"
+            "resolvedValue": "14px"
           },
           "--rn-measure": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1264px"
+            "resolvedValue": "1260px"
           },
           "--rn-ease": {
             "declared": true,
@@ -2103,22 +2103,22 @@
           "eu_L2_rn_curves",
           "eu_L1_rn_stage",
           "eu_L2_rn_intro",
-          "eu_L3_rn_appearance",
           "eu_L3_rn_telemetry",
-          "eu_L4_rn_clock",
           "eu_L2_rn_radial_bench",
           "eu_L3_rn_radial_menu",
           "eu_L2_rn_precision_bench",
           "eu_L3_rn_precision_ruler",
+          "eu_L4_rn_clock",
           "eu_L3_rn_tier_controls",
           "eu_L2_rn_flashlight_deck",
           "eu_L3_rn_category_filters",
           "eu_L3_rn_spotlight_cards",
+          "eu_L2_rn_appearance",
           "eu_L1_rn_dialog",
           "eu_L1_rn_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 68,
+        "textNodeCount": 88,
         "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
@@ -2126,32 +2126,32 @@
           "--rn-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101010"
+            "resolvedValue": "#0b0b0c"
           },
           "--rn-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1b1b1b"
+            "resolvedValue": "#141416"
           },
           "--rn-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#272727"
+            "resolvedValue": "#1b1b1f"
           },
           "--rn-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#464440"
+            "resolvedValue": "#27272a"
           },
           "--rn-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f5f3ed"
+            "resolvedValue": "#f4f4f5"
           },
           "--rn-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#c2bdb4"
+            "resolvedValue": "#8e8e98"
           },
           "--rn-accent": {
             "declared": true,
@@ -2166,7 +2166,7 @@
           "--rn-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f7c879"
+            "resolvedValue": "#f59e0b"
           },
           "--rn-trace": {
             "declared": true,
@@ -2181,7 +2181,7 @@
           "--rn-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
           },
           "--rn-font-mono": {
             "declared": true,
@@ -2196,17 +2196,17 @@
           "--rn-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(16px, 4vw, 64px)"
+            "resolvedValue": "clamp(14px, 3vw, 28px)"
           },
           "--rn-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "12px"
+            "resolvedValue": "14px"
           },
           "--rn-measure": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1264px"
+            "resolvedValue": "1260px"
           },
           "--rn-ease": {
             "declared": true,
@@ -2239,22 +2239,22 @@
           "eu_L2_rn_curves",
           "eu_L1_rn_stage",
           "eu_L2_rn_intro",
-          "eu_L3_rn_appearance",
           "eu_L3_rn_telemetry",
-          "eu_L4_rn_clock",
           "eu_L2_rn_radial_bench",
           "eu_L3_rn_radial_menu",
           "eu_L2_rn_precision_bench",
           "eu_L3_rn_precision_ruler",
+          "eu_L4_rn_clock",
           "eu_L3_rn_tier_controls",
           "eu_L2_rn_flashlight_deck",
           "eu_L3_rn_category_filters",
           "eu_L3_rn_spotlight_cards",
+          "eu_L2_rn_appearance",
           "eu_L1_rn_dialog",
           "eu_L1_rn_toast"
         ],
         "duplicateEuIds": [],
-        "textNodeCount": 68,
+        "textNodeCount": 88,
         "interactiveControlCount": 30,
         "nonAllowedBitmapAreaRatio": 0,
         "defensiveMicrocopyHits": [],
@@ -2262,32 +2262,32 @@
           "--rn-bg": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#101010"
+            "resolvedValue": "#0b0b0c"
           },
           "--rn-panel": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#1b1b1b"
+            "resolvedValue": "#141416"
           },
           "--rn-raised": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#272727"
+            "resolvedValue": "#1b1b1f"
           },
           "--rn-line": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#464440"
+            "resolvedValue": "#27272a"
           },
           "--rn-ink": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f5f3ed"
+            "resolvedValue": "#f4f4f5"
           },
           "--rn-muted": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#c2bdb4"
+            "resolvedValue": "#8e8e98"
           },
           "--rn-accent": {
             "declared": true,
@@ -2302,7 +2302,7 @@
           "--rn-signal": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "#f7c879"
+            "resolvedValue": "#f59e0b"
           },
           "--rn-trace": {
             "declared": true,
@@ -2317,7 +2317,7 @@
           "--rn-font-body": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
           },
           "--rn-font-mono": {
             "declared": true,
@@ -2332,17 +2332,17 @@
           "--rn-gutter": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "clamp(16px, 4vw, 64px)"
+            "resolvedValue": "clamp(14px, 3vw, 28px)"
           },
           "--rn-radius": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "12px"
+            "resolvedValue": "14px"
           },
           "--rn-measure": {
             "declared": true,
             "referenced": true,
-            "resolvedValue": "1264px"
+            "resolvedValue": "1260px"
           },
           "--rn-ease": {
             "declared": true,
@@ -2449,19 +2449,19 @@
           "chapters": {}
         },
         {
-          "scrollY": 2,
+          "scrollY": 40,
           "chapters": {}
         },
         {
-          "scrollY": 4,
+          "scrollY": 80,
           "chapters": {}
         },
         {
-          "scrollY": 5,
+          "scrollY": 119,
           "chapters": {}
         },
         {
-          "scrollY": 7,
+          "scrollY": 159,
           "chapters": {}
         }
       ],
@@ -2486,153 +2486,153 @@
       {
         "viewport": "1440x900",
         "viewportHeight": 900,
-        "docHeight": 907,
-        "headerHeight": 61,
-        "headerRatio": 0.06777777777777778,
-        "firstFoldDocRatio": 1.0077777777777779,
+        "docHeight": 1059,
+        "headerHeight": 62,
+        "headerRatio": 0.06888888888888889,
+        "firstFoldDocRatio": 1.1766666666666667,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "768x1024",
         "viewportHeight": 1024,
-        "docHeight": 1289,
-        "headerHeight": 61,
-        "headerRatio": 0.0595703125,
-        "firstFoldDocRatio": 1.2587890625,
+        "docHeight": 1698,
+        "headerHeight": 131,
+        "headerRatio": 0.1279296875,
+        "firstFoldDocRatio": 1.658203125,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       },
       {
         "viewport": "390x844",
         "viewportHeight": 844,
-        "docHeight": 1298,
-        "headerHeight": 84.296875,
-        "headerRatio": 0.09987781398104266,
-        "firstFoldDocRatio": 1.537914691943128,
+        "docHeight": 2166,
+        "headerHeight": 139,
+        "headerRatio": 0.1646919431279621,
+        "firstFoldDocRatio": 2.566350710900474,
         "clippedTextEuIds": [],
         "zeroSizeInteractiveCount": 0
       }
     ],
     "visualContrast": {
-      "checkedNodes": 59,
-      "minObservedRatio": 9.16058262675601,
+      "checkedNodes": 78,
+      "minObservedRatio": 5.291825899853722,
       "violations": []
     },
     "lockedGeometry": [
       {
         "viewport": "1440x900",
         "docWidth": 1440,
-        "docHeight": 907,
+        "docHeight": 1059,
         "lockedNodes": [
           {
             "euId": "eu_L3_rn_radial_menu",
             "rect": {
-              "x": 113,
-              "y": 392.61,
-              "width": 530.45,
-              "height": 214
+              "x": 109,
+              "y": 317.09,
+              "width": 584,
+              "height": 330
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_rn_precision_ruler",
             "rect": {
-              "x": 709.45,
-              "y": 390.61,
-              "width": 617.53,
-              "height": 178.41
+              "x": 764,
+              "y": 332.09,
+              "width": 550,
+              "height": 164.75
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:dc95be143980b3fd812359149a8b8ed2a93365bee604878ce65519d61fdc89f6"
+        "sentinelDigest": "sha256:ac913159659cbfb1358b6e8c9372e84bed3316ad87e9b0adf8f8f21f1dd1c9da"
       },
       {
         "viewport": "768x1024",
         "docWidth": 768,
-        "docHeight": 1289,
+        "docHeight": 1698,
         "lockedNodes": [
           {
             "euId": "eu_L3_rn_radial_menu",
             "rect": {
-              "x": 47.72,
-              "y": 339.91,
-              "width": 672.55,
-              "height": 214
+              "x": 42.05,
+              "y": 405.36,
+              "width": 683.91,
+              "height": 330
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_rn_precision_ruler",
             "rect": {
-              "x": 47.72,
-              "y": 656.11,
-              "width": 672.55,
-              "height": 170.89
+              "x": 59.05,
+              "y": 904.36,
+              "width": 649.91,
+              "height": 164.75
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
             "hitTestable": true
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:cbd2b05498a3a8b50aa661c2ed36dc3b6433abd8a1c889eae0f7612499fa0049"
+        "sentinelDigest": "sha256:7052cb19d0203cb22fa8c0429037d46f5b9e2b2fa7b5032b6188611bee5c0886"
       },
       {
         "viewport": "390x844",
         "docWidth": 390,
-        "docHeight": 1298,
+        "docHeight": 2166,
         "lockedNodes": [
           {
             "euId": "eu_L3_rn_radial_menu",
             "rect": {
-              "x": 31,
-              "y": 398.38,
-              "width": 328,
-              "height": 176.66
+              "x": 29,
+              "y": 517.33,
+              "width": 332,
+              "height": 330
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
             "hitTestable": true
           },
           {
             "euId": "eu_L3_rn_precision_ruler",
             "rect": {
-              "x": 31,
-              "y": 677.23,
-              "width": 328,
-              "height": 170.89
+              "x": 42,
+              "y": 1066.33,
+              "width": 306,
+              "height": 180.5
             },
-            "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
-            "hitTestable": true
+            "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
+            "hitTestable": false
           }
         ],
         "scrollAnchors": [],
         "proxies": [],
-        "sentinelDigest": "sha256:04aee05188e23cd54444381b3190fe552efd8b1e9e140970f540c50e005a5c28"
+        "sentinelDigest": "sha256:0e88414ba98a11be977b0341c6945fcfb4930f208249969bd284398f911b1546"
       }
     ],
-    "observationHash": "sha256:885a797adf0ffb964577bff2b8101f36afc67a2f457908df2ad7f2ca091f6305",
+    "observationHash": "sha256:3813287a9bfd2c003067fd732eac1ab6dba202c09f704df33c5e6d878b591d58",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:165e06041e1b9fe15370c2bbead82a7f17f40433d0c0301bb5a956931efce8af",
-      "signature": "ZW4V-FYFZtQuJI8q1BSxo_fcd7vRkzBQvJs-eoUDR65mwuecuRU5uJZ_SkzBYrnRBFiae_P3pq-6rPlXttd4Cg",
-      "signedAt": "2026-12-02T17:32:11.879Z"
+      "payloadHash": "sha256:d1ad4e10bb5544608cd2d9fb05a6af057db976e29221a439e17122e7a740378c",
+      "signature": "UFhDqevJ1iOelelazUPkz2FGTSxILf1VZAAsxCmWCKz9DM09DRRTJXz2OYNq-GY8-bSZRpdNyKANDzTZFDqLCw",
+      "signedAt": "2026-12-03T07:43:53.523Z"
     }
   },
   "witness": {
     "schemaVersion": "3.6.0",
-    "issuedAt": "2026-12-02T17:32:11.879Z",
+    "issuedAt": "2026-12-03T07:43:53.523Z",
     "projectId": "v34-rauno-craft",
     "snapshotRevision": "v36-0001",
-    "contractHash": "sha256:64e51350180865f9a924cf9335d38228d96de0ac6584db6c8ea996c72c4af012",
-    "artifactHash": "sha256:37dc65bbb6321eae12ed61bcae66d2501b1819f6c1da72866a87b31111040373",
+    "contractHash": "sha256:2f5b91945b1c02d436e7e8d78b5f812e99476026580a9a6c42fd3efae7d709f8",
+    "artifactHash": "sha256:f37c5b7a4e486d074e37d762de8eed32cc11b0172d2025c86c73a34a8dac240a",
     "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
     "verifierRev": "kaiwu-verifier@3.6.0-p2",
     "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -2661,7 +2661,7 @@
         "name": "EU tree integrity",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "max_degree=4/7",
+        "metric": "max_degree=5/7",
         "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2699,7 +2699,7 @@
         "name": "Protected regions",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "sha256:36b2f3212f50946f7a1651ecc0fc22557a09abb169e0823e9076aeab7dfd965c",
+        "metric": "sha256:897e3a7e375c4cdcd2a1299b40e76607dc8b534a6c82ba06e40446f8b3faf9e8",
         "detail": "Protected regions satisfy the preservation gate.",
         "violatedNodeIds": [],
         "thresholdsUsed": [],
@@ -2786,7 +2786,7 @@
         "name": "Desktop composition budget",
         "severity": "BLOCKER",
         "verdict": "PASS",
-        "metric": "header_ratio=0.06777777777777778/0.1, doc_ratio=1.0077777777777779/1.45",
+        "metric": "header_ratio=0.06888888888888889/0.1, doc_ratio=1.1766666666666667/1.45",
         "detail": "Desktop header height and document height relative to the viewport.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
@@ -2802,7 +2802,7 @@
         "severity": "BLOCKER",
         "verdict": "PASS",
         "metric": "contrast_violations=0/0",
-        "detail": "Computed text-to-surface contrast sampled at 59 text nodes.",
+        "detail": "Computed text-to-surface contrast sampled at 78 text nodes.",
         "violatedNodeIds": [],
         "thresholdsUsed": [
           "min_normal_text_contrast",
@@ -2828,19 +2828,19 @@
       }
     ],
     "policyId": "standard_v36",
-    "visualContractHash": "sha256:5cd3818fbdd1b0dbff474537db960f2684329f792a7c79108f958617272d8529",
+    "visualContractHash": "sha256:18047e8e4d8074ea167c1477e2485c491400422ccc06c5193998d3dd68960625",
     "adjudicationTier": "tier2_full",
     "baseObservationTier": "tier2_full",
     "reusedObservationFromRev": null,
     "reusedProbes": [],
     "parentObservationHash": null,
-    "observationHash": "sha256:885a797adf0ffb964577bff2b8101f36afc67a2f457908df2ad7f2ca091f6305",
+    "observationHash": "sha256:3813287a9bfd2c003067fd732eac1ab6dba202c09f704df33c5e6d878b591d58",
     "collectorAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:165e06041e1b9fe15370c2bbead82a7f17f40433d0c0301bb5a956931efce8af",
-      "signature": "ZW4V-FYFZtQuJI8q1BSxo_fcd7vRkzBQvJs-eoUDR65mwuecuRU5uJZ_SkzBYrnRBFiae_P3pq-6rPlXttd4Cg",
-      "signedAt": "2026-12-02T17:32:11.879Z"
+      "payloadHash": "sha256:d1ad4e10bb5544608cd2d9fb05a6af057db976e29221a439e17122e7a740378c",
+      "signature": "UFhDqevJ1iOelelazUPkz2FGTSxILf1VZAAsxCmWCKz9DM09DRRTJXz2OYNq-GY8-bSZRpdNyKANDzTZFDqLCw",
+      "signedAt": "2026-12-03T07:43:53.523Z"
     },
     "visualReview": null,
     "engineering": "PASS",
@@ -2851,23 +2851,23 @@
       "productionExport": true
     },
     "admission": "RELEASE_READY",
-    "witnessId": "sha256:c269e03db250faeceb184691fec2c747c49a21d31dfc07c7b07015d6ca16580f",
+    "witnessId": "sha256:d5b8cec887ba4fd9f1dd8828b586bfa1d9f0f95b95e979d348fc9f69f1a1e52a",
     "witnessAttestation": {
       "keyId": "80da72038b31e779",
       "algorithm": "Ed25519",
-      "payloadHash": "sha256:c269e03db250faeceb184691fec2c747c49a21d31dfc07c7b07015d6ca16580f",
-      "signature": "BYsfThjsBawrjT6ptN8y4EveYmdjv28oXZuLFBwIZR1ko3vkBMKcEhoDeYgD9s5AlLuQI49wZOKKBSYpMw-TDw",
-      "signedAt": "2026-12-02T17:32:15.956Z"
+      "payloadHash": "sha256:d5b8cec887ba4fd9f1dd8828b586bfa1d9f0f95b95e979d348fc9f69f1a1e52a",
+      "signature": "99SSfgROZZDBNswbpSjwYnEYwBqOq46qkdHVsIRlolXomrISGUqYQmeGRpZkjnUmO3UT6YQSWm5cr4-23efWCA",
+      "signedAt": "2026-12-03T07:43:57.129Z"
     }
   },
   "react": {
-    "artifactHash": "sha256:924440e6968378c5891e174708c08ec13561073cbc7e426d548413ca174d3972",
+    "artifactHash": "sha256:ad3537527093e7211726b2901796b9e7a5f459383035402e9b6a0ae5c048a51c",
     "observation": {
       "schemaVersion": "3.6.0",
-      "observationId": "v34-rauno-craft/1cd44cd5-fc1d-4beb-b622-5b9182641ad8@sha256:5cd3818fbdd1b0dbff474537db960f2684329f792a7c79108f958617272d8529",
-      "observedAt": "2026-12-02T17:32:17.896Z",
-      "contractHash": "sha256:64e51350180865f9a924cf9335d38228d96de0ac6584db6c8ea996c72c4af012",
-      "artifactHash": "sha256:924440e6968378c5891e174708c08ec13561073cbc7e426d548413ca174d3972",
+      "observationId": "v34-rauno-craft/a5fa201f-899e-43fc-b4ab-79624ca43fc1@sha256:18047e8e4d8074ea167c1477e2485c491400422ccc06c5193998d3dd68960625",
+      "observedAt": "2026-12-03T07:43:59.172Z",
+      "contractHash": "sha256:2f5b91945b1c02d436e7e8d78b5f812e99476026580a9a6c42fd3efae7d709f8",
+      "artifactHash": "sha256:ad3537527093e7211726b2901796b9e7a5f459383035402e9b6a0ae5c048a51c",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "env": {
         "chromiumVersion": "156.0.8078.4",
@@ -2899,13 +2899,13 @@
           "eu_L1_rn_stage",
           "eu_L1_rn_toast",
           "eu_L1_rn_topbar",
+          "eu_L2_rn_appearance",
           "eu_L2_rn_curves",
           "eu_L2_rn_flashlight_deck",
           "eu_L2_rn_intro",
           "eu_L2_rn_precision_bench",
           "eu_L2_rn_radial_bench",
           "eu_L2_rn_slow",
-          "eu_L3_rn_appearance",
           "eu_L3_rn_category_filters",
           "eu_L3_rn_precision_ruler",
           "eu_L3_rn_radial_menu",
@@ -2930,22 +2930,22 @@
             "eu_L2_rn_curves",
             "eu_L1_rn_stage",
             "eu_L2_rn_intro",
-            "eu_L3_rn_appearance",
             "eu_L3_rn_telemetry",
-            "eu_L4_rn_clock",
             "eu_L2_rn_radial_bench",
             "eu_L3_rn_radial_menu",
             "eu_L2_rn_precision_bench",
             "eu_L3_rn_precision_ruler",
+            "eu_L4_rn_clock",
             "eu_L3_rn_tier_controls",
             "eu_L2_rn_flashlight_deck",
             "eu_L3_rn_category_filters",
             "eu_L3_rn_spotlight_cards",
+            "eu_L2_rn_appearance",
             "eu_L1_rn_dialog",
             "eu_L1_rn_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 68,
+          "textNodeCount": 88,
           "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
@@ -2953,32 +2953,32 @@
             "--rn-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101010"
+              "resolvedValue": "#0b0b0c"
             },
             "--rn-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1b1b1b"
+              "resolvedValue": "#141416"
             },
             "--rn-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#272727"
+              "resolvedValue": "#1b1b1f"
             },
             "--rn-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#464440"
+              "resolvedValue": "#27272a"
             },
             "--rn-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f5f3ed"
+              "resolvedValue": "#f4f4f5"
             },
             "--rn-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#c2bdb4"
+              "resolvedValue": "#8e8e98"
             },
             "--rn-accent": {
               "declared": true,
@@ -2993,7 +2993,7 @@
             "--rn-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f7c879"
+              "resolvedValue": "#f59e0b"
             },
             "--rn-trace": {
               "declared": true,
@@ -3008,7 +3008,7 @@
             "--rn-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
             },
             "--rn-font-mono": {
               "declared": true,
@@ -3023,17 +3023,17 @@
             "--rn-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(16px, 4vw, 64px)"
+              "resolvedValue": "clamp(14px, 3vw, 28px)"
             },
             "--rn-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "12px"
+              "resolvedValue": "14px"
             },
             "--rn-measure": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1264px"
+              "resolvedValue": "1260px"
             },
             "--rn-ease": {
               "declared": true,
@@ -3066,22 +3066,22 @@
             "eu_L2_rn_curves",
             "eu_L1_rn_stage",
             "eu_L2_rn_intro",
-            "eu_L3_rn_appearance",
             "eu_L3_rn_telemetry",
-            "eu_L4_rn_clock",
             "eu_L2_rn_radial_bench",
             "eu_L3_rn_radial_menu",
             "eu_L2_rn_precision_bench",
             "eu_L3_rn_precision_ruler",
+            "eu_L4_rn_clock",
             "eu_L3_rn_tier_controls",
             "eu_L2_rn_flashlight_deck",
             "eu_L3_rn_category_filters",
             "eu_L3_rn_spotlight_cards",
+            "eu_L2_rn_appearance",
             "eu_L1_rn_dialog",
             "eu_L1_rn_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 68,
+          "textNodeCount": 88,
           "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
@@ -3089,32 +3089,32 @@
             "--rn-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101010"
+              "resolvedValue": "#0b0b0c"
             },
             "--rn-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1b1b1b"
+              "resolvedValue": "#141416"
             },
             "--rn-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#272727"
+              "resolvedValue": "#1b1b1f"
             },
             "--rn-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#464440"
+              "resolvedValue": "#27272a"
             },
             "--rn-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f5f3ed"
+              "resolvedValue": "#f4f4f5"
             },
             "--rn-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#c2bdb4"
+              "resolvedValue": "#8e8e98"
             },
             "--rn-accent": {
               "declared": true,
@@ -3129,7 +3129,7 @@
             "--rn-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f7c879"
+              "resolvedValue": "#f59e0b"
             },
             "--rn-trace": {
               "declared": true,
@@ -3144,7 +3144,7 @@
             "--rn-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
             },
             "--rn-font-mono": {
               "declared": true,
@@ -3159,17 +3159,17 @@
             "--rn-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(16px, 4vw, 64px)"
+              "resolvedValue": "clamp(14px, 3vw, 28px)"
             },
             "--rn-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "12px"
+              "resolvedValue": "14px"
             },
             "--rn-measure": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1264px"
+              "resolvedValue": "1260px"
             },
             "--rn-ease": {
               "declared": true,
@@ -3202,22 +3202,22 @@
             "eu_L2_rn_curves",
             "eu_L1_rn_stage",
             "eu_L2_rn_intro",
-            "eu_L3_rn_appearance",
             "eu_L3_rn_telemetry",
-            "eu_L4_rn_clock",
             "eu_L2_rn_radial_bench",
             "eu_L3_rn_radial_menu",
             "eu_L2_rn_precision_bench",
             "eu_L3_rn_precision_ruler",
+            "eu_L4_rn_clock",
             "eu_L3_rn_tier_controls",
             "eu_L2_rn_flashlight_deck",
             "eu_L3_rn_category_filters",
             "eu_L3_rn_spotlight_cards",
+            "eu_L2_rn_appearance",
             "eu_L1_rn_dialog",
             "eu_L1_rn_toast"
           ],
           "duplicateEuIds": [],
-          "textNodeCount": 68,
+          "textNodeCount": 88,
           "interactiveControlCount": 30,
           "nonAllowedBitmapAreaRatio": 0,
           "defensiveMicrocopyHits": [],
@@ -3225,32 +3225,32 @@
             "--rn-bg": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#101010"
+              "resolvedValue": "#0b0b0c"
             },
             "--rn-panel": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#1b1b1b"
+              "resolvedValue": "#141416"
             },
             "--rn-raised": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#272727"
+              "resolvedValue": "#1b1b1f"
             },
             "--rn-line": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#464440"
+              "resolvedValue": "#27272a"
             },
             "--rn-ink": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f5f3ed"
+              "resolvedValue": "#f4f4f5"
             },
             "--rn-muted": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#c2bdb4"
+              "resolvedValue": "#8e8e98"
             },
             "--rn-accent": {
               "declared": true,
@@ -3265,7 +3265,7 @@
             "--rn-signal": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "#f7c879"
+              "resolvedValue": "#f59e0b"
             },
             "--rn-trace": {
               "declared": true,
@@ -3280,7 +3280,7 @@
             "--rn-font-body": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "\"Geist\", \"Segoe UI\", sans-serif"
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
             },
             "--rn-font-mono": {
               "declared": true,
@@ -3295,17 +3295,17 @@
             "--rn-gutter": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "clamp(16px, 4vw, 64px)"
+              "resolvedValue": "clamp(14px, 3vw, 28px)"
             },
             "--rn-radius": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "12px"
+              "resolvedValue": "14px"
             },
             "--rn-measure": {
               "declared": true,
               "referenced": true,
-              "resolvedValue": "1264px"
+              "resolvedValue": "1260px"
             },
             "--rn-ease": {
               "declared": true,
@@ -3412,19 +3412,19 @@
             "chapters": {}
           },
           {
-            "scrollY": 2,
+            "scrollY": 40,
             "chapters": {}
           },
           {
-            "scrollY": 4,
+            "scrollY": 80,
             "chapters": {}
           },
           {
-            "scrollY": 5,
+            "scrollY": 119,
             "chapters": {}
           },
           {
-            "scrollY": 7,
+            "scrollY": 159,
             "chapters": {}
           }
         ],
@@ -3449,153 +3449,153 @@
         {
           "viewport": "1440x900",
           "viewportHeight": 900,
-          "docHeight": 907,
-          "headerHeight": 61,
-          "headerRatio": 0.06777777777777778,
-          "firstFoldDocRatio": 1.0077777777777779,
+          "docHeight": 1059,
+          "headerHeight": 62,
+          "headerRatio": 0.06888888888888889,
+          "firstFoldDocRatio": 1.1766666666666667,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "768x1024",
           "viewportHeight": 1024,
-          "docHeight": 1289,
-          "headerHeight": 61,
-          "headerRatio": 0.0595703125,
-          "firstFoldDocRatio": 1.2587890625,
+          "docHeight": 1698,
+          "headerHeight": 131,
+          "headerRatio": 0.1279296875,
+          "firstFoldDocRatio": 1.658203125,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         },
         {
           "viewport": "390x844",
           "viewportHeight": 844,
-          "docHeight": 1298,
-          "headerHeight": 84.296875,
-          "headerRatio": 0.09987781398104266,
-          "firstFoldDocRatio": 1.537914691943128,
+          "docHeight": 2166,
+          "headerHeight": 139,
+          "headerRatio": 0.1646919431279621,
+          "firstFoldDocRatio": 2.566350710900474,
           "clippedTextEuIds": [],
           "zeroSizeInteractiveCount": 0
         }
       ],
       "visualContrast": {
-        "checkedNodes": 59,
-        "minObservedRatio": 9.16058262675601,
+        "checkedNodes": 78,
+        "minObservedRatio": 5.291825899853722,
         "violations": []
       },
       "lockedGeometry": [
         {
           "viewport": "1440x900",
           "docWidth": 1440,
-          "docHeight": 907,
+          "docHeight": 1059,
           "lockedNodes": [
             {
               "euId": "eu_L3_rn_radial_menu",
               "rect": {
-                "x": 113,
-                "y": 392.61,
-                "width": 530.45,
-                "height": 214
+                "x": 109,
+                "y": 317.09,
+                "width": 584,
+                "height": 330
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_rn_precision_ruler",
               "rect": {
-                "x": 709.45,
-                "y": 390.61,
-                "width": 617.53,
-                "height": 178.41
+                "x": 764,
+                "y": 332.09,
+                "width": 550,
+                "height": 164.75
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:dc95be143980b3fd812359149a8b8ed2a93365bee604878ce65519d61fdc89f6"
+          "sentinelDigest": "sha256:ac913159659cbfb1358b6e8c9372e84bed3316ad87e9b0adf8f8f21f1dd1c9da"
         },
         {
           "viewport": "768x1024",
           "docWidth": 768,
-          "docHeight": 1289,
+          "docHeight": 1698,
           "lockedNodes": [
             {
               "euId": "eu_L3_rn_radial_menu",
               "rect": {
-                "x": 47.72,
-                "y": 339.91,
-                "width": 672.55,
-                "height": 214
+                "x": 42.05,
+                "y": 405.36,
+                "width": 683.91,
+                "height": 330
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_rn_precision_ruler",
               "rect": {
-                "x": 47.72,
-                "y": 656.11,
-                "width": 672.55,
-                "height": 170.89
+                "x": 59.05,
+                "y": 904.36,
+                "width": 649.91,
+                "height": 164.75
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
               "hitTestable": true
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:cbd2b05498a3a8b50aa661c2ed36dc3b6433abd8a1c889eae0f7612499fa0049"
+          "sentinelDigest": "sha256:7052cb19d0203cb22fa8c0429037d46f5b9e2b2fa7b5032b6188611bee5c0886"
         },
         {
           "viewport": "390x844",
           "docWidth": 390,
-          "docHeight": 1298,
+          "docHeight": 2166,
           "lockedNodes": [
             {
               "euId": "eu_L3_rn_radial_menu",
               "rect": {
-                "x": 31,
-                "y": 398.38,
-                "width": 328,
-                "height": 176.66
+                "x": 29,
+                "y": 517.33,
+                "width": 332,
+                "height": 330
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|grid|visible|1|auto",
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
               "hitTestable": true
             },
             {
               "euId": "eu_L3_rn_precision_ruler",
               "rect": {
-                "x": 31,
-                "y": 677.23,
-                "width": 328,
-                "height": 170.89
+                "x": 42,
+                "y": 1066.33,
+                "width": 306,
+                "height": 180.5
               },
-              "styleSignature": "rgb(245, 243, 237)|rgba(0, 0, 0, 0)|14px|20.3px|400|block|visible|1|auto",
-              "hitTestable": true
+              "styleSignature": "rgb(244, 244, 245)|rgba(0, 0, 0, 0)|14px|21px|400|block|visible|1|auto",
+              "hitTestable": false
             }
           ],
           "scrollAnchors": [],
           "proxies": [],
-          "sentinelDigest": "sha256:04aee05188e23cd54444381b3190fe552efd8b1e9e140970f540c50e005a5c28"
+          "sentinelDigest": "sha256:0e88414ba98a11be977b0341c6945fcfb4930f208249969bd284398f911b1546"
         }
       ],
-      "observationHash": "sha256:169513614415bcc4aa457e8b67b97edcc2dd5ee00b092a2b05180baf26d5f5b9",
+      "observationHash": "sha256:b90f91b9960ee9e37c509d5693dd701c16422b466d71699faeb523e911211e2f",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:99a77e94f9208195f855286d58f5b61b3b98d593cfdd73a3e7500257d83bd48c",
-        "signature": "If88R02wxeFP3IkEd9Xg2ZxI550lw-xflD-LmsmMzuNEeg0E69dx3hyxDDYKGTa0B9E9cj0w5V9IiYNrWUv_Cg",
-        "signedAt": "2026-12-02T17:32:17.896Z"
+        "payloadHash": "sha256:19d71b05a87454be5b520c321a95ba30d5eb19ea53a53f01d0dd2e5880c74c38",
+        "signature": "DLG7IABShe0sLJhsSq3hTPlSD1ZYskVHJTx4oGKAs-TMIc_-h1GUIeWyBwMVKpnh9FNkdMHftAgUuQKHhn4MAQ",
+        "signedAt": "2026-12-03T07:43:59.172Z"
       }
     },
     "witness": {
       "schemaVersion": "3.6.0",
-      "issuedAt": "2026-12-02T17:32:17.896Z",
+      "issuedAt": "2026-12-03T07:43:59.172Z",
       "projectId": "v34-rauno-craft",
       "snapshotRevision": "v36-0001",
-      "contractHash": "sha256:64e51350180865f9a924cf9335d38228d96de0ac6584db6c8ea996c72c4af012",
-      "artifactHash": "sha256:924440e6968378c5891e174708c08ec13561073cbc7e426d548413ca174d3972",
+      "contractHash": "sha256:2f5b91945b1c02d436e7e8d78b5f812e99476026580a9a6c42fd3efae7d709f8",
+      "artifactHash": "sha256:ad3537527093e7211726b2901796b9e7a5f459383035402e9b6a0ae5c048a51c",
       "ruleSetRev": "sha256:4dc64f2da4dfcf955c144aeaebe146bd9b165154a3ab487c37262998716b4e29",
       "verifierRev": "kaiwu-verifier@3.6.0-p2",
       "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -3624,7 +3624,7 @@
           "name": "EU tree integrity",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "max_degree=4/7",
+          "metric": "max_degree=5/7",
           "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3662,7 +3662,7 @@
           "name": "Protected regions",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "sha256:36b2f3212f50946f7a1651ecc0fc22557a09abb169e0823e9076aeab7dfd965c",
+          "metric": "sha256:897e3a7e375c4cdcd2a1299b40e76607dc8b534a6c82ba06e40446f8b3faf9e8",
           "detail": "Protected regions satisfy the preservation gate.",
           "violatedNodeIds": [],
           "thresholdsUsed": [],
@@ -3749,7 +3749,7 @@
           "name": "Desktop composition budget",
           "severity": "BLOCKER",
           "verdict": "PASS",
-          "metric": "header_ratio=0.06777777777777778/0.1, doc_ratio=1.0077777777777779/1.45",
+          "metric": "header_ratio=0.06888888888888889/0.1, doc_ratio=1.1766666666666667/1.45",
           "detail": "Desktop header height and document height relative to the viewport.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
@@ -3765,7 +3765,7 @@
           "severity": "BLOCKER",
           "verdict": "PASS",
           "metric": "contrast_violations=0/0",
-          "detail": "Computed text-to-surface contrast sampled at 59 text nodes.",
+          "detail": "Computed text-to-surface contrast sampled at 78 text nodes.",
           "violatedNodeIds": [],
           "thresholdsUsed": [
             "min_normal_text_contrast",
@@ -3791,19 +3791,19 @@
         }
       ],
       "policyId": "standard_v36",
-      "visualContractHash": "sha256:5cd3818fbdd1b0dbff474537db960f2684329f792a7c79108f958617272d8529",
+      "visualContractHash": "sha256:18047e8e4d8074ea167c1477e2485c491400422ccc06c5193998d3dd68960625",
       "adjudicationTier": "tier2_full",
       "baseObservationTier": "tier2_full",
       "reusedObservationFromRev": null,
       "reusedProbes": [],
       "parentObservationHash": null,
-      "observationHash": "sha256:169513614415bcc4aa457e8b67b97edcc2dd5ee00b092a2b05180baf26d5f5b9",
+      "observationHash": "sha256:b90f91b9960ee9e37c509d5693dd701c16422b466d71699faeb523e911211e2f",
       "collectorAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:99a77e94f9208195f855286d58f5b61b3b98d593cfdd73a3e7500257d83bd48c",
-        "signature": "If88R02wxeFP3IkEd9Xg2ZxI550lw-xflD-LmsmMzuNEeg0E69dx3hyxDDYKGTa0B9E9cj0w5V9IiYNrWUv_Cg",
-        "signedAt": "2026-12-02T17:32:17.896Z"
+        "payloadHash": "sha256:19d71b05a87454be5b520c321a95ba30d5eb19ea53a53f01d0dd2e5880c74c38",
+        "signature": "DLG7IABShe0sLJhsSq3hTPlSD1ZYskVHJTx4oGKAs-TMIc_-h1GUIeWyBwMVKpnh9FNkdMHftAgUuQKHhn4MAQ",
+        "signedAt": "2026-12-03T07:43:59.172Z"
       },
       "visualReview": null,
       "engineering": "PASS",
@@ -3814,13 +3814,13 @@
         "productionExport": true
       },
       "admission": "RELEASE_READY",
-      "witnessId": "sha256:433756c784a453f9cb0ad0ec44d73e982140433ff630b285bb4362eaf561ca40",
+      "witnessId": "sha256:66951a1d41866799d0f226a0d9a85c3da03cf6354231ce37683830531b892c82",
       "witnessAttestation": {
         "keyId": "80da72038b31e779",
         "algorithm": "Ed25519",
-        "payloadHash": "sha256:433756c784a453f9cb0ad0ec44d73e982140433ff630b285bb4362eaf561ca40",
-        "signature": "plQ25lfJx3-ZmDzeTRt4A8YmHtxAOxu3tGoUKHejX9XeE_I-RRTPsTjFhmSFTLRo0zLiOl12sjTkiuDE3dhNDw",
-        "signedAt": "2026-12-02T17:32:21.828Z"
+        "payloadHash": "sha256:66951a1d41866799d0f226a0d9a85c3da03cf6354231ce37683830531b892c82",
+        "signature": "U-LzxbK5AK4y_bzy-epbi6FvGyU2Lx7WE3o_xobkkI3q9sIM6KWQJAsA2OzJYJtTPGmKtbY7IznclrLeoGImCA",
+        "signedAt": "2026-12-03T07:44:02.695Z"
       }
     }
   }
