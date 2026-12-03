@@ -1199,7 +1199,7 @@
     },
     {
       "id": "eu_L3_cx_heading_actions",
-      "name": "主题色板与布局切换栏",
+      "name": "工作台顶栏操作",
       "level": "L3",
       "parentId": "eu_L2_cx_page_header",
       "childrenIds": [],
@@ -1215,11 +1215,11 @@
         "cx.font-sans"
       ],
       "contentBrief": {
-        "intent": "切换两种明暗模式、三套玻璃色板和三种可重排布局。",
+        "intent": "从总览打开动态日志或邀请成员，从数据分析下载营收报表。",
         "domainEntities": [
-          "明暗模式",
-          "色板",
-          "布局"
+          "动态日志",
+          "成员邀请",
+          "营收报表"
         ],
         "density": "editorial",
         "visualPriority": "chrome",
@@ -2059,10 +2059,16 @@
       "edgeType": "TRIGGERS_STATE",
       "sourceEuId": "eu_L3_cx_rail_collapse",
       "targetEuId": "eu_L1_cx_nav_dock",
-      "label": "点击收起导航，将折光侧栏收为磁吸图标轨道。",
+      "label": "展开侧栏显示路由标签，再收起至磁吸图标轨道。",
       "evidenceRef": "cx.evidence.master-spec",
       "replayPlan": {
         "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L3_cx_rail_collapse\"]",
+            "action": "click",
+            "expectAttr": "data-collapsed",
+            "expectAttrValue": "false"
+          },
           {
             "selector": "[data-eu-id=\"eu_L3_cx_rail_collapse\"]",
             "action": "click",
@@ -2955,7 +2961,7 @@
         "atomId": "cx.dock-width",
         "name": "展开态侧栏宽度",
         "cssVar": "--cx-dock-width",
-        "value": "212px",
+        "value": "220px",
         "unit": null,
         "usedBy": [
           "eu_L1_cx_nav_dock"
@@ -3037,9 +3043,9 @@
       },
       "cx.narrative.sprint_summary": {
         "atomId": "cx.narrative.sprint_summary",
-        "name": "总览冲刺摘要",
+        "name": "总览日期与待办摘要",
         "cssVar": null,
-        "value": "第 24 期冲刺稳定交付 · 核心里程碑按期推进",
+        "value": "2026年11月9日 星期一 · 7 项待办需要关注",
         "unit": null,
         "usedBy": [
           "eu_L3_cx_heading_copy"

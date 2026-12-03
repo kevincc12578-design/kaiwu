@@ -2,16 +2,17 @@ import React, { useCallback, useEffect, useInsertionEffect, useLayoutEffect, use
 import type { SemanticContentPayload } from '@kaiwu/core-contracts';
 import { cancelFlipAnimations, captureChildRects, playFlipFromRects } from '@kaiwu/layout-engine';
 import { useReducedMotion } from '../../shared/hooks.js';
-import { ExactGlyphReel } from '../exact-glyph-reel/index.js';
 import { OrbitProgressArc, RefractiveGlassDock, SlidingSegmentedControl } from '../refractive-glass-dock/index.js';
 import {
   CODE_XR_ACTIVITY,
   CODE_XR_CHANNELS,
   CODE_XR_EVENTS,
   CODE_XR_GLYPHS,
+  CODE_XR_KPIS,
   CODE_XR_MESSAGES,
   CODE_XR_NARRATIVE,
   CODE_XR_NOTICES,
+  CODE_XR_ORBIT,
   CODE_XR_QUICK_ACTIONS,
   CODE_XR_RANGES,
   CODE_XR_ROSTER,
@@ -26,11 +27,11 @@ import {
   type CodeXrEvent,
   type CodeXrGlyph,
   type CodeXrMonth,
-  type CodeXrPerson,
   type CodeXrQuickActionId,
   type CodeXrRangeId,
   type CodeXrRouteId,
 } from './code-xr-data.js';
+import { CodeXrPortrait } from './code-xr-portraits.js';
 import {
   CODE_XR_LAYOUTS,
   CODE_XR_PALETTES,
@@ -93,30 +94,22 @@ function Glyph({ name, size = 17 }: { name: CodeXrGlyph; size?: number }): React
   return (
     <svg aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 24 24"
       fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-      <path d={CODE_XR_GLYPHS[name]} />
-    </svg>
-  );
-}
-
-function Avatar({ initials, color }: Pick<CodeXrPerson, 'initials' | 'color'>): React.ReactElement {
-  return (
-    <svg className="cx-avatar" aria-hidden="true" focusable="false" viewBox="0 0 36 36">
-      <circle cx="18" cy="18" r="18" fill={color} />
-      <path d="M0 30 36 9v27H0Z" fill="#ffffff18" />
-      <text x="18" y="19" textAnchor="middle" dominantBaseline="middle">{initials}</text>
+      <path d={CODE_XR_GLYPHS[name]} fill={name === 'home' || name === 'chart' || name === 'activity' ? 'currentColor' : 'none'} />
     </svg>
   );
 }
 
 function ActionButton({
-  icon, variant = 'soft', children, ...props
+  icon, trailingIcon, variant = 'soft', children, ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   icon?: CodeXrGlyph;
-  variant?: 'soft' | 'primary' | 'outline';
+  trailingIcon?: CodeXrGlyph;
+  variant?: 'soft' | 'primary' | 'light' | 'outline';
 }): React.ReactElement {
   return (
     <button type="button" className={`cx-button cx-button--${variant}`} {...props}>
       {icon && <Glyph name={icon} size={15} />}{children}
+      {trailingIcon && <Glyph name={trailingIcon} size={15} />}
     </button>
   );
 }
@@ -134,36 +127,41 @@ function DetailList({ items }: { items: readonly { title: string; detail: string
 function SprintCard({ showSprint, invite, showPerson }: {
   showSprint: React.MouseEventHandler<HTMLButtonElement>;
   invite: React.MouseEventHandler<HTMLButtonElement>;
-  showPerson: (person: CodeXrPerson, trigger: HTMLElement) => void;
+  showPerson: (member: number, trigger: HTMLElement) => void;
 }): React.ReactElement {
   const sprint = CODE_XR_SPRINT;
   return (
     <article className="cx-card cx-sprint" data-eu-id="eu_L3_cx_sprint_hero" aria-labelledby="cx-sprint-title">
-      <div>
+      <div className="cx-sprint-copy">
         <div className="cx-sprint-tag"><strong>{sprint.title}</strong><span>{sprint.onlineCount} 位成员在线</span></div>
-        <h2 id="cx-sprint-title">团队本周交付进展</h2>
-        <p>本期已交付 {sprint.progress}%，{sprint.releaseCount} 个版本待发布。</p>
+        <h2 id="cx-sprint-title">团队本周状态<br /><em>势如破竹</em></h2>
+        <p>本期冲刺已交付 {sprint.progress}%，另有 {sprint.releaseCount} 个发布版本蓄势待发。</p>
         <dl className="cx-sprint-stats" data-eu-id="eu_L4_cx_sprint_stats">
           {sprint.stats.map(({ value, label }) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}
         </dl>
         <div className="cx-sprint-actions">
-          <ActionButton icon="arrow" onClick={showSprint}>查看冲刺</ActionButton>
+          <ActionButton trailingIcon="arrowUpRight" variant="light" onClick={showSprint}>查看冲刺</ActionButton>
           <ActionButton icon="plus" variant="outline" onClick={invite}>添加成员</ActionButton>
         </div>
       </div>
       <div className="cx-orbit-wrap">
         <OrbitProgressArc
-          euId="eu_L4_cx_orbit_wheel" percent={sprint.progress} size={152} strokeWidth={7}
+          euId="eu_L4_cx_orbit_wheel" percent={sprint.progress} size={186} strokeWidth={11}
           label="冲刺交付进度" caption="已交付"
-          trackColor="color-mix(in srgb, var(--cx-accent-ink) 26%, transparent)"
-          valueColor="var(--cx-accent-ink)"
+          trackColor="#fff5df4a"
+          valueColor="#fff9f3"
+          pointColor="#fff9f3"
         />
-        {CODE_XR_ROSTER.slice(0, sprint.onlineCount).map((person) => (
-          <button key={person.name} type="button" className="cx-orbit-person" title={person.name}
-            aria-label={`${person.name}，${person.role}`} onClick={(event) => showPerson(person, event.currentTarget)}>
-            <Avatar {...person} />
-          </button>
-        ))}
+        {CODE_XR_ORBIT.map(({ member, x, y }) => {
+          const person = CODE_XR_ROSTER[member]!;
+          return (
+            <button key={person.name} type="button" className="cx-orbit-person" title={person.name}
+              style={{ left: `${x}%`, top: `${y}%` }} aria-label={`${person.name}，${person.role}`}
+              onClick={(event) => showPerson(member, event.currentTarget)}>
+              <CodeXrPortrait member={member} />
+            </button>
+          );
+        })}
       </div>
     </article>
   );
@@ -184,7 +182,7 @@ function CalendarCard({ day, selectDay, showEvent, calendarAction, onSchedule }:
         <time className="cx-calendar-date" dateTime={`2026-11-${String(day).padStart(2, '0')}`}>
           {String(day).padStart(2, '0')}
         </time>
-        <div><h2>工作室周历</h2><p className="cx-meta">2026 年 11 月 · {events.length} 项日程</p></div>
+        <div><h2>星期{CODE_XR_WEEK[day - 9]?.label}</h2><p className="cx-meta">2026年11月 · {events.length} 项日程</p></div>
         <button type="button" className="cx-icon-button" aria-label={actionLabel} title={actionLabel} onClick={calendarAction}>
           <Glyph name="calendar" />
         </button>
@@ -199,10 +197,11 @@ function CalendarCard({ day, selectDay, showEvent, calendarAction, onSchedule }:
       </div>
       <div className="cx-event-list" aria-live="polite" data-eu-id="eu_L4_cx_event_list">
         {events.length === 0 && <p className="cx-meta">当日暂无安排。</p>}
-        {events.map((event) => (
+        {events.map((event, index) => (
           <button type="button" className="cx-event" key={event.title} onClick={(click) => showEvent(event, click.currentTarget)}>
             <time dateTime={event.time}>{event.time}</time>
-            <span><strong>{event.title}</strong><small>{event.location}</small></span>
+            <span className="cx-event-copy"><strong>{event.title}</strong><small><Glyph name="pin" size={11} />{event.location}</small></span>
+            {day === 9 && index === 0 && <span className="cx-event-next">即将开始</span>}
           </button>
         ))}
       </div>
@@ -210,33 +209,50 @@ function CalendarCard({ day, selectDay, showEvent, calendarAction, onSchedule }:
   );
 }
 
-function KpiStrip({ deals, revenue, reducedMotion, lowGpu }: {
-  deals: number;
-  revenue: number;
-  reducedMotion: boolean;
-  lowGpu: boolean;
-}): React.ReactElement {
-  const metrics = [
-    { icon: 'people', label: '活跃成员', value: '128', detail: '24 人在线', delta: '↑ 12%' },
-    { icon: 'briefcase', label: '跟进中商机', value: String(49 + deals), detail: '管线总额 $4.8M', delta: '↑ 8%' },
-    {
-      icon: 'coin', label: '本月营收', value: revenue >= 1_000_000 ? formatCodeXrCompactUsd(revenue) : formatCodeXrUsd(revenue),
-      detail: '上月营收 $44.7K', delta: `${revenue < 44_700 ? '↓' : '↑'} ${Math.abs((revenue / 44_700 - 1) * 100).toFixed(0)}%`,
-    },
-    { icon: 'server', label: '系统可用性', value: '99.96%', detail: '近 30 天', delta: '↑ 0.4%' },
-  ] as const;
+function KpiValue({ value }: { value: string }): React.ReactElement {
+  return (
+    <p className="cx-kpi-value" data-glyph-value={value}>
+      <span className="cx-visually-hidden">{value}</span>
+      <span className="cx-reel" aria-hidden="true" key={value}>
+        {Array.from(value, (character, index) => {
+          const digit = Number(character);
+          if (!Number.isInteger(digit)) return <span key={index}>{character}</span>;
+          return (
+            <span key={index} className="cx-reel-slot">
+              <span className="cx-reel-wheel" style={{ animationDelay: `${index * 22}ms` }}>
+                <span>{(digit + 8) % 10}</span><span>{(digit + 9) % 10}</span><span>{character}</span>
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </p>
+  );
+}
+
+function KpiStrip({ deals, revenue }: { deals: number; revenue: number }): React.ReactElement {
+  const values = {
+    people: '128', deals: String(49 + deals), uptime: '99.96%',
+    revenue: revenue >= 1_000_000 ? formatCodeXrCompactUsd(revenue) : formatCodeXrUsd(revenue),
+  };
+  const revenueDelta = Math.round((revenue / 44_700 - 1) * 100);
 
   return (
     <section className="cx-kpi-strip" data-eu-id="eu_L2_cx_kpi_strip" aria-label="核心经营指标">
-      {metrics.map(({ icon, label, value, detail, delta }) => (
-        <article className="cx-card" key={label}>
-          <div className="cx-kpi-head"><span className="cx-icon-tile"><Glyph name={icon} /></span><strong>{label}</strong></div>
-          <div className="cx-kpi-reel">
-            {/* A null DOM attribute leaves selection on the containing KPI EU. */}
-            <ExactGlyphReel euId={null!} value={value} label={label} compact showControls={false}
-              fontSizePx={30} reducedMotion={reducedMotion} lowGpu={lowGpu} />
+      {CODE_XR_KPIS.map(({ id, icon, label, detail, delta, spark, end }) => (
+        <article className={id === 'revenue' ? 'cx-card cx-kpi cx-kpi--revenue' : 'cx-card cx-kpi'} key={id}>
+          <div className="cx-kpi-head">
+            <span className="cx-icon-tile"><Glyph name={icon} /></span>
+            <strong className="cx-kpi-delta">{id === 'revenue' && revenue !== 42_500
+              ? `${revenueDelta < 0 ? '↓' : '↑'} ${Math.abs(revenueDelta)}%` : delta}</strong>
           </div>
-          <div className="cx-kpi-foot"><span className="cx-meta">{detail}</span><b>{delta}</b></div>
+          <KpiValue value={values[id]} />
+          <div className="cx-kpi-foot">
+            <h2>{label}</h2><p className="cx-meta">{detail}</p>
+          </div>
+          <svg className="cx-spark" viewBox="0 0 80 40" aria-hidden="true" focusable="false">
+            <path d={spark} pathLength="1" /><circle cx={end[0]} cy={end[1]} r="2.5" />
+          </svg>
         </article>
       ))}
     </section>
@@ -314,22 +330,22 @@ function ChannelDonut(): React.ReactElement {
   );
 }
 
-export function CodeXrWorkspace({
-  euId = 'eu_L0_cx_workspace',
-  theme: themeProp = 'light',
-  palette: paletteProp = 'terracotta-glass',
-  layout: layoutProp = 'studio',
-  reducedMotion: reducedMotionProp,
-  lowGpu = false,
-  semanticContent,
-}: CodeXrWorkspaceProps = {}): React.ReactElement {
+export function CodeXrWorkspace(props: CodeXrWorkspaceProps = {}): React.ReactElement {
+  const {
+    euId = 'eu_L0_cx_workspace',
+    theme: themeProp,
+    palette: paletteProp,
+    layout: layoutProp,
+    reducedMotion: reducedMotionProp,
+    lowGpu = false,
+    semanticContent,
+  } = props;
   const reducedMotion = useReducedMotion(reducedMotionProp);
   const [theme, setTheme] = useState<CodeXrThemeMode>(isCodeXrThemeMode(themeProp) ? themeProp : 'light');
   const [palette, setPalette] = useState<CodeXrPaletteId>(isCodeXrPaletteId(paletteProp) ? paletteProp : 'terracotta-glass');
   const [layout, setLayout] = useState<CodeXrLayoutId>(isCodeXrLayoutId(layoutProp) ? layoutProp : 'studio');
   const [route, setRoute] = useState<CodeXrRouteId>('dashboard');
-  const [tablet, setTablet] = useState(false);
-  const [collapsePreference, setCollapsePreference] = useState<boolean>();
+  const [collapsed, setCollapsed] = useState(true);
   const [day, setDay] = useState(9);
   const [range, setRange] = useState<CodeXrRangeId>('6M');
   const [records, setRecords] = useState(INITIAL_RECORDS);
@@ -345,9 +361,8 @@ export function CodeXrWorkspace({
   const collapseRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const firstRectsRef = useRef<Map<string, DOMRect> | null>(null);
-  const previousProps = useRef({ themeProp, paletteProp, layoutProp });
+  const previousProps = useRef(props);
 
-  const collapsed = collapsePreference ?? tablet;
   const collapseLabel = collapsed ? '展开侧栏' : '收起侧栏';
   const dialogOpen = dialog !== null;
   const notices = records.readNotices ? 0 : CODE_XR_NOTICES.length;
@@ -362,16 +377,6 @@ export function CodeXrWorkspace({
     style.id = 'kaiwu-code-xr-styles';
     style.textContent = CODE_XR_STYLES_CSS;
     document.head.prepend(style);
-  }, []);
-
-  useBrowserLayoutEffect(() => {
-    const view = rootRef.current?.ownerDocument.defaultView;
-    if (typeof view?.matchMedia !== 'function') return;
-    const media = view.matchMedia('(min-width: 741px) and (max-width: 900px)');
-    const sync = () => setTablet(media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
   }, []);
 
   useEffect(() => {
@@ -397,17 +402,22 @@ export function CodeXrWorkspace({
   }, [layout, reducedMotion]);
 
   useBrowserLayoutEffect(() => {
-    const previous = previousProps.current;
-    if (themeProp !== previous.themeProp && isCodeXrThemeMode(themeProp)) setTheme(themeProp);
-    if (paletteProp !== previous.paletteProp && isCodeXrPaletteId(paletteProp)) setPalette(paletteProp);
-    if (layoutProp !== previous.layoutProp && isCodeXrLayoutId(layoutProp)) switchLayout(layoutProp);
-    previousProps.current = { themeProp, paletteProp, layoutProp };
-  }, [themeProp, paletteProp, layoutProp, switchLayout]);
+    // The host can reapply a parameter after a preference changed inside the workspace.
+    if (previousProps.current === props) return;
+    previousProps.current = props;
+    if (isCodeXrThemeMode(themeProp)) setTheme(themeProp);
+    if (isCodeXrPaletteId(paletteProp)) setPalette(paletteProp);
+    if (isCodeXrLayoutId(layoutProp)) switchLayout(layoutProp);
+  }, [props, themeProp, paletteProp, layoutProp, switchLayout]);
 
   useBrowserLayoutEffect(() => {
     const stage = stageRef.current;
     if (stage) applyCodeXrDocumentTheme(stage.ownerDocument, { theme, palette, layout });
   }, [theme, palette, layout]);
+
+  useBrowserLayoutEffect(() => {
+    if (stageRef.current) stageRef.current.scrollTop = 0;
+  }, [route]);
 
   useBrowserLayoutEffect(() => {
     const stage = stageRef.current;
@@ -506,8 +516,11 @@ export function CodeXrWorkspace({
     openDialog({ kind: 'detail', title, content }, trigger);
   }
 
-  function showPerson(person: CodeXrPerson, trigger: HTMLElement): void {
-    showDetail(person.name, <div className="cx-list-row"><Avatar {...person} /><div>{person.role}<small>Code XR 创意工作室</small></div></div>, trigger);
+  function showPerson(member: number, trigger: HTMLElement): void {
+    const person = CODE_XR_ROSTER[member]!;
+    showDetail(person.name, <div className="cx-list-row">
+      <CodeXrPortrait member={member} /><div>{person.role}<small>Code XR 创意工作室</small></div>
+    </div>, trigger);
   }
 
   function showEvent(event: CodeXrEvent, trigger: HTMLElement): void {
@@ -602,11 +615,53 @@ export function CodeXrWorkspace({
     event.currentTarget,
   );
 
-  const kpis = <KpiStrip deals={records.deals.length} revenue={revenue} reducedMotion={reducedMotion} lowGpu={lowGpu} />;
+  const kpis = <KpiStrip deals={records.deals.length} revenue={revenue} />;
   const calendar = <CalendarCard day={day} selectDay={setDay} showEvent={showEvent} onSchedule={route === 'schedule'}
     calendarAction={() => route === 'schedule' ? setDay(9) : setRoute('schedule')} />;
-  const chart = <RevenueChart series={series} range={range} setRange={setRange} reducedMotion={reducedMotion}
-    addDeal={openDeal} showMonth={showMonth} />;
+  const charts = (
+    <section className="cx-revenue-band" data-eu-id="eu_L2_cx_revenue_band" aria-label="营收与渠道">
+      <RevenueChart series={series} range={range} setRange={setRange} reducedMotion={reducedMotion}
+        addDeal={openDeal} showMonth={showMonth} />
+      <ChannelDonut />
+    </section>
+  );
+  const nextTheme = theme === 'light' ? 'dark' : 'light';
+  const themeLabel = theme === 'light' ? '切换到深色' : '切换到浅色';
+  const preferences = (
+    <section className="cx-card cx-preferences">
+      <h2>外观与布局</h2>
+      <div className="cx-list">
+        <div className="cx-list-row">
+          <span>明暗模式</span>
+          <ActionButton id="cx-theme-toggle" icon={theme === 'light' ? 'moon' : 'sun'}
+            aria-pressed={theme === 'dark'} onClick={() => setTheme(nextTheme)}>{themeLabel}</ActionButton>
+        </div>
+        <div className="cx-list-row">
+          <span>玻璃色板</span>
+          <div className="cx-preference-options" role="group" aria-label="玻璃色板">
+            {CODE_XR_PALETTE_ORDER.map((id) => (
+              <ActionButton key={id} data-palette-choice={id} aria-pressed={palette === id} onClick={() => setPalette(id)}>
+                <span className="cx-swatch" style={{ background: CODE_XR_PALETTES[id].swatch }} />
+                {CODE_XR_PALETTES[id].label}
+              </ActionButton>
+            ))}
+          </div>
+        </div>
+        <div className="cx-list-row">
+          <span>工作台布局</span>
+          <div className="cx-preference-options" role="group" aria-label="工作台布局">
+            {LAYOUT_IDS.map((id) => (
+              <ActionButton key={id} data-layout-choice={id} aria-pressed={layout === id} onClick={() => switchLayout(id)}>
+                {CODE_XR_LAYOUTS[id]}
+              </ActionButton>
+            ))}
+          </div>
+        </div>
+        {route === 'settings' && <div className="cx-list-row"><div><strong>工作区备份</strong><small>JSON · 经营记录</small></div>
+          <ActionButton icon="archive" onClick={() => exportFile('backup')}>导出</ActionButton></div>}
+      </div>
+    </section>
+  );
   const routeIds = Object.keys(CODE_XR_ROUTES) as CodeXrRouteId[];
   const actions = [
     { label: '录入商机', run: () => setDialog({ kind: 'deal' }) },
@@ -621,15 +676,15 @@ export function CodeXrWorkspace({
   function renderRoute(): React.ReactNode {
     switch (route) {
       case 'analytics':
-        return <>{kpis}{chart}</>;
+        return <>{kpis}{charts}</>;
       case 'team':
         return (
           <section className="cx-card">
             <div className="cx-card-title"><h2>工作室成员</h2><ActionButton icon="plus" onClick={openInvite}>邀请成员</ActionButton></div>
             <div className="cx-people-grid">
-              {CODE_XR_ROSTER.map((person) => <button type="button" className="cx-person" key={person.name}
-                onClick={(event) => showPerson(person, event.currentTarget)}>
-                <Avatar {...person} /><span><strong>{person.name}</strong><small>{person.role}</small></span>
+              {CODE_XR_ROSTER.map((person, member) => <button type="button" className="cx-person" key={person.name}
+                onClick={(event) => showPerson(member, event.currentTarget)}>
+                <CodeXrPortrait member={member} /><span><strong>{person.name}</strong><small>{person.role}</small></span>
               </button>)}
             </div>
             <h3>邀请草稿</h3>
@@ -685,32 +740,7 @@ export function CodeXrWorkspace({
           ]} /></section>
         );
       case 'settings':
-        return (
-          <section className="cx-card"><h2>工作区控制台</h2>
-            <div className="cx-list">
-              <label className="cx-list-row"><span>明暗模式</span>
-                <select value={theme} onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (isCodeXrThemeMode(value)) setTheme(value);
-                }}><option value="light">浅色</option><option value="dark">深色</option></select>
-              </label>
-              <label className="cx-list-row"><span>玻璃色板</span>
-                <select value={palette} onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (isCodeXrPaletteId(value)) setPalette(value);
-                }}>{CODE_XR_PALETTE_ORDER.map((id) => <option value={id} key={id}>{CODE_XR_PALETTES[id].label}</option>)}</select>
-              </label>
-              <label className="cx-list-row"><span>工作台布局</span>
-                <select value={layout} onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  if (isCodeXrLayoutId(value)) switchLayout(value);
-                }}>{LAYOUT_IDS.map((id) => <option value={id} key={id}>{CODE_XR_LAYOUTS[id]}</option>)}</select>
-              </label>
-              <div className="cx-list-row"><div><strong>工作区备份</strong><small>JSON · 经营记录</small></div>
-                <ActionButton icon="archive" onClick={() => exportFile('backup')}>导出</ActionButton></div>
-            </div>
-          </section>
-        );
+        return preferences;
       case 'dashboard':
         return null;
     }
@@ -721,13 +751,12 @@ export function CodeXrWorkspace({
     ? narrativeText(narrative?.['cx.narrative.greeting_title'], CODE_XR_NARRATIVE.greetingTitle) : CODE_XR_ROUTES[route].label;
   const subtitle = route === 'dashboard'
     ? narrativeText(narrative?.['cx.narrative.sprint_summary'], CODE_XR_NARRATIVE.sprintSummary) : CODE_XR_ROUTES[route].summary;
-  const nextTheme = theme === 'light' ? 'dark' : 'light';
-  const themeLabel = theme === 'light' ? '切换到深色' : '切换到浅色';
   const dialogTitle = dialog?.kind === 'detail' ? dialog.title
     : dialog?.kind === 'search' ? '工作区全局检索' : dialog?.kind === 'deal' ? '录入商机' : '邀请成员';
 
   return (
     <div ref={rootRef} className="cx-workspace" data-eu-id={euId} data-reduced-motion={reducedMotion} data-low-gpu={lowGpu}>
+      <div className="cx-room" aria-hidden="true" />
       <RefractiveGlassDock
         className="cx-dock"
         euId="eu_L1_cx_nav_dock"
@@ -753,13 +782,13 @@ export function CodeXrWorkspace({
           <button ref={collapseRef} type="button" className="kw-rg-dock-action kw-rg-dock-toggle"
             data-eu-id="eu_L3_cx_rail_collapse" data-state={collapsed ? 'collapsed' : 'expanded'}
             aria-expanded={!collapsed} aria-label={collapseLabel} title={collapseLabel}
-            onClick={() => setCollapsePreference(!collapsed)}>
+            onClick={() => setCollapsed((previous) => !previous)}>
             <span className="kw-rg-dock-icon"><Glyph name={collapsed ? 'right' : 'left'} size={15} /></span>
           </button>
         </>}
         searchAction={{
           euId: 'eu_L2_cx_search_orb', label: '全局检索', shortcut: '⌘/Ctrl K',
-          icon: <span className="cx-search-orb"><Glyph name="search" size={14} /></span>, onClick: openSearch,
+          icon: <span className="cx-search-orb" />, onClick: openSearch,
         }}
         footerEuId="eu_L2_cx_sidebar_footer"
         footerSlot={<>
@@ -780,10 +809,10 @@ export function CodeXrWorkspace({
           <button type="button" className="kw-rg-dock-action cx-profile" data-eu-id="eu_L3_cx_profile_btn"
             aria-haspopup="dialog" aria-label="工作室账户" title="工作室账户"
             onClick={(event) => showDetail('工作室账户',
-              <><div className="cx-list-row"><Avatar initials="XR" color="#51456C" /><div><strong>Code XR</strong><small>创意工作室</small></div></div>
+              <><div className="cx-list-row"><CodeXrPortrait member={5} /><div><strong>Code XR</strong><small>创意工作室</small></div></div>
                 <ActionButton icon="settings" onClick={() => jumpFromDialog('settings')}>偏好设置</ActionButton></>, event.currentTarget)}>
-            <Avatar initials="XR" color="#51456C" />
-            <span className="kw-rg-dock-label"><strong>工作室账户</strong><small>Code XR</small></span>
+            <CodeXrPortrait member={5} />
+            <span className="kw-rg-dock-label"><strong>Code XR</strong><small>创意工作室</small></span>
           </button>
         </>}
         physics={{ kernel: 'gaussian', radiusPx: 58, maxScale: 1.28, backplateScaleGain: 0.1 }}
@@ -799,19 +828,11 @@ export function CodeXrWorkspace({
             <p id="cx-sprint-summary">{subtitle}</p>
           </div>
           <div className="cx-heading-actions" data-eu-id="eu_L3_cx_heading_actions">
-            <button id="cx-theme-toggle" type="button" className="cx-icon-button" aria-label={themeLabel} title={themeLabel}
-              aria-pressed={theme === 'dark'} onClick={() => setTheme(nextTheme)}><Glyph name={theme === 'light' ? 'moon' : 'sun'} /></button>
-            <div className="cx-palette-controls" role="group" aria-label="玻璃色板">
-              {CODE_XR_PALETTE_ORDER.map((id) => <button type="button" className="cx-palette-choice" key={id}
-                data-palette-choice={id} aria-label={CODE_XR_PALETTES[id].label} title={CODE_XR_PALETTES[id].label}
-                aria-pressed={id === palette} onClick={() => setPalette(id)}>
-                <span className="cx-swatch" style={{ backgroundColor: CODE_XR_PALETTES[id].swatch }} />
-              </button>)}
-            </div>
-            <div className="cx-layout-controls" role="group" aria-label="工作台布局">
-              {LAYOUT_IDS.map((id) => <button type="button" className="cx-layout-choice" key={id}
-                data-layout-choice={id} aria-pressed={id === layout} onClick={() => switchLayout(id)}>{CODE_XR_LAYOUTS[id]}</button>)}
-            </div>
+            {route === 'dashboard' && <>
+              <ActionButton icon="clock" onClick={() => setRoute('activity')}>动态日志</ActionButton>
+              <ActionButton icon="plus" variant="primary" onClick={openInvite}>邀请成员</ActionButton>
+            </>}
+            {route === 'analytics' && <ActionButton icon="download" variant="primary" onClick={() => exportFile('download')}>下载报表</ActionButton>}
           </div>
         </header>
         {route === 'dashboard' ? <>
@@ -827,9 +848,8 @@ export function CodeXrWorkspace({
               <span><strong>{label}</strong><small>{id === 'download' ? `近 ${range.slice(0, -1)} 个月` : detail}</small></span>
             </button>)}
           </section>
-          <section className="cx-revenue-band" data-eu-id="eu_L2_cx_revenue_band" aria-label="营收与渠道">
-            {chart}<ChannelDonut />
-          </section>
+          {charts}
+          {preferences}
         </> : <div className="cx-route-view" key={route}>{renderRoute()}</div>}
       </main>
 
