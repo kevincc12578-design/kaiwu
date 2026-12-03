@@ -47,7 +47,6 @@ const baseCss = `@layer base-layout {
     --kw-dock-badge-hot-ink: var(--rf-accent-ink);
     --kw-dock-shadow: inset 0 1px 0 #FFFFFF57, inset 2px 0 14px #66D2FF1A,
       inset -2px 0 14px #FF765624, 0 22px 46px #0A070585;
-    --kw-dock-blur: 12px;
     --kw-dock-w-expanded: 246px;
     --kw-dock-w-collapsed: 74px;
     --kw-dock-dur: var(--rf-motion-ms);
@@ -67,16 +66,17 @@ const baseCss = `@layer base-layout {
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    contain: strict;
     --rf-room-lit: color-mix(in srgb, var(--rf-bg-slat) 64%, var(--rf-surface-elevated));
     --rf-room-edge: color-mix(in srgb, var(--rf-bg-slat) 61%, #E6D7C9);
     background:
-      repeating-linear-gradient(90deg, #FFECDD08 0 1px, transparent 2px 84px),
-      linear-gradient(180deg, #100C1038, #100C105E),
-      radial-gradient(ellipse 46% 52% at 22% 18%, #FFCEAA6B, transparent 62%),
-      radial-gradient(ellipse 40% 58% at 88% 22%, #F4ECE09E, transparent 58%),
-      radial-gradient(ellipse 48% 54% at 64% 78%, #E3865657, transparent 62%),
-      radial-gradient(ellipse 52% 48% at 12% 84%, #38566261, transparent 60%),
-      linear-gradient(128deg, var(--rf-bg) 0%, var(--rf-bg-slat) 36%, var(--rf-room-lit) 68%, var(--rf-room-edge) 100%);
+      radial-gradient(ellipse 46% 52% at 22% 18%, #C3987D6B, transparent 62%),
+      radial-gradient(ellipse 40% 58% at 88% 22%, #BAAFA59E, transparent 58%),
+      linear-gradient(128deg,
+        color-mix(in srgb, var(--rf-bg) 78%, #100C10) 0%,
+        color-mix(in srgb, var(--rf-bg-slat) 70%, #100C10) 36%,
+        color-mix(in srgb, var(--rf-room-lit) 70%, #382017) 68%,
+        color-mix(in srgb, var(--rf-room-edge) 63%, #100C10) 100%);
   }
   .rf-shell[data-theme="dark"][data-palette="prism-amber"]::before { --rf-room-lit: #886C57; --rf-room-edge: #D7C7B7; }
   .rf-shell[data-theme="light"]::before { opacity: .57; }
@@ -112,6 +112,9 @@ const baseCss = `@layer base-layout {
   .rf-dock {
     z-index: 2; gap: 12px; padding: 16px 12px 13px;
     background-image: linear-gradient(150deg, #FFE6D11C, transparent 44%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: none;
   }
   .rf-dock[data-collapsed="true"] { padding-inline: 6px; }
   .rf-dock .kw-rg-dock-nav { overflow: auto; scrollbar-width: none; gap: 5px; }
@@ -194,6 +197,7 @@ const baseCss = `@layer base-layout {
   .rf-dock[data-collapsed="true"] .rf-quota { padding-inline: 4px; }
 
   .rf-stage {
+    contain: content;
     flex: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -267,7 +271,6 @@ const baseCss = `@layer base-layout {
     gap: 10px;
     padding: 13px 20px;
     min-block-size: 87px;
-    backdrop-filter: blur(10px);
   }
   .rf-greeting { flex: 1 1 280px; min-inline-size: 0; overflow-wrap: anywhere; }
   .rf-greeting h1 { font-size: clamp(26px, 2.5vw, 36px); font-weight: 800; line-height: 1.11; letter-spacing: -0.035em; }
@@ -530,7 +533,7 @@ const baseCss = `@layer base-layout {
     .rf-dock .rf-profile { padding: 0; }
     .rf-dock :is(.rf-profile-copy, .rf-quota-caption) { display: none; }
     .rf-dock .rf-avatar { inline-size: 34px; block-size: 34px; }
-    .rf-stage, .rf-stage[data-layout] { gap: 10px; padding: 0; overflow: visible; }
+    .rf-stage, .rf-stage[data-layout] { contain: layout style; gap: 10px; padding: 0; overflow: visible; }
     .rf-stage .rf-route-view, .rf-stage[data-layout] .rf-route-view { inline-size: 100%; }
     .rf-mid-band, .rf-bottom-band, .rf-inbox, .rf-board { grid-template-columns: minmax(0, 1fr); }
   }
