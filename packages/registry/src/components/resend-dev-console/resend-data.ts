@@ -1,6 +1,6 @@
 export const RESEND_COPY = {
-  title: 'Email for developers.',
-  subtitle: 'Test a send, follow delivery events and preview the email your recipients see.',
+  title: 'Email for developers, crafted for deliverability.',
+  subtitle: 'Switch SDK languages, send Test Mode emails with streaming HTTP 200 logs, and inspect React Email layouts in dark or light mode.',
 } as const;
 export const RESEND_MODES = [
   { id: 'testmode', label: 'Test Mode' }, { id: 'webhooks', label: 'Webhooks' }, { id: 'reactemail', label: 'React Email' },

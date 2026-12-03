@@ -4,7 +4,7 @@ import { cancelFlipAnimations, captureChildRects, playFlipFromRects } from '@kai
 import { applyDocumentThemeState, isThemeMode, type ThemeMode } from '@kaiwu/theme-engine';
 import { useReducedMotion } from '../../shared/hooks.js';
 import { ExactGlyphReel } from '../exact-glyph-reel/index.js';
-import { SlidingSegmentedControl, OrbitProgressArc } from '../refractive-glass-dock/index.js';
+import { SlidingSegmentedControl } from '../refractive-glass-dock/index.js';
 import { NOTHING_LAYOUTS, NOTHING_PALETTES, type NothingLayout, type NothingPalette } from './nothing-theme.js';
 import { NOTHING_STYLES_CSS } from './styles.js';
 import { NOTHING_CATEGORIES, NOTHING_DIGITS, NOTHING_MODES, NOTHING_NARRATIVE, NOTHING_PROFILES,
@@ -62,7 +62,7 @@ function useDisplay(props: NothingDotHudProps) {
   }, [theme, palette, layout]);
   documentLayout(() => {
     const el = stage.current;
-    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 460, easingCssVar: '--nd-ease', reducedMotion: reduced });
+    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 200, easingCssVar: '--nd-ease', reducedMotion: reduced });
     before.current = null;
     return () => cancelFlipAnimations(el);
   }, [layout, reduced]);
@@ -76,7 +76,7 @@ function useDisplay(props: NothingDotHudProps) {
 
 function Appearance({ display }: { display: ReturnType<typeof useDisplay> }) {
   const nextTheme = display.theme === 'dark' ? 'light' : 'dark';
-  return <div className="nd-appearance" data-eu-id="eu_L3_nd_appearance" role="group" aria-label="Appearance">
+  return <div className="nd-appearance" data-eu-id="eu_L2_nd_appearance" role="group" aria-label="Appearance">
     <div className="nd-swatches" role="group" aria-label="Color palette">{paletteIds.map((id) =>
       <button type="button" key={id} data-palette-choice={id} title={NOTHING_PALETTES[id].label}
         aria-label={NOTHING_PALETTES[id].label} aria-pressed={display.palette === id} onClick={() => display.setPalette(id)}>
@@ -134,76 +134,76 @@ function downloadCsv(rows: readonly (readonly string[])[], mode: NothingMode, ca
 
 const columns = Array.from({ length: 16 }, (_, i) => i);
 const levels = Array.from({ length: 8 }, (_, i) => i);
-const nodes = Array.from({ length: 28 }, (_, i) => i);
 const stepDots = Array.from({ length: 24 }, (_, i) => i);
 
 function DotClock({ minute }: { minute: number }) {
   const time = [Math.floor(minute / 60) % 24, minute % 60].map((n) => String(n).padStart(2, '0')).join(':');
-  return <svg className="nd-clock" viewBox="0 0 140 48" role="img" aria-label={'Clock ' + time}>
+  return <svg className="nd-clock" viewBox="0 0 264 84" role="img" aria-label={'Clock ' + time}>
     {Array.from(time, (digit, i) => {
       const width = digit === ':' ? 1 : 3;
-      const offset = [4, 36, 68, 84, 116][i]!;
+      const offset = [8, 64, 120, 148, 204][i]!;
       return <g key={i}>{Array.from(NOTHING_DIGITS[digit]!, (bit, index) =>
-        <circle key={index} cx={offset + (index % width) * 9} cy={5 + Math.floor(index / width) * 9} r="3.3"
-          fill={bit === '0' ? 'var(--nd-grid)' : digit === ':' ? 'var(--nd-accent)' : 'var(--nd-ink)'} />)}</g>;
+        <circle key={index} cx={offset + (index % width) * 14} cy={12 + Math.floor(index / width) * 14} r="4.8"
+          fill={bit === '0' ? 'var(--nd-raised)' : digit === ':' ? 'var(--nd-accent)' : 'var(--nd-ink)'} />)}</g>;
     })}
   </svg>;
 }
 
 function GlyphRing({ zones }: { zones: readonly boolean[] }) {
   return <svg className="nd-ring" viewBox="0 0 104 104" role="img" aria-label={zones.filter(Boolean).length + ' of 4 zones lit'}>
-    <circle cx="52" cy="52" r="46" fill="none" stroke="var(--nd-grid)" strokeDasharray="1 5" />
-    {zones.map((active, i) => <circle key={i} cx="52" cy="52" r="36" pathLength="100" fill="none"
-      stroke={active ? i === 1 ? 'var(--nd-accent)' : 'var(--nd-ink)' : 'var(--nd-grid)'} strokeWidth="7.5"
+    <circle cx="52" cy="52" r="24" fill="none" stroke="var(--nd-line)" strokeDasharray="1 4" />
+    {zones.map((active, i) => <circle key={i} cx="52" cy="52" r="39" pathLength="100" fill="none"
+      stroke={active ? i === 1 ? 'var(--nd-accent)' : 'var(--nd-ink)' : 'var(--nd-line)'} strokeWidth="5"
       strokeDasharray="20 80" strokeLinecap="round" transform={'rotate(' + (-83 + i * 90) + ' 52 52)'} />)}
-    <circle cx="52" cy="52" r="5" fill="var(--nd-accent)" />
+    <text x="52" y="50" textAnchor="middle" fill="var(--nd-ink)" fontSize="12" fontWeight="700">{zones.filter(Boolean).length}/4</text>
+    <text x="52" y="63" textAnchor="middle" fill="var(--nd-muted)" fontSize="8">ZONES</text>
   </svg>;
 }
 
 function Wave({ wave }: { wave: readonly number[] }) {
-  const points = wave.map((v, i) => ({ x: 6 + i * 278 / (wave.length - 1), y: 82 - v * .68 }));
+  const points = wave.map((v, i) => ({ x: 16 + i * 368 / (wave.length - 1), y: 98 - v * .82 }));
   const peak = wave.indexOf(Math.max(...wave));
-  return <svg className="nd-wave" viewBox="0 0 290 90" role="img" aria-label={'NPU waveform, peak ' + wave[peak] + ' percent'}>
-    {[16, 46, 76].map((y) => <path key={y} d={'M0 ' + y + 'h290'} stroke="var(--nd-line)" strokeDasharray="2 5" />)}
-    <polyline points={points.map(({ x, y }) => x + ',' + y).join(' ')} fill="none" strokeWidth="1.7" />
-    {points.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r={i === peak ? 4.9 : 2.6}
-      fill={i === peak ? '#d71921' : 'var(--nd-ink)'} />)}
+  return <svg className="nd-wave" viewBox="0 0 400 122" role="img" aria-label={'NPU waveform, peak ' + wave[peak] + ' percent'}>
+    {columns.flatMap((col) => levels.slice(0, 5).map((row) =>
+      <circle key={col * 5 + row} cx={16 + col * 24} cy={16 + row * 18} r="1.3" fill="var(--nd-line)" />))}
+    <polyline points={points.map(({ x, y }) => x + ',' + y).join(' ')} fill="none" strokeWidth="2.2" strokeLinejoin="round" />
+    {points.map(({ x, y }, i) => <circle key={i} cx={x} cy={y} r={i === peak ? 4.5 : 2.8}
+      fill={i === peak ? 'var(--nd-accent)' : 'var(--nd-ink)'} />)}
+    {['T–11', 'T–9', 'T–7', 'T–5', 'T–3', 'NOW'].map((label, i) =>
+      <text key={label} x={16 + i * 368 / 5} y="118" fill="var(--nd-muted)" fontSize="9.5" textAnchor="middle">{label}</text>)}
   </svg>;
 }
 
 function Spectrum({ bands, sample }: { bands: readonly number[]; sample: number }) {
-  return <svg className="nd-spectrum" viewBox="0 0 224 80" role="img" aria-label={'16-band spectrum, sample ' + (sample + 1)}>
+  return <svg className="nd-spectrum" viewBox="0 0 400 124" role="img" aria-label={'16-band spectrum, sample ' + (sample + 1)}>
     {columns.map((i) => {
       const band = bands[(i + sample) % bands.length]!;
-      const lit = Math.max(1, Math.round(band * 8 / 100));
-      return <g key={i}>{levels.map((row) => <circle key={row} cx={7 + i * 14} cy={73 - row * 9.5} r="3.25"
-        fill={row >= lit ? 'var(--nd-grid)' : row >= 6 ? 'var(--nd-accent)' : 'var(--nd-ink)'} />)}</g>;
+      const lit = Math.max(2, Math.round(band * 8 / 100));
+      return <g key={i}>{levels.map((row) => <circle key={row} cx={14 + i * 24.5} cy={100 - row * 11} r="3.8"
+        fill={row >= lit ? 'var(--nd-raised)' : row >= 6 ? 'var(--nd-accent)' : 'var(--nd-ink)'} />)}</g>;
     })}
+    <text x="14" y="120" fill="var(--nd-muted)" fontSize="9.5">60HZ</text>
+    <text x="195" y="120" fill="var(--nd-muted)" fontSize="9.5" textAnchor="middle">1.2KHZ</text>
+    <text x="386" y="120" fill="var(--nd-muted)" fontSize="9.5" textAnchor="end">16KHZ</text>
   </svg>;
 }
 
 function StepRing({ steps }: { steps: number }) {
-  const pct = Math.round(steps / 100), lit = Math.round(steps * 24 / 10000);
-  return <div className="nd-step-gauge">
-    <OrbitProgressArc label="Daily step goal" percent={pct} size={72} strokeWidth={2} trackColor="var(--nd-grid)"
-      valueColor="var(--nd-trace)" pointColor="var(--nd-accent)" />
-    <svg viewBox="0 0 100 100" aria-hidden="true">{stepDots.map((i) => {
-      const angle = i * Math.PI / 12 - Math.PI / 2;
-      const fill = i >= lit ? 'var(--nd-grid)' : i >= lit - 3 ? 'var(--nd-accent)' : 'var(--nd-ink)';
-      return <circle key={i} cx={50 + 44 * Math.cos(angle)} cy={50 + 44 * Math.sin(angle)} r="2.6" fill={fill} />;
-    })}</svg>
-  </div>;
+  const pct = Math.round(steps / 100), lit = Math.round(steps * stepDots.length / 10000);
+  return <svg className="nd-step-gauge" viewBox="0 0 112 112" role="img" aria-label={'Daily step goal, ' + pct + '%'}>
+    {stepDots.map((i) => {
+      const angle = i * 2 * Math.PI / stepDots.length - Math.PI / 2;
+      const fill = i >= lit ? 'var(--nd-line)' : i >= lit - 3 ? 'var(--nd-accent)' : 'var(--nd-ink)';
+      return <circle key={i} cx={56 + 42 * Math.cos(angle)} cy={56 + 42 * Math.sin(angle)} r="3.4" fill={fill} />;
+    })}
+    <text x="56" y="60" textAnchor="middle" fill="var(--nd-ink)" fontSize="14" fontWeight="700">{pct}%</text>
+  </svg>;
 }
 
-function HeatMatrix({ seed }: { seed: number }) {
-  const colors = ['var(--nd-grid)', 'var(--nd-line)', 'var(--nd-muted)', 'var(--nd-ink)', 'var(--nd-accent)'];
-  return <svg className="nd-heat" viewBox="0 0 210 92" role="img" aria-label="28 packet nodes, five intensity levels">
-    {nodes.map((i) => {
-      const intensity = (i * i + seed * (i + 1) + Math.floor(i / 7)) % 5;
-      return <rect key={i} data-level={intensity} x={4 + (i % 7) * 29} y={3 + Math.floor(i / 7) * 23}
-        width="23" height="17" rx="2" fill={colors[intensity]} />;
-    })}
-  </svg>;
+function HeatMatrix({ heat }: { heat: readonly number[] }) {
+  return <div className="nd-heat" role="img" aria-label="28 packet nodes, five intensity levels">
+    {heat.map((intensity, i) => <span key={i} data-level={intensity}>N{String(i + 1).padStart(2, '0')}</span>)}
+  </div>;
 }
 
 export function NothingDotHud(props: NothingDotHudProps = {}) {
@@ -255,70 +255,71 @@ export function NothingDotHud(props: NothingDotHudProps = {}) {
     data-low-gpu={Boolean(props.lowGpu)}>
     <a className="nd-skip" href="#nd-matrix">Skip to telemetry matrix</a>
     <header className="nd-topbar" data-eu-id="eu_L1_nd_topbar"><div className="nd-rail">
-      <div className="nd-brand"><svg viewBox="0 0 30 28" fill="currentColor" aria-hidden="true">
-        {[0, 1, 2, 3, 4].flatMap((row) => [0, 1, 2, 3, 4].filter((col) => col === 0 || col === 4 || row === col)
-          .map((col) => <circle key={row * 5 + col} cx={4 + col * 5} cy={4 + row * 5} r="1.8" />))}</svg>NOTHING</div>
+      <div className="nd-brand" data-eu-id="eu_L2_nd_intro">
+        <span className="nd-brand-dot" aria-hidden="true" />
+        <div><h1 id="nd-os-header">{display.narrative('nd.narrative.os_header')}</h1>
+          <p>{display.narrative('nd.narrative.node_subtitle')}</p></div>
+      </div>
       <SlidingSegmentedControl euId="eu_L2_nd_modes" options={NOTHING_MODES} value={mode}
-        onChange={changeMode} ariaLabel="Hardware mode" reducedMotion={display.reduced} variant="underline" />
+        onChange={changeMode} ariaLabel="Hardware mode" reducedMotion={display.reduced} />
       <button ref={panel.trigger} id="nd-diag-trigger" type="button" className="nd-primary"
           data-eu-id="eu_L2_nd_diag_trigger" aria-haspopup="dialog" aria-expanded={panel.open}
           aria-controls="nd-dialog" onClick={panel.show}>[+] Diagnostics</button>
     </div></header>
     <main className="nd-stage" ref={display.stage} data-eu-id="eu_L1_nd_stage" data-layout={display.layout} data-mode={mode}
       aria-labelledby="nd-os-header">
-      <div className="nd-intro" data-eu-id="eu_L2_nd_intro"><div>
-        <p className="nd-kicker">{display.narrative('nd.narrative.node_subtitle')}</p>
-        <h1 id="nd-os-header">{display.narrative('nd.narrative.os_header')}</h1></div><Appearance display={display} /></div>
       <section className="nd-matrix" data-eu-id="eu_L2_nd_matrix" id="nd-matrix" tabIndex={-1} aria-label="Hardware telemetry">
-        <article className="nd-card" data-eu-id="eu_L3_nd_dot_chrono"><div className="nd-card-head"><h2>Dot chrono</h2><b>CLK</b></div>
+        <div className="nd-column">
+        <article className="nd-card" data-eu-id="eu_L3_nd_dot_chrono"><div className="nd-card-head"><h2>[01] Dot chrono</h2><b className="nd-badge">{mode.toUpperCase()}</b></div>
           <div className="nd-plot"><DotClock minute={profile.minute + elapsed} /></div>
-          <div className="nd-foot"><span>LOCAL SYNC</span><strong>{profile.freq} kHz</strong></div></article>
+          <div className="nd-foot"><span>SYNC: NTP-LOCAL</span><strong>{profile.freq} KHZ</strong></div></article>
         <article className="nd-card" data-eu-id="eu_L3_nd_glyph_ring" data-zones={zones.map(Number).join('')} data-pulse={pulse}>
-          <div className="nd-card-head"><h2>Glyph ring bus</h2><b>LED</b></div>
+          <div className="nd-card-head"><h2>[02] Glyph ring bus</h2><button type="button" className="nd-button" id="nd-pulse" onClick={testPulse}>{pulse ? 'PULSING' : 'PULSE'}</button></div>
           <div className="nd-glyph-body"><GlyphRing zones={zones} />
             <div className="nd-zone-controls" data-eu-id="eu_L4_nd_zones" role="group" aria-label="Glyph zones">
               {NOTHING_ZONES.map((label, i) => <button type="button" key={label} data-zone={i + 1} aria-label={'Z' + (i + 1) + ' ' + label}
                 title={label} aria-pressed={zones[i]} onClick={() => setZones((previous) => previous.map((on, n) => i === n ? !on : on))}>
-                <i /> Z{i + 1}</button>)}</div></div>
-          <div className="nd-foot"><span>{lit}/4 ACTIVE</span><button type="button" id="nd-pulse" onClick={testPulse}>{pulse ? 'PULSING' : 'PULSE'}</button></div>
-        </article>
-        <article className="nd-card" data-eu-id="eu_L3_nd_npu_wave"><div className="nd-card-head"><h2>NPU waveform</h2><b>NPU</b></div>
-          <div className="nd-plot"><Wave wave={profile.wave} /></div><div className="nd-foot"><span>LOAD {profile.load}%</span><strong>{profile.temp}°C</strong></div>
+                <span>Z{i + 1} · {label.toUpperCase()}</span><strong>{zones[i] ? 'ON' : 'OFF'}</strong></button>)}</div></div>
+        </article></div>
+        <div className="nd-column">
+        <article className="nd-card" data-eu-id="eu_L3_nd_npu_wave"><div className="nd-card-head"><h2>[03] NPU / CPU dot waveform</h2><strong>LOAD {profile.load}% · {profile.temp}°C</strong></div>
+          <div className="nd-plot"><Wave wave={profile.wave} /></div><div className="nd-foot"><span>PEAK SPIKE</span><span>WINDOW: {profile.wave.length} SAMPLES</span></div>
         </article>
         <article className="nd-card" data-eu-id="eu_L3_nd_spectrum" data-sample={sample}>
-          <div className="nd-card-head"><h2>Audio spectrum</h2><b>FFT</b></div><div className="nd-plot"><Spectrum bands={profile.spectrum} sample={sample} /></div>
-          <div className="nd-foot"><span>16 BANDS · {profile.threshold} dB</span>
-            <button type="button" id="nd-resample" onClick={() => setSample((n) => n + 1)}>RESAMPLE</button></div></article>
-        <article className="nd-card" data-eu-id="eu_L3_nd_step_ring"><div className="nd-card-head"><h2>Step ring</h2><b>PED</b></div>
+          <div className="nd-card-head"><h2>[04] Audio glyph spectrum</h2><b>[16 BANDS · LIVE]</b></div><div className="nd-plot"><Spectrum bands={profile.spectrum} sample={sample} /></div>
+          <div className="nd-foot"><span>THRESHOLD: {profile.threshold.toFixed(1)} DB</span>
+            <button type="button" id="nd-resample" onClick={() => setSample((n) => n + 1)}>RESAMPLE</button></div></article></div>
+        <div className="nd-column">
+        <article className="nd-card" data-eu-id="eu_L3_nd_step_ring"><div className="nd-card-head"><h2>[05] Step dot ring</h2><b>[GOAL 10K]</b></div>
           <div className="nd-steps-body"><StepRing steps={profile.steps} /><div><div className="nd-reel">
             <ExactGlyphReel euId="eu_L4_nd_step_count" value={profile.steps.toLocaleString('en-US')} label="Steps today"
-              fontSizePx={32} compact showControls={false} reducedMotion={display.reduced} /></div><span>STEPS TODAY</span></div></div>
-          <div className="nd-foot"><span>DAILY GOAL</span><strong>10,000</strong></div>
+              fontSizePx={28} compact showControls={false} reducedMotion={display.reduced} /></div><span>STEPS TODAY</span></div></div>
         </article>
-        <article className="nd-card" data-eu-id="eu_L3_nd_heat_matrix"><div className="nd-card-head"><h2>Packet heat matrix</h2><b>NET</b></div>
-          <div className="nd-plot"><HeatMatrix seed={profile.heatSeed} /></div>
-          <div className="nd-foot"><span>28 NODES</span><strong>5 LEVELS</strong></div></article>
+        <article className="nd-card" data-eu-id="eu_L3_nd_heat_matrix"><div className="nd-card-head"><h2>[06] Packet heat matrix</h2><b>28 NODES</b></div>
+          <div className="nd-plot"><HeatMatrix heat={profile.heat} /></div>
+          <div className="nd-foot"><span>PACKET ACTIVITY</span><span>5 LEVELS</span></div></article></div>
       </section>
 
       <section className="nd-bus" data-eu-id="eu_L2_nd_bus" aria-labelledby="nd-bus-title"><div className="nd-bus-head">
-        <h2 id="nd-bus-title">Widget bus</h2><div className="nd-bus-tools">
+        <div className="nd-bus-tools"><h2 id="nd-bus-title">[WIDGET BUS]</h2>
           <div className="nd-filters" data-eu-id="eu_L3_nd_bus_filters" role="group" aria-label="Widget category">
             {NOTHING_CATEGORIES.map((c) => <button type="button" key={c} data-category={c} aria-pressed={c === category}
               onClick={() => setCategory(c)}>{c}</button>)}</div>
-          <button type="button" className="nd-export" data-eu-id="eu_L3_nd_export" onClick={() => {
+        </div><button type="button" className="nd-export" data-eu-id="eu_L3_nd_export" onClick={() => {
             downloadCsv([['mode', 'category', 'widget', 'metric', 'status'], ...widgets.map((w) =>
               [mode, w.category, w.title, metric(w.id), armed.has(w.id) ? 'ARMED' : 'IDLE'])], mode, category);
             setReceipt('Exported ' + widgets.length + ' telemetry channels');
-          }}>↓ Export CSV</button></div></div>
+          }}>[↓] EXPORT TELEMETRY .CSV</button></div>
         <div className="nd-widgets" data-eu-id="eu_L3_nd_widgets" data-category={category}>
           {widgets.map((w) => <button type="button" key={w.id} data-widget={w.id} aria-pressed={armed.has(w.id)}
             onClick={() => setArmed((previous) => {
               const next = new Set(previous);
               if (next.has(w.id)) next.delete(w.id); else next.add(w.id);
               return next;
-            })}><span className="nd-widget-meta"><span>{w.category}</span><b>{armed.has(w.id) ? 'ARMED' : 'IDLE'}</b></span>
-              <strong>{w.title}</strong><span className="nd-widget-readout">{w.description} · {metric(w.id)}</span></button>)}</div>
+            })}><span className="nd-widget-meta"><span>[{w.category}]</span><b>{armed.has(w.id) ? 'ARMED' : 'IDLE'}</b></span>
+              <strong>{w.title} · {metric(w.id)}</strong><span className="nd-widget-readout">{w.description}</span></button>)}</div>
       </section>
+      <footer className="nd-footer"><Appearance display={display} /></footer>
     </main>
     <dialog ref={panel.dialog} id="nd-dialog" className="nd-dialog" data-eu-id="eu_L1_nd_dialog"
       data-state={panel.open ? 'open' : 'closed'} aria-labelledby="nd-dialog-title" aria-modal="true"

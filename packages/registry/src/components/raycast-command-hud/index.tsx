@@ -31,7 +31,8 @@ function useDisplay(props: RaycastCommandHudProps) {
   const [theme, setTheme] = useState<ThemeMode>(isThemeMode(props.theme) ? props.theme : 'dark');
   const [palette, setPalette] = useState<RaycastPalette>(isPalette(props.palette) ? props.palette : 'flame-obsidian');
   const [layout, setLayout] = useState<RaycastLayout>(isLayout(props.layout) ? props.layout : 'command');
-  const reduced = useReducedMotion(props.reducedMotion) || Boolean(props.lowGpu);
+  const prefersReduced = useReducedMotion();
+  const reduced = prefersReduced || Boolean(props.reducedMotion || props.lowGpu);
   const before = useRef<Map<string, DOMRect> | null>(null);
   const previousLayoutProp = useRef(props.layout);
 
@@ -62,7 +63,7 @@ function useDisplay(props: RaycastCommandHudProps) {
   }, [theme, palette, layout]);
   documentLayout(() => {
     const el = stage.current;
-    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 460, easingCssVar: '--ry-ease', reducedMotion: reduced });
+    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 200, easingCssVar: '--ry-ease', reducedMotion: reduced });
     before.current = null;
     return () => cancelFlipAnimations(el);
   }, [layout, reduced]);
@@ -76,7 +77,7 @@ function useDisplay(props: RaycastCommandHudProps) {
 
 function Appearance({ display }: { display: ReturnType<typeof useDisplay> }) {
   const nextTheme = display.theme === 'dark' ? 'light' : 'dark';
-  return <div className="ry-appearance" data-eu-id="eu_L3_ry_appearance" role="group" aria-label="Appearance">
+  return <div className="ry-appearance" data-eu-id="eu_L2_ry_appearance" role="group" aria-label="Appearance">
     <div className="ry-swatches" role="group" aria-label="Color palette">{paletteIds.map((id) =>
       <button type="button" key={id} data-palette-choice={id} title={RAYCAST_PALETTES[id].label}
         aria-label={RAYCAST_PALETTES[id].label} aria-pressed={display.palette === id} onClick={() => display.setPalette(id)}>
@@ -133,18 +134,19 @@ function downloadCsv(rows: readonly (readonly string[])[], category: RaycastCate
 }
 
 const paths = {
-  search: 'M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Zm-1.8 5 5.6 5.6',
-  clipboard: 'M8 6H5v15h14V6h-3M9 3h6v5H9zm-1 9h8m-8 4h6',
-  branch: 'M8 7v10m0-4c7 0 9-2 9-6M10 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 14a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm9-14a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
-  drop: 'M12 3s-6 7-6 12a6 6 0 0 0 12 0c0-5-6-12-6-12Zm-3 12c0 2 1 3 3 3',
-  pen: 'm4 20 4-1 12-12-3-3L5 16l-1 4Zm10-13 3 3',
   code: 'm8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16',
-  terminal: 'm4 7 5 5-5 5m8 0h7', flash: 'm13 2-8 12h6l-1 8 10-14h-7z',
-  export: 'M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4',
+  terminal: 'm4 7 5 5-5 5m8 0h7',
 } as const;
 function Icon({ name }: { name: keyof typeof paths }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
     strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
+}
+
+function Sparkles() {
+  return <svg className="ry-sparkles" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    {Array.from({ length: 48 }, (_, index) => <circle key={index} cx={(index * 197) % 1440} cy={(index * 89) % 900}
+      r={(index % 3) + .8} opacity={.11 + (index % 5) * .054} />)}
+  </svg>;
 }
 
 export function RaycastCommandHud(props: RaycastCommandHudProps = {}) {
@@ -162,11 +164,14 @@ export function RaycastCommandHud(props: RaycastCommandHudProps = {}) {
     [clip.title, clip.type, clip.source, clip.code].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const active = clips.find((clip) => clip.id === selected) ?? clips[0];
   const extensions = RAYCAST_EXTENSIONS.filter((extension) => category === 'All' || extension.category === category);
-  const chord = RAYCAST_CHORDS.find((item) => item.keys.length === keys.length && item.keys.every((key) => keys.includes(key)));
-
   function lightChord(index: number) {
     setPreset(index);
     setKeys(RAYCAST_CHORDS[index]!.keys);
+  }
+  function focusPalette() {
+    setView('clipboard');
+    lightChord(1);
+    input.current?.focus();
   }
   const chooseView = (next: RaycastView) => {
     setView(next);
@@ -204,46 +209,43 @@ export function RaycastCommandHud(props: RaycastCommandHudProps = {}) {
 
   return <div className="ry-workspace" data-eu-id={props.euId ?? 'eu_L0_ry_workspace'}
     data-reduced-motion={display.reduced} data-low-gpu={Boolean(props.lowGpu)}>
+    <Sparkles />
     <a href="#ry-query" className="ry-skip">Skip to command search</a>
-    <header className="ry-topbar" data-eu-id="eu_L1_ry_topbar"><div className="ry-rail">
-      <div className="ry-brand"><svg viewBox="0 0 30 30" aria-hidden="true" fill="currentColor">
-        <path d="m3 14 5-5 13 13-5 5zm6-8 4-4 15 15-4 4zM3 21l6 6H3zm17-17h7v7z" /></svg>Raycast</div>
+    <header className="ry-topbar" data-eu-id="eu_L1_ry_topbar">
+      <div className="ry-brand"><i aria-hidden="true" />Raycast</div>
       <SlidingSegmentedControl options={RAYCAST_VIEWS} value={view} onChange={chooseView} ariaLabel="Command view"
-        euId="eu_L2_ry_views" reducedMotion={display.reduced} variant="underline" />
-      <button ref={panel.trigger} id="ry-hotkey-trigger" type="button" className="ry-primary"
+        euId="eu_L2_ry_views" reducedMotion={display.reduced} />
+      <div className="ry-actions"><button type="button" className="ry-button" onClick={focusPalette}>Focus Cmd+K</button>
+        <button ref={panel.trigger} id="ry-hotkey-trigger" type="button" className="ry-button ry-primary"
           data-eu-id="eu_L2_ry_hotkey" aria-haspopup="dialog" aria-expanded={panel.open}
-          aria-controls="ry-dialog" onClick={panel.show}><span aria-hidden="true">⌘</span> Bind hotkey</button>
-    </div></header>
+          aria-controls="ry-dialog" onClick={panel.show}>Bind Hotkey</button></div>
+    </header>
     <main className="ry-stage" ref={display.stage} data-eu-id="eu_L1_ry_stage" data-layout={display.layout}
       data-view={view} aria-labelledby="ry-hero-title">
-      <div className="ry-intro" data-eu-id="eu_L2_ry_intro"><div><p className="ry-kicker">{display.narrative('ry.narrative.hero_kicker')}</p>
-        <h1 id="ry-hero-title">{display.narrative('ry.narrative.hero_title')}</h1></div><Appearance display={display} /></div>
+      <div className="ry-intro" data-eu-id="eu_L2_ry_intro"><p className="ry-kicker">{display.narrative('ry.narrative.hero_kicker')}</p>
+        <h1 id="ry-hero-title">{display.narrative('ry.narrative.hero_title')}</h1></div>
 
       <section className="ry-panel ry-palette" data-eu-id="eu_L2_ry_palette_hud" data-view-panel="clipboard"
-        data-current={view === 'clipboard'} aria-labelledby="ry-clips-title">
-        <div className="ry-panel-head"><div><p className="ry-eyebrow">COMMAND / K</p><h2 id="ry-clips-title">Clipboard history</h2></div>
-          <button type="button" className="ry-keyhint" aria-label="Focus command search" onClick={() => input.current?.focus()}>⌘ K</button></div>
-        <div className="ry-search" role="search" data-eu-id="eu_L3_ry_search"><Icon name="search" />
+        data-current={view === 'clipboard'} aria-label="Clipboard history">
+        <div className="ry-search" role="search" data-eu-id="eu_L3_ry_search">
+          <button type="button" className="ry-keyhint" aria-label="Focus command search" onClick={focusPalette}>⌘ K</button>
           <input ref={input} id="ry-query" type="search" autoComplete="off" aria-label="Search clipboard history"
-            aria-controls="ry-results" placeholder="Search commands, code, colors…" value={query}
+            aria-controls="ry-results" placeholder="Search Clipboard History, Color Tokens or Snippets…" value={query}
             onChange={(event) => setQuery(event.target.value)} onKeyDown={moveSelection} />
           <div className="ry-count"><div className="ry-reel"><ExactGlyphReel euId="eu_L4_ry_match_count" compact showControls={false}
-            label="Matching records" value={String(clips.length)} fontSizePx={24} reducedMotion={display.reduced} /></div><span>matches</span></div>
+            label="Matching records" value={String(clips.length)} fontSizePx={24} reducedMotion={display.reduced} /></div><span>items</span></div>
         </div>
         <div className="ry-command-columns">
           <div id="ry-results" className="ry-results" data-eu-id="eu_L3_ry_results" role="group" aria-label="Matching records">
             {clips.map((clip) => <button key={clip.id} type="button" data-clip={clip.id}
               aria-pressed={active?.id === clip.id} onClick={() => setSelected(clip.id)}>
-              {'swatch' in clip ? <i className="ry-chip" style={{ background: clip.swatch }} /> :
-                <i className="ry-clip-icon"><Icon name={clip.type === 'Shell' ? 'terminal' : 'code'} /></i>}
-              <span><strong>{clip.title}</strong><small>{clip.type} · {clip.time}</small></span></button>)}
+              <strong>{clip.title}</strong><span>{clip.type}</span></button>)}
             {!clips.length && <p className="ry-empty" role="status">No matching records</p>}
           </div>
           <div className="ry-preview" data-eu-id="eu_L3_ry_preview" data-selection={active?.id ?? 'none'} aria-label="Selected record">
-            {active ? <>{'swatch' in active ? <div className="ry-sample" style={{ backgroundColor: active.swatch }}>
-              <div className="ry-proof-marks" aria-hidden="true" /></div> :
+            {active ? <>{'swatch' in active ? <div className="ry-sample" style={{ backgroundColor: active.swatch }} /> :
               <div className="ry-code-sample" aria-hidden="true"><Icon name={active.type === 'Shell' ? 'terminal' : 'code'} /></div>}
-              <span className="ry-eyebrow">{active.source}</span><code>{active.code}</code></> :
+              <code>{active.code}</code><span className="ry-meta">Copied {active.time} ago · {active.source}</span></> :
               <p className="ry-empty">Select a record to preview</p>}
           </div>
         </div>
@@ -251,34 +253,33 @@ export function RaycastCommandHud(props: RaycastCommandHudProps = {}) {
 
       <section className="ry-panel ry-keyboard" data-eu-id="eu_L2_ry_keyboard" data-view-panel="keyboard"
         data-current={view === 'keyboard'} aria-labelledby="ry-keyboard-title">
-        <div className="ry-panel-head" data-eu-id="eu_L3_ry_chord_controls"><div><p className="ry-eyebrow">HARDWARE / 18 KEYS</p>
-          <h2 id="ry-keyboard-title">Hotkey lighting</h2></div><button type="button" className="ry-button" id="ry-flash"
-            onClick={() => lightChord((preset + 1) % RAYCAST_CHORDS.length)}><Icon name="flash" /> Flash Chord</button></div>
+        <div className="ry-panel-head" data-eu-id="eu_L3_ry_chord_controls"><div>
+          <h2 id="ry-keyboard-title">Hotkey Lighting Matrix</h2>
+          <p className="ry-key-status" aria-live="polite">Active Chord: {keys.join(' + ') || 'None'}</p>
+        </div><button type="button" className="ry-button" id="ry-flash"
+            onClick={() => lightChord((preset + 1) % RAYCAST_CHORDS.length)}>Flash Chord</button></div>
         <div className="ry-keybed" data-eu-id="eu_L3_ry_keycap_matrix" data-chord={keys.join('+')} role="group" aria-label="Backlit key matrix">
           {RAYCAST_KEYS.map((key) => <button type="button" key={key} data-key={key} aria-label={key} aria-pressed={keys.includes(key)}
             onClick={() => setKeys((lit) => lit.includes(key) ? lit.filter((item) => item !== key) : [...lit, key])}>
-            {key === 'Cmd' ? '⌘' : key === 'Opt' ? '⌥' : key === 'Shift' ? '⇧' : key}</button>)}
+            {key}</button>)}
         </div>
-        <div className="ry-key-status" aria-live="polite"><span>ACTIVE CHORD</span>
-          <strong>{chord?.label ?? (keys.join(' + ') || 'None')}</strong></div>
       </section>
 
       <section className="ry-panel ry-extensions" data-eu-id="eu_L2_ry_extensions" data-view-panel="extensions"
         data-current={view === 'extensions'} aria-labelledby="ry-extensions-title">
-        <div className="ry-directory-head"><div><p className="ry-eyebrow">EXTENSION LIBRARY</p><h2 id="ry-extensions-title">Extension commands</h2></div>
-          <div className="ry-directory-tools" data-eu-id="eu_L3_ry_extension_filters" role="group" aria-label="Extension categories">
-            <div className="ry-filters">{RAYCAST_CATEGORIES.map((c) => <button type="button" key={c} data-category={c}
+        <div className="ry-directory-tools" data-eu-id="eu_L3_ry_extension_filters" role="group" aria-label="Extension categories">
+            <div className="ry-filters"><h2 id="ry-extensions-title">Extension Commands</h2>
+              {RAYCAST_CATEGORIES.map((c) => <button type="button" key={c} data-category={c}
               aria-pressed={c === category} onClick={() => setCategory(c)}>{c}</button>)}</div>
             <button type="button" className="ry-button" onClick={() => {
               downloadCsv([['name', 'category', 'hotkey', 'command'], ...extensions.map((e) => [e.name, e.category, e.chord, e.action])], category);
               setReceipt('Exported ' + extensions.length + ' shortcuts');
-            }}><Icon name="export" /> Export CSV</button>
-          </div></div>
+            }}>Export Shortcuts CSV</button>
+        </div>
         <ul className="ry-cards" data-eu-id="eu_L3_ry_extension_cards" data-category={category}>{extensions.map((ext) =>
-          <li key={ext.name}><div className="ry-ext-meta"><i><Icon name={ext.icon} /></i>
-            <kbd aria-label={ext.chord}>{ext.chord.replace('Cmd', '⌘').replace('Opt', '⌥').replace('Shift', '⇧').replaceAll(' + ', ' ')}</kbd></div>
-            <h3>{ext.name}</h3><p>{ext.action}</p></li>)}</ul>
+          <li key={ext.name}><span>{ext.category}</span><h3>{ext.name}</h3><p>{ext.action}</p><kbd>{ext.chord}</kbd></li>)}</ul>
       </section>
+      <footer className="ry-footer"><Appearance display={display} /></footer>
     </main>
     <dialog ref={panel.dialog} id="ry-dialog" className="ry-dialog" data-eu-id="eu_L1_ry_dialog"
       data-state={panel.open ? 'open' : 'closed'} aria-labelledby="ry-dialog-title" aria-modal="true"

@@ -1,13 +1,13 @@
 export const WEEKSYNC_NARRATIVE = {
-  workspace_title: 'WeekSync Studio',
-  week_summary: 'Week 48 · 23–29 November',
+  workspace_title: 'A paper-calm workspace for weekly team clarity.',
+  week_summary: 'Drag-free clarity for distributed studios. Click + to schedule blocks or × to clear, while capacity totals balance in real time.',
 } as const;
 
 export const WEEKSYNC_ROUTES = [
-  { id: 'weeks', label: 'Weeks', path: 'M3 5h18v15H3z M3 10h18 M9 10v10m6-10v10M7 3v4m10-4v4' },
-  { id: 'days', label: 'Days', path: 'M4 5h16v16H4z M4 10h16m-12 4h5M8 3v4m8-4v4' },
-  { id: 'team', label: 'Team', path: 'M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8Zm-6 8a6 6 0 0 1 12 0m1-16a4 4 0 0 1 0 8m2 2a6 6 0 0 1 5 6' },
-  { id: 'notes', label: 'Notes', path: 'M5 3h14v18H5z M8 7h8m-8 5h8m-8 5h5' },
+  { id: 'weeks', label: 'Weeks', tag: 'WK' },
+  { id: 'days', label: 'Days', tag: 'DY' },
+  { id: 'team', label: 'Team', tag: 'TM' },
+  { id: 'notes', label: 'Notes', tag: 'NT' },
 ] as const;
 export type Route = typeof WEEKSYNC_ROUTES[number]['id'];
 
@@ -16,9 +16,9 @@ export type Project = typeof WEEKSYNC_PROJECTS[number];
 export const WEEKSYNC_DAYS = ['Mon 23', 'Tue 24', 'Wed 25', 'Thu 26', 'Fri 27'] as const;
 export const WEEKLY_LIMIT = 40;
 export const WEEKSYNC_MEMBERS = [
-  { id: 'mia', name: 'Mia Chen', role: 'Design lead', initials: 'MC' },
-  { id: 'leo', name: 'Leo Novak', role: 'Systems engineer', initials: 'LN' },
-  { id: 'sofia', name: 'Sofia Reyes', role: 'Product director', initials: 'SR' },
+  { id: 'mia', name: 'Mia Chen', role: 'Design Lead' },
+  { id: 'leo', name: 'Leo Novak', role: 'Systems Eng' },
+  { id: 'sofia', name: 'Sofia Reyes', role: 'Product Dir' },
 ] as const;
 export type MemberId = typeof WEEKSYNC_MEMBERS[number]['id'];
 

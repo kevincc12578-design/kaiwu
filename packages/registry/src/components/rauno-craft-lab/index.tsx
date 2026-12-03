@@ -31,7 +31,8 @@ function useDisplay(props: RaunoCraftLabProps) {
   const [theme, setTheme] = useState<ThemeMode>(isThemeMode(props.theme) ? props.theme : 'dark');
   const [palette, setPalette] = useState<RaunoPalette>(isPalette(props.palette) ? props.palette : 'amber-craft');
   const [layout, setLayout] = useState<RaunoLayout>(isLayout(props.layout) ? props.layout : 'lab');
-  const reduced = useReducedMotion(props.reducedMotion) || Boolean(props.lowGpu);
+  const prefersReduced = useReducedMotion();
+  const reduced = prefersReduced || Boolean(props.reducedMotion || props.lowGpu);
   const before = useRef<Map<string, DOMRect> | null>(null);
   const previousLayoutProp = useRef(props.layout);
 
@@ -62,7 +63,7 @@ function useDisplay(props: RaunoCraftLabProps) {
   }, [theme, palette, layout]);
   documentLayout(() => {
     const el = stage.current;
-    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 460, easingCssVar: '--rn-ease', reducedMotion: reduced });
+    if (el && before.current) playFlipFromRects(el, before.current, { durationMs: 200, easingCssVar: '--rn-ease', reducedMotion: reduced });
     before.current = null;
     return () => cancelFlipAnimations(el);
   }, [layout, reduced]);
@@ -76,7 +77,7 @@ function useDisplay(props: RaunoCraftLabProps) {
 
 function Appearance({ display }: { display: ReturnType<typeof useDisplay> }) {
   const nextTheme = display.theme === 'dark' ? 'light' : 'dark';
-  return <div className="rn-appearance" data-eu-id="eu_L3_rn_appearance" role="group" aria-label="Appearance">
+  return <div className="rn-appearance" data-eu-id="eu_L2_rn_appearance" role="group" aria-label="Appearance">
     <div className="rn-swatches" role="group" aria-label="Color palette">{paletteIds.map((id) =>
       <button type="button" key={id} data-palette-choice={id} title={RAUNO_PALETTES[id].label}
         aria-label={RAUNO_PALETTES[id].label} aria-pressed={display.palette === id} onClick={() => display.setPalette(id)}>
@@ -120,56 +121,62 @@ function trapTab(event: React.KeyboardEvent<HTMLDialogElement>) {
   }
 }
 
-function polar(degrees: number, radius: number) {
-  const angle = (degrees - 90) * Math.PI / 180;
-  return { x: 100 + Math.cos(angle) * radius, y: 100 + Math.sin(angle) * radius };
-}
-function wedge(index: number) {
-  const start = index * 45 - 21, end = index * 45 + 21;
-  const a = polar(start, 88), b = polar(end, 88), c = polar(end, 45), d = polar(start, 45);
-  return `M${a.x} ${a.y} A88 88 0 0 1 ${b.x} ${b.y} L${c.x} ${c.y} A45 45 0 0 0 ${d.x} ${d.y} Z`;
-}
 function RadialMenu({ expanded, toggle, announce }: { expanded: boolean; toggle(): void; announce(text: string): void }) {
   const [active, setActive] = useState(0);
   const [pointed, setPointed] = useState<number | null>(null);
+  const [beam, setBeam] = useState(-90);
   const current = pointed ?? active;
-  function commit(index: number) {
-    setActive(index); setPointed(index); announce('Activated ' + RAUNO_SECTORS[index]!.label);
+  const sectorAngle = 360 / RAUNO_SECTORS.length;
+
+  function point(index: number) {
+    const target = index * sectorAngle - 90;
+    setBeam((previous) => target + 360 * Math.round((previous - target) / 360));
+    setPointed(index);
   }
-  function track(event: React.PointerEvent<SVGSVGElement>) {
+  function clearPreview() {
+    setPointed(null);
+    const target = active * sectorAngle - 90;
+    setBeam((previous) => target + 360 * Math.round((previous - target) / 360));
+  }
+  function commit(index: number) {
+    setActive(index);
+    point(index);
+    announce('Activated ' + RAUNO_SECTORS[index]);
+  }
+  function track(event: React.PointerEvent<HTMLDivElement>) {
     if (!expanded) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const dx = event.clientX - rect.left - rect.width / 2, dy = event.clientY - rect.top - rect.height / 2;
-    const distance = Math.hypot(dx, dy) / (rect.width / 2);
-    if (distance < .43 || distance > .94) { setPointed(null); return; }
+    if (Math.hypot(dx, dy) < 28) { clearPreview(); return; }
     const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360;
-    setPointed(Math.round(angle / 45) % 8);
+    point(Math.round(angle / sectorAngle) % RAUNO_SECTORS.length);
   }
-  return <div className="rn-radial-body" data-eu-id="eu_L3_rn_radial_menu" role="group" aria-label="Polar action menu"
-    data-sector={RAUNO_SECTORS[active]!.label} data-pointed={RAUNO_SECTORS[current]!.label} data-expanded={expanded}>
-    <div className="rn-dial"><svg viewBox="0 0 200 200" onPointerMove={track} onPointerLeave={() => setPointed(null)}>
-      <circle cx="100" cy="100" r="97" fill="none" stroke="var(--rn-line)" strokeDasharray="1 5" />
-      <g className="rn-wedges">{RAUNO_SECTORS.map((item, i) => {
-        const center = polar(i * 45, 68);
-        return <g key={item.label} data-sector-index={i} role="button" aria-label={item.label} tabIndex={expanded ? 0 : -1}
-          aria-pressed={active === i} data-pointed={current === i} onFocus={() => setPointed(i)} onBlur={() => setPointed(null)}
-          onClick={() => commit(i)} onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); commit(i); }
-            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-              event.preventDefault();
-              const next = (i + (event.key === 'ArrowRight' ? 1 : -1) + 8) % 8;
-              event.currentTarget.parentElement?.querySelector<SVGElement>('[data-sector-index="' + next + '"]')?.focus();
-            }
-          }}><title>{item.label}</title><path className="rn-wedge" d={wedge(i)} />
-          <g transform={`translate(${center.x - 9},${center.y - 9}) scale(.75)`}>
-            <path className="rn-action-glyph" d={item.path} fill="none" stroke="currentColor" strokeWidth="1.8"
-              strokeLinecap="round" strokeLinejoin="round" /></g></g>;
-      })}</g>
-    </svg><button type="button" className="rn-hub" aria-label={expanded ? 'Close radial menu' : 'Open radial menu'}
-      aria-expanded={expanded} onClick={toggle}>{expanded ? '−' : '+'}</button></div>
-    <div className="rn-dial-readout"><span className="rn-eyebrow">POLAR ANGLE</span><strong>{String(current * 45).padStart(3, '0')}°</strong>
-      <span>{RAUNO_SECTORS[current]!.label}</span><small>Active · {RAUNO_SECTORS[active]!.label}</small></div>
-  </div>;
+  return <>
+    <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 01</p><h2>Polar Radial Menu</h2></div>
+      <div className="rn-actions"><span className="rn-readout">Sector: {RAUNO_SECTORS[current]} / {current * sectorAngle}deg</span>
+        <button type="button" className="rn-button rn-accent-button" aria-expanded={expanded}
+          onClick={toggle}>{expanded ? 'Close Dial' : 'Open Dial'}</button></div></div>
+    <div className="rn-radial-body" data-eu-id="eu_L3_rn_radial_menu" role="group" aria-label="Polar action menu"
+      data-sector={RAUNO_SECTORS[active]} data-pointed={RAUNO_SECTORS[current]} data-expanded={expanded}
+      onPointerMove={track} onPointerLeave={clearPreview}>
+      <div className="rn-ring rn-ring-outer" aria-hidden="true" />
+      <div className="rn-ring rn-ring-inner" aria-hidden="true" />
+      <div className="rn-beam" aria-hidden="true" style={{ transform: `rotate(${beam}deg)` }} />
+      <div className="rn-sectors" inert={!expanded}>{RAUNO_SECTORS.map((label, index) =>
+        <button type="button" key={label} data-sector-index={index} data-pointed={current === index}
+          aria-pressed={active === index} style={{ '--rn-dial-angle': `${index * sectorAngle - 90}deg` } as React.CSSProperties}
+          onFocus={() => point(index)} onBlur={clearPreview} onClick={() => commit(index)} onKeyDown={(event) => {
+            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            event.preventDefault();
+            const count = RAUNO_SECTORS.length;
+            const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + count) % count;
+            event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-sector-index="${next}"]`)?.focus();
+          }}>{label}</button>)}</div>
+      <button type="button" className="rn-hub" aria-label={expanded ? 'Close radial menu' : 'Open radial menu'}
+        aria-expanded={expanded} onClick={toggle}><span>HOLD / CLICK</span><strong>{RAUNO_SECTORS[current]}</strong></button>
+    </div>
+    <p className="rn-card-foot">Move pointer or click center hub to sweep across 8 polar actions with spring overshoot damping.</p>
+  </>;
 }
 
 const startMinute = 780, endMinute = 1020;
@@ -177,8 +184,8 @@ function snap(minute: number, step: RaunoStep) {
   return Math.max(startMinute, Math.min(endMinute, Math.round(minute / step) * step));
 }
 
-function PrecisionRuler({ minute, step, update }: {
-  minute: number; step: RaunoStep; update(minute: number, step: RaunoStep): void;
+function PrecisionRuler({ minute, step, update, slow, reduced }: {
+  minute: number; step: RaunoStep; update(minute: number, step: RaunoStep): void; slow: boolean; reduced: boolean;
 }) {
   const drag = useRef<{ id: number; y: number; step: RaunoStep } | null>(null);
   const ratio = (minute - startMinute) / (endMinute - startMinute);
@@ -190,44 +197,30 @@ function PrecisionRuler({ minute, step, update }: {
     const gear = delta >= 36 ? 1 : delta <= -24 ? 15 : delta >= 16 && origin.step === 15 ? 5 : origin.step;
     update(startMinute + (event.clientX - bounds.left) / bounds.width * (endMinute - startMinute), gear);
   }
-  const ticks = Array.from({ length: (endMinute - startMinute) / step + 1 }, (_, i) => startMinute + i * step);
+  const tickCount = step === 1 ? 49 : step === 5 ? 33 : 17;
+  const nearest = Math.round(ratio * (tickCount - 1));
   return <div className="rn-ruler" data-eu-id="eu_L3_rn_precision_ruler" data-step={step} data-minute={minute}
     role="group" aria-label="Precision timeline">
-    <div className="rn-timeline-label"><strong>{raunoTime(minute)}</strong><span>{step}m snap</span></div>
+    <div className="rn-ruler-header"><span>DRAG HORIZONTALLY · PULL DOWN FOR 1M PRECISION</span>
+      <strong>{step === 1 ? 'High Precision' : step === 5 ? 'Normal' : 'Coarse'} ({step}m)</strong></div>
     <div className="rn-track" onPointerDown={(event) => {
       if (event.button !== 0) return;
       drag.current = { id: event.pointerId, y: event.clientY, step };
       event.currentTarget.setPointerCapture(event.pointerId); scrub(event);
     }} onPointerMove={scrub} onLostPointerCapture={() => { drag.current = null; }}>
-      <svg viewBox="0 0 480 66" preserveAspectRatio="none" aria-hidden="true">
-        {ticks.map((tick) => {
-          const x = (tick - startMinute) * 2;
-          const proximity = Math.max(0, 13 - Math.abs(minute - tick));
-          const h = (tick % 60 === 0 ? 43 : tick % 15 === 0 ? 29 : 14) + proximity;
-          return <path key={tick} d={'M' + x + ' 65v-' + h} stroke={Math.abs(tick - minute) < 12 ? 'var(--rn-signal)' : 'var(--rn-muted)'}
-            vectorEffect="non-scaling-stroke" />;
-        })}</svg><i className="rn-needle" style={{ left: ratio * 100 + '%' }} />
+      <div className="rn-ticks" aria-hidden="true">{Array.from({ length: tickCount }, (_, index) => {
+        const distance = Math.abs(index - nearest);
+        const major = index % 4 === 0;
+        const height = (major ? 58 : 28) + Math.max(0, 24 - distance * 7);
+        return <i key={index} data-major={major} data-near={distance <= 1} style={{ height }} />;
+      })}</div>
+      <div className="rn-needle" style={{ left: ratio * 100 + '%' }}>
+        <div className="rn-thumb"><div className="rn-reel"><ExactGlyphReel compact tabularMono showControls={false}
+          euId="eu_L4_rn_clock" label="Cursor time" value={raunoTime(minute)} fontSizePx={26}
+          durationMs={slow ? 880 : 220} reducedMotion={reduced} /></div></div>
+      </div>
     </div>
-    <div className="rn-time-axis">{['13:00', '14:00', '15:00', '16:00', '17:00'].map((time) => <span key={time}>{time}</span>)}</div>
-    <input type="range" aria-label="Timeline position" aria-valuetext={raunoTime(minute)} min={startMinute} max={endMinute}
-      step={step} value={minute} onChange={(event) => update(Number(event.target.value), step)} />
   </div>;
-}
-
-function Specimen({ id }: { id: typeof RAUNO_CARDS[number]['id'] }) {
-  return <svg className="rn-specimen" viewBox="0 0 168 48" fill="none" stroke="currentColor" aria-hidden="true">
-    {id === 'combobox' && <><rect x="35" y="7" width="98" height="16" rx="4" /><path d="M44 15h33m40-2 3 3 3-3M42 29h83m-83 6h62m-62 6h39" /></>}
-    {id === 'wheel' && <>{Array.from({ length: 17 }, (_, i) => {
-      const h = 6 + 24 * Math.cos((i - 8) * Math.PI / 20);
-      return <path key={i} d={'M' + (20 + i * 8) + ' ' + (23 - h / 2) + 'v' + h} strokeWidth={i === 8 ? 3 : 1}
-        stroke={i === 8 ? 'var(--rn-signal)' : 'currentColor'} />;
-    })}</>}
-    {id === 'curve' && <><path d="M18 38h132M34 37V8m100 30V8" strokeDasharray="2 4" />
-      <path d="M21 37C77 38 67 8 146 8" stroke="var(--rn-signal)" strokeWidth="2" /><circle cx="82" cy="21" r="4" fill="var(--rn-panel)" /></>}
-    {id === 'fraction' && <><path d="M18 24h132" /><path d="M18 24h76" stroke="var(--rn-signal)" strokeWidth="3" />
-      {[24, 44, 64, 84, 104, 124, 144].map((x) => <path key={x} d={'M' + x + ' 32v4'} />)}
-      <rect x="92" y="12" width="7" height="24" rx="3" fill="var(--rn-signal)" stroke="var(--rn-panel)" /></>}
-  </svg>;
 }
 
 export function RaunoCraftLab(props: RaunoCraftLabProps = {}) {
@@ -247,11 +240,6 @@ export function RaunoCraftLab(props: RaunoCraftLabProps = {}) {
     html.dataset.rnSlow = String(slow);
     return () => { delete html.dataset.rnSlow; };
   }, [slow, display.stage]);
-  documentLayout(() => {
-    for (const animation of display.stage.current?.getAnimations({ subtree: true }) ?? []) {
-      if (animation.effect?.getTiming().duration === 460) animation.playbackRate = slow ? .25 : 1;
-    }
-  }, [slow, display.layout, display.stage]);
 
   function adjust(value: number, gear: RaunoStep) {
     setStep(gear); setMinute(snap(value, gear));
@@ -265,53 +253,56 @@ export function RaunoCraftLab(props: RaunoCraftLabProps = {}) {
   return <div className="rn-workspace" data-eu-id={props.euId ?? 'eu_L0_rn_workspace'} data-reduced-motion={display.reduced}
     data-low-gpu={Boolean(props.lowGpu)}>
     <a className="rn-skip" href="#rn-stage">Skip to prototypes</a>
-    <header className="rn-topbar" data-eu-id="eu_L1_rn_topbar"><div className="rn-rail">
-      <div className="rn-brand"><svg viewBox="0 0 28 26" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
-        <path d="m3 20 10-16m-2 18L21 6m-3 16 7-11" /></svg>Craft</div>
+    <header className="rn-topbar" data-eu-id="eu_L1_rn_topbar">
+      <div className="rn-brand"><i aria-hidden="true" /><div><strong>CRAFT</strong>
+        <span>rauno.me/craft · Motion Experiments</span></div></div>
       <SlidingSegmentedControl euId="eu_L2_rn_modes" options={RAUNO_MODES} value={mode} onChange={chooseMode}
-        ariaLabel="Prototype mode" reducedMotion={display.reduced} variant="underline" />
+        ariaLabel="Prototype mode" reducedMotion={display.reduced} />
       <div className="rn-actions"><button type="button" className="rn-slow" id="rn-slow-toggle" data-eu-id="eu_L2_rn_slow"
-        aria-label={'Slow motion · ' + speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
-        <i aria-hidden="true" />{speed}</button><button ref={panel.trigger} id="rn-curves-trigger" type="button" className="rn-primary"
+        aria-label={'Toggle Slow Motion · ' + speed} aria-pressed={slow} onClick={() => setSlow(!slow)}>
+        <i aria-hidden="true" /><span>Toggle Slow Motion</span><code>{speed}</code></button>
+        <button ref={panel.trigger} id="rn-curves-trigger" type="button" className="rn-button"
           data-eu-id="eu_L2_rn_curves" aria-haspopup="dialog" aria-expanded={panel.open}
-          aria-controls="rn-dialog" onClick={panel.show}>Curves <span aria-hidden="true">↗</span></button></div>
-    </div></header>
+          aria-controls="rn-dialog" title="Spring Physics" onClick={panel.show}>Curves</button></div>
+    </header>
     <main ref={display.stage} className="rn-stage" id="rn-stage" tabIndex={-1} data-eu-id="eu_L1_rn_stage" data-mode={mode}
       data-speed={speed} data-layout={display.layout} aria-labelledby="rn-hero-title">
       <div className="rn-intro" data-eu-id="eu_L2_rn_intro"><div className="rn-title-group">
         <p className="rn-kicker">{display.narrative('rn.narrative.hero_eyebrow')}</p>
-        <h1 id="rn-hero-title">{display.narrative('rn.narrative.hero_title')}</h1></div><Appearance display={display} />
+        <h1 id="rn-hero-title">{display.narrative('rn.narrative.hero_title')}</h1></div>
         <div className="rn-telemetry" data-eu-id="eu_L3_rn_telemetry" role="group" aria-label="Motion telemetry">
-          <div><span>TIMESCALE</span><strong>{speed} <small>/ {slow ? 1120 : 280}ms</small></strong></div>
-          <div><span>PRECISION TIER</span><strong>{step} min <small>/ step</small></strong></div>
-          <div className="rn-clock"><span>CURSOR TIME</span><div className="rn-reel"><ExactGlyphReel compact showControls={false}
-            euId="eu_L4_rn_clock" label="Cursor time" value={raunoTime(minute)} fontSizePx={26}
-            durationMs={slow ? 880 : 220} reducedMotion={display.reduced} /></div></div>
+          <div><span>TIMESCALE</span><strong>{slow ? speed : '1.00x'} ({slow ? 1120 : 280}ms)</strong></div>
+          <div><span>PRECISION TIER</span><strong>{step} min / step</strong></div>
         </div>
       </div>
       <section className="rn-panel rn-radial" data-eu-id="eu_L2_rn_radial_bench" data-prototype="radial" data-current={mode === 'radial'}>
-        <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 01</p><h2>Polar radial menu</h2></div>
-          <button type="button" className="rn-button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Close dial' : 'Open dial'}</button></div>
         <RadialMenu expanded={expanded} toggle={() => setExpanded(!expanded)} announce={setReceipt} />
       </section>
       <section className="rn-panel rn-precision" data-eu-id="eu_L2_rn_precision_bench" data-prototype="precision" data-current={mode === 'precision'}>
-        <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 02</p><h2>Adaptive precision</h2></div></div>
-        <PrecisionRuler minute={minute} step={step} update={adjust} />
-        <div className="rn-tier-row" data-eu-id="eu_L3_rn_tier_controls"><p>Pull down for 1m precision</p>
-          <div className="rn-filters" role="group" aria-label="Precision tier">{RAUNO_TIERS.map((tier) =>
-            <button key={tier.step} type="button" data-tier={tier.step} title={tier.label} aria-pressed={tier.step === step}
-              onClick={() => adjust(minute, tier.step)}>{tier.step}m</button>)}</div></div>
+        <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 02</p><h2>Adaptive Precision Scrubber</h2></div>
+          <span className="rn-readout">{raunoTime(minute)} · {step}m snap</span></div>
+        <div className="rn-precision-face">
+          <PrecisionRuler minute={minute} step={step} update={adjust} slow={slow} reduced={display.reduced} />
+          <div className="rn-tiers" data-eu-id="eu_L3_rn_tier_controls" role="group" aria-label="Precision tier">
+            {RAUNO_TIERS.map((tier) => <button key={tier.step} type="button" data-tier={tier.step} aria-pressed={tier.step === step}
+              onClick={() => adjust(minute, tier.step)}>{tier.step}m {tier.label}</button>)}</div>
+        </div>
+        <label className="rn-range">Timeline Scrubbing Position
+          <input type="range" aria-label="Timeline position" aria-valuetext={raunoTime(minute)} min={startMinute} max={endMinute}
+            step={step} value={minute} onChange={(event) => adjust(Number(event.target.value), step)} /></label>
       </section>
-      <section className="rn-flashlight" data-eu-id="eu_L2_rn_flashlight_deck" data-prototype="flashlight" data-current={mode === 'flashlight'}>
-        <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 03</p><h2>Proximity spotlight</h2></div>
+      <section className="rn-panel rn-flashlight" data-eu-id="eu_L2_rn_flashlight_deck" data-prototype="flashlight" data-current={mode === 'flashlight'}>
+        <div className="rn-panel-head"><div><p className="rn-eyebrow">PROTOTYPE 03 · FLASHLIGHT TABS</p><h2>Proximity Spotlight Array</h2></div>
           <div className="rn-filters" data-eu-id="eu_L3_rn_category_filters" role="group" aria-label="Spotlight category">
             {RAUNO_CATEGORIES.map((c) => <button type="button" key={c} data-category={c} aria-pressed={c === category}
-              onClick={() => setCategory(c)}>{c}</button>)}</div></div>
+              onClick={() => setCategory(c)}>{c === 'All' ? 'All Cards' : c}</button>)}</div></div>
         <div className="rn-cards" data-eu-id="eu_L3_rn_spotlight_cards" data-category={category} {...sheen}>
           {RAUNO_CARDS.filter((card) => category === 'All' || category === card.category).map((card) =>
-            <article key={card.id} data-specimen={card.id}><Specimen id={card.id} /><h3>{card.title}</h3><p>{card.detail}</p></article>)}
+            <article key={card.id} data-specimen={card.id}><div className="rn-card-meta"><span>{card.number}</span><code>{card.type}</code></div>
+              <h3>{card.title}</h3><p>{card.detail}</p></article>)}
         </div>
       </section>
+      <footer className="rn-footer"><Appearance display={display} /></footer>
     </main>
     <dialog ref={panel.dialog} id="rn-dialog" className="rn-dialog" data-eu-id="eu_L1_rn_dialog"
       data-state={panel.open ? 'open' : 'closed'} aria-labelledby="rn-dialog-title" aria-modal="true"

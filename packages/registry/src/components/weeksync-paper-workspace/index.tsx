@@ -29,6 +29,7 @@ function readChoice<T extends string>(choices: readonly T[], value: unknown): T 
 
 function useWorkspace(props: WeeksyncPaperWorkspaceProps) {
   const stage = useRef<HTMLElement>(null);
+  const board = useRef<HTMLDivElement>(null);
   const firstRects = useRef<Map<string, DOMRect> | null>(null);
   const previous = useRef(props);
   const reducedMotion = useReducedMotion(props.reducedMotion || undefined);
@@ -46,7 +47,7 @@ function useWorkspace(props: WeeksyncPaperWorkspaceProps) {
 
   function changeLayout(next: typeof layout) {
     if (next === layout) return;
-    const element = stage.current;
+    const element = board.current;
     cancelFlipAnimations(element);
     firstRects.current = element && !reducedMotion ? captureChildRects(element) : null;
     setLayout(next);
@@ -63,16 +64,16 @@ function useWorkspace(props: WeeksyncPaperWorkspaceProps) {
   }, [props.theme, props.palette, props.layout]);
 
   useBrowserLayout(() => {
-    const element = stage.current;
-    applyDocumentThemeState(element?.ownerDocument, { theme, palette, layout });
+    const element = board.current;
+    applyDocumentThemeState(stage.current?.ownerDocument, { theme, palette, layout });
     const before = firstRects.current;
     firstRects.current = null;
     if (reducedMotion) cancelFlipAnimations(element);
-    else if (element && before) playFlipFromRects(element, before, { durationMs: 460, easingCssVar: '--ws-ease', reducedMotion });
+    else if (element && before) playFlipFromRects(element, before, { durationMs: 200, easingCssVar: '--ws-ease', reducedMotion });
   }, [theme, palette, layout, reducedMotion]);
 
   useEffect(() => {
-    const element = stage.current;
+    const element = board.current;
     return () => cancelFlipAnimations(element);
   }, []);
 
@@ -80,7 +81,7 @@ function useWorkspace(props: WeeksyncPaperWorkspaceProps) {
     const value = props.semanticContent?.narrativeAtoms['ws.narrative.' + key];
     return typeof value === 'string' && value.trim() ? value : WEEKSYNC_NARRATIVE[key];
   }
-  return { stage, theme, setTheme, palette, setPalette, layout, changeLayout, reducedMotion, narrative };
+  return { stage, board, theme, setTheme, palette, setPalette, layout, changeLayout, reducedMotion, narrative };
 }
 
 function Glyph({ path }: { path: string }) {
@@ -88,15 +89,16 @@ function Glyph({ path }: { path: string }) {
     strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
 }
 
-function Rail({ route, navigate, reducedMotion, lowGpu }: {
-  route: Route; navigate: (route: Route) => void; reducedMotion: boolean; lowGpu?: boolean;
+function Rail({ route, navigate, reducedMotion, lowGpu, hours }: {
+  route: Route; navigate: (route: Route) => void; reducedMotion: boolean; lowGpu?: boolean; hours: number;
 }) {
   return <RefractiveGlassDock className="ws-rail" mode="icon-rail" euId="eu_L1_ws_nav" navEuId="eu_L2_ws_route_dock"
     ariaLabel="WeekSync Studio views" activeRouteId={route} reducedMotion={reducedMotion} lowGpu={lowGpu}
     physics={{ radiusPx: 74, maxScale: 1.26 }}
-    brandSlot={<span className="ws-brand" aria-label="WeekSync Studio">W</span>}
-    groups={[{ id: 'views', euId: 'eu_L3_ws_route_group', items: WEEKSYNC_ROUTES.map(({ id, label, path }) => ({
-      id, label, euId: 'eu_L4_ws_route_' + id, icon: <Glyph path={path} />,
+    brandSlot={<span className="ws-brand" aria-label="WeekSync Studio">WS</span>}
+    footerSlot={<span className="ws-rail-load">{hours}h</span>}
+    groups={[{ id: 'views', euId: 'eu_L3_ws_route_group', items: WEEKSYNC_ROUTES.map(({ id, label, tag }) => ({
+      id, label, euId: 'eu_L4_ws_route_' + id, icon: tag,
     })) }]}
     onSelectRoute={(id) => {
       const next = WEEKSYNC_ROUTES.find((item) => item.id === id);
@@ -180,7 +182,7 @@ function Editor({ feedback, title, children, submit }: {
 function LoadMeter({ hours, member }: { hours: number; member: string }) {
   const difference = WEEKLY_LIMIT - hours;
   return <div className="ws-load" data-overload={difference < 0}>
-    <strong>{hours}h / {WEEKLY_LIMIT}h</strong>
+    <strong>{hours}h of {WEEKLY_LIMIT}h</strong>
     <progress max={WEEKLY_LIMIT} value={Math.min(hours, WEEKLY_LIMIT)} aria-label={member + ' weekly load'} />
     <span>{Math.abs(difference)}h {difference < 0 ? 'over' : 'open'}</span>
   </div>;
@@ -192,12 +194,12 @@ function ScheduleGrid({ blocks, filter, day, add, remove }: {
 }) {
   const days = WEEKSYNC_DAYS.map((label, index) => ({ index, label })).filter((d) => day === null || d.index === day);
   return <div className="ws-grid" role="group" aria-label="Member schedule" data-eu-id="eu_L3_ws_planner_grid" data-daily={day !== null}>
-    <div className="ws-grid-head"><span>Studio member</span>{days.map((d) => <span key={d.index}>{d.label}</span>)}<span>Weekly Load</span></div>
+    <div className="ws-grid-head"><span>Studio Member</span>{days.map((d) => <span key={d.index}>{d.label}</span>)}<span>Weekly Load</span></div>
     <div className="ws-rows" data-eu-id="eu_L4_ws_schedule_rows" data-filter={filter}>
       {WEEKSYNC_MEMBERS.map((member) => {
         const assigned = blocks.filter((block) => block.member === member.id);
         return <section key={member.id} className="ws-row" data-member={member.id} aria-label={member.name}>
-          <div className="ws-member"><i aria-hidden="true">{member.initials}</i><div><h3>{member.name}</h3><p>{member.role}</p></div></div>
+          <div className="ws-member"><h3>{member.name}</h3><p>{member.role} · {WEEKLY_LIMIT}h</p></div>
           {days.map(({ index, label }) => <div className="ws-day" key={index} data-day={index} aria-label={label}>
             <span className="ws-day-label">{label}</span>
             {assigned.filter((block) => block.day === index && (filter === 'All' || block.project === filter)).map((block) =>
@@ -279,61 +281,74 @@ export function WeeksyncPaperWorkspace(props: WeeksyncPaperWorkspaceProps = {}):
     data-theme={view.theme} data-palette={view.palette} data-layout={view.layout}
     data-reduced-motion={view.reducedMotion} data-low-gpu={props.lowGpu ?? false}>
     <a className="ws-skip" href="#ws-stage">Skip to workspace</a>
-    <Rail route={route} navigate={navigate} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
+    <Rail route={route} navigate={navigate} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} hours={committed} />
     <main className="ws-stage" data-eu-id="eu_L1_ws_stage" id="ws-stage" ref={view.stage}
       data-layout={view.layout} data-route={route} tabIndex={-1} aria-labelledby="ws-workspace-title">
-      <header className="ws-topbar" data-eu-id="eu_L2_ws_topbar">
-        <div className="ws-heading"><h1 id="ws-workspace-title">{view.narrative('workspace_title')}</h1>
-          <p>{view.narrative('week_summary')}</p></div>
-        <Appearance view={view} />
-        <button type="button" className="ws-primary" ref={feedback.trigger} id="ws-schedule-trigger"
-          data-eu-id="eu_L3_ws_dialog_trigger" aria-haspopup="dialog" aria-controls="ws-dialog"
-          aria-expanded={feedback.open} onClick={feedback.show}>+ Schedule task</button>
-      </header>
-      <section className="ws-paper ws-planner" data-eu-id="eu_L2_ws_planner" hidden={!inPlanner}>
-        <div className="ws-card-head"><div><span className="ws-caption">Studio schedule</span>
-          <h2>{daily ? WEEKSYNC_DAYS[day] + ' November' : 'Weekly planner'}</h2></div>
-          <SlidingSegmentedControl euId="eu_L3_ws_view_switch" ariaLabel="Schedule granularity"
-            options={[{ id: 'days', label: 'Days' }, { id: 'weeks', label: 'Weeks' }]} value={daily ? 'days' : 'weeks'}
-            onChange={navigate} reducedMotion={view.reducedMotion} />
+      <div className="ws-content">
+        <div className="ws-hero">
+          <div className="ws-heading"><div className="ws-caption">Calm resource planning · 23–29 Nov</div>
+            <h1 id="ws-workspace-title">{view.narrative('workspace_title')}</h1>
+            <p>{view.narrative('week_summary')}</p></div>
+          <div className="ws-collaborators" aria-label="Active collaborators">
+            <span>Mia · editing Tue</span><span>Leo · reviewing Core</span><span>Sofia · synced</span>
+          </div>
         </div>
-        {daily && <div className="ws-day-picker" role="group" aria-label="Working day">
-          {WEEKSYNC_DAYS.map((label, index) => <button type="button" key={label} aria-pressed={day === index}
-            onClick={() => setDay(index)}>{label}</button>)}</div>}
-        <div className="ws-toolbar" data-eu-id="eu_L3_ws_project_filter">
-          <div className="ws-filters" role="group" aria-label="Project filter">
-            {(['All', ...WEEKSYNC_PROJECTS] as const).map((p) => <button type="button" key={p} id={'ws-filter-' + p.toLowerCase()}
-              data-filter={p} aria-pressed={p === filter} onClick={() => setFilter(p)}>{p}</button>)}
-          </div><button type="button" onClick={exportRows}>Export {daily ? 'day' : 'schedule'} CSV</button>
-        </div>
-        <ScheduleGrid blocks={blocks} filter={filter} day={daily ? day : null}
-          add={(member, index) => schedule({ member, day: index, title: 'Focus sprint', hours: 4, project: filter === 'All' ? 'Brand' : filter })}
-          remove={remove} />
-      </section>
+        <div className="ws-board" ref={view.board}>
+          <header className="ws-topbar" data-eu-id="eu_L2_ws_topbar">
+            <div className="ws-week-title"><span className="ws-try">Try It</span>
+              <h2>{daily ? WEEKSYNC_DAYS[day] + ' · Week 48' : 'Week 48 · 23–29 Nov'}</h2>
+              <span className="ws-week-hint">Interactive paper sandbox</span>
+            </div>
+            <button type="button" className="ws-primary" ref={feedback.trigger} id="ws-schedule-trigger"
+              data-eu-id="eu_L3_ws_dialog_trigger" aria-haspopup="dialog" aria-controls="ws-dialog"
+              aria-expanded={feedback.open} onClick={feedback.show}>+ Schedule task</button>
+          </header>
+          <section className="ws-paper ws-planner" data-eu-id="eu_L2_ws_planner" hidden={!inPlanner}>
+            <div className="ws-switch">
+              <SlidingSegmentedControl euId="eu_L3_ws_view_switch" ariaLabel="Schedule granularity"
+                options={[{ id: 'days', label: 'Days' }, { id: 'weeks', label: 'Weeks' }]} value={daily ? 'days' : 'weeks'}
+                onChange={navigate} reducedMotion={view.reducedMotion} />
+            </div>
+            {daily && <div className="ws-day-picker" role="group" aria-label="Working day">
+              {WEEKSYNC_DAYS.map((label, index) => <button type="button" key={label} aria-pressed={day === index}
+                onClick={() => setDay(index)}>{label}</button>)}</div>}
+            <ScheduleGrid blocks={blocks} filter={filter} day={daily ? day : null}
+              add={(member, index) => schedule({ member, day: index, title: 'Focus sprint', hours: 4, project: filter === 'All' ? 'Brand' : filter })}
+              remove={remove} />
+            <div className="ws-toolbar" data-eu-id="eu_L3_ws_project_filter">
+              <div className="ws-filters" role="group" aria-label="Project filter">
+                {(['All', ...WEEKSYNC_PROJECTS] as const).map((p) => <button type="button" key={p} id={'ws-filter-' + p.toLowerCase()}
+                  data-filter={p} aria-pressed={p === filter} onClick={() => setFilter(p)}>{p === 'All' ? 'All Projects' : p}</button>)}
+              </div><button type="button" onClick={exportRows}>Export {daily ? 'Day' : 'Schedule'} CSV</button>
+            </div>
+          </section>
 
-      <section className="ws-capacity" data-eu-id="eu_L2_ws_capacity" aria-label="Weekly capacity" hidden={route === 'notes'}>
-        <div className="ws-kpi ws-committed">
-          <ExactGlyphReel euId="eu_L3_ws_hours_reel" label="Committed hours" value={committed + 'h'}
-            compact showControls={false} fontSizePx={34} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
-          <p>{(100 * committed / capacity).toFixed(1)}% of {capacity}h weekly capacity</p>
+          <section className="ws-capacity" data-eu-id="eu_L2_ws_capacity" aria-label="Weekly capacity" hidden={route === 'notes'}>
+            <div className="ws-kpi ws-committed" style={{ '--ws-capacity-label': JSON.stringify(' / ' + capacity + 'h') } as React.CSSProperties}>
+              <ExactGlyphReel euId="eu_L3_ws_hours_reel" label="Committed hours" value={committed + 'h'}
+                compact showControls={false} fontSizePx={24} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} />
+              <p>{(100 * committed / capacity).toFixed(1)}% studio utilization</p>
+            </div>
+            <article className="ws-kpi" data-eu-id="eu_L3_ws_buffer_card"><h3>Open buffer</h3>
+              <strong>{Math.max(0, capacity - committed)}h available</strong><p>{committed > capacity ? (committed - capacity) + 'h over capacity' : 'Across 3 studio members'}</p></article>
+            <article className="ws-kpi" data-eu-id="eu_L3_ws_blocks_card"><h3>Active blocks</h3>
+              <strong>{scoped.length} scheduled</strong><p>{filter === 'All' ? 'Click + on any cell to add 4h' : filter + ' · Week 48'}</p></article>
+          </section>
+          {route === 'team' && <section className="ws-paper ws-route-sheet"><span className="ws-caption">Week 48</span><h2>Team capacity</h2>
+            <ul className="ws-team-list">{WEEKSYNC_MEMBERS.map((m) => <li key={m.id}><div><h3>{m.name}</h3><p>{m.role}</p></div>
+              <LoadMeter hours={scheduledHours(blocks.filter((b) => b.member === m.id))} member={m.name} /></li>)}</ul>
+          </section>}
+          {route === 'notes' && <section className="ws-paper ws-route-sheet"><span className="ws-caption">Week 48</span><h2>Project handoffs</h2>
+            {WEEKSYNC_PROJECTS.map((project) => {
+              const plan = blocks.filter((b) => b.project === project).sort((a, b) => a.day - b.day || a.id - b.id);
+              return <details key={project} open><summary>{project} · {scheduledHours(plan)}h</summary>
+                <ul>{plan.map((b) => <li key={b.id}><span>{WEEKSYNC_DAYS[b.day]}</span> {b.title} · {WEEKSYNC_MEMBERS.find((m) => m.id === b.member)!.name}</li>)}</ul>
+              </details>;
+            })}
+          </section>}
         </div>
-        <article className="ws-kpi" data-eu-id="eu_L3_ws_buffer_card"><h3>Open buffer</h3>
-          <strong>{Math.max(0, capacity - committed)}h</strong><p>{committed > capacity ? (committed - capacity) + 'h over capacity' : 'Across three studio members'}</p></article>
-        <article className="ws-kpi" data-eu-id="eu_L3_ws_blocks_card"><h3>Active blocks</h3>
-          <strong>{scoped.length}</strong><p>{filter === 'All' ? 'All projects' : filter} · Week 48</p></article>
-      </section>
-      {route === 'team' && <section className="ws-paper ws-route-sheet"><span className="ws-caption">Week 48</span><h2>Team capacity</h2>
-        <ul className="ws-team-list">{WEEKSYNC_MEMBERS.map((m) => <li key={m.id}><div><h3>{m.name}</h3><p>{m.role}</p></div>
-          <LoadMeter hours={scheduledHours(blocks.filter((b) => b.member === m.id))} member={m.name} /></li>)}</ul>
-      </section>}
-      {route === 'notes' && <section className="ws-paper ws-route-sheet"><span className="ws-caption">Week 48</span><h2>Project handoffs</h2>
-        {WEEKSYNC_PROJECTS.map((project) => {
-          const plan = blocks.filter((b) => b.project === project).sort((a, b) => a.day - b.day || a.id - b.id);
-          return <details key={project} open><summary>{project} · {scheduledHours(plan)}h</summary>
-            <ul>{plan.map((b) => <li key={b.id}><span>{WEEKSYNC_DAYS[b.day]}</span> {b.title} · {WEEKSYNC_MEMBERS.find((m) => m.id === b.member)!.name}</li>)}</ul>
-          </details>;
-        })}
-      </section>}
+      </div>
+      <footer className="ws-page-footer"><Appearance view={view} /></footer>
     </main>
     <Editor feedback={feedback} title="Schedule a time block" submit={submit}>
       <label>Task title<input name="title" data-initial-focus required pattern={'.*\\S.*'} maxLength={160} /></label>

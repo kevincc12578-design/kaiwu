@@ -211,17 +211,24 @@ export function mountAetherPrism(host: HTMLElement, id: string, state: () => Aet
     if (pending !== undefined) cancelAnimationFrame(pending);
     pending = undefined;
   }
+  function drawFrame(canvas: HTMLCanvasElement, time: number) {
+    if (!renderer || mode !== 'webgl' || document.hidden || !canvas.isConnected || !canvas.offsetWidth ||
+        getComputedStyle(canvas).visibility === 'hidden' || !syncAetherProjection(host)) return;
+    const frame = state();
+    if (!still() && lastTime) spin += clamp((time - lastTime) / 1000, 0, .05) * frame.tuning.speed * radians;
+    lastTime = frame.reduced ? 0 : time;
+    renderer.draw(canvas, frame, spin + frame.orbit.yaw);
+  }
   function queueFrame(canvas: HTMLCanvasElement) {
-    if (pending !== undefined) return;
-    pending = requestAnimationFrame((time) => {
-      pending = undefined;
-      if (!renderer || mode !== 'webgl' || document.hidden || !canvas.isConnected || !canvas.offsetWidth ||
-          getComputedStyle(canvas).visibility === 'hidden' || !syncAetherProjection(host)) return;
-      const frame = state();
-      if (!still() && lastTime) spin += clamp((time - lastTime) / 1000, 0, .05) * frame.tuning.speed * radians;
-      lastTime = time;
-      renderer.draw(canvas, frame, spin + frame.orbit.yaw);
-    });
+    if (state().reduced) {
+      cancelFrame();
+      drawFrame(canvas, performance.now());
+    } else if (pending === undefined) {
+      pending = requestAnimationFrame((time) => {
+        pending = undefined;
+        drawFrame(canvas, time);
+      });
+    }
   }
   const binding: CustomStageBinding = {
     id, container: host, proxyEl: host, requireWebGL2: true, getReducedMotion: still,

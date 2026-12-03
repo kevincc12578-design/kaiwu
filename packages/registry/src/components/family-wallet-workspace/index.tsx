@@ -49,6 +49,7 @@ function useAppearance(props: FamilyWalletWorkspaceProps) {
   const changeLayout = useCallback((next: FamilyLayout) => {
     if (next === layout) return;
     const stage = stageRef.current;
+    cancelFlipAnimations(stage);
     firstRects.current = stage && !reducedMotion ? captureChildRects(stage) : null;
     setLayout(next);
   }, [layout, reducedMotion]);
@@ -70,7 +71,7 @@ function useAppearance(props: FamilyWalletWorkspaceProps) {
     const before = firstRects.current;
     firstRects.current = null;
     if (reducedMotion) cancelFlipAnimations(stage);
-    else if (stage && before) playFlipFromRects(stage, before, { durationMs: 460, easingCssVar: '--fm-ease', reducedMotion });
+    else if (stage && before) playFlipFromRects(stage, before, { durationMs: 200, easingCssVar: '--fm-ease', reducedMotion });
   }, [layout, reducedMotion]);
 
   useEffect(() => {
@@ -91,9 +92,10 @@ function Rail({ route, select, reducedMotion, lowGpu }: {
   return <RefractiveGlassDock className="fm-rail" mode="icon-rail" euId="eu_L1_fm_nav"
     navEuId="eu_L2_fm_route_dock" activeRouteId={route} ariaLabel="Wallet actions"
     reducedMotion={reducedMotion} lowGpu={lowGpu} physics={{ radiusPx: 54, maxScale: 1.3 }}
-    brandSlot={<span className="fm-brand" aria-label="Family"><Glyph path="M3 8c0-4 4-6 8-2l1 1 1-1c4-4 8-2 8 2 0 4-5 8-9 12-4-4-9-8-9-12Z" /></span>}
-    groups={[{ id: 'routes', euId: 'eu_L3_fm_route_group', items: FAMILY_ROUTES.map(({ id, label, path }) => ({
-      id, label, euId: 'eu_L4_fm_route_' + id, icon: <Glyph path={path} />,
+    brandSlot={<span className="fm-brand" aria-label="Family">F</span>}
+    footerSlot={<span className="fm-net">L2 · BASE</span>}
+    groups={[{ id: 'routes', euId: 'eu_L3_fm_route_group', items: FAMILY_ROUTES.map(({ id, label, railLabel }) => ({
+      id, label, euId: 'eu_L4_fm_route_' + id, icon: railLabel,
     })) }]}
     onSelectRoute={(id) => {
       const selected = FAMILY_ROUTES.find((item) => item.id === id);
@@ -102,7 +104,7 @@ function Rail({ route, select, reducedMotion, lowGpu }: {
 }
 
 function Appearance({ theme, palette, layout, setTheme, setPalette, changeLayout }: ReturnType<typeof useAppearance>): React.ReactElement {
-  return <div className="fm-appearance">
+  return <footer className="fm-appearance" aria-label="Appearance">
     <div className="fm-choices" role="group" aria-label="Workspace layout">
       {FAMILY_LAYOUTS.map((id) => <button key={id} type="button" data-layout-choice={id} aria-pressed={id === layout}
         onClick={() => changeLayout(id)}>{id}</button>)}
@@ -117,7 +119,7 @@ function Appearance({ theme, palette, layout, setTheme, setPalette, changeLayout
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
       <Glyph path={theme === 'dark' ? 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0-5v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2' : 'M20 14a8 8 0 0 1-10-10 9 9 0 1 0 10 10Z'} />
     </button>
-  </div>;
+  </footer>;
 }
 
 function useFeedback() {
@@ -165,7 +167,7 @@ function PortfolioChart({ range }: { range: FamilyRange }): React.ReactElement {
   const { values, labels, delta } = FAMILY_RANGES[range];
   const low = Math.min(...values) - 2;
   const high = Math.max(...values) + 2;
-  const points = values.map((v, i) => ({ x: 16 + i * 488 / (values.length - 1), y: 111 - 88 * (v - low) / (high - low) }));
+  const points = values.map((v, i) => ({ x: 16 + i * 508 / (values.length - 1), y: 126 - 110 * (v - low) / (high - low) }));
   const first = points[0]!;
   const last = points.at(-1)!;
   const curve = points.slice(1).reduce((path, point, i) => {
@@ -174,36 +176,40 @@ function PortfolioChart({ range }: { range: FamilyRange }): React.ReactElement {
     return path + ` C ${middle} ${prev.y}, ${middle} ${point.y}, ${point.x} ${point.y}`;
   }, `M ${first.x} ${first.y}`);
   return <figure className="fm-area" data-eu-id="eu_L4_fm_area_chart" data-range={range} aria-label={`Portfolio performance, ${range}, ${delta}`}>
-    <svg viewBox="0 0 520 130" preserveAspectRatio="none" role="img" aria-label={`${range} valuation curve`}>
+    <svg viewBox="0 0 540 152" role="img" aria-label={`${range} valuation curve`}>
       <defs><linearGradient id={paint} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="var(--fm-accent)" stopOpacity=".30" /><stop offset="1" stopColor="var(--fm-accent)" stopOpacity=".03" />
+        <stop offset="0" stopColor="currentColor" stopOpacity=".28" /><stop offset="1" stopColor="currentColor" stopOpacity=".01" />
       </linearGradient></defs>
-      {[28,68,108].map((y) => <path key={y} d={`M16 ${y}H504`} stroke="var(--fm-line)" strokeDasharray="3 5" />)}
-      <path d={`${curve} L ${last.x} 119 H ${first.x} Z`} fill={`url(#${paint})`} />
-      <path d={curve} stroke="var(--fm-accent)" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <circle cx={last.x} cy={last.y} r="5" fill="var(--fm-accent)" stroke="var(--fm-surface)" strokeWidth="2" />
+      {[34, 78].map((y) => <path key={y} d={`M12 ${y}H528`} stroke="var(--fm-line)" strokeDasharray="4 4" />)}
+      <path d={`${curve} L ${last.x} 128 H ${first.x} Z`} fill={`url(#${paint})`} />
+      <path d={curve} stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx={last.x} cy={last.y} r="5" fill="var(--fm-surface)" stroke="currentColor" strokeWidth="2.5" />
+      {labels.map((label, i) => <text key={label} x={points[i]!.x} y="146" textAnchor="middle">{label}</text>)}
     </svg>
-    <figcaption>{labels.map((label) => <span key={label}>{label}</span>)}</figcaption>
   </figure>;
 }
 
 function Market(): React.ReactElement {
+  const gasPoints = [[10, 72], [54, 62], [98, 66], [142, 46], [186, 52], [230, 34], [270, 28]];
   return <section className="fm-market" data-eu-id="eu_L2_fm_market" aria-label="Asset mix and network fees">
     <article className="fm-panel fm-allocation" data-eu-id="eu_L3_fm_allocation">
-      <h2>Asset allocation</h2>
-      <SegmentedArcGauge embedded segments={FAMILY_ALLOCATION} totalLabel="Tokens" centerValue="3"
-        figureClassName="fm-gauge" readoutClassName="fm-gauge-center" valueClassName="fm-gauge-total"
-        mutedClassName="fm-meta" keyListClassName="fm-gauge-key" dotClassName="fm-dot" numClassName="fm-weight" />
+      <div className="fm-card-head"><h2>Asset Allocation</h2><span className="fm-mono">{FAMILY_ALLOCATION.length} Tokens</span></div>
+      <div className="fm-allocation-body">
+        <SegmentedArcGauge embedded segments={FAMILY_ALLOCATION} pathLength={100} gap={2}
+          totalLabel="Tokens" centerValue={String(FAMILY_ALLOCATION.length)}
+          figureClassName="fm-gauge" readoutClassName="fm-gauge-readout" keyListClassName="fm-legend" dotClassName="fm-dot" />
+      </div>
     </article>
-    <article className="fm-panel fm-gas" data-eu-id="eu_L3_fm_gas"><h2>Base gas</h2>
-      <div className="fm-gas-rate"><strong>0.08</strong> Gwei</div>
-      <svg viewBox="0 0 270 64" preserveAspectRatio="none" role="img" aria-label="Base gas fee over the past thirty minutes">
-        <path d="M3 50H267M3 14H267" stroke="var(--fm-line)" strokeDasharray="3 5" />
-        <polyline points="3,51 40,44 66,48 106,31 136,36 167,23 191,28 225,15 266,10"
-          stroke="var(--fm-positive)" strokeWidth="3" fill="none" strokeLinejoin="round" />
-        <circle cx="266" cy="10" r="3.5" fill="var(--fm-positive)" /></svg>
-      <div className="fm-axis"><span>−30 min</span><span>Now</span></div>
-      <p className="fm-savings">99.4% lower fee than L1</p>
+    <article className="fm-panel fm-gas" data-eu-id="eu_L3_fm_gas">
+      <div className="fm-card-head"><h2>Live Base Gas (Gwei)</h2><span className="fm-badge">0.08 Gwei</span></div>
+      <svg viewBox="0 0 280 96" role="img" aria-label="Base gas fee over the past thirty minutes">
+        <polyline points={gasPoints.map(([x, y]) => `${x},${y}`).join(' ')} stroke="currentColor"
+          strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        {gasPoints.map(([x, y], i) => <circle key={x} cx={x} cy={y} r={i === gasPoints.length - 1 ? 4 : 2.5} fill="currentColor" />)}
+        <text x="10" y="90">-30m</text><text x="142" y="90" textAnchor="middle">-15m</text>
+        <text x="270" y="90" textAnchor="end">Live 0.08</text>
+      </svg>
+      <p className="fm-savings"><span>Savings vs L1</span><strong>99.4% Lower Fee</strong></p>
     </article>
   </section>;
 }
@@ -234,13 +240,16 @@ function MorphTray({ route, select, add, reducedMotion }: {
     const animation = node.animate([
       { height: before + 'px', opacity: 0.75, transform: 'translateY(3px)' },
       { height: height + 'px', opacity: 1, transform: 'none' },
-    ], { duration: 260, easing: 'ease-out' });
+    ], { duration: 200, easing: 'ease-out' });
     return () => animation.cancel();
   }, [route, reducedMotion]);
 
   const received = (Number(swapAmount) / 3120).toLocaleString('en-US', { maximumFractionDigits: 5 });
-  const titles: Record<FamilyRoute, string> = { send: 'Send Ethereum', swap: 'Swap tokens', speed: 'Speed up transaction', yield: 'Earn on USDC' };
-  const actions: Record<FamilyRoute, string> = { send: 'Send transfer', swap: 'Confirm swap', speed: 'Set priority fee', yield: 'Activate yield' };
+  const titles: Record<FamilyRoute, string> = {
+    send: 'Instant transfer · Zero slippage', swap: 'Fluid swap route · Base pool',
+    speed: 'Speed up transaction', yield: 'USDC native yield · 4.85% APY',
+  };
+  const actions: Record<FamilyRoute, string> = { send: 'Slide to Send', swap: 'Confirm swap', speed: 'Set priority fee', yield: 'Activate yield' };
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const drafts: Record<FamilyRoute, ReceiptDraft> = {
@@ -252,17 +261,19 @@ function MorphTray({ route, select, add, reducedMotion }: {
     add(drafts[route]);
   }
   return <article className="fm-panel fm-tray" data-eu-id="eu_L3_fm_morph_tray" data-action={route}>
-    <div className="fm-card-head"><div><p className="fm-eyebrow">Wallet actions</p><h2>{titles[route]}</h2></div>
-      <span className="fm-network"><i />Base</span></div>
-    <div className="fm-choices" role="group" aria-label="Transaction type">
+    <div className="fm-card-head"><h2>Contextual Morphing Tray</h2><span className="fm-badge">{route.toUpperCase()}</span></div>
+    <div className="fm-tray-tabs" role="group" aria-label="Transaction type">
       {FAMILY_ROUTES.map(({ id, label }) => <button type="button" key={id} data-tray={id} aria-pressed={id === route}
         onClick={() => select(id)}>{label}</button>)}</div>
     <div className="fm-sheet" ref={sheet}><form className="fm-form" onSubmit={submit}>
+      <p className="fm-mono fm-eyebrow">{titles[route]}</p>
       {route === 'send' && <>
-        <label>Recipient<input name="recipient" required pattern={'.*\\S.*'} maxLength={100} value={recipient}
+        <label className="fm-field"><input name="recipient" aria-label="Recipient" required pattern={'.*\\S.*'} maxLength={100} value={recipient}
           onChange={(event) => setRecipient(event.target.value)} /></label>
-        <label>Amount · ETH<input name="amount" type="number" min="0.000001" step="any" required value={sendAmount}
-          onChange={(event) => setSendAmount(event.target.value)} /></label></>}
+        <label className="fm-field fm-amount"><input name="amount" aria-label="Amount in ETH" type="number" min="0.000001" step="any" required value={sendAmount}
+          onChange={(event) => setSendAmount(event.target.value)} />
+          <span>ETH ({(Number(sendAmount) * 3120).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })})</span>
+        </label></>}
       {route === 'swap' && <>
         <label>Pay · USDC<input name="amount" type="number" min="0.000001" step="any" required value={swapAmount}
           onChange={(event) => setSwapAmount(event.target.value)} /></label>
@@ -274,11 +285,10 @@ function MorphTray({ route, select, add, reducedMotion }: {
       {route === 'yield' && <><div className="fm-quote"><span>USDC native yield</span><strong>4.85% APY</strong></div>
         <label>Deposit · USDC<input name="amount" type="number" min="0.000001" step="any" required value={stake}
           onChange={(event) => setStake(event.target.value)} /></label></>}
-      <button className="fm-primary fm-submit" type="submit">{actions[route]} <span aria-hidden="true">↗</span></button>
+      <button className="fm-primary fm-submit" type="submit">{actions[route]}</button>
     </form></div>
-    <h3>Holdings</h3><ul className="fm-holdings">{FAMILY_ASSETS.map(({ ticker, name, amount }) =>
-      <li key={ticker}><span className={'fm-token fm-token-' + ticker.toLowerCase()} aria-hidden="true">{ticker[0]}</span>
-        <span>{name}</span><strong>{amount}</strong></li>)}</ul>
+    <ul className="fm-holdings" aria-label="Holdings">{FAMILY_ASSETS.map(({ ticker, name, detail, amount }) =>
+      <li key={ticker}><span><strong>{name}</strong> · {detail}</span><strong>{amount}</strong></li>)}</ul>
   </article>;
 }
 
@@ -321,22 +331,22 @@ export function FamilyWalletWorkspace(props: FamilyWalletWorkspaceProps = {}): R
     <main ref={view.stageRef} id="fm-stage" tabIndex={-1} className="fm-stage" data-eu-id="eu_L1_fm_stage"
       data-route={route} data-layout={view.layout} aria-labelledby="fm-account-title">
       <header className="fm-topbar" data-eu-id="eu_L2_fm_topbar">
-        <div className="fm-heading"><h1 id="fm-account-title">{narrative(props.semanticContent, 'account_handle')}</h1>
-          <p>0x71C…9A2B · Self-custody</p></div>
+        <div className="fm-account"><span className="fm-avatar" aria-hidden="true" />
+          <div className="fm-heading"><h1 id="fm-account-title">{narrative(props.semanticContent, 'account_handle')}</h1>
+            <p className="fm-mono">0x71C...9A2B · Self-Custody</p></div></div>
         <div className="fm-choices fm-periods" data-eu-id="eu_L3_fm_range_switch" role="group" aria-label="Portfolio timeframe">
           {FAMILY_RANGE_ORDER.map((key) => <button type="button" key={key} data-range-choice={key} aria-pressed={range === key}
             onClick={() => setRange(key)}>{key}</button>)}</div>
-        <Appearance {...view} />
         <button ref={feedback.opener} type="button" id="fm-vault-trigger" data-eu-id="eu_L3_fm_dialog_trigger"
-          className="fm-primary" aria-haspopup="dialog" aria-controls="fm-dialog" aria-expanded={feedback.open}
-          onClick={feedback.openDialog}>Recovery vault</button>
+          className="fm-soft" aria-haspopup="dialog" aria-controls="fm-dialog" aria-expanded={feedback.open}
+          onClick={feedback.openDialog}>Recovery Vault</button>
       </header>
       <section className="fm-portfolio" data-eu-id="eu_L2_fm_portfolio">
         <article className="fm-panel fm-balance" data-eu-id="eu_L3_fm_balance_card">
-          <div className="fm-card-head"><h2>{narrative(props.semanticContent, 'portfolio_caption')}</h2>
-            <span className="fm-gain">{FAMILY_RANGES[range].delta} · {range}</span></div>
-          <div className="fm-reel"><ExactGlyphReel euId="eu_L4_fm_balance_reel" label="Portfolio balance in USD" value={FAMILY_BALANCE}
-            fontSizePx={36} compact showControls={false} tabularMono={false} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} /></div>
+          <div className="fm-balance-head"><div><h2 className="fm-mono fm-eyebrow">{narrative(props.semanticContent, 'portfolio_caption')}</h2>
+            <div className="fm-reel"><ExactGlyphReel euId="eu_L4_fm_balance_reel" label="Portfolio balance in USD" value={FAMILY_BALANCE}
+              fontSizePx={40} compact showControls={false} tabularMono={false} reducedMotion={view.reducedMotion} lowGpu={props.lowGpu} /></div></div>
+            <span className="fm-gain">{FAMILY_RANGES[range].delta} ({range})</span></div>
           <PortfolioChart range={range} />
         </article>
       </section>
@@ -344,17 +354,20 @@ export function FamilyWalletWorkspace(props: FamilyWalletWorkspaceProps = {}): R
       <section className="fm-actions" data-eu-id="eu_L2_fm_actions">
         <MorphTray route={route} select={selectRoute} add={add} reducedMotion={view.reducedMotion} /></section>
       <section className="fm-panel fm-receipts" data-eu-id="eu_L2_fm_receipts" data-filtered={filter}>
-        <div className="fm-card-head"><div><p className="fm-eyebrow">Account activity</p><h2>On-chain receipts</h2></div>
-          <button type="button" onClick={exportReceipts}>Export receipts CSV</button></div>
-        <div className="fm-choices" role="group" aria-label="Receipt filter">
-          {[{ id: 'all' as const, label: 'All' }, ...FAMILY_ROUTES].map(({ id, label }) => <button type="button" key={id}
-            data-filter={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div>
+        <div className="fm-card-head">
+          <div className="fm-filters"><h2>Activity &amp; On-Chain Receipts</h2>
+            <div className="fm-choices" role="group" aria-label="Receipt filter">
+              {[{ id: 'all' as const, label: 'All' }, ...FAMILY_ROUTES].map(({ id, label }) => <button type="button" key={id}
+                data-filter={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>)}</div></div>
+          <button type="button" className="fm-soft" onClick={exportReceipts}>Export Receipts .CSV</button>
+        </div>
         <ul className="fm-receipt-list">{visible.map(({ id, action, title, amount, time }) => <li key={id} data-receipt={id}>
           <div><span className={'fm-action-tag fm-tag-' + action}>{FAMILY_ROUTES.find((item) => item.id === action)?.label}</span><small>{time}</small></div>
           <strong>{title}</strong><span>{amount}</span></li>)}
           {visible.length === 0 && <li className="fm-empty">No receipts for this action.</li>}</ul>
       </section>
     </main>
+    <Appearance {...view} />
     <dialog ref={feedback.dialog} id="fm-dialog" className="fm-dialog" data-eu-id="eu_L1_fm_dialog"
       aria-modal="true" aria-labelledby="fm-dialog-title" onKeyDown={trapTab}
       onCancel={(event) => { event.preventDefault(); feedback.closeDialog(); }}

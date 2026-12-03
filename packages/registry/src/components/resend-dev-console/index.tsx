@@ -51,6 +51,7 @@ function useWorkspace(props: ResendDevConsoleProps) {
   const changeLayout = useCallback((next: Layout) => {
     if (next === layout) return;
     const element = stage.current;
+    cancelFlipAnimations(element);
     firstRects.current = element && !still ? captureChildRects(element) : null;
     setLayout(next);
   }, [layout, still]);
@@ -71,7 +72,7 @@ function useWorkspace(props: ResendDevConsoleProps) {
     const first = firstRects.current;
     firstRects.current = null;
     if (!element) return;
-    if (first) playFlipFromRects(element, first, { durationMs: 460, easingCssVar: '--rs-ease', reducedMotion: still });
+    if (first) playFlipFromRects(element, first, { durationMs: 200, easingCssVar: '--rs-ease', reducedMotion: still });
     return () => cancelFlipAnimations(element);
   }, [layout, still]);
 
@@ -104,7 +105,7 @@ function useWorkspace(props: ResendDevConsoleProps) {
 type Workspace = ReturnType<typeof useWorkspace>;
 
 function Appearance({ ui }: { ui: Workspace }) {
-  return <div className="rs-appearance" data-eu-id="eu_L2_rs_appearance">
+  return <div className="rs-appearance" data-eu-id="eu_L2_rs_appearance" role="group" aria-label="Appearance">
     <button id="rs-theme-toggle" type="button" className="rs-tool" aria-label={'Switch to ' + (ui.theme === 'dark' ? 'light' : 'dark') + ' mode'}
       aria-pressed={ui.theme === 'dark'} title="Toggle light and dark" onClick={() => ui.setTheme(ui.theme === 'dark' ? 'light' : 'dark')}>
       <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -157,26 +158,16 @@ type Mode = (typeof RESEND_MODES)[number]['id'];
 type Language = keyof typeof RESEND_SNIPPETS;
 const states = ['all', 'delivered', 'opened', 'clicked', 'bounced'] as const;
 
-function EnvelopeArt() {
-  return <svg className="rs-envelope-art" viewBox="0 0 246 112" fill="none" aria-hidden="true">
-    {[0,1,2,3,4].map((layer) => <g key={layer} transform={'translate(' + (8 + layer * 7) + ' ' + (3 + layer * 4) + ')'} opacity={.22 + layer * .16}>
-      <path d="m26 25 106-21 61 41-107 25z" fill="var(--rs-canvas)" stroke="var(--rs-signal)" strokeWidth="1.4"/>
-      <path d="m27 25 91 19 14-40m-46 66 20-28m87 3-58-15" stroke="var(--rs-signal)" strokeWidth="1.25"/></g>)}
-  </svg>;
-}
-
-function CodeLine({ line }: { line: string }) {
-  const pieces = line.split(/('[^']*'|"[^"]*"|\b(?:import|from|const|new|await|let|use|return)\b)/g);
-  return <>{pieces.map((part,i) => <span key={i} className={/^['"]/.test(part) ? 'rs-literal' : /^(import|from|const|new|await|let|use|return)$/.test(part) ? 'rs-keyword' : undefined}>{part}</span>)}</>;
-}
-
-function EmailPreview({ visible }: { visible: boolean }) {
-  const [light, setLight] = useState(true);
+function EmailPreview({ visible, theme }: { visible: boolean; theme: ThemeMode }) {
+  const [override, setOverride] = useState<ThemeMode | null>(null);
+  useEffect(() => { setOverride(null); }, [theme]);
+  const previewTheme = override ?? theme;
   return <section className="rs-panel rs-preview" data-eu-id="eu_L2_rs_preview" hidden={!visible} aria-labelledby="rs-preview-title">
-    <div className="rs-panel-head"><h2 id="rs-preview-title">React Email</h2><button type="button" className="rs-button" aria-pressed={!light}
-      aria-label="Toggle email preview theme" onClick={() => setLight(!light)}>{light ? 'Dark preview' : 'Light preview'}</button></div>
-    <div className="rs-message" data-preview-theme={light ? 'light' : 'dark'}><div className="rs-message-mark" aria-hidden="true">
-      <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="6" width="20" height="14" rx="2"/><path d="m3 7 10 7L23 7"/></svg></div>
+    <div className="rs-panel-head"><h2 id="rs-preview-title">React Email Preview</h2><button type="button" className="rs-button"
+      aria-pressed={previewTheme === 'light'} aria-label="Toggle email preview theme"
+      onClick={() => setOverride(previewTheme === 'light' ? 'dark' : 'light')}>Toggle Light/Dark</button></div>
+    <div className="rs-message" data-preview-theme={previewTheme}>
+      <span className="rs-message-brand">WELCOME TO RESEND</span>
       <strong>Welcome to Studio.</strong><p>Your workspace is ready. This is the first delivery from your new sender.</p>
       <details><summary>Message details</summary><dl><dt>From</dt><dd>studio@resend.dev</dd><dt>Subject</dt><dd>Welcome to Studio</dd></dl></details></div>
   </section>;
@@ -217,45 +208,49 @@ export function ResendDevConsole(props: ResendDevConsoleProps = {}) {
 
   return <div className="rs-root" data-eu-id={props.euId ?? 'eu_L0_rs_workspace'} data-reduced-motion={ui.still}>
     <a className="rs-skip" href="#rs-stage">Skip to developer console</a>
-    <header className="rs-topbar" data-eu-id="eu_L1_rs_topbar"><div className="rs-brand">
-      <svg viewBox="0 0 26 28" width="25" height="27" fill="currentColor" aria-hidden="true"><path d="M3 2h12a8 8 0 0 1 3 15l6 9h-7l-6-9H9v9H3Zm6 5v5h6a2.5 2.5 0 0 0 0-5Z"/></svg>
-      <strong>Resend</strong></div>
+    <header className="rs-topbar" data-eu-id="eu_L1_rs_topbar">
+      <div className="rs-brand"><span aria-hidden="true">R</span><strong>Resend</strong></div>
       <SlidingSegmentedControl euId="eu_L2_rs_modes" className="rs-modes" ariaLabel="Console modes" options={RESEND_MODES} value={mode}
-        onChange={setMode} reducedMotion={ui.still} variant="underline"/>
-      <Appearance ui={ui}/><button id="rs-key-trigger" className="rs-button" ref={ui.opener} data-eu-id="eu_L2_rs_key_trigger"
-        aria-haspopup="dialog" aria-expanded={ui.open} aria-controls="rs-dialog" onClick={ui.openDialog}>API Keys</button></header>
+        onChange={setMode} reducedMotion={ui.still}/>
+      <div className="rs-actions"><button type="button" id="rs-key-trigger" className="rs-button" ref={ui.opener} data-eu-id="eu_L2_rs_key_trigger"
+        aria-haspopup="dialog" aria-expanded={ui.open} aria-controls="rs-dialog" onClick={ui.openDialog}>API Keys</button>
+        <button type="button" className="rs-button rs-top-send" onClick={() => void send()}>Send Test Email</button></div>
+    </header>
     <main id="rs-stage" className="rs-stage" data-eu-id="eu_L1_rs_stage" data-layout={ui.layout} data-mode={mode} ref={ui.stage} tabIndex={-1} aria-labelledby="rs-hero-title">
-      <section className="rs-hero" data-eu-id="eu_L2_rs_hero"><div><p className="rs-environment"><i aria-hidden="true"/>Sandbox / {RESEND_MODES.find((m) => m.id === mode)?.label}</p>
-        <h1 id="rs-hero-title">{ui.copy('hero_title', RESEND_COPY.title)}</h1><p>{ui.copy('hero_subtitle', RESEND_COPY.subtitle)}</p></div><EnvelopeArt/></section>
+      <section className="rs-hero" data-eu-id="eu_L2_rs_hero">
+        <p className="rs-environment">RESEND API · {RESEND_MODES.find((entry) => entry.id === mode)?.label.toUpperCase()}</p>
+        <h1 id="rs-hero-title">{ui.copy('hero_title', RESEND_COPY.title)}</h1><p>{ui.copy('hero_subtitle', RESEND_COPY.subtitle)}</p>
+      </section>
       <section className="rs-console" data-eu-id="eu_L2_rs_console_band" aria-label="Send and inspect a test email" hidden={mode !== 'testmode'}>
         <article className="rs-panel rs-sdk" data-eu-id="eu_L3_rs_sdk_panel" {...sheen}>
-          <div className="rs-panel-head"><h2>Send an email</h2><span className="rs-file">{RESEND_FILES[language]}</span></div>
-          <SlidingSegmentedControl euId="eu_L4_rs_sdk_tabs" className="rs-languages" options={RESEND_LANGUAGES} value={language}
-            onChange={setLanguage} ariaLabel="SDK language" reducedMotion={ui.still}/>
+          <div className="rs-panel-head">
+            <SlidingSegmentedControl euId="eu_L4_rs_sdk_tabs" className="rs-languages" options={RESEND_LANGUAGES} value={language}
+              onChange={setLanguage} ariaLabel="SDK language" reducedMotion={ui.still}/>
+            <button type="button" id="rs-send" data-eu-id="eu_L4_rs_send" className="rs-button rs-send" onClick={() => void send()}>Send →</button>
+          </div>
           <div className="rs-code-box" data-eu-id="eu_L4_rs_snippet" data-language={language} tabIndex={0} role="region" aria-label={RESEND_FILES[language] + ' source code'}>
-            <pre key={language}><code>{RESEND_SNIPPETS[language].split('\n').map((line,i) =>
-              <span className="rs-line" key={i}><i aria-hidden="true">{i + 1}</i><span><CodeLine line={line}/></span>{'\n'}</span>)}</code></pre></div>
+            <pre key={language}><code>{RESEND_SNIPPETS[language]}</code></pre></div>
         </article>
         <article className="rs-panel rs-stream" data-eu-id="eu_L3_rs_stream" data-sequence={sequence}>
-          <div className="rs-panel-head"><h2>Live test console</h2><span className="rs-http">HTTP {latest.status} OK</span></div>
-          <div className="rs-response"><div><span>POST</span> /emails</div>
-            <button type="button" id="rs-send" data-eu-id="eu_L4_rs_send" className="rs-button rs-primary" onClick={() => void send()}>
-              Send Test Email <svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 9h11m-5-5 5 5-5 5"/></svg></button></div>
-          <div className="rs-receipts"><ExactGlyphReel euId="eu_L4_rs_latency" value={latest.ms + ' ms'} label="RESPONSE TIME" fontSizePx={29}
-            compact tabularMono showControls={false} reducedMotion={ui.still} lowGpu={ui.still}/>
-            <ol className="rs-log" aria-label="Request log" aria-live="polite" aria-relevant="additions">{receipts.map((r) =>
-              <li key={r.id}><time>{r.time}</time><div><strong>{r.id}</strong><span>{r.recipient}</span></div><b>{r.status}</b></li>)}</ol></div>
+          <div className="rs-panel-head"><h2>LIVE TEST CONSOLE · STREAM</h2>
+            <div className="rs-http"><span>HTTP {latest.status} OK ·</span>
+              <div className="rs-reel"><ExactGlyphReel euId="eu_L4_rs_latency" value={latest.ms + 'ms'} label="Response time" fontSizePx={24}
+                compact tabularMono showControls={false} reducedMotion={ui.still} lowGpu={ui.still}/></div></div></div>
+          <ol className="rs-log" aria-label="Request log" aria-live="polite" aria-relevant="additions">{receipts.map((r) =>
+            <li key={r.id}><code>{'{ "id": "' + r.id + '", "to": "' + r.recipient + '" }'}</code><b>HTTP {r.status} · {r.ms}ms</b></li>)}</ol>
         </article>
       </section>
       <section className="rs-panel rs-hooks" data-eu-id="eu_L2_rs_webhooks" hidden={mode === 'reactemail'} aria-label="Modular Webhooks">
-        <div className="rs-panel-head"><h2>Modular Webhooks</h2><span className="rs-file">{rows.length} events</span></div>
-        <div className="rs-filterbar" data-eu-id="eu_L3_rs_filters"><div className="rs-filter-list" role="group" aria-label="Webhook status">{states.map((s) =>
+        <div className="rs-panel-head" data-eu-id="eu_L3_rs_filters"><div className="rs-filter-list" role="group" aria-label="Webhook status">
+          <h2>Modular Webhooks</h2>{states.map((s) =>
           <button key={s} id={'rs-filter-' + s} className="rs-button" aria-pressed={filter === s} onClick={() => setFilter(s)}>{s[0]!.toUpperCase() + s.slice(1)}</button>)}</div>
           <button className="rs-button" onClick={exportEvents}>Export CSV</button></div>
         <ul className="rs-webhook-list" data-eu-id="eu_L3_rs_webhook_list" data-filter={filter}>{rows.map((r) =>
-          <li key={r.id}><span className="rs-state" data-state={r.state}><i/>email.{r.state}</span><span>{r.recipient}</span><time>{r.time}</time></li>)}</ul>
+          <li key={r.id}><span>email.{r.state} · {r.recipient}</span>
+            <span className="rs-state" data-state={r.state}>{r.state} · <time>{r.time}</time></span></li>)}</ul>
       </section>
-      <EmailPreview visible={mode !== 'webhooks'}/>
+      <EmailPreview visible={mode !== 'webhooks'} theme={ui.theme}/>
+      <footer className="rs-footer"><Appearance ui={ui}/></footer>
     </main>
     <WorkspaceDialog ui={ui} title="Sandbox API Key"><label>Sending key <input aria-label="Sandbox sending key" readOnly value={apiKey}
       onFocus={(e) => e.currentTarget.select()}/></label><p>Scope: sending_access · Endpoint: /emails</p>

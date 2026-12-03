@@ -1,13 +1,13 @@
 export const AMIE_NARRATIVE = {
   workspace_title: 'Amie',
-  sync_summary: 'Meeting notes & weekly calendar',
+  sync_summary: 'Joyful AI Notes · Calendar & Todos',
 } as const;
 
 export const AMIE_ROUTES = [
-  { id: 'notes', label: 'AI Notes', path: 'M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5' },
-  { id: 'week', label: 'Week Planner', path: 'M3 6h18v15H3z M7 3v6m10-6v6M3 11h18' },
-  { id: 'onboarding', label: 'Onboarding', path: 'm4 18 5-12 5 9 6-12 M16 3h4v4' },
-  { id: 'faq', label: 'FAQ', path: 'M4 4h16v13H9l-5 4z M9 8a3 3 0 0 1 6 1c0 2-3 2-3 4m0 1v1' },
+  { id: 'notes', label: 'AI Meeting Notes', railLabel: 'Note' },
+  { id: 'week', label: 'Week Planner', railLabel: 'Week' },
+  { id: 'onboarding', label: '7-Day Onboarding', railLabel: '7d' },
+  { id: 'faq', label: 'FAQ', railLabel: 'FAQ' },
 ] as const;
 export type Route = typeof AMIE_ROUTES[number]['id'];
 
