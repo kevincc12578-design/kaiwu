@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#040406">
+  <link rel="icon" href="data:,">
+  <title>Glass Hours</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #f4f7f9;
+      background: #020508;
+      --accent: #ff4522;
+      --matte: #040406;
+      --paper: #f1f2f3;
+      --secondary: #9a9ba0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      min-height: 100svh;
+      margin: 0;
+      padding: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    button, input { font: inherit; }
+    button {
+      color: inherit;
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible { outline: 2px solid #bcdef1; outline-offset: 4px; }
+    h1, h2, p, ul { margin: 0; }
+    .symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
+    .icon { display: block; inline-size: 1em; block-size: 1em; flex: none; }
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .player {
+      position: relative;
+      display: grid;
+      grid-template-columns: 54% 46%;
+      z-index: 1;
+      container-type: size;
+      block-size: clamp(490px, 78svh, 770px);
+      inline-size: min(82vw, 940px, calc(clamp(490px, 78svh, 770px) * 1.22));
+      border-radius: 44px;
+      box-shadow: 0 24px 70px #0007, 0 5px 18px #0005;
+      --glass-mask: linear-gradient(90deg, #000 48%, transparent 57%);
+    }
+
+    .player.fallback::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: #14293b24;
+      box-shadow: inset 1px 1px 2px #e9f9ff87, inset 0 5px 19px #b5e5ff21,
+                  inset 0 -11px 25px #0c1c2d8a;
+      backdrop-filter: blur(4px) saturate(1.07);
+      mask-image: var(--glass-mask);
+      pointer-events: none;
+    }
+
+    .library, .console { position: relative; min-inline-size: 0; }
+    .library {
+      padding: 8.6cqh 7.3cqw 8px 7.1cqw;
+      text-shadow: 0 1px 3px #02091075, 0 2px 12px #02070d2e;
+    }
+
+    .eyebrow {
+      color: #ffffffb0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      line-height: 1.3;
+    }
+
+    h1 {
+      margin-block-start: 2.75cqh;
+      font-size: clamp(34px, 5.23cqw, 48px);
+      font-weight: 670;
+      letter-spacing: -.033em;
+      line-height: 1.07;
+    }
+
+    .artist {
+      margin-block-start: 2.7cqh;
+      color: #f4f8fce0;
+      font-size: clamp(18px, 2.8cqw, 24px);
+      font-weight: 500;
+      letter-spacing: -.025em;
+      line-height: 1.2;
+    }
+
+    .metadata {
+      display: grid;
+      gap: 1.5cqh;
+      margin-block-start: 4.4cqh;
+      color: #f2f8fbe8;
+      font-size: clamp(15px, 2.22cqw, 21px);
+      font-weight: 550;
+      line-height: 1.22;
+    }
+
+    .metadata p { display: flex; align-items: center; gap: 1.85cqw; }
+    .metadata .icon, .track .icon { color: #e6f3fbaa; }
+
+    .up-next {
+      margin-block-start: 6.1cqh;
+      font-size: clamp(19px, 2.54cqw, 24px);
+      font-weight: 650;
+      letter-spacing: -.022em;
+      line-height: 1.15;
+    }
+
+    .queue { margin-block-start: 2.25cqh; list-style: none; padding: 0; }
+    .track {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 1.85cqw;
+      inline-size: 100%;
+      min-block-size: 6.8cqh;
+      border-block-end: 1px solid #ffffff26;
+      font-size: clamp(15px, 2.24cqw, 21px);
+      font-weight: 550;
+      text-align: start;
+      text-shadow: inherit;
+      transition: background-color 170ms, border-color 170ms;
+    }
+
+    .track:hover { background: #e2f6ff13; border-color: #ffffff4d; }
+    .track:active { background: #e2f6ff22; }
+    .track-time { color: #f4f8fba3; font-variant-numeric: tabular-nums; }
+
+    .console { padding: 6.6cqh 6cqw 3cqh 3.35cqw; }
+    .meter {
+      display: flex;
+      align-items: end;
+      gap: clamp(6px, .95cqw, 9px);
+      height: 11.5cqh;
+      --dot: clamp(8px, .99cqw, 10px);
+    }
+
+    .meter i {
+      width: clamp(9px, 1.35cqw, 12px);
+      height: calc(var(--dot) + (100% - var(--dot)) * var(--level, 0));
+      border-radius: 5px;
+      background: #4a4d52;
+      transition: height 190ms cubic-bezier(.22, .75, .25, 1.1);
+    }
+
+    .meter i:nth-child(3) { background: var(--accent); }
+    .player.playing .meter i { transition: none; }
+    .time {
+      display: block;
+      margin-block-start: 4.9cqh;
+      color: var(--accent);
+      font-size: clamp(34px, 4.6cqw, 42px);
+      font-weight: 680;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.06;
+    }
+
+    .seek { position: relative; margin-block-start: 2.45cqh; }
+    .seek::before, .seek::after {
+      content: "";
+      position: absolute;
+      inset: 12px auto auto 0;
+      height: 3.5px;
+      width: 100%;
+      transform: translateY(-50%);
+      border-radius: 100px;
+      background: #2d2f34;
+      pointer-events: none;
+    }
+    .seek::after { width: var(--track-fill, 37.25%); background: var(--paper); }
+    .slider {
+      --track-size: 4px;
+      --track-fill: 37.25%;
+      display: block;
+      appearance: none;
+      inline-size: 100%;
+      block-size: 24px;
+      margin: 0;
+      color: var(--paper);
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .slider::-webkit-slider-runnable-track {
+      block-size: var(--track-size);
+      border-radius: 100px;
+      background: linear-gradient(90deg, currentColor var(--track-fill), #2d2f34 var(--track-fill));
+    }
+    .slider::-moz-range-track {
+      block-size: var(--track-size);
+      border-radius: 100px;
+      background: linear-gradient(90deg, currentColor var(--track-fill), #2d2f34 var(--track-fill));
+    }
+    .slider::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: 4px;
+      block-size: var(--track-size);
+      border: 0;
+      background: transparent;
+    }
+    .slider::-moz-range-thumb {
+      inline-size: 4px;
+      block-size: var(--track-size);
+      border: 0;
+      background: transparent;
+    }
+    #seek::-webkit-slider-runnable-track { background: transparent; }
+    #seek::-moz-range-track { background: transparent; }
+
+    .seek-times {
+      display: flex;
+      justify-content: space-between;
+      color: var(--secondary);
+      font-size: clamp(13px, 1.75cqw, 17px);
+      font-weight: 550;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.14;
+    }
+
+    .transport {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      width: 78%;
+      min-width: 174px;
+      margin-block-start: 3.8cqh;
+    }
+
+    .transport button {
+      display: grid;
+      place-items: center;
+      inline-size: 46px;
+      block-size: 46px;
+      border-radius: 50%;
+      font-size: clamp(23px, 3.5cqw, 32px);
+      transition: background-color 170ms, transform 220ms cubic-bezier(.22,.88,.3,1.23);
+    }
+
+    .transport button:hover { background: #ffffff11; }
+    .transport button:active { transform: scale(.91); }
+    .transport .play {
+      inline-size: clamp(66px, 8.3cqw, 72px);
+      block-size: auto;
+      aspect-ratio: 1;
+      color: #08090b;
+      background: var(--paper);
+      font-size: 27px;
+    }
+    .transport .play:hover { background: #fff; }
+
+    .volume {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1.7cqw;
+      margin-block-start: 3.85cqh;
+      padding-block-start: 2.75cqh;
+      border-block-start: 1px solid #ffffff1c;
+    }
+
+    .speaker {
+      width: 30px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      color: var(--secondary);
+      font-size: 24px;
+    }
+
+    .speaker:hover { color: var(--paper); }
+    .volume-level {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-block-size: 32px;
+      color: var(--paper);
+      font-size: clamp(16px, 2.24cqw, 21px);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .volume-level .slider {
+      --track-size: 2px;
+      position: absolute;
+      inset: 0;
+      block-size: 100%;
+      padding-block-start: 26px;
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+
+    .volume-level .slider:is(:hover, :focus-visible, :active) { opacity: .55; }
+    .volume-level .slider:focus-visible { opacity: 1; }
+    .hint {
+      grid-column: 2;
+      max-inline-size: 21ch;
+      color: var(--secondary);
+      font-size: clamp(15px, 2.05cqw, 19px);
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px; }
+      .player {
+        display: block;
+        container-type: inline-size;
+        inline-size: min(100%, 475px);
+        block-size: auto;
+        --glass-mask: linear-gradient(#000 calc(var(--split, 50%) - 3%), transparent calc(var(--split, 50%) + 3%));
+      }
+
+      .library { padding: 30px 29px 24px; }
+      h1 { margin-block-start: 10px; font-size: clamp(30px, 10.3cqw, 43px); }
+      .artist { margin-block-start: 8px; font-size: clamp(17px, 5.4cqw, 24px); }
+      .metadata { margin-block-start: 18px; gap: 8px; font-size: 16px; }
+      .metadata p, .track { gap: 12px; }
+      .up-next { margin-block-start: 23px; font-size: 20px; }
+      .queue { margin-block-start: 8px; }
+      .track { min-block-size: 40px; font-size: 16px; }
+      .console { padding: 12px 29px 28px; }
+      .meter { height: 56px; gap: 8px; }
+      .meter i { width: 9px; }
+      .time { margin-block-start: 14px; font-size: 36px; }
+      .seek { margin-block-start: 6px; }
+      .transport { width: 82%; margin: 13px auto 0; }
+      .transport .play { inline-size: 66px; }
+      .volume { margin-block-start: 17px; padding-block-start: 10px; column-gap: 12px; }
+      .speaker { width: 35px; height: 36px; }
+      .volume-level { min-block-size: 36px; }
+      .hint { max-inline-size: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .transport button:active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="icon-studio" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.65">
+        <rect x="5.6" y="2.2" width="12.8" height="19.6" rx="2"/>
+        <circle cx="12" cy="7.2" r="1.3"/><circle cx="12" cy="15" r="3.1"/>
+      </g>
+    </symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24">
+      <path fill="currentColor" d="m11 5 7.2-2a.7.7 0 0 1 .8.7v4.4l-6.2 1.6v7.8c0 2-1.7 3.7-3.9 4-2 .3-3.4-.8-3.4-2.4 0-1.7 1.8-3.2 4-3.3.5 0 1 .1 1.5.2Z"/>
+    </symbol>
+    <symbol id="icon-back" viewBox="0 0 32 24">
+      <path fill="currentColor" d="M14.8 4.6v14.8a1.3 1.3 0 0 1-1.9 1.1L1.3 13.1a1.3 1.3 0 0 1 0-2.2l11.6-7.4a1.3 1.3 0 0 1 1.9 1.1Zm15 0v14.8a1.3 1.3 0 0 1-1.9 1.1l-11.6-7.4a1.3 1.3 0 0 1 0-2.2l11.6-7.4a1.3 1.3 0 0 1 1.9 1.1Z"/>
+    </symbol>
+    <symbol id="icon-next" viewBox="0 0 32 24">
+      <path fill="currentColor" d="M2.2 4.6v14.8a1.3 1.3 0 0 0 1.9 1.1l11.6-7.4a1.3 1.3 0 0 0 0-2.2L4.1 3.5a1.3 1.3 0 0 0-1.9 1.1Zm15 0v14.8a1.3 1.3 0 0 0 1.9 1.1l11.6-7.4a1.3 1.3 0 0 0 0-2.2L19.1 3.5a1.3 1.3 0 0 0-1.9 1.1Z"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M6.1 3.5a1.25 1.25 0 0 0-1.9 1.08v14.84a1.25 1.25 0 0 0 1.9 1.08l13-7.42a1.25 1.25 0 0 0 0-2.16Z"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <rect fill="currentColor" x="5" y="3.35" width="5.2" height="17.3" rx="1.4"/>
+      <rect fill="currentColor" x="13.8" y="3.35" width="5.2" height="17.3" rx="1.4"/>
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9h3l5-4.1a.7.7 0 0 1 1.1.6v13a.7.7 0 0 1-1.1.6L6 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/>
+        <path d="M16 8.2a6 6 0 0 1 0 7.6M19 5.6a10 10 0 0 1 0 12.8"/>
+      </g>
+    </symbol>
+    <symbol id="icon-muted" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9h3l5-4.1a.7.7 0 0 1 1.1.6v13a.7.7 0 0 1-1.1.6L6 15H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/>
+        <path d="m16 9 5 6m0-6-5 6"/>
+      </g>
+    </symbol>
+  </svg>
+  <canvas class="scene" id="optics" aria-hidden="true"></canvas>
+  <main class="player" aria-label="Glass Hours music player">
+    <section class="library" aria-label="Track and queue">
+      <p class="eyebrow">NOW PLAYING</p>
+      <h1 id="current-track" aria-live="polite">Glass Hours</h1>
+      <p class="artist">Low Orbit · Tidewater</p>
+      <div class="metadata">
+        <p><svg class="icon" aria-hidden="true"><use href="#icon-studio"/></svg>Studio speakers</p>
+        <p><svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg>Lossless · 24-bit</p>
+      </div>
+      <h2 class="up-next" id="up-next">Up next</h2>
+      <ul class="queue" aria-labelledby="up-next">
+        <li>
+          <button type="button" class="track" data-track="1">
+            <svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg>
+            <span class="track-name">Paper Moons</span>
+            <span class="track-time">3:41</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="track" data-track="2">
+            <svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg>
+            <span class="track-name">Slow Signal</span>
+            <span class="track-time">4:02</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="track" data-track="3">
+            <svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg>
+            <span class="track-name">Undertow</span>
+            <span class="track-time">2:58</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+    <section class="console" aria-label="Playback controls">
+      <div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <time class="time" id="time-display" datetime="PT76S">1:16</time>
+      <div class="seek">
+        <input class="slider" id="seek" type="range" min="0" max="204" value="76" aria-label="Playback position" aria-valuetext="1:16 of 3:24">
+        <div class="seek-times" aria-hidden="true"><span id="elapsed">1:16</span><span id="remaining">−2:08</span></div>
+      </div>
+      <div class="transport">
+        <button id="previous" type="button" aria-label="Previous track"><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
+        <button class="play" id="play" type="button" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></button>
+        <button id="next" type="button" aria-label="Next track"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
+      </div>
+      <div class="volume">
+        <button class="speaker" id="mute" type="button" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#icon-volume"/></svg></button>
+        <label class="volume-level">
+          <span id="volume-caption" aria-hidden="true">Volume 62%</span>
+          <input class="slider" id="volume" type="range" min="0" max="100" value="62" aria-label="Volume" aria-valuetext="62%">
+        </label>
+        <p class="hint" id="playback-hint" role="status">Sound plays when you press play</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const find = (selector) => document.querySelector(selector);
+    const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+    const smooth = (low, high, value) => {
+      const t = clamp((value - low) / (high - low), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    const player = find(".player");
+    const library = find(".library");
+    const optics = find("#optics");
+    const playButton = find("#play");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const stacked = matchMedia("(max-width: 700px)");
+    const waveCapacity = 16;
+    const waveLifetime = 2.8;
+    const waves = Array(waveCapacity);
+    const waveData = new Float32Array(waveCapacity * 4);
+    let waveHead = 0;
+    let stillWave = null;
+    let lastPointer = null;
+
+    function makeWallpaper() {
+      const backdrop = document.createElement("canvas");
+      backdrop.height = 1120;
+      backdrop.width = Math.round(backdrop.height * 1944 / 1420);
+      const ctx = backdrop.getContext("2d");
+      const frame = ctx.createImageData(backdrop.width, backdrop.height);
+      const color = frame.data;
+
+      // The band edge is a rolled lip. The light across its face follows the
+      // crest of the fold, with a narrow reflection and a deep occluded side.
+      const crests = [.51, .62, .595, .58, .47, .64, .412, .596, .46,
+                      .325, .6, .616, .674, .94, .59, .64, .61, .55];
+      const pitches = [.35, .33, .294, .306, .3, .313, .31, .311, .305,
+                       .315, .3, .281, .409, .63, .45, .32, .36, .31];
+      const height = backdrop.height;
+      const width = backdrop.width;
+      const anchorX = 1.405;
+      const anchorY = 1.051;
+
+      for (let y = 0, pixel = 0; y < height; y++) {
+        const dy = anchorY - (y + .5) / height;
+        for (let x = 0; x < width; x++, pixel += 4) {
+          const dx = anchorX - (x + .5) / height;
+          const radius = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx);
+          const warp = .0032 * Math.sin(7.1 * radius + angle * 4.1)
+                     + .001 * Math.sin(18 * radius + angle * 8.3);
+          const band = (angle + warp - .062) / .120 + 2;
+          const blade = Math.floor(band);
+          const widthPhase = band - blade;
+          const widthInPixels = Math.max(radius * .12 * height, 3);
+          const lower = widthPhase * widthInPixels;
+          const upper = (1 - widthPhase) * widthInPixels;
+
+          const rollDirection = blade === 13 ? -.54 : .77;
+          const curl = rollDirection * (.38 + .09 * Math.sin(radius * 8.3 + blade * 1.41)) *
+                       (smooth(.04, .91, widthPhase) - .5);
+          const drift = .043 * Math.sin(radius * 5.4 + widthPhase * 6 + blade * 1.79);
+          const fold = (radius - crests[blade]) / pitches[blade] + curl + drift;
+          const face = fold - Math.floor(fold);
+          const reflectedEdge = 1 - smooth(0, .018, face);
+          const mid = Math.max(reflectedEdge, smooth(.14, .74, face));
+          const specular = Math.max(reflectedEdge, smooth(.49, .985, face));
+          const crossSection = (2 * widthPhase - 1) ** 2;
+          const curvature = .73 + .21 * crossSection + .115 * widthPhase;
+          const tone = curvature * specular * (.58 + .42 * smooth(.25, .61, radius));
+          const bounce = (.11 + .28 * mid) * Math.exp(-upper / (widthInPixels * .12));
+          const ambient = .61 + .39 * smooth(.1, 1.36, radius);
+          const steel = (mid * (.59 + .41 * curvature) + bounce) * ambient;
+          const lip = (25 + 130 * smooth(.31, .99, face)) *
+                      Math.exp(-(((upper - 2.2) / 1.5) ** 2));
+          const fine = (9 + 55 * mid) * Math.exp(-(((lower - 3.1) / 1.4) ** 2));
+          const edgeWarm = 12 * specular * Math.exp(-((Math.min(face, 1 - face) * 91) ** 2));
+          const gap = smooth(.55, 2.35, Math.min(lower, upper));
+          const cold = smooth(.36, 1.4, angle);
+
+          color[pixel]     = 2 + gap * (1 + 54 * steel + 184 * tone + lip + .31 * fine + edgeWarm);
+          color[pixel + 1] = 5 + gap * (3 + 106 * steel + 153 * tone + lip + .78 * fine + .85 * edgeWarm);
+          color[pixel + 2] = 8 + gap * (5 + (138 + 13 * cold) * steel + 123 * tone + .94 * lip + fine);
+          color[pixel + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(frame, 0, 0);
+      return backdrop;
+    }
+
+    const vertexSource = `
+      #version 300 es
+      void main() {
+        vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+        gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+      }
+    `;
+
+    const opticalSource = `
+      #version 300 es
+      precision highp float;
+      uniform sampler2D uWallpaper;
+      uniform vec2 uViewport, uPixelScale, uSceneSize;
+      uniform vec4 uCardRect;
+      uniform float uCardRadius, uGlassSplit, uPlayRadius, uWaveScale;
+      uniform bool uStacked;
+      uniform vec4 uWaves[${waveCapacity}];
+      uniform int uWaveCount;
+      out vec4 outColor;
+
+      const vec3 IOR = vec3(1.45, 1.52, 1.60);
+      const vec3 MATTE = vec3(4.0, 4.0, 6.0) / 255.0;
+
+      vec3 wallpaper(vec2 point) {
+        return texture(uWallpaper, (point - .5 * uViewport) / uSceneSize + .5).rgb;
+      }
+
+      float cardDistance(vec2 edge) {
+        return length(max(edge, vec2(0.0))) + min(max(edge.x, edge.y), 0.0) - uCardRadius;
+      }
+
+      vec2 cardNormal(vec2 centered, vec2 edge) {
+        vec2 exterior = max(edge, vec2(0.0));
+        vec2 major = edge.x > edge.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        return sign(centered) * (max(edge.x, edge.y) > 0.0 ? normalize(exterior) : major);
+      }
+
+      vec2 refraction(vec3 normal, float ior) {
+        vec3 ray = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / ior);
+        return ray.xy * (88.0 * uWaveScale / max(.35, -ray.z));
+      }
+
+      float gaussian(float z) {
+        return exp(-.5 * z * z);
+      }
+
+      void main() {
+        vec2 px = gl_FragCoord.xy * uPixelScale;
+        px.y = uViewport.y - px.y;
+        vec2 size = uCardRect.zw;
+        vec2 cardPx = px - uCardRect.xy;
+        vec2 centered = cardPx - .5 * size;
+        vec2 edge = abs(centered) - .5 * size + uCardRadius;
+        float distanceToCard = cardDistance(edge);
+        vec3 untouched = wallpaper(px);
+        if (distanceToCard > 1.0) {
+          outColor = vec4(untouched, 1.0);
+          return;
+        }
+
+        float matte = uStacked
+          ? smoothstep(uGlassSplit - .03, uGlassSplit + .03, cardPx.y / size.y)
+          : smoothstep(.48, .57, cardPx.x / size.x);
+
+        vec2 gradient = vec2(0.0);
+        float acousticGlow = 0.0;
+        float waterGlints = 0.0;
+        for (int i = 0; i < ${waveCapacity}; i++) {
+          if (i >= uWaveCount) break;
+          vec4 wave = uWaves[i];
+          bool acoustic = wave.w < 0.0;
+          float age = wave.z;
+          vec2 fromOrigin = px - wave.xy;
+          float radialDistance = length(fromOrigin);
+          float front = (acoustic ? uPlayRadius : 0.0)
+                      + age * (acoustic ? 376.0 : 264.0) * uWaveScale;
+          float delta = radialDistance - front;
+          float width = (acoustic ? 25.0 + 16.0 * age : 12.0 + 13.0 * age) * uWaveScale;
+          if (abs(delta) > 4.0 * width) continue;
+
+          float envelope = gaussian(delta / width);
+          float amplitude = abs(wave.w) * exp(-age * (acoustic ? .95 : 1.52))
+                          * smoothstep(0.0, .063, age);
+          if (matte < 1.0) {
+            // Analytical d/d(r) of the Gaussian-windowed sine, projected into x and y.
+            float k = (acoustic ? .105 : .172) / uWaveScale;
+            float phase = k * delta;
+            float slope = amplitude * envelope * (k * cos(phase) - delta / (width * width) * sin(phase));
+            gradient += slope * (fromOrigin / max(radialDistance, 4.0));
+            waterGlints += max(0.0, slope) * .22;
+          }
+          if (acoustic) {
+            float body = gaussian(delta / (.74 * width));
+            float mist = gaussian((delta + 10.0 * uWaveScale) / (1.56 * width));
+            acousticGlow += amplitude * (.092 * body + .026 * mist);
+          }
+        }
+
+        float inside = max(0.0, -distanceToCard);
+        vec3 surface = MATTE + .017 * exp(-inside / 1.65);
+        if (matte < 1.0) {
+          vec2 outward = cardNormal(centered, edge);
+          float bevelDepth = min(36.0, uCardRadius * .84);
+          float roll = 1.0 - smoothstep(0.0, bevelDepth, inside);
+          float xy = .94 * pow(roll, .84);
+          vec3 normal = vec3(outward * xy, sqrt(max(.0, 1.0 - xy * xy)));
+          float fresnel = pow(1.0 - normal.z, 2.3);
+
+          vec2 slosh = gradient * (178.0 * uWaveScale);
+          slosh /= 1.0 + length(slosh) / (53.0 * uWaveScale);
+          vec2 through = px - centered * .027 + slosh;
+          vec2 green = through + refraction(normal, IOR.g);
+          float blur = 2.0 + 2.5 * roll + 6.0 * length(gradient);
+          vec2 tap = vec2(blur, 0.0);
+          vec3 soft = .40 * wallpaper(green) +
+              .15 * (wallpaper(green + tap.xy) + wallpaper(green - tap.xy) +
+                     wallpaper(green + tap.yx) + wallpaper(green - tap.yx));
+          vec2 warm = through + refraction(normal, IOR.r) + .038 * slosh;
+          vec2 cool = through + refraction(normal, IOR.b) - .038 * slosh;
+          float red = wallpaper(mix(green, warm, .85)).r;
+          float blue = wallpaper(mix(green, cool, .85)).b;
+          vec3 dispersed = vec3(mix(soft.r, red, .51), soft.g, mix(soft.b, blue, .53));
+          vec3 glass = dispersed * vec3(.78, .81, .85) + vec3(.007, .015, .024);
+
+          float reflection = max(0.0, dot(outward, normalize(vec2(-.72, -.69))));
+          float luminosity = dot(dispersed, vec3(.22, .71, .07));
+          float lip = exp(-inside / 1.1) * (.09 + .36 * luminosity) * (.22 + .78 * reflection);
+          float rebound = fresnel * (.04 + .21 * luminosity) * (.33 + .67 * reflection);
+          glass += vec3(.61, .85, 1.0) * (lip + rebound + waterGlints);
+          float cornerLight = .81 * exp(-inside / 6.3) * pow(reflection, 19.0);
+          glass += vec3(.87, .95, 1.0) * cornerLight;
+          glass += vec3(.012, .029, .043) * roll * (1.0 - reflection);
+          surface = mix(glass, surface, matte);
+        }
+
+        surface += vec3(.98, .99, 1.0) * acousticGlow * mix(.61, 1.0, matte);
+        float coverage = 1.0 - smoothstep(-.69, .69, distanceToCard);
+        outColor = vec4(mix(untouched, surface, coverage), 1.0);
+      }
+    `;
+
+    function makeGPU(wallpaper) {
+      const gl = optics.getContext("webgl2", {
+        alpha: false, antialias: false, depth: false, stencil: false
+      });
+      if (!gl || gl.isContextLost()) return null;
+
+      function compile(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source.trim());
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error(message);
+        }
+        return shader;
+      }
+
+      const vertex = compile(gl.VERTEX_SHADER, vertexSource);
+      const fragment = compile(gl.FRAGMENT_SHADER, opticalSource);
+      const program = gl.createProgram();
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const message = gl.getProgramInfoLog(program);
+        gl.deleteProgram(program);
+        throw new Error(message);
+      }
+
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, wallpaper);
+      gl.useProgram(program);
+
+      const location = {};
+      for (const name of ["Viewport", "PixelScale", "SceneSize", "CardRect",
+                          "CardRadius", "GlassSplit", "PlayRadius", "WaveScale",
+                          "Stacked", "WaveCount", "Waves[0]"]) {
+        location[name] = gl.getUniformLocation(program, "u" + name);
+      }
+
+      return (view, count) => {
+        const {width, height, card, radius, split, sceneWidth, sceneHeight, playRadius, waveScale} = view;
+        sizeCanvas(optics, width, height);
+        gl.viewport(0, 0, optics.width, optics.height);
+        gl.uniform2f(location.Viewport, width, height);
+        gl.uniform2f(location.PixelScale, width / optics.width, height / optics.height);
+        gl.uniform2f(location.SceneSize, sceneWidth, sceneHeight);
+        gl.uniform4f(location.CardRect, card.left, card.top, card.width, card.height);
+        gl.uniform1f(location.CardRadius, radius);
+        gl.uniform1f(location.PlayRadius, playRadius);
+        gl.uniform1f(location.WaveScale, waveScale);
+        gl.uniform1f(location.GlassSplit, split);
+        gl.uniform1i(location.Stacked, stacked.matches ? 1 : 0);
+        gl.uniform1i(location.WaveCount, count);
+        if (count) gl.uniform4fv(location["Waves[0]"], waveData, 0, count * 4);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+    }
+
+    function sizeCanvas(canvas, width, height) {
+      const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3000000 / (width * height)));
+      const nextWidth = Math.max(1, Math.round(width * ratio));
+      const nextHeight = Math.max(1, Math.round(height * ratio));
+      if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+        canvas.width = nextWidth;
+        canvas.height = nextHeight;
+      }
+    }
+
+    function makeFallback(wallpaper, canvas) {
+      const ctx = canvas.getContext("2d");
+      return (view, count) => {
+        const {width, height, card, radius, split, sceneWidth, sceneHeight, playRadius, waveScale} = view;
+        sizeCanvas(canvas, width, height);
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        ctx.drawImage(wallpaper, (width - sceneWidth) / 2, (height - sceneHeight) / 2, sceneWidth, sceneHeight);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(card.left, card.top, card.width, card.height, radius);
+        ctx.clip();
+
+        const fade = stacked.matches
+          ? ctx.createLinearGradient(0, card.top, 0, card.bottom)
+          : ctx.createLinearGradient(card.left, 0, card.right, 0);
+        fade.addColorStop(0, "#0d203f2e");
+        fade.addColorStop(stacked.matches ? split - .03 : .48, "#0d203f2e");
+        fade.addColorStop(stacked.matches ? split : .525, "#060910cd");
+        fade.addColorStop(stacked.matches ? split + .03 : .57, "#040406");
+        fade.addColorStop(1, "#040406");
+        ctx.fillStyle = fade;
+        ctx.fillRect(card.left, card.top, card.width, card.height);
+        ctx.strokeStyle = "#ecf9ff28";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        for (let i = 0; i < count; i++) {
+          const x = waveData[i * 4];
+          const y = waveData[i * 4 + 1];
+          const age = waveData[i * 4 + 2];
+          const strength = waveData[i * 4 + 3];
+          const acoustic = strength < 0;
+          const front = (acoustic ? playRadius : 0) + (acoustic ? 376 : 264) * waveScale * age;
+          const width = (acoustic ? 34 + 23 * age : 13 + 14 * age) * waveScale;
+          const outer = front + width;
+          const alpha = Math.min(.21, Math.abs(strength) * .29) * Math.exp(-age * 1.16) * smooth(0, .063, age);
+          const light = ctx.createRadialGradient(x, y, 0, x, y, outer);
+          light.addColorStop(Math.max(0, (front - width) / outer), "rgba(224,245,255,0)");
+          light.addColorStop(front / outer, "rgba(224,245,255," + alpha + ")");
+          light.addColorStop(1, "rgba(224,245,255,0)");
+          ctx.fillStyle = light;
+          ctx.fillRect(x - outer, y - outer, 2 * outer, 2 * outer);
+        }
+        ctx.restore();
+      };
+    }
+
+    const wallpaper = makeWallpaper();
+    let paint = null;
+    let fallback = null;
+    let sceneDirty = true;
+    let frameId = 0;
+    let previousWaveCount = 0;
+
+    function useFallback() {
+      if (!fallback) {
+        fallback = document.createElement("canvas");
+        fallback.className = "scene";
+        fallback.dataset.renderer = "2d";
+        fallback.setAttribute("aria-hidden", "true");
+        optics.after(fallback);
+      }
+      optics.hidden = true;
+      player.classList.add("fallback");
+      paint = makeFallback(wallpaper, fallback);
+      invalidateScene();
+    }
+
+    function useWebGL() {
+      let renderer;
+      try {
+        renderer = makeGPU(wallpaper);
+      } catch (error) {
+        console.warn("WebGL optics could not initialize.", error.message);
+      }
+      if (!renderer) {
+        useFallback();
+        return;
+      }
+      paint = renderer;
+      fallback?.remove();
+      fallback = null;
+      optics.dataset.renderer = "webgl2";
+      optics.hidden = false;
+      player.classList.remove("fallback");
+      invalidateScene();
+    }
+
+    function sceneView() {
+      const width = document.documentElement.clientWidth;
+      const height = window.innerHeight;
+      const card = player.getBoundingClientRect();
+      const cover = Math.max(width / wallpaper.width, height / wallpaper.height);
+      const split = stacked.matches ? (library.getBoundingClientRect().bottom - card.top) / card.height : .54;
+      if (stacked.matches && fallback) player.style.setProperty("--split", 100 * split + "%");
+      return {
+        width, height, card, split,
+        sceneWidth: cover * wallpaper.width,
+        sceneHeight: cover * wallpaper.height,
+        radius: parseFloat(getComputedStyle(player).borderTopLeftRadius),
+        playRadius: playButton.offsetWidth / 2,
+        waveScale: clamp(Math.max(card.width, card.height) / 850, .66, 1.12)
+      };
+    }
+
+    function writeWaveData(now, card) {
+      const currentWaves = motion.matches ? [stillWave] : waves;
+      let count = 0;
+      for (const wave of currentWaves) {
+        if (!wave) continue;
+        const age = motion.matches ? .39 : Math.max(0, now - wave.start);
+        if (age >= waveLifetime) continue;
+        waveData[count * 4] = card.left + card.width * wave.x;
+        waveData[count * 4 + 1] = card.top + card.height * wave.y;
+        waveData[count * 4 + 2] = age;
+        waveData[count * 4 + 3] = wave.strength * (1 - smooth(2.25, waveLifetime, age));
+        count++;
+      }
+      return count;
+    }
+
+    function addWave(x, y, strength) {
+      const card = player.getBoundingClientRect();
+      const wave = {
+        x: (x - card.left) / card.width,
+        y: (y - card.top) / card.height,
+        start: performance.now() / 1000,
+        strength
+      };
+      if (motion.matches) {
+        stillWave = wave;
+      } else {
+        waves[waveHead] = wave;
+        waveHead = (waveHead + 1) % waveCapacity;
+      }
+      invalidateScene();
+    }
+
+    function acousticWave(button, strength = 1) {
+      const bounds = button.getBoundingClientRect();
+      addWave(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, -strength);
+    }
+
+    function requestFrame() {
+      if (!frameId && !document.hidden) frameId = requestAnimationFrame(renderFrame);
+    }
+
+    function invalidateScene() {
+      sceneDirty = true;
+      requestFrame();
+    }
+
+    function renderFrame(timestamp) {
+      frameId = 0;
+      if (sceneDirty || (previousWaveCount && !motion.matches)) {
+        const view = sceneView();
+        previousWaveCount = writeWaveData(timestamp / 1000, view.card);
+        paint(view, previousWaveCount);
+        sceneDirty = false;
+      }
+      if (playing && !motion.matches) updateMeter(timestamp);
+      if (!motion.matches && (previousWaveCount || playing)) requestFrame();
+    }
+
+    optics.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      useFallback();
+    });
+    optics.addEventListener("webglcontextrestored", useWebGL);
+    window.addEventListener("resize", invalidateScene);
+    window.addEventListener("scroll", invalidateScene, {passive: true});
+    const resizeObserver = new ResizeObserver(invalidateScene);
+    resizeObserver.observe(player);
+    resizeObserver.observe(library);
+
+    library.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch" || motion.matches) return;
+      const x = event.clientX;
+      const y = event.clientY;
+      const now = performance.now();
+      const travel = lastPointer ? Math.hypot(x - lastPointer.x, y - lastPointer.y) : 30;
+      if (lastPointer && (now - lastPointer.time < 65 || travel < 11)) return;
+      lastPointer = {x, y, time: now};
+      addWave(x, y, clamp(.17 + travel / 210, .18, .38));
+    });
+    library.addEventListener("pointerleave", () => { lastPointer = null; });
+    library.addEventListener("pointerdown", (event) => {
+      if (event.button === 0 && !event.target.closest("button")) {
+        addWave(event.clientX, event.clientY, 1);
+      }
+    });
+
+    const tracks = [
+      {
+        name: "Glass Hours", length: 204, step: .62, air: 1550,
+        chords: [[50, 57, 61, 64, 66], [47, 54, 57, 61, 62], [43, 50, 54, 57, 59], [45, 52, 54, 59, 61]]
+      },
+      {
+        name: "Paper Moons", length: 221, step: .57, air: 1970,
+        chords: [[53, 60, 64, 67, 69], [50, 57, 60, 64, 65], [57, 60, 64, 67, 71], [46, 53, 57, 60, 64]]
+      },
+      {
+        name: "Slow Signal", length: 242, step: .76, air: 1200,
+        chords: [[45, 52, 55, 59, 60], [41, 48, 52, 55, 57], [48, 55, 59, 62, 64], [43, 50, 53, 57, 60]]
+      },
+      {
+        name: "Undertow", length: 178, step: .68, air: 1720,
+        chords: [[52, 59, 62, 66, 67], [48, 55, 59, 62, 64], [43, 50, 54, 57, 59], [50, 57, 60, 64, 66]]
+      }
+    ];
+
+    function rampGain(gain, value, start, duration) {
+      if (gain.cancelAndHoldAtTime) {
+        gain.cancelAndHoldAtTime(start);
+      } else {
+        const held = gain.value;
+        gain.cancelScheduledValues(start);
+        gain.setValueAtTime(held, start);
+      }
+      gain.linearRampToValueAtTime(value, start + duration);
+    }
+
+    class AmbientSynth {
+      async enable() {
+        if (!this.context) {
+          const Context = window.AudioContext || window.webkitAudioContext;
+          const ctx = new Context();
+          this.context = ctx;
+          this.master = ctx.createGain();
+          this.analyser = ctx.createAnalyser();
+          this.analyser.fftSize = 4096;
+          this.analyser.smoothingTimeConstant = .63;
+          this.analyser.minDecibels = -92;
+          this.analyser.maxDecibels = -26;
+          this.master.connect(this.analyser).connect(ctx.destination);
+          this.spectrum = new Uint8Array(this.analyser.frequencyBinCount);
+          const wave = (harmonics) => ctx.createPeriodicWave(new Float32Array(harmonics.length), Float32Array.from(harmonics));
+          this.pad = wave([0, 1, .28, .13, .075, .024, .018]);
+          this.bell = wave([0, 1, .18, .067, .034, .017, .008]);
+          this.room = this.makeRoom();
+        }
+        if (this.context.state !== "running") await this.context.resume();
+      }
+
+      makeRoom() {
+        const ctx = this.context;
+        const frames = Math.ceil(ctx.sampleRate * 1.65);
+        const impulse = ctx.createBuffer(2, frames, ctx.sampleRate);
+        let seed = 2605;
+        for (let channel = 0; channel < 2; channel++) {
+          const samples = impulse.getChannelData(channel);
+          let lowpass = 0;
+          for (let i = 0; i < frames; i++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            lowpass += .22 * (seed / 2147483648 - 1 - lowpass);
+            const t = i / frames;
+            samples[i] = lowpass * (1 - t) ** 3.8 * smooth(.002, .018, t);
+          }
+        }
+        return impulse;
+      }
+
+      setVolume(percent) {
+        if (!this.context) return;
+        rampGain(this.master.gain, .82 * (percent / 100) ** 1.24, this.context.currentTime, .055);
+      }
+
+      start(track, offset) {
+        this.stop();
+        const ctx = this.context;
+        const input = ctx.createBiquadFilter();
+        const gate = ctx.createGain();
+        const reverb = ctx.createConvolver();
+        const wet = ctx.createGain();
+        input.type = "lowpass";
+        input.frequency.value = track.air;
+        input.Q.value = .24;
+        reverb.buffer = this.room;
+        wet.gain.value = .29;
+        input.connect(gate);
+        input.connect(reverb).connect(wet).connect(gate);
+        gate.connect(this.master);
+
+        const now = ctx.currentTime;
+        const entrance = now + .016;
+        const bar = 8 * track.step;
+        const chord = Math.floor(offset / bar);
+        const note = Math.floor(offset / track.step);
+        this.session = {
+          track, input, gate, reverb, wet, bar, sources: new Set(),
+          timebase: entrance - offset, nextChord: chord + 1, nextNote: note + 1
+        };
+        gate.gain.setValueAtTime(0, now);
+        gate.gain.linearRampToValueAtTime(1, entrance + .18);
+        this.chord(chord, entrance, (chord + 1) * bar - offset);
+        this.pluck(note, entrance + .02);
+        this.schedule();
+      }
+
+      stop() {
+        const old = this.session;
+        if (!old) return;
+        this.session = null;
+        const now = this.context.currentTime;
+        rampGain(old.gate.gain, 0, now, .18);
+        for (const source of old.sources) source.stop(now + .185);
+        setTimeout(() => {
+          old.input.disconnect();
+          old.reverb.disconnect();
+          old.wet.disconnect();
+          old.gate.disconnect();
+        }, 220);
+      }
+
+      position() {
+        return this.context.currentTime - this.session.timebase;
+      }
+
+      voice(note, time, wave, peak, attack, hold, release, pan, detune = 0) {
+        const {input, sources} = this.session;
+        const ctx = this.context;
+        const oscillator = ctx.createOscillator();
+        const envelope = ctx.createGain();
+        const stereo = ctx.createStereoPanner();
+        const sustain = time + attack + hold;
+        const end = sustain + release;
+        oscillator.setPeriodicWave(wave);
+        oscillator.frequency.value = 440 * 2 ** ((note - 69) / 12);
+        oscillator.detune.value = detune;
+        stereo.pan.value = pan;
+        envelope.gain.setValueAtTime(.0001, time);
+        envelope.gain.linearRampToValueAtTime(peak, time + attack);
+        if (hold) envelope.gain.exponentialRampToValueAtTime(.8 * peak, sustain);
+        envelope.gain.exponentialRampToValueAtTime(.0001, end);
+        oscillator.connect(envelope).connect(stereo).connect(input);
+        sources.add(oscillator);
+        oscillator.onended = () => {
+          sources.delete(oscillator);
+          oscillator.disconnect();
+          envelope.disconnect();
+          stereo.disconnect();
+        };
+        oscillator.start(time);
+        oscillator.stop(end + .025);
+      }
+
+      chord(number, when, duration) {
+        const {track} = this.session;
+        const notes = track.chords[number % track.chords.length];
+        const pans = [0, -.62, .56, -.28, .33];
+        notes.forEach((note, i) => {
+          this.voice(note, when, this.pad, i === 0 ? .102 : .054,
+            .59 + .055 * i, Math.max(.28, duration - .67), 1.6, pans[i], (i - 2) * 2);
+        });
+      }
+
+      pluck(number, when) {
+        const {track} = this.session;
+        const notes = track.chords[Math.floor(number / 8) % track.chords.length];
+        const order = [0, 3, 2, 4, 1, 4, 2, 3];
+        const beat = number % 8;
+        const note = notes[order[beat]] + (beat === 0 ? 0 : 12);
+        const pan = .44 * Math.sin(number * 1.75);
+        this.voice(note, when, this.bell, beat % 3 === 0 ? .172 : .123, .032, 0, 1.66, pan);
+        if (beat % 2 === 0) {
+          this.voice(note + 12, when + .012, this.bell, .026, .025, 0, .91, -pan, 3.5);
+        }
+      }
+
+      schedule() {
+        const {track, timebase, bar} = this.session;
+        const now = this.context.currentTime;
+        const horizon = Math.min(now + .32, timebase + track.length);
+        // If the page was throttled, start at the chord and beat that are audible now.
+        this.session.nextChord = Math.max(this.session.nextChord, Math.floor((now - timebase) / bar));
+        this.session.nextNote = Math.max(this.session.nextNote, Math.ceil((now - .075 - timebase) / track.step));
+        for (let chord = this.session.nextChord; timebase + chord * bar < horizon; chord++) {
+          const due = timebase + chord * bar;
+          this.chord(chord, Math.max(now, due), bar - Math.max(0, now - due));
+          this.session.nextChord = chord + 1;
+        }
+        for (let note = this.session.nextNote; timebase + note * track.step < horizon; note++) {
+          this.pluck(note, Math.max(now, timebase + note * track.step));
+          this.session.nextNote = note + 1;
+        }
+      }
+
+      levels() {
+        this.analyser.getByteFrequencyData(this.spectrum);
+        const hzPerBin = this.context.sampleRate / this.analyser.fftSize;
+        const bands = [[43, 130], [130, 248], [248, 490], [490, 970], [970, 2000]];
+        return bands.map(([lo, hi], index) => {
+          const first = Math.ceil(lo / hzPerBin);
+          const last = Math.min(this.spectrum.length, Math.ceil(hi / hzPerBin));
+          let power = 0;
+          let peak = 0;
+          for (let i = first; i < last; i++) {
+            const magnitude = this.spectrum[i] / 255;
+            power += magnitude ** 4;
+            peak = Math.max(peak, magnitude);
+          }
+          const mean = (power / (last - first)) ** .25;
+          return clamp((.56 * peak + .44 * mean - .275) * [1.43, 1.98, 2.62, 2.02, 2.19][index], 0, 1);
+        });
+      }
+    }
+
+    const audio = new AmbientSynth();
+    const rows = [...document.querySelectorAll(".track")];
+    const meter = [...document.querySelectorAll(".meter i")];
+    const meterHeight = Array(5).fill(0);
+    const title = find("#current-track");
+    const time = find("#time-display");
+    const elapsed = find("#elapsed");
+    const remaining = find("#remaining");
+    const seek = find("#seek");
+    const seekTrack = find(".seek");
+    const level = find("#volume");
+    const volumeCaption = find("#volume-caption");
+    const mute = find("#mute");
+    const hint = find("#playback-hint");
+    const idleHint = "Sound plays when you press play";
+
+    let trackIndex = 0;
+    let offset = 76;
+    let volume = 62;
+    let lastVolume = 62;
+    let playing = false;
+    let playIntent = false;
+    let playRequest = 0;
+    let scrubPointer = null;
+    let clock = 0;
+    let meterTimestamp = 0;
+
+    function formatTime(seconds) {
+      const value = Math.max(0, Math.floor(seconds));
+      return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
+    }
+
+    function showTime(seconds) {
+      const length = tracks[trackIndex].length;
+      const position = clamp(seconds, 0, length);
+      const wholeSeconds = Math.floor(position);
+      const shown = formatTime(position);
+      if (time.textContent !== shown) {
+        time.textContent = shown;
+        time.dateTime = "PT" + wholeSeconds + "S";
+        elapsed.textContent = shown;
+      }
+      const left = "−" + formatTime(length - wholeSeconds);
+      if (remaining.textContent !== left) remaining.textContent = left;
+      const readable = shown + " of " + formatTime(length);
+      if (seek.getAttribute("aria-valuetext") !== readable) seek.setAttribute("aria-valuetext", readable);
+      seek.value = wholeSeconds;
+      seekTrack.style.setProperty("--track-fill", (100 * position / length) + "%");
+    }
+
+    function showTrack() {
+      const track = tracks[trackIndex];
+      title.textContent = track.name;
+      seek.max = track.length;
+      rows.forEach((row, i) => {
+        const index = (trackIndex + 1 + i) % tracks.length;
+        row.dataset.track = index;
+        row.querySelector(".track-name").textContent = tracks[index].name;
+        row.querySelector(".track-time").textContent = formatTime(tracks[index].length);
+      });
+      showTime(offset);
+    }
+
+    function setVolume(value) {
+      volume = clamp(Math.round(value), 0, 100);
+      if (volume > 0) lastVolume = volume;
+      audio.setVolume(volume);
+      volumeCaption.textContent = "Volume " + volume + "%";
+      level.value = volume;
+      level.setAttribute("aria-valuetext", volume + "%");
+      level.style.setProperty("--track-fill", volume + "%");
+      mute.setAttribute("aria-label", volume ? "Mute" : "Unmute");
+      mute.querySelector("use").setAttribute("href", volume ? "#icon-volume" : "#icon-muted");
+    }
+
+    function showPlayback() {
+      player.classList.toggle("playing", playing);
+      playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+      playButton.querySelector("use").setAttribute("href", playing ? "#icon-pause" : "#icon-play");
+      hint.textContent = playing ? "Playing · synthesized ambient" : idleHint;
+      if (!playing || motion.matches) {
+        const still = [.23, .61, .90, .54, .28];
+        meter.forEach((bar, index) => bar.style.setProperty("--level", playing ? still[index] : 0));
+        meterHeight.fill(0);
+      }
+      requestFrame();
+    }
+
+    function updateMeter(timestamp) {
+      if (timestamp - meterTimestamp < 28) return;
+      const dt = Math.min(.13, (timestamp - meterTimestamp) / 1000);
+      meterTimestamp = timestamp;
+      const target = audio.levels();
+      meter.forEach((bar, i) => {
+        const rate = target[i] > meterHeight[i] ? 23 : 10;
+        meterHeight[i] += (target[i] - meterHeight[i]) * (1 - Math.exp(-rate * dt));
+        bar.style.setProperty("--level", meterHeight[i].toFixed(3));
+      });
+    }
+
+    function tick() {
+      const position = Math.max(offset, audio.position());
+      if (position >= tracks[trackIndex].length) {
+        if (scrubPointer === null) selectTrack((trackIndex + 1) % tracks.length);
+        return;
+      }
+      audio.schedule();
+      if (scrubPointer === null) showTime(position);
+    }
+
+    async function togglePlayback() {
+      acousticWave(playButton);
+      playIntent = !playIntent;
+      const request = ++playRequest;
+      if (!playIntent) {
+        if (playing) {
+          offset = clamp(audio.position(), offset, tracks[trackIndex].length);
+          audio.stop();
+          clearInterval(clock);
+        }
+        playing = false;
+        showTime(offset);
+        showPlayback();
+        return;
+      }
+
+      try {
+        await audio.enable();
+        if (request !== playRequest) return;
+        audio.setVolume(volume);
+        if (offset >= tracks[trackIndex].length) offset = 0;
+        audio.start(tracks[trackIndex], offset);
+        playing = true;
+        clock = setInterval(tick, 83);
+        showTime(offset);
+        showPlayback();
+      } catch {
+        if (request !== playRequest) return;
+        audio.stop();
+        clearInterval(clock);
+        playing = false;
+        playIntent = false;
+        showPlayback();
+        hint.textContent = "Sound could not start. Press play to retry";
+      }
+    }
+
+    function selectTrack(index, button) {
+      trackIndex = (index + tracks.length) % tracks.length;
+      offset = 0;
+      if (playing) audio.start(tracks[trackIndex], offset);
+      showTrack();
+      if (button) acousticWave(button, .89);
+    }
+
+    function seekTo(seconds) {
+      offset = clamp(seconds, 0, tracks[trackIndex].length);
+      if (playing) audio.start(tracks[trackIndex], offset);
+      showTime(offset);
+    }
+
+    playButton.addEventListener("click", togglePlayback);
+    find("#previous").addEventListener("click", (event) => selectTrack(trackIndex - 1, event.currentTarget));
+    find("#next").addEventListener("click", (event) => selectTrack(trackIndex + 1, event.currentTarget));
+    for (const row of rows) row.addEventListener("click", () => selectTrack(Number(row.dataset.track), row));
+
+    seek.addEventListener("pointerdown", (event) => {
+      if (event.button === 0) scrubPointer = event.pointerId;
+    });
+    function endScrub(event) {
+      if (event.pointerId === scrubPointer) scrubPointer = null;
+    }
+    window.addEventListener("pointerup", endScrub);
+    window.addEventListener("pointercancel", endScrub);
+    window.addEventListener("blur", () => { scrubPointer = null; });
+    seek.addEventListener("input", () => showTime(seek.valueAsNumber));
+    seek.addEventListener("change", () => seekTo(seek.valueAsNumber));
+
+    level.addEventListener("input", () => setVolume(level.valueAsNumber));
+    mute.addEventListener("click", () => setVolume(volume ? 0 : lastVolume));
+    find(".volume").addEventListener("wheel", (event) => {
+      if (event.ctrlKey) return;
+      const delta = event.deltaY || -event.deltaX;
+      if (!delta) return;
+      event.preventDefault();
+      setVolume(volume - 4 * Math.sign(delta));
+    }, {passive: false});
+
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input, textarea, [contenteditable]")) return;
+      if (event.code === "Space" && !event.target.closest("button")) {
+        event.preventDefault();
+        if (!event.repeat) togglePlayback();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        const position = playing ? Math.max(offset, audio.position()) : offset;
+        seekTo(position + (event.key === "ArrowLeft" ? -5 : 5));
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setVolume(volume + (event.key === "ArrowDown" ? -4 : 4));
+      }
+    });
+
+    motion.addEventListener("change", () => {
+      stillWave = null;
+      waves.fill(null);
+      showPlayback();
+      invalidateScene();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else {
+        invalidateScene();
+      }
+    });
+
+    setVolume(volume);
+    useWebGL();
+  </script>
+</body>
+</html>
