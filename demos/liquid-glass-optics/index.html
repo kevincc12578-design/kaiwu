@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liquid Glass Optics — 6-Tile Optical Micro-Interactions</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23c8f4ff'/%3E%3Cstop offset='55%25' stop-color='%232e8bff'/%3E%3Cstop offset='100%25' stop-color='%23081a4b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --font-sans: "Inter", "SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+      --white-bg: #ffffff;
+      --black-bg-02: #040508;
+      --black-bg-03: #020305;
+      --black-bg-06: #020305;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #020305;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+    }
+
+    .showcase-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .tile--light {
+      background: var(--white-bg);
+    }
+
+    .tile--dark-02 {
+      background: var(--black-bg-02);
+    }
+
+    .tile--dark-03 {
+      background: var(--black-bg-03);
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    .tile--dark-06 {
+      background: var(--black-bg-06);
+      cursor: pointer;
+    }
+
+    .tile[data-tile="dock"] {
+      cursor: pointer;
+    }
+
+    .tile[data-tile="search"] {
+      cursor: pointer;
+    }
+
+    .tile[data-tile="optics"] {
+      cursor: grab;
+    }
+
+    .tile[data-tile="optics"]:active {
+      cursor: grabbing;
+    }
+
+    .tile[data-tile="deploy"] {
+      cursor: pointer;
+    }
+
+    .tile-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Single shared WebGL2 optical overlay rendering Tiles 01, 04, 05 via scissor */
+    #gl-optics-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+      display: block;
+    }
+
+    /* Ultra-subtle floating pill control in bottom-right corner */
+    .hud-pill {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(14, 18, 28, 0.56);
+      border: 1px solid rgba(140, 195, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      opacity: 0.28;
+      transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.28s ease;
+    }
+
+    .hud-pill:hover,
+    .hud-pill:focus-within {
+      opacity: 0.96;
+      border-color: rgba(120, 210, 255, 0.36);
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(226, 238, 252, 0.86);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(120, 200, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .hud-btn.is-active {
+      background: rgba(74, 182, 255, 0.22);
+      color: #9ce6ff;
+    }
+
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4bc8ff;
+      box-shadow: 0 0 8px #4bc8ff;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hud-btn:not(.is-active) .hud-dot {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    .hud-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Mobile responsive single-column layout */
+    @media (max-width: 767px) {
+      html, body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .showcase-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+        grid-auto-rows: minmax(250px, 60vw);
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      .hud-pill {
+        right: 10px;
+        bottom: 10px;
+        opacity: 0.72;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="showcase-grid" id="showcase-grid" aria-label="Liquid Glass Optical Micro-Interactions Showcase">
+    <!-- Tile 01: Dock 60fps -->
+    <section class="tile tile--light" data-tile="dock" tabindex="0" aria-label="Dock 60FPS Liquid Refraction Lens">
+      <canvas class="tile-canvas" id="fallback-dock"></canvas>
+    </section>
+
+    <!-- Tile 02: Command Search Bar -->
+    <section class="tile tile--dark-02" data-tile="search" tabindex="0" aria-label="Optical Stream Command Search Bar">
+      <canvas class="tile-canvas" id="canvas-search"></canvas>
+    </section>
+
+    <!-- Tile 03: Focal Length Ruler -->
+    <section class="tile tile--dark-03" data-tile="focal" tabindex="0" aria-label="Focal Length Optical Ruler">
+      <canvas class="tile-canvas" id="canvas-focal"></canvas>
+    </section>
+
+    <!-- Tile 04: Optics 1.52 IOR Sphere -->
+    <section class="tile tile--light" data-tile="optics" tabindex="0" aria-label="Optics 1.52 IOR Spherical Refraction Lens">
+      <canvas class="tile-canvas" id="fallback-optics"></canvas>
+    </section>
+
+    <!-- Tile 05: Liquid Glass Deploy Button -->
+    <section class="tile tile--light" data-tile="deploy" tabindex="0" aria-label="Liquid Glass Three-State Deploy Button">
+      <canvas class="tile-canvas" id="fallback-deploy"></canvas>
+    </section>
+
+    <!-- Tile 06: 3D Atomic Orbital Sphere -->
+    <section class="tile tile--dark-06" data-tile="atom" tabindex="0" aria-label="3D Atomic Luminous Orbital Sphere">
+      <canvas class="tile-canvas" id="canvas-atom"></canvas>
+    </section>
+  </main>
+
+  <canvas id="gl-optics-overlay" aria-hidden="true"></canvas>
+
+  <div class="hud-pill" role="toolbar" aria-label="Showcase playback controls">
+    <button type="button" class="hud-btn is-active" id="btn-auto" data-action="toggle-auto" aria-pressed="true" aria-label="Toggle Auto Tour and Manual Interaction">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span id="label-auto">Auto</span>
+    </button>
+    <span class="hud-sep" aria-hidden="true"></span>
+    <button type="button" class="hud-btn" id="btn-speed" data-action="toggle-speed" aria-pressed="false" aria-label="Toggle Slow Motion 0.35x">
+      <span id="label-speed">1.0x</span>
+    </button>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+     * 1. GLOBAL CONSTANTS, FONT STACKS & UTILITIES
+     * ========================================================================= */
+    const DESIGN_W = 640;
+    const DESIGN_H = 360;
+    const FONT_SANS = 'Inter, "SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+    const FONT_MONO = '"JetBrains Mono", "SF Mono", "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace';
+
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / (e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeInOutCubic = t => {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    const easeOutBack = t => {
+      t = clamp(t, 0, 1);
+      const c1 = 1.45;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    const reducedMotionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+
+    const appState = {
+      autoTour: !prefersReducedMotion,
+      slowMo: false,
+      timeScale: 1.0,
+      simTime: 0,
+      needsRender: true,
+      webglActive: false,
+      contextLost: false,
+      dpr: Math.min(window.devicePixelRatio || 1, 2)
+    };
+
+    /* =========================================================================
+     * 2. DOM REFERENCES & TILE METRICS
+     * ========================================================================= */
+    const tiles = {
+      dock: document.querySelector('[data-tile="dock"]'),
+      search: document.querySelector('[data-tile="search"]'),
+      focal: document.querySelector('[data-tile="focal"]'),
+      optics: document.querySelector('[data-tile="optics"]'),
+      deploy: document.querySelector('[data-tile="deploy"]'),
+      atom: document.querySelector('[data-tile="atom"]')
+    };
+
+    const canvases2d = {
+      search: document.getElementById('canvas-search'),
+      focal: document.getElementById('canvas-focal'),
+      atom: document.getElementById('canvas-atom')
+    };
+
+    const fallbackCanvases = {
+      dock: document.getElementById('fallback-dock'),
+      optics: document.getElementById('fallback-optics'),
+      deploy: document.getElementById('fallback-deploy')
+    };
+
+    const glCanvas = document.getElementById('gl-optics-overlay');
+
+    const tileMetrics = {};
+    for (const key of Object.keys(tiles)) {
+      tileMetrics[key] = {
+        left: 0,
+        top: 0,
+        width: 640,
+        height: 360,
+        scale: 1,
+        visible: true,
+        dirtyStatic: true
+      };
+    }
+
+    function updateTileMetrics() {
+      appState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Sync WebGL overlay canvas size
+      const glW = Math.max(1, Math.round(vw * appState.dpr));
+      const glH = Math.max(1, Math.round(vh * appState.dpr));
+      if (glCanvas.width !== glW || glCanvas.height !== glH) {
+        glCanvas.width = glW;
+        glCanvas.height = glH;
+      }
+
+      for (const [key, el] of Object.entries(tiles)) {
+        const r = el.getBoundingClientRect();
+        const m = tileMetrics[key];
+        const sizeChanged = Math.abs(m.width - r.width) > 0.5 || Math.abs(m.height - r.height) > 0.5;
+        m.left = r.left;
+        m.top = r.top;
+        m.width = Math.max(1, r.width);
+        m.height = Math.max(1, r.height);
+        m.scale = Math.min(m.width / DESIGN_W, m.height / DESIGN_H);
+        m.visible = r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+        if (sizeChanged) {
+          m.dirtyStatic = true;
+        }
+
+        // Sync 2D canvas resolution
+        const c2d = canvases2d[key] || fallbackCanvases[key];
+        if (c2d) {
+          const pw = Math.max(1, Math.round(m.width * appState.dpr));
+          const ph = Math.max(1, Math.round(m.height * appState.dpr));
+          if (c2d.width !== pw || c2d.height !== ph) {
+            c2d.width = pw;
+            c2d.height = ph;
+          }
+        }
+      }
+      appState.needsRender = true;
+    }
+
+    function clientToDesign(tileKey, clientX, clientY) {
+      const m = tileMetrics[tileKey];
+      return {
+        x: (clientX - m.left - m.width * 0.5) / m.scale,
+        y: (clientY - m.top - m.height * 0.5) / m.scale
+      };
+    }
+
+    /* =========================================================================
+     * 3. PER-TILE INTERACTIVE STATES
+     * ========================================================================= */
+
+    // --- TILE 01: DOCK ---
+    const DOCK_ICON_XS = [-141, -47, 47, 141];
+    const DOCK_CENTER_Y = 12;
+    const dockState = {
+      activeIndex: 0,
+      targetX: DOCK_ICON_XS[0],
+      x: DOCK_ICON_XS[0],
+      vx: 0,
+      halfW: 51,
+      halfH: 41.5,
+      velSkew: 0,
+      hovering: false,
+      hoverX: 0,
+      autoTimer: 0.7,
+      lastInteract: -10
+    };
+
+    // --- TILE 02: COMMAND SEARCH BAR ---
+    const SEARCH_ITEMS = [
+      { title: 'Deploy Shaders', status: 'GPU Pipeline · Ready' },
+      { title: 'Sync Optics', status: 'Optical SDF · 1.52 IOR' },
+      { title: 'Export 60fps', status: 'H.264 Loop · 60fps' }
+    ];
+    const searchState = {
+      index: 0,
+      prevIndex: 0,
+      transition: 1, // 0 -> 1
+      direction: 1,
+      perimeterPos: 0.08, // 0..1 along rounded rect
+      pulseBoost: 0,
+      dotPulse: 0,
+      autoTimer: 0,
+      lastInteract: -10
+    };
+
+    // --- TILE 03: FOCAL LENGTH RULER ---
+    const FOCAL_MIN = 18.0;
+    const FOCAL_MAX = 85.0;
+    const focalState = {
+      mm: 24.6,
+      targetMm: 24.6,
+      vel: 0,
+      dragging: false,
+      lastPointerX: 0,
+      dragVelocity: 0,
+      lastInteract: -10,
+      autoPhase: 0.42
+    };
+
+    // --- TILE 04: OPTICS 1.52 IOR SPHERE ---
+    const opticsState = {
+      x: 34,
+      y: -6,
+      vx: 0,
+      vy: 0,
+      targetX: 34,
+      targetY: -6,
+      radius: 66,
+      hovering: false,
+      pointerX: 34,
+      pointerY: -6,
+      autoPhase: 0.35
+    };
+
+    // --- TILE 05: LIQUID GLASS DEPLOY BUTTON ---
+    const deployState = {
+      phase: 'idle', // 'idle' | 'syncing' | 'complete'
+      phaseTime: 0.6,
+      progress: 0,
+      pillHalfW: 87,
+      pillHalfH: 31,
+      glassStrength: 0.44,
+      checkDraw: 0,
+      ripples: [], // { age, duration }
+      autoHold: true,
+      manualCycle: false
+    };
+
+    // --- TILE 06: 3D ATOMIC ORBITAL SPHERE ---
+    const atomState = {
+      rotYaw: 0,
+      rotPitch: 0,
+      targetYaw: 0,
+      targetPitch: 0,
+      hovering: false,
+      overdrive: false,
+      speedMult: 1.0,
+      pulseWave: 0,
+      orbitTime: 1.8
+    };
+
+    /* =========================================================================
+     * 4. HELPER CANVAS DRAWING ROUTINES
+     * ========================================================================= */
+
+    function roundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w * 0.5, h * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.arcTo(x + w, y, x + w, y + rr, rr);
+      ctx.lineTo(x + w, y + h - rr);
+      ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+      ctx.lineTo(x + rr, y + h);
+      ctx.arcTo(x, y + h, x, y + h - rr, rr);
+      ctx.lineTo(x, y + rr);
+      ctx.arcTo(x, y, x + rr, y, rr);
+      ctx.closePath();
+    }
+
+    // --- Offscreen Source Renderer for Tile 01 (Dock) ---
+    const offscreenSources = {
+      dock: document.createElement('canvas'),
+      optics: document.createElement('canvas'),
+      deploy: document.createElement('canvas')
+    };
+
+    function ensureOffscreenSize(key) {
+      const m = tileMetrics[key];
+      const texDpr = Math.min(2, Math.max(1.75, appState.dpr));
+      const w = Math.max(64, Math.round(m.width * texDpr));
+      const h = Math.max(64, Math.round(m.height * texDpr));
+      const c = offscreenSources[key];
+      if (c.width !== w || c.height !== h) {
+        c.width = w;
+        c.height = h;
+        return { canvas: c, w, h, texDpr, resized: true };
+      }
+      return { canvas: c, w, h, texDpr, resized: false };
+    }
+
+    function drawDockIcon(ctx, idx, cx, cy) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = '#0b0e14';
+      ctx.fillStyle = '#0b0e14';
+      ctx.lineWidth = 2.05;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (idx === 0) {
+        // Compass
+        ctx.beginPath();
+        ctx.arc(0, 0, 12.8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(5.6, -5.6);
+        ctx.lineTo(1.8, 1.8);
+        ctx.lineTo(-5.6, 5.6);
+        ctx.lineTo(-1.8, -1.8);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (idx === 1) {
+        // Layers
+        ctx.beginPath();
+        ctx.moveTo(0, -10.5);
+        ctx.lineTo(12.2, -4.4);
+        ctx.lineTo(0, 1.7);
+        ctx.lineTo(-12.2, -4.4);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-12.2, 1.4);
+        ctx.lineTo(0, 7.5);
+        ctx.lineTo(12.2, 1.4);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-12.2, 6.8);
+        ctx.lineTo(0, 12.9);
+        ctx.lineTo(12.2, 6.8);
+        ctx.stroke();
+      } else if (idx === 2) {
+        // Sliders (3 horizontal tracks with hollow white-filled knobs)
+        const tracks = [
+          { y: -8.2, knobX: -4.2 },
+          { y: 0, knobX: 4.8 },
+          { y: 8.2, knobX: -1.2 }
+        ];
+        for (const tr of tracks) {
+          ctx.beginPath();
+          ctx.moveTo(-12.2, tr.y);
+          ctx.lineTo(12.2, tr.y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f5f8fc';
+          ctx.beginPath();
+          ctx.arc(tr.knobX, tr.y, 3.0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else {
+        // Sparkles (4-point concave star + small upper-right sparkle dot)
+        const s = 11.4;
+        const k = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(k * 0.45, -k * 0.45, s, 0);
+        ctx.quadraticCurveTo(k * 0.45, k * 0.45, 0, s);
+        ctx.quadraticCurveTo(-k * 0.45, k * 0.45, -s, 0);
+        ctx.quadraticCurveTo(-k * 0.45, -k * 0.45, 0, -s);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tiny companion star/dot top-right
+        ctx.beginPath();
+        ctx.arc(8.6, -8.6, 1.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderDockSource() {
+      const { canvas, w, h, texDpr } = ensureOffscreenSize('dock');
+      const m = tileMetrics.dock;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Move origin to center in design space (640x360)
+      const s = m.scale * texDpr;
+      ctx.setTransform(s, 0, 0, s, w * 0.5, h * 0.5);
+
+      // Subtle atmospheric soft cyan-blue aura behind dock
+      const aura = ctx.createRadialGradient(0, DOCK_CENTER_Y + 2, 24, 0, DOCK_CENTER_Y + 4, 240);
+      aura.addColorStop(0, 'rgba(130, 210, 255, 0.13)');
+      aura.addColorStop(0.55, 'rgba(170, 222, 255, 0.055)');
+      aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = aura;
+      ctx.fillRect(-360, -220, 720, 440);
+
+      // Top micro label: DOCK · 60FPS
+      ctx.font = `500 10.5px ${FONT_MONO}`;
+      ctx.fillStyle = '#8b95a5';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      drawSpacedText(ctx, 'DOCK · 60FPS', 0, -68, 2.3);
+
+      // Dock capsule body
+      const capW = 408;
+      const capH = 90;
+      const capX = -capW * 0.5;
+      const capY = DOCK_CENTER_Y - capH * 0.5;
+
+      // Soft drop shadow
+      ctx.save();
+      ctx.shadowColor = 'rgba(100, 155, 215, 0.16)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 10;
+      const capGrad = ctx.createLinearGradient(0, capY, 0, capY + capH);
+      capGrad.addColorStop(0, '#f4f7fb');
+      capGrad.addColorStop(0.5, '#f6f9fc');
+      capGrad.addColorStop(1, '#eef3f9');
+      roundedRectPath(ctx, capX, capY, capW, capH, capH * 0.5);
+      ctx.fillStyle = capGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle inner edge stroke
+      roundedRectPath(ctx, capX + 0.5, capY + 0.5, capW - 1, capH - 1, (capH - 1) * 0.5);
+      ctx.strokeStyle = 'rgba(182, 198, 218, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 4 crisp icons
+      for (let i = 0; i < 4; i++) {
+        drawDockIcon(ctx, i, DOCK_ICON_XS[i], DOCK_CENTER_Y);
+      }
+
+      ctx.restore();
+      return canvas;
+    }
+
+    // --- Offscreen Source Renderer for Tile 04 (Optics 1.52 IOR) ---
+    function renderOpticsSource() {
+      const { canvas, w, h, texDpr } = ensureOffscreenSize('optics');
+      const m = tileMetrics.optics;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const s = m.scale * texDpr;
+      ctx.setTransform(s, 0, 0, s, w * 0.5, h * 0.5);
+
+      // 3 concentric calibration rings
+      const radii = [92, 138, 184];
+      ctx.strokeStyle = 'rgba(150, 166, 188, 0.145)';
+      ctx.lineWidth = 0.9;
+      for (const r of radii) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Faint crosshairs with radial fade
+      const hGrad = ctx.createLinearGradient(-220, 0, 220, 0);
+      hGrad.addColorStop(0, 'rgba(150, 166, 188, 0)');
+      hGrad.addColorStop(0.2, 'rgba(150, 166, 188, 0.13)');
+      hGrad.addColorStop(0.8, 'rgba(150, 166, 188, 0.13)');
+      hGrad.addColorStop(1, 'rgba(150, 166, 188, 0)');
+      ctx.strokeStyle = hGrad;
+      ctx.beginPath();
+      ctx.moveTo(-220, 0);
+      ctx.lineTo(220, 0);
+      ctx.stroke();
+
+      const vGrad = ctx.createLinearGradient(0, -172, 0, 172);
+      vGrad.addColorStop(0, 'rgba(150, 166, 188, 0)');
+      vGrad.addColorStop(0.18, 'rgba(150, 166, 188, 0.13)');
+      vGrad.addColorStop(0.82, 'rgba(150, 166, 188, 0.13)');
+      vGrad.addColorStop(1, 'rgba(150, 166, 188, 0)');
+      ctx.strokeStyle = vGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -172);
+      ctx.lineTo(0, 172);
+      ctx.stroke();
+
+      // Iconic soft cyan-lavender ambient optical haze behind "Optics"
+      const haze1 = ctx.createRadialGradient(26, -12, 8, 26, -12, 110);
+      haze1.addColorStop(0, 'rgba(104, 206, 255, 0.34)');
+      haze1.addColorStop(0.45, 'rgba(142, 198, 255, 0.20)');
+      haze1.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = haze1;
+      ctx.beginPath();
+      ctx.arc(26, -12, 110, 0, Math.PI * 2);
+      ctx.fill();
+
+      const haze2 = ctx.createRadialGradient(48, 8, 6, 48, 8, 96);
+      haze2.addColorStop(0, 'rgba(148, 152, 255, 0.26)');
+      haze2.addColorStop(0.55, 'rgba(176, 164, 255, 0.11)');
+      haze2.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = haze2;
+      ctx.beginPath();
+      ctx.arc(48, 8, 96, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bold geometric "Optics" typography
+      ctx.fillStyle = '#090b10';
+      ctx.font = `800 68px ${FONT_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      drawSpacedText(ctx, 'Optics', 0, -2, -2.0);
+
+      // Subtitle: REFRACTION · 1.52 IOR
+      ctx.font = `500 10.5px ${FONT_MONO}`;
+      ctx.fillStyle = '#8b95a6';
+      drawSpacedText(ctx, 'REFRACTION · 1.52 IOR', 0, 56, 2.2);
+
+      ctx.restore();
+      return canvas;
+    }
+
+    // --- Offscreen Source Renderer for Tile 05 (Deploy Liquid Glass Button) ---
+    function renderDeploySource(tNow) {
+      const { canvas, w, h, texDpr } = ensureOffscreenSize('deploy');
+      const m = tileMetrics.deploy;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      const s = m.scale * texDpr;
+      ctx.setTransform(s, 0, 0, s, w * 0.5, h * 0.5);
+
+      // Subtle ambient dot matrix across tile
+      const gridStep = 22;
+      const halfSpanX = Math.ceil((m.width / m.scale) * 0.5 / gridStep) * gridStep;
+      const halfSpanY = Math.ceil((m.height / m.scale) * 0.5 / gridStep) * gridStep;
+      ctx.fillStyle = 'rgba(150, 168, 192, 0.16)';
+      for (let gx = -halfSpanX; gx <= halfSpanX; gx += gridStep) {
+        for (let gy = -halfSpanY; gy <= halfSpanY; gy += gridStep) {
+          const dist = Math.hypot(gx, gy);
+          if (dist < 225) {
+            ctx.globalAlpha = 0.55 * (1 - dist / 245);
+            ctx.fillRect(gx - 0.65, gy - 0.65, 1.3, 1.3);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Soft ice-blue ambient radial halo behind button
+      const haloRadius = deployState.phase === 'syncing' ? 215 : 185;
+      const haloAlpha = deployState.phase === 'syncing' ? 0.21 : 0.16;
+      const halo = ctx.createRadialGradient(0, 4, 18, 0, 4, haloRadius);
+      halo.addColorStop(0, `rgba(130, 212, 255, ${haloAlpha})`);
+      halo.addColorStop(0.55, `rgba(175, 228, 255, ${haloAlpha * 0.42})`);
+      halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(-340, -200, 680, 400);
+
+      // Expanding delicate blue elliptical ripples in Complete phase
+      for (const rip of deployState.ripples) {
+        const u = clamp(rip.age / rip.duration, 0, 1);
+        const expand = easeOutCubic(u) * 56;
+        const alpha = Math.pow(1 - u, 1.55) * 0.54;
+        if (alpha > 0.01) {
+          const rw = (deployState.pillHalfW + expand) * 2;
+          const rh = (deployState.pillHalfH + expand * 0.64) * 2;
+          roundedRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, rh * 0.5);
+          ctx.strokeStyle = `rgba(98, 192, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = lerp(1.5, 0.8, u);
+          ctx.stroke();
+        }
+      }
+
+      const hw = deployState.pillHalfW;
+      const hh = deployState.pillHalfH;
+      const pw = hw * 2;
+      const ph = hh * 2;
+
+      // Capsule base background (pure white glass fill)
+      ctx.save();
+      roundedRectPath(ctx, -hw, -hh, pw, ph, hh);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.clip();
+
+      // Subtle inner capsule sheen
+      const baseGrad = ctx.createLinearGradient(0, -hh, 0, hh);
+      baseGrad.addColorStop(0, '#fdfeff');
+      baseGrad.addColorStop(0.55, '#ffffff');
+      baseGrad.addColorStop(1, '#f6fafe');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(-hw, -hh, pw, ph);
+
+      // --- Liquid Fill during Syncing ---
+      if (deployState.phase === 'syncing') {
+        const p = deployState.progress;
+        // Liquid x from left edge (-hw) to right edge (+hw)
+        const fillX = -hw + pw * clamp(p, 0, 1.03);
+
+        // Translucent ice-blue liquid body with curved animated meniscus front
+        const liqGrad = ctx.createLinearGradient(-hw, 0, fillX + 12, 0);
+        liqGrad.addColorStop(0, 'rgba(186, 234, 255, 0.34)');
+        liqGrad.addColorStop(0.60, 'rgba(154, 224, 255, 0.44)');
+        liqGrad.addColorStop(0.92, 'rgba(130, 218, 255, 0.52)');
+        liqGrad.addColorStop(1, 'rgba(190, 240, 255, 0.58)');
+
+        const wave = Math.sin(tNow * 6.0) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-hw - 4, -hh - 2);
+        ctx.lineTo(fillX - 6 + wave * 0.5, -hh - 2);
+        // Smooth organic fluid meniscus curve
+        ctx.bezierCurveTo(
+          fillX + 2 + wave, -hh * 0.32,
+          fillX + 7 - wave, hh * 0.35,
+          fillX + 4 + wave * 0.4, hh + 2
+        );
+        ctx.lineTo(-hw - 4, hh + 2);
+        ctx.closePath();
+        ctx.fillStyle = liqGrad;
+        ctx.fill();
+
+        // Delicate luminous meniscus glint
+        ctx.beginPath();
+        ctx.moveTo(fillX - 6 + wave * 0.5, -hh);
+        ctx.bezierCurveTo(
+          fillX + 2 + wave, -hh * 0.32,
+          fillX + 7 - wave, hh * 0.35,
+          fillX + 4 + wave * 0.4, hh
+        );
+        ctx.strokeStyle = 'rgba(235, 250, 255, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Syncing label (left) + tabular percentage (right)
+        const fadeIn = smoothstep(0.06, 0.28, deployState.phaseTime);
+        ctx.globalAlpha = fadeIn;
+        ctx.font = `600 17.5px ${FONT_SANS}`;
+        ctx.fillStyle = '#0e131c';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Syncing', -hw + 24, 1);
+
+        const pct = Math.round(clamp(p, 0, 1) * 100);
+        ctx.font = `600 16.5px ${FONT_MONO}`;
+        ctx.fillStyle = '#1e6cf0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${pct}%`, hw - 17, 1);
+        ctx.globalAlpha = 1;
+      }
+
+      // --- Idle Content: ↑ Deploy ---
+      if (deployState.phase === 'idle') {
+        const alpha = smoothstep(0.0, 0.24, deployState.phaseTime);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#0e131c';
+        ctx.lineWidth = 2.25;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Crisp up arrow
+        const ax = -36;
+        ctx.beginPath();
+        ctx.moveTo(ax, 6.5);
+        ctx.lineTo(ax, -6.2);
+        ctx.moveTo(ax - 5.2, -1.2);
+        ctx.lineTo(ax, -6.5);
+        ctx.lineTo(ax + 5.2, -1.2);
+        ctx.stroke();
+
+        ctx.font = `600 18px ${FONT_SANS}`;
+        ctx.fillStyle = '#0e131c';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Deploy', -19, 1);
+        ctx.globalAlpha = 1;
+      }
+
+      // --- Complete Content: ✓ Complete (animated stroke draw) ---
+      if (deployState.phase === 'complete') {
+        const fadeIn = smoothstep(0.0, 0.22, deployState.phaseTime);
+        ctx.globalAlpha = fadeIn;
+
+        const d = clamp(deployState.checkDraw, 0, 1);
+        // Checkmark path: (-48, 0.5) -> (-43.5, 5.2) -> (-34.5, -5.2)
+        const p0 = { x: -49.5, y: 0.5 };
+        const p1 = { x: -44.5, y: 5.5 };
+        const p2 = { x: -35.0, y: -5.2 };
+        const len1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const len2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const total = len1 + len2;
+        const drawn = d * total;
+
+        ctx.strokeStyle = '#2068f0';
+        ctx.lineWidth = 2.55;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        if (drawn <= len1) {
+          const k = drawn / len1;
+          ctx.lineTo(lerp(p0.x, p1.x, k), lerp(p0.y, p1.y, k));
+        } else {
+          ctx.lineTo(p1.x, p1.y);
+          const k = clamp((drawn - len1) / len2, 0, 1);
+          ctx.lineTo(lerp(p1.x, p2.x, k), lerp(p1.y, p2.y, k));
+        }
+        ctx.stroke();
+
+        ctx.font = `600 17.5px ${FONT_SANS}`;
+        ctx.fillStyle = '#0e131c';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Complete', -25, 1);
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore(); // end capsule clip
+
+      // Subtle capsule border highlight on source (clean luminous white edge in idle/complete)
+      roundedRectPath(ctx, -hw + 0.5, -hh + 0.5, pw - 1, ph - 1, hh - 0.5);
+      const borderAlpha = deployState.phase === 'complete' && deployState.phaseTime < 0.35
+        ? 0.42
+        : deployState.phase === 'syncing'
+          ? 0.26
+          : 0.16;
+      ctx.strokeStyle = `rgba(148, 206, 250, ${borderAlpha})`;
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+
+      ctx.restore();
+      return canvas;
+    }
+
+    function drawSpacedText(ctx, text, cx, cy, tracking) {
+      if (Math.abs(tracking) < 0.01) {
+        ctx.fillText(text, cx, cy);
+        return;
+      }
+      const chars = Array.from(text);
+      const widths = chars.map(ch => ctx.measureText(ch).width);
+      const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+      const prevAlign = ctx.textAlign;
+      ctx.textAlign = 'left';
+      let x = cx - total * 0.5;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], x, cy);
+        x += widths[i] + tracking;
+      }
+      ctx.textAlign = prevAlign;
+    }
+
+    /* =========================================================================
+     * 5. SINGLE SHARED WEBGL2 OPTICAL ENGINE (Tiles 01, 04, 05)
+     * ========================================================================= */
+    const VERT_SRC = `#version 300 es
+      precision highp float;
+      const vec2 POS[3] = vec2[3](
+        vec2(-1.0, -1.0),
+        vec2( 3.0, -1.0),
+        vec2(-1.0,  3.0)
+      );
+      out vec2 vUv;
+      void main() {
+        vec2 p = POS[gl_VertexID];
+        vUv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5);
+        gl_Position = vec4(p, 0.0, 1.0);
+      }
+    `;
+
+    // Shared spectral prism helper + 3 specialized fragment shaders
+    const SPECTRAL_COMMON = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      out vec4 fragColor;
+
+      uniform sampler2D uTex;
+      uniform vec2 uTileSize;   // tile CSS size in px
+      uniform float uScale;     // design scale factor
+      uniform float uTime;
+
+      // 6-band normalized spectral weights (sum exactly to vec3(1.0))
+      // Tuned for luminous clean coral-red / gold / pure-cyan / royal-blue glass prism!
+      const vec3 SPEC_W[6] = vec3[6](
+        vec3(0.42, 0.04, 0.00), // Luminous Coral Red
+        vec3(0.42, 0.26, 0.00), // Warm Amber Gold
+        vec3(0.16, 0.42, 0.06), // Clear Green-Yellow
+        vec3(0.00, 0.24, 0.30), // Luminous Cyan
+        vec3(0.00, 0.04, 0.42), // Electric Sky Blue
+        vec3(0.00, 0.00, 0.22)  // Clean Violet
+      );
+
+      const float SPEC_T[6] = float[6](
+        -1.0, -0.58, -0.15, 0.26, 0.66, 1.0
+      );
+
+      float sdRoundedBox(vec2 p, vec2 b, float r) {
+        vec2 q = abs(p) - b + vec2(r);
+        return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+      }
+
+      vec2 gradRoundedBox(vec2 p, vec2 b, float r) {
+        const float e = 0.5;
+        float dx = sdRoundedBox(p + vec2(e, 0.0), b, r) - sdRoundedBox(p - vec2(e, 0.0), b, r);
+        float dy = sdRoundedBox(p + vec2(0.0, e), b, r) - sdRoundedBox(p - vec2(0.0, e), b, r);
+        vec2 g = vec2(dx, dy);
+        float l = length(g);
+        return l > 1e-4 ? g / l : vec2(0.0, 1.0);
+      }
+    `;
+
+    // --- PROGRAM 1: DOCK LIQUID DROPLET REFRACTION ---
+    const FRAG_DOCK = SPECTRAL_COMMON + `
+      uniform vec2 uDropPos;      // center in design space
+      uniform vec2 uDropHalf;     // half-size (w, h) in design space
+      uniform float uDropRadius;  // corner radius in design space
+      uniform float uVelSkew;     // subtle fluid velocity skew
+
+      void main() {
+        vec2 p = (vUv - 0.5) * (uTileSize / uScale);
+        vec3 baseCol = texture(uTex, vUv).rgb;
+
+        vec2 rel = p - uDropPos;
+        // Subtle fluid squash asymmetry along motion direction
+        vec2 warpedRel = rel;
+        warpedRel.y /= (1.0 + uVelSkew * clamp(rel.x / max(1.0, uDropHalf.x), -1.0, 1.0) * 0.28);
+
+        float d = sdRoundedBox(warpedRel, uDropHalf, uDropRadius);
+
+        // Soft diffused blue-gray optical shadow underneath droplet
+        vec2 shadowRel = warpedRel - vec2(0.0, 7.5);
+        float ds = sdRoundedBox(shadowRel, uDropHalf * 0.96, uDropRadius * 0.96);
+        float shadowAmt = exp(-max(ds, 0.0) * 0.095) * 0.17;
+        float outerCyanGlow = exp(-max(d, 0.0) * 0.075) * 0.12;
+
+        vec3 col = baseCol;
+        col = mix(col, vec3(0.56, 0.78, 0.96), shadowAmt);
+        col = mix(col, vec3(0.76, 0.95, 1.00), outerCyanGlow * (1.0 - smoothstep(0.0, 26.0, d)));
+
+        if (d < 1.5) {
+          float mask = 1.0 - smoothstep(-1.1, 1.1, d);
+          float rimW = 24.0;
+          float depth = clamp(-d / rimW, 0.0, 1.0);
+          float edgeFactor = 1.0 - depth;
+
+          vec2 grad = gradRoundedBox(warpedRel, uDropHalf, uDropRadius);
+
+          // Meniscus profile: calm magnifying center dome + steep curved refractive liquid rim
+          float rimSlope = pow(edgeFactor, 1.85);
+          float centerMagnify = 0.072 * (1.0 - edgeFactor * 0.45);
+
+          // Outward-facing grad refracts icons cleanly around the curved wall
+          vec2 rimPull = -grad * (rimSlope * 21.5);
+          vec2 magPull = -rel * centerMagnify;
+
+          // 6-band spectral sampling (IOR R~1.45 -> G=1.52 -> V~1.60)
+          vec3 refr = vec3(0.0);
+          float dispSpread = 0.24 + rimSlope * 0.30;
+          for (int i = 0; i < 6; i++) {
+            float iorMult = 1.0 + SPEC_T[i] * dispSpread;
+            vec2 dispPx = rimPull * iorMult + magPull * (1.0 + SPEC_T[i] * 0.06);
+            vec2 suv = clamp(vUv + (dispPx * uScale) / uTileSize, 0.002, 0.998);
+            refr += texture(uTex, suv).rgb * SPEC_W[i];
+          }
+
+          // Clean chromatic vibrancy boost where dispersion occurs
+          float chromaMax = max(refr.r, max(refr.g, refr.b));
+          float chromaMin = min(refr.r, min(refr.g, refr.b));
+          float satBoost = smoothstep(0.05, 0.36, chromaMax - chromaMin);
+          float lum = dot(refr, vec3(0.299, 0.587, 0.114));
+          refr = mix(refr, mix(vec3(lum), refr, 1.42), satBoost);
+
+          // Thin-film & Fresnel optical surface cues (matching frame_01..15)
+          float fresnel = pow(edgeFactor, 2.35);
+          vec3 glassCol = refr;
+
+          float bottomArc = smoothstep(-0.15, 0.95, grad.y);
+          float topArc = smoothstep(-0.15, 0.95, -grad.y);
+          float sideArc = abs(grad.x);
+
+          // Signature liquid-glass aqua-cyan internal glow along lower & lateral rim
+          glassCol = mix(glassCol, vec3(0.72, 0.96, 1.00), fresnel * (0.28 + 0.36 * bottomArc + 0.14 * sideArc));
+
+          // Signature delicate magenta-rose prismatic iridescence on top-left curved rim (frame_01/02)
+          float upperIridescence = pow(edgeFactor, 2.7) * topArc * (0.65 + 0.35 * smoothstep(0.5, -0.7, grad.x));
+          glassCol = mix(glassCol, vec3(0.98, 0.62, 0.96), upperIridescence * 0.38);
+
+          // Crisp luminous cyan caustics perimeter ring
+          float rimLine = smoothstep(0.76, 0.95, edgeFactor) * (1.0 - smoothstep(0.95, 1.0, edgeFactor));
+          glassCol += vec3(0.22, 0.86, 1.0) * rimLine * (0.38 + 0.34 * bottomArc);
+
+          // Soft specular dome highlight upper-left
+          vec2 specDir = normalize(vec2(-0.38, -0.82));
+          float spec = pow(max(dot(grad, specDir), 0.0), 4.5) * smoothstep(0.38, 0.86, edgeFactor) * (1.0 - smoothstep(0.86, 1.0, edgeFactor));
+          glassCol += vec3(1.0) * spec * 0.52;
+
+          // Subtle airy liquid clarity in dome interior
+          glassCol = mix(glassCol, vec3(0.96, 0.992, 1.0), 0.07 * (1.0 - edgeFactor));
+
+          col = mix(col, clamp(glassCol, 0.0, 1.0), mask);
+        }
+
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // --- PROGRAM 2: OPTICS 1.52 IOR SPHERICAL REFRACTION ---
+    const FRAG_OPTICS = SPECTRAL_COMMON + `
+      uniform vec2 uSpherePos;  // sphere center in design space
+      uniform float uRadius;    // sphere radius in design space
+
+      void main() {
+        vec2 p = (vUv - 0.5) * (uTileSize / uScale);
+        vec3 baseCol = texture(uTex, vUv).rgb;
+
+        vec2 rel = p - uSpherePos;
+        float r = length(rel) / uRadius;
+
+        // Soft lavender-cyan ambient shadow & caustic glow outside the glass sphere
+        vec2 shRel = (p - (uSpherePos + vec2(4.0, 9.0))) / (uRadius * 1.12);
+        float shR = length(shRel);
+        float shadowFalloff = exp(-max(shR - 0.82, 0.0) * 3.1);
+        float shadowAlpha = smoothstep(1.75, 0.80, shR) * shadowFalloff * 0.21;
+
+        vec3 col = baseCol;
+        // Soft luminous lavender-blue optical shadow on white surface
+        col = mix(col, vec3(0.78, 0.83, 0.99), shadowAlpha);
+
+        // Soft sky-cyan caustic halo near bottom-right edge
+        vec2 caustRel = (p - (uSpherePos + vec2(10.0, 12.0))) / (uRadius * 1.18);
+        float caustHalo = exp(-max(length(caustRel) - 0.86, 0.0) * 4.0) * 0.14;
+        col = mix(col, vec3(0.74, 0.95, 1.0), caustHalo);
+
+        if (r < 1.025) {
+          float aa = max(0.014, 1.25 / (uRadius * uScale));
+          float mask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.6, r);
+          float rc = min(r, 0.995);
+          float z = sqrt(max(0.0001, 1.0 - rc * rc));
+          vec3 N = normalize(vec3(rel / uRadius, z));
+          vec3 I = vec3(0.0, 0.0, -1.0);
+
+          // 6-band physically-grounded Snell spherical refraction (centered at 1.52 IOR)
+          // Clean, graceful lens magnification & luminous prism dispersion (frame_01/07/15)
+          vec3 refr = vec3(0.0);
+          float opticalThick = uRadius * 0.96;
+          for (int i = 0; i < 6; i++) {
+            // IOR from 1.405 (Red) through 1.52 (Green) to 1.635 (Violet)
+            float ior = 1.52 + SPEC_T[i] * 0.115;
+            vec3 T = refract(I, N, 1.0 / ior);
+            // Smooth spherical convex lens displacement (avoids muddy dark edge fold-over)
+            vec2 dispPx = (T.xy / max(0.32, -T.z)) * opticalThick * (0.56 + 0.42 * pow(rc, 1.25));
+            vec2 suv = clamp(vUv + (dispPx * uScale) / uTileSize, 0.002, 0.998);
+            refr += texture(uTex, suv).rgb * SPEC_W[i];
+          }
+
+          // Clean luminous chromatic boost on dispersed glyph boundaries
+          float cMax = max(refr.r, max(refr.g, refr.b));
+          float cMin = min(refr.r, min(refr.g, refr.b));
+          float chroma = smoothstep(0.03, 0.34, cMax - cMin);
+          float lum = dot(refr, vec3(0.299, 0.587, 0.114));
+          refr = mix(refr, mix(vec3(lum), refr, 1.42), chroma);
+
+          // Crystal-clear optical glass sphere illumination (airy milky-aqua sheen!)
+          vec3 glassCol = refr;
+
+          float bgWhite = smoothstep(0.30, 0.90, lum);
+          float topLeftFactor = clamp((-N.x * 0.55 - N.y * 0.65) * 0.5 + 0.5, 0.0, 1.0);
+          float botRightFactor = clamp((N.x * 0.55 + N.y * 0.65) * 0.5 + 0.5, 0.0, 1.0);
+
+          // Delicate cool-aqua / pale-lavender internal sky bounce (keeps ball radiant over white!)
+          vec3 skyWash = mix(vec3(0.95, 0.97, 1.00), vec3(0.76, 0.94, 1.00), botRightFactor * 0.72);
+          glassCol = mix(glassCol, skyWash, 0.14 + bgWhite * 0.24);
+
+          // Fresnel crystalline edge reflection
+          float fresnel = pow(1.0 - z, 2.35);
+          vec3 rimTint = mix(vec3(0.90, 0.95, 1.00), vec3(0.68, 0.96, 1.00), botRightFactor);
+          glassCol = mix(glassCol, rimTint, fresnel * (0.44 + 0.32 * bgWhite));
+
+          // Bright aqua-cyan lower-right total internal reflection crescent (signature frame_02/06/07!)
+          float tirArc = pow(1.0 - z, 3.2) * smoothstep(-0.25, 0.85, N.x * 0.55 + N.y * 0.82);
+          glassCol = mix(glassCol, vec3(0.64, 0.97, 1.00), tirArc * 0.72);
+
+          // Soft broad specular studio softbox dome at upper-left
+          vec3 L1 = normalize(vec3(-0.44, -0.58, 0.68));
+          vec3 H1 = normalize(L1 + vec3(0.0, 0.0, 1.0));
+          float specBroad = pow(max(dot(N, H1), 0.0), 7.5);
+          float specCrisp = pow(max(dot(N, H1), 0.0), 56.0);
+          glassCol += vec3(1.0) * (specBroad * 0.28 + specCrisp * 0.34);
+
+          // Ultra-clean crystal rim
+          float edgeStroke = smoothstep(0.93, 0.99, rc);
+          glassCol = mix(glassCol, mix(vec3(0.88, 0.94, 1.0), vec3(0.68, 0.95, 1.0), botRightFactor), edgeStroke * 0.45);
+
+          col = mix(col, clamp(glassCol, 0.0, 1.0), mask);
+        }
+
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // --- PROGRAM 3: DEPLOY LIQUID GLASS TUBE / PILL REFRACTION ---
+    const FRAG_DEPLOY = SPECTRAL_COMMON + `
+      uniform vec2 uPillHalf;       // (halfW, halfH) in design space
+      uniform float uGlassStrength; // 0.42 in idle/complete -> 1.0 in syncing tube
+      uniform float uFillProgress;  // 0..1 liquid progress in syncing
+
+      void main() {
+        vec2 p = (vUv - 0.5) * (uTileSize / uScale);
+        vec3 baseCol = texture(uTex, vUv).rgb;
+
+        float r = uPillHalf.y;
+        float d = sdRoundedBox(p, uPillHalf, r);
+
+        // Soft floating cool-blue elevation shadow
+        float ds = sdRoundedBox(p - vec2(0.0, 8.0), uPillHalf * vec2(0.98, 0.94), r * 0.94);
+        float shadow = exp(-max(ds, 0.0) * 0.095) * (0.14 + 0.05 * uGlassStrength);
+        float cyanBloom = exp(-max(d, 0.0) * 0.11) * (0.08 + 0.09 * uGlassStrength);
+
+        vec3 col = baseCol;
+        col = mix(col, vec3(0.56, 0.78, 0.97), shadow);
+        col = mix(col, vec3(0.70, 0.94, 1.00), cyanBloom * (1.0 - smoothstep(0.0, 22.0, d)));
+
+        if (d < 1.5) {
+          float mask = 1.0 - smoothstep(-1.1, 1.1, d);
+          float rimW = mix(15.0, 22.0, uGlassStrength);
+          float depth = clamp(-d / rimW, 0.0, 1.0);
+          float edge = 1.0 - depth;
+
+          vec2 grad = gradRoundedBox(p, uPillHalf, r);
+
+          // Stronger curved glass lens wall at rounded left & right tube caps!
+          float endCapBoost = 1.0 + 0.75 * abs(grad.x) * uGlassStrength;
+          float rimSlope = pow(edge, 1.75) * endCapBoost;
+
+          vec2 rimPull = -grad * (rimSlope * mix(7.5, 19.0, uGlassStrength));
+
+          // 6-band spectral dispersion through curved liquid-glass wall
+          vec3 refr = vec3(0.0);
+          float dispSpread = mix(0.16, 0.44, uGlassStrength) * (0.45 + 0.55 * rimSlope);
+          for (int i = 0; i < 6; i++) {
+            float mult = 1.0 + SPEC_T[i] * dispSpread;
+            vec2 dispPx = rimPull * mult;
+            vec2 suv = clamp(vUv + (dispPx * uScale) / uTileSize, 0.002, 0.998);
+            refr += texture(uTex, suv).rgb * SPEC_W[i];
+          }
+
+          // Vivid rainbow prism edge on dispersed text/meniscus
+          float cMax = max(refr.r, max(refr.g, refr.b));
+          float cMin = min(refr.r, min(refr.g, refr.b));
+          float chroma = smoothstep(0.025, 0.30, cMax - cMin);
+          float lum = dot(refr, vec3(0.299, 0.587, 0.114));
+          refr = mix(refr, mix(vec3(lum), refr, 1.52), chroma);
+
+          vec3 glassCol = refr;
+
+          // Thick liquid-glass tube highlights & chromatic end-cap reflections
+          float fresnel = pow(edge, 2.5);
+          float bottomArc = smoothstep(-0.2, 0.95, grad.y);
+          float topArc = smoothstep(-0.2, 0.95, -grad.y);
+          float endArc = pow(abs(grad.x), 1.6);
+
+          // Cyan bottom reflection & end-cap refraction shimmer
+          glassCol = mix(glassCol, vec3(0.72, 0.95, 1.0), fresnel * (0.24 + 0.36 * uGlassStrength) * (0.4 + 0.6 * bottomArc));
+
+          // Iconic magenta-cyan prismatic sheen on left/right rounded glass caps in Syncing state
+          float capPrism = pow(edge, 2.6) * endArc * uGlassStrength;
+          vec3 prismTint = mix(vec3(0.95, 0.58, 0.96), vec3(0.45, 0.92, 1.0), smoothstep(-0.5, 0.5, grad.y));
+          glassCol = mix(glassCol, prismTint, capPrism * 0.42);
+
+          // Long sleek white glass tube top reflection band
+          float topHighlight = smoothstep(0.48, 0.90, edge) * (1.0 - smoothstep(0.90, 1.0, edge)) * topArc;
+          glassCol += vec3(1.0) * topHighlight * (0.36 + 0.25 * uGlassStrength);
+
+          // Delicate cyan lower outer rim caustics
+          float rimLine = smoothstep(0.80, 0.97, edge) * (1.0 - smoothstep(0.97, 1.0, edge));
+          glassCol += vec3(0.28, 0.86, 1.0) * rimLine * (0.22 + 0.32 * bottomArc);
+
+          col = mix(col, clamp(glassCol, 0.0, 1.0), mask);
+        }
+
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    class WebGLOpticsEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.gl = null;
+        this.programs = {};
+        this.textures = {};
+        this.vao = null;
+        this.ready = false;
+        this.init();
+      }
+
+      compile(type, src) {
+        const gl = this.gl;
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('[OpticsGL] Shader compile error:', gl.getShaderInfoLog(sh));
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      }
+
+      createProgram(fragSrc) {
+        const gl = this.gl;
+        const vs = this.compile(gl.VERTEX_SHADER, VERT_SRC);
+        const fs = this.compile(gl.FRAGMENT_SHADER, fragSrc);
+        if (!vs || !fs) return null;
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          console.error('[OpticsGL] Program link error:', gl.getProgramInfoLog(prog));
+          gl.deleteProgram(prog);
+          return null;
+        }
+        return prog;
+      }
+
+      createTexture() {
+        const gl = this.gl;
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return tex;
+      }
+
+      init() {
+        let gl = null;
+        try {
+          gl = this.canvas.getContext('webgl2', {
+            alpha: true,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            premultipliedAlpha: false,
+            preserveDrawingBuffer: false,
+            powerPreference: 'high-performance'
+          });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          this.ready = false;
+          appState.webglActive = false;
+          return;
+        }
+
+        this.gl = gl;
+        this.vao = gl.createVertexArray();
+
+        const pDock = this.createProgram(FRAG_DOCK);
+        const pOptics = this.createProgram(FRAG_OPTICS);
+        const pDeploy = this.createProgram(FRAG_DEPLOY);
+        if (!pDock || !pOptics || !pDeploy) {
+          this.ready = false;
+          appState.webglActive = false;
+          return;
+        }
+
+        this.programs = {
+          dock: {
+            prog: pDock,
+            uTex: gl.getUniformLocation(pDock, 'uTex'),
+            uTileSize: gl.getUniformLocation(pDock, 'uTileSize'),
+            uScale: gl.getUniformLocation(pDock, 'uScale'),
+            uTime: gl.getUniformLocation(pDock, 'uTime'),
+            uDropPos: gl.getUniformLocation(pDock, 'uDropPos'),
+            uDropHalf: gl.getUniformLocation(pDock, 'uDropHalf'),
+            uDropRadius: gl.getUniformLocation(pDock, 'uDropRadius'),
+            uVelSkew: gl.getUniformLocation(pDock, 'uVelSkew')
+          },
+          optics: {
+            prog: pOptics,
+            uTex: gl.getUniformLocation(pOptics, 'uTex'),
+            uTileSize: gl.getUniformLocation(pOptics, 'uTileSize'),
+            uScale: gl.getUniformLocation(pOptics, 'uScale'),
+            uTime: gl.getUniformLocation(pOptics, 'uTime'),
+            uSpherePos: gl.getUniformLocation(pOptics, 'uSpherePos'),
+            uRadius: gl.getUniformLocation(pOptics, 'uRadius')
+          },
+          deploy: {
+            prog: pDeploy,
+            uTex: gl.getUniformLocation(pDeploy, 'uTex'),
+            uTileSize: gl.getUniformLocation(pDeploy, 'uTileSize'),
+            uScale: gl.getUniformLocation(pDeploy, 'uScale'),
+            uTime: gl.getUniformLocation(pDeploy, 'uTime'),
+            uPillHalf: gl.getUniformLocation(pDeploy, 'uPillHalf'),
+            uGlassStrength: gl.getUniformLocation(pDeploy, 'uGlassStrength'),
+            uFillProgress: gl.getUniformLocation(pDeploy, 'uFillProgress')
+          }
+        };
+
+        this.textures = {
+          dock: { tex: this.createTexture(), w: 0, h: 0 },
+          optics: { tex: this.createTexture(), w: 0, h: 0 },
+          deploy: { tex: this.createTexture(), w: 0, h: 0 }
+        };
+
+        this.ready = true;
+        appState.webglActive = true;
+        appState.contextLost = false;
+      }
+
+      uploadTexture(key, sourceCanvas) {
+        const gl = this.gl;
+        const entry = this.textures[key];
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, entry.tex);
+        if (entry.w !== sourceCanvas.width || entry.h !== sourceCanvas.height) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+          entry.w = sourceCanvas.width;
+          entry.h = sourceCanvas.height;
+        } else {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
+        }
+      }
+
+      setTileViewport(key) {
+        const gl = this.gl;
+        const m = tileMetrics[key];
+        if (!m.visible) return false;
+        const dpr = appState.dpr;
+        const x = Math.round(m.left * dpr);
+        const y = Math.round((window.innerHeight - (m.top + m.height)) * dpr);
+        const w = Math.max(1, Math.round(m.width * dpr));
+        const h = Math.max(1, Math.round(m.height * dpr));
+        gl.viewport(x, y, w, h);
+        gl.scissor(x, y, w, h);
+        return true;
+      }
+
+      renderFrame(tNow) {
+        if (!this.ready || appState.contextLost) return false;
+        const gl = this.gl;
+
+        gl.disable(gl.SCISSOR_TEST);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.bindVertexArray(this.vao);
+
+        // --- Tile 01: Dock ---
+        if (tileMetrics.dock.visible) {
+          if (tileMetrics.dock.dirtyStatic) {
+            const src = renderDockSource();
+            this.uploadTexture('dock', src);
+            tileMetrics.dock.dirtyStatic = false;
+          }
+          if (this.setTileViewport('dock')) {
+            const p = this.programs.dock;
+            gl.useProgram(p.prog);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.textures.dock.tex);
+            gl.uniform1i(p.uTex, 0);
+            gl.uniform2f(p.uTileSize, tileMetrics.dock.width, tileMetrics.dock.height);
+            gl.uniform1f(p.uScale, tileMetrics.dock.scale);
+            gl.uniform1f(p.uTime, tNow);
+            gl.uniform2f(p.uDropPos, dockState.x, DOCK_CENTER_Y);
+            gl.uniform2f(p.uDropHalf, dockState.halfW, dockState.halfH);
+            gl.uniform1f(p.uDropRadius, Math.min(dockState.halfW, dockState.halfH) * 0.92);
+            gl.uniform1f(p.uVelSkew, dockState.velSkew);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+        }
+
+        // --- Tile 04: Optics ---
+        if (tileMetrics.optics.visible) {
+          if (tileMetrics.optics.dirtyStatic) {
+            const src = renderOpticsSource();
+            this.uploadTexture('optics', src);
+            tileMetrics.optics.dirtyStatic = false;
+          }
+          if (this.setTileViewport('optics')) {
+            const p = this.programs.optics;
+            gl.useProgram(p.prog);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.textures.optics.tex);
+            gl.uniform1i(p.uTex, 0);
+            gl.uniform2f(p.uTileSize, tileMetrics.optics.width, tileMetrics.optics.height);
+            gl.uniform1f(p.uScale, tileMetrics.optics.scale);
+            gl.uniform1f(p.uTime, tNow);
+            gl.uniform2f(p.uSpherePos, opticsState.x, opticsState.y);
+            gl.uniform1f(p.uRadius, opticsState.radius);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+        }
+
+        // --- Tile 05: Deploy ---
+        if (tileMetrics.deploy.visible) {
+          const src = renderDeploySource(tNow);
+          this.uploadTexture('deploy', src);
+          if (this.setTileViewport('deploy')) {
+            const p = this.programs.deploy;
+            gl.useProgram(p.prog);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, this.textures.deploy.tex);
+            gl.uniform1i(p.uTex, 0);
+            gl.uniform2f(p.uTileSize, tileMetrics.deploy.width, tileMetrics.deploy.height);
+            gl.uniform1f(p.uScale, tileMetrics.deploy.scale);
+            gl.uniform1f(p.uTime, tNow);
+            gl.uniform2f(p.uPillHalf, deployState.pillHalfW, deployState.pillHalfH);
+            gl.uniform1f(p.uGlassStrength, deployState.glassStrength);
+            gl.uniform1f(p.uFillProgress, deployState.progress);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+        }
+
+        gl.disable(gl.SCISSOR_TEST);
+        return true;
+      }
+    }
+
+    const glEngine = new WebGLOpticsEngine(glCanvas);
+
+    glCanvas.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      appState.contextLost = true;
+      appState.webglActive = false;
+      glCanvas.style.display = 'none';
+      appState.needsRender = true;
+    });
+
+    glCanvas.addEventListener('webglcontextrestored', () => {
+      glCanvas.style.display = 'block';
+      glEngine.init();
+      tileMetrics.dock.dirtyStatic = true;
+      tileMetrics.optics.dirtyStatic = true;
+      appState.needsRender = true;
+    });
+
+    /* =========================================================================
+     * 6. HIGH-CRAFT CANVAS 2D FALLBACK FOR TILES 01, 04, 05 (if WebGL2 unavailable)
+     * ========================================================================= */
+    function renderFallbackOpticsTiles(tNow) {
+      // Dock fallback
+      if (tileMetrics.dock.visible) {
+        const src = renderDockSource();
+        const c = fallbackCanvases.dock;
+        const ctx = c.getContext('2d');
+        const m = tileMetrics.dock;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+
+        const s = m.scale * appState.dpr;
+        ctx.setTransform(s, 0, 0, s, c.width * 0.5, c.height * 0.5);
+        const hw = dockState.halfW;
+        const hh = dockState.halfH;
+        ctx.save();
+        roundedRectPath(ctx, dockState.x - hw, DOCK_CENTER_Y - hh, hw * 2, hh * 2, hh * 0.92);
+        const g = ctx.createRadialGradient(dockState.x - 10, DOCK_CENTER_Y - 12, 6, dockState.x, DOCK_CENTER_Y, hw * 1.1);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        g.addColorStop(0.7, 'rgba(170, 232, 255, 0.24)');
+        g.addColorStop(1, 'rgba(100, 205, 255, 0.45)');
+        ctx.fillStyle = g;
+        ctx.shadowColor = 'rgba(80, 175, 240, 0.32)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 224, 255, 0.8)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Optics fallback
+      if (tileMetrics.optics.visible) {
+        const src = renderOpticsSource();
+        const c = fallbackCanvases.optics;
+        const ctx = c.getContext('2d');
+        const m = tileMetrics.optics;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+
+        const s = m.scale * appState.dpr;
+        ctx.setTransform(s, 0, 0, s, c.width * 0.5, c.height * 0.5);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(opticsState.x, opticsState.y, opticsState.radius, 0, Math.PI * 2);
+        const g = ctx.createRadialGradient(
+          opticsState.x - 18, opticsState.y - 20, 8,
+          opticsState.x, opticsState.y, opticsState.radius
+        );
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+        g.addColorStop(0.65, 'rgba(180, 226, 255, 0.24)');
+        g.addColorStop(1, 'rgba(120, 210, 255, 0.55)');
+        ctx.fillStyle = g;
+        ctx.shadowColor = 'rgba(120, 145, 240, 0.32)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(135, 225, 255, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Deploy fallback
+      if (tileMetrics.deploy.visible) {
+        const src = renderDeploySource(tNow);
+        const c = fallbackCanvases.deploy;
+        const ctx = c.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(src, 0, 0, c.width, c.height);
+      }
+    }
+
+    /* =========================================================================
+     * 7. TILE 02 RENDERER: OPTICAL STREAM COMMAND SEARCH BAR
+     * ========================================================================= */
+    function pointOnRoundedRect(u, w, h, r) {
+      // Returns (x, y) centered at (0,0) for normalized perimeter parameter u in [0, 1)
+      u = ((u % 1) + 1) % 1;
+      const hw = w * 0.5;
+      const hh = h * 0.5;
+      const sw = w - 2 * r;
+      const sh = h - 2 * r;
+      const arc = 0.5 * Math.PI * r;
+      const perim = 2 * (sw + sh) + 4 * arc;
+      let d = u * perim;
+
+      // Top edge (left to right)
+      if (d <= sw) return { x: -hw + r + d, y: -hh };
+      d -= sw;
+      // Top-right corner
+      if (d <= arc) {
+        const a = -Math.PI * 0.5 + d / r;
+        return { x: hw - r + Math.cos(a) * r, y: -hh + r + Math.sin(a) * r };
+      }
+      d -= arc;
+      // Right edge (top to bottom)
+      if (d <= sh) return { x: hw, y: -hh + r + d };
+      d -= sh;
+      // Bottom-right corner
+      if (d <= arc) {
+        const a = d / r;
+        return { x: hw - r + Math.cos(a) * r, y: hh - r + Math.sin(a) * r };
+      }
+      d -= arc;
+      // Bottom edge (right to left)
+      if (d <= sw) return { x: hw - r - d, y: hh };
+      d -= sw;
+      // Bottom-left corner
+      if (d <= arc) {
+        const a = Math.PI * 0.5 + d / r;
+        return { x: -hw + r + Math.cos(a) * r, y: hh - r + Math.sin(a) * r };
+      }
+      d -= arc;
+      // Left edge (bottom to top)
+      if (d <= sh) return { x: -hw, y: hh - r - d };
+      d -= sh;
+      // Top-left corner
+      const a = Math.PI + d / r;
+      return { x: -hw + r + Math.cos(a) * r, y: -hh + r + Math.sin(a) * r };
+    }
+
+    function renderSearchTile(tNow) {
+      const m = tileMetrics.search;
+      if (!m.visible) return;
+      const canvas = canvases2d.search;
+      const ctx = canvas.getContext('2d');
+      const dpr = appState.dpr;
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#040508';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const s = m.scale * dpr;
+      ctx.setTransform(s, 0, 0, s, canvas.width * 0.5, canvas.height * 0.5);
+
+      const boxW = 398;
+      const boxH = 64;
+      const boxR = 16;
+      const boxY = -20;
+
+      // Head position of the luminous beam along the rounded rectangle
+      const head = pointOnRoundedRect(searchState.perimeterPos, boxW, boxH, boxR);
+      const headX = head.x;
+      const headY = head.y + boxY;
+
+      // Ambient cyan-blue backlight dynamically tracking the beam head!
+      const glow1 = ctx.createRadialGradient(headX, headY, 6, headX, headY, 170);
+      glow1.addColorStop(0, `rgba(48, 178, 255, ${(0.28 + searchState.pulseBoost * 0.14).toFixed(3)})`);
+      glow1.addColorStop(0.45, `rgba(22, 102, 200, ${(0.12 + searchState.pulseBoost * 0.06).toFixed(3)})`);
+      glow1.addColorStop(1, 'rgba(4, 5, 8, 0)');
+      ctx.fillStyle = glow1;
+      ctx.fillRect(-380, -240, 760, 480);
+
+      // Subtle dark dot matrix illuminated gently by the beam backlight
+      const step = 22;
+      const spanX = Math.ceil((m.width / m.scale) * 0.5 / step) * step;
+      const spanY = Math.ceil((m.height / m.scale) * 0.5 / step) * step;
+      for (let gx = -spanX; gx <= spanX; gx += step) {
+        for (let gy = -spanY; gy <= spanY; gy += step) {
+          const distHead = Math.hypot(gx - headX, gy - headY);
+          const lit = Math.exp(-(distHead * distHead) / (2 * 110 * 110));
+          const baseAlpha = 0.055 + lit * 0.14;
+          ctx.fillStyle = lit > 0.1
+            ? `rgba(115, 205, 255, ${baseAlpha.toFixed(3)})`
+            : `rgba(145, 165, 195, ${baseAlpha.toFixed(3)})`;
+          ctx.fillRect(gx - 0.75, gy - 0.75, 1.5, 1.5);
+        }
+      }
+
+      // Main dark glass search bar body
+      const bx = -boxW * 0.5;
+      const by = boxY - boxH * 0.5;
+      ctx.save();
+      roundedRectPath(ctx, bx, by, boxW, boxH, boxR);
+      const fillGrad = ctx.createLinearGradient(0, by, 0, by + boxH);
+      fillGrad.addColorStop(0, 'rgba(16, 20, 28, 0.92)');
+      fillGrad.addColorStop(1, 'rgba(10, 13, 19, 0.94)');
+      ctx.fillStyle = fillGrad;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      ctx.fill();
+      ctx.restore();
+
+      // Base subtle hairline border
+      roundedRectPath(ctx, bx, by, boxW, boxH, boxR);
+      ctx.strokeStyle = 'rgba(130, 165, 210, 0.16)';
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+
+      // Multi-layered luminous traveling stream arc along rounded border
+      const tailLen = 0.24 + searchState.pulseBoost * 0.05;
+      const segs = 56;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Outer wide cyan bloom pass
+      for (let i = 0; i < segs; i++) {
+        const f0 = i / segs;
+        const f1 = (i + 1) / segs;
+        const p0 = pointOnRoundedRect(searchState.perimeterPos - tailLen * (1 - f0), boxW, boxH, boxR);
+        const p1 = pointOnRoundedRect(searchState.perimeterPos - tailLen * (1 - f1), boxW, boxH, boxR);
+        const a = Math.pow(f1, 2.2);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + boxY);
+        ctx.lineTo(p1.x, p1.y + boxY);
+        ctx.strokeStyle = `rgba(64, 196, 255, ${(a * 0.28).toFixed(3)})`;
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+      }
+
+      // Mid vivid ice-cyan beam
+      for (let i = 0; i < segs; i++) {
+        const f0 = i / segs;
+        const f1 = (i + 1) / segs;
+        const p0 = pointOnRoundedRect(searchState.perimeterPos - tailLen * (1 - f0), boxW, boxH, boxR);
+        const p1 = pointOnRoundedRect(searchState.perimeterPos - tailLen * (1 - f1), boxW, boxH, boxR);
+        const a = Math.pow(f1, 1.85);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + boxY);
+        ctx.lineTo(p1.x, p1.y + boxY);
+        ctx.strokeStyle = `rgba(135, 228, 255, ${(a * 0.78).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      // Crisp white-hot core near leading edge
+      const coreSegs = 26;
+      for (let i = 0; i < coreSegs; i++) {
+        const f0 = i / coreSegs;
+        const f1 = (i + 1) / coreSegs;
+        const p0 = pointOnRoundedRect(searchState.perimeterPos - tailLen * 0.45 * (1 - f0), boxW, boxH, boxR);
+        const p1 = pointOnRoundedRect(searchState.perimeterPos - tailLen * 0.45 * (1 - f1), boxW, boxH, boxR);
+        const a = Math.pow(f1, 1.5);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y + boxY);
+        ctx.lineTo(p1.x, p1.y + boxY);
+        ctx.strokeStyle = `rgba(244, 252, 255, ${(a * 0.98).toFixed(3)})`;
+        ctx.lineWidth = 1.45;
+        ctx.stroke();
+      }
+
+      // Sleek razor-thin luminous leading point (matches original laser-edge aesthetic)
+      const flare = ctx.createRadialGradient(headX, headY, 0.4, headX, headY, 4.8);
+      flare.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      flare.addColorStop(0.42, 'rgba(130, 232, 255, 0.42)');
+      flare.addColorStop(1, 'rgba(60, 180, 255, 0)');
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 4.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Left ice-blue magnifier icon
+      ctx.save();
+      const mx = bx + 30;
+      const my = boxY;
+      ctx.strokeStyle = '#6ecfff';
+      ctx.lineWidth = 1.85;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(mx - 1.5, my - 1.5, 6.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(mx + 3.0, my + 3.0);
+      ctx.lineTo(mx + 7.2, my + 7.2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Command title with smooth vertical scroll crossfade (matching frame_10 / frame_15!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(bx + 48, by + 6, boxW - 118, boxH - 12);
+      ctx.clip();
+
+      ctx.font = `500 17.5px ${FONT_SANS}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const tr = easeOutCubic(searchState.transition);
+      const currItem = SEARCH_ITEMS[searchState.index];
+      const prevItem = SEARCH_ITEMS[searchState.prevIndex];
+      const dir = searchState.direction;
+
+      if (tr < 0.999 && searchState.prevIndex !== searchState.index) {
+        // Exiting old title slides upward & fades
+        const oldY = boxY - dir * 18 * tr;
+        ctx.fillStyle = `rgba(175, 190, 212, ${((1 - tr) * 0.72).toFixed(3)})`;
+        ctx.fillText(prevItem.title, bx + 54, oldY + 0.5);
+
+        // Entering new title slides up into center
+        const newY = boxY + dir * 18 * (1 - tr);
+        ctx.fillStyle = `rgba(238, 244, 252, ${(0.25 + 0.75 * tr).toFixed(3)})`;
+        ctx.fillText(currItem.title, bx + 54, newY + 0.5);
+      } else {
+        ctx.fillStyle = '#eef4fc';
+        ctx.fillText(currItem.title, bx + 54, boxY + 0.5);
+      }
+      ctx.restore();
+
+      // Right ⌘ K keycap
+      const kw = 46;
+      const kh = 24;
+      const kx = bx + boxW - kw - 18;
+      const ky = boxY - kh * 0.5;
+      roundedRectPath(ctx, kx, ky, kw, kh, 6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.042)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+      ctx.lineWidth = 0.95;
+      ctx.stroke();
+
+      ctx.font = `500 10.5px ${FONT_MONO}`;
+      ctx.fillStyle = '#7e8a9c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⌘ K', kx + kw * 0.5, boxY + 0.5);
+
+      // Independent lower status strip
+      const sw = 342;
+      const sh = 38;
+      const sx = -sw * 0.5;
+      const sy = boxY + boxH * 0.5 + 16;
+      roundedRectPath(ctx, sx, sy, sw, sh, 10);
+      ctx.fillStyle = 'rgba(11, 14, 20, 0.78)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.065)';
+      ctx.lineWidth = 0.95;
+      ctx.stroke();
+
+      // Breathing glowing cyan dot on left of status strip
+      const dotX = sx + 21;
+      const dotY = sy + sh * 0.5;
+      const breath = 0.78 + 0.22 * Math.sin(tNow * 3.4) + searchState.dotPulse * 0.45;
+      const dotHalo = ctx.createRadialGradient(dotX, dotY, 1, dotX, dotY, 13 * breath);
+      dotHalo.addColorStop(0, 'rgba(120, 232, 255, 0.92)');
+      dotHalo.addColorStop(0.38, 'rgba(56, 186, 255, 0.42)');
+      dotHalo.addColorStop(1, 'rgba(40, 150, 255, 0)');
+      ctx.fillStyle = dotHalo;
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 13 * breath, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#c8f4ff';
+      ctx.beginPath();
+      ctx.arc(dotX, dotY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Status strip text
+      ctx.font = `400 12.2px ${FONT_MONO}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = `rgba(142, 156, 176, ${(0.4 + 0.6 * tr).toFixed(3)})`;
+      ctx.fillText(currItem.status, sx + 38, dotY + 0.5);
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+     * 8. TILE 03 RENDERER: FOCAL LENGTH OPTICAL RULER
+     * ========================================================================= */
+    function renderFocalTile() {
+      const m = tileMetrics.focal;
+      if (!m.visible) return;
+      const canvas = canvases2d.focal;
+      const ctx = canvas.getContext('2d');
+      const dpr = appState.dpr;
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#020305';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const s = m.scale * dpr;
+      ctx.setTransform(s, 0, 0, s, canvas.width * 0.5, canvas.height * 0.5);
+
+      const rulerY = 44;
+
+      // Deep cyan-cobalt ambient radial backlight behind central focal ruler
+      const bgGlow = ctx.createRadialGradient(0, rulerY + 2, 6, 0, rulerY + 2, 138);
+      bgGlow.addColorStop(0, 'rgba(34, 148, 240, 0.24)');
+      bgGlow.addColorStop(0.45, 'rgba(18, 86, 168, 0.10)');
+      bgGlow.addColorStop(1, 'rgba(2, 3, 5, 0)');
+      ctx.fillStyle = bgGlow;
+      ctx.beginPath();
+      ctx.arc(0, rulerY + 2, 138, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp bright tabular-nums readout: e.g. "22.2 mm"
+      ctx.fillStyle = '#f2f7ff';
+      ctx.font = `600 31px ${FONT_MONO}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${focalState.mm.toFixed(1)} mm`, 0, -56);
+
+      // Subtitle: FOCAL LENGTH
+      ctx.font = `500 9.5px ${FONT_MONO}`;
+      ctx.fillStyle = '#5a6678';
+      drawSpacedText(ctx, 'FOCAL LENGTH', 0, -24, 2.0);
+
+      // Precision horizontal focus ticks (18mm .. 85mm)
+      const pxPerMm = 11.4;
+      const maxSpan = 232;
+      const focal = focalState.mm;
+
+      ctx.lineCap = 'round';
+      for (let mm = FOCAL_MIN; mm <= FOCAL_MAX; mm += 1) {
+        const dx = (mm - focal) * pxPerMm;
+        if (Math.abs(dx) > maxSpan) continue;
+
+        const absDx = Math.abs(dx);
+        const edgeFade = smoothstep(maxSpan, 78, absDx);
+        if (edgeFade <= 0.005) continue;
+
+        const isMajor = (mm % 5 === 0);
+        // Gaussian height & luminescence amplification curve around center
+        const g = Math.exp(-(dx * dx) / (2 * 40 * 40));
+        const gTight = Math.exp(-(dx * dx) / (2 * 18 * 18));
+
+        const baseHalf = isMajor ? 11.5 : 7.5;
+        const halfH = baseHalf + g * (isMajor ? 14.5 : 12.5) + gTight * 4.0;
+
+        // Color transitions from subtle cool-gray outer ticks to luminous ice-cyan at center
+        const r = Math.round(lerp(92, 142, g));
+        const gr = Math.round(lerp(106, 224, g));
+        const b = Math.round(lerp(128, 255, g));
+        const alpha = clamp((0.26 + g * 0.72) * edgeFade, 0, 1);
+
+        ctx.strokeStyle = `rgba(${r}, ${gr}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = isMajor ? 1.55 : 1.15;
+        ctx.beginPath();
+        ctx.moveTo(dx, rulerY - halfH);
+        ctx.lineTo(dx, rulerY + halfH);
+        ctx.stroke();
+
+        // Tiny marker dot above every 5mm major tick (faithful to frame_01..15)
+        if (isMajor) {
+          const dotAlpha = clamp((0.28 + g * 0.65) * edgeFade, 0, 1);
+          ctx.fillStyle = `rgba(${Math.round(lerp(115, 165, g))}, ${Math.round(lerp(128, 232, g))}, 255, ${dotAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(dx, rulerY - halfH - 4.8, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Fixed central luminous optical reticle line + bright white top jewel dot
+      const centerHalf = 30;
+      ctx.save();
+      ctx.shadowColor = 'rgba(72, 208, 255, 0.9)';
+      ctx.shadowBlur = 12;
+      const lineGrad = ctx.createLinearGradient(0, rulerY - centerHalf, 0, rulerY + centerHalf);
+      lineGrad.addColorStop(0, '#c8f6ff');
+      lineGrad.addColorStop(0.5, '#68dbff');
+      lineGrad.addColorStop(1, 'rgba(64, 184, 255, 0.55)');
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, rulerY - centerHalf);
+      ctx.lineTo(0, rulerY + centerHalf);
+      ctx.stroke();
+
+      // Top bright white center indicator dot
+      ctx.shadowColor = 'rgba(170, 240, 255, 1)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, rulerY - centerHalf - 4.2, 2.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+     * 9. TILE 06 RENDERER: 3D ATOMIC LUMINOUS ORBITAL SPHERE
+     * ========================================================================= */
+    const ATOM_ORBITS = [
+      // Classic intersecting 3D elliptical atomic orbital planes (matching frame_01..15!)
+      { radius: 158, tiltX: 1.18, tiltZ: 0.24, speed: 1.05, phase: 0.38, dir: 1, ticks: 64 },
+      { radius: 146, tiltX: 1.24, tiltZ: -0.84, speed: 1.26, phase: 2.35, dir: -1, ticks: 58 },
+      { radius: 138, tiltX: 1.14, tiltZ: 1.28, speed: 0.94, phase: 4.15, dir: 1, ticks: 54 }
+    ];
+
+    function projectAtomPoint(orb, theta, radOffset, globalYaw, globalPitch) {
+      const R = orb.radius + radOffset;
+      // Local circle in XY plane -> tilted steeply around X to create sleek 3D elliptical orbits!
+      const lx = Math.cos(theta) * R;
+      const ly = Math.sin(theta) * R;
+      const lz = 0;
+
+      // Rotate around X by tiltX (~65..72 deg => foreshortened 3D ellipse ratio ~0.34..0.42)
+      const cx = Math.cos(orb.tiltX), sx = Math.sin(orb.tiltX);
+      const y1 = ly * cx - lz * sx;
+      const z1 = ly * sx + lz * cx;
+      const x1 = lx;
+
+      // Rotate around Z by orbital azimuth tiltZ
+      const cz = Math.cos(orb.tiltZ), sz = Math.sin(orb.tiltZ);
+      const x2 = x1 * cz - y1 * sz;
+      const y2 = x1 * sz + y1 * cz;
+      const z2 = z1;
+
+      // Apply slow global 3D precession + mouse interactive yaw/pitch
+      const cy = Math.cos(globalYaw), sy = Math.sin(globalYaw);
+      const x3 = x2 * cy + z2 * sy;
+      const z3 = -x2 * sy + z2 * cy;
+      const y3 = y2;
+
+      const cp = Math.cos(globalPitch), sp = Math.sin(globalPitch);
+      const y4 = y3 * cp - z3 * sp;
+      const z4 = y3 * sp + z3 * cp;
+      const x4 = x3;
+
+      const fov = 560;
+      const persp = fov / (fov - z4);
+      return {
+        x: x4 * persp,
+        y: y4 * persp,
+        z: z4,
+        persp
+      };
+    }
+
+    function renderAtomTile(tNow) {
+      const m = tileMetrics.atom;
+      if (!m.visible) return;
+      const canvas = canvases2d.atom;
+      const ctx = canvas.getContext('2d');
+      const dpr = appState.dpr;
+
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#020305';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const s = m.scale * dpr;
+      ctx.setTransform(s, 0, 0, s, canvas.width * 0.5, canvas.height * 0.5);
+
+      const coreR = 25.5;
+      const globalYaw = Math.sin(atomState.orbitTime * 0.24) * 0.22 + atomState.rotYaw;
+      const globalPitch = Math.cos(atomState.orbitTime * 0.19) * 0.14 + atomState.rotPitch;
+
+      // Helper to draw back (isFront=false) or front (isFront=true) half of orbits, ticks, and comet electrons
+      const drawOrbitPass = (isFront) => {
+        for (let oi = 0; oi < ATOM_ORBITS.length; oi++) {
+          const orb = ATOM_ORBITS[oi];
+          const segs = 120;
+
+          // 1. Orbit thin curve segments
+          ctx.lineCap = 'round';
+          for (let i = 0; i < segs; i++) {
+            const a0 = (i / segs) * Math.PI * 2;
+            const a1 = ((i + 1) / segs) * Math.PI * 2;
+            const p0 = projectAtomPoint(orb, a0, 0, globalYaw, globalPitch);
+            const p1 = projectAtomPoint(orb, a1, 0, globalYaw, globalPitch);
+            const midZ = (p0.z + p1.z) * 0.5;
+            if (isFront ? midZ < 0 : midZ >= 0) continue;
+
+            const depthNorm = clamp((midZ + 160) / 320, 0, 1);
+            const alpha = isFront
+              ? 0.14 + depthNorm * 0.22
+              : 0.06 + depthNorm * 0.10;
+            ctx.strokeStyle = `rgba(128, 178, 224, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = (isFront ? 0.95 : 0.72) * p0.persp;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+
+          // 2. Precision outward radial calibration ticks along orbit perimeter
+          for (let ti = 0; ti < orb.ticks; ti++) {
+            const a = (ti / orb.ticks) * Math.PI * 2;
+            const pIn = projectAtomPoint(orb, a, 0, globalYaw, globalPitch);
+            if (isFront ? pIn.z < 0 : pIn.z >= 0) continue;
+            const tickLen = (ti % 4 === 0) ? 4.8 : 2.8;
+            const pOut = projectAtomPoint(orb, a, tickLen, globalYaw, globalPitch);
+            const depthNorm = clamp((pIn.z + 160) / 320, 0, 1);
+            const alpha = (isFront ? 0.18 + depthNorm * 0.24 : 0.06 + depthNorm * 0.10);
+            ctx.strokeStyle = `rgba(138, 190, 236, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.8 * pIn.persp;
+            ctx.beginPath();
+            ctx.moveTo(pIn.x, pIn.y);
+            ctx.lineTo(pOut.x, pOut.y);
+            ctx.stroke();
+          }
+
+          // 3. Luminous cyan-white electron meteor + tapering arc comet tail
+          const headAngle = orb.phase + atomState.orbitTime * orb.speed * orb.dir;
+          const tailArc = atomState.overdrive ? 1.38 : 1.02;
+          const tailSegs = 32;
+
+          for (let k = 0; k < tailSegs; k++) {
+            const f0 = k / tailSegs;
+            const f1 = (k + 1) / tailSegs;
+            const a0 = headAngle - orb.dir * tailArc * (1 - f0);
+            const a1 = headAngle - orb.dir * tailArc * (1 - f1);
+            const p0 = projectAtomPoint(orb, a0, 0, globalYaw, globalPitch);
+            const p1 = projectAtomPoint(orb, a1, 0, globalYaw, globalPitch);
+            const midZ = (p0.z + p1.z) * 0.5;
+            if (isFront ? midZ < 0 : midZ >= 0) continue;
+
+            const depthDim = isFront ? 1.0 : 0.42;
+            const power = Math.pow(f1, 2.0);
+            // Outer cyan glow pass
+            ctx.strokeStyle = `rgba(68, 204, 255, ${(power * 0.44 * depthDim).toFixed(3)})`;
+            ctx.lineWidth = (1.0 + power * 4.2) * p1.persp;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+
+            // Inner bright white-cyan filament
+            ctx.strokeStyle = `rgba(218, 250, 255, ${(power * 0.92 * depthDim).toFixed(3)})`;
+            ctx.lineWidth = (0.5 + power * 1.45) * p1.persp;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+
+          // Electron bright head star
+          const pHead = projectAtomPoint(orb, headAngle, 0, globalYaw, globalPitch);
+          if (isFront ? pHead.z >= 0 : pHead.z < 0) {
+            // If behind core and inside core disc, naturally occluded by the core drawn next
+            const depthDim = isFront ? 1.0 : 0.55;
+            const hRad = 13.5 * pHead.persp;
+            const gHead = ctx.createRadialGradient(pHead.x, pHead.y, 0.5, pHead.x, pHead.y, hRad);
+            gHead.addColorStop(0, `rgba(255, 255, 255, ${(0.98 * depthDim).toFixed(3)})`);
+            gHead.addColorStop(0.28, `rgba(130, 236, 255, ${(0.82 * depthDim).toFixed(3)})`);
+            gHead.addColorStop(0.65, `rgba(38, 165, 255, ${(0.28 * depthDim).toFixed(3)})`);
+            gHead.addColorStop(1, 'rgba(20, 120, 255, 0)');
+            ctx.fillStyle = gHead;
+            ctx.beginPath();
+            ctx.arc(pHead.x, pHead.y, hRad, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255, 255, 255, ${(0.95 * depthDim).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(pHead.x, pHead.y, 2.3 * pHead.persp, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      };
+
+      // Pass 1: Background orbits & electrons behind nucleus
+      drawOrbitPass(false);
+
+      // Pass 2: Central 3D Luminous Cobalt-Sky Glass Nucleus
+      const auraR = atomState.overdrive ? 132 : 112;
+      const coreAura = ctx.createRadialGradient(0, 0, coreR * 0.5, 0, 0, auraR);
+      coreAura.addColorStop(0, atomState.overdrive ? 'rgba(52, 162, 255, 0.42)' : 'rgba(32, 126, 255, 0.30)');
+      coreAura.addColorStop(0.45, 'rgba(18, 76, 210, 0.14)');
+      coreAura.addColorStop(1, 'rgba(2, 3, 5, 0)');
+      ctx.fillStyle = coreAura;
+      ctx.beginPath();
+      ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Overdrive pulse shockwave ring on click
+      if (atomState.pulseWave > 0.005) {
+        const u = 1 - atomState.pulseWave;
+        const pr = coreR + easeOutCubic(u) * 118;
+        ctx.strokeStyle = `rgba(110, 224, 255, ${(atomState.pulseWave * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 2.0 * atomState.pulseWave + 0.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Solid opaque dark-cobalt backing so back-side orbits are cleanly occluded
+      ctx.fillStyle = '#071b52';
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Spherical volumetric cobalt-to-cyan gradient
+      const coreGrad = ctx.createRadialGradient(-7.5, -8.5, 2.0, 0, 0, coreR);
+      coreGrad.addColorStop(0, '#c6f4ff');
+      coreGrad.addColorStop(0.24, '#4ebbff');
+      coreGrad.addColorStop(0.58, '#1774f2');
+      coreGrad.addColorStop(0.86, '#0b38b4');
+      coreGrad.addColorStop(1, '#08206c');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Atmospheric luminous cyan Fresnel rim ring around nucleus (signature detail!)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(138, 224, 255, 0.88)';
+      ctx.lineWidth = 1.45;
+      ctx.shadowColor = 'rgba(78, 198, 255, 0.9)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR - 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Delicate crisp upper-left glass specular dot on nucleus
+      const specG = ctx.createRadialGradient(-8.5, -9.5, 0.5, -8.5, -9.5, 11);
+      specG.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+      specG.addColorStop(0.45, 'rgba(180, 240, 255, 0.22)');
+      specG.addColorStop(1, 'rgba(180, 240, 255, 0)');
+      ctx.fillStyle = specG;
+      ctx.beginPath();
+      ctx.arc(-8.5, -9.5, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pass 3: Foreground orbits & glowing electrons passing in front of nucleus
+      drawOrbitPass(true);
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+     * 10. SIMULATION STEPPING (SPRING PHYSICS & AUTO TOUR CHOREOGRAPHY)
+     * ========================================================================= */
+    function triggerSearchNext(dir = 1) {
+      searchState.prevIndex = searchState.index;
+      searchState.index = (searchState.index + dir + SEARCH_ITEMS.length) % SEARCH_ITEMS.length;
+      searchState.direction = dir;
+      searchState.transition = 0;
+      searchState.pulseBoost = 1.0;
+      searchState.dotPulse = 1.0;
+      searchState.autoTimer = 0;
+      appState.needsRender = true;
+    }
+
+    function triggerDeployStart() {
+      deployState.phase = 'syncing';
+      deployState.phaseTime = 0;
+      deployState.progress = 0;
+      deployState.checkDraw = 0;
+      deployState.ripples = [];
+      deployState.manualCycle = true;
+      appState.needsRender = true;
+    }
+
+    function stepSimulation(dt) {
+      const scaledDt = dt * appState.timeScale;
+      appState.simTime += scaledDt;
+      const t = appState.simTime;
+
+      // --- 1. DOCK SPRING & AUTO TOUR ---
+      if (appState.autoTour && !dockState.hovering && (t - dockState.lastInteract > 2.4)) {
+        dockState.autoTimer += scaledDt;
+        const interval = 1.75;
+        if (dockState.autoTimer >= interval) {
+          dockState.autoTimer -= interval;
+          dockState.activeIndex = (dockState.activeIndex + 1) % 4;
+          dockState.targetX = DOCK_ICON_XS[dockState.activeIndex];
+        }
+      }
+      const dTarget = dockState.hovering ? clamp(dockState.hoverX, -152, 152) : dockState.targetX;
+      const kDock = 165;
+      const cDock = 16.2;
+      const dAcc = (dTarget - dockState.x) * kDock - dockState.vx * cDock;
+      dockState.vx += dAcc * scaledDt;
+      dockState.x += dockState.vx * scaledDt;
+
+      // Dynamic squash & stretch driven by real horizontal velocity
+      const speedAbs = Math.abs(dockState.vx);
+      const targetHW = 46.5 + Math.min(20, speedAbs * 0.038);
+      const targetHH = 41.5 - Math.min(5.0, speedAbs * 0.009);
+      dockState.halfW = lerp(dockState.halfW, targetHW, Math.min(1, scaledDt * 18));
+      dockState.halfH = lerp(dockState.halfH, targetHH, Math.min(1, scaledDt * 18));
+      dockState.velSkew = lerp(dockState.velSkew, clamp(dockState.vx * 0.00055, -0.25, 0.25), Math.min(1, scaledDt * 14));
+
+      // --- 2. COMMAND SEARCH BAR ---
+      const beamSpeed = 0.22 + searchState.pulseBoost * 0.25;
+      searchState.perimeterPos = (searchState.perimeterPos + scaledDt * beamSpeed) % 1;
+      searchState.pulseBoost = Math.max(0, searchState.pulseBoost - scaledDt * 2.2);
+      searchState.dotPulse = Math.max(0, searchState.dotPulse - scaledDt * 2.4);
+      if (searchState.transition < 1) {
+        searchState.transition = Math.min(1, searchState.transition + scaledDt / 0.46);
+      }
+      if (appState.autoTour && (t - searchState.lastInteract > 2.8)) {
+        searchState.autoTimer += scaledDt;
+        if (searchState.autoTimer >= 3.2) {
+          searchState.autoTimer = 0;
+          triggerSearchNext(1);
+        }
+      }
+
+      // --- 3. FOCAL LENGTH RULER ---
+      if (!focalState.dragging) {
+        if (appState.autoTour && (t - focalState.lastInteract > 2.6)) {
+          focalState.autoPhase += scaledDt * 0.54;
+          // Expressive cinema lens breathing pull between ~19.0 mm and ~76.5 mm
+          const w = 0.5 - 0.5 * Math.cos(focalState.autoPhase);
+          const shaped = Math.pow(w, 1.05);
+          focalState.targetMm = 19.0 + shaped * 57.5;
+        } else if (Math.abs(focalState.dragVelocity) > 0.02) {
+          focalState.targetMm = clamp(focalState.targetMm + focalState.dragVelocity * scaledDt, FOCAL_MIN, FOCAL_MAX);
+          focalState.dragVelocity *= Math.exp(-scaledDt * 6.5);
+        }
+        const fAcc = (focalState.targetMm - focalState.mm) * 90 - focalState.vel * 15;
+        focalState.vel += fAcc * scaledDt;
+        focalState.mm = clamp(focalState.mm + focalState.vel * scaledDt, FOCAL_MIN, FOCAL_MAX);
+      } else {
+        focalState.mm = lerp(focalState.mm, focalState.targetMm, Math.min(1, scaledDt * 28));
+      }
+
+      // --- 4. OPTICS 1.52 IOR SPHERE ---
+      if (opticsState.hovering) {
+        opticsState.targetX = clamp(opticsState.pointerX, -210, 210);
+        opticsState.targetY = clamp(opticsState.pointerY, -110, 110);
+      } else if (appState.autoTour) {
+        opticsState.autoPhase += scaledDt * 0.72;
+        // Choreographed figure/ellipse loop sweeping smoothly across "Optics" glyphs & open white space
+        const ph = opticsState.autoPhase;
+        opticsState.targetX = Math.sin(ph) * 108 + Math.sin(ph * 2.0) * 16;
+        opticsState.targetY = Math.cos(ph * 0.85) * 44 - Math.sin(ph * 1.7) * 18;
+      }
+      const kOpt = opticsState.hovering ? 135 : 58;
+      const cOpt = opticsState.hovering ? 15.5 : 11.5;
+      const oxAcc = (opticsState.targetX - opticsState.x) * kOpt - opticsState.vx * cOpt;
+      const oyAcc = (opticsState.targetY - opticsState.y) * kOpt - opticsState.vy * cOpt;
+      opticsState.vx += oxAcc * scaledDt;
+      opticsState.vy += oyAcc * scaledDt;
+      opticsState.x += opticsState.vx * scaledDt;
+      opticsState.y += opticsState.vy * scaledDt;
+
+      // --- 5. DEPLOY LIQUID GLASS BUTTON ---
+      deployState.phaseTime += scaledDt;
+      for (let i = deployState.ripples.length - 1; i >= 0; i--) {
+        deployState.ripples[i].age += scaledDt;
+        if (deployState.ripples[i].age >= deployState.ripples[i].duration) {
+          deployState.ripples.splice(i, 1);
+        }
+      }
+
+      let targetPillW = 87;
+      let targetGlass = 0.42;
+
+      if (deployState.phase === 'idle') {
+        targetPillW = 87;
+        targetGlass = 0.42;
+        deployState.progress = 0;
+        if (appState.autoTour && deployState.phaseTime >= 1.55) {
+          deployState.phase = 'syncing';
+          deployState.phaseTime = 0;
+          deployState.progress = 0;
+        }
+      } else if (deployState.phase === 'syncing') {
+        const fillStart = 0.14;
+        const fillDur = 2.85;
+        const rawP = clamp((deployState.phaseTime - fillStart) / fillDur, 0, 1);
+        // Natural fluid fill curve with lively middle acceleration
+        deployState.progress = rawP < 0.88
+          ? easeInOutCubic(rawP / 0.88) * 0.96
+          : 0.96 + easeOutCubic((rawP - 0.88) / 0.12) * 0.04;
+
+        // Stretch wide during fill, then gracefully tuck in right after hitting 100% (matching frame_10!)
+        if (deployState.phaseTime < 3.05) {
+          targetPillW = 148;
+          targetGlass = 1.0;
+        } else {
+          targetPillW = 108;
+          targetGlass = 0.92;
+        }
+
+        if (deployState.phaseTime >= 3.45) {
+          deployState.phase = 'complete';
+          deployState.phaseTime = 0;
+          deployState.checkDraw = 0;
+          deployState.ripples.push({ age: 0, duration: 1.35 });
+          deployState._secondRippleSent = false;
+        }
+      } else if (deployState.phase === 'complete') {
+        targetPillW = 93;
+        targetGlass = 0.46;
+        deployState.checkDraw = easeOutCubic(clamp((deployState.phaseTime - 0.08) / 0.42, 0, 1));
+        if (!deployState._secondRippleSent && deployState.phaseTime >= 0.34) {
+          deployState._secondRippleSent = true;
+          deployState.ripples.push({ age: 0, duration: 1.45 });
+        }
+        if (deployState.phaseTime >= 2.65) {
+          if (appState.autoTour || deployState.manualCycle) {
+            deployState.phase = 'idle';
+            deployState.phaseTime = 0;
+            deployState.manualCycle = false;
+          }
+        }
+      }
+
+      const pillEase = Math.min(1, scaledDt * 11.5);
+      deployState.pillHalfW = lerp(deployState.pillHalfW, targetPillW, pillEase);
+      deployState.glassStrength = lerp(deployState.glassStrength, targetGlass, Math.min(1, scaledDt * 8.5));
+
+      // --- 6. 3D ATOMIC ORBITAL SPHERE ---
+      const targetSpd = atomState.overdrive ? 2.45 : 1.0;
+      atomState.speedMult = lerp(atomState.speedMult, targetSpd, Math.min(1, scaledDt * 6.0));
+      atomState.orbitTime += scaledDt * atomState.speedMult;
+      atomState.pulseWave = Math.max(0, atomState.pulseWave - scaledDt * 1.45);
+      atomState.rotYaw = lerp(atomState.rotYaw, atomState.hovering ? atomState.targetYaw : 0, Math.min(1, scaledDt * 6.5));
+      atomState.rotPitch = lerp(atomState.rotPitch, atomState.hovering ? atomState.targetPitch : 0, Math.min(1, scaledDt * 6.5));
+    }
+
+    function applyReducedMotionHeroPose() {
+      // Visually arresting static hero frame when prefers-reduced-motion is active
+      dockState.activeIndex = 1;
+      dockState.x = -20;
+      dockState.targetX = -20;
+      dockState.halfW = 58;
+      dockState.halfH = 39.5;
+      dockState.velSkew = 0.14;
+
+      searchState.index = 1;
+      searchState.prevIndex = 1;
+      searchState.transition = 1;
+      searchState.perimeterPos = 0.14;
+
+      focalState.mm = 47.7;
+      focalState.targetMm = 47.7;
+
+      opticsState.x = 26;
+      opticsState.y = -4;
+      opticsState.targetX = 26;
+      opticsState.targetY = -4;
+
+      deployState.phase = 'syncing';
+      deployState.phaseTime = 1.65;
+      deployState.progress = 0.61;
+      deployState.pillHalfW = 148;
+      deployState.glassStrength = 1.0;
+
+      atomState.orbitTime = 2.1;
+    }
+
+    /* =========================================================================
+     * 11. INTERACTION EVENT BINDINGS
+     * ========================================================================= */
+
+    // Tile 01: Dock click & hover drag
+    tiles.dock.addEventListener('pointermove', e => {
+      const pt = clientToDesign('dock', e.clientX, e.clientY);
+      const insideCaps = Math.abs(pt.x) <= 212 && Math.abs(pt.y - DOCK_CENTER_Y) <= 58;
+      if (insideCaps) {
+        dockState.hovering = true;
+        dockState.hoverX = pt.x;
+        dockState.lastInteract = appState.simTime;
+        // Snap active index to nearest icon
+        let best = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < 4; i++) {
+          const dist = Math.abs(pt.x - DOCK_ICON_XS[i]);
+          if (dist < bestDist) { bestDist = dist; best = i; }
+        }
+        dockState.activeIndex = best;
+        dockState.targetX = DOCK_ICON_XS[best];
+        appState.needsRender = true;
+      } else if (dockState.hovering) {
+        dockState.hovering = false;
+        appState.needsRender = true;
+      }
+    });
+
+    tiles.dock.addEventListener('pointerleave', () => {
+      dockState.hovering = false;
+      appState.needsRender = true;
+    });
+
+    tiles.dock.addEventListener('click', e => {
+      const pt = clientToDesign('dock', e.clientX, e.clientY);
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < 4; i++) {
+        const dist = Math.abs(pt.x - DOCK_ICON_XS[i]);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      }
+      // If clicking already active icon, cycle to next so single click always yields clear motion
+      if (best === dockState.activeIndex && !dockState.hovering) {
+        best = (best + 1) % 4;
+      }
+      dockState.hovering = false;
+      dockState.activeIndex = best;
+      dockState.targetX = DOCK_ICON_XS[best];
+      dockState.autoTimer = 0;
+      dockState.lastInteract = appState.simTime;
+      if (prefersReducedMotion) {
+        dockState.x = dockState.targetX;
+      }
+      appState.needsRender = true;
+    });
+
+    // Tile 02: Search bar click & ⌘K / Ctrl+K / Arrow keys
+    tiles.search.addEventListener('click', () => {
+      searchState.lastInteract = appState.simTime;
+      triggerSearchNext(1);
+    });
+
+    window.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchState.lastInteract = appState.simTime;
+        triggerSearchNext(1);
+      } else if (document.activeElement === tiles.search) {
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          searchState.lastInteract = appState.simTime;
+          triggerSearchNext(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          searchState.lastInteract = appState.simTime;
+          triggerSearchNext(-1);
+        }
+      }
+    });
+
+    // Tile 03: Focal Length drag, wheel & click
+    tiles.focal.addEventListener('pointerdown', e => {
+      tiles.focal.setPointerCapture(e.pointerId);
+      focalState.dragging = true;
+      focalState.lastPointerX = e.clientX;
+      focalState.dragVelocity = 0;
+      focalState.lastInteract = appState.simTime;
+      focalState._downX = e.clientX;
+      focalState._moved = false;
+    });
+
+    tiles.focal.addEventListener('pointermove', e => {
+      if (!focalState.dragging) return;
+      const dxScreen = e.clientX - focalState.lastPointerX;
+      focalState.lastPointerX = e.clientX;
+      if (Math.abs(e.clientX - focalState._downX) > 3) {
+        focalState._moved = true;
+      }
+      const dxDesign = dxScreen / tileMetrics.focal.scale;
+      const dMm = -dxDesign / 11.4;
+      focalState.targetMm = clamp(focalState.targetMm + dMm, FOCAL_MIN, FOCAL_MAX);
+      focalState.dragVelocity = clamp(dMm * 32, -80, 80);
+      focalState.lastInteract = appState.simTime;
+      if (prefersReducedMotion) {
+        focalState.mm = focalState.targetMm;
+      }
+      appState.needsRender = true;
+    });
+
+    const endFocalDrag = e => {
+      if (!focalState.dragging) return;
+      focalState.dragging = false;
+      if (!focalState._moved && e) {
+        // Click to jump proportionally on ruler
+        const pt = clientToDesign('focal', e.clientX, e.clientY);
+        const dMm = pt.x / 11.4;
+        focalState.targetMm = clamp(focalState.mm + dMm, FOCAL_MIN, FOCAL_MAX);
+        if (prefersReducedMotion) {
+          focalState.mm = focalState.targetMm;
+        }
+      }
+      focalState.lastInteract = appState.simTime;
+      appState.needsRender = true;
+    };
+    tiles.focal.addEventListener('pointerup', endFocalDrag);
+    tiles.focal.addEventListener('pointercancel', () => { focalState.dragging = false; });
+
+    tiles.focal.addEventListener('wheel', e => {
+      e.preventDefault();
+      const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.032;
+      focalState.targetMm = clamp(focalState.targetMm + delta, FOCAL_MIN, FOCAL_MAX);
+      focalState.lastInteract = appState.simTime;
+      if (prefersReducedMotion) {
+        focalState.mm = focalState.targetMm;
+      }
+      appState.needsRender = true;
+    }, { passive: false });
+
+    // Tile 04: Optics sphere smooth pointer tracking
+    tiles.optics.addEventListener('pointermove', e => {
+      const pt = clientToDesign('optics', e.clientX, e.clientY);
+      opticsState.hovering = true;
+      opticsState.pointerX = pt.x;
+      opticsState.pointerY = pt.y;
+      if (prefersReducedMotion) {
+        opticsState.x = clamp(pt.x, -210, 210);
+        opticsState.y = clamp(pt.y, -110, 110);
+      }
+      appState.needsRender = true;
+    });
+
+    tiles.optics.addEventListener('pointerleave', () => {
+      opticsState.hovering = false;
+      appState.needsRender = true;
+    });
+
+    // Tile 05: Deploy click to trigger / replay
+    tiles.deploy.addEventListener('click', () => {
+      triggerDeployStart();
+    });
+
+    // Tile 06: Atom hover tilt & click overdrive
+    tiles.atom.addEventListener('pointermove', e => {
+      const pt = clientToDesign('atom', e.clientX, e.clientY);
+      atomState.hovering = true;
+      atomState.targetYaw = clamp(pt.x / 240, -1, 1) * 0.42;
+      atomState.targetPitch = clamp(pt.y / 160, -1, 1) * 0.36;
+      appState.needsRender = true;
+    });
+
+    tiles.atom.addEventListener('pointerleave', () => {
+      atomState.hovering = false;
+      appState.needsRender = true;
+    });
+
+    tiles.atom.addEventListener('click', () => {
+      atomState.overdrive = !atomState.overdrive;
+      atomState.pulseWave = 1.0;
+      appState.needsRender = true;
+    });
+
+    // Floating HUD Pill Controls
+    const btnAuto = document.getElementById('btn-auto');
+    const labelAuto = document.getElementById('label-auto');
+    const btnSpeed = document.getElementById('btn-speed');
+    const labelSpeed = document.getElementById('label-speed');
+
+    function syncHudUi() {
+      btnAuto.classList.toggle('is-active', appState.autoTour);
+      btnAuto.setAttribute('aria-pressed', String(appState.autoTour));
+      labelAuto.textContent = appState.autoTour ? 'Auto' : 'Manual';
+
+      btnSpeed.classList.toggle('is-active', appState.slowMo);
+      btnSpeed.setAttribute('aria-pressed', String(appState.slowMo));
+      labelSpeed.textContent = appState.slowMo ? '0.35x' : '1.0x';
+    }
+
+    btnAuto.addEventListener('click', () => {
+      appState.autoTour = !appState.autoTour;
+      if (appState.autoTour && prefersReducedMotion) {
+        prefersReducedMotion = false;
+      }
+      syncHudUi();
+      scheduleNextFrame();
+    });
+
+    btnSpeed.addEventListener('click', () => {
+      appState.slowMo = !appState.slowMo;
+      appState.timeScale = appState.slowMo ? 0.35 : 1.0;
+      syncHudUi();
+    });
+
+    syncHudUi();
+
+    /* =========================================================================
+     * 12. MAIN RENDER LOOP & LIFECYCLE
+     * ========================================================================= */
+    let rafId = 0;
+    let lastTs = 0;
+
+    function renderAll() {
+      const tNow = appState.simTime;
+      if (glEngine.ready && !appState.contextLost) {
+        glCanvas.style.display = 'block';
+        glEngine.renderFrame(tNow);
+      } else {
+        glCanvas.style.display = 'none';
+        renderFallbackOpticsTiles(tNow);
+      }
+      renderSearchTile(tNow);
+      renderFocalTile();
+      renderAtomTile(tNow);
+      appState.needsRender = false;
+    }
+
+    function loop(ts) {
+      rafId = 0;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
+      lastTs = ts;
+
+      if (!prefersReducedMotion) {
+        stepSimulation(dt);
+        renderAll();
+        rafId = requestAnimationFrame(loop);
+      } else if (appState.needsRender) {
+        renderAll();
+      }
+    }
+
+    function scheduleNextFrame() {
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      updateTileMetrics();
+      if (prefersReducedMotion) renderAll();
+    });
+
+    window.addEventListener('scroll', () => {
+      updateTileMetrics();
+      if (prefersReducedMotion) renderAll();
+    }, { passive: true });
+
+    if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+      reducedMotionQuery.addEventListener('change', e => {
+        prefersReducedMotion = e.matches;
+        appState.autoTour = !prefersReducedMotion;
+        syncHudUi();
+        if (prefersReducedMotion) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          applyReducedMotionHeroPose();
+          renderAll();
+        } else {
+          scheduleNextFrame();
+        }
+      });
+    }
+
+    // Read-only & deterministic test inspection hook (zero visual intrusion)
+    window.__LIQUID_GLASS__ = {
+      getStatus: () => ({
+        webglActive: appState.webglActive,
+        contextLost: appState.contextLost,
+        autoTour: appState.autoTour,
+        timeScale: appState.timeScale,
+        simTime: appState.simTime,
+        dockIndex: dockState.activeIndex,
+        dockX: Number(dockState.x.toFixed(2)),
+        searchIndex: searchState.index,
+        searchTitle: SEARCH_ITEMS[searchState.index].title,
+        focalMm: Number(focalState.mm.toFixed(1)),
+        opticsPos: [Number(opticsState.x.toFixed(1)), Number(opticsState.y.toFixed(1))],
+        deployPhase: deployState.phase,
+        deployProgress: Number(deployState.progress.toFixed(3)),
+        atomOverdrive: atomState.overdrive
+      }),
+      setShowcasePreset: (preset) => {
+        if (preset === 'hero-optics-syncing') {
+          appState.timeScale = 0; // freeze during deterministic snapshot
+          dockState.activeIndex = 2;
+          dockState.x = 6; // Right wall sweeping across Sliders icon for vivid prism refraction!
+          dockState.targetX = 47;
+          dockState.vx = 480;
+          dockState.halfW = 58;
+          dockState.halfH = 38.5;
+          dockState.velSkew = 0.22;
+
+          searchState.index = 1;
+          searchState.prevIndex = 1;
+          searchState.transition = 1;
+          searchState.perimeterPos = 0.14;
+
+          focalState.mm = 66.2;
+          focalState.targetMm = 66.2;
+          focalState.vel = 0;
+
+          opticsState.x = 24;
+          opticsState.y = -4;
+          opticsState.targetX = 24;
+          opticsState.targetY = -4;
+          opticsState.vx = 0;
+          opticsState.vy = 0;
+
+          deployState.phase = 'syncing';
+          deployState.phaseTime = 1.56;
+          deployState.progress = 0.61;
+          deployState.pillHalfW = 148;
+          deployState.glassStrength = 1.0;
+          deployState.ripples = [];
+
+          atomState.orbitTime = 1.85;
+          renderAll();
+        } else if (preset === 'complete-ripple') {
+          appState.timeScale = 0;
+          dockState.activeIndex = 3;
+          dockState.x = 112; // Sweeping across Sparkles icon edge for rainbow burst!
+          dockState.targetX = 141;
+          dockState.vx = 320;
+          dockState.halfW = 54;
+          dockState.halfH = 39.2;
+          dockState.velSkew = 0.16;
+
+          searchState.index = 2;
+          searchState.prevIndex = 1;
+          searchState.transition = 0.58;
+          searchState.perimeterPos = 0.42;
+
+          focalState.mm = 32.4;
+          focalState.targetMm = 32.4;
+          focalState.vel = 0;
+
+          opticsState.x = -34;
+          opticsState.y = 4;
+          opticsState.targetX = -34;
+          opticsState.targetY = 4;
+          opticsState.vx = 0;
+          opticsState.vy = 0;
+
+          deployState.phase = 'complete';
+          deployState.phaseTime = 0.62;
+          deployState.checkDraw = 1.0;
+          deployState.pillHalfW = 93;
+          deployState.glassStrength = 0.46;
+          deployState.ripples = [
+            { age: 0.48, duration: 1.35 },
+            { age: 0.14, duration: 1.45 }
+          ];
+
+          atomState.orbitTime = 3.25;
+          renderAll();
+        } else if (preset === 'resume') {
+          appState.timeScale = appState.slowMo ? 0.35 : 1.0;
+        }
+      }
+    };
+
+    // Initial boot
+    updateTileMetrics();
+    if (prefersReducedMotion) {
+      applyReducedMotionHeroPose();
+      renderAll();
+    } else {
+      // Boot with an evocative starting phase so first frame already shines
+      dockState.x = DOCK_ICON_XS[0];
+      dockState.targetX = DOCK_ICON_XS[0];
+      opticsState.x = 32;
+      opticsState.y = -6;
+      renderAll();
+      scheduleNextFrame();
+    }
+  })();
+  </script>
+</body>
+</html>
