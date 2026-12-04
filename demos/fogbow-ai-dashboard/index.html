@@ -1,0 +1,2581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Fogbow · AI Support Overview</title>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, sans-serif;
+  font-synthesis: none;
+  color: #e9f1f4;
+  background: #070b0f;
+  --muted: #a7b7c3;
+  --soft: #8fa6b4;
+  --mint: #a9edda;
+  --amber: #f2c99e;
+  --line: #c5e1eb21;
+  --fog-strength: .72;
+  --radius: 22px;
+  --ease: cubic-bezier(.2, .72, .27, 1);
+  -webkit-font-smoothing: antialiased;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 0; font-size: 14px; }
+button, input, textarea { font: inherit; }
+button { color: inherit; border: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+button, h1, h2, h3, p, dl, dd { margin: 0; }
+:focus-visible { outline: 2px solid #b5f5ee; outline-offset: 3px; }
+::selection { background: #a8e4de; color: #102126; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.mint { color: var(--mint); }
+.amber { color: var(--amber); }
+.number {
+  color: #eff7f9;
+  font-weight: 300;
+  letter-spacing: -.068em;
+  line-height: .94;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.number-unit { margin-left: .11em; font-size: .43em; color: #c6d8df; letter-spacing: -.055em; }
+
+/* A broad refraction band and a finer spectral rim over polar blue. */
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 89% 92%, #112b34 0%, transparent 56%),
+    radial-gradient(ellipse at 11% 57%, #112832 0%, transparent 54%),
+    radial-gradient(ellipse at 70% 2%, #1a1a2a 0%, transparent 54%),
+    #070b0f;
+}
+.fog {
+  position: absolute;
+  inset: -22% -17%;
+  opacity: var(--fog-strength);
+  background:
+    radial-gradient(ellipse at 51% 134%, transparent 57%, #73a8be18 60%, #9cbfcf37 62%, #ddcfc62b 63.3%, #a0a4b717 64.8%, transparent 69%),
+    radial-gradient(ellipse at 50% 133%, transparent 51%, #699bb118 55%, #a6d9d41c 56%, transparent 61%),
+    radial-gradient(ellipse at 55% 48%, #bdcbd433, #7593ab13 35%, transparent 62%);
+  transform: rotate(17deg) translateY(-10%);
+  animation: fog-drift 26s ease-in-out infinite alternate;
+  transition: opacity .3s var(--ease);
+}
+.atmosphere::after { position: absolute; inset: 0; content: ""; background-image: var(--grain); opacity: .25; }
+@keyframes fog-drift {
+  to { transform: rotate(13deg) translate(1.5%, -6.5%) scale(1.07); }
+}
+
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 24px;
+  width: min(100%, 1420px);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 27px 24px 26px;
+}
+.workspace { display: flex; flex-direction: column; gap: 21px; min-width: 0; }
+.glass {
+  position: relative;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse at 6% 0, #cfe6f223, transparent 62%),
+    linear-gradient(155deg, #3a55602c, #0e222a46 63%, #090d1370),
+    rgba(15, 22, 28, .68);
+  background-clip: padding-box;
+  backdrop-filter: blur(22px);
+  box-shadow: 0 14px 34px #040a1152, inset 0 1px 0 #eafaff0a, inset 0 -1px 18px #070b1533;
+}
+.glass::before {
+  position: absolute;
+  z-index: 1;
+  inset: -1px;
+  content: "";
+  pointer-events: none;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(138deg, #f5fbff57, #a4c3d324 28%, #bad6e60c 64%, #adccd933 100%);
+  mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+}
+
+.rail {
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(165deg, #87a6b333, #26424b24 32%, #060e15b3 70%, #4c6d7329),
+    rgba(15, 22, 28, .68);
+}
+.rail-links, .rail-footer { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.rail-links { padding-top: 8px; border-top: 1px solid var(--line); }
+.rail-footer { margin-top: auto; }
+.rail-control {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #a0b3be;
+  transition: color .2s, background .2s, box-shadow .2s;
+}
+.rail-control:hover, .rail-control:focus-visible { color: #fff; background: #c8e0e717; }
+.rail-control[aria-current="page"] {
+  color: #edfffc;
+  border-color: #a4d7d551;
+  background: radial-gradient(ellipse at 55% 23%, #accecf4b, #83c2bf10 78%);
+  box-shadow: 0 0 14px #b0fff017, inset 0 1px 0 #eafff51f;
+}
+.rail-control[aria-current="page"]::before {
+  position: absolute;
+  left: -6px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  content: "";
+  background: #b9f3e3;
+  box-shadow: 0 0 9px #a4f1dc;
+}
+.brand .icon { width: 27px; height: 27px; transform: translateY(-2px); filter: drop-shadow(0 0 6px #d8e5f44c); }
+.rail-control[data-tip]::after {
+  position: absolute;
+  left: calc(100% + 12px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  content: attr(data-tip);
+  border: 1px solid #b2dae22b;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: #15252e;
+  color: #edf9fb;
+  font-size: 11px;
+  white-space: nowrap;
+  transform: translateX(-3px);
+  transition: opacity .15s, transform .2s var(--ease);
+}
+.rail-control:hover::after, .rail-control:focus-visible::after { opacity: 1; transform: translateX(0); }
+.rail-badge {
+  position: absolute;
+  top: 1px;
+  right: -4px;
+  padding: 1px 4px 2px;
+  border-radius: 8px;
+  background: #a9eed6;
+  color: #112b27;
+  box-shadow: 0 1px 6px #06141980;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.avatar, .avatar:hover, .avatar:focus-visible {
+  inline-size: 31px;
+  block-size: 31px;
+  color: #111d21;
+  background: linear-gradient(150deg, #fff, #d4e4e5);
+  border-color: #ffffffae;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 0 2px 10px #0005;
+}
+
+.topbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; min-height: 61px; padding: 0 2px 4px; }
+.identity { min-width: 0; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.slash { color: #72949c; }
+.heading-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 13px; }
+.heading-line h1 { font-size: 29px; line-height: 1.16; font-weight: 350; letter-spacing: -.053em; white-space: nowrap; }
+.heading-line time { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.heading-line time::before { width: 4px; height: 4px; content: ""; border-radius: 50%; background: #92aea9; }
+.toolbar { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.segments {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 3px;
+  border: 1px solid #bddeee14;
+  border-radius: 999px;
+  background: #06101880;
+  box-shadow: inset 0 1px 2px #0004;
+  white-space: nowrap;
+}
+.segments button {
+  min-width: 41px;
+  padding: 6px 11px 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+.segments button:hover { color: #f1fffb; }
+.segments button[aria-pressed="true"] {
+  border-color: #accdd456;
+  color: #f0fffe;
+  background: linear-gradient(160deg, #a1ced24d, #7293a21c);
+  box-shadow: inset 0 1px 0 #d8fcf51c, 0 2px 5px #0005;
+}
+.search-trigger, .circle-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d2e9f32b;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #b3d4e521, #7894aa0e);
+  color: #c5d4df;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.search-trigger:hover, .circle-control:hover, .search-trigger[aria-expanded="true"] {
+  color: #f5fffd;
+  border-color: #cee8ef66;
+  background: #bce2ef24;
+}
+.search-trigger { justify-content: start; gap: 8px; height: 37px; padding-inline: 11px 8px; text-align: left; font-size: 12px; white-space: nowrap; }
+.search-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.search-trigger .icon { width: 15px; height: 15px; color: #a5c2cc; }
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 1px solid #b0ced527;
+  border-radius: 6px;
+  padding: 2px 5px;
+  color: #bfcdd4;
+  background: #0712174a;
+  font-family: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.circle-control { position: relative; flex: none; width: 37px; height: 37px; padding: 0; }
+.notification-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px #9af0cd;
+}
+
+.deck {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(396px, 1.27fr) minmax(302px, .94fr);
+  gap: 16px;
+}
+.card {
+  min-width: 0;
+  padding: 20px 22px 19px;
+  transition: box-shadow .35s var(--ease);
+}
+.card[data-highlight="true"] {
+  box-shadow: 0 0 0 1px #a3f0df75, 0 0 32px #79f2d918, inset 0 0 22px #a3f0df0b;
+}
+.resolution { grid-column: span 8; display: flex; flex-direction: column; }
+.brief, .small-card { grid-column: span 4; display: flex; flex-direction: column; }
+.card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 22px;
+}
+.card-bar h2, .eyebrow, .resolution-metrics dt, .draft-tray h3 {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.card-bar h2 { color: #c8dce3; }
+.card-note { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.resolution .card-bar { border-bottom: 1px solid var(--line); padding-bottom: 13px; }
+.resolution-summary { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px 16px; margin: 15px 0 2px; }
+.resolution-figure { display: flex; align-items: center; gap: 16px; }
+.rate { font-size: clamp(54px, 5.25vw, 80px); }
+.resolution .number-unit { color: #bbd9df; }
+.comparison { display: flex; flex-direction: column; align-items: start; gap: 5px; align-self: end; padding-bottom: 3px; font-size: 11px; white-space: nowrap; }
+.gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 4px;
+  border: 1px solid #a4e6d643;
+  border-radius: 999px;
+  background: #6fc9b329;
+  color: #b9f4e2;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.plot-key { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; color: var(--muted); font-size: 11px; }
+.plot-key > span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.resolution .plot-key { margin-bottom: 6px; }
+.key-stroke { width: 16px; height: 2px; border-radius: 2px; background: #d8fff6; box-shadow: 0 0 5px #a1f0e83b; }
+.key-stroke.dashed { height: 1px; background: repeating-linear-gradient(90deg, #a9bbcb 0 3px, transparent 3px 6px); box-shadow: none; }
+.plot { position: relative; flex: 1; min-width: 0; touch-action: pan-y; }
+.hero-chart { min-height: 181px; margin-top: 7px; cursor: crosshair; }
+.plot-canvas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.plot-canvas text { fill: #aebfca; font-family: inherit; font-size: 11px; font-variant-numeric: tabular-nums; }
+.axis-grid { stroke: #b7e0eb18; stroke-width: 1; }
+.axis-grid.vertical { stroke: #b7e0eb19; stroke-dasharray: 2 5; }
+.axis-tick { stroke: #c3e2eb45; stroke-width: 1; }
+.axis-label.now { fill: #d3f3ec; }
+.previous-line { stroke: #9fb0c2b5; stroke-width: 1.3; stroke-dasharray: 2.8 4.8; stroke-linecap: round; fill: none; }
+.resolution-line, .resolution-halo, .volume-line, .volume-halo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.resolution-line { stroke: url(#resolution-stroke); stroke-width: 2.25; }
+.resolution-halo { stroke: #a8fff0; stroke-opacity: .8; stroke-width: 3; }
+.volume-line { stroke: #e1fff9; stroke-width: 2.25; }
+.volume-halo { stroke: #acfff4; stroke-opacity: .76; stroke-width: 2.8; }
+.guide { stroke: #a8e3dc76; stroke-width: 1; }
+.aura { fill: #b7fff225; }
+.plot-point { fill: #102129; stroke: #e6fffb; stroke-width: 1.8px; filter: drop-shadow(0 0 4px #b8ffef87); }
+.milestone-line { stroke: #bdcfdd69; stroke-width: 1; stroke-dasharray: 2 5; }
+.milestone-end { fill: #0a1822; stroke: #9bc1cb91; stroke-width: 1; }
+.milestone-tag {
+  position: absolute;
+  top: 1px;
+  padding: 3px 7px;
+  border: 1px solid #aac8d324;
+  border-radius: 6px;
+  background: #0c1721df;
+  color: #bcd0d8;
+  font-size: 9.5px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.plot-tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  padding: 6px 9px;
+  border: 1px solid #cce9f047;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #425866f5, #1b2b35f5);
+  color: #f6fffd;
+  box-shadow: inset 0 1px 1px #edfaff15, 0 4px 12px #040a1080;
+  transform: translate(var(--tip-x, 0), var(--tip-y, 0));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.plot-tip strong { font-size: 12px; line-height: 1.15; font-weight: 650; }
+.plot-tip small { color: #c0d1db; font-size: 10px; line-height: 1.14; }
+.execution-tooltip { min-width: 67px; z-index: 1; }
+.hero-chart[data-scrubbed] .execution-tooltip { transition: transform .14s var(--ease); }
+.execution-tooltip .mint { margin-right: 2px; }
+#resolution-focus, #volume-focus { pointer-events: none; }
+.resolution-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr .85fr 1.12fr;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.resolution-metrics > div { min-width: 0; padding: 0 13px; border-left: 1px solid var(--line); }
+.resolution-metrics > div:first-child { padding-left: 0; border-left: 0; }
+.resolution-metrics > div:last-child { padding-right: 0; }
+.resolution-metrics dt { margin-bottom: 6px; color: var(--soft); font-size: 9.5px; letter-spacing: .12em; }
+.resolution-metrics dd { color: #e7f4f5; font-size: 20px; line-height: 1.08; font-weight: 350; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.resolution-metrics small { font-size: 10.5px; color: var(--muted); font-weight: 400; }
+
+.brief {
+  background:
+    radial-gradient(ellipse at 78% -14%, #9d91b833, transparent 60%),
+    radial-gradient(ellipse at 4% 30%, #b9d5d81a, transparent 76%),
+    linear-gradient(153deg, #4357652b, #0d192280),
+    rgba(15, 22, 28, .68);
+}
+.brief .card-bar h2 { display: flex; align-items: center; gap: 7px; }
+.brief .card-bar .icon { width: 20px; height: 20px; transform: translateY(-1px); }
+.brief-copy {
+  color: #ecf4f7;
+  margin: 18px 0 15px;
+  font-size: clamp(17px, 1.52vw, 22px);
+  font-weight: 380;
+  letter-spacing: -.028em;
+  line-height: 1.44;
+}
+.brief-copy strong { font-weight: 570; color: #d4faee; }
+.brief-context { color: #aabac8; }
+.spark-pill {
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 24px;
+  margin-inline: 2px;
+  vertical-align: -.26em;
+  border-radius: 99px;
+  border: 1px solid #e9e3db42;
+  background: linear-gradient(125deg, #d4ad9f5d, #b0d5e33b 57%, #6ba5b03e);
+  box-shadow: inset 0 1px 0 #f8ebdf25;
+}
+.spark-pill svg { width: 100%; height: 100%; overflow: visible; }
+.spark-pill path { fill: none; stroke: #f9fffc; stroke-width: 1.6px; stroke-linecap: round; filter: drop-shadow(0 0 3px #e2fff8); }
+.spark-pill circle { fill: #fafffb; filter: drop-shadow(0 0 3px #ecfff8); }
+.draft-tray { margin-top: auto; padding: 11px 12px 12px; border: 1px solid #b8cedc1c; border-radius: 14px; background: #080f1a55; }
+.draft-tray-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; color: var(--muted); font-size: 10.5px; }
+.draft-tray h3 { font-size: 9.5px; color: #c8d9e3; }
+.draft-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.draft-chip, .chip-rest {
+  padding: 5px 8px 6px;
+  border: 1px solid #b7cfd52b;
+  border-radius: 999px;
+  color: #e2edf3;
+  background: #accbd415;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.chip-rest { color: var(--muted); background: #0e1c28; }
+.draft-chip:hover, .chip-rest:hover { color: #f4fffd; border-color: #ccf1ed7a; background: #9dccd521; }
+.draft-empty { color: var(--mint); font-size: 11px; }
+.brief-actions { display: flex; align-items: center; gap: 9px; margin-top: 12px; }
+.brief-actions > .circle-control { width: 46px; height: 46px; }
+.metal {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 46px;
+  overflow: hidden;
+  border: 1px solid #e0e9f3c9;
+  border-radius: 999px;
+  padding: 0 34px;
+  background: linear-gradient(#cbd1d9, #414450 45%, #9daab5 85%, #8e9aa6);
+  color: white;
+  box-shadow: 0 0 0 2px #1f2938, 0 0 19px #aabfde2b, 0 5px 12px #03091494;
+  font-size: 13px;
+  font-weight: 650;
+  text-shadow: 0 1px 2px #060b12, 0 0 8px #0509129e;
+  transition: box-shadow .25s, transform .25s var(--ease);
+}
+.metal canvas { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.metal::before {
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border: 1px solid #f2f7fc75;
+  border-bottom-color: #22243184;
+  border-radius: inherit;
+  pointer-events: none;
+  content: "";
+  box-shadow: inset 0 1px 1px #fff8, inset 0 -1px 2px #101220af;
+}
+.metal:hover { box-shadow: 0 0 0 2px #71829065, 0 0 22px #aec8ee56, 0 7px 14px #03091494; }
+.metal:active { transform: scale(.987); }
+.metal-arrow { position: absolute; right: 13px; display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid #f6fcff53; border-radius: 50%; background: #18253152; }
+.metal-arrow .icon { width: 14px; height: 14px; }
+
+.small-card { padding-top: 17px; }
+.small-summary { display: flex; align-items: baseline; gap: 9px; margin: 11px 0 0; }
+.small-summary .number { font-size: 48px; }
+.small-summary .muted { font-size: 11.5px; line-height: 1.35; }
+.source-gauge { position: relative; width: min(100%, 324px); aspect-ratio: 328 / 162; margin: auto auto 5px; }
+.source-gauge svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.arc-track, .arc-value, .arc-ray, .arc-hit, .arc-guide { fill: none; stroke-linecap: round; }
+.arc-track { stroke: #94b8c435; stroke-width: 1.25; }
+.arc-rim { fill: none; stroke: url(#arc-outer); stroke-width: 1.3; }
+.arc-tick { stroke: #bedce13d; stroke-width: 1; }
+.arc-guide { stroke: #a4dfff68; stroke-width: 1.25; }
+.arc-group { --arc-color: #e3fff7; cursor: pointer; }
+.arc-group:nth-child(2) { --arc-color: #bcdde9; }
+.arc-group:nth-child(3) { --arc-color: #acc8e0; }
+.arc-group:nth-child(4) { --arc-color: #b4b6c7; }
+.arc-value { stroke: var(--arc-color); stroke-width: 2.2; transition: opacity .24s, stroke-width .24s; }
+.arc-ray { stroke: var(--arc-color); stroke-width: 5; opacity: .38; }
+.arc-hit { stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+.arc-point { pointer-events: none; fill: #14222c; stroke: var(--arc-color); stroke-width: 1.65; }
+.arc-group.is-active .arc-value, .arc-group:focus-visible .arc-value { stroke: #f5fffe; stroke-width: 3.1; }
+.arc-group.is-active .arc-ray { stroke-width: 7; opacity: .66; }
+.arc-group.is-dim .arc-value, .arc-group.is-dim .arc-point { opacity: .34; }
+.source-readout { position: absolute; inset: auto 0 9%; display: grid; justify-items: center; gap: 5px; pointer-events: none; }
+.source-readout .number { text-align: center; font-size: 47px; }
+.source-readout > span { color: var(--muted); font-size: 11px; line-height: 1.3; }
+.source-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin-top: auto; }
+.source-item {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #54738117;
+  color: #bfced9;
+  text-align: left;
+  font-size: 11.5px;
+  transition: background .18s, border-color .18s;
+}
+.source-item[aria-pressed="true"], .source-item:hover { background: #a5d9da1e; border-color: #b2e0dc3b; }
+.source-item strong { color: #eff8fa; font-size: 12px; font-weight: 560; font-variant-numeric: tabular-nums; }
+.source-item i { width: 6px; height: 6px; border-radius: 50%; background: #e6fff9; box-shadow: 0 0 7px #beffeea0; }
+.source-item:nth-child(2) i { background: #bddde9; box-shadow: none; }
+.source-item:nth-child(3) i { background: #a7bed4; box-shadow: none; }
+.source-item:nth-child(4) i { background: transparent; box-shadow: 0 0 0 1px #b8b7d0; }
+
+.live-control { display: inline-flex; align-items: center; gap: 6px; padding: 3px 0 3px 6px; background: transparent; color: var(--mint); font-size: 11px; }
+.live-control i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a7eed8;
+  box-shadow: 0 0 0 3px #a7eed81f, 0 0 9px #7eebcd8c;
+  animation: breathe 3.8s ease-in-out infinite;
+}
+.live-control[aria-pressed="false"] { color: var(--muted); }
+.live-control[aria-pressed="false"] i { background: #9cafb8; box-shadow: none; animation: none; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 5px #a7eed812, 0 0 11px #92eed9bf; } }
+.volume-chart { min-height: 140px; margin-top: 3px; cursor: crosshair; }
+.volume-key { margin-top: 4px; }
+.peak-tip { z-index: 1; align-items: center; padding: 4px 6px; }
+.peak-tip strong { font-size: 10.5px; }
+.peak-tip small { font-size: 9px; }
+.volume-tip { z-index: 2; }
+
+.queue .small-summary { margin-bottom: 4px; }
+.queue-divider { margin-inline: 1px; }
+.timeline {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: end;
+  min-height: 165px;
+  margin: 4px 9px 0 1px;
+  padding: 17px 0 0;
+  --sla-left: 83.333%;
+}
+.sla { position: absolute; z-index: 1; inset: 16px auto 16px var(--sla-left); border-left: 1px dashed #e0b68e92; pointer-events: none; }
+.sla span { position: absolute; right: 5px; top: -16px; color: var(--amber); font-size: 9px; font-weight: 560; line-height: 1; white-space: nowrap; }
+.queue-rows { position: relative; z-index: 2; display: grid; flex: 1; align-content: stretch; grid-template-rows: repeat(4, minmax(30px, 1fr)); }
+.queue-row { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.queue-label { display: flex; align-items: baseline; gap: 6px; padding: 0 3px; }
+.queue-label strong { color: #d9e6ed; font-size: 12px; font-weight: 510; }
+.queue-label small { color: #9dafbd; font-size: 10px; font-variant-numeric: tabular-nums; }
+.queue-track { position: relative; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #a3b9c20a, #a3b9c213); }
+.queue-track::before {
+  position: absolute;
+  left: var(--start);
+  width: calc(var(--end) - var(--start));
+  top: 50%;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, #dee3ea28, #d9edecad 52%, #dee3ea40);
+}
+.queue-point {
+  position: absolute;
+  z-index: 1;
+  left: var(--at);
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 21px;
+  padding: 0;
+  background: transparent;
+  border-radius: 9px;
+  transform: translate(-50%, -50%);
+}
+.queue-point::before {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: #e4fffa;
+  box-shadow: 0 0 8px #dafff8bb, 0 0 11px #b7f5e961;
+  content: "";
+  transition: transform .2s, opacity .2s;
+}
+.queue-point.is-late::before { background: #ffd3a1; box-shadow: 0 0 9px #ffbf81ae; }
+.queue-point.is-oldest::before { width: 10px; height: 10px; border: 1.7px solid #c7f3e7; background: #213337; box-shadow: 0 0 0 3px #a1e5d130, 0 0 10px #b7f5e966; }
+.queue-point.is-oldest.is-late::before { border-color: #f0d7b9; background: #283237; box-shadow: 0 0 0 3px #e7be8830, 0 0 10px #ffc89066; }
+.queue-point:hover::before, .queue-point:focus-visible::before { transform: scale(1.45); }
+.queue-point.is-assigning { opacity: 0; transition: opacity .23s var(--ease); }
+.oldest-tag {
+  position: absolute;
+  left: var(--at);
+  bottom: 14px;
+  transform: translateX(calc(-100% + 9px));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  padding: 3px 5px;
+  border: 1px solid #b8e4df43;
+  border-radius: 6px;
+  background: #213039;
+  box-shadow: 0 2px 8px #0003;
+  color: #d7f6ef;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.oldest-tag span { color: #aac2c7; }
+.oldest-tag.is-late { border-color: #e4c8a843; background: #302e35; color: #f3d5b3; }
+.oldest-tag.is-late span { color: #c6b5a4; }
+.queue-axis { display: flex; justify-content: space-between; padding: 3px 0 0; color: var(--soft); font-size: 10px; line-height: 1.2; }
+
+.popover, .dialog {
+  color: #eaf4f8;
+  border: 1px solid #b1d1e04a;
+  background:
+    radial-gradient(ellipse at 18% 0, #506d833a, transparent 61%),
+    linear-gradient(154deg, #1a2a37f8, #0a131dfb);
+  box-shadow: inset 0 1px 0 #e9f9ff1c, 0 18px 60px #010509b8;
+}
+.popover {
+  position: fixed;
+  inset: auto;
+  width: min(292px, calc(100vw - 24px));
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+}
+.popover:popover-open { animation: pop-in .19s var(--ease) both; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(3px); } }
+.popover h2 { font-size: 13px; font-weight: 620; }
+.popover-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.preferences { width: min(250px, calc(100vw - 24px)); }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.setting output { color: var(--mint); font-variant-numeric: tabular-nums; }
+.preferences input[type="range"] { width: 100%; margin: 8px 0 3px; accent-color: #a2dfd4; }
+.toggle { cursor: pointer; }
+.toggle input {
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid #abc8d45e;
+  border-radius: 12px;
+  background: radial-gradient(circle at 25% 50%, #a8beca 4px, transparent 5px) #2f4555;
+  cursor: pointer;
+}
+.toggle input:checked { background: radial-gradient(circle at 75% 50%, #e0fff6 4px, transparent 5px) #3a776b; }
+.profile-popover { width: max-content; }
+.profile-popover strong, .profile-popover span { display: block; }
+.profile-popover span { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.text-button { padding: 3px 1px; background: transparent; color: var(--mint); font-size: 11px; }
+.text-button:hover { text-decoration: underline; }
+.notification-list { display: grid; gap: 3px; }
+.notification-list button, .action-menu button {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: #e2f0f5;
+  text-align: left;
+}
+.notification-list button { display: flex; flex-direction: column; gap: 4px; padding: 8px; font-size: 12px; }
+.notification-list button span { color: var(--muted); font-size: 11px; }
+.notification-list button:hover, .action-menu button:hover { background: #8dc7d620; border-color: #abcbd42a; }
+.action-menu { width: 172px; padding: 5px; }
+.action-menu button { padding: 8px; font-size: 12px; }
+
+.ticket-detail { padding: 15px; }
+.ticket-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; color: var(--soft); }
+#ticket-wait { color: var(--mint); background: #7bd2be22; border-radius: 999px; padding: 3px 6px; font-size: 10px; white-space: nowrap; }
+#ticket-wait.is-late { color: var(--amber); background: #c8854c26; }
+.ticket-detail h3 { color: #edf9fb; font-size: 18px; font-weight: 560; letter-spacing: -.02em; }
+.ticket-detail p { margin: 7px 0 10px; }
+.ticket-detail p, .ticket-detail dd { color: #c0d0da; font-size: 12px; line-height: 1.45; }
+.ticket-detail dt { color: #dceff2; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+.primary-action, .secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid #9fd9d24b;
+  border-radius: 9px;
+  background: #aee9db;
+  color: #0a2528;
+  font-size: 12px;
+  font-weight: 650;
+}
+.primary-action:hover { background: #d3fff3; }
+.secondary-action { background: #abcdd51b; color: #dbeaf0; }
+.secondary-action:hover { background: #abcdd533; }
+.ticket-detail .primary-action { width: 100%; margin-top: 13px; }
+.primary-action .icon, .secondary-action .icon { width: 15px; height: 15px; }
+
+.dialog { padding: 0; }
+.dialog::backdrop { background: #03080dc9; }
+.dialog-header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.dialog-header h2 { color: #f2fcfc; font-size: 25px; font-weight: 390; letter-spacing: -.04em; }
+.dialog-header .eyebrow, .command-heading { display: flex; align-items: center; gap: 8px; }
+.dialog-header .eyebrow { color: #9bbbbd; margin-bottom: 12px; }
+.dialog-header .eyebrow .icon { width: 20px; height: 20px; }
+.dialog-header .muted { margin-top: 6px; font-size: 12px; }
+.drawer {
+  inset: 15px 15px 15px auto;
+  width: min(650px, calc(100vw - 30px));
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 25px;
+  border-radius: 22px;
+  overflow: auto;
+}
+.drawer[open] { animation: drawer-in .29s var(--ease) both; }
+@keyframes drawer-in { from { transform: translateX(28px); opacity: .55; } }
+.draft-layout {
+  display: grid;
+  grid-template-columns: minmax(135px, .95fr) minmax(0, 1.65fr);
+  gap: 15px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.draft-list { display: grid; align-content: start; gap: 6px; }
+.draft-list button {
+  display: grid;
+  gap: 4px;
+  min-height: 51px;
+  padding: 8px 9px;
+  text-align: left;
+  background: #86a6be10;
+  border: 1px solid #aac7d419;
+  border-radius: 10px;
+  color: #d9e8ef;
+  font-size: 12px;
+}
+.draft-list button span { color: var(--muted); font-size: 10px; }
+.draft-list button[aria-current="true"] { background: #9ce0d522; border-color: #a7ded766; }
+.draft-list button:hover { border-color: #afd4dc74; }
+.draft-list .published { color: var(--mint); }
+.draft-detail { min-width: 0; padding: 14px; border-radius: 13px; border: 1px solid var(--line); background: #060d1657; }
+.draft-detail .eyebrow { color: var(--soft); font-size: 9.5px; }
+.draft-detail h3 { margin: 6px 0 9px; font-size: 21px; line-height: 1.14; font-weight: 510; letter-spacing: -.028em; }
+.draft-detail p:not(.eyebrow) { color: #b6ccd7; font-size: 13px; line-height: 1.57; }
+.draft-answer { margin-top: 14px; padding: 13px 0 0; border-top: 1px solid var(--line); }
+.draft-answer p { margin: 8px 0 0; }
+.draft-decision { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 17px; }
+.draft-status { display: flex; align-items: center; gap: 6px; color: var(--mint); font-size: 12px; }
+.draft-status .icon { width: 15px; height: 15px; }
+
+.command {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100svh - 28px);
+  margin-top: min(17svh, 145px);
+  padding: 17px 19px 19px;
+  border-radius: 20px;
+}
+.command[open] { animation: pop-in .24s var(--ease) both; }
+.command .dialog-header { align-items: center; margin-bottom: 12px; }
+.command-heading .icon { width: 24px; height: 24px; }
+.command-heading h2 { font-size: 21px; }
+.query {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 10px;
+  border: 1px solid #b2d4df44;
+  border-radius: 11px;
+  background: #051019a3;
+  color: #a8d2d5;
+}
+.query:focus-within { border-color: #a1e0da; }
+.query input { flex: 1; min-width: 0; outline: 0; border: 0; background: none; color: #f2fffc; font-size: 14px; }
+.query input::placeholder { color: #a0b2bf; }
+.query .circle-control { width: 31px; height: 31px; color: var(--mint); }
+.query .circle-control .icon { width: 15px; height: 15px; }
+.prompt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.prompt-list button { padding: 8px 9px; border: 1px solid #bed7e11f; border-radius: 8px; background: #7aa8b417; color: #dce9ee; font-size: 12px; text-align: left; }
+.prompt-list button:hover, .prompt-list button[aria-pressed="true"] { background: #9cd7d32b; border-color: #acdcd747; }
+.search-answer { margin-top: 12px; padding: 12px; border-radius: 10px; border: 1px solid #b3e2db24; background: #0c1a23; }
+.search-answer p { color: #cfdee4; line-height: 1.55; font-size: 13px; }
+.search-answer button { margin-top: 8px; }
+.copy-dialog textarea { display: block; width: 100%; min-height: 135px; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: #050d16; color: #e5f3f5; line-height: 1.5; resize: vertical; }
+.toast {
+  position: fixed;
+  z-index: 6;
+  right: 22px;
+  bottom: 20px;
+  max-width: calc(100vw - 44px);
+  padding: 10px 12px;
+  border: 1px solid #a8e1d857;
+  border-radius: 10px;
+  background: #162b35;
+  color: #e7fff8;
+  box-shadow: 0 5px 20px #040b1377;
+  animation: pop-in .18s var(--ease);
+}
+
+@media (max-width: 1110px) {
+  .shell { gap: 18px; padding-inline: 16px; }
+  .topbar { align-items: center; flex-wrap: wrap; gap: 12px; }
+  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .resolution { grid-column: 1 / -1; min-height: 402px; }
+  .brief, .small-card { grid-column: span 1; min-height: 312px; }
+  .brief-copy { font-size: 18.5px; }
+  .source-gauge { width: min(100%, 300px); }
+  .rail { position: sticky; top: 16px; height: calc(100svh - 40px); min-height: 420px; }
+}
+@media (max-width: 660px) {
+  .shell { display: flex; flex-direction: column; gap: 12px; padding: 10px 11px 16px; }
+  .rail { height: auto; min-height: 0; top: 7px; flex-direction: row; justify-content: space-between; gap: 2px; padding: 5px 7px; }
+  .rail-links, .rail-footer { flex-direction: row; gap: 3px; margin: 0; padding-top: 0; border: 0; }
+  .rail-control { width: clamp(26px, 8.6vw, 37px); height: clamp(26px, 8.6vw, 37px); }
+  .rail-control .icon { width: 16px; height: 16px; }
+  .brand .icon { width: 24px; height: 24px; }
+  .rail-control[aria-current="page"]::before { left: auto; bottom: -4px; width: 11px; height: 2px; }
+  .rail-control[data-tip]::after { top: calc(100% + 7px); left: 50%; transform: translate(-50%, -3px); }
+  .rail-control:hover::after, .rail-control:focus-visible::after { transform: translate(-50%, 0); }
+  #profile-trigger::after, #settings-trigger::after { left: auto; right: 0; transform: none; }
+  #brand::after { left: 0; transform: none; }
+  .avatar { width: 27px; height: 27px; }
+  .workspace { gap: 13px; }
+  .topbar { padding: 5px 2px 1px; }
+  .heading-line h1 { font-size: 27px; }
+  .heading-line { gap: 4px 10px; }
+  .heading-line time { font-size: 11px; gap: 7px; }
+  .toolbar { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 35px; gap: 8px; }
+  .ranges { justify-self: start; }
+  .search-trigger { grid-column: 1 / -1; grid-row: 2; height: 35px; justify-content: start; }
+  .search-trigger kbd { margin-left: auto; }
+  .notification-trigger { width: 35px; height: 35px; grid-column: 2; grid-row: 1; }
+  .deck { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .card { grid-column: 1; padding: 15px; border-radius: 20px; scroll-margin-top: 59px; }
+  .resolution { min-height: 405px; }
+  .resolution .card-bar { flex-wrap: wrap; padding-bottom: 10px; }
+  .resolution-summary { margin-top: 13px; }
+  .rate { font-size: 57px; }
+  .resolution-figure { gap: 12px; }
+  .resolution .plot-key { margin-bottom: 0; }
+  .plot-key { gap: 8px; font-size: 10px; }
+  .hero-chart { min-height: 176px; margin-top: 6px; }
+  .resolution-metrics { padding-top: 9px; }
+  .resolution-metrics > div { padding: 0 7px; }
+  .resolution-metrics dt { font-size: 8px; letter-spacing: .07em; margin-bottom: 4px; }
+  .resolution-metrics dd { font-size: 16px; }
+  .resolution-metrics dd small { display: block; margin-top: 2px; font-size: 9px; }
+  .brief, .small-card { min-height: 290px; }
+  .drawer { inset: 9px; width: calc(100vw - 18px); padding: 17px; }
+  .draft-layout { grid-template-columns: minmax(0, 1fr); margin-top: 13px; padding-top: 12px; }
+  .draft-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .draft-list button { font-size: 11px; }
+  .command { margin-top: 10svh; }
+}
+@media (max-width: 370px) {
+  .rail-links, .rail-footer { gap: 1px; }
+  .rail { padding-inline: 4px; }
+  .heading-line h1 { font-size: 24px; }
+  .card { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<svg class="svg-library" aria-hidden="true">
+  <symbol id="i-fogbow" viewBox="0 0 24 24">
+    <path d="M2.8 17.2a9.2 9.2 0 0 1 18.4 0" stroke="#e8a8a8" stroke-width="1.4"/>
+    <path d="M5.3 17.2a6.7 6.7 0 0 1 13.4 0" stroke="#fff" stroke-width="1.5"/>
+    <path d="M7.8 17.2a4.2 4.2 0 0 1 8.4 0" stroke="#8fd6e8" stroke-width="1.35"/>
+  </symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="6" height="6" rx="1.3"/><rect x="14" y="4" width="6" height="6" rx="1.3"/>
+    <rect x="4" y="14" width="6" height="6" rx="1.3"/><rect x="14" y="14" width="6" height="6" rx="1.3"/>
+  </symbol>
+  <symbol id="i-conversations" viewBox="0 0 24 24">
+    <path d="M20 11.4a7.9 7.9 0 0 1-8.1 7.6 8.9 8.9 0 0 1-3.1-.55L4 20l1.5-4a7.2 7.2 0 0 1-1.6-4.6A7.9 7.9 0 0 1 12 3.8a7.9 7.9 0 0 1 8 7.6Z"/>
+    <path d="M8.3 10h7.4M8.3 13.4h4.3"/>
+  </symbol>
+  <symbol id="i-agents" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-31 12 12)"/>
+    <path d="m12 7.6.9 3.4 3.4 1-3.4.9-.9 3.5-1-3.5-3.4-.9 3.4-1Z"/>
+  </symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24">
+    <path d="M8 6h11M8 12h11M8 18h7M4 6h.1M4 12h.1M4 18h.1"/>
+  </symbol>
+  <symbol id="i-knowledge" viewBox="0 0 24 24">
+    <path d="M12 6C10.2 4.4 7.3 4 4 4.5v13c3.4-.5 6.2 0 8 1.6 1.8-1.6 4.6-2.1 8-1.6v-13c-3.3-.5-6.2-.1-8 1.5Zm0 0v13"/>
+  </symbol>
+  <symbol id="i-analytics" viewBox="0 0 24 24">
+    <path d="M5 19v-6m4.7 6V9m4.7 10V5m4.6 14v-8"/>
+  </symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24">
+    <path d="M3.5 7.5H8m4 0h8.5M3.5 16.5H13m4 0h3.5"/><circle cx="10" cy="7.5" r="2"/><circle cx="15" cy="16.5" r="2"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.7"/><path d="m15 15 4.2 4.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 6-2 7.5h16C20 15 18 15 18 9Zm-8 10a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M6 12h.1m5.9 0h.1m5.9 0h.1" stroke-width="2.8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12 4.2 4.2 8.8-8.8"/></symbol>
+</svg>
+
+<div class="atmosphere" aria-hidden="true"><div class="fog"></div></div>
+<div class="shell">
+  <nav class="rail glass" aria-label="Workspace">
+    <button id="brand" class="brand rail-control" type="button" aria-label="Fogbow home" data-tip="Fogbow home">
+      <svg class="icon"><use href="#i-fogbow"></use></svg>
+    </button>
+    <div class="rail-links">
+      <button class="rail-control" type="button" data-workspace="overview" data-tip="Overview" aria-label="Overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-overview"></use></svg></button>
+      <button class="rail-control" type="button" data-workspace="conversations" data-tip="Conversations" aria-label="Conversations"><svg class="icon" aria-hidden="true"><use href="#i-conversations"></use></svg></button>
+      <button class="rail-control" type="button" data-workspace="agents" data-tip="Agents" aria-label="Agents"><svg class="icon" aria-hidden="true"><use href="#i-agents"></use></svg></button>
+      <button class="rail-control" type="button" data-workspace="queue" data-tip="Team queue" aria-label="Team queue" aria-describedby="queue-badge">
+        <svg class="icon" aria-hidden="true"><use href="#i-queue"></use></svg><span class="rail-badge" id="queue-badge">23</span>
+      </button>
+      <button class="rail-control" type="button" data-workspace="knowledge" data-tip="Knowledge" aria-label="Knowledge"><svg class="icon" aria-hidden="true"><use href="#i-knowledge"></use></svg></button>
+      <button class="rail-control" type="button" data-workspace="analytics" data-tip="Analytics" aria-label="Analytics"><svg class="icon" aria-hidden="true"><use href="#i-analytics"></use></svg></button>
+    </div>
+    <div class="rail-footer">
+      <button id="settings-trigger" class="rail-control" data-tip="Settings" type="button" aria-label="Settings" popovertarget="settings-popover"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></button>
+      <button id="profile-trigger" class="rail-control avatar" data-tip="Mara Ortiz" type="button" aria-label="Mara Ortiz profile" popovertarget="profile-popover">MO</button>
+    </div>
+  </nav>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="identity">
+        <div class="breadcrumb"><span>Wrenfield</span><span class="slash" aria-hidden="true">/</span><span>Support</span></div>
+        <div class="heading-line">
+          <h1>Support overview</h1>
+          <time datetime="2025-12-03">Wed, Dec 3</time>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div id="range-controls" class="segments ranges" role="group" aria-label="Time range">
+          <button type="button" data-range="24h" aria-pressed="false">24h</button>
+          <button type="button" data-range="7d" aria-pressed="false">7d</button>
+          <button type="button" data-range="30d" aria-pressed="true">30d</button>
+          <button type="button" data-range="90d" aria-pressed="false">90d</button>
+        </div>
+        <button id="search-trigger" class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <span>Ask Fogbow about any conversation</span><kbd id="search-shortcut">⌘K</kbd>
+        </button>
+        <button id="notification-trigger" class="circle-control notification-trigger" type="button" aria-label="Notifications" popovertarget="notification-popover">
+          <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg><span id="notification-dot" class="notification-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="deck" aria-label="Support performance">
+      <section id="resolution-card" class="card glass resolution" aria-labelledby="resolution-heading">
+        <div class="card-bar">
+          <h2 id="resolution-heading">Autonomous resolution</h2>
+          <div id="agent-controls" class="segments agents" role="group" aria-label="Agent team">
+            <button type="button" data-agent="all" aria-pressed="true">All agents</button>
+            <button type="button" data-agent="billing" aria-pressed="false">Billing</button>
+            <button type="button" data-agent="onboarding" aria-pressed="false">Onboarding</button>
+            <button type="button" data-agent="tech" aria-pressed="false">Tech</button>
+          </div>
+        </div>
+        <div class="resolution-summary">
+          <div class="resolution-figure">
+            <p class="number rate"><span id="resolution-rate">81.4</span><span class="number-unit">%</span></p>
+            <div class="comparison">
+              <span id="resolution-gain" class="gain">↑ 6.2 pts</span>
+              <span id="comparison-window" class="muted">vs previous 30 days</span>
+            </div>
+          </div>
+          <div class="plot-key" aria-label="Resolution chart legend">
+            <span><i class="key-stroke"></i>This period</span><span><i class="key-stroke dashed"></i>Previous</span>
+          </div>
+        </div>
+        <div id="resolution-chart" class="plot hero-chart" tabindex="0" role="group" aria-label="Resolution by date. Use arrow keys to explore or Enter to pin a date.">
+          <svg id="resolution-svg" class="plot-canvas" aria-hidden="true">
+            <defs>
+              <linearGradient id="resolution-fill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+                <stop stop-color="#bcf7f0" stop-opacity=".20"/><stop offset="1" stop-color="#9ef5e7" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="resolution-stroke">
+                <stop stop-color="#a5d5d9"/><stop offset=".62" stop-color="#edfdf9"/><stop offset="1" stop-color="#c0f9ec"/>
+              </linearGradient>
+              <filter id="resolution-glow" x="-15%" y="-65%" width="130%" height="230%">
+                <feGaussianBlur stdDeviation="3.3"/>
+              </filter>
+            </defs>
+            <g id="resolution-grid"></g>
+            <path id="resolution-area" fill="url(#resolution-fill)"></path>
+            <path id="resolution-previous" class="previous-line"></path>
+            <path id="resolution-halo" class="resolution-halo" filter="url(#resolution-glow)"></path>
+            <path id="resolution-current" class="resolution-line"></path>
+            <g id="resolution-milestone"></g>
+            <g id="resolution-focus">
+              <line id="resolution-guide" class="guide"></line>
+              <circle id="resolution-aura" class="aura" r="9"></circle>
+              <circle id="resolution-point" class="plot-point" r="4.2"></circle>
+            </g>
+            <g id="resolution-dates"></g>
+          </svg>
+          <span id="milestone-label" class="milestone-tag">Billing playbook v2 · Nov 20</span>
+          <div id="execution-tooltip" class="plot-tip execution-tooltip" aria-hidden="true">
+            <strong><span class="mint">↑</span> <span id="execution-value">86.0%</span></strong>
+            <small id="execution-date">Today</small>
+          </div>
+          <span id="resolution-announcer" class="sr-only" aria-live="polite"></span>
+        </div>
+        <dl class="resolution-metrics">
+          <div><dt>Conversations</dt><dd id="metric-conversations">32,870</dd></div>
+          <div><dt>Resolved by agents</dt><dd id="metric-resolved">26,756</dd></div>
+          <div><dt>First reply</dt><dd><span id="metric-reply">4 s</span> <small>median</small></dd></div>
+          <div><dt>Per resolution</dt><dd><span id="metric-cost">$0.38</span> <small id="metric-team">team $7.90</small></dd></div>
+        </dl>
+      </section>
+
+      <section id="brief-card" class="card glass brief" aria-labelledby="brief-heading">
+        <div class="card-bar">
+          <h2 id="brief-heading"><svg class="icon" aria-hidden="true"><use href="#i-fogbow"></use></svg>Fogbow brief</h2>
+          <time id="brief-time" class="card-note" datetime="2025-12-03T12:30">Today, 12:30</time>
+        </div>
+        <p id="brief-copy" class="brief-copy">
+          <span id="brief-open">Your agents closed <strong>81%</strong> of conversations this month</span>
+          <span class="spark-pill" aria-hidden="true"><svg viewBox="0 0 58 24"><path id="brief-spark" d="M4 18C14 19 18 21 25 16S33 5 45 8S52 5 54 4"/><circle id="brief-spark-point" cx="54" cy="4" r="2.4"/></svg></span>
+          <span id="brief-lift">up from 75%.</span>
+          <span id="brief-context" class="brief-context">The rest waited about 3 minutes for a person. Six questions keep coming back without an answer, so I drafted replies.</span>
+        </p>
+        <div class="draft-tray">
+          <div class="draft-tray-bar"><h3 id="draft-ready">6 drafts ready</h3><span id="draft-sample">from 214 conversations</span></div>
+          <div id="draft-chips" class="draft-chips"></div>
+        </div>
+        <div class="brief-actions">
+          <button id="review-drafts" class="metal" type="button" aria-haspopup="dialog">
+            <canvas id="metal-surface" aria-hidden="true"></canvas>
+            <span id="review-label">Review 6 drafts</span>
+            <span class="metal-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"></use></svg></span>
+          </button>
+          <button id="brief-options" class="circle-control" type="button" aria-label="Brief options" popovertarget="brief-popover"><svg class="icon" aria-hidden="true"><use href="#i-more"></use></svg></button>
+        </div>
+      </section>
+
+      <section id="sources-card" class="card glass small-card sources" aria-labelledby="sources-heading">
+        <div class="card-bar"><h2 id="sources-heading">Answer sources</h2><span id="source-window" class="card-note">Last 30 days</span></div>
+        <div class="source-gauge">
+          <svg id="source-svg" viewBox="0 0 328 162" aria-label="Breakdown by answer source">
+            <defs>
+              <linearGradient id="arc-outer">
+                <stop stop-color="#e6baba" stop-opacity=".26"/><stop offset=".55" stop-color="#bcdcd9" stop-opacity=".22"/><stop offset="1" stop-color="#98c9ed" stop-opacity=".14"/>
+              </linearGradient>
+              <filter id="arc-glow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="2.7"/></filter>
+            </defs>
+            <g id="source-ticks" aria-hidden="true"></g>
+            <g id="source-arcs"></g>
+          </svg>
+          <div id="source-readout" class="source-readout">
+            <p class="number"><span id="source-rate">94</span><span class="number-unit">%</span></p>
+            <span id="source-description">answers cite a source</span>
+          </div>
+        </div>
+        <div id="source-legend" class="source-legend" aria-label="Select an answer source"></div>
+      </section>
+
+      <section id="volume-card" class="card glass small-card volume" aria-labelledby="volume-heading">
+        <div class="card-bar">
+          <h2 id="volume-heading">Conversations today</h2>
+          <button id="live-control" class="live-control" type="button" aria-pressed="true" aria-label="Live volume updates"><i aria-hidden="true"></i><span id="live-state">Live</span></button>
+          <span id="volume-window" class="card-note" hidden></span>
+        </div>
+        <div class="small-summary">
+          <p id="volume-total" class="number">574</p><p id="volume-summary" class="muted">so far, about 1,240 expected</p>
+        </div>
+        <div id="volume-chart" class="plot volume-chart" tabindex="0" role="group" aria-label="Hourly conversation volume and forecast. Use arrow keys to explore.">
+          <svg id="volume-svg" class="plot-canvas" aria-hidden="true">
+            <defs>
+              <linearGradient id="volume-fill" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#9bdedc" stop-opacity=".16"/><stop offset="1" stop-color="#9bdedc" stop-opacity="0"/></linearGradient>
+            </defs>
+            <g id="volume-grid"></g>
+            <path id="volume-area" fill="url(#volume-fill)"></path>
+            <path id="volume-forecast" class="previous-line"></path>
+            <path id="volume-halo" class="volume-halo" filter="url(#resolution-glow)"></path>
+            <path id="volume-current" class="volume-line"></path>
+            <g id="volume-marker"></g>
+            <g id="volume-focus" hidden><line id="volume-guide" class="guide"></line><circle id="volume-point" class="plot-point" r="3.7"></circle></g>
+          </svg>
+          <div id="volume-peak" class="plot-tip peak-tip"><strong id="peak-value">108</strong><small id="peak-time">10:00 peak</small></div>
+          <div id="volume-tooltip" class="plot-tip volume-tip" aria-hidden="true" hidden><strong id="volume-value"></strong><small id="volume-time"></small></div>
+          <span id="volume-announcer" class="sr-only" aria-live="polite"></span>
+        </div>
+        <div class="plot-key volume-key" aria-label="Volume chart legend"><span><i class="key-stroke"></i><span id="observed-label">All conversations</span></span><span><i class="key-stroke dashed"></i>Forecast</span></div>
+      </section>
+
+      <section id="queue-card" class="card glass small-card queue" aria-labelledby="queue-heading">
+        <div class="card-bar"><h2 id="queue-heading" tabindex="-1">Waiting for your team</h2><span id="queue-median" class="card-note">median wait 3 min</span></div>
+        <div class="small-summary">
+          <p id="queue-total" class="number">23</p><p class="muted">conversations <span class="queue-divider" aria-hidden="true">·</span> <span id="queue-late" class="amber">2 late</span></p>
+        </div>
+        <div class="timeline">
+          <div id="queue-sla" class="sla" aria-hidden="true"><span>target 5 min</span></div>
+          <div id="queue-rows" class="queue-rows"></div>
+          <div class="queue-axis" aria-hidden="true"><span>0</span><span id="queue-axis-end">6 min</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="settings-popover" class="popover preferences" popover aria-labelledby="settings-heading">
+  <h2 id="settings-heading">Preferences</h2>
+  <label class="setting"><span>Fog intensity</span><output id="fog-value" for="fog-intensity">72%</output></label>
+  <input id="fog-intensity" type="range" min="0" max="100" step="1" value="72" aria-label="Fog intensity">
+  <label class="setting toggle"><span>Live volume updates</span><input id="live-setting" type="checkbox" checked></label>
+</div>
+<div id="profile-popover" class="popover profile-popover" popover><strong>Mara Ortiz</strong><span>Support lead · Wrenfield</span></div>
+<div id="notification-popover" class="popover notifications" popover aria-labelledby="notifications-heading">
+  <div class="popover-heading"><h2 id="notifications-heading">Notifications</h2><button id="read-notifications" class="text-button" type="button">Mark as read</button></div>
+  <div id="notification-list" class="notification-list"></div>
+</div>
+<div id="brief-popover" class="popover action-menu" popover aria-label="Brief options">
+  <button id="copy-brief" type="button">Copy today's brief</button>
+  <button id="reset-drafts" type="button">Reset all 6 drafts</button>
+</div>
+
+<div id="ticket-popover" class="popover ticket-detail" popover="manual" aria-labelledby="ticket-customer">
+  <div class="ticket-top"><span id="ticket-id" class="eyebrow"></span><span id="ticket-wait"></span></div>
+  <h3 id="ticket-customer"></h3>
+  <p id="ticket-summary"></p>
+  <dl><dt>Why Fogbow escalated</dt><dd id="ticket-reason"></dd></dl>
+  <button id="assign-ticket" class="primary-action" type="button">Assign to me <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+</div>
+
+<dialog id="draft-dialog" class="dialog drawer" aria-labelledby="draft-dialog-title">
+  <header class="dialog-header">
+    <div><p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-fogbow"></use></svg> Fogbow brief</p><h2 id="draft-dialog-title">AI Drafts Review</h2><p id="draft-progress" class="muted"></p></div>
+    <button class="circle-control dialog-close" type="button" aria-label="Close draft review" data-close="draft-dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  </header>
+  <div class="draft-layout">
+    <nav id="draft-list" class="draft-list" aria-label="Knowledge drafts"></nav>
+    <article id="draft-detail" class="draft-detail"></article>
+  </div>
+</dialog>
+
+<dialog id="command-dialog" class="dialog command" aria-labelledby="command-title">
+  <header class="dialog-header">
+    <div class="command-heading"><svg class="icon" aria-hidden="true"><use href="#i-fogbow"></use></svg><h2 id="command-title">Ask Fogbow</h2></div>
+    <button class="circle-control dialog-close" type="button" aria-label="Close Ask Fogbow" data-close="command-dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+  </header>
+  <form id="search-form" class="query">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+    <input id="search-input" type="search" aria-label="Ask Fogbow a question" placeholder="Ask about your support conversations…" autocomplete="off" autofocus>
+    <button class="circle-control" type="submit" aria-label="Ask question"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+  </form>
+  <div id="prompt-list" class="prompt-list" aria-label="Suggested questions"></div>
+  <div id="search-answer" class="search-answer" aria-live="polite" hidden></div>
+</dialog>
+
+<dialog id="copy-dialog" class="dialog command copy-dialog" aria-labelledby="copy-title">
+  <header class="dialog-header"><h2 id="copy-title">Copy today's brief</h2><button class="circle-control dialog-close" type="button" aria-label="Close copy dialog" data-close="copy-dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+  <textarea id="copy-content" aria-label="Brief to copy" readonly></textarea>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+// Snapshots at the end of a shared demo calendar, with full hourly/daily bins.
+const calendarEnd = Date.UTC(2025, 11, 3, 12);
+const day = 86400000;
+const hour = day / 24;
+const defaultTrend = [77.8, 78.1, 77.9, 77.5, 77.2, 77.5, 77.3, 77.0, 76.9, 77.1, 77.4, 78.2, 79.1, 80.3, 81.4, 82.4, 83.2, 84.1, 84.0, 84.35, 84.6, 84.85, 84.7, 84.35, 84.0, 84.1, 84.7, 85.3, 85.7, 86];
+const ranges = {
+  "24h": {
+    length: 24, step: hour, interval: "24 hours", briefPeriod: "in the last 24 hours", ticks: [0, 6, 12, 18, 23],
+    trend: [83, 81.5, 84, 86, 85.9, 90.1, 88.6, 89.1],
+    previous: [76, 77.6, 80.0, 76.6, 79.4, 81.4, 80.2],
+    sources: [62, 21, 12, 5], sample: 38, wait: 3,
+    volumeTitle: "Conversations · 24h", volumeMode: "snapshot", queueDate: "Dec 2",
+    actual: [11, 9, 7, 8, 11, 16, 28, 41, 64, 80, 97, 72, 52],
+    forecast: [70, 88, 83, 75, 57, 50, 46, 37, 32, 26, 22],
+    queue: [
+      [2.18, 2.7, 3.37, 3.85, 4.28, 4.74, 5.21, 5.86], [1.22, 2.17, 2.72, 3.02, 3.42, 4.16],
+      [.57, 1.28, 1.71, 2.12], [.33, .81, 1.16],
+    ],
+    teams: {
+      all: [574, 493, 5.6, 3, .34, 7.80],
+      billing: [232, 208, 6.4, 3, .29, 8.04],
+      onboarding: [181, 158, 5.1, 2, .26, 6.21],
+      tech: [161, 127, 4.3, 5, .57, 9.63],
+    },
+  },
+  "7d": {
+    length: 7, step: day, interval: "7 days", briefPeriod: "over the last 7 days", ticks: [0, 1, 3, 5, 6],
+    trend: [80.8, 82.4, 81.9, 85.6, 87.5, 86.6, 88],
+    previous: [76.6, 80, 78.2, 79.1, 80.2, 78.0, 81],
+    sources: [60, 23, 12, 5], sample: 86, wait: 4,
+    volumeTitle: "Conversations · 7d", volumeMode: "average", queueDate: "Nov 27",
+    actual: [13, 12, 12, 13, 20, 31, 38, 51, 71, 95, 105, 93, 67],
+    forecast: [94, 102, 97, 79, 64, 57, 49, 46, 32, 30, 22],
+    queue: [
+      [2.17, 2.77, 3.18, 3.61, 4.02, 4.42, 4.82, 5.41, 6.03, 6.68], [1.70, 2.13, 2.72, 3.18, 3.73, 4.20, 4.67, 5.11],
+      [.58, .97, 1.41, 1.85, 2.30, 2.86, 3.73], [.34, .72, 1.33, 1.96],
+    ],
+    teams: {
+      all: [8106, 6817, 5.1, 4, .36, 7.88],
+      billing: [3421, 3005, 6.1, 3, .30, 8.17],
+      onboarding: [2636, 2256, 5.4, 3, .27, 6.46],
+      tech: [2049, 1556, 4.9, 6, .60, 9.61],
+    },
+  },
+  "30d": {
+    length: 30, step: day, interval: "30 days", briefPeriod: "this month", ticks: [0, 7, 14, 21, 29],
+    trend: defaultTrend, previous: [75.1, 73.2, 74.7, 76.7, 76.3, 77.8, 75.9, 73.1, 74.6, 73.9, 76.7],
+    sources: [58, 24, 12, 6], sample: 214, wait: 3,
+    volumeTitle: "Conversations today", volumeMode: "live", queueDate: "",
+    actual: [12, 10, 9, 9, 13, 21, 35, 50, 66, 88, 108, 87, 66],
+    forecast: [83, 101, 93, 82, 65, 58, 49, 41, 37, 31, 26],
+    queue: [
+      [2.26, 2.69, 3.06, 3.51, 3.89, 4.35, 4.86, 5.43, 6], [1.76, 2.31, 2.83, 3.26, 3.69, 4.12],
+      [.52, .88, 1.19, 1.72, 2.05], [.29, .61, 1.12],
+    ],
+    teams: {
+      all: [32870, 26756, 6.2, 4, .38, 7.90],
+      billing: [13510, 11499, 7.6, 3, .31, 8.36],
+      onboarding: [10440, 8661, 6.8, 4, .29, 6.52],
+      tech: [8920, 6596, 4.2, 7, .64, 9.47],
+    },
+  },
+  "90d": {
+    length: 90, step: day, interval: "90 days", briefPeriod: "over the last 90 days", ticks: [0, 22, 44, 66, 89],
+    trend: [70.6, 74.8, 73.4, 77.9, 75.6, 79.5, 80.4, 79.4, 84.1, 87.8],
+    previous: [68.4, 69.1, 70.4, 74.2, 72.9, 72.5, 76.1, 75.2],
+    sources: [52, 26, 13, 9], sample: 543, wait: 4,
+    volumeTitle: "Conversations · 90d", volumeMode: "average", queueDate: "Sep 5",
+    actual: [8, 7, 8, 9, 14, 20, 29, 48, 63, 84, 94, 78, 56],
+    forecast: [69, 85, 75, 65, 56, 43, 39, 32, 24, 20, 16],
+    queue: [
+      [2.27, 2.72, 3.23, 3.68, 4.14, 4.57, 4.94, 5.43, 5.94, 6.40, 6.96, 7.52],
+      [1.45, 1.98, 2.49, 3.11, 3.68, 4.13, 4.68, 5.17, 5.86],
+      [.53, 1.06, 1.63, 2.20, 2.76, 3.36, 3.92, 4.48], [.28, .83, 1.44, 2.06, 2.76],
+    ],
+    teams: {
+      all: [92461, 72817, 8.4, 5, .45, 7.87],
+      billing: [37306, 30694, 8.8, 4, .35, 8.35],
+      onboarding: [30645, 24457, 7.5, 5, .32, 6.48],
+      tech: [24510, 17666, 8.2, 8, .72, 9.50],
+    },
+  },
+};
+const teamNames = { all: "All agents", billing: "Billing", onboarding: "Onboarding", tech: "Tech" };
+const sourceNames = ["Help center", "Past tickets", "Product docs", "No source"];
+const sourceDescriptions = ["from help center articles", "from resolved past tickets", "from product documentation", "answered without a citation"];
+
+const drafts = [
+  {
+    title: "Backdating a payroll run", category: "Payroll", conversations: 46,
+    question: "Can I set an earlier pay date for a payroll that hasn't been processed?",
+    reply: [
+      "Open the draft in Payroll and check whether the pay date is editable. If it is, choose the intended date and review the approval and funding schedule before submitting.",
+      "If the run is already processing or the date is locked, send us the run ID and intended date so we can check the available correction options.",
+    ],
+  },
+  {
+    title: "Bulk W-2 export", category: "Documents", conversations: 41,
+    question: "How can I export employee W-2s for a single tax year in one download?",
+    reply: [
+      "In Documents, open Tax forms, select W-2 and choose the tax year. Select the forms you need and choose Download selected to generate a ZIP.",
+      "If the option is missing, ask a workspace owner to check your tax-document access. Share the ZIP through your organization's secure document process.",
+    ],
+  },
+  {
+    title: "Multi-state tax withholding", category: "Payroll", conversations: 38,
+    question: "An employee moved across state lines. Where can I update their work location?",
+    reply: [
+      "Open the employee's profile, review the work and home addresses, and enter the effective date for the location change. Check the proposed payroll settings with your payroll administrator before submitting.",
+      "If the new location is unavailable, share the employee record ID and effective date with support so we can check the workspace's location setup.",
+    ],
+  },
+  {
+    title: "Contractor 1099 correction", category: "Documents", conversations: 34,
+    question: "A contractor's legal name changed after their form was generated. How do I request a correction?",
+    reply: [
+      "Open the contractor profile and confirm the updated legal name using your verified records. In Tax forms, locate the original document and use Request correction if it is available.",
+      "If the correction action is unavailable, share the document ID and the field that needs attention. Keep tax IDs and unredacted documents in your secure workspace.",
+    ],
+  },
+  {
+    title: "SSO SCIM seat sync", category: "Identity", conversations: 31,
+    question: "Why is a user still missing after provisioning them through our identity provider?",
+    reply: [
+      "Check that the user is assigned to the Fogbow application in your identity provider and is in a group mapped to your workspace. Then review the latest provisioning event for that user.",
+      "If the event succeeded, double-check the email and workspace. Send the event timestamp and non-sensitive error code to support if the seat still doesn't appear.",
+    ],
+  },
+  {
+    title: "Prorated mid-cycle upgrade", category: "Billing", conversations: 24,
+    question: "Where can I see the cost of adding seats before our next renewal?",
+    reply: [
+      "Open Billing and choose Manage plan. Enter your proposed seat count to see the charge for the remaining billing period and the estimated renewal amount.",
+      "Review the effective date and the invoice preview before confirming. A billing administrator can save a copy of the preview for your team.",
+    ],
+  },
+];
+
+const queueGroups = [
+  {
+    title: "Refund over $500", reason: "The requested refund exceeds the automatic approval limit and needs a billing owner.",
+    people: [
+      ["Alex Chen", "Annual plan charged after a workspace closure request."],
+      ["Jordan Ellis", "Duplicate invoice paid during a payment-method change."],
+      ["Mateo Ruiz", "Refund requested for 18 unused seats on a recent renewal."],
+      ["Lena Park", "Card charged after switching the account to wire transfer."],
+      ["Harper Silva", "Customer requests a refund for a second annual subscription."],
+      ["Iris Wong", "Renewal and migration invoices both include the same team."],
+      ["Samira Haddad", "Credit requested for a cancelled onboarding package."],
+      ["Owen Blake", "A merged account was billed on two separate invoices."],
+      ["Priya Nair", "Requests a $780 refund after a duplicate payroll subscription renewal."],
+      ["Nia Patel", "Payment repeated while the billing portal was reopening."],
+      ["Santiago Reed", "Customer disputes unused seat charges on an annual invoice."],
+      ["Amelia Boyd", "A larger credit needs an exception to the standard billing policy."],
+    ],
+  },
+  {
+    title: "Contract change", reason: "Applying the request changes a signed term and requires account owner approval.",
+    people: [
+      ["Elias Morgan", "Requests a new billing contact for a signed agreement."],
+      ["Robin Cooper", "Needs the renewal date aligned with the fiscal calendar."],
+      ["Anika Singh", "Requests an amendment reflecting the new legal entity."],
+      ["Zoe Kim", "Wants to reduce committed seats before renewal."],
+      ["Nolan Walsh", "Needs a signed copy with an updated purchase order reference."],
+      ["Imani Brooks", "Requests a contract transfer to a consolidated workspace."],
+      ["Gabriela Yu", "Needs a data retention schedule attached to the agreement."],
+      ["Jules Martin", "Requests updated invoice milestones for onboarding."],
+      ["Sasha Wood", "Requests a revised support term before the next renewal."],
+    ],
+  },
+  {
+    title: "P1 bug report", reason: "The issue blocks a critical workflow and requires an engineer on call.",
+    people: [
+      ["Tess Ford", "Payroll review spinner never completes for account owners."],
+      ["Arun Desai", "All administrators are redirected to a blank sign-in page."],
+      ["Ada Mendez", "Multiple employees are missing from this week's approval list."],
+      ["Sofia Tran", "No receipts are being generated across three workspaces."],
+      ["Ben Carter", "Payroll submission is returning an error for every pay group."],
+      ["Mika Chen", "Compensation report export returns an empty file."],
+      ["Lia Moreno", "New seats cannot sign in after the identity migration."],
+      ["Noah Ford", "The team cannot reopen a failed payroll review."],
+    ],
+  },
+  {
+    title: "Unhappy tone", reason: "The customer asked for a person after repeated troubleshooting. A teammate can review the conversation history.",
+    people: [
+      ["Cass Lee", "Repeatedly requested a call about an invoice discrepancy."],
+      ["Drew Miller", "Frustrated that an earlier ticket was marked resolved."],
+      ["Morgan Lin", "Asks a manager to follow up on delayed onboarding."],
+      ["Zara West", "Raised a complaint about conflicting updates on a refund."],
+      ["Parker Shah", "Asked for a person after receiving the same help article twice."],
+    ],
+  },
+];
+const byId = (id) => document.getElementById(id);
+const all = (selector) => Array.from(document.querySelectorAll(selector));
+const text = (id, value) => { byId(id).textContent = value; };
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const lerp = (from, to, part) => from + (to - from) * part;
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+const whole = new Intl.NumberFormat("en-US");
+const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const timeOfDay = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+const money = (value) => "$" + value.toFixed(2);
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+const storageKey = "fogbow-support-overview.v1";
+const svgIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+function loadPreferences() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const saved = loadPreferences();
+const state = {
+  range: "30d",
+  agent: "all",
+  fog: Number.isFinite(saved.fog) ? clamp(saved.fog, 0, 100) : 72,
+  live: saved.live !== false,
+  notificationsRead: saved.notificationsRead === true,
+  assigned: new Set(Array.isArray(saved.assigned) ? saved.assigned : []),
+  decisions: drafts.map((_, i) => ["Published", "Dismissed"].includes(saved.decisions?.[i]) ? saved.decisions[i] : ""),
+};
+
+function savePreferences() {
+  const { fog, live, notificationsRead, assigned, decisions } = state;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({ fog, live, notificationsRead, assigned: [...assigned], decisions }));
+  } catch {
+    // The dashboard remains usable in browsers that disable local file storage.
+  }
+}
+
+const currentRange = () => ranges[state.range];
+
+function teamMetrics(window, agent = state.agent) {
+  const [conversations, resolved, gain, reply, cost, team] = window.teams[agent];
+  return { conversations, resolved, rate: 100 * resolved / conversations, gain, reply, cost, team };
+}
+
+const tweens = new Map();
+function tween(key, update, enabled = true, duration = 460) {
+  cancelAnimationFrame(tweens.get(key));
+  tweens.delete(key);
+  if (!enabled || motion.matches) {
+    update(1);
+    return;
+  }
+  const began = performance.now();
+  function tick(now) {
+    const part = clamp((now - began) / duration, 0, 1);
+    update(1 - (1 - part) ** 3);
+    if (part < 1) tweens.set(key, requestAnimationFrame(tick));
+    else tweens.delete(key);
+  }
+  update(0);
+  tweens.set(key, requestAnimationFrame(tick));
+}
+
+function resample(values, count) {
+  if (values.length === count) return values.slice();
+  return Array.from({ length: count }, (_, i) => {
+    const position = i * (values.length - 1) / (count - 1);
+    const index = Math.floor(position);
+    return lerp(values[index], values[Math.min(index + 1, values.length - 1)], position - index);
+  });
+}
+
+function plotPoints(values, x, y, offset = 0) {
+  return values.map((value, index) => ({ x: x(index + offset), y: y(value) }));
+}
+
+// Harmonic tangents keep the cubic inside adjacent sample extrema.
+function curve(points) {
+  const slopes = points.slice(1).map((point, i) => (point.y - points[i].y) / (point.x - points[i].x));
+  const tangents = points.map((_, i) => {
+    if (i === 0) return slopes[0];
+    if (i === points.length - 1) return slopes.at(-1);
+    const before = slopes[i - 1];
+    const after = slopes[i];
+    return before * after > 0 ? 2 * before * after / (before + after) : 0;
+  });
+  const xy = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
+  return "M" + xy(points[0].x, points[0].y) + points.slice(1).map((b, i) => {
+    const a = points[i];
+    const dx = (b.x - a.x) / 3;
+    return "C" + xy(a.x + dx, a.y + tangents[i] * dx) + " " + xy(b.x - dx, b.y - tangents[i + 1] * dx) + " " + xy(b.x, b.y);
+  }).join("");
+}
+
+function setAttrs(id, attrs) {
+  const node = byId(id);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+}
+
+function tipPosition(id, plot, point, gap = 9, edge = plot.clientWidth) {
+  const tip = byId(id);
+  const x = clamp(point.x - tip.offsetWidth / 2, 0, edge - tip.offsetWidth);
+  const y = Math.max(0, point.y - tip.offsetHeight - gap);
+  tip.style.setProperty("--tip-x", `${x}px`);
+  tip.style.setProperty("--tip-y", `${y}px`);
+}
+
+function axisMarkup(ticks, left, right, y) {
+  return ticks.map((tick) => `<line class="axis-grid" x1="${left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}"/>
+    <line class="axis-tick" x1="${right + 8}" x2="${right + 15}" y1="${y(tick)}" y2="${y(tick)}"/>
+    <text x="${right + 20}" y="${y(tick) + 3.5}">${tick}</text>`).join("");
+}
+
+function scrubKey(event, current, last) {
+  const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: last }[event.key];
+  if (next === undefined) return null;
+  event.preventDefault();
+  return clamp(next, 0, last);
+}
+
+let toastTimer;
+function announce(message) {
+  clearTimeout(toastTimer);
+  text("toast", message);
+  byId("toast").hidden = false;
+  toastTimer = setTimeout(() => { byId("toast").hidden = true; }, 2800);
+}
+
+/* Resolution and hourly traffic charts share the same sampling and path geometry. */
+const resolutionPlot = byId("resolution-chart");
+const resolution = { current: [], previous: [], hover: null, pinned: null, scale: null, points: [] };
+let shownMetrics;
+
+function resolutionSeries(window, agent) {
+  const allMetrics = teamMetrics(window, "all");
+  const metrics = teamMetrics(window, agent);
+  const bias = metrics.rate - allMetrics.rate;
+  const gainGap = metrics.gain - allMetrics.gain;
+  const phase = { all: 0, billing: .85, onboarding: 2.6, tech: 4 }[agent];
+  const shape = (v, i) => phase ? v + Math.sin(i / window.length * 12 + phase) * 1.12 : v;
+  const current = resample(window.trend, window.length).map((value, i) => shape(value, i) + bias);
+  const previous = resample(window.previous, window.length).map((value, i) => shape(value, i) + bias - gainGap);
+  return { current, previous };
+}
+
+function resolutionDate(index, latest = true) {
+  const { length, step } = currentRange();
+  if (latest && index === length - 1) return "Today";
+  const stamp = calendarEnd - (length - 1 - index) * step;
+  return step === hour ? timeOfDay.format(stamp) : shortDate.format(stamp);
+}
+
+function updateResolution(animated) {
+  const window = currentRange();
+  const target = teamMetrics(window);
+  const start = shownMetrics ?? target;
+  const next = resolutionSeries(window, state.agent);
+  const fromCurrent = resolution.current.length ? resample(resolution.current, window.length) : next.current;
+  const fromPrevious = resolution.previous.length ? resample(resolution.previous, window.length) : next.previous;
+  resolution.hover = null;
+  resolution.pinned = null;
+  delete resolutionPlot.dataset.scrubbed;
+  text("comparison-window", `vs previous ${window.interval}`);
+  tween("resolution", (part) => {
+    shownMetrics = Object.fromEntries(Object.keys(target).map((key) => [key, lerp(start[key], target[key], part)]));
+    const { rate, gain, conversations, resolved, reply, cost, team } = shownMetrics;
+    text("resolution-rate", rate.toFixed(1));
+    text("resolution-gain", `↑ ${gain.toFixed(1)} pts`);
+    text("metric-conversations", whole.format(Math.round(conversations)));
+    text("metric-resolved", whole.format(Math.round(resolved)));
+    text("metric-reply", `${Math.round(reply)} s`);
+    text("metric-cost", money(cost));
+    text("metric-team", `team ${money(team)}`);
+    resolution.current = next.current.map((value, i) => lerp(fromCurrent[i], value, part));
+    resolution.previous = next.previous.map((value, i) => lerp(fromPrevious[i], value, part));
+    drawResolution(part === 0 || part === 1);
+  }, animated);
+}
+
+function drawResolution(redrawGrid = true) {
+  const width = resolutionPlot.clientWidth;
+  const height = resolutionPlot.clientHeight;
+  if (width < 80 || height < 100 || !resolution.current.length) return;
+  const window = currentRange();
+  const left = 7;
+  const right = width - 40;
+  const top = 43;
+  const bottom = height - 29;
+  const x = (i) => lerp(left, right, i / (window.length - 1));
+  const y = (value) => lerp(bottom, top, (value - 63) / 34);
+  resolution.scale = { bottom, left, right };
+  resolution.points = plotPoints(resolution.current, x, y);
+  const line = curve(resolution.points);
+  setAttrs("resolution-svg", { viewBox: `0 0 ${width} ${height}` });
+  setAttrs("resolution-current", { d: line });
+  setAttrs("resolution-halo", { d: line });
+  setAttrs("resolution-area", { d: `${line} L${right},${bottom} H${left} Z` });
+  setAttrs("resolution-previous", { d: curve(plotPoints(resolution.previous, x, y)) });
+  if (redrawGrid) {
+    const divisions = window.ticks.map((i) => `<line class="axis-grid vertical" x1="${x(i)}" x2="${x(i)}" y1="${top + 9}" y2="${bottom}"/>`).join("");
+    byId("resolution-grid").innerHTML = axisMarkup([90, 80, 70], left, right, y) + divisions;
+    byId("resolution-dates").innerHTML = window.ticks.map((i) => {
+      const align = i === 0 ? "start" : "middle";
+      return `<text text-anchor="${align}" x="${x(i)}" y="${height - 9}">${resolutionDate(i, false)}</text>`;
+    }).join("");
+    const milestone = byId("milestone-label");
+    const milestoneIndex = window.step === day ? window.length - 14 : -1;
+    milestone.hidden = milestoneIndex < 0;
+    if (milestoneIndex >= 0) {
+      const position = x(milestoneIndex);
+      milestone.style.left = `${clamp(position - milestone.offsetWidth / 2, 0, width - milestone.offsetWidth)}px`;
+      byId("resolution-milestone").innerHTML = `<line class="milestone-line" x1="${position}" x2="${position}" y1="22" y2="${bottom}"/>
+        <circle class="milestone-end" cx="${position}" cy="${bottom}" r="2.6"/>`;
+    } else {
+      byId("resolution-milestone").replaceChildren();
+    }
+  }
+  showResolutionPoint();
+}
+
+function showResolutionPoint(speak = false) {
+  if (!resolution.scale) return;
+  const index = resolution.hover ?? resolution.pinned ?? resolution.points.length - 1;
+  const point = resolution.points[index];
+  const date = resolutionDate(index);
+  const value = resolution.current[index].toFixed(1) + "%";
+  setAttrs("resolution-guide", { x1: point.x, x2: point.x, y1: point.y, y2: resolution.scale.bottom });
+  setAttrs("resolution-point", { cx: point.x, cy: point.y });
+  setAttrs("resolution-aura", { cx: point.x, cy: point.y });
+  text("execution-date", date);
+  text("execution-value", value);
+  tipPosition("execution-tooltip", resolutionPlot, point, 9, resolution.scale.right + 5);
+  if (speak) text("resolution-announcer", `${date}: ${value}${resolution.pinned === index ? ", pinned" : ""}`);
+}
+
+function resolutionPointerIndex(event) {
+  const { left, right } = resolution.scale;
+  const plotX = event.clientX - resolutionPlot.getBoundingClientRect().left;
+  return Math.round(clamp((plotX - left) / (right - left), 0, 1) * (resolution.points.length - 1));
+}
+
+resolutionPlot.addEventListener("pointermove", (event) => {
+  if (!resolution.scale) return;
+  const index = resolutionPointerIndex(event);
+  if (index !== resolution.hover) {
+    if (event.pointerType !== "touch") resolutionPlot.dataset.scrubbed = "";
+    resolution.hover = index;
+    showResolutionPoint();
+  }
+});
+resolutionPlot.addEventListener("pointerleave", () => {
+  resolution.hover = null;
+  showResolutionPoint();
+});
+resolutionPlot.addEventListener("click", (event) => {
+  if (!resolution.scale) return;
+  const index = resolutionPointerIndex(event);
+  resolution.pinned = resolution.pinned === index ? null : index;
+  resolution.hover = index;
+  showResolutionPoint(true);
+});
+resolutionPlot.addEventListener("keydown", (event) => {
+  const end = resolution.points.length - 1;
+  const index = resolution.hover ?? resolution.pinned ?? end;
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    resolution.pinned = resolution.pinned === index ? null : index;
+  } else if (event.key === "Escape") {
+    resolution.pinned = null;
+    resolution.hover = null;
+  } else {
+    const next = scrubKey(event, index, end);
+    if (next === null) return;
+    resolution.hover = next;
+  }
+  showResolutionPoint(true);
+});
+resolutionPlot.addEventListener("blur", () => {
+  resolution.hover = null;
+  showResolutionPoint();
+});
+
+const volumePlot = byId("volume-chart");
+const volume = { series: [], hover: null, scale: null, points: [], liveDelta: 0, shownTotal: null };
+const nowHour = 12;
+
+function updateVolume(animated, keepFocus = false) {
+  const window = currentRange();
+  const actual = window.actual.slice();
+  if (window.volumeMode === "live") actual[nowHour] += volume.liveDelta;
+  const target = actual.concat(window.forecast);
+  const from = volume.series.length ? volume.series.slice() : target;
+  const start = volume.shownTotal ?? sum(actual);
+  const targetTotal = sum(actual);
+  const expected = whole.format(sum(window.actual) + sum(window.forecast));
+  const isLiveView = window.volumeMode === "live";
+  if (!keepFocus) volume.hover = null;
+  text("volume-heading", window.volumeTitle);
+  text("volume-summary", {
+    live: `so far, about ${expected} expected`,
+    snapshot: `by 12:30 on ${window.queueDate}, about ${expected} expected`,
+    average: `average by 12:30, ${expected} projected per day`,
+  }[window.volumeMode]);
+  text("observed-label", window.volumeMode === "average" ? "Hourly average" : "All conversations");
+  byId("live-control").hidden = !isLiveView;
+  const label = byId("volume-window");
+  label.hidden = isLiveView;
+  label.textContent = `Last ${window.interval}`;
+  tween("volume", (part) => {
+    volume.shownTotal = lerp(start, targetTotal, part);
+    text("volume-total", whole.format(Math.round(volume.shownTotal)));
+    volume.series = target.map((value, i) => lerp(from[i], value, part));
+    drawVolume(part === 0 || part === 1);
+  }, animated, 390);
+}
+
+function drawVolume(redrawGrid = true) {
+  const width = volumePlot.clientWidth;
+  const height = volumePlot.clientHeight;
+  if (width < 80 || height < 60 || !volume.series.length) return;
+  const left = 4;
+  const right = width - 40;
+  const top = 30;
+  const bottom = height - 24;
+  const x = (i) => lerp(left, right, i / 23);
+  const y = (value) => lerp(bottom, top, value / 125);
+  volume.scale = { left, right, bottom };
+  volume.points = plotPoints(volume.series, x, y);
+  const actual = curve(volume.points.slice(0, nowHour + 1));
+  const forecast = curve(volume.points.slice(nowHour));
+  setAttrs("volume-svg", { viewBox: `0 0 ${width} ${height}` });
+  setAttrs("volume-current", { d: actual });
+  setAttrs("volume-halo", { d: actual });
+  setAttrs("volume-area", { d: `${actual} L${x(nowHour)},${bottom} H${left} Z` });
+  setAttrs("volume-forecast", { d: forecast });
+  if (redrawGrid) {
+    const centerLabel = currentRange().volumeMode === "live" ? "now" : "12:30";
+    byId("volume-grid").innerHTML = axisMarkup([100, 50], left, right, y) +
+      `<text x="${left}" y="${height - 6}">00</text><text class="axis-label now" text-anchor="middle" x="${x(nowHour)}" y="${height - 6}">${centerLabel}</text>
+      <text text-anchor="end" x="${right}" y="${height - 6}">23</text>`;
+  }
+  const now = volume.points[nowHour];
+  byId("volume-marker").innerHTML = `<line class="guide" x1="${now.x}" x2="${now.x}" y1="${now.y}" y2="${bottom}"/>
+    <circle class="aura" cx="${now.x}" cy="${now.y}" r="7.8"/><circle class="plot-point" cx="${now.x}" cy="${now.y}" r="3.7"/>`;
+  const observed = volume.series.slice(0, nowHour + 1);
+  const peak = Math.max(...observed);
+  const peakIndex = observed.indexOf(peak);
+  text("peak-value", Math.round(peak));
+  text("peak-time", `${String(peakIndex).padStart(2, "0")}:00 peak`);
+  tipPosition("volume-peak", volumePlot, volume.points[peakIndex], 6);
+  showVolumePoint();
+}
+
+function showVolumePoint(speak = false) {
+  const index = volume.hover;
+  const tooltip = byId("volume-tooltip");
+  const focus = byId("volume-focus");
+  focus.toggleAttribute("hidden", index === null);
+  tooltip.hidden = index === null;
+  byId("volume-peak").style.visibility = index === null ? "visible" : "hidden";
+  if (index === null || !volume.scale) return;
+  const point = volume.points[index];
+  const value = Math.round(volume.series[index]);
+  const label = `${String(index).padStart(2, "0")}:${index === nowHour ? "30" : "00"} · ${index > nowHour ? "Forecast" : currentRange().volumeMode === "average" ? "Average" : "Observed"}`;
+  text("volume-value", value + " conversations");
+  text("volume-time", label);
+  setAttrs("volume-guide", { x1: point.x, x2: point.x, y1: point.y, y2: volume.scale.bottom });
+  setAttrs("volume-point", { cx: point.x, cy: point.y });
+  tipPosition("volume-tooltip", volumePlot, point);
+  if (speak) text("volume-announcer", `${label}: ${value} conversations`);
+}
+
+function volumePointer(event) {
+  if (!volume.scale) return;
+  const { left, right } = volume.scale;
+  const plotX = event.clientX - volumePlot.getBoundingClientRect().left;
+  volume.hover = Math.round(clamp((plotX - left) / (right - left), 0, 1) * 23);
+  showVolumePoint(event.type === "click");
+}
+
+volumePlot.addEventListener("pointermove", volumePointer);
+volumePlot.addEventListener("click", volumePointer);
+for (const event of ["pointerleave", "blur"]) volumePlot.addEventListener(event, () => {
+  volume.hover = null;
+  showVolumePoint();
+});
+volumePlot.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") volume.hover = null;
+  else {
+    const next = scrubKey(event, volume.hover ?? nowHour, 23);
+    if (next === null) return;
+    volume.hover = next;
+  }
+  showVolumePoint(true);
+});
+/* Answer sources */
+const sourceOrigin = { x: 164, y: 143 };
+const sourceRadii = [119, 101, 83, 65];
+let sourceHover = null;
+let sourcePinned = null;
+let shownSources = ranges["30d"].sources.slice();
+let shownSourceRate = 94;
+
+function arcPoint(radius, fraction) {
+  const theta = Math.PI * fraction;
+  return { x: sourceOrigin.x - radius * Math.cos(theta), y: sourceOrigin.y - radius * Math.sin(theta) };
+}
+
+function arc(radius, fraction = 1) {
+  const start = arcPoint(radius, 0);
+  const end = arcPoint(radius, fraction);
+  return `M${start.x} ${start.y} A${radius} ${radius} 0 0 1 ${end.x} ${end.y}`;
+}
+
+function initSources() {
+  const marks = Array.from({ length: 19 }, (_, i) => {
+    const end = arcPoint(134, i / 18);
+    const start = arcPoint(i % 3 ? 130 : 127, i / 18);
+    return `<line class="arc-tick" x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}"/>`;
+  }).join("");
+  byId("source-ticks").innerHTML = marks + `<path class="arc-rim" d="${arc(124)}"/><path class="arc-guide" d="${arc(54)}"/>`;
+  byId("source-arcs").innerHTML = sourceNames.map((name, i) => {
+    const track = arc(sourceRadii[i]);
+    return `<g class="arc-group" role="button" tabindex="0" data-source="${i}" aria-label="Explore ${name}" aria-pressed="false">
+      <path class="arc-track" d="${track}"/>
+      <path class="arc-ray" filter="url(#arc-glow)"/>
+      <path class="arc-value"/>
+      <path class="arc-hit" d="${track}"/>
+      <circle class="arc-point" r="${i === 0 ? 3.8 : 2.3}"/>
+    </g>`;
+  }).join("");
+  byId("source-legend").innerHTML = sourceNames.map((name, i) =>
+    `<button class="source-item" type="button" aria-pressed="false" data-source="${i}"><i aria-hidden="true"></i><span>${name}</span><strong></strong></button>`
+  ).join("");
+  all("[data-source]").forEach((el) => {
+    const index = Number(el.dataset.source);
+    el.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") {
+        sourceHover = index;
+        showSourceSelection();
+      }
+    });
+    el.addEventListener("pointerleave", () => {
+      sourceHover = null;
+      showSourceSelection();
+    });
+    el.addEventListener("focus", () => {
+      if (el.matches(":focus-visible")) {
+        sourceHover = index;
+        showSourceSelection();
+      }
+    });
+    el.addEventListener("blur", () => {
+      sourceHover = null;
+      showSourceSelection();
+    });
+    function select() {
+      sourcePinned = sourcePinned === index ? null : index;
+      sourceHover = sourcePinned;
+      showSourceSelection();
+    }
+    el.addEventListener("click", select);
+    if (el.classList.contains("arc-group")) el.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        select();
+      }
+    });
+  });
+  byId("sources-card").addEventListener("pointerleave", () => {
+    if (sourceHover === null && sourcePinned === null) return;
+    sourceHover = null;
+    sourcePinned = null;
+    showSourceSelection();
+  });
+}
+
+function showSourceSelection(animated = true) {
+  const index = sourceHover ?? sourcePinned;
+  const values = currentRange().sources;
+  const target = index === null ? 100 - values[3] : values[index];
+  const from = shownSourceRate;
+  text("source-description", index === null ? "answers cite a source" : sourceDescriptions[index]);
+  all("[data-source]").forEach((element) => {
+    const item = Number(element.dataset.source);
+    element.classList.toggle("is-active", item === index);
+    element.classList.toggle("is-dim", index !== null && item !== index);
+    element.setAttribute("aria-pressed", String(item === index));
+  });
+  tween("source-readout", (part) => {
+    shownSourceRate = lerp(from, target, part);
+    text("source-rate", Math.round(shownSourceRate));
+  }, animated, 230);
+}
+
+function updateSources(animated) {
+  const { interval, sources } = currentRange();
+  const from = shownSources.slice();
+  sourceHover = null;
+  sourcePinned = null;
+  text("source-window", "Last " + interval);
+  const groups = all("#source-arcs .arc-group");
+  const labels = all("#source-legend .source-item strong");
+  sources.forEach((percent, i) => {
+    labels[i].textContent = percent + "%";
+    groups[i].setAttribute("aria-label", `Explore ${sourceNames[i]} · ${percent}%`);
+  });
+  tween("source-tracks", (part) => {
+    shownSources = sources.map((value, i) => lerp(from[i], value, part));
+    shownSources.forEach((percent, i) => {
+      const amount = percent / 100;
+      const val = arc(sourceRadii[i], amount);
+      const point = arcPoint(sourceRadii[i], amount);
+      groups[i].querySelector(".arc-ray").setAttribute("d", val);
+      groups[i].querySelector(".arc-value").setAttribute("d", val);
+      const marker = groups[i].querySelector(".arc-point");
+      marker.setAttribute("cx", point.x);
+      marker.setAttribute("cy", point.y);
+    });
+  }, animated, 420);
+  showSourceSelection(animated);
+}
+
+/* Brief and knowledge review */
+const draftDialog = byId("draft-dialog");
+let selectedDraft = 0;
+let draftOpener = null;
+
+function pendingDrafts() {
+  return drafts.flatMap((_, index) => state.decisions[index] ? [] : [index]);
+}
+
+function updateBrief() {
+  const window = currentRange();
+  const team = teamMetrics(window, "all");
+  const pending = pendingDrafts();
+  const count = pending.length;
+  byId("brief-open").innerHTML = `Your agents closed <strong>${Math.round(team.rate)}%</strong> of conversations ${window.briefPeriod}`;
+  text("brief-lift", `up from ${Math.round(team.rate - team.gain)}%.`);
+  const remainder = `The rest waited about ${window.wait} minutes for a person.`;
+  const draftNote = count === 6
+    ? "Six questions keep coming back without an answer, so I drafted replies."
+    : count ? `${count} draft ${count === 1 ? "reply is" : "replies are"} still ready for review.` : "All six draft replies have been reviewed.";
+  text("brief-context", remainder + " " + draftNote);
+  text("brief-time", state.range === "30d" ? "Today, 12:30" : `${resolutionDate(0, false)}–${resolutionDate(window.length - 1, false)}`);
+  text("draft-ready", `${count} ${count === 1 ? "draft" : "drafts"} ready`);
+  text("draft-sample", `from ${whole.format(window.sample)} conversations`);
+  text("review-label", count ? `Review ${count} ${count === 1 ? "draft" : "drafts"}` : "View reviewed drafts");
+  const preview = pending.slice(0, 2);
+  byId("draft-chips").innerHTML = preview.map((index) =>
+    `<button class="draft-chip" type="button" data-draft="${index}" aria-haspopup="dialog">${drafts[index].title}</button>`
+  ).join("") + (count > 2 ? `<button class="chip-rest" type="button" data-draft="${pending[2]}" aria-haspopup="dialog">+${count - 2} more</button>`
+    : count === 0 ? `<span class="draft-empty">Review complete</span>` : "");
+  const samples = resample(window.trend, 9);
+  const min = Math.min(...samples);
+  const extent = Math.max(...samples) - min;
+  const spark = plotPoints(samples, (i) => 4 + i * 6.2, (value) => 19 - 14 * (value - min) / extent);
+  setAttrs("brief-spark", { d: curve(spark) });
+  setAttrs("brief-spark-point", { cx: spark.at(-1).x, cy: spark.at(-1).y });
+}
+
+function renderDrafts() {
+  const draft = drafts[selectedDraft];
+  const decision = state.decisions[selectedDraft];
+  const pending = pendingDrafts().length;
+  text("draft-progress", `${pending} of ${drafts.length} awaiting review`);
+  byId("draft-list").innerHTML = drafts.map(({ title }, i) =>
+    `<button type="button" data-select-draft="${i}" ${i === selectedDraft ? 'aria-current="true"' : ""}>${title}<span class="${state.decisions[i] === "Published" ? "published" : ""}">${state.decisions[i] || "Ready to review"}</span></button>`
+  ).join("");
+  byId("draft-detail").innerHTML =
+    `<p class="eyebrow">${draft.category} · ${draft.conversations} sample conversations</p>
+    <h3 id="draft-detail-title" tabindex="-1">${draft.title}</h3>
+    <p>${draft.question}</p>
+    <div class="draft-answer"><p class="eyebrow">Suggested reply</p>${draft.reply.map((paragraph) => `<p>${paragraph}</p>`).join("")}</div>
+    ${decision ? `<p class="draft-decision draft-status" tabindex="-1">${svgIcon("check")} ${decision} in this workspace</p>`
+      : `<div class="draft-decision">
+        <button class="primary-action" type="button" data-decision="Published">Approve &amp; publish</button>
+        <button class="secondary-action" type="button" data-decision="Dismissed">Dismiss</button>
+      </div>`}`;
+}
+
+function hidePopover(id) {
+  const popover = byId(id);
+  if (popover.matches(":popover-open")) popover.hidePopover();
+}
+
+function openDraft(index, opener = document.activeElement) {
+  hideTicket();
+  hidePopover("brief-popover");
+  hidePopover("notification-popover");
+  selectedDraft = index ?? pendingDrafts()[0] ?? 0;
+  draftOpener = opener;
+  renderDrafts();
+  if (!draftDialog.open) draftDialog.showModal();
+  byId("draft-detail-title").focus({ preventScroll: true });
+}
+
+byId("draft-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-select-draft]");
+  if (!button) return;
+  selectedDraft = Number(button.dataset.selectDraft);
+  renderDrafts();
+  byId("draft-list").querySelector("[aria-current]").focus({ preventScroll: true });
+});
+byId("draft-detail").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-decision]");
+  if (!button || state.decisions[selectedDraft]) return;
+  state.decisions[selectedDraft] = button.dataset.decision;
+  savePreferences();
+  updateBrief();
+  renderDrafts();
+  renderNotifications();
+  byId("draft-detail").querySelector(".draft-status").focus({ preventScroll: true });
+});
+byId("review-drafts").addEventListener("click", (event) => openDraft(null, event.currentTarget));
+byId("draft-chips").addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-draft]");
+  if (chip) openDraft(Number(chip.dataset.draft), chip);
+});
+draftDialog.addEventListener("close", () => {
+  const trigger = draftOpener?.isConnected ? draftOpener : byId("review-drafts");
+  if (!byId("command-dialog").open) trigger?.focus({ preventScroll: true });
+});
+byId("reset-drafts").addEventListener("click", () => {
+  state.decisions.fill("");
+  savePreferences();
+  updateBrief();
+  renderNotifications();
+  hidePopover("brief-popover");
+  byId("brief-options").focus();
+  announce("All 6 drafts are ready to review.");
+});
+byId("copy-brief").addEventListener("click", async () => {
+  const summary = ["brief-open", "brief-lift", "brief-context"].map((id) => byId(id).textContent).join(" ");
+  hidePopover("brief-popover");
+  try {
+    await navigator.clipboard.writeText(summary);
+    announce("Brief copied.");
+  } catch {
+    const content = byId("copy-content");
+    content.value = summary;
+    byId("copy-dialog").showModal();
+    content.focus();
+    content.select();
+  }
+});
+/* Team queue */
+const queueView = { tickets: [], anchor: null, ticket: null, pinned: false, timer: null, shown: null };
+
+function activeTickets() {
+  return currentRange().queue.flatMap((waits, groupIndex) => waits.map((wait, i) => {
+    const group = queueGroups[groupIndex];
+    const [customer, summary] = group.people[i];
+    return {
+      id: `${state.range}-${groupIndex}-${i}`, caseNumber: 4081 + groupIndex * 20 + i,
+      group: groupIndex, wait, customer, summary, reason: group.reason,
+    };
+  })).filter((ticket) => !state.assigned.has(ticket.id));
+}
+
+const waitLabel = (minutes) => (Math.round(minutes * 10) / 10) + " min";
+const isLate = (ticket) => ticket.wait > 5;
+
+function renderQueue(animated) {
+  hideTicket();
+  const tickets = activeTickets();
+  queueView.tickets = tickets;
+  const waits = tickets.map((ticket) => ticket.wait).sort((a, b) => a - b);
+  const oldest = tickets.find((ticket) => ticket.wait === waits.at(-1));
+  const late = tickets.filter(isLate).length;
+  const middle = Math.floor(waits.length / 2);
+  const median = waits.length % 2 ? waits[middle] : (waits[middle - 1] + waits[middle]) / 2;
+  const max = Math.max(6, Math.ceil(oldest?.wait ?? 0));
+  const position = (value) => value / max * 100 + "%";
+  const date = currentRange().queueDate;
+  const medianText = waits.length ? `median wait ${Math.round(median)} min` : "Queue clear";
+  text("queue-median", date ? `${date} · ${medianText}` : medianText);
+  text("queue-axis-end", `${max} min`);
+  byId("queue-sla").parentElement.style.setProperty("--sla-left", position(5));
+  byId("queue-rows").innerHTML = queueGroups.map(({ title }, groupIndex) => {
+    const row = tickets.filter(({ group }) => group === groupIndex);
+    const first = position(row[0]?.wait ?? 0);
+    const last = position(row.at(-1)?.wait ?? 0);
+    const dots = row.map((ticket) => `<button class="queue-point${isLate(ticket) ? " is-late" : ""}${ticket === oldest ? " is-oldest" : ""}" type="button"
+      data-ticket="${ticket.id}" style="--at:${position(ticket.wait)}" aria-label="${ticket.customer} · ${waitLabel(ticket.wait)} waiting · ${title}"
+      aria-controls="ticket-popover" aria-expanded="false"></button>`).join("");
+    const tag = oldest?.group === groupIndex
+      ? `<span class="oldest-tag${isLate(oldest) ? " is-late" : ""}" style="--at:${position(oldest.wait)}" aria-hidden="true">${waitLabel(oldest.wait)} <span>oldest</span></span>`
+      : "";
+    return `<div class="queue-row"><div class="queue-label"><strong>${title}</strong><small>${row.length}</small></div>
+      <div class="queue-track" style="--start:${first};--end:${last}">${dots}${tag}</div></div>`;
+  }).join("");
+  text("queue-badge", tickets.length);
+  text("queue-late", `${late} late`);
+  byId("queue-late").classList.toggle("amber", late > 0);
+  const from = queueView.shown ?? tickets.length;
+  tween("queue", (part) => {
+    queueView.shown = lerp(from, tickets.length, part);
+    text("queue-total", Math.round(queueView.shown));
+  }, animated, 270);
+}
+
+function placePopover(panel, anchor, placement = "bottom") {
+  const bounds = anchor.getBoundingClientRect();
+  const { clientWidth: viewWidth, clientHeight: viewHeight } = document.documentElement;
+  const width = panel.offsetWidth;
+  const height = panel.offsetHeight;
+  const padding = 10;
+  const gap = 10;
+  let left = bounds.right - width;
+  let top = bounds.bottom + gap;
+  if (placement === "side") {
+    left = bounds.right + gap;
+    top = bounds.top;
+  } else if (placement === "above") {
+    left = bounds.left + bounds.width / 2 - width / 2;
+    top = bounds.top - gap - height;
+    if (top < padding) top = bounds.bottom + gap;
+  } else if (top + height > viewHeight - padding) {
+    top = bounds.top - height - gap;
+  }
+  panel.style.left = `${clamp(left, padding, viewWidth - width - padding)}px`;
+  panel.style.top = `${clamp(top, padding, viewHeight - height - padding)}px`;
+}
+
+const ticketPopover = byId("ticket-popover");
+
+function hideTicket() {
+  clearTimeout(queueView.timer);
+  queueView.anchor?.setAttribute("aria-expanded", "false");
+  queueView.anchor = null;
+  queueView.ticket = null;
+  queueView.pinned = false;
+  hidePopover("ticket-popover");
+}
+
+function openTicket(anchor, pinned, focus = false) {
+  const ticket = queueView.tickets.find(({ id }) => id === anchor.dataset.ticket);
+  if (!ticket || state.assigned.has(ticket.id)) return;
+  clearTimeout(queueView.timer);
+  queueView.anchor?.setAttribute("aria-expanded", "false");
+  queueView.anchor = anchor;
+  queueView.ticket = ticket;
+  queueView.pinned = pinned;
+  anchor.setAttribute("aria-expanded", "true");
+  text("ticket-id", `Conversation #${ticket.caseNumber}`);
+  text("ticket-wait", `${waitLabel(ticket.wait)} waiting`);
+  byId("ticket-wait").classList.toggle("is-late", isLate(ticket));
+  text("ticket-customer", ticket.customer);
+  text("ticket-summary", ticket.summary);
+  text("ticket-reason", ticket.reason);
+  if (!ticketPopover.matches(":popover-open")) ticketPopover.showPopover();
+  placePopover(ticketPopover, anchor, "above");
+  if (focus) byId("assign-ticket").focus({ preventScroll: true });
+}
+
+function closeTicketSoon() {
+  clearTimeout(queueView.timer);
+  if (!queueView.pinned) queueView.timer = setTimeout(hideTicket, 210);
+}
+
+const queueRows = byId("queue-rows");
+queueRows.addEventListener("pointerover", (event) => {
+  const point = event.target.closest("[data-ticket]");
+  if (!point || !finePointer.matches || queueView.pinned) return;
+  clearTimeout(queueView.timer);
+  queueView.timer = setTimeout(() => openTicket(point, false), 80);
+});
+queueRows.addEventListener("pointerout", (event) => {
+  const point = event.target.closest("[data-ticket]");
+  if (point && !point.contains(event.relatedTarget)) closeTicketSoon();
+});
+queueRows.addEventListener("click", (event) => {
+  const point = event.target.closest("[data-ticket]");
+  if (point) openTicket(point, true, event.detail === 0);
+});
+ticketPopover.addEventListener("pointerenter", () => clearTimeout(queueView.timer));
+ticketPopover.addEventListener("pointerleave", closeTicketSoon);
+byId("assign-ticket").addEventListener("click", (event) => {
+  const { ticket, anchor } = queueView;
+  if (!ticket || state.assigned.has(ticket.id)) return;
+  const range = state.range;
+  state.assigned.add(ticket.id);
+  savePreferences();
+  anchor.classList.add("is-assigning");
+  anchor.disabled = true;
+  hideTicket();
+  if (event.detail === 0) byId("queue-heading").focus({ preventScroll: true });
+  setTimeout(() => {
+    if (state.range === range) renderQueue(true);
+    renderNotifications();
+  }, motion.matches ? 0 : 215);
+  announce(`${ticket.customer} assigned to you.`);
+});
+document.addEventListener("pointerdown", (event) => {
+  if (queueView.anchor && !ticketPopover.contains(event.target) && !event.target.closest("[data-ticket]")) hideTicket();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && queueView.anchor) {
+    queueView.anchor.focus({ preventScroll: true });
+    hideTicket();
+  }
+});
+
+/* Workspace navigation, preferences, notifications and local command search */
+const workspaceTargets = {
+  overview: [],
+  conversations: ["volume-card"],
+  agents: ["resolution-card"],
+  queue: ["queue-card"],
+  knowledge: ["sources-card"],
+  analytics: ["resolution-card", "sources-card", "volume-card"],
+};
+
+function openWorkspace(workspace) {
+  all("[data-workspace]").forEach((button) => {
+    if (button.dataset.workspace === workspace) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  const targets = workspaceTargets[workspace];
+  all(".card").forEach((card) => {
+    if (targets.includes(card.id)) card.dataset.highlight = "true";
+    else delete card.dataset.highlight;
+  });
+  const behavior = motion.matches ? "instant" : "smooth";
+  if (targets.length) byId(targets[0]).scrollIntoView({ behavior, block: "nearest" });
+  else scrollTo({ top: 0, behavior });
+}
+
+all("[data-workspace]").forEach((button) => button.addEventListener("click", () => openWorkspace(button.dataset.workspace)));
+byId("brand").addEventListener("click", () => openWorkspace("overview"));
+
+function updatePreferences() {
+  document.documentElement.style.setProperty("--fog-strength", state.fog / 100);
+  byId("fog-intensity").value = state.fog;
+  text("fog-value", state.fog + "%");
+  byId("live-setting").checked = state.live;
+  byId("live-control").setAttribute("aria-pressed", String(state.live));
+  text("live-state", state.live ? "Live" : "Paused");
+}
+
+byId("fog-intensity").addEventListener("input", (event) => {
+  state.fog = Number(event.currentTarget.value);
+  updatePreferences();
+  savePreferences();
+});
+function setLive(enabled) {
+  state.live = enabled;
+  updatePreferences();
+  savePreferences();
+}
+byId("live-setting").addEventListener("change", (event) => setLive(event.currentTarget.checked));
+byId("live-control").addEventListener("click", () => setLive(!state.live));
+
+const anchoredPopovers = [
+  ["settings-popover", "settings-trigger", true],
+  ["profile-popover", "profile-trigger", true],
+  ["notification-popover", "notification-trigger", false],
+  ["brief-popover", "brief-options", false],
+];
+
+function positionOpenPopovers() {
+  for (const [id, trigger, side] of anchoredPopovers) {
+    const panel = byId(id);
+    if (panel.matches(":popover-open")) placePopover(panel, byId(trigger), side && innerWidth > 660 ? "side" : "bottom");
+  }
+  if (queueView.anchor && ticketPopover.matches(":popover-open")) placePopover(ticketPopover, queueView.anchor, "above");
+}
+for (const [id] of anchoredPopovers) byId(id).addEventListener("toggle", positionOpenPopovers);
+addEventListener("resize", positionOpenPopovers);
+addEventListener("scroll", positionOpenPopovers, { passive: true });
+
+function renderNotifications() {
+  const count = pendingDrafts().length;
+  const late = activeTickets().filter(isLate).length;
+  byId("notification-list").innerHTML =
+    `<button type="button" data-notice="drafts">${count ? `${count} ${count === 1 ? "draft" : "drafts"} ready to review` : "Drafts up to date"}<span>Fogbow brief · today</span></button>
+    <button type="button" data-notice="queue">${late ? `${late} ${late === 1 ? "conversation" : "conversations"} past SLA` : "Queue within SLA"}<span>Team queue · 5 min target</span></button>
+    <button type="button" data-notice="playbook">Billing playbook v2<span>Knowledge update · Nov 20</span></button>`;
+  byId("notification-dot").hidden = state.notificationsRead;
+  byId("read-notifications").hidden = state.notificationsRead;
+}
+
+byId("read-notifications").addEventListener("click", () => {
+  state.notificationsRead = true;
+  savePreferences();
+  renderNotifications();
+  byId("notification-list").querySelector("button").focus();
+});
+byId("notification-list").addEventListener("click", (event) => {
+  const action = event.target.closest("[data-notice]")?.dataset.notice;
+  if (!action) return;
+  hidePopover("notification-popover");
+  if (action === "drafts") openDraft(null, byId("notification-trigger"));
+  if (action === "queue") openWorkspace("queue");
+  if (action === "playbook") {
+    selectRange("30d");
+    selectAgent("billing");
+    openWorkspace("agents");
+    resolution.pinned = currentRange().length - 14;
+    showResolutionPoint(true);
+  }
+});
+
+const command = byId("command-dialog");
+const query = byId("search-input");
+const prompts = [
+  { question: "Why did resolution improve?", match: /resol|improv|playbook|billing|performance|onboard|tech/i },
+  { question: "Which conversations are late?", match: /late|queue|waiting|sla|escalat|refund|assign/i },
+  { question: "Where do answers come from?", match: /source|where.*answers|cite|citation|article|product docs|help center|knowledge/i },
+  { question: "What needs my review?", match: /draft|review|unanswered|w-2|w2|payroll/i },
+];
+
+function openSearch() {
+  if (command.open) {
+    query.focus();
+    return;
+  }
+  if (draftDialog.open) draftDialog.close();
+  if (byId("copy-dialog").open) byId("copy-dialog").close();
+  for (const [id] of anchoredPopovers) hidePopover(id);
+  hideTicket();
+  byId("search-answer").hidden = true;
+  byId("search-answer").replaceChildren();
+  query.value = "";
+  all("[data-prompt]").forEach((button) => button.setAttribute("aria-pressed", "false"));
+  command.showModal();
+  byId("search-trigger").setAttribute("aria-expanded", "true");
+  query.focus();
+}
+
+function searchResult(question) {
+  const window = currentRange();
+  const term = question.toLowerCase();
+  const ticket = activeTickets().find(({ customer, caseNumber }) => term.includes(customer.toLowerCase()) || term.includes(String(caseNumber)));
+  if (ticket) return [`Conversation #${ticket.caseNumber} · ${ticket.customer} has waited ${waitLabel(ticket.wait)}. ${ticket.summary} ${ticket.reason}`,
+    "View team queue", () => openWorkspace("queue")];
+  const draftIndex = drafts.findIndex(({ title }) => term.includes(title.toLowerCase()));
+  if (draftIndex >= 0) return [`${drafts[draftIndex].title}: ${drafts[draftIndex].question} ${state.decisions[draftIndex] || "Ready to review"}.`,
+    "Open draft", () => openDraft(draftIndex, byId("search-trigger"))];
+  const topic = prompts.findIndex(({ match }) => match.test(question));
+  if (topic === 0) {
+    const metrics = teamMetrics(window);
+    const milestone = window.step === day && window.length >= 14 ? " The billing team introduced playbook v2 on Nov 20." : "";
+    return [`${teamNames[state.agent]} resolved ${metrics.rate.toFixed(1)}% of ${whole.format(metrics.conversations)} conversations over the last ${window.interval}, up ${metrics.gain.toFixed(1)} points over the previous period.${milestone}`,
+      "View resolution", () => openWorkspace("agents")];
+  }
+  if (topic === 1) {
+    const late = activeTickets().filter(isLate).sort((a, b) => b.wait - a.wait);
+    const first = late[0];
+    const answer = first ? `${late.length} ${late.length === 1 ? "conversation is" : "conversations are"} past the 5-minute target. ${first.customer} is waiting longest at ${waitLabel(first.wait)}, for ${queueGroups[first.group].title.toLowerCase()}.`
+      : "Every active conversation is within the 5-minute target.";
+    return [answer, "View team queue", () => openWorkspace("queue")];
+  }
+  if (topic === 2) {
+    const [help, past, docs, none] = window.sources;
+    return [`${100 - none}% of answers cite a source over the last ${window.interval}. ${help}% use help center articles, ${past}% use past tickets, and ${docs}% use product docs.`,
+      "View sources", () => openWorkspace("knowledge")];
+  }
+  if (topic === 3) {
+    const pending = pendingDrafts();
+    const names = pending.slice(0, 2).map((index) => drafts[index].title);
+    const answer = names.length ? `${pending.length} ${pending.length === 1 ? "draft is" : "drafts are"} ready to review. Start with ${names.join(" or ")}.` : "You've reviewed all six drafts.";
+    return [answer, "Open draft review", () => openDraft(null, byId("search-trigger"))];
+  }
+  return ["Ask about resolution, answer sources, late conversations, or draft replies. You can also enter a customer name or conversation number."];
+}
+
+function answerSearch(question) {
+  const typed = question.trim();
+  if (!typed) return;
+  const [answer, label, action] = searchResult(typed);
+  const result = byId("search-answer");
+  const p = document.createElement("p");
+  p.textContent = answer;
+  result.replaceChildren(p);
+  if (action) {
+    const button = document.createElement("button");
+    button.className = "text-button";
+    button.type = "button";
+    button.textContent = label + " →";
+    button.addEventListener("click", () => {
+      command.close();
+      action();
+    });
+    result.append(button);
+  }
+  result.hidden = false;
+  all("[data-prompt]").forEach((button) => button.setAttribute("aria-pressed", String(button.textContent === typed)));
+}
+byId("prompt-list").innerHTML = prompts.map(({ question }, i) =>
+  `<button type="button" data-prompt="${i}" aria-pressed="false">${question}</button>`
+).join("");
+byId("prompt-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-prompt]");
+  if (!button) return;
+  query.value = prompts[Number(button.dataset.prompt)].question;
+  answerSearch(query.value);
+});
+byId("search-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  answerSearch(query.value);
+});
+query.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    command.close();
+  } else if (event.key === "ArrowDown") {
+    event.preventDefault();
+    byId("prompt-list").querySelector("button").focus();
+  }
+});
+byId("search-trigger").addEventListener("click", openSearch);
+command.addEventListener("close", () => {
+  byId("search-trigger").setAttribute("aria-expanded", "false");
+  if (!draftDialog.open) byId("search-trigger").focus({ preventScroll: true });
+});
+addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openSearch();
+  }
+});
+all("[data-close]").forEach((button) => button.addEventListener("click", () => byId(button.dataset.close).close()));
+all("dialog").forEach((dialog) => dialog.addEventListener("click", (event) => {
+  const bounds = dialog.getBoundingClientRect();
+  if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+}));
+
+function selectRange(range) {
+  if (range === state.range) return;
+  state.range = range;
+  all("[data-range]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.range === range)));
+  updateDashboard(true);
+}
+
+function selectAgent(agent) {
+  if (agent === state.agent) return;
+  state.agent = agent;
+  all("[data-agent]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.agent === agent)));
+  updateResolution(true);
+}
+
+all("[data-range]").forEach((button) => button.addEventListener("click", () => selectRange(button.dataset.range)));
+all("[data-agent]").forEach((button) => button.addEventListener("click", () => selectAgent(button.dataset.agent)));
+/* Film grain and capsule reflections, painted locally. */
+function paintGrain() {
+  const grain = document.createElement("canvas");
+  grain.width = grain.height = 144;
+  const ctx = grain.getContext("2d");
+  const pixels = ctx.createImageData(grain.width, grain.height);
+  let seed = 16793;
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const tone = seed & 128 ? 229 : 10;
+    pixels.data[i] = tone;
+    pixels.data[i + 1] = tone;
+    pixels.data[i + 2] = tone;
+    pixels.data[i + 3] = (seed >>> 24) % 19;
+  }
+  ctx.putImageData(pixels, 0, 0);
+  document.documentElement.style.setProperty("--grain", `url("${grain.toDataURL()}")`);
+}
+
+function initMetal() {
+  const button = byId("review-drafts");
+  const surface = byId("metal-surface");
+  const width = surface.width = 284;
+  const height = surface.height = 48;
+  const ctx = surface.getContext("2d", { alpha: false });
+  const slab = ctx.createImageData(width, height);
+  const light = { x: .65, y: -.3, strength: 0 };
+  const target = { ...light };
+  let inView = false;
+  let frame = 0;
+  let lastPaint = -100;
+
+  function render(seconds) {
+    const drift = Math.sin(seconds * .43) * .15;
+    const sway = Math.cos(seconds * .31) * .12;
+    const ratio = button.clientWidth / Math.max(1, button.clientHeight);
+    for (let x = 0; x < width; x++) {
+      const u = x / (width - 1);
+      const local = (u * 2 - 1) * ratio;
+      const cap = Math.sign(local) * Math.max(0, Math.abs(local) - ratio + 1);
+      const wave = Math.sin(u * Math.PI * 2.2 + drift - .9);
+      const tilt = wave * (.13 + drift * .5) + (u - .5) * sway;
+      const focusX = (u - light.x) * 4.4;
+      const hotspotX = Math.exp(-focusX * focusX);
+      for (let y = 0; y < height; y++) {
+        const v = 2 * y / (height - 1) - 1;
+        const normal = Math.sqrt(Math.max(0, 1 - cap * cap - v * v));
+        const roll = v * (.81 + normal * .19) + cap * .25 + tilt;
+        const reflected = roll - (light.y * .23 + .10) * hotspotX * light.strength;
+        const cold = (reflected + .55) * 3.6;
+        const titanium = (reflected - .04) * 4.0;
+        const silver = (reflected - .55 + wave * .13) * 3.2;
+        const rim = (v + .9 - cap * .08) * 15;
+        const lightY = (v - light.y * .66 + wave * .12) * 1.85;
+        const glow = hotspotX * Math.exp(-lightY * lightY) * light.strength;
+        const noise = ((x * 37 ^ y * 43) & 7) * .31;
+        const luma = 105 + 119 * Math.exp(-cold * cold) - 56 * Math.exp(-titanium * titanium)
+          + (49 + 39 * Math.cos(u * 3.4 + drift)) * Math.exp(-silver * silver)
+          + 70 * Math.exp(-rim * rim) + 58 * glow + noise;
+        const index = (y * width + x) * 4;
+        slab.data[index] = luma + (1 - u) * 7;
+        slab.data[index + 1] = luma + 2;
+        slab.data[index + 2] = luma + 12 * u + (1 - normal) * 8;
+        slab.data[index + 3] = 255;
+      }
+    }
+    ctx.putImageData(slab, 0, 0);
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (motion.matches || !inView || document.hidden) return;
+    if (now - lastPaint >= 31) {
+      light.x = lerp(light.x, target.x, .27);
+      light.y = lerp(light.y, target.y, .27);
+      light.strength = lerp(light.strength, target.strength, .25);
+      lastPaint = now;
+      render(now / 1000);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function refresh() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (motion.matches) {
+      Object.assign(light, { x: .65, y: -.3, strength: 0 });
+      render(0);
+    } else if (inView && !document.hidden) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  button.addEventListener("pointermove", (event) => {
+    if (motion.matches || event.pointerType === "touch") return;
+    const rect = button.getBoundingClientRect();
+    target.x = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+    target.y = clamp(2 * (event.clientY - rect.top) / rect.height - 1, -1, 1);
+    target.strength = 1;
+  });
+  button.addEventListener("pointerleave", () => { target.strength = 0; });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    refresh();
+  }).observe(button);
+  new ResizeObserver(() => {
+    if (!frame) render(0);
+  }).observe(button);
+  motion.addEventListener("change", refresh);
+  document.addEventListener("visibilitychange", refresh);
+  render(0);
+}
+
+function updateDashboard(animated) {
+  updateResolution(animated);
+  updateBrief();
+  updateSources(animated);
+  updateVolume(animated);
+  renderQueue(animated);
+  renderNotifications();
+}
+
+initSources();
+updatePreferences();
+updateDashboard(false);
+paintGrain();
+initMetal();
+new ResizeObserver(() => drawResolution()).observe(resolutionPlot);
+new ResizeObserver(() => drawVolume()).observe(volumePlot);
+const increments = [1, 2, 1, 1];
+let liveTick = 0;
+setInterval(() => {
+  if (!state.live || document.hidden || currentRange().volumeMode !== "live") return;
+  volume.liveDelta += increments[liveTick % increments.length];
+  liveTick++;
+  updateVolume(true, true);
+}, 16000);
+</script>
+</body>
+</html>
