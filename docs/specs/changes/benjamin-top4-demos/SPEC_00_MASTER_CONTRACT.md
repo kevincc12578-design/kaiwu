@@ -1,6 +1,6 @@
 # SPEC_00 · BenjaminUIX Top-4 电影级官网演示并发复刻总契约（`benjamin-top4-demos`）
 
-- **Status**: `In-Progress`
+- **Status**: `Done`（已合入 `main` @ `fb178f7`；`ctrl-benjamin-demos` HEAD `edf4aee`；4 路施工分支：`demo-01=b4e159d`、`demo-02=d4cfbf2`、`demo-03=171fad6`、`demo-04=10d86e4`）
 - **Owner**: Orca Master（纯思考者 & Spec 总设计师）
 - **Reference Source**: `https://x.com/BenjaminUIX/status/2128866421946060836`（4 段 2.5K 高清演示视频）
 - **Execution Architecture**: **方案 A 极速三层 5 分支定型架构**（`1 ctrl-benjamin-demos` 管控验收 AGY + `4 路互斥 Codex 施工分支` = 满编 5 可视化分支）。
