@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf7f0">
+<title>HUT — From Blueprint to Dream Home</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #faf7f0; --ink: #3b3530; --quiet: #7c746a; --stone: #c4bdb2;
+    --rule: #eae4d8; --deep: #2b1b0e; --accent: #a74e2e;
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --gutter: clamp(13px, 5.9vw, 112px); --header: 68px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { min-width: 0; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 Arial, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid #2f6ca3; outline-offset: 4px; }
+  .sr { position: absolute; overflow: hidden; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: fixed; inset: 6px auto auto 6px; z-index: 4; padding: .7em 1em; background: var(--paper); transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  .masthead {
+    position: relative; z-index: 2; height: var(--header); padding-inline: var(--gutter);
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    border-bottom: 1px solid var(--rule); background: #f9f5ec;
+  }
+  .top-nav { display: flex; align-items: center; gap: clamp(13px, 1.85vw, 30px); }
+  .nav-link { border: 0; background: none; padding: 9px 0; color: #3d352d; white-space: nowrap; position: relative; }
+  .nav-link::after { content: ""; position: absolute; inset: auto 0 4px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+  .nav-link:hover::after { transform: scaleX(1); }
+  .wordmark { display: grid; place-items: center; width: 58px; height: 46px; color: #817b74; }
+  .wordmark svg { width: 54px; height: 32px; display: block; }
+  .mast-actions { display: flex; align-items: center; justify-self: end; gap: clamp(9px, 1.55vw, 24px); }
+  .plain-icon { display: inline-grid; place-items: center; width: 36px; height: 42px; border: 0; background: transparent; padding: 0; }
+  .menu-toggle { display: none; }
+  .cart { position: relative; }
+  .cart-count { position: absolute; top: 1px; right: -4px; min-width: 14px; height: 14px; padding-inline: 2px; background: #f1e8d8; color: #694e34; border: 1px solid #e2d7c5; border-radius: 10px; font: 9px/12px var(--mono); }
+  .cart-count[data-filled="true"] { background: var(--deep); border-color: var(--deep); color: white; }
+  .ink-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 43px; padding: 0 27px; border: 1px solid var(--deep); border-radius: 0; background: var(--deep); color: #fffaf1; transition: background .2s, border-color .2s; white-space: nowrap; }
+  .ink-button:hover { background: #4a2f1b; border-color: #4a2f1b; }
+  .sign-trigger { min-width: 103px; }
+  .stage { position: relative; isolation: isolate; overflow: clip; min-height: calc(100svh - var(--header)); background: radial-gradient(ellipse at 51% 48%, #fbf8f1 4%, #f9f5eb 78%, #f9f5ed 100%); text-align: center; }
+  .paper-grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .28; z-index: -2; pointer-events: none; }
+  .selvedge { position: absolute; top: 0; bottom: 0; width: var(--gutter); overflow: hidden; pointer-events: none; }
+  .selvedge::after { content: ""; position: absolute; inset: -44% 0; transform: scaleY(.55); background: repeating-linear-gradient(24deg, transparent 0 21px, #eae4d8 21px 22px, transparent 22px 23px); opacity: .86; }
+  .selvedge.left { left: 0; border-right: 1px solid var(--rule); }
+  .selvedge.right { right: 0; border-left: 1px solid var(--rule); }
+  .arch { position: absolute; width: min(80vw, 1120px); top: 22px; left: 50%; height: auto; transform: translate3d(calc(-50% + var(--ax, 0px)), var(--ay, 0px), 0); transition: transform .65s cubic-bezier(.19,1,.22,1); color: #dfd8ca; z-index: -1; pointer-events: none; }
+  .intro { position: relative; z-index: 1; padding: clamp(60px, calc(20.5vh - 96px), 115px) calc(var(--gutter) + 6px) 0; }
+  h1 { margin: 0; color: var(--ink); font: 700 clamp(42px, 5vw, 68px)/1.055 var(--serif); letter-spacing: -.046em; }
+  h1 span { display: block; }
+  h1 em { font-style: normal; color: var(--stone); }
+  .intro p { margin: 8px auto 0; max-width: 34em; color: var(--quiet); font-size: clamp(13px, 1.05vw, 15px); line-height: 1.34; }
+  .explore { margin-top: 15px; padding-inline: 21px; gap: 9px; outline: 1px solid #c6bbaa; outline-offset: 3px; }
+  .explore svg { transition: transform .2s; }
+  .explore:hover svg { transform: translateX(3px); }
+  .drawing { position: relative; margin: clamp(1px, calc(14.7vh - 132px), 18px) auto 0; }
+  .sheet { width: min(87vw, clamp(699px, calc(85vh + 89px), 970px)); margin: 0 auto; }
+  .art { display: block; width: 100%; height: auto; overflow: visible; }
+  .art [stroke] { stroke-linecap: round; stroke-linejoin: round; }
+  .art .form { stroke: var(--graphite, #4a453d); stroke-width: 1.6; stroke-opacity: .86; }
+  .art .concrete-face { stroke: var(--graphite, #726c5b); stroke-opacity: .59; }
+  .art .joinery { stroke: var(--joinery, #302f2c); stroke-width: 1.18; }
+  .art .fine { fill: none; stroke: var(--graphite, #544c3e); stroke-width: 1.05; }
+  .art .gleam { fill: none; stroke: var(--gleam, #f5efe1); stroke-width: 1.65; opacity: .68; }
+  .art .pencil { fill: none; stroke: var(--pencil, #685f50); }
+  .art .cast-ink { fill: #596662; opacity: .21; }
+  .draft { transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .65s cubic-bezier(.19,1,.22,1); }
+  .structure { transform: translate(var(--hx, 0px), var(--hy, 0px)); transition: transform .65s cubic-bezier(.19,1,.22,1); }
+  .foreground { transform: translate(var(--fx, 0px), var(--fy, 0px)); transition: transform .65s cubic-bezier(.19,1,.22,1); }
+  .drawing.is-ready .draft-line { stroke-dasharray: 1; animation: pencil-in 2.45s cubic-bezier(.18,.62,.24,1) both; animation-delay: var(--delay, 0ms); }
+  @keyframes pencil-in { from { stroke-dashoffset: 1; opacity: .08; } to { stroke-dashoffset: 0; } }
+  .rotor { transform-origin: center; transform-box: fill-box; animation: wind 11s linear infinite; }
+  @keyframes wind { to { transform: rotate(360deg); } }
+  .blue-paper, .measurements { display: none; }
+  .sheet[data-view="dimensions"] .measurements, .sheet[data-view="blue"] .blue-paper { display: inline; }
+  .sheet[data-view="blue"] { --graphite: #bedde5; --joinery: #a9c9d8; --gleam: #e3f5f4; --pencil: #96bacf; --clone-fill: #294f6c; --clone-shadow: transparent; }
+  .sheet[data-view="blue"] .form, .sheet[data-view="blue"] .joinery { fill: #224e70; stroke-width: 1.25; }
+  .sheet[data-view="blue"] .pane { fill: #336782; }
+  .sheet[data-view="blue"] :is(.wash, .weather, .cast-ink) { display: none; }
+  .sheet[data-view="blue"] .pigmented { filter: none; }
+  .sheet[data-view="blue"] .drawing-layers { clip-path: url(#print-clip); }
+  .views { display: flex; width: fit-content; max-width: calc(100% - 26px); margin: -31px auto 3px; align-items: center; height: 32px; gap: 10px; position: relative; color: #766d60; font: 10px/1.2 var(--mono); letter-spacing: .06em; }
+  .views .figure-id { color: #84796c; text-transform: uppercase; }
+  .views .ruler { display: flex; align-items: center; gap: 0; padding: 0 2px; border-bottom: 1px solid #d2c8b8; }
+  .views label { display: grid; position: relative; place-items: center; width: 27px; height: 30px; cursor: pointer; }
+  .views label::before { content: ""; height: 7px; width: 1px; margin-top: 8px; background: #998e7d; transition: transform .18s; transform-origin: bottom; }
+  .views label:has(input:checked)::before, .views label:hover::before { transform: scaleY(1.6); background: #885637; }
+  .views label:has(input:checked)::after { content: ""; position: absolute; bottom: 4px; width: 3px; height: 3px; background: #885637; transform: rotate(45deg); }
+  .views label:has(input:focus-visible) { outline: 2px solid #2f6ca3; outline-offset: -2px; }
+  #view-name { width: 20ch; text-align: start; white-space: nowrap; }
+  .mobile-dimensions { display: none; }
+
+  dialog { color: var(--ink); border-radius: 0; border: 1px solid #d6ccbb; background: var(--paper); padding: 0; }
+  dialog::backdrop { background: rgb(49 37 25 / .34); }
+  body:has(dialog[open]) { overflow: hidden; }
+  .drawer { width: min(100%, 488px); max-width: none; height: 100%; max-height: 100%; margin: 0 0 0 auto; border-block: 0; border-right: 0; overflow: hidden; box-shadow: -13px 0 60px #3021151c; }
+  .drawer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: slide-in .34s cubic-bezier(.22,.73,.19,1) both; }
+  .drawer[open]::backdrop, .sign-modal[open]::backdrop { animation: appear .25s both; }
+  @keyframes slide-in { from { transform: translateX(100%); } }
+  @keyframes appear { from { opacity: 0; } }
+  .drawer-head, .sign-body { position: relative; padding: 28px 30px 24px; background: radial-gradient(ellipse at 0 0, #fdf9f1, #f6f0e4); }
+  .drawer-head { border-bottom: 1px solid #e0d5c5; }
+  .panel-kicker { color: #8b6145; margin: 0 40px 10px 0; font: 10px/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+  dialog h2 { font: 400 clamp(30px, 5vw, 42px)/1.02 var(--serif); letter-spacing: -.045em; margin: 0; }
+  .close { position: absolute; top: 20px; right: 22px; width: 38px; height: 38px; border: 1px solid #e1d7c9; background: transparent; }
+  .close:hover { background: #ede3d4; }
+  .drawer-body { padding: 22px 30px 32px; overflow-y: auto; overscroll-behavior: contain; }
+  .drawer-body > p:first-child { margin-top: 0; }
+  .muted { color: #74695b; }
+  .filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 18px; }
+  .filter, .outline-button { border: 1px solid #d8cbbb; background: transparent; padding: 7px 10px; min-height: 34px; font-size: 13px; }
+  .filter:hover, .outline-button:hover { border-color: #9c7c5e; background: #f1e8da; }
+  .filter[aria-pressed="true"] { color: white; background: #554638; border-color: #554638; }
+  .plan-list { display: grid; gap: 13px; }
+  .plan-card { border: 1px solid #e0d5c5; padding: 12px; display: grid; grid-template-columns: minmax(98px, 38%) minmax(0, 1fr); gap: 14px; align-items: center; }
+  .mini-plan { display: block; width: 100%; height: auto; color: #3c627c; background: #e7edf0; border: 1px solid #d6e2e6; }
+  .plan-card small { color: #8b6145; font: 10px var(--mono); letter-spacing: .07em; }
+  .plan-card h3 { margin: 2px 0 4px; font: 400 23px/1.05 var(--serif); }
+  .plan-card p { margin: 3px 0 8px; font-size: 12px; }
+  .plan-card .area { font-weight: 600; }
+  .panel-tail { margin-top: 20px; }
+  .panel-tail .ink-button { padding-inline: 15px; }
+  .empty { padding: 24px 0; border-block: 1px dashed #d9cdbb; }
+  .empty p { margin-top: 0; }
+  .view-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 14px 12px; margin-bottom: 9px; }
+  .view-link b { display: block; font: 20px var(--serif); }
+  .view-link small { color: #756a5b; }
+  .resource { border-bottom: 1px solid #e0d5c5; padding: 12px 0; }
+  .resource summary { cursor: pointer; font: 21px var(--serif); }
+  .resource p { color: #645a4e; margin: 9px 0 3px; }
+  .sign-modal { width: min(430px, calc(100% - 30px)); max-width: none; max-height: calc(100% - 30px); box-shadow: 0 16px 65px #30211532; }
+  .sign-modal[open] { animation: sign-in .26s ease-out both; }
+  @keyframes sign-in { from { opacity: 0; transform: translateY(8px); } }
+  .sign-body { padding: 32px; }
+  .sign-body form { display: grid; gap: 9px; }
+  .sign-body label { font-size: 13px; }
+  .sign-body input { border: 1px solid #d0c1ab; background: #fffdf8; min-height: 43px; padding: 9px 10px; width: 100%; }
+  .sign-body .ink-button { margin-top: 8px; justify-self: start; }
+  .profile-email { overflow-wrap: anywhere; }
+  @media (max-width: 850px) {
+    :root { --header: 61px; }
+    .menu-toggle { display: inline-grid; justify-self: start; grid-column: 1; grid-row: 1; }
+    .top-nav { display: none; position: absolute; top: calc(var(--header) - 1px); left: var(--gutter); min-width: 174px; padding: 9px 18px; background: var(--paper); border: 1px solid var(--rule); box-shadow: 0 10px 35px #30211514; }
+    .top-nav[data-open="true"] { display: grid; gap: 1px; justify-items: start; }
+    .wordmark { grid-column: 2; grid-row: 1; }
+    .mast-actions { grid-column: 3; grid-row: 1; }
+    .arch { top: 30px; width: min(111vw, 760px); }
+    .intro { padding-top: clamp(61px, calc(16vh - 38px), 104px); }
+    h1 { font-size: clamp(42px, 8vw, 60px); }
+    .sheet { width: min(103vw, clamp(375px, 92vw, 750px)); }
+    .drawing { margin-top: 18px; }
+    .views { margin-top: -6px; margin-bottom: 16px; }
+  }
+  @media (max-width: 520px) {
+    :root { --gutter: clamp(10px, 4.1vw, 20px); }
+    .masthead { padding-inline: var(--gutter); }
+    .wordmark svg { width: 44px; }
+    .mast-actions { gap: 5px; }
+    .sign-trigger { min-width: 62px; padding-inline: 10px; min-height: 36px; font-size: 13px; }
+    .cart { width: 32px; height: 39px; }
+    .cart-count { top: 2px; right: -1px; }
+    .arch { top: 49px; width: 127vw; }
+    h1 { font-size: clamp(34px, 10.5vw, 51px); }
+    .intro p { max-width: 30ch; line-height: 1.43; margin-top: 12px; }
+    .intro p br { display: none; }
+    .explore { margin-top: 17px; }
+    .drawing { margin-top: clamp(26px, 6.4vh, 55px); }
+    .sheet { position: relative; left: 50%; margin-left: 0; width: 105vw; transform: translateX(-50%); }
+    .views label { width: 36px; height: 42px; }
+    .views { margin-top: 0; gap: 8px; height: 43px; }
+    .drawing:has(.sheet[data-view="dimensions"]) .mobile-dimensions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 auto 14px; width: min(calc(100% - 48px), 340px); border-block: 1px solid #ded4c3; text-align: left; }
+    .mobile-dimensions div { padding: 5px 9px; }
+    .mobile-dimensions dt { font: 10px/1.3 var(--mono); color: var(--quiet); }
+    .mobile-dimensions dd { margin: 1px 0 0; color: #644632; font: 13px/1.3 var(--mono); }
+    .drawer-head, .drawer-body { padding-inline: 20px; }
+    .close { right: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#home">Skip to the house sketch</a>
+<header class="masthead">
+  <button class="plain-icon menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="top-nav"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 7h18M3 12h14M3 17h18"/></svg></button>
+  <nav class="top-nav" id="top-nav" aria-label="Main navigation">
+    <a class="nav-link" href="#home" data-home>Home</a>
+    <button class="nav-link" type="button" data-open="plans" aria-haspopup="dialog">Plans</button>
+    <button class="nav-link" type="button" data-open="gallery" aria-haspopup="dialog">Gallery</button>
+    <button class="nav-link" type="button" data-open="resources" aria-haspopup="dialog">Resources</button>
+    <button class="nav-link" type="button" data-open="cart" aria-haspopup="dialog">Collection</button>
+  </nav>
+  <a class="wordmark" href="#home" data-home aria-label="HUT home">
+    <svg viewBox="0 0 56 33" fill="currentColor" aria-hidden="true"><path d="M1 2.9h23.2l-.3 4.2H1zM1.1 9.8h5.6v2H5.5v7.1h5.7v-7.1H9.8v-2h6.5v2H15v18.1h1.6v2.1H9.7v-2.1h1.5v-8.1H5.5v8.1h1.3v2.1H1v-2.1h.9V11.8h-.8zM18 3h5.1v18.6c0 4.3 1.15 6.4 3.35 6.4 2.15 0 3.7-2.15 3.7-6.5V3h5.2v4.2h-1.55v14.4c0 7.05-2.55 10.4-7.45 10.4-5.25 0-7.45-3.45-7.45-10.1V7.2H18zM36.8 3H56v5h-2.9V7h-4.6v22.6h1.7V32h-8v-2.4h1.7V7h-4.5v1h-2.6z"/></svg>
+  </a>
+  <div class="mast-actions">
+    <button class="plain-icon cart" id="cart" type="button" data-open="cart" aria-haspopup="dialog" aria-label="Blueprint list, 0 plans"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.7 3.3l2.9.7 2.75 10.13H19.6l2.15-6.9-15.2-1.95m1.99 8.85-2.15 2.1a1 1 0 0 0 .7 1.65h12.53"/><circle cx="7.7" cy="20.4" r=".85"/><circle cx="18.8" cy="20.4" r=".85"/></svg><output class="cart-count" aria-hidden="true">0</output></button>
+    <button class="ink-button sign-trigger" id="sign-trigger" type="button" aria-haspopup="dialog">Sign In</button>
+  </div>
+</header>
+<main class="stage" id="home" tabindex="-1">
+  <svg class="paper-grain" aria-hidden="true"><defs><filter id="paper-grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="107"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .21  .38 0 0 0 -.14"/></filter></defs><rect width="100%" height="100%" filter="url(#paper-grain)"/></svg>
+  <i class="selvedge left" aria-hidden="true"></i><i class="selvedge right" aria-hidden="true"></i>
+  <svg class="arch" viewBox="0 24 1120 822" aria-hidden="true">
+    <defs><linearGradient id="arch-wane" x1="0" y1="0" x2="0" y2="1"><stop offset=".04" stop-color="white" stop-opacity=".68"/><stop offset=".68" stop-color="white" stop-opacity=".72"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><mask id="arch-wane-mask" maskUnits="userSpaceOnUse" x="0" y="24" width="1120" height="822"><rect y="24" width="1120" height="822" fill="url(#arch-wane)"/></mask></defs>
+    <g fill="none" stroke="currentColor" mask="url(#arch-wane-mask)"><path d="M75 810 A542 542 0 1 1 1045 810 M96 799 A518 518 0 1 1 1024 799"/><path id="arch-ticks" stroke-width="1.15"/></g>
+  </svg>
+  <section class="intro" aria-labelledby="hero-title">
+    <h1 id="hero-title"><span><em>From</em> Blueprint</span><span><em>to</em> Dream Home</span></h1>
+    <p>Thoughtfully Designed House Plans That Make Building<br> Your Dream Home Simple And Stress-Free</p>
+    <button class="ink-button explore" type="button" data-open="plans" aria-haspopup="dialog">Explore Our Plans <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h10.2M7.9 2.9 13 8l-5.1 5.1"/></svg></button>
+  </section>
+  <figure class="drawing">
+    <div class="sheet" data-view="perspective">
+      <svg class="art" viewBox="235 450 970 552" role="img" aria-labelledby="house-title house-desc">
+        <title id="house-title">The Cantilever, architectural perspective</title>
+        <desc id="house-desc">A hand-drafted two-storey modernist house in cobalt and burnt orange, wrapped in a sweeping concrete cantilever, with a turning roof vane.</desc>
+        <defs>
+          <linearGradient id="shell-cream" x1=".12" y1="0" x2=".77" y2="1"><stop stop-color="#f8f6ee"/><stop offset=".35" stop-color="#fcf9ee"/><stop offset=".71" stop-color="#ebe8dc"/><stop offset=".89" stop-color="#ebeae0"/><stop offset="1" stop-color="#c7ceca"/></linearGradient>
+          <linearGradient id="shell-lip" x1=".52" y1="0" x2=".48" y2="1"><stop stop-color="#dad7c8"/><stop offset=".28" stop-color="#a8afaa"/><stop offset=".54" stop-color="#e4ddc8"/><stop offset="1" stop-color="#879f9c"/></linearGradient>
+          <linearGradient id="roof-edge" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d8d1bd"/><stop offset=".48" stop-color="#f3eddd"/><stop offset="1" stop-color="#877f69"/></linearGradient>
+          <linearGradient id="roof-blue" x1=".16" y1="0" x2=".61" y2="1"><stop stop-color="#90b5c6"/><stop offset=".18" stop-color="#608caa"/><stop offset=".47" stop-color="#2f6ca3"/><stop offset=".64" stop-color="#245578"/><stop offset="1" stop-color="#183d61"/></linearGradient>
+          <linearGradient id="blue-side" x1="0" y1=".82" x2="1" y2=".18"><stop stop-color="#4a8bb2"/><stop offset=".34" stop-color="#316c9b"/><stop offset=".68" stop-color="#235080"/><stop offset="1" stop-color="#163550"/></linearGradient>
+          <linearGradient id="blue-front" x1=".73" y1=".05" x2=".42" y2="1"><stop stop-color="#1b3f65"/><stop offset=".36" stop-color="#2f6ca3"/><stop offset=".73" stop-color="#498bc4"/><stop offset="1" stop-color="#81a9bd"/></linearGradient>
+          <linearGradient id="blue-foot" x1=".89" y1="0" x2=".4" y2="1"><stop stop-color="#91b1b8"/><stop offset=".46" stop-color="#5c8dac"/><stop offset="1" stop-color="#749cb9"/></linearGradient>
+          <linearGradient id="pane-ocean" x1=".3" y1="0" x2=".79" y2="1"><stop stop-color="#506e74"/><stop offset=".28" stop-color="#799498"/><stop offset=".59" stop-color="#9eb4ac"/><stop offset="1" stop-color="#41646e"/></linearGradient>
+          <linearGradient id="pane-dark" x1="0" y1=".1" x2=".85" y2="1"><stop stop-color="#263b3c"/><stop offset=".5" stop-color="#446b77"/><stop offset=".67" stop-color="#557a8a"/><stop offset="1" stop-color="#9caea5"/></linearGradient>
+          <linearGradient id="pane-sky" x1=".4" y1=".03" x2=".62" y2="1"><stop stop-color="#40555c"/><stop offset=".28" stop-color="#6e929e"/><stop offset=".53" stop-color="#5190b0"/><stop offset=".9" stop-color="#a2b9bd"/></linearGradient>
+          <linearGradient id="burnt-orange" x1=".3" y1=".02" x2=".58" y2="1"><stop stop-color="#ecc184"/><stop offset=".24" stop-color="#d9803e"/><stop offset=".46" stop-color="#b65d2c"/><stop offset=".65" stop-color="#d96c2c"/><stop offset="1" stop-color="#8b4726"/></linearGradient>
+          <linearGradient id="orange-shadow" x1="0" x2="1" y1=".2" y2=".8"><stop stop-color="#773a22"/><stop offset=".48" stop-color="#b14e22"/><stop offset="1" stop-color="#d98745"/></linearGradient>
+          <linearGradient id="cream-wall" x1=".21" y1=".04" x2=".69" y2="1"><stop stop-color="#a7bab9"/><stop offset=".3" stop-color="#d4d8cb"/><stop offset=".56" stop-color="#eee6d8"/><stop offset="1" stop-color="#c0c9bf"/></linearGradient>
+          <linearGradient id="balcony-deck" x1=".15" y1="0" x2=".66" y2="1"><stop stop-color="#3e4744"/><stop offset=".43" stop-color="#b9b5a4"/><stop offset=".56" stop-color="#7c8177"/><stop offset="1" stop-color="#3c4a4a"/></linearGradient>
+          <radialGradient id="earth-wash"><stop stop-color="#a2a8a2" stop-opacity=".29"/><stop offset=".48" stop-color="#aab1a7" stop-opacity=".27"/><stop offset="1" stop-color="#c3bdb0" stop-opacity="0"/></radialGradient>
+          <radialGradient id="cool-shadow"><stop stop-color="#556971" stop-opacity=".45"/><stop offset=".59" stop-color="#73858c" stop-opacity=".25"/><stop offset="1" stop-color="#81979e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="draft-fade"><stop offset=".43" stop-color="white"/><stop offset=".8" stop-color="white" stop-opacity=".78"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+          <radialGradient id="blue-bloom"><stop stop-color="#163c74" stop-opacity=".48"/><stop offset=".55" stop-color="#2f6196" stop-opacity=".29"/><stop offset=".8" stop-color="#346ea7" stop-opacity=".22"/><stop offset="1" stop-color="#4c91ac" stop-opacity="0"/></radialGradient>
+          <radialGradient id="chalk-bloom"><stop stop-color="#fff9e4" stop-opacity=".56"/><stop offset=".69" stop-color="#ffefd7" stop-opacity=".18"/><stop offset="1" stop-color="#fff9e4" stop-opacity="0"/></radialGradient>
+          <filter id="hand-edge" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".07 .11" numOctaves="2" seed="31" result="hand"/><feDisplacementMap in="SourceGraphic" in2="hand" scale="1.85" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <filter id="wet-pigment" x="-11%" y="-11%" width="122%" height="122%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".049 .074" numOctaves="3" seed="14" result="flow"/>
+            <feDisplacementMap in="SourceGraphic" in2="flow" scale="1.75" xChannelSelector="R" yChannelSelector="G" result="edges"/>
+            <feColorMatrix in="flow" values="0 0 0 0 .32  0 0 0 0 .35  0 0 0 0 .37  .22 0 0 0 -.055" result="darkGrain"/>
+            <feComposite in="darkGrain" in2="edges" operator="in" result="grains"/>
+            <feBlend in="grains" in2="edges" mode="multiply"/>
+          </filter>
+          <filter id="soft-wash" x="-18%" y="-90%" width="136%" height="280%"><feGaussianBlur stdDeviation="9 3"/></filter>
+          <pattern id="print-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 .1H.1V20" fill="none" stroke="#93c1d3" stroke-opacity=".28" stroke-width=".65"/></pattern>
+          <linearGradient id="print-base" x2="0" y2="1"><stop stop-color="#133c61"/><stop offset="1" stop-color="#1d4d71"/></linearGradient>
+          <clipPath id="print-clip"><rect x="269" y="457" width="902" height="514" rx="2"/></clipPath>
+          <mask id="draft-mask" maskUnits="userSpaceOnUse" x="232" y="441" width="975" height="595"><ellipse cx="720" cy="730" rx="510" ry="330" fill="url(#draft-fade)"/></mask>
+          <mask id="ground-mask" maskUnits="userSpaceOnUse" x="235" y="850" width="974" height="160"><ellipse cx="697" cy="951" rx="520" ry="83" fill="url(#draft-fade)"/></mask>
+          <path id="main-shell" d="M497 477q30-15 48-11c30-1 55 5 86 15 32 9 58 20 87 30 67 21 128 44 201 65 28 9 61 20 78 26q6 3 6 11l-1 10c-24-4-54-11-84-19l-173-44c-18-5-35 8-31 30 5 32 17 71 29 110 7 24 16 41 43 48 54 9 131 15 206 31l1 31c-93-3-184-10-268-12-59-2-93-2-106-30-7-13-14-30-18-46-16-52-29-104-45-157-7-25-14-46-23-62-8-13-20-16-34-7z"/>
+          <path id="lower-body" d="M543 789q40-6 83 1l175 13 103 11 82 3-2 34-2 58-18 15-118-9-65 15-113 9-128-8z"/>
+          <clipPath id="shell-clip"><use href="#main-shell"/></clipPath>
+          <clipPath id="body-clip"><use href="#lower-body"/></clipPath>
+          <clipPath id="ceiling-clip"><path d="M348 585q-1-15 24-33l140-74q19-11 34 15l44 128 88-57 40-15 276 69-87 34-29 25-108-19-50-28-74 30-19 118-201 10-57-156q-22-23-21-47z"/></clipPath>
+          <g id="bar-stool" style="stroke:var(--joinery,#48493e);stroke-width:1.05">
+            <path class="cast-ink" d="M-11 24q10-6 21-1l13 9q-9 6-21 0z" style="fill:var(--clone-shadow,#596662);opacity:.22;stroke:none"/>
+            <path d="M-2-1 0 3 0 19l2.7 3.5-1 3-7 .3-2-2.3 4.4-4.3L-4 2z" style="fill:var(--clone-fill,#adad99)"/>
+            <path fill="none" d="M1.7 15q6-.8 6 2.5-1 2.5-6 3m-3-5-6 .5q-2.8 2.4 4 3.6" stroke-opacity=".64"/>
+            <path style="fill:var(--clone-fill,#836c4e)" d="M-10-4q5-4 17-2l3 2.7-2 4.2-13 1q-5-1.4-5-5.9z"/><path d="M-8-3q7-2 15-1" fill="none" style="stroke:var(--gleam,#efe6ce)" opacity=".75"/>
+          </g>
+          <g id="porthole" style="stroke:var(--joinery,#453d31);stroke-width:1">
+            <ellipse rx="5.6" ry="8.3" transform="rotate(-12)" style="fill:var(--clone-fill,#9a592c)"/>
+            <ellipse cx=".5" cy=".2" rx="3.75" ry="6.2" transform="rotate(-12)" style="fill:var(--clone-fill,url(#pane-ocean))"/>
+            <path d="M-2-5q-1.6 3.6 .4 7.7" fill="none" style="stroke:var(--gleam,#efe6ce)" opacity=".72" stroke-width=".83"/>
+          </g>
+        </defs>
+        <g class="blue-paper" aria-hidden="true">
+          <rect x="269" y="457" width="902" height="514" rx="2" fill="url(#print-base)"/>
+          <rect x="269" y="457" width="902" height="514" fill="url(#print-grid)"/>
+          <path d="M287 475h866v478H287zM293 481h854v466H293z" fill="none" stroke="#a3c6d8" stroke-width=".8" stroke-opacity=".6"/>
+          <path d="M287 494v-19h19m828 0h19v19m0 440v19h-19m-828 0h-19v-19" fill="none" stroke="#d2e8ed"/>
+          <text x="308" y="501" fill="#bcdae6" font-family="monospace" font-size="12" letter-spacing="2">HUT / STUDY P–01</text>
+          <text x="1132" y="936" text-anchor="end" fill="#bcdae6" font-family="monospace" font-size="11" letter-spacing="1.8">PERSPECTIVE · A–03</text>
+        </g>
+        <g class="drawing-layers">
+        <g class="draft" mask="url(#draft-mask)">
+          <g class="wash">
+            <ellipse cx="702" cy="933" rx="476" ry="78" fill="url(#earth-wash)"/>
+            <ellipse cx="1046" cy="924" rx="102" ry="32" transform="rotate(1 1046 924)" fill="url(#earth-wash)"/>
+            <ellipse cx="515" cy="936" rx="220" ry="30" transform="rotate(9 515 936)" fill="url(#cool-shadow)"/>
+            <ellipse cx="809" cy="969" rx="307" ry="51" transform="rotate(-7 809 969)" fill="url(#cool-shadow)"/>
+          </g>
+          <g class="pencil" filter="url(#hand-edge)" stroke-width="1.22" stroke-opacity=".39">
+            <path class="draft-line" pathLength="1" d="M248 517q57 16 128 39l246 72 419 10m-777-26q36-18 103-38l213-81m-242-15q3 65 1 128l-3 182 3 160m8-475-1 113 5 63-3 175 4 112"/>
+            <path class="draft-line" pathLength="1" style="--delay:170ms" d="m325 506 9-1 2 64-5 38 2 100m-13-208 1 7 16 1m10 38 37-9 12 2m-68 81 8-1 1 6 38 2m-11-77 25 1 5-23m90-36l-1 35m-8-27 15-4m-155 244 47 1 51 14m-96 46 12 2h48"/>
+            <path class="draft-line" pathLength="1" style="--delay:250ms" d="M466 458q22-4 52 2l222 57 137 48 112 36q36 10 66 37M434 505l20-6 19-2m386-26 19-3-1 11-13 4-1-12m9 11 1 84m-5-72 2 68m247-111-4 139 1 159-3 180m12-470-5 198 2 137-1 163"/>
+            <path class="draft-line" pathLength="1" style="--delay:110ms" d="M1030 598q-2 97 0 164l-2 60m-4-226 6 1m-3 44-21 1m-42 128 81 18 34 4m-91 18 64 7 25 2m-66-62 32 5m-32 22 2 100-1 46m-9-190 130 27m-104-30-1 21 15 1m-18 30 15 1m-56 52 36 1m-21 46 82-2m-67 27 8-13m-57 9 94-25"/>
+            <path class="draft-line" pathLength="1" style="--delay:320ms" d="M271 778q66 53 118 73l77 27m-76-109v124m-8-71 10 1 1 25m-13 6 14 1m-56 22 14 6m-19 34 17 2 17-2m11-33-64-5m-7 45 32 1m-30 5L742 1004m-381-88 374 84 403-67m-825 16 157-20m259 75 414-58m-101-8 57-13 76-16"/>
+          </g>
+          <g class="pencil" stroke-width="1.77" stroke-opacity=".54">
+            <path class="draft-line" pathLength="1" style="--delay:160ms" d="m311 593 3 1 1-4m33-17 4 2m18 63 8 2m4 58 5-2m-52-96-1 7-5-1m56 197 3-1 1 9m-14 1 13 1m-46 73 10 1m-8 15 6-2m110-103 5 1m-2 45 12 1m-8 15-7 .5m467-166 9 1-1-7m88-8 12 1 1-7m8 69 3 1m-28 53h5v-7m-9 12 15 1m-36 60 4 1m70-3 4-1v13m19-14 2-2 2 2-.5 7m-89-2 4-1m-373-398 3 3m-9 239 3 2m-242 84 4 2m693-183 4-1"/>
+          </g>
+          <path class="pencil" d="M283 599l76-27 167-71m-167 115 10 173m-38 18-4 111m124-90-1 104m90-166-1 179m136-187-3 190m179-167 1 150m121-229-2 212m87 15 105-18m-755-5 226 64m-79-39 250 60m-138-10 4 22" stroke-width=".82" stroke-opacity=".43"/>
+          <g id="draft-scatter" class="pencil" stroke-width=".84" aria-hidden="true"></g>
+        </g>
+        <g class="structure">
+          <!-- First storey: raised slab, cobalt masonry, glazed bays and awnings. -->
+          <g class="pigmented" filter="url(#wet-pigment)">
+            <path class="wash" fill="#526267" filter="url(#soft-wash)" opacity=".24" d="M327 929q58-12 107-6l260 17 189-12 198 1-14 19-246 18-138 12-183-17z"/>
+            <path class="form" fill="url(#blue-foot)" d="M334 927l169-44 164 1 157 14 183 1 68 20-.2 22-106 16-109-4-148 10-151 1-173-25z"/>
+            <path class="form" fill="#a9b7b5" d="M334 927l169-44 164 1 157 14 183 1 68 20-111 13-96-7-140 11-163 13-160-12z"/>
+            <path class="form" fill="#869ba0" d="M969 932l106-13-.2 22-105.8 16z"/>
+            <path class="form" fill="#919f99" d="M373 911l52-14 170-5 103 17-23 22-122 12-135-5z"/>
+            <path class="form" fill="url(#blue-side)" d="M449 813l94-25 39 14-6 113-31 16-97-23z"/>
+            <use class="form" href="#lower-body" fill="url(#blue-front)"/>
+            <g class="wash" clip-path="url(#body-clip)">
+              <ellipse cx="614" cy="838" rx="85" ry="76" fill="url(#blue-bloom)"/>
+              <ellipse cx="896" cy="823" rx="151" ry="40" fill="url(#blue-bloom)"/>
+              <path d="M577 809q28-9 76-3l128 12q-96-5-119 13-15 11-24 28t-61 37z" fill="#1e4874" opacity=".51"/>
+              <path d="M635 933q-11-52 2-76 17-29 36-31 9 21-4 62l104 5-6 50z" fill="#75a5bc" opacity=".33"/>
+              <path d="M549 811q27 18 68 7v99l-21 8h-44z" fill="#183c56" opacity=".39"/>
+              <path d="M659 906q53-15 151-4 28-24 48-14l54 39-177 23-68-3z" fill="#9eb5b1" opacity=".24"/>
+              <g id="body-specks"/>
+            </g>
+            <path class="fine" d="M545 804l1 120m57-118-.7 114m58-111-1 98m183-86-5 93m-293-8 15 7m136 14 19 1m140-19 76 10m63-2 85-2m-74 28 10-1m-84 10-14-4m-180 6 33-3" stroke-opacity=".46"/>
+            <path class="form pane" fill="url(#pane-sky)" d="M473 833l96-15 32 9-1 67-49 4-76-10z"/>
+            <path class="joinery pane" fill="url(#pane-ocean)" d="m554 841 18-13 25 5-2 62-42 1z"/>
+            <path class="joinery pane" fill="url(#pane-dark)" d="M474 833l44-8 37 .3-1 57-80 4z"/>
+            <path class="wash" fill="#c4c9ad" opacity=".43" d="m495 837 16-2-19 40-12 3zm29-4 23-1-23 36-13 1zm45 3 6-4-2 56-8 1z"/>
+            <path class="joinery" fill="#849b97" d="m481 867 57-6 15 2-3 5-67 6zm93-35 3-1-1 63-3 .2z"/>
+            <path class="fine" d="M485 834l-.7 53m12-54-.3 53m19-55-.5 56m13-58-.7 60m19-58 1 62m40-57 1 54m-115-14 77-7m-75 13 75-7m-34-37 13 1m-5-3 2 12"/>
+            <path class="gleam" d="m484 837 64-9m4 12 21-9m-4 14-1 37m-87-2 57-3m44-35 12 2"/>
+
+            <path class="form" fill="#253b3e" d="M694 834q-9 1-11 10l-1 43q0 9 10 10l94-2q13-1 14-11v-39q-1-11-13-11z"/>
+            <path class="joinery pane" fill="url(#pane-sky)" d="M695 840q-7 .2-7.7 7.4l-1 36.6q1 7 8 7l91-2q7 0 8-8v-34q0-6-7-7.3z"/>
+            <path class="wash" d="M691 844l98-1v10l-98 3zm0 26 102-3-.5 6-101 4z" fill="#b5b8a3" opacity=".42"/>
+            <path class="joinery" fill="#3e5152" d="M687 854l106-1v4.5l-106 2zm.5 18 105-2.5v3.2l-105 3zm62-33 3-.1.6 50.5-3.1.5zm11 .1 3.6.4v48.5l-3.2.3zm17 .4h2.8l.3 48.3-3 .4z"/>
+            <path class="gleam" d="M694 842q-5 1-5 8m2 36 95-2m-35-41 .8 40m28-41 .2 40"/>
+            <path class="fine" d="M697 863l94-1m-85 15 .3 11m8-12v13m11-14 .3 13m14-12-.2 13" stroke-opacity=".65"/>
+            <path class="form" fill="url(#cream-wall)" d="m678 890 121-3 4 3-2 4-120 5-5-4z"/>
+            <path class="form" fill="url(#cream-wall)" d="M698 901l99-3 14 3-4 5-109 3-5-4z"/>
+            <path class="joinery" d="m700 908 2 6 7 .1 5-6m76-2 2 6 7 .1 6-7" fill="#5e6c6a"/>
+            <path class="gleam" d="m702 903 99-3m-118-7 109-4"/>
+
+            <path class="form" fill="#243634" d="m804 829 39 .5 4 88-45 6z"/>
+            <path class="joinery pane" fill="url(#pane-dark)" d="m810 835 29-1 2 78-32 5z"/>
+            <path class="joinery" fill="#5a787b" d="M820 835h4l-.4 80-4 .2z"/><path class="fine" d="m815 871 .4 11m16-11-.1 10"/>
+            <path class="gleam" d="M813 840l24-2 1.2 69m-26-67-.7 71"/>
+            <path class="form pane" fill="url(#pane-ocean)" d="M848 827l94-1 38 5-2 61-35 22-93-10z"/>
+            <path class="form pane" fill="url(#pane-dark)" d="M847 826l38 2-1 77-36-.3z"/>
+            <path class="wash" fill="#c1d0c2" opacity=".56" d="m890 838 23-2-3 48-18 3zm32-3 19 1-5 46-18 7zm26 2 26 2-8 47-22 5z"/>
+            <path class="joinery" fill="#596b68" d="M854 829l4 .1v68l-4-2zm13 .4 4 .4v71l-4 .2zm15-.3 4-.13.6 75-5 .5zm23-.2 4 .1-.4 75-4-.5zm21 .6h4l-.4 67-4 1zm17 .7 4 .2-.8 68-4-.1zm21 1.1 3.1 .4-.3 56-3 .6z"/>
+            <path class="fine" d="m851 844 125 .6m-129 43 45 4 88-6m-126-31 5 4m10 8 7 3m15 9 15 2m52 5 11 .3"/>
+            <path class="gleam" d="m894 838-.5 51m23-51-.2 49m15-50-1 48m16-46-.7 43m23-41-.8 40m-114-44 16 .2"/>
+            <path class="form" fill="url(#cream-wall)" d="M876 897l8-9 56 5 40-7-.5 34-32 9-71-8z"/>
+            <path class="fine" d="m887 892 1 29m54-26-1 33m7-33 30-4m-19 10 21-3m-12 17 10-2m-74-16 .2 26m21-24 .2 27" stroke-opacity=".75"/>
+            <path class="form" fill="#697673" d="m848 891 22-16 10 7-2.5 37-20 6-10-5z"/>
+            <path class="joinery" fill="url(#cream-wall)" d="M850 895l10 .1 7-6-3 30-12 3-3-4z"/>
+            <path class="form" fill="url(#burnt-orange)" d="m846 890 19-14 13 3-18 15z"/>
+            <path class="joinery" fill="url(#cream-wall)" d="m842 863 25-3 19 2v7l-22 3-22-3z"/>
+
+            <path class="form" fill="#434742" d="M408 795l126-20 91 5 24 12-20 12-101-6-119 7z"/>
+            <path class="form" fill="url(#roof-edge)" d="M408 792l126-16 80 4 38 9-30 6-92-3-121 9z"/>
+            <path class="wash" fill="#c5924b" opacity=".61" d="M411 794l112-15 16 2-35 7-92 12z"/>
+            <path class="fine" d="m414 793 116-13 74 2m-179 18 103-9 46 1m-34 3 85 1 9-3"/>
+            <path class="form" fill="url(#balcony-deck)" d="M437 827l67-13 55 6-14 10-85 7z"/>
+            <path class="form" fill="url(#burnt-orange)" d="m437 824 69-9 54 6-10 10-87 6-20-3z"/>
+            <path class="fine" d="m446 828 75-8 32 3m-82 10 48-4 27-1m-40-15-.5-15m45 20-2-17"/>
+            <path class="form" fill="url(#balcony-deck)" d="M674 817l83-3 79 4 35-6 143 5-.3 13-132-3-38 7-159-7z"/>
+            <path class="form" fill="url(#burnt-orange)" d="M677 813l34-3 126 5 43-5 133 6-.4 12-134-4-39 6-153-5z"/>
+            <path class="joinery" fill="url(#orange-shadow)" d="M678 813l13-.5 1 11-7 .4zM826 815l13 .1 1 14-13-1.2zm166 .1 20 .7-.2 11-18 .1z"/>
+            <path class="fine" d="m693 819 135 3m13 2 40-8 121 6m-277-9 1 11m73-7-.2 8m94-13 .6 12m58-9 .3 10m20-8 .4 8m-89-16 .2-11m-138 12 .3-13m268 19-1-20"/>
+            <path class="gleam" d="m697 815 122 4m26-.2 36-5 108 5m-545 8 75-9 30 4"/>
+          </g>
+          <!-- Upper storey: roof soffit, projecting corner bay and recessed terrace. -->
+          <g class="pigmented" filter="url(#wet-pigment)">
+            <path class="form" fill="url(#shell-lip)" d="M350 586c-1-15 8-26 27-38l123-70q20-12 39-11l22 10-15 12-25 1-143 80c-13 10-16 20-12 36l67 181-10 6-12-20-56-145q-8-22-5-42z"/>
+            <path class="form" fill="url(#roof-blue)" d="M358 587q1-15 23-31l131-74q20-10 33 14l43 115q22 49 64 170l-117-1-106 10-63-164q-9-23-8-39z"/>
+            <path class="form" fill="url(#roof-blue)" d="M664 548l52 1 282 65-2 11-93 28-21 27-136-23q-16-19-33-27l-45-8z"/>
+            <g class="wash" clip-path="url(#ceiling-clip)">
+              <path fill="#102f52" opacity=".40" d="M360 606l89-9 75-46 66 26 47 154 37 50-132 3-89-18 8-73zM687 561l54 8 36 46 71 10 73 11-15 30-170-4-46-38z"/>
+              <path fill="#679cbc" opacity=".51" d="M365 579l113-56 45-15 26 19-57 42-123 22zm383-2 70 16-20 19-43 9-27-20zM842 600l118 20-51 15-82-7z"/>
+              <path fill="#152f4c" opacity=".38" d="M393 609l84 23-4 119-38 43-51-131zm136-32 34-15 36 75-56 99-16-34zM799 608l54 7-79 32-35-10z"/>
+              <ellipse cx="478" cy="569" rx="125" ry="58" fill="url(#blue-bloom)"/>
+              <ellipse cx="767" cy="620" rx="119" ry="52" fill="url(#blue-bloom)"/>
+              <ellipse cx="452" cy="667" rx="51" ry="110" transform="rotate(-19 452 667)" fill="url(#chalk-bloom)" opacity=".38"/>
+              <g id="roof-specks"/>
+            </g>
+            <path class="fine" d="m366 600 87-5 26-14 60-25m-174 45 80 27 37 3 64-19m-63-94v64l2 49m-101-61 91 12 15 .4 54 15m-162 61 60-13 53-31m-95 98 45-15 19-18m78-63 28 61 15 93"/>
+            <path class="fine" d="m708 591 73 33 43-26m-105 18 88 26 24-1 28-27m38 9-10 30-110-4m-59-28 155 43m-43-65-.5 55m69-42-.3 48m-145-60 28 9m73 30 34 1m43-13 26 2"/>
+            <path class="gleam" d="m364 585 11-13 139-81m-134 121 39 12m-15 64 18 43m317-157 77 18m89 50 76-24"/>
+            <path class="form" fill="url(#blue-side)" d="M454 662l81-95 44-4 39 153 25 62-105 2-35-4-48-30z"/>
+            <path class="wash" fill="#152b43" opacity=".38" d="M504 635l45-63 24-7 35 141-1 75-54-7z"/>
+            <path class="fine" d="M539 640l-.6 139m-25-45 56 4m-17 16 7 26m32-79 8 11m-99-29 2 16"/>
+
+            <path class="form" fill="url(#balcony-deck)" d="M419 638l97-42 38-2 23 14-2 9-30-10-24 1-98 40z"/>
+            <path class="joinery" fill="#384440" d="M431 644l91-38 25-3 29 9-1 9-29-8-24 4-90 33z"/>
+            <path class="form pane" fill="url(#pane-dark)" d="M440 645l86-31 1 94-89 21z"/>
+            <path class="form pane" fill="url(#pane-ocean)" d="M526 614l19-4 29 8 3 96-50-6z"/>
+            <path class="wash" fill="#cad3b7" opacity=".44" d="m458 645 15-7-1 57-24 17zm27-10 16-5-2 52-18 11zm48-17 9-3-1 83-8 7zm15-3 13 3 2 84-13-5z"/>
+            <path class="joinery" fill="#677d79" d="M443 642l4-.8-.7 76-3.7 2zm15-6 4-1.5-.6 77-3.4.6zm16-5 4-2-1 77-3.1 1zm22-8 3.1-1.3-.7 79-3.5.7zm21-8 6-1-1 91-5 2zm12-1 4-.4-.4 91-3.5-.6zm16-4 4 .6.3 94-4-.6zm17 4 3.5 1.1 1.3 94-3.7-.2z"/>
+            <path class="fine" d="m445 653 79-29 23-3 26 7m-130 38 81-28 22-2 29 6m-95 4 17-6m-13 3-.4 58m10-59-.7 60m-42-28 2 9m43-5 3-1m58-51-.4 57m14-49 2 28"/>
+            <path class="gleam" d="M422 637l96-41 30-1 25 12m-124 40 72-26m-38 29 11-4-.2 47m41-75-.4 82m15-81 .6 79m12-78 1.5 80"/>
+            <path class="form" fill="url(#balcony-deck)" d="m424 737 104-21 49 6-.5 11-50 8-75 19-27-13z"/>
+            <path class="form" fill="url(#burnt-orange)" d="M424 730l103-22 50 7 .2 10-48-4-104 25z"/>
+            <path class="fine" d="m428 741 101-25 44 5m-141 27 98-23 39 4m-113 19 7 3m8-6 8 4m4-8 9 4m5-8 10 4m11-9 9 7m27-10 5 4"/>
+            <path class="gleam" d="m427 735 102-23 44 5m-144 27 102-22 42 3"/>
+            <path class="fine" stroke-width="2" d="M427 703q51-15 101-28l48 8m-150 28q49-15 102-27l49 8m-151 27 102-27 49 7m-149 26 100-25 50 7m-149-4 .8 25m21-32 .3 24m29-32 .4 24m21-30 .2 25m26-30 .2 23m24-20 .2 23m25-18-.3 21"/>
+            <path class="gleam" d="M429 703l99-26 47 7m-148 28 101-26 48 7m-149 27 101-26 48 7"/>
+
+            <path class="form" fill="#2b506b" d="M696 625q92 20 150 38l-4 44-97 15-34-41z"/>
+            <path class="form pane" fill="url(#pane-ocean)" d="M713 642l124 21-.4 49-94 6z"/>
+            <path class="wash" fill="#d1d7b8" opacity=".47" d="m734 650 92 15-7 28-78-6z"/>
+            <path class="joinery" fill="#526563" d="m725 645 4 .7 13 63-4 .4zm31 6 4 .8 1 60-4-.5zm53 10 4 1.2-.4 51-4 .2zm19 3 3.2 .5-.3 49-3.7-.6z"/>
+            <path class="fine" d="m719 649 119 22m-101 27 69 9m-28-52v6m-8-7-.1 10m57 .2.1 12"/>
+            <path class="gleam" d="m762 659 44 8m10 2 13 2m-66-9 .6 35m52-22 .3 26"/>
+            <path class="form" fill="url(#balcony-deck)" d="m809 694 26-8 43 9-.2 5-42 5-28-3z"/>
+            <path class="gleam" d="m833 689 41 7-38 5"/>
+            <path class="form" fill="url(#balcony-deck)" d="m739 719 45-12 116 24-.3 24-22 14-110-17-21-14z"/>
+            <path class="joinery" fill="url(#orange-shadow)" d="m735 703 24-10 27 3 115 19-.5 24-21 4-116-15-19 5z"/>
+            <path class="form" fill="url(#burnt-orange)" d="m754 698 21-4 124 20-.3 28-32-5-107-11z"/>
+            <path class="gleam" d="m757 699 20-4 119 20m-157-10 14-6"/>
+            <path class="fine" d="m751 701 5 25m-13-23 7 25m14-27 1.1 24m-2 4 134 15m-144-10 139 18m-133-12 127 18m-121-13 118 18m-2-25-.3 22m-41-25-1 18"/>
+            <g id="rail-apertures">
+              <use href="#porthole" x="781" y="713"/><use href="#porthole" x="798" y="715"/><use href="#porthole" x="815" y="718"/><use href="#porthole" x="839" y="721"/><use href="#porthole" x="860" y="724"/><use href="#porthole" x="882" y="727"/>
+            </g>
+            <path class="fine" d="M893 736q52 6 96 16l-.3 27m-95-36 95 16m-96-9 96 16m-94-9 94 19m-63-35-.2 25m29-21-.2 26m22-21-.1 26"/>
+            <path class="gleam" d="m895 736 92 17m-92-10 92 16m-91-9 90 17"/>
+
+            <path class="form" fill="url(#orange-shadow)" d="m784 643 17-6 99 23 16 7-17 4-94-19z"/>
+            <path class="form" fill="url(#burnt-orange)" d="m791 642 15-2 93 21 12 5-12 1-98-20zm29 27 31-6 12 2-9 6-32 7z"/>
+            <path class="fine" d="m831 590-1 56m67-38 .7 52m-69-13v3m68 10 2 5m-92-25 2 9m39 0 .6 9m34 1-.2 7"/>
+            <path class="gleam" d="M832 594l-.4 48m66-31 .5 47m-94-15 91 21"/>
+
+            <!-- Monolithic concrete skin, folded lip and weathered pencilwork. -->
+            <path class="form" fill="url(#shell-lip)" d="M500 477q26-10 40 10c14 17 20 37 28 62l52 178q13 47 52 58l66 7 253 8 1 12-267-10c-66-3-94-2-109-30q-11-22-17-42l-52-180q-12-42-22-50-9-13-21-7l-127 72q-21 16-15 37l63 177-7 5-66-174q-7-18-2-31 6-17 22-27z"/>
+            <use class="form concrete-face" href="#main-shell" fill="url(#shell-cream)"/>
+            <path class="form" fill="url(#roof-edge)" d="M715 583q9-27 26-23l171 43 90 20-2.5 5-100-22-161-40q-14-2-23.5 17z"/>
+            <g class="wash" clip-path="url(#shell-clip)">
+              <ellipse cx="582" cy="561" rx="60" ry="113" fill="url(#chalk-bloom)"/>
+              <ellipse cx="723" cy="755" rx="106" ry="51" fill="url(#chalk-bloom)"/>
+              <path fill="#749fb2" opacity=".22" d="m758 746 70 11 34 8 129 16 2 23-51-7-25-11-87-12-44-9zM631 728l20 33 32 16 84 13-63 6-58-10-24-13-10-28z"/>
+              <path fill="#b6b4a0" opacity=".24" d="M529 471q25-2 55 3l41 12 21 22 20 62q13 14 43 17l5 7-35-4q-16-5-19-21l-21-48-13-26-62-17z"/>
+              <path fill="#ba8052" opacity=".22" d="M583 569l14 26 8 31-6-1-3-24zm70 45 12 11 7 23-6-7-6-15zm-21 147 36 19 26 3-5 7-28-6zm208-207 35 11 5 3-37-8z"/>
+              <g id="shell-grain"/>
+            </g>
+            <g class="weather" fill="none" stroke="#ac6340" stroke-opacity=".62" stroke-width="1.75">
+              <path d="M698 520l6 2 2 8m-10-13 7 1m-90 66 4 10 5 20-.7 8m-6-16 2 12m-17 20 14 3m-12 5 12-6m-7 26 18-5m20-27 11 2 8 2m-33 66 3 7m1-13 4 8m113 43 2 10m95 29 1 8m-4-5v8m-167-24v10m-2-13 .6 11m-57-166 3 8m216-61 19 5"/>
+              <path d="M647 545l6 29m189 183 24 4m-234-27 2 8m78-36v37m-30 37-.4 9m204 0 10 4m-272-103 1 5m-54-86 6 2m115-89 3 2m-20 166 1.2 7m-68-68 6 1" stroke="#b6a18c" stroke-width="1.6"/>
+              <path d="m759 763 17 4m98 19 11 2m-181 2 25 1m196 9 45 3" stroke="#6d97a4"/>
+            </g>
+            <path class="pencil" d="M355 593q.3-20 20-35l126-74m72-7q62 10 72 34l14 46q2 15 12 21 20 7 40 8m-78-104 280 90 80 27q12 6 12 14m-432-58 34 113m-184 99 7 20m193-32 13 12q12 14 41 19l42 3m16 7 158 8 69 3m-134-46 119 17" stroke-opacity=".71" stroke-width="1.12"/>
+            <path class="gleam" d="M355 575q2-7 22-19l141-77m11-4q11 4 21 22l13 37m48 155q20 82 53 88m54-193q1-20 20-24l247 61m-247 125 32 13 207 24"/>
+          </g>
+          <!-- The vane is separate from the shell so only the rotor turns. -->
+          <g class="vane" transform="translate(953 561)">
+            <path class="pencil" d="M-6 27-7 12m1 15 3 1-2-16m18-13 7 .6m0-1-.4 3.2m-25 12-7-5m-5-11v5" stroke-width="1.3"/>
+            <path class="form" d="M-1.4-15q7.9-2.1 13.7 5.2 4.6 7.1 1 15.3Q9.4 14.5 1 15q-7.8.5-12.9-7.1-4.7-7-1.3-14.6 3-6.6 11.8-8.3z" fill="url(#shell-cream)"/>
+            <circle class="pencil" r="12" stroke-width=".75" stroke-opacity=".61"/>
+            <g class="rotor">
+              <circle r="9" fill="none"/>
+              <path class="joinery" fill="#7a7a69" d="M.7-.8 2-8 6-6.5l.2 3.8-3.3 2.8.1 1.8 5.7 2.5-2.6 3.8-3.4-1.3L.5 3.1l-1.8.2-3.6 5-3-2.9 .9-3.8 4.2-1.7.3-1.8-4-4.8 3.6-2.2 2.7 1.8z"/>
+              <circle class="joinery" r="2.2" fill="#ddd6c5"/>
+            </g>
+          </g>
+        </g>
+        <g class="foreground">
+          <g class="pencil" mask="url(#ground-mask)" stroke-width="1.1" stroke-opacity=".25">
+            <path d="M263 941l61-15 172-9m-176 20 385 73m-413-64 248 39 191 27m-425-46 208-26 155-12m-331 70 292-49m-262 47 184-20 230-30m-128 62 434-65m-334 42 278-36m-199 54 265-53m-83-13 125-20m-86 31 67-8m-714 42 39 11m-47-10 36 1m309 10 120-13m-224 1v15m65-20-2 17m251-41v12"/>
+            <path d="m335 932 332 70m-269-59 308 64m-405-60 284 42m-72-20 167 43m125-14 315-48m-239 22 266-43" stroke-width=".78"/>
+            <path d="m295 921 14 1m4-1 13 1m75 28 35 5m-21 .4 19 3m16 20 53-6m-41 9 66-9m18-3 24-4m171 26 45-8m166-29 64-7m35-6 39-5m-40 19 20-3" stroke-width="1.55"/>
+          </g>
+          <g class="pigmented" filter="url(#wet-pigment)">
+            <path class="form" fill="#6a858d" d="m376 926 66-6 220 11-3 15-110 14-140-18-32-9z"/>
+            <path class="form" fill="url(#cream-wall)" d="M376 892q15 .7 52 7l110 9 123-9-1 44-113 13-120-13-50-13z"/>
+            <path class="form" fill="#c1c5b6" d="m377 893 47 8 1 41-47-13z"/>
+            <path class="form" fill="url(#burnt-orange)" d="M376 884l52 7 110 5 124-6-.5 13-123 9-111-10-51-8z"/>
+            <path class="joinery" fill="url(#orange-shadow)" d="m375 884 54 5 112 5 124-5-4 6-120 7-112-6-53-6z"/>
+            <path class="fine" d="m389 897 .6 35m14-32 .5 36m18-34 1 39m38-37-.3 42m40-38-.7 42m47-39-.7 44m36-47-.1 42m34-45-.5 41m22-44-.6 42m-254-61 34 8m15 2 101 9m12 0 111-5m-5 41-108 10-106-12" stroke-opacity=".7"/>
+            <path class="gleam" d="m383 884 43 6 117 5 112-4m-231 10 116 9 112-8m-104 16 38-3m-154-8 59 7"/>
+            <path class="weather" d="m459 919 8 .8m51 12 7-.8m51-12 5-2m41 2 5-1m-238-4 4 .7m100 24 9 .9m125-2 4-2" fill="none" stroke="#9c6d53" stroke-opacity=".55" stroke-width="1.65"/>
+            <path class="form" fill="url(#blue-foot)" d="M801 916l36 2 53 8 77 6 104-12-1 19-103 14-85-4-77-17z"/>
+            <path class="joinery" fill="#99aeb1" d="m803 916 33-3 66 11 63 3 105-8 4 1-107 13-85-5-78-8z"/>
+            <path class="fine" d="m883 930 .3 17m84-14-.3 18m52-25-.2 19m36-23v17m-164-5 7 1m65 7 3 .5m39-2 12-2m-202-15 11 2"/>
+            <path class="gleam" d="m809 918 79 11 76 4 102-10"/>
+            <g aria-hidden="true">
+              <use href="#bar-stool" transform="translate(695 927) scale(.94 1.01)"/>
+              <use href="#bar-stool" transform="translate(718 928) scale(1.01)"/>
+              <use href="#bar-stool" transform="translate(742 925) scale(.99 1.05)"/>
+              <use href="#bar-stool" transform="translate(766 925) scale(.93 1.03)"/>
+              <use href="#bar-stool" transform="translate(789 921) scale(.96 1)"/>
+              <use href="#bar-stool" transform="translate(810 921) scale(.84 .96)"/>
+            </g>
+          </g>
+          <g class="pencil" stroke-opacity=".52" stroke-width="1.05" filter="url(#hand-edge)">
+            <path d="M347 589q1-18 29-38l115-67m-125 141 55 157m-14 11 80-12m-111 99v49l52 17 118 16 116-16m-235-208 19 14 34-5m161 38 144 10m-7 39 65 2m26-28 105 3m-101 128 84 14 108-14m-88-169 1 32m-313-109 7 46m-98-118 115 7m-254 63 30-3m552-16-39 13m-485 211 4 11m-85-86 1 19m550 38 49-6"/>
+          </g>
+        </g>
+        </g>
+        <g class="measurements" fill="none" stroke="#80593e" stroke-width="1.25" aria-hidden="true">
+          <path d="M326 468v467m-14-467h185M310 935h39m-30-460 14-14m-14 481 14-14m716-127v129m-9-129h29m-29 129h29m-27-122 14-14m-14 143 14-14M454 967l574 18m-574-29v22m574-29v46m-581-21 14-14m560 32 14-14M873 531l-9 8-16 103 13 59"/>
+          <circle cx="861" cy="701" r="3" fill="#80593e"/>
+          <g fill="#faf7f0" stroke="#d3c2ad"><path d="M278 605h96v36h-96zM998 843h110v36H998zM888 962h145v35H888zM772 495h156v36H772z"/></g>
+          <g fill="#644632" stroke="none" font-family="Consolas,monospace" text-anchor="middle">
+            <text x="326" y="620" font-size="13">6.40 m</text><text x="326" y="633" font-size="8.5" letter-spacing="1.3">ROOF DATUM</text>
+            <text x="1053" y="858" font-size="13">3.05 m</text><text x="1053" y="871" font-size="8.5" letter-spacing="1.3">GROUND FLOOR</text>
+            <text x="960" y="977" font-size="13">12.80 m</text><text x="960" y="990" font-size="8.5" letter-spacing="1.3">MAIN FRONTAGE</text>
+            <text x="850" y="510" font-size="13">28 m²</text><text x="850" y="523" font-size="8.5" letter-spacing="1.3">UPPER TERRACE</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <div class="views">
+        <span class="figure-id" aria-hidden="true">FIG. 01</span>
+        <div class="ruler" role="radiogroup" aria-label="Drawing view">
+          <label title="Perspective Sketch"><input class="sr" type="radio" name="view" value="perspective" aria-label="Perspective Sketch" checked></label>
+          <label title="Dimension Callouts"><input class="sr" type="radio" name="view" value="dimensions" aria-label="Dimension Callouts"></label>
+          <label title="Blue-line Print"><input class="sr" type="radio" name="view" value="blue" aria-label="Blue-line Print"></label>
+        </div>
+        <output id="view-name" aria-live="polite">Perspective Sketch</output>
+      </div>
+      <dl class="mobile-dimensions" aria-label="Drawing dimensions">
+        <div><dt>Roof datum</dt><dd>6.40 m</dd></div><div><dt>Ground floor</dt><dd>3.05 m</dd></div>
+        <div><dt>Main frontage</dt><dd>12.80 m</dd></div><div><dt>Upper terrace</dt><dd>28 m²</dd></div>
+      </dl>
+    </figcaption>
+  </figure>
+</main>
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title">
+  <header class="drawer-head"><p class="panel-kicker" id="drawer-kicker"></p><h2 id="drawer-title"></h2><button class="plain-icon close" type="button" data-close aria-label="Close panel" autofocus><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button></header>
+  <div class="drawer-body" id="drawer-body"></div>
+  <p class="sr" id="drawer-live" aria-live="polite"></p>
+</dialog>
+<dialog class="sign-modal" id="sign-dialog" aria-labelledby="sign-title"><div class="sign-body">
+  <p class="panel-kicker">HUT / Your plan library</p><h2 id="sign-title">Sign In</h2>
+  <button class="plain-icon close" type="button" data-close aria-label="Close sign-in"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg></button>
+  <div id="sign-content"></div>
+</div></dialog>
+<script>
+  (() => {
+    'use strict';
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const smallNav = matchMedia('(max-width: 850px)');
+    const debug = window.__DEMO_DEBUG__ = { ready: false, renderer: 'svg', reducedMotion: motion.matches };
+    const stage = $('.stage');
+    const sheet = $('.sheet');
+    const drawing = $('.drawing');
+
+    // Radial scale. Both rings and the fine rulings share the same centre.
+    const ticks = Array.from({ length: 169 }, (_, i) => {
+      const a = (206.1 - i * 232.2 / 168) * Math.PI / 180;
+      const x = Math.cos(a);
+      const y = -Math.sin(a);
+      return `M${(560 + 518 * x).toFixed(2)} ${(568 + 518 * y).toFixed(2)}L${(560 + 542 * x).toFixed(2)} ${(568 + 542 * y).toFixed(2)}`;
+    });
+    $('#arch-ticks').setAttribute('d', ticks.join(''));
+
+    // Dry brush and stray registration marks, with a fixed seed for this sheet.
+    let seed = 14019;
+    const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const addSvg = (group, name, attrs) => {
+      const node = document.createElementNS(group.namespaceURI, name);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+      group.append(node);
+    };
+    const dust = (id, bounds, n, colours) => {
+      const group = document.getElementById(id);
+      for (let i = 0; i < n; i++) {
+        const [x0, y0, width, height] = bounds;
+        const x = x0 + rand() * width;
+        const y = y0 + rand() * height;
+        const color = colours[Math.floor(rand() * colours.length)];
+        if (i % 7 === 0) {
+          const len = 1 + rand() * 8;
+          addSvg(group, 'path', { d: `M${x.toFixed(2)} ${y.toFixed(2)}q${(len * .34).toFixed(2)} ${(-len * .12).toFixed(2)} ${len.toFixed(2)} ${(len * .21).toFixed(2)}`, fill: 'none', stroke: color, 'stroke-width': (.32 + rand() * .65).toFixed(2), opacity: (.19 + rand() * .25).toFixed(2) });
+        } else {
+          addSvg(group, 'ellipse', { cx: x.toFixed(2), cy: y.toFixed(2), rx: (.35 + rand() * 2.1).toFixed(2), ry: (.24 + rand() * .77).toFixed(2), fill: color, opacity: (.10 + rand() * .26).toFixed(2) });
+        }
+      }
+    };
+    dust('shell-grain', [501, 465, 501, 345], 266, ['#a67b60', '#b18a6e', '#d5ba93', '#8fa5a7', '#6e7160', '#eee5cd']);
+    dust('roof-specks', [351, 489, 651, 292], 322, ['#183653', '#0d3049', '#8eb0bf', '#baad8d', '#407399']);
+    dust('body-specks', [532, 789, 479, 146], 132, ['#163c5a', '#1b4b69', '#a5c5bb', '#7da8b4']);
+    const scat = $('#draft-scatter');
+    for (let i = 0; i < 117; i++) {
+      const x = 309 + rand() * 814;
+      const y = 478 + rand() * 497;
+      const len = i % 11 === 0 ? 5 + rand() * 8 : .5 + rand() * 3;
+      addSvg(scat, 'path', { d: `M${x.toFixed(1)} ${y.toFixed(1)}l${len.toFixed(1)} ${((rand() - .55) * len).toFixed(1)}`, opacity: (.10 + rand() * .44).toFixed(2) });
+    }
+
+    const viewInfo = {
+      perspective: ['Perspective Sketch', 'The Cantilever, architectural perspective', 'A hand-drafted two-storey modernist house in cobalt and burnt orange, wrapped in a sweeping concrete cantilever, with a roof vane.'],
+      dimensions: ['Dimension Callouts', 'The Cantilever, dimensional study', 'The same perspective with dimensions for the 6.40 metre roof datum, 3.05 metre ground floor, 12.80 metre frontage and 28 square metre upper terrace.'],
+      blue: ['Blue-line Print', 'The Cantilever, blue-line print', 'A blue architectural plate with a fine engineering grid and pale outlines following the canopy, glazing, terrace and ground-level bar.']
+    };
+    const viewInputs = $$('[name="view"]');
+    function setView(view) {
+      if (!Object.hasOwn(viewInfo, view)) return;
+      sheet.dataset.view = view;
+      viewInputs.forEach(input => { input.checked = input.value === view; });
+      const [name, title, desc] = viewInfo[view];
+      $('#view-name').textContent = name;
+      $('#house-title').textContent = title;
+      $('#house-desc').textContent = desc;
+    }
+    viewInputs.forEach(input => input.addEventListener('change', () => setView(input.value)));
+    function clearParallax() {
+      for (const axis of ['ax', 'ay', 'dx', 'dy', 'hx', 'hy', 'fx', 'fy']) stage.style.removeProperty(`--${axis}`);
+    }
+    stage.addEventListener('pointerleave', clearParallax);
+    stage.addEventListener('pointermove', (event) => {
+      if (motion.matches || event.pointerType === 'touch') return;
+      const bounds = stage.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width * 2 - 1;
+      const y = (event.clientY - bounds.top) / bounds.height * 2 - 1;
+      for (const [layer, scale] of [['a', 4.6], ['d', -3.2], ['h', 2.5], ['f', 3.7]]) {
+        stage.style.setProperty(`--${layer}x`, `${(x * scale).toFixed(2)}px`);
+        stage.style.setProperty(`--${layer}y`, `${(y * scale * .75).toFixed(2)}px`);
+      }
+    }, { passive: true });
+    motion.addEventListener('change', (event) => {
+      debug.reducedMotion = event.matches;
+      if (event.matches) clearParallax();
+    });
+
+    // Floor-plan linework is independent of the perspective illustration.
+    const plans = [
+      { id: 'p01', order: 'P–01', name: 'The Cantilever', area: '186 m² / 2,002 ft²', specs: '3 beds · 2.5 baths · 2 stories', stories: 2,
+        shell: 'M23 21H135V91H112v17H23Z', rooms: 'M23 57h24m12 0h12V21m0 36h18m11 0h35M71 57v14m0 12v25m21-51v20m0 10v21m20-51v13m0 11v10', glass: 'M32 21h28m20 0h45M23 32v15m112-14v16m-112 46h37m22 13h21m14-17h12', fixtures: 'M32 29h24v14H32zm2 1v5h20v-5M29 67h9v25h-9zm13 4h15v10H42zm37-6h7v34h-7zm1 4h6m-6 4h6m-6 4h6m-6 4h6m-6 4h6m-6 4h6m-6 4h6m36-28h12v11h-12z', swings: 'M47 57v12q12 0 12-12m12 14H59q0 12 12 12m18-26v-11q11 0 11 11m-8 20h10q0 10-10 10m20-17h10q0 11-10 11' },
+      { id: 'p02', order: 'P–02', name: 'Courtyard House', area: '142 m² / 1,528 ft²', specs: '2 beds · 2 baths · 1 story', stories: 1,
+        shell: 'M20 21h120v88h-35V66H57v43H20Z', rooms: 'M20 61h22m10 0h5m0-40v19m0 11v15m48-45v19m0 11v15m0 6h16m10 0h9M20 77h10m12 0h15m48 14h10m10 0h15', glass: 'M28 21h25m10 0h34m12 0h23M20 35v15m0 38v13m120-65v23m0 21v22M66 66h30', fixtures: 'M28 31h19v19H28zm79-1h23v18h-23zM35 85h14v15H35zm77-9h12v10h-12zm-45-42h27v13H67zM70 52h6m8 0h7M64 80l8 4m0-6-7 10m16-15h15v14H81z', swings: 'M42 61v10q10 0 10-10m5-21h11q0 11-11 11m48-11H94q0 11 11 11m16 21v11q10 0 10-11M30 77v11q12 0 12-11' },
+      { id: 'p03', order: 'P–03', name: 'Ridge Pavilion', area: '214 m² / 2,303 ft²', specs: '4 beds · 3 baths · 2 stories', stories: 2,
+        shell: 'M19 25h62V17h61v85H60v9H19Z', rooms: 'M19 57h16m12 0h13m0-32v21m0 11v19m0 11v15m0-38h24m12 0h46m-32 0V44m0-10V17m0 47v18m0 10v10m-50-10H38m-10 0h-9', glass: 'M29 25h21m36-8h20m12 0h18m6 12v25m0 18v21m-29 9h21m-61 0h27m-74 9h30M19 32v16', fixtures: 'M25 32h22v15H25zm48-4h23v15H73zm47 1h15v14h-15zM28 66h12v13H28zm51 7h18v18H79zm3 2v4h12v-4m27-2h13v20h-13zm-91 25h20v6H30z', swings: 'M35 57v11q12 0 12-11m13-11h11q0 11-11 11m0 19h12q0 11-12 11m24-23v-12q12 0 12 12m14-30h10q0 10-10 10m0 38h10q0 10-10 10' }
+    ];
+    const planIds = new Set(plans.map(plan => plan.id));
+    const planById = id => plans.find(plan => plan.id === id);
+    const storageKey = 'hut.blueprint-library.v1';
+    function loadLibrary() {
+      const library = { profile: '', lists: Object.create(null) };
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey));
+        if (typeof stored?.profile === 'string') library.profile = stored.profile;
+        for (const [key, list] of Object.entries(stored?.lists || {})) {
+          if ((key === 'guest' || key.startsWith('profile:')) && Array.isArray(list)) library.lists[key] = [...new Set(list.filter(id => planIds.has(id)))];
+        }
+      } catch { /* The list also works when browser storage is unavailable. */ }
+      return library;
+    }
+    const library = loadLibrary();
+    const listKey = () => library.profile ? `profile:${library.profile}` : 'guest';
+    const selection = () => library.lists[listKey()] || [];
+    function saveLibrary() {
+      try { localStorage.setItem(storageKey, JSON.stringify(library)); } catch { /* Keep the current selection usable. */ }
+    }
+    const cart = $('#cart');
+    const signTrigger = $('#sign-trigger');
+    const count = $('.cart-count');
+    function updateHeader() {
+      const n = selection().length;
+      count.textContent = n;
+      count.dataset.filled = String(n > 0);
+      cart.setAttribute('aria-label', `Blueprint list, ${n} ${n === 1 ? 'plan' : 'plans'}`);
+      signTrigger.textContent = library.profile ? 'My HUT' : 'Sign In';
+    }
+    function miniature(plan) {
+      return `<svg class="mini-plan" viewBox="0 0 160 132" aria-hidden="true" focusable="false">
+        <path d="M10 12h140v104H10Z M10 18h140M10 110h140M17 12v104m126-104v104" fill="none" stroke="#90aeba" stroke-width=".55" opacity=".6"/>
+        <path d="${plan.shell}" fill="#f0f4f5" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>
+        <path d="${plan.rooms}" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="${plan.glass}" fill="none" stroke="#6b9bb0" stroke-width="1.8"/>
+        <path d="${plan.fixtures} ${plan.swings}" fill="none" stroke="#648699" stroke-width=".9"/>
+        <path d="M10 99v12m-4-6h8m132-83h8m-4-4v8m-10 90v5M20 116v5m120-2H20m-2 2 4-4m116 4 4-4" fill="none" stroke="#7496a6" stroke-width=".65"/>
+        <text x="80" y="127" fill="#4f778b" text-anchor="middle" font-family="monospace" font-size="5.5" letter-spacing="1.2">ENTRY LEVEL</text></svg>`;
+    }
+    function toggleLabel(plan, active) {
+      return active ? `Remove ${plan.name} from your blueprint list` : `Add ${plan.name} to your blueprint list`;
+    }
+    function planCard(plan, selectedOnly) {
+      const active = selection().includes(plan.id);
+      const control = selectedOnly
+        ? `<button class="outline-button" type="button" data-plan="${plan.id}" aria-label="${toggleLabel(plan, true)}">Remove</button>`
+        : `<button class="outline-button" type="button" data-plan="${plan.id}" aria-label="${toggleLabel(plan, active)}">${active ? '✓ Added' : 'Add to list'}</button>`;
+      return `<article class="plan-card">${miniature(plan)}<div><small>${plan.order} / HOUSE PLAN</small><h3>${plan.name}</h3><p class="area">${plan.area}</p><p>${plan.specs}</p>${control}</div></article>`;
+    }
+
+    const drawer = $('#drawer');
+    const drawerBody = $('#drawer-body');
+    const drawerLive = $('#drawer-live');
+    const signDialog = $('#sign-dialog');
+    const signContent = $('#sign-content');
+    const nav = $('#top-nav');
+    const menu = $('.menu-toggle');
+    const drawerHeadings = {
+      plans: ['HUT / Drawing library', 'House plans'], cart: ['HUT / Selected blueprints', 'Your collection'],
+      gallery: ['HUT / Study P–01', 'Drawing gallery'], resources: ['HUT / Field notes', 'Plan resources']
+    };
+    const storyFilters = [['all', 'All plans'], ['1', 'One story'], ['2', 'Two stories']];
+    let filter = 'all';
+    let panel = '';
+    let returnFocus;
+
+    function menuOpen(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      nav.dataset.open = String(open);
+    }
+    menu.addEventListener('click', () => menuOpen(nav.dataset.open !== 'true'));
+    smallNav.addEventListener('change', () => menuOpen(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && nav.dataset.open === 'true') { menuOpen(false); menu.focus(); }
+    });
+
+    function renderPlanList() {
+      $('.plan-list', drawerBody).innerHTML = plans.filter(plan => filter === 'all' || String(plan.stories) === filter).map(plan => planCard(plan, false)).join('');
+    }
+    function renderDrawer() {
+      const [kicker, title] = drawerHeadings[panel];
+      $('#drawer-kicker').textContent = kicker;
+      $('#drawer-title').textContent = title;
+      if (panel === 'plans') {
+        drawerBody.innerHTML = `<p class="muted">Find a starting point for the way you want to live.</p><div class="filters" role="group" aria-label="Filter by number of stories">${storyFilters.map(([value, label]) => `<button class="filter" type="button" data-filter="${value}" aria-pressed="${value === filter}">${label}</button>`).join('')}</div><div class="plan-list"></div><div class="panel-tail"><button type="button" class="outline-button" data-open="cart">View your collection →</button></div>`;
+        renderPlanList();
+      } else if (panel === 'cart') {
+        const chosen = selection().map(planById);
+        drawerBody.innerHTML = chosen.length
+          ? `<p class="muted">${chosen.length} ${chosen.length === 1 ? 'blueprint' : 'blueprints'} selected.</p><div class="plan-list">${chosen.map(plan => planCard(plan, true)).join('')}</div><div class="panel-tail"><button type="button" class="outline-button" data-open="plans">Browse house plans →</button></div>`
+          : '<div class="empty"><p class="muted">Your blueprint list is empty. Add a house plan to keep it here.</p><button type="button" class="ink-button" data-open="plans">Browse house plans →</button></div>';
+      } else if (panel === 'gallery') {
+        const notes = ['Watercolour, graphite and the roof vane.', 'Frontage, floor and terrace dimensions.', 'A blue drafting plate with the structure exposed.'];
+        drawerBody.innerHTML = Object.entries(viewInfo).map(([id, value], i) => `<button class="outline-button view-link" type="button" data-view-link="${id}"><span><b>${value[0]}</b><small>${notes[i]}</small></span><span aria-hidden="true">↗</span></button>`).join('');
+      } else {
+        drawerBody.innerHTML = `<p class="muted">A short guide to getting more from a house drawing.</p>
+          <details class="resource"><summary>What each drawing shows</summary><p>A floor plan looks down on one level and shows rooms, doors and windows. Elevations show the faces of the building. A section cuts through it to reveal the vertical space and how the levels fit together.</p></details>
+          <details class="resource"><summary>Reading the dimensions</summary><p>Follow the extension lines to see what is being measured. A dimension between the faces of walls means something different from one between their centre lines. Use the written dimension when you know a sheet was resized.</p></details>
+          <details class="resource"><summary>Comparing plans</summary><p>Start with the footprint and room count. Then follow the path from the entry to the main living space and check how the rooms connect to the garden or terrace.</p></details>`;
+      }
+    }
+    function openDrawer(next, opener) {
+      if (!Object.hasOwn(drawerHeadings, next)) return;
+      const alreadyOpen = drawer.open;
+      if (!alreadyOpen) returnFocus = opener;
+      panel = next;
+      drawerLive.textContent = '';
+      renderDrawer();
+      if (!alreadyOpen) drawer.showModal();
+      else $('[data-close]', drawer).focus();
+      drawerBody.scrollTop = 0;
+    }
+    drawer.addEventListener('close', () => {
+      if (drawer.open || !returnFocus) return;
+      const target = returnFocus;
+      returnFocus = null;
+      if (target.getClientRects().length) target.focus({ preventScroll: true });
+      else if (smallNav.matches) menu.focus({ preventScroll: true });
+    });
+    function openSign() {
+      if (library.profile) {
+        $('#sign-title').textContent = 'My HUT';
+        signContent.innerHTML = '<p class="muted profile-email"></p><button class="outline-button" type="button" id="sign-out">Sign out</button>';
+        $('.profile-email', signContent).textContent = library.profile;
+      } else {
+        $('#sign-title').textContent = 'Sign In';
+        signContent.innerHTML = '<p class="muted">Use your email to keep a separate blueprint list on this device.</p><form id="profile-form"><label for="profile-email">Email address</label><input type="email" id="profile-email" name="email" autocomplete="email" maxlength="120" placeholder="you@example.com" required><button class="ink-button" type="submit">Continue <span aria-hidden="true">→</span></button></form>';
+      }
+      signDialog.showModal();
+      $('input, #sign-out', signContent).focus();
+    }
+    signTrigger.addEventListener('click', openSign);
+    signDialog.addEventListener('submit', (event) => {
+      if (event.target.id !== 'profile-form') return;
+      event.preventDefault();
+      const email = $('#profile-email', signContent).value.trim().toLowerCase();
+      const guestSelection = selection();
+      library.profile = email;
+      if (!Object.hasOwn(library.lists, listKey())) library.lists[listKey()] = [...guestSelection];
+      saveLibrary();
+      updateHeader();
+      signDialog.close();
+    });
+    function togglePlan(button) {
+      const id = button.dataset.plan;
+      const plan = planById(id);
+      if (!plan) return;
+      const active = selection().includes(id);
+      library.lists[listKey()] = active ? selection().filter(selectedId => selectedId !== id) : [...selection(), id];
+      saveLibrary();
+      updateHeader();
+      if (panel === 'cart') {
+        const i = $$('[data-plan]', drawerBody).indexOf(button);
+        renderDrawer();
+        const buttons = $$('[data-plan]', drawerBody);
+        (buttons[Math.min(i, buttons.length - 1)] || $('[data-open="plans"]', drawerBody)).focus();
+      } else {
+        button.textContent = active ? 'Add to list' : '✓ Added';
+        button.setAttribute('aria-label', toggleLabel(plan, !active));
+      }
+      drawerLive.textContent = `${plan.name} ${active ? 'removed from' : 'added to'} your collection.`;
+    }
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (target === drawer || target === signDialog) {
+        const b = target.getBoundingClientRect();
+        if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) target.close();
+        return;
+      }
+      if (nav.dataset.open === 'true' && !target.closest('.top-nav, .menu-toggle')) menuOpen(false);
+      const action = target.closest('a, button');
+      if (!action) return;
+      if (action.hasAttribute('data-close')) action.closest('dialog').close();
+      else if (action.hasAttribute('data-home')) {
+        event.preventDefault(); menuOpen(false); setView('perspective'); window.scrollTo(0, 0);
+        if (action.closest('.top-nav') && smallNav.matches) $('.wordmark').focus({ preventScroll: true });
+      }
+      else if (action.dataset.open) { menuOpen(false); openDrawer(action.dataset.open, action); }
+      else if (action.dataset.filter) {
+        filter = action.dataset.filter;
+        $$('[data-filter]', drawerBody).forEach(button => button.setAttribute('aria-pressed', String(button === action)));
+        renderPlanList();
+        drawerLive.textContent = `${$$('.plan-card', drawerBody).length} matching ${filter === '1' ? 'plan' : 'plans'}.`;
+      } else if (action.dataset.plan) togglePlan(action);
+      else if (action.dataset.viewLink) {
+        const view = action.dataset.viewLink;
+        setView(view);
+        returnFocus = viewInputs.find(input => input.value === view);
+        drawer.close();
+      } else if (action.id === 'sign-out') {
+        library.profile = '';
+        saveLibrary();
+        updateHeader();
+        signDialog.close();
+      }
+    });
+    updateHeader();
+    drawing.classList.add('is-ready');
+    debug.ready = true;
+  })();
+</script>
+</body>
+</html>
