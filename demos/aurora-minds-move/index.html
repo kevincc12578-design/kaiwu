@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <meta name="description" content="AURORA is an independent creative technology studio. Ideas. Innovation. Impact.">
+  <link rel="icon" href="data:,">
+  <title>AURORA — Minds That Move</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #050507;
+      --white: #f9f9fa;
+      --muted: #a8a7ad;
+      --left: 8.6%;
+      --right: 5.15%;
+      --dock-bottom: max(6.65%, calc(18px + env(safe-area-inset-bottom)));
+      --mono: "Cascadia Mono", "DejaVu Sans Mono", "SFMono-Regular", Consolas, monospace;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--white); }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #b9d8ff; outline-offset: 4px;
+    }
+    button { -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    #stage { position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow: hidden; }
+    .atmosphere, .atmosphere canvas, .guides, .grain {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .atmosphere { z-index: -1; }
+    .guides {
+      background: linear-gradient(90deg, transparent calc(100% - 1px), rgba(255,255,255,.045) calc(100% - 1px));
+      background-size: 12.5% 100%; background-position: -1px 0;
+    }
+    .grain { opacity: .27; mix-blend-mode: overlay; }
+    #ascii { filter: drop-shadow(0 0 1.4px rgba(205,225,255,.34)); }
+
+    .masthead {
+      position: absolute; z-index: 3; top: max(24px, calc(10px + env(safe-area-inset-top)));
+      left: var(--left); right: var(--right); display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .wordmark {
+      font-size: 23px; font-weight: 500; line-height: 1; letter-spacing: .042em;
+      transform: translateY(2px) scaleX(.78); transform-origin: left center;
+      text-shadow: 0 1px 11px #050507b0;
+    }
+    .mast-actions { display: flex; gap: 13px; }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid transparent; min-height: 36px; padding: 0 15px;
+      border-radius: 100px; white-space: nowrap; font-size: 13px;
+      transition: background .24s, color .24s, transform .24s, box-shadow .24s;
+    }
+    .pill:hover { transform: translateY(-2px); }
+    .pill:active { transform: translateY(1px); }
+    .light { color: #0a0a0c; background: var(--white); }
+    .light:hover { background: #e8eeff; box-shadow: 0 3px 22px #acc6ff2a; }
+    .glass { background: rgba(36,33,39,.72); border-color: #ffffff09; backdrop-filter: blur(15px); }
+    .glass:hover { background: rgba(85,79,93,.64); }
+    .connect { padding-inline: 24px; }
+
+    .hero { position: absolute; z-index: 1; top: 35.8%; left: var(--left); }
+    .waitlist {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+      border: 1px solid #ffffff08; border-radius: 100px; padding: 4px 14px 4px 5px;
+      background: rgba(198,163,158,.14); color: #e0d8db; backdrop-filter: blur(14px);
+      font-size: 11.5px; letter-spacing: .005em; transition: background .25s;
+    }
+    .waitlist:hover { background: rgba(198,163,158,.24); }
+    .waitlist span:first-child {
+      color: #141316; background: #faf9fa; border-radius: 100px; padding: 5px 7px;
+      line-height: 1; font-weight: 500;
+    }
+    .hero h1 {
+      margin: 22px 0 7px; font: 300 clamp(48px,6vw,84px)/.9 var(--mono);
+      letter-spacing: -.007em; color: #fcfcfd;
+    }
+    .hero h1 span { display: block; }
+    .hero p { margin: 6px 0 30px; color: #929191; font-size: 15px; letter-spacing: .005em; }
+    .hero .explore { margin-left: 8px; padding-inline: 19px; }
+
+    .recent {
+      position: absolute; right: var(--right); top: 43.9%; z-index: 2;
+      width: clamp(180px,17.3vw,290px); container-type: inline-size;
+    }
+    .deck { position: relative; height: 80cqi; }
+    .work-card {
+      position: absolute; left: 50%; top: 21cqi; width: 100%; aspect-ratio: 1.73;
+      display: block; border-radius: 23px; border: 0; padding: 0; overflow: hidden;
+      background: #181d29; isolation: isolate; transform-origin: center;
+      transform: translate(-50%,0) perspective(520px) rotateX(-16deg);
+      transition: transform .55s cubic-bezier(.19,1,.22,1), filter .45s, opacity .45s;
+      box-shadow: inset 0 1px 0 #ffffff24, 0 18px 34px #0008;
+    }
+    .work-card:focus-visible { outline-offset: -3px; }
+    .work-card canvas { display: block; width: 100%; height: 100%; }
+    .work-card::after {
+      position: absolute; inset: 0; content: ""; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(180deg, transparent 21%, #0909090a 34%, #0909096e 69%, #090909d2 91%, #090909f5);
+      box-shadow: inset 0 1px 0 #ffffff27;
+    }
+    .work-card[data-depth="0"] { z-index: 3; }
+    .work-card[data-depth="1"] {
+      z-index: 2; transform: translate(-50%,-16.5cqi) perspective(520px) rotateX(-13deg) scale(.82);
+      filter: brightness(.67) saturate(.89);
+    }
+    .work-card[data-depth="2"] {
+      z-index: 1; transform: translate(-50%,-28.3cqi) perspective(520px) rotateX(-10deg) scale(.66);
+      filter: brightness(.61) saturate(.85);
+    }
+    .deck:focus-within .work-card[data-depth="0"], .recent.is-exploring .work-card[data-depth="0"] {
+      transform: translate(-50%,-1cqi) perspective(520px) rotateX(-9deg);
+    }
+    .deck:focus-within .work-card[data-depth="1"], .recent.is-exploring .work-card[data-depth="1"] {
+      transform: translate(-66%,-21cqi) perspective(520px) rotateX(-10deg) rotateZ(-7deg) scale(.83);
+      filter: brightness(.85);
+    }
+    .deck:focus-within .work-card[data-depth="2"], .recent.is-exploring .work-card[data-depth="2"] {
+      transform: translate(-34%,-29cqi) perspective(520px) rotateX(-7deg) rotateZ(9deg) scale(.73);
+      filter: brightness(.82);
+    }
+    @media (hover: hover) {
+      .deck:hover .work-card[data-depth="0"] { transform: translate(-50%,-1cqi) perspective(520px) rotateX(-9deg); }
+      .deck:hover .work-card[data-depth="1"] {
+        transform: translate(-66%,-21cqi) perspective(520px) rotateX(-10deg) rotateZ(-7deg) scale(.83);
+        filter: brightness(.85);
+      }
+      .deck:hover .work-card[data-depth="2"] {
+        transform: translate(-34%,-29cqi) perspective(520px) rotateX(-7deg) rotateZ(9deg) scale(.73);
+        filter: brightness(.82);
+      }
+    }
+    .recent-label {
+      display: block; margin: 7px 5.5% 0 auto; padding: 5px 6px;
+      border: 0; border-radius: 8px; background: transparent; color: #ebeaed;
+      font-size: 13px; white-space: nowrap; transition: background .25s;
+    }
+    .recent-label:hover { background: #ffffff14; }
+    .recent-label span { color: #a6a7b0; }
+
+    .dock {
+      position: absolute; z-index: 4; left: 50%; bottom: var(--dock-bottom);
+      transform: translateX(-50%); display: flex; align-items: center; gap: 5px;
+      padding: 2px; border: 1px solid #f4f4ff06; border-radius: 100px;
+      background: #1516193b; backdrop-filter: blur(15px);
+    }
+    .dock button {
+      border: 0; background: #ffffff14; color: #d6d7db; border-radius: 100px;
+      height: 35px; padding: 0 10.5px; font-size: 13px; white-space: nowrap;
+      transition: background .3s, color .3s, box-shadow .3s;
+    }
+    .dock button:hover { background: #ffffff2e; }
+    .dock button[aria-pressed="true"] { background: #fbfcfc; color: #08090b; box-shadow: 0 0 15px #cee6ff15; }
+    .micro-panel {
+      position: absolute; left: 50%; bottom: calc(var(--dock-bottom) + 52px); z-index: 3;
+      width: min(360px, calc(100% - 28px)); transform: translateX(-50%);
+      padding: 15px 16px 16px; border: 1px solid #ffffff1b; border-radius: 19px;
+      background: #101013eb; box-shadow: 0 16px 50px #0008; backdrop-filter: blur(20px);
+      animation: panel-in .36s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes panel-in { from { opacity: 0; transform: translate(-50%,8px) scale(.98); } }
+    .micro-panel h2 {
+      margin: 0 0 11px; color: #c5c5cd; font: 400 11px/1.3 var(--mono);
+      letter-spacing: .14em; text-transform: uppercase;
+    }
+    .micro-panel p { margin: 0; color: #e5e4e9; font-size: 14px; line-height: 1.48; }
+    .micro-panel .projects { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+    .projects button, .service-list span {
+      border: 1px solid #ffffff0e; background: #ffffff0a; border-radius: 9px;
+      font-size: 12px; padding: 8px 6px; text-align: center;
+    }
+    .projects button:hover { background: #ffffff19; }
+    .service-list { margin-top: 11px; display: flex; gap: 5px; flex-wrap: wrap; }
+
+    dialog {
+      position: fixed; width: min(460px, calc(100% - 28px)); max-height: calc(100% - 28px);
+      padding: 28px; border: 1px solid #ffffff20; border-radius: 23px;
+      background: linear-gradient(150deg,#1b1921,#101014 65%); color: var(--white);
+      box-shadow: 0 22px 100px #000a; overflow: auto;
+    }
+    dialog[open] { animation: dialog-in .31s cubic-bezier(.22,1,.36,1) both; }
+    dialog::backdrop { background: #030307c7; backdrop-filter: blur(10px); }
+    @keyframes dialog-in { from { opacity: 0; transform: translateY(9px) scale(.985); } }
+    .close {
+      display: inline-grid; place-items: center; padding: 0; width: 34px; height: 34px;
+      border: 1px solid #ffffff1d; border-radius: 50%; background: #1d1d22; color: #f9f9fc;
+      font-size: 22px; line-height: 1; transition: background .2s;
+    }
+    .close:hover { background: #393740; }
+    dialog > .close { position: absolute; right: 14px; top: 14px; z-index: 2; }
+    .eyebrow {
+      display: block; margin: 0 0 15px; text-transform: uppercase;
+      color: #a9a7b6; font: 400 10px/1.4 var(--mono); letter-spacing: .16em;
+    }
+    dialog h2 { margin: 0 24px 9px 0; font: 400 clamp(23px,6.3vw,30px)/1.14 var(--mono); }
+    dialog p { margin: 0; color: #b5b4be; font-size: 14px; line-height: 1.5; }
+    .request-form { display: grid; gap: 13px; margin-top: 21px; }
+    .request-form label { display: grid; gap: 6px; color: #d4d3db; font-size: 12px; }
+    .request-form input, .request-form textarea {
+      width: 100%; min-height: 42px; padding: 9px 11px; color: #f5f5f8; border: 1px solid #ffffff25;
+      border-radius: 9px; background: #0a0a0db3; font-size: 16px;
+    }
+    .request-form textarea { resize: vertical; min-height: 83px; }
+    .request-form .pill { justify-self: start; margin-top: 4px; }
+    .status { color: #cdeddc; }
+    .status:empty { display: none; }
+    .project-dialog { width: min(950px, calc(100% - 28px)); padding: 0; background: #111115; }
+    .project-art { display: block; width: 100%; height: auto; aspect-ratio: 1.78; background: #161921; }
+    .project-caption { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; padding: 20px 24px 22px; }
+    .project-caption .eyebrow { margin-bottom: 8px; }
+    .project-caption h2 { margin-right: 0; }
+    .project-nav { display: flex; gap: 6px; }
+    .project-nav .close { font-size: 17px; }
+    @media (max-width: 680px) {
+      :root { --left: 6%; --right: 5.4%; --dock-bottom: max(24px, calc(14px + env(safe-area-inset-bottom))); }
+      .masthead { top: max(17px, calc(8px + env(safe-area-inset-top))); }
+      .wordmark { font-size: 20px; text-shadow: 0 1px 9px #050507, 0 0 21px #050507; }
+      .mast-actions { gap: 6px; }
+      .mast-actions .pill { min-height: 34px; padding-inline: 10px; font-size: 11px; }
+      .hero { top: 34.4%; }
+      .hero h1 { font-size: clamp(40px,12.25vw,62px); margin-top: 18px; }
+      .hero p { margin: 8px 0 21px; font-size: 14px; }
+      .hero .explore { margin-left: 0; }
+      .recent { top: auto; bottom: calc(var(--dock-bottom) + 64px); width: clamp(137px,43vw,225px); }
+      .work-card { border-radius: 16px; }
+      .recent-label { margin-top: 4px; margin-right: 1.5%; font-size: 11px; }
+      .dock button { height: 37px; padding-inline: 10px; }
+      .project-caption { padding: 15px 14px; }
+      dialog:not(.project-dialog) { padding: 24px 19px; }
+    }
+    @media (max-width: 680px) and (max-height: 680px) {
+      .hero { top: 27%; }
+      .recent { width: 140px; bottom: calc(var(--dock-bottom) + 50px); }
+    }
+    @media (min-width: 681px) and (max-height: 520px) {
+      .hero { top: 26%; }
+      .hero h1 { font-size: min(13dvh, 70px); margin-top: 15px; }
+      .hero p { margin-bottom: 16px; }
+      .recent { top: 32%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="AURORA creative technology studio">
+    <div class="atmosphere" aria-hidden="true">
+      <canvas id="spectrum"></canvas>
+      <canvas id="spectrum-2d" hidden></canvas>
+      <div class="guides"></div>
+      <canvas id="ascii"></canvas>
+      <div class="grain"></div>
+    </div>
+    <header class="masthead">
+      <div class="wordmark">AURORA</div>
+      <div class="mast-actions">
+        <button class="pill glass" type="button" data-form="beta" aria-haspopup="dialog">Sign up for beta</button>
+        <button class="pill light connect" type="button" data-form="contact" aria-haspopup="dialog">Let's connect</button>
+      </div>
+    </header>
+    <section class="hero" aria-labelledby="headline">
+      <button class="waitlist" type="button" data-form="waitlist" aria-haspopup="dialog">
+        <span>Coming soon!</span><span>Join waitlist</span>
+      </button>
+      <h1 id="headline"><span>MINDS</span> <span>THAT MOVE</span></h1>
+      <p>Ideas. Innovation. Impact</p>
+      <button class="pill light explore" type="button" aria-controls="panel-work" aria-expanded="false">Explore now</button>
+    </section>
+    <section class="recent" aria-label="Selected projects">
+      <div class="deck" role="group" aria-label="Recent Work">
+        <button class="work-card" type="button" data-project="0" data-depth="0" aria-label="Open Monograph"><canvas width="760" height="428" aria-hidden="true"></canvas></button>
+        <button class="work-card" type="button" data-project="1" data-depth="1" aria-label="Bring Tidal into view"><canvas width="760" height="428" aria-hidden="true"></canvas></button>
+        <button class="work-card" type="button" data-project="2" data-depth="2" aria-label="Bring Noctiluca into view"><canvas width="760" height="428" aria-hidden="true"></canvas></button>
+      </div>
+      <button class="recent-label" type="button" aria-controls="panel-work" aria-expanded="false"><span aria-hidden="true">↳</span> Recent Work</button>
+    </section>
+    <section id="panel-work" class="micro-panel" aria-labelledby="work-title" hidden>
+      <h2 id="work-title">Work</h2>
+      <div class="projects">
+        <button type="button" data-preview="0" aria-haspopup="dialog">Monograph ↗</button>
+        <button type="button" data-preview="1" aria-haspopup="dialog">Tidal ↗</button>
+        <button type="button" data-preview="2" aria-haspopup="dialog">Noctiluca ↗</button>
+      </div>
+    </section>
+    <section id="panel-services" class="micro-panel" aria-labelledby="services-title" hidden>
+      <h2 id="services-title">Services</h2>
+      <p>From the first question to the final frame.</p>
+      <div class="service-list"><span>Strategy</span><span>Digital design</span><span>Creative technology</span></div>
+    </section>
+    <section id="panel-about" class="micro-panel" aria-labelledby="about-title" hidden>
+      <h2 id="about-title">About</h2>
+      <p>An independent creative technology studio working where design, culture, and computation meet.</p>
+    </section>
+    <section id="panel-insights" class="micro-panel" aria-labelledby="insights-title" hidden>
+      <h2 id="insights-title">Insights</h2>
+      <p><strong>On making light feel alive.</strong> A study in how imperfect signals and moving color give digital spaces a physical presence.</p>
+    </section>
+    <nav class="dock" aria-label="Studio">
+      <button type="button" data-panel="work" aria-controls="panel-work" aria-pressed="true" aria-expanded="false">Work</button>
+      <button type="button" data-panel="services" aria-controls="panel-services" aria-pressed="false" aria-expanded="false">Services</button>
+      <button type="button" data-panel="about" aria-controls="panel-about" aria-pressed="false" aria-expanded="false">About</button>
+      <button type="button" data-panel="insights" aria-controls="panel-insights" aria-pressed="false" aria-expanded="false">Insights</button>
+    </nav>
+  </main>
+
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <button type="button" class="close" data-close aria-label="Close form">×</button>
+    <span class="eyebrow">AURORA / STUDIO</span>
+    <h2 id="form-title"></h2>
+    <p id="form-intro"></p>
+    <form class="request-form">
+      <label id="name-row" hidden>Name<input name="name" autocomplete="name" maxlength="90"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required autofocus></label>
+      <label id="message-row" hidden>Message<textarea name="message" rows="3" maxlength="1000"></textarea></label>
+      <button class="pill light" type="submit">Save request</button>
+      <p class="status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-title">
+    <button type="button" class="close" data-close aria-label="Close project" autofocus>×</button>
+    <canvas class="project-art" width="760" height="428" role="img"></canvas>
+    <div class="project-caption">
+      <div>
+        <span class="eyebrow" id="project-meta"></span>
+        <h2 id="project-title"></h2>
+        <p id="project-description"></p>
+      </div>
+      <div class="project-nav">
+        <button type="button" class="close" data-step="-1" aria-label="Previous project">←</button>
+        <button type="button" class="close" data-step="1" aria-label="Next project">→</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+  (() => {
+    'use strict';
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+    const mix = (a, b, k) => a + (b - a) * k;
+    const smooth = (a, b, v) => { const q = clamp((v - a) / (b - a)); return q * q * (3 - 2 * q); };
+    const bell = (x, r) => Math.exp(-.5 * (x / r) ** 2);
+    const TAU = Math.PI * 2;
+    const W = 1440, H = 812;
+    const cssRgb = (rgb, a = 1) => 'rgba(' + rgb.join(',') + ',' + a + ')';
+    const makeCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    function random(seed) {
+      return () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let z = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        z ^= z + Math.imul(z ^ z >>> 7, z | 61);
+        return ((z ^ z >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const debug = window.__DEMO_DEBUG__ = { ready: false, renderer: null, reducedMotion: motion.matches };
+
+    // The reference is a right-facing face read in half-light. Paint the darkroom
+    // plate from soft anatomical light pools, then diffuse a hand-sculpted matte.
+    function fog(ctx, x, y, rx, ry, rgb, strength, angle = 0) {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(angle); ctx.scale(rx, ry);
+      const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      for (const [at, gain] of [[0,1],[.23,.85],[.49,.46],[.75,.145],[1,0]]) {
+        fill.addColorStop(at, cssRgb(rgb, strength * gain));
+      }
+      ctx.fillStyle = fill; ctx.fillRect(-1, -1, 2, 2); ctx.restore();
+    }
+    function softLine(ctx, path, width, color, opacity, blur) {
+      ctx.save(); ctx.strokeStyle = cssRgb(color, opacity); ctx.lineCap = 'round';
+      ctx.lineJoin = 'round'; ctx.lineWidth = width; ctx.filter = 'blur(' + blur + 'px)';
+      ctx.stroke(new Path2D(path)); ctx.restore();
+    }
+    function shotPlate() {
+      const plate = makeCanvas(W, H);
+      const ground = plate.getContext('2d');
+      ground.fillStyle = '#050507'; ground.fillRect(0, 0, W, H);
+      const backdrop = [
+        [198,143,475,318,[81,54,64],.94,.05],
+        [355,176,379,234,[88,65,72],.62,-.1],
+        [231,77,380,189,[62,64,85],.59,.16],
+        [133,72,194,130,[50,53,64],.48,.12],
+        [563,188,328,208,[43,47,53],.45,.28],
+        [809,124,362,201,[27,28,43],.57,-.08],
+        [663,573,641,330,[12,17,11],.79,0],
+        [1029,470,347,383,[15,13,22],.69,-.34],
+        [808,556,249,191,[14,18,14],.65,.08]
+      ];
+      backdrop.forEach(args => fog(ground, ...args));
+      const face = makeCanvas(W, H);
+      const f = face.getContext('2d');
+      const matte = makeCanvas(W, H);
+      const m = matte.getContext('2d');
+      const profile = new Path2D(
+        'M532 309 C553 245 598 198 673 185 C741 164 813 178 859 215 ' +
+        'C895 244 908 265 903 291 C904 313 920 328 936 345 ' +
+        'C948 355 960 366 954 377 C948 389 930 392 918 396 ' +
+        'C906 401 902 413 904 427 C906 438 916 444 916 454 ' +
+        'C915 464 900 468 890 473 C880 477 872 483 875 491 ' +
+        'C880 496 892 501 894 510 C895 520 880 527 875 533 ' +
+        'C866 541 867 552 869 568 C872 586 864 605 844 615 ' +
+        'C811 630 764 616 731 612 C694 608 675 622 650 646 ' +
+        'C610 674 535 675 499 646 C543 600 566 541 573 483 ' +
+        'C580 416 532 378 532 309 Z');
+      m.fillStyle = '#fff'; m.filter = 'blur(6.7px)'; m.fill(profile);
+      // Broad skin bounce, temple, cheekbone, nose plane, and the three
+      // differently colored specular pools along the lips and chin.
+      const bounce = [
+        [699,362,251,252,[20,21,20],.86,-.19],
+        [784,352,145,162,[51,33,50],.73,-.46],
+        [821,325,74,101,[75,81,127],.79,-.29],
+        [856,390,88,116,[62,71,114],.61,-.21],
+        [812,365,35,90,[58,77,120],.53,-.13],
+        [893,315,71,46,[73,77,127],.78,.75],
+        [916,348,76,32,[89,96,150],.72,.78],
+        [937,364,34,20,[119,103,155],.91,.3],
+        [951,365,22,14,[173,137,183],.73,.26],
+        [839,430,61,71,[65,77,120],.50,-.24],
+        [880,439,51,33,[92,94,139],.59,.24],
+        [900,455,24,14,[146,145,191],.72,.05],
+        [861,510,40,27,[103,69,107],.75,-.14],
+        [885,511,20,14,[131,93,132],.72,.12],
+        [832,577,60,37,[56,66,99],.63,-.15],
+        [855,570,24,27,[99,107,150],.64,.06],
+        [796,585,90,58,[39,50,47],.61,-.15],
+        [881,280,58,31,[92,64,112],.38,-.22]
+      ];
+      f.globalCompositeOperation = 'screen';
+      bounce.forEach(args => fog(f, ...args));
+      softLine(f,'M905 299 C912 320 940 353 951 366',5,[175,155,201],.36,5);
+      softLine(f,'M832 478 C852 472 861 463 900 456',7,[120,127,181],.41,7);
+      softLine(f,'M819 564 C829 580 847 586 865 567',9,[85,112,151],.22,9);
+      f.globalCompositeOperation = 'source-over';
+      const occlusion = [
+        [877,398,63,29,[6,5,9],.92,.18],
+        [875,414,45,31,[12,11,17],.56,.10],
+        [921,390,30,18,[9,6,11],.66,-.23],
+        [900,389,23,9,[7,5,12],.72,-.35],
+        [855,483,59,19,[6,7,9],.88,-.25],
+        [855,543,46,21,[9,10,14],.81,-.15],
+        [839,327,48,22,[19,17,29],.61,-.32],
+        [844,359,36,26,[24,22,35],.51,-.36],
+        [752,414,91,94,[19,13,16],.61,-.42],
+        [691,422,117,133,[13,14,13],.68,-.15],
+        [626,474,118,139,[11,14,11],.62,-.1]
+      ];
+      occlusion.forEach(args => fog(f, ...args));
+      softLine(f,'M816 336 C832 330 847 323 867 327 C874 329 878 332 880 336',5,[10,9,17],.65,6);
+      softLine(f,'M826 331 C841 324 851 321 864 324',3.5,[71,76,113],.29,4);
+      softLine(f,'M832 486 C846 483 860 477 871 478 C877 478 885 476 894 472',4,[6,6,10],.62,5);
+      f.globalCompositeOperation = 'destination-in'; f.drawImage(matte, 0, 0);
+      ground.drawImage(face, 0, 0);
+      return plate;
+    }
+
+    function poly(ctx, points, color) {
+      ctx.beginPath(); points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+    }
+    function linear(ctx, x0, y0, x1, y1, stops) {
+      const ramp = ctx.createLinearGradient(x0, y0, x1, y1);
+      stops.forEach(([at,color]) => ramp.addColorStop(at, color)); return ramp;
+    }
+    function surface(ctx, corners) {
+      const [a,b,c,d] = corners;
+      const point = (u,v) => [
+        mix(mix(a[0],b[0],u),mix(d[0],c[0],u),v),
+        mix(mix(a[1],b[1],u),mix(d[1],c[1],u),v)
+      ];
+      return (u,v,x,y,color) => poly(ctx,[point(u,v),point(x,v),point(x,y),point(u,y)],color);
+    }
+    function dither(ctx, w, h, strength, seed) {
+      const noise = random(seed), pic = ctx.getImageData(0,0,w,h), px = pic.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const delta = strength * (noise() + noise() - 1);
+        px[i] += delta; px[i+1] += delta; px[i+2] += delta;
+      }
+      ctx.putImageData(pic,0,0);
+    }
+    function architecture(ctx) {
+      const sky = linear(ctx,0,0,0,428,[[0,'#c2d5dc'],[.4,'#b9cdd5'],[1,'#78919f']]);
+      ctx.fillStyle = sky; ctx.fillRect(0,0,760,428);
+      fog(ctx,303,36,500,291,[215,230,231],.32);
+      // Late sun catches the white concrete panels. Each facade is a separate
+      // perspective-projected grid, with recessed glazing behind the fins.
+      const side = [[326,-7],[524,168],[524,428],[326,323]];
+      poly(ctx,side,linear(ctx,360,50,441,360,[[0,'#f2f4f1'],[.48,'#dfe3e1'],[1,'#a3afb2']]));
+      const wall = surface(ctx,side);
+      for (const n of [.12,.36,.62,.86]) {
+        wall(0,n,1,n+.006,'#8b999d55'); wall(0,n+.006,1,n+.009,'#ffffff79');
+      }
+      wall(.046,0,.055,1,'#ffffff87'); wall(.47,.08,.478,.98,'#8e9a9c35');
+      wall(.7,.24,.706,.9,'#808b9250');
+      wall(.56,.65,.85,.97,'#35475228');
+      const front = [[-34,103],[326,-7],[326,323],[-34,400]];
+      poly(ctx,front,linear(ctx,92,71,228,390,[[0,'#f0f1ed'],[.49,'#d4dbda'],[1,'#a2afb2']]));
+      const grid = surface(ctx,front);
+      const upper = [[-.045,.095],[.128,.53],[.606,.716],[.758,.913],[.936,.968]];
+      const street = [[-.05,.108],[.152,.244],[.271,.346],[.396,.522],[.561,.712],[.747,.907],[.932,.967]];
+      const floors = [[.055,.332],[.382,.55],[.572,.753],[.776,.93]];
+      const lights = ['#80919a','#637984','#758b95','#64747c','#84989e','#50626c'];
+      floors.forEach(([v,z], row) => {
+        (row===0 ? upper : street).forEach(([u,x], i) => {
+          grid(u,v,x,z,'#a8b3b4');
+          grid(u+.009,v+.027,x-.006,z-.021,lights[(i+row*2)%lights.length]);
+          grid(u+.009,v+.027,x-.006,v+(row===0?.104:.057),row===0?'#bcc4c5a9':'#34464e7a');
+          grid(u+.008,v+.03,u+.020,z-.022,'#394b536f');
+          grid(x-.020,v+.026,x-.006,z-.022,'#ebf2f42e');
+          grid(u+.017,z-.051,x-.007,z-.022,'#a5b9c052');
+          if ((row !== 0 && (i === 4 || i === 5)) || (row === 0 && i === 1)) {
+            const cut = (u+x)/2;
+            grid(cut,v+(row===0?.108:.032),cut+.007,z-.023,'#c5d0d05a');
+          }
+          if (row !== 0) grid(u+.012,mix(v,z,.65),x-.007,mix(v,z,.68),'#ccdadd58');
+        });
+        grid(0,z+.009,1,z+.014,'#f1f5f27f');
+        grid(0,z+.029,1,z+.036,'#687b822c');
+      });
+      grid(.969,0,.99,1,'#f9faf5a1'); grid(0,.94,1,.958,'#e3e9ea82');
+      poly(ctx,[[-35,400],[326,323],[470,428],[-35,428]],linear(ctx,200,333,255,428,[[0,'#66747b'],[1,'#303b49']]));
+      const wingBright = [[468,224],[601,173],[601,369],[468,425]];
+      poly(ctx,wingBright,linear(ctx,513,187,519,401,[[0,'#d3dadd'],[.45,'#a9b6bc'],[1,'#687a83']]));
+      const wingWall = surface(ctx,wingBright);
+      for (const n of [.26,.51,.73]) wingWall(0,n,1,n+.006,'#6d7e854f');
+      wingWall(.146,.12,.151,1,'#76868b5e'); wingWall(.63,.01,.636,1,'#7c8c9165');
+      wingWall(0,.062,1,.074,'#e8ecec64');
+      poly(ctx,[[468,224],[601,173],[613,184],[479,240]],'#ecf0f0');
+      const east = [[601,173],[783,349],[783,478],[601,369]];
+      poly(ctx,east,linear(ctx,623,204,754,394,[[0,'#cdd8dc'],[.56,'#a1b0b6'],[1,'#566471']]));
+      const bay = surface(ctx,east);
+      for (const u of [.095,.311,.55,.786]) {
+        for (const v of [.165,.464,.735]) {
+          bay(u,v,u+.133,v+.23,'#5d6c754e');
+          bay(u+.012,v+.009,u+.125,v+.205,'#47596568');
+          bay(u+.01,v+.21,u+.13,v+.23,'#e3eaec5b');
+        }
+        bay(u+.165,0,u+.172,.96,'#f6faf64b');
+      }
+      dither(ctx,760,428,7.5,71);
+    }
+    function tidal(ctx) {
+      const w = 380, h = 214, small = makeCanvas(w,h), c = small.getContext('2d');
+      const img = c.createImageData(w,h), p = img.data, grains = random(408);
+      const sin = Math.sin, cos = Math.cos;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const u = x / w, v = y / h, dx = (u-.63)*1.23, dy = v-.1;
+        const r = Math.hypot(dx,dy), a = Math.atan2(dy,dx);
+        const warp = .46*sin(a*3-8*r) + .24*sin(u*17+v*11) + .16*sin(v*19-u*11);
+        const weave = sin(r*19 + a*1.5 + warp*3);
+        const wake = smooth(.53,.94,weave) * smooth(.02,.31,r) * (1-.82*smooth(.29,.73,r));
+        const foam = Math.pow(wake,1.6) * (.38+.62*smooth(-.5,.8,sin(x*.19+v*24)+cos(u*62-y*.32))) * (.56+.44*grains());
+        const deep = smooth(-.55,.92,sin(r*11+a+warp*2)) * (1-.65*r);
+        const pearl = foam + .48 * bell((v-.10) - .13*sin(u*8), .092) * bell(u-.55,.22);
+        const grit = 12*(grains()-.5), at = (y*w+x)*4;
+        p[at] = 7 + deep*23 + pearl*191 + grit;
+        p[at+1] = 14 + deep*75 + pearl*172 + grit;
+        p[at+2] = 26 + deep*83 + pearl*164 + grit;
+        p[at+3] = 255;
+      }
+      c.putImageData(img,0,0); ctx.drawImage(small,0,0,760,428);
+      fog(ctx,14,278,432,347,[5,14,25],.58);
+      fog(ctx,754,25,266,321,[6,9,24],.67);
+    }
+    function noctiluca(ctx) {
+      ctx.fillStyle = linear(ctx,0,0,0,428,[[0,'#263d79'],[.41,'#18294c'],[1,'#0b101f']]);
+      ctx.fillRect(0,0,760,428);
+      fog(ctx,409,172,428,245,[85,112,180],.8);
+      const orb = ctx.createRadialGradient(370,154,3,429,214,164);
+      [[0,'#c9cce3'],[.37,'#7787b3'],[.67,'#324875'],[1,'#0d172d']].forEach(([at,col])=>orb.addColorStop(at,col));
+      ctx.beginPath(); ctx.ellipse(429,211,179,147,-.31,0,TAU); ctx.fillStyle = orb; ctx.fill();
+      softLine(ctx,'M76 344 C216 277 523 274 720 196',12,[174,192,245],.58,10);
+      softLine(ctx,'M59 351 C236 288 535 270 740 184',1.4,[215,225,251],.71,0);
+      ctx.fillStyle = linear(ctx,0,270,0,428,[[0,'#0b122000'],[1,'#0b1220']]);
+      ctx.fillRect(0,270,760,158); dither(ctx,760,428,7,102);
+    }
+    function grainTile() {
+      const tile = makeCanvas(192,192), ctx = tile.getContext('2d');
+      const img = ctx.createImageData(192,192), noise = random(82);
+      for (let i=0;i<img.data.length;i+=4) {
+        const r = noise(), value = r > .968 ? 247 : clamp(128 + (r+noise()-1)*105,0,255);
+        img.data[i]=value; img.data[i+1]=value; img.data[i+2]=value; img.data[i+3]=255;
+      }
+      ctx.putImageData(img,0,0);
+      $('.grain').style.backgroundImage = 'url(' + tile.toDataURL('image/png') + ')';
+    }
+    // Each optical fold has a cross-section of out-of-register wavelengths.
+    // The CPU animates a short spline table; both renderers and the character
+    // sampler consume that table and the exact same spectral response curves.
+    const ICE = [70,216,255], MINT = [80,240,168], RED = [255,77,46], VIOLET = [176,96,255];
+    const OPAL = [227,242,255], IRIS = [92,131,250], GOLD = [255,172,58], ROSE = [247,82,152];
+    const folds = [
+      { stops: [[0,45,22,.21,.04],[116,54,29,.32,.32],[236,29,24,.16,.66],[327,-10,31,.65,-.07],[421,16,42,.33,.16],[516,31,37,.55,.22],[649,24,41,.89,-.24],[765,34,40,.75,-.15],[887,32,27,.36,.15],[1011,40,37,.32,-.32],[1147,62,35,.25,-.16],[1278,101,42,0,.1],[1440,141,45,0,.1]],
+        spectrum: [[-1.48,.54,.42,VIOLET],[-.74,.53,.41,IRIS],[-.12,.62,.69,OPAL],[.38,.57,.38,ICE],[.78,.43,.22,MINT],[1.2,.57,.31,RED],[1.56,.39,.35,ROSE]] },
+      { stops: [[0,29,13,.16,.78],[100,30,16,.24,.64],[217,20,13,.12,.48],[333,55,24,0,.2],[422,38,24,.29,.51],[499,32,23,.38,.49],[605,64,24,.16,.15],[746,13,22,.18,.28],[864,8,28,.31,.12],[963,36,27,.22,.13],[1049,72,37,.37,.53],[1121,96,29,.48,.78],[1198,108,31,.26,.81],[1316,132,30,0,.7],[1440,188,22,.35,.82]],
+        spectrum: [[-1.29,.46,.25,VIOLET],[-.64,.57,.50,RED],[-.11,.51,.62,GOLD],[.39,.50,.43,RED],[.82,.65,.47,RED],[1.3,.41,.18,ROSE],[1.87,.39,.23,IRIS]] },
+      { stops: [[0,68,29,0,.2],[297,171,21,0,0],[427,144,19,.19,.12],[534,123,26,.45,-.2],[615,112,29,.37,-.16],[725,118,36,.31,-.26],[808,119,35,.40,-.12],[905,104,37,.87,.06],[946,111,25,.98,.03],[995,132,23,.55,.04],[1089,155,19,.43,-.20],[1171,165,17,.45,.04],[1277,169,20,.04,0],[1440,211,20,.19,-.1]],
+        spectrum: [[-1.68,.48,.19,RED],[-.99,.64,.34,VIOLET],[-.42,.49,.46,OPAL],[.03,.55,.71,OPAL],[.58,.47,.42,ICE],[.92,.48,.42,MINT],[1.37,.43,.34,IRIS],[1.8,.46,.28,ROSE]] },
+      { stops: [[0,217,36,0,.3],[265,248,34,.05,.28],[404,244,23,.36,.24],[494,222,28,.54,.24],[586,219,34,.69,-.07],[667,214,33,.84,-.08],[730,206,35,.72,-.12],[788,181,34,.84,-.06],[856,174,29,.56,.02],[919,189,20,.10,.27],[961,197,20,.10,.3],[1071,190,20,.17,.37],[1160,192,17,.12,.48],[1250,205,20,0,.4],[1440,187,17,0,.2]],
+        spectrum: [[-1.47,.46,.34,RED],[-.92,.54,.39,ROSE],[-.38,.61,.47,GOLD],[.01,.60,.67,OPAL],[.52,.50,.42,ICE],[.96,.48,.22,MINT],[1.43,.51,.29,IRIS],[1.93,.48,.22,VIOLET]] },
+      { stops: [[0,225,20,0,.3],[565,198,20,0,.0],[685,212,24,.13,.09],[777,223,19,.37,.32],[842,218,26,.63,.31],[889,217,25,.46,.29],[948,228,26,.37,.37],[1009,222,28,.66,.44],[1088,207,25,.73,.51],[1153,199,22,.73,.47],[1225,203,20,.43,.52],[1302,216,27,0,.5],[1440,183,14,0,.67]],
+        spectrum: [[-1.6,.39,.25,IRIS],[-1.08,.42,.33,MINT],[-.51,.48,.55,GOLD],[-.08,.43,.59,GOLD],[.37,.54,.63,RED],[.88,.56,.68,RED],[1.40,.38,.25,ROSE]] },
+      { stops: [[0,287,31,0,.13],[295,284,30,0,.07],[433,275,19,.24,.13],[524,261,21,.37,-.1],[623,262,23,.47,-.14],[695,277,22,.46,-.19],[770,284,26,.54,-.19],[825,283,22,.47,-.23],[879,271,24,.53,.02],[921,268,21,.51,.19],[974,257,18,.31,.42],[1062,232,19,.18,.42],[1171,242,20,0,.3],[1440,277,19,0,.2]],
+        spectrum: [[-1.72,.51,.13,ROSE],[-.9,.46,.25,MINT],[-.46,.50,.34,ICE],[.01,.48,.58,IRIS],[.43,.54,.48,VIOLET],[.67,.36,.20,OPAL],[1.27,.44,.30,ROSE]] },
+      { stops: [[0,325,20,0,0],[790,318,16,0,0],[898,289,19,.09,.05],[983,294,18,.17,.34],[1094,295,18,.25,.09],[1170,295,20,.45,.01],[1260,294,20,.59,-.12],[1349,295,20,.58,-.14],[1440,299,20,.64,-.15]],
+        spectrum: [[-1.83,.47,.30,RED],[-1.2,.54,.40,RED],[-.62,.51,.31,ROSE],[-.17,.59,.41,VIOLET],[.34,.54,.67,OPAL],[.73,.49,.38,ICE],[1.19,.37,.29,MINT],[1.56,.43,.26,ROSE]] }
+    ];
+    const ROUTE_WIDTH = 361, PALETTE_WIDTH = 256, EXTENT = 3.6;
+    const routes = new Float32Array(ROUTE_WIDTH * folds.length * 4);
+    const palette = new Uint8Array(PALETTE_WIDTH * folds.length * 4);
+    const pixel = [0,0,0];
+    folds.forEach(({spectrum}, band) => {
+      for (let i = 0; i < PALETTE_WIDTH; i++) {
+        const q = mix(-EXTENT,EXTENT,i/(PALETTE_WIDTH-1));
+        pixel.fill(0);
+        for (const [center,width,gain,color] of spectrum) {
+          const magnify = gain * bell(q-center,width);
+          for (let c = 0; c < 3; c++) pixel[c] += color[c] * magnify;
+        }
+        const at = (band * PALETTE_WIDTH + i) * 4;
+        for (let c=0;c<3;c++) palette[at+c] = clamp(pixel[c],0,255);
+        palette[at+3] = 255;
+      }
+    });
+    function stopsAt(stops, x, j, field) {
+      const a = stops[j], b = stops[j+1];
+      const prev = stops[Math.max(0,j-1)], next = stops[Math.min(stops.length-1,j+2)];
+      const span = b[0]-a[0], z = (x-a[0])/span, z2 = z*z, z3 = z2*z;
+      const da = span * (b[field]-prev[field])/(b[0]-prev[0]);
+      const db = span * (next[field]-a[field])/(next[0]-a[0]);
+      return (2*z3-3*z2+1)*a[field] + (z3-2*z2+z)*da + (-2*z3+3*z2)*b[field] + (z3-z2)*db;
+    }
+    function hash(i) {
+      let x = Math.imul(i ^ (i >>> 13),1597334677);
+      x = Math.imul(x ^ (x >>> 16),2246822519);
+      return ((x ^ (x >>> 13)) >>> 0) / 4294967295;
+    }
+    function noise1(x, seed) {
+      const i = Math.floor(x), f = x-i;
+      return mix(hash(i+seed),hash(i+1+seed),f*f*(3-2*f)) * 2 - 1;
+    }
+    function fbm(x,seed) {
+      return noise1(x,seed)*.57 + noise1(x*2.13+3.15,seed+133)*.29 + noise1(x*4.37-2.3,seed+329)*.14;
+    }
+    const wake = { x: -1000, y: -1000, force: 0, tx: -1000, ty: -1000, over: false };
+    const camera = { x: 0, y: 0, w: W, h: H };
+    const stage = $('#stage');
+    let width = 0, height = 0;
+    function motionField(t) {
+      const dt = wake.over ? .17 : .055;
+      wake.x = mix(wake.x,wake.tx,dt); wake.y = mix(wake.y,wake.ty,dt);
+      wake.force = mix(wake.force,wake.over ? 1 : 0,dt);
+      folds.forEach(({stops},j) => {
+        let k = 0;
+        const phase = j*.327, seed = 563+2317*j;
+        for (let i=0;i<ROUTE_WIDTH;i++) {
+          const x = i*(W/(ROUTE_WIDTH-1)), u = x/W;
+          while (k < stops.length-2 && x > stops[k+1][0]) k++;
+          const n = fbm(u*8.4-t*.36+phase,seed);
+          const flow = j===6 ? .32 : j===1 ? .62 : .87;
+          const drift = (Math.sin(u*TAU*1.55-t*.8+phase*4)*4.1 + n*(21+j*.68))*flow;
+          const c = stopsAt(stops,x,k,1) + drift;
+          const pocket = wake.force * bell(x-wake.x,158) * (.26 + .74*bell(c-wake.y,114));
+          const ripple = Math.sin((x-wake.x)*.035-j*.87-t*4.3)*pocket;
+          const at = (j*ROUTE_WIDTH+i)*4;
+          routes[at] = c + 16.5*ripple + clamp((wake.y-c)*.055,-12,12)*pocket;
+          routes[at+1] = Math.max(9,stopsAt(stops,x,k,2)*(1+.13*n+.16*pocket));
+          routes[at+2] = clamp(stopsAt(stops,x,k,3),0,1.2) * (1+fbm(u*12.2+t*.49+1.4,seed+59)*.25 + .17*ripple);
+          routes[at+3] = stopsAt(stops,x,k,4) + n*.13;
+        }
+      });
+    }
+    stage.addEventListener('pointermove', e => {
+      if (motion.matches || e.pointerType === 'touch') return;
+      const rect = stage.getBoundingClientRect();
+      wake.tx = camera.x + (e.clientX-rect.left)/width*camera.w;
+      wake.ty = camera.y + (e.clientY-rect.top)/height*camera.h;
+      if (wake.force < .025) { wake.x = wake.tx; wake.y = wake.ty; }
+      wake.over = true;
+    }, { passive: true });
+    stage.addEventListener('pointerleave', () => { wake.over = false; });
+
+    // Sample the folded light at CSS-grid cell centers, not from a raster readback.
+    function lightAt(x, y, out) {
+      const column = Math.round(clamp(x/W)* (ROUTE_WIDTH-1));
+      let r=0,g=0,b=0;
+      for (let j = 0; j < folds.length; j++) {
+        const at = (j*ROUTE_WIDTH+column)*4;
+        const q = (y-routes[at])/routes[at+1];
+        if (q <= -EXTENT || q >= EXTENT || routes[at+2] < .006) continue;
+        const p = (j*PALETTE_WIDTH + Math.round((q/EXTENT*.5+.5)*(PALETTE_WIDTH-1)))*4;
+        const gain = routes[at+2], temp = routes[at+3];
+        r += palette[p]*gain*(1+.29*temp);
+        g += palette[p+1]*gain*(1-.28*temp);
+        b += palette[p+2]*gain*(1-.57*temp);
+      }
+      out[0] = r; out[1] = g; out[2] = b;
+    }
+    // The two rendering backends paint the same plate and seven-fold field.
+    // Letters deliberately stay on a separate pixel-ratio-aware canvas.
+    const plate = shotPlate();
+    const gpuCanvas = $('#spectrum');
+    const cpuCanvas = $('#spectrum-2d');
+    const glyphCanvas = $('#ascii');
+    const glyphs = glyphCanvas.getContext('2d');
+    function webglRenderer() {
+      const gl = gpuCanvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+      if (!gl) return null;
+      const vertex = `#version 300 es
+        void main() {
+          vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+          gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+        }`;
+      const fragment = `#version 300 es
+        precision highp float;
+        uniform vec2 u_resolution;
+        uniform vec4 u_camera;
+        uniform sampler2D u_plate;
+        uniform sampler2D u_folds;
+        uniform sampler2D u_palette;
+        const int BANDS = __BANDS__;
+        const int COLS = __COLS__;
+        const float EXT = __EXT__;
+        out vec4 outColor;
+        float grain(vec2 coord) {
+          vec3 q = fract(vec3(coord.xyx) * 0.1031);
+          q += dot(q, q.yzx + 33.33);
+          return fract((q.x + q.y) * q.z);
+        }
+        void main() {
+          vec2 uv = vec2(gl_FragCoord.x, u_resolution.y - gl_FragCoord.y) / u_resolution;
+          vec2 p = u_camera.xy + uv * u_camera.zw;
+          vec3 light = texture(u_plate, p / vec2(1440.0,812.0)).rgb;
+          light = mix(light, vec3(.0196,.0196,.0275), smoothstep(776.0,864.0,p.y));
+          float col = clamp(p.x/1440.0,0.0,1.0) * float(COLS-1);
+          int c = int(col);
+          if (p.y < 446.0) {
+            for (int row=0; row<BANDS; row++) {
+              vec4 route = mix(texelFetch(u_folds, ivec2(c,row),0),
+                               texelFetch(u_folds, ivec2(min(c+1,COLS-1),row),0), fract(col));
+              float q = (p.y-route.x) / route.y;
+              if (abs(q) < EXT && route.z > .004) {
+                float s = (q/EXT * .5 + .5) * (255.0/256.0) + .5/256.0;
+                vec3 color = texture(u_palette, vec2(s,(float(row)+.5)/float(BANDS))).rgb;
+                color *= vec3(1.0) + route.w * vec3(.29,-.28,-.57);
+                light += color * route.z;
+              }
+            }
+            // A film-like shoulder contains the caustics without clipping hue.
+            float peak = max(light.r, max(light.g,light.b));
+            if (peak > .86) {
+              float head = peak-.86;
+              light *= (.86 + .14*head/(head+.14))/peak;
+            }
+          }
+          float lum = dot(light, vec3(.26,.58,.16));
+          float n = grain(floor(gl_FragCoord.xy));
+          float dust = (n-.5) * (.006 + clamp(lum,0.0,.9)*.040);
+          dust += smoothstep(.962,.998,n) * mix(.004,.17,smoothstep(.055,.66,lum));
+          outColor = vec4(clamp(light + dust,0.0,1.0),1.0);
+        }`.replace('__BANDS__',folds.length).replace('__COLS__',ROUTE_WIDTH).replace('__EXT__',EXTENT.toFixed(1));
+      function compile(type,code) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader,code); gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) {
+          const log = gl.getShaderInfoLog(shader); gl.deleteShader(shader);
+          throw new Error(log || 'Shader compilation failed');
+        }
+        return shader;
+      }
+      const program = gl.createProgram(), v = compile(gl.VERTEX_SHADER,vertex), f = compile(gl.FRAGMENT_SHADER,fragment);
+      gl.attachShader(program,v); gl.attachShader(program,f); gl.linkProgram(program);
+      gl.deleteShader(v); gl.deleteShader(f);
+      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) {
+        const log = gl.getProgramInfoLog(program); gl.deleteProgram(program);
+        throw new Error(log || 'Shader link failed');
+      }
+      gl.useProgram(program);
+      gl.bindVertexArray(gl.createVertexArray());
+      function texture(unit,uniform,filter) {
+        gl.activeTexture(gl.TEXTURE0+unit);
+        gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+        gl.uniform1i(gl.getUniformLocation(program,uniform),unit);
+      }
+      texture(0,'u_plate',gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plate);
+      texture(1,'u_folds',gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,ROUTE_WIDTH,folds.length,0,gl.RGBA,gl.FLOAT,null);
+      texture(2,'u_palette',gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,PALETTE_WIDTH,folds.length,0,gl.RGBA,gl.UNSIGNED_BYTE,palette);
+      const resolution = gl.getUniformLocation(program,'u_resolution'), view = gl.getUniformLocation(program,'u_camera');
+      return {
+        name: 'webgl2',
+        resize() {
+          const scale = Math.min(devicePixelRatio || 1, 1.35, 1770/width);
+          gpuCanvas.width = Math.max(1,Math.round(width*scale));
+          gpuCanvas.height = Math.max(1,Math.round(height*scale));
+          gl.viewport(0,0,gpuCanvas.width,gpuCanvas.height);
+          gl.uniform2f(resolution,gpuCanvas.width,gpuCanvas.height);
+          gl.uniform4f(view,camera.x,camera.y,camera.w,camera.h);
+        },
+        draw() {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,ROUTE_WIDTH,folds.length,gl.RGBA,gl.FLOAT,routes);
+          gl.drawArrays(gl.TRIANGLES,0,3);
+        }
+      };
+    }
+    function canvasRenderer() {
+      const ctx = cpuCanvas.getContext('2d',{alpha:false,willReadFrequently:true});
+      let w,h,platePixels,frame,columns,light;
+      return {
+        name: 'canvas2d',
+        resize() {
+          // Diffused light needs less resolution than type. Keep the fallback
+          // field bounded even on dense screens; retain high-res ASCII above it.
+          const scale = Math.min(1,548/width,425/height);
+          w=cpuCanvas.width=Math.max(1,Math.round(width*scale));
+          h=cpuCanvas.height=Math.max(1,Math.round(height*scale));
+          ctx.fillStyle='#050507'; ctx.fillRect(0,0,w,h);
+          ctx.drawImage(plate,-camera.x*w/camera.w,-camera.y*h/camera.h,W*w/camera.w,H*h/camera.h);
+          if (camera.h > H) {
+            const bottom = linear(ctx,0,(776-camera.y)*h/camera.h,0,(H-camera.y)*h/camera.h,[[0,'#05050700'],[1,'#050507']]);
+            ctx.fillStyle = bottom; ctx.fillRect(0,(776-camera.y)*h/camera.h,w,h);
+          }
+          frame = ctx.getImageData(0,0,w,h);
+          platePixels = new Uint8ClampedArray(frame.data);
+          light = new Float32Array(frame.data.length);
+          columns = new Int32Array(w);
+          for (let x=0;x<w;x++) columns[x]=Math.round(clamp((camera.x+camera.w*(x+.5)/w)/W)*(ROUTE_WIDTH-1))*4;
+        },
+        draw() {
+          light.set(platePixels);
+          const yScale = camera.h/h, xStride = w*4;
+          for (let j=0;j<folds.length;j++) {
+            const row = j*ROUTE_WIDTH*4, spec = j*PALETTE_WIDTH*4;
+            for (let x=0;x<w;x++) {
+              const k = row+columns[x], gain = routes[k+2];
+              if (gain < .008) continue;
+              const y = (routes[k]-camera.y)/yScale-.5, sigma = routes[k+1]/yScale;
+              const from = Math.max(0,Math.ceil(y-sigma*EXTENT));
+              const to = Math.min(h-1,Math.floor(y+sigma*EXTENT));
+              const inc = (PALETTE_WIDTH-1)/(2*EXTENT*sigma), warm = routes[k+3];
+              const r = gain*(1+.29*warm), g = gain*(1-.28*warm), b = gain*(1-.57*warm);
+              let p = x*4+from*xStride, key = (from-y)*inc+127.5;
+              for (let py=from;py<=to;py++,p+=xStride,key+=inc) {
+                const f = spec+(key|0)*4;
+                light[p] += palette[f]*r; light[p+1] += palette[f+1]*g; light[p+2] += palette[f+2]*b;
+              }
+            }
+          }
+          const data = frame.data, toe = 255*.86, headroom = 255-toe;
+          for (let i=0;i<light.length;i+=4) {
+            const peak=Math.max(light[i],light[i+1],light[i+2]), above=peak-toe;
+            const roll=above>0?(toe+headroom*above/(above+headroom))/peak:1;
+            data[i]=light[i]*roll; data[i+1]=light[i+1]*roll; data[i+2]=light[i+2]*roll;
+          }
+          ctx.putImageData(frame,0,0);
+        }
+      };
+    }
+    const sigils = ['.', '/', 'e', '+', '*', '=', '2'];
+    function drawASCII(time) {
+      glyphs.clearRect(0,0,width,height);
+      const mobile = width <= 680, dx = mobile ? clamp(width/30,10.5,15.2) : clamp(width/72.5,15.2,23);
+      const dy = mobile ? dx*1.09 : dx*.99;
+      glyphs.font = (dx*(mobile ? 1.08 : 1.115)).toFixed(2) + 'px ui-monospace, Consolas, monospace';
+      glyphs.textAlign = 'center'; glyphs.textBaseline = 'middle';
+      for (let row=0, py=dy*.3; py<height; row++,py+=dy) {
+        const y = camera.y + py/height*camera.h;
+        if (y>628) break;
+        for (let col=0, px=dx*.48; px<width; col++,px+=dx) {
+          const x = camera.x + px/width*camera.w;
+          const main = smooth(326,531,x)*(1-smooth(1185,1306,x))*(1-smooth(281,364,y));
+          const left = (1-smooth(165,321,x))*(1-smooth(36,100,y))*.84;
+          const right = smooth(1138,1242,x)*bell(y-300,30)*.94;
+          const mask = Math.max(main,left,right);
+          const scan = Math.floor(time*(2.4 + .9*hash(col%17 + 79)) + row*.041);
+          const id = col*7291 + row*697 + scan*1973;
+          const choice = hash(id+3123), flicker = hash(id+72);
+          const cheek = .24 * bell(x-(881-36*bell(y-503,72)),63) * bell(y-418,134);
+          const disturbed = wake.force*.16*bell(x-wake.x,136)*bell(y-wake.y,75);
+          if (mask < .008 && cheek < .054 && disturbed < .015) continue;
+          lightAt(x,y,pixel);
+          const [r,g,b] = pixel;
+          const luma = (Math.max(r,g,b)*.42 + (.25*r+.58*g+.17*b)*.58)/255;
+          const field = (luma + disturbed)*mask + cheek*flicker;
+          const density = field * (.82+.36*flicker) + .044 * noise1(x*.031+y*.013-time*.71,7964);
+          if (density < .116 + .067*choice || (density < .37 && choice < .15)) continue;
+          let rank;
+          if (density > .76) rank = choice < .19 ? 5 : choice < .34 ? 4 : 6;
+          else if (density > .5) rank = choice < .23 ? 3 : choice < .69 ? 4 : choice < .84 ? 5 : 6;
+          else if (density > .35) rank = choice < .16 ? 1 : choice < .63 ? 3 : choice < .8 ? 2 : 4;
+          else if (density > .235) rank = choice < .33 ? 1 : choice < .89 ? 2 : 3;
+          else rank = choice < .23 ? 0 : choice < .49 ? 1 : 2;
+          const peak = Math.max(100,r,g,b);
+          const white = .32 + .53*smooth(.29,.84,density);
+          const red = Math.round(250*mix(r/peak,1,white));
+          const green = Math.round(252*mix(g/peak,1,white));
+          const blue = Math.round(255*mix(b/peak,1,white));
+          const alpha = clamp((density-.082)*1.59,.083,.95) * (.68+.32*flicker);
+          glyphs.fillStyle = 'rgba('+red+','+green+','+blue+','+alpha.toFixed(3)+')';
+          glyphs.fillText(sigils[rank],px,py);
+        }
+      }
+    }
+
+    let backend, raf = 0, lastDraw = -100, startedAt = performance.now();
+    const stillTime = 3.25;
+    function selectRenderer(force2d = false) {
+      if (!force2d) {
+        try { backend = webglRenderer(); } catch { backend = null; }
+      } else backend = null;
+      if (!backend) backend = canvasRenderer();
+      debug.renderer = backend.name;
+      gpuCanvas.hidden = backend.name !== 'webgl2';
+      cpuCanvas.hidden = backend.name !== 'canvas2d';
+    }
+    function paint(now) {
+      const time = motion.matches ? stillTime : stillTime + (now-startedAt)/1000;
+      motionField(time);
+      backend.draw();
+      drawASCII(time);
+      lastDraw = now;
+      debug.ready = true;
+    }
+    function frame(now) {
+      raf = 0;
+      const step = backend.name === 'webgl2' ? 30 : 39;
+      if (now-lastDraw >= step) paint(now);
+      animate();
+    }
+    function animate() {
+      if (!raf && !motion.matches && !document.hidden) raf = requestAnimationFrame(frame);
+    }
+    function resize(force = false) {
+      const bounds = stage.getBoundingClientRect();
+      if (!force && bounds.width === width && bounds.height === height) return;
+      width=Math.max(1,bounds.width); height=Math.max(1,bounds.height);
+      const portrait = width <= 680 && width/height < .83;
+      camera.w = portrait ? clamp(width*2.05,690,1140) : W;
+      camera.h = portrait ? 1050 : H;
+      camera.x = portrait ? clamp(920-camera.w*.70,0,W-camera.w) : 0;
+      const dpr = Math.min(devicePixelRatio || 1,2.5);
+      glyphCanvas.width = Math.round(width*dpr); glyphCanvas.height = Math.round(height*dpr);
+      glyphs.setTransform(glyphCanvas.width/width,0,0,glyphCanvas.height/height,0,0);
+      backend.resize(); paint(performance.now()); animate();
+    }
+    gpuCanvas.addEventListener('webglcontextlost',event => {
+      event.preventDefault(); selectRenderer(true); resize(true);
+    });
+    gpuCanvas.addEventListener('webglcontextrestored',() => { selectRenderer(); resize(true); });
+    motion.addEventListener('change',() => {
+      debug.reducedMotion=motion.matches;
+      if (raf) { cancelAnimationFrame(raf); raf=0; }
+      wake.over=false; wake.force=0; startedAt=performance.now();
+      paint(startedAt); animate();
+    });
+    document.addEventListener('visibilitychange',() => {
+      if (document.hidden && raf) { cancelAnimationFrame(raf); raf=0; }
+      else animate();
+    });
+    selectRenderer(); grainTile(); resize(true);
+    new ResizeObserver(() => resize()).observe(stage);
+    window.addEventListener('resize',() => resize());
+    const projects = [
+      { name: 'Monograph', medium: 'Architecture / Digital image',
+        description: 'An observation of light, volume, and the quiet precision of concrete.',
+        alt: 'White concrete buildings seen from street level, with recessed windows and a pale blue sky.',
+        paint: architecture },
+      { name: 'Tidal', medium: 'Motion / Generative studies',
+        description: 'A study of changing coastlines, eddies, and the patterns water leaves behind.',
+        alt: 'Foamy white currents curl into a deep blue and turquoise sea.',
+        paint: tidal },
+      { name: 'Noctiluca', medium: 'Art direction / Light study',
+        description: 'A cold blue light at the edge of what the eye can see.',
+        alt: 'A single blue sphere crossed by a thin luminous horizon in a dark space.',
+        paint: noctiluca }
+    ];
+    const cards = $$('.work-card');
+    const recent = $('.recent');
+    const workDialog = $('#project-dialog');
+    const workArt = $('.project-art',workDialog);
+    const preview = workArt.getContext('2d');
+    let front = 0;
+    cards.forEach((card,i) => projects[i].paint($('canvas',card).getContext('2d',{willReadFrequently:true})));
+    function setFront(index) {
+      front=(index+projects.length)%projects.length;
+      cards.forEach((card,i)=>{
+        const d=(i-front+projects.length)%projects.length;
+        card.dataset.depth=d;
+        card.setAttribute('aria-label',(d ? 'Bring ' : 'Open ')+projects[i].name+(d ? ' into view' : ''));
+        if (d) card.removeAttribute('aria-haspopup');
+        else card.setAttribute('aria-haspopup','dialog');
+      });
+    }
+    function showProject(index, trigger) {
+      setFront(index);
+      const entry=projects[front];
+      preview.drawImage($('canvas',cards[front]),0,0);
+      workArt.setAttribute('aria-label',entry.alt);
+      $('#project-meta').textContent=String(front+1).padStart(2,'0')+' / '+entry.medium;
+      $('#project-title').textContent=entry.name;
+      $('#project-description').textContent=entry.description;
+      if (!workDialog.open) openDialog(workDialog,trigger);
+    }
+    setFront(0);
+    cards.forEach((card,i)=>card.addEventListener('click',()=>{
+      if (i===front) showProject(i,card);
+      else setFront(i);
+    }));
+    $$('[data-preview]').forEach(button=>button.addEventListener('click',()=>showProject(+button.dataset.preview,button)));
+    $$('[data-step]').forEach(button=>button.addEventListener('click',()=>showProject(front+Number(button.dataset.step))));
+    workDialog.addEventListener('keydown',event=>{
+      if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+      event.preventDefault(); showProject(front+(event.key==='ArrowLeft'?-1:1));
+    });
+
+    const formDialog = $('#form-dialog'), form = $('.request-form');
+    const formTitle = $('#form-title'), status = $('.status',form);
+    const forms = {
+      beta: { title: 'Sign up for beta', intro: 'Tell us where to reach you about early access.', saved: 'Beta request' },
+      contact: { title: "Let's connect", intro: 'Tell us what you’d like to make together.', saved: 'Message' },
+      waitlist: { title: 'Join the waitlist', intro: 'Leave your email to register your interest in what’s next.', saved: 'Waitlist request' }
+    };
+    let formMode = 'beta';
+    function openDialog(dialog, trigger) {
+      dialog.returnFocus = trigger || document.activeElement;
+      dialog.showModal();
+    }
+    function bindDialog(dialog) {
+      $('[data-close]',dialog).addEventListener('click',()=>dialog.close());
+      let downOutside = false;
+      function isOutside(event) {
+        if (event.target !== dialog) return false;
+        const b=dialog.getBoundingClientRect();
+        return event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom;
+      }
+      dialog.addEventListener('pointerdown',event=>{ downOutside=isOutside(event); });
+      dialog.addEventListener('click',event=>{ if (downOutside && isOutside(event)) dialog.close(); });
+      dialog.addEventListener('close',()=>{
+        if (dialog.returnFocus?.isConnected) dialog.returnFocus.focus({preventScroll:true});
+        dialog.returnFocus=null;
+      });
+    }
+    bindDialog(formDialog); bindDialog(workDialog);
+    $$('[data-form]').forEach(trigger=>trigger.addEventListener('click',()=>{
+      formMode=trigger.dataset.form;
+      const contact=formMode==='contact';
+      form.reset(); status.textContent='';
+      for (const key of ['name','message']) {
+        $('#'+key+'-row').hidden=!contact;
+        form.elements[key].disabled=!contact;
+        form.elements[key].required=contact;
+      }
+      formTitle.textContent=forms[formMode].title;
+      $('#form-intro').textContent=forms[formMode].intro;
+      openDialog(formDialog,trigger);
+      form.elements.email.focus();
+    }));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const fields=new FormData(form);
+      const request={type:formMode,email:String(fields.get('email')).trim(),createdAt:new Date().toISOString()};
+      if (formMode==='contact') {
+        request.name=String(fields.get('name')).trim();
+        request.message=String(fields.get('message')).trim();
+      }
+      let saved;
+      try {
+        const key='aurora.requests.v1';
+        const stored=JSON.parse(localStorage.getItem(key)||'[]');
+        const prior=Array.isArray(stored)?stored:[];
+        const others=prior.filter(x=>x.type!==request.type || x.email.toLowerCase()!==request.email.toLowerCase());
+        localStorage.setItem(key,JSON.stringify([...others,request]));
+        saved=forms[formMode].saved+' saved on this device.';
+      } catch {
+        const url=URL.createObjectURL(new Blob([JSON.stringify(request,null,2)],{type:'application/json'}));
+        const copy=document.createElement('a');
+        copy.href=url; copy.download='aurora-'+formMode+'.json';
+        form.append(copy); copy.click(); copy.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        saved='A copy of your request was prepared for download.';
+      }
+      form.reset(); status.textContent=saved;
+    });
+
+    const dock = $$('.dock [data-panel]'), explore = $('.explore'), recentLabel = $('.recent-label');
+    let openPanel = '', panelTrigger = null;
+    function switchPanel(name, trigger, moveFocus = false) {
+      const before = openPanel;
+      const prevTrigger = panelTrigger;
+      openPanel=name===before?'':name;
+      panelTrigger=openPanel?trigger:null;
+      dock.forEach(button=>{
+        const shown=button.dataset.panel===openPanel;
+        button.setAttribute('aria-expanded',String(shown));
+        button.setAttribute('aria-pressed',String(button.dataset.panel===(openPanel||'work')));
+        $('#panel-'+button.dataset.panel).hidden=!shown;
+      });
+      const isWork=openPanel==='work';
+      [explore,recentLabel].forEach(button=>button.setAttribute('aria-expanded',String(isWork)));
+      recent.classList.toggle('is-exploring',isWork);
+      if (openPanel && moveFocus) {
+        const panel=$('#panel-'+openPanel), first=$('button',panel);
+        if (!first) panel.tabIndex=-1;
+        (first||panel).focus({preventScroll:true});
+      } else if (!openPanel && prevTrigger && (!trigger || $('#panel-'+before)?.contains(document.activeElement))) {
+        prevTrigger.focus({preventScroll:true});
+      }
+    }
+    dock.forEach(button=>button.addEventListener('click',event=>switchPanel(button.dataset.panel,button,event.detail===0)));
+    [explore,recentLabel].forEach(button=>button.addEventListener('click',event=>switchPanel('work',button,event.detail===0)));
+    document.addEventListener('keydown',event=>{
+      if (event.key==='Escape' && openPanel && !formDialog.open && !workDialog.open) {
+        event.preventDefault(); switchPanel('',null);
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
