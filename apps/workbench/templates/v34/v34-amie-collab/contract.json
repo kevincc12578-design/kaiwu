@@ -1,0 +1,2018 @@
+{
+  "schemaVersion": "3.6.0",
+  "projectId": "v34-amie-collab",
+  "revision": "v36-0001",
+  "title": "Amie 协作排程工作台",
+  "activeDomains": [
+    "uiux",
+    "visual"
+  ],
+  "primaryBranch": "APP_WORKBENCH",
+  "recipeId": "pro-workbench",
+  "rootId": "eu_L0_am_workspace",
+  "flagshipSemantics": {
+    "domain": "会议转写与个人排程",
+    "audience": "设计协作者、项目负责人和日程组织者",
+    "narrativeArc": [
+      "回读每个时间戳对应的会议发言。",
+      "选择行动项或通过 Ask Amie 预订专注时段。",
+      "检查本周分类工时并导出当前视图。"
+    ],
+    "artDirectionThesis": "珊瑚色选区与录音波形对齐转写时间，按天分列的日程便笺延续会议色签。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 6,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_am_route_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "workspace_navigation"
+      },
+      {
+        "slotEuId": "eu_L3_am_hours_reel",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "scheduled_hours"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "eu_L0_am_workspace",
+      "name": "Amie 协作排程工作台",
+      "level": "L0",
+      "parentId": null,
+      "childrenIds": [
+        "eu_L1_am_nav",
+        "eu_L1_am_stage",
+        "eu_L1_am_dialog",
+        "eu_L1_am_toast"
+      ],
+      "nodeKind": "workspace.shell",
+      "role": "application",
+      "templateSlot": "slot-root",
+      "rendered": true,
+      "mutable": "SLOT_ONLY",
+      "atomRefs": [
+        "am.bg",
+        "am.ink",
+        "am.font-sans",
+        "am.font-display",
+        "am.evidence.master-spec",
+        "am.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将会议中的行动项排入本周日程，并汇总已承诺的工时。",
+        "domainEntities": [
+          "Amie 协作排程工作台",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.workspace"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/amie-collab-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "split",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "coral-paper",
+          "layout": "split"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_am_nav",
+      "name": "工作台侧栏",
+      "level": "L1",
+      "parentId": "eu_L0_am_workspace",
+      "childrenIds": [
+        "eu_L2_am_route_dock"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "complementary",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.rail",
+        "am.surface",
+        "am.ink",
+        "am.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在侧栏中定位当前工作视图。",
+        "domainEntities": [
+          "工作台侧栏",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.nav"
+      }
+    },
+    {
+      "id": "eu_L2_am_route_dock",
+      "name": "工作视图导航",
+      "level": "L2",
+      "parentId": "eu_L1_am_nav",
+      "childrenIds": [
+        "eu_L3_am_route_group"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "am.line",
+        "am.tint",
+        "am.accent",
+        "am.ease",
+        "am.duration",
+        "am.evidence.master-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "保存四个路由按钮的顺序、独立选区和当前页状态。",
+        "domainEntities": [
+          "工作视图导航",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_dock",
+        "lockRationale": "四个路由的层级和选区对应到工作台树，改变映射会破坏点击定位。"
+      }
+    },
+    {
+      "id": "eu_L3_am_route_group",
+      "name": "视图入口组",
+      "level": "L3",
+      "parentId": "eu_L2_am_route_dock",
+      "childrenIds": [
+        "eu_L4_am_route_notes",
+        "eu_L4_am_route_week",
+        "eu_L4_am_route_onboarding",
+        "eu_L4_am_route_faq"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "将四种工作路径汇入同一个键盘导航区域。",
+        "domainEntities": [
+          "视图入口组",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_group"
+      }
+    },
+    {
+      "id": "eu_L4_am_route_notes",
+      "name": "AI Notes 路由",
+      "level": "L4",
+      "parentId": "eu_L3_am_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink",
+        "am.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看设计同步会转写。",
+        "domainEntities": [
+          "AI Notes 路由",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_notes"
+      }
+    },
+    {
+      "id": "eu_L4_am_route_week",
+      "name": "Week Planner 路由",
+      "level": "L4",
+      "parentId": "eu_L3_am_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink",
+        "am.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看本周日程与工时。",
+        "domainEntities": [
+          "Week Planner 路由",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_week"
+      }
+    },
+    {
+      "id": "eu_L4_am_route_onboarding",
+      "name": "Onboarding 路由",
+      "level": "L4",
+      "parentId": "eu_L3_am_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink",
+        "am.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查看七天入门安排。",
+        "domainEntities": [
+          "Onboarding 路由",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_onboarding"
+      }
+    },
+    {
+      "id": "eu_L4_am_route_faq",
+      "name": "FAQ 路由",
+      "level": "L4",
+      "parentId": "eu_L3_am_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink",
+        "am.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "查阅会议与日程操作的常见问题。",
+        "domainEntities": [
+          "FAQ 路由",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.route_faq"
+      }
+    },
+    {
+      "id": "eu_L1_am_stage",
+      "name": "主工作区",
+      "level": "L1",
+      "parentId": "eu_L0_am_workspace",
+      "childrenIds": [
+        "eu_L2_am_topbar",
+        "eu_L2_am_notes",
+        "eu_L2_am_assistant",
+        "eu_L2_am_schedule"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.gap",
+        "am.ease",
+        "am.evidence.master-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "根据所选布局重排工作区，并保持编辑状态。",
+        "domainEntities": [
+          "主工作区",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.stage"
+      }
+    },
+    {
+      "id": "eu_L2_am_topbar",
+      "name": "工作台标题栏",
+      "level": "L2",
+      "parentId": "eu_L1_am_stage",
+      "childrenIds": [
+        "eu_L3_am_dialog_trigger"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.muted",
+        "am.narrative.workspace_title",
+        "am.narrative.sync_summary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示工作区标题与摘要，并提供色板、模式和布局选择。",
+        "domainEntities": [
+          "工作台标题栏",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.topbar"
+      }
+    },
+    {
+      "id": "eu_L3_am_dialog_trigger",
+      "name": "新建日程入口",
+      "level": "L3",
+      "parentId": "eu_L2_am_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.primary",
+        "am.on-primary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "打开新建日程表单并接收归还的键盘焦点。",
+        "domainEntities": [
+          "新建日程入口",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.dialog_trigger"
+      }
+    },
+    {
+      "id": "eu_L2_am_notes",
+      "name": "会议笔记区",
+      "level": "L2",
+      "parentId": "eu_L1_am_stage",
+      "childrenIds": [
+        "eu_L3_am_transcript_card"
+      ],
+      "nodeKind": "workbench.report_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "把同步会议的录音和转写并排呈现。",
+        "domainEntities": [
+          "会议笔记区",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.notes"
+      }
+    },
+    {
+      "id": "eu_L3_am_transcript_card",
+      "name": "设计同步会议转写",
+      "level": "L3",
+      "parentId": "eu_L2_am_notes",
+      "childrenIds": [
+        "eu_L4_am_transcript_lines"
+      ],
+      "nodeKind": "workbench.report_panel",
+      "role": "article",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "am.surface",
+        "am.inset",
+        "am.radius",
+        "am.accent",
+        "am.font-mono",
+        "am.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "回听波形时间点并将发言转为排程行动项。",
+        "domainEntities": [
+          "设计同步会议转写",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "focal",
+        "dataBindingKey": "am.transcript_card",
+        "lockRationale": "保留时间戳、发言、行动项的对应位置，使创建日程时能够回溯来源。"
+      }
+    },
+    {
+      "id": "eu_L4_am_transcript_lines",
+      "name": "逐句时间戳",
+      "level": "L4",
+      "parentId": "eu_L3_am_transcript_card",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.tint",
+        "am.ink",
+        "am.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "依次标记 00:14、00:31 与 00:47 的发言。",
+        "domainEntities": [
+          "逐句时间戳",
+          "会议转写与个人排程"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.transcript_lines"
+      }
+    },
+    {
+      "id": "eu_L2_am_assistant",
+      "name": "排程助手区",
+      "level": "L2",
+      "parentId": "eu_L1_am_stage",
+      "childrenIds": [
+        "eu_L3_am_ask_capsule"
+      ],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "complementary",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.radius"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "展开本周会议的快捷排程工具。",
+        "domainEntities": [
+          "排程助手区",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.assistant"
+      }
+    },
+    {
+      "id": "eu_L3_am_ask_capsule",
+      "name": "Ask Amie 胶囊",
+      "level": "L3",
+      "parentId": "eu_L2_am_assistant",
+      "childrenIds": [],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.tint",
+        "am.accent",
+        "am.secondary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "汇总专注工时或预约星期五两小时深度工作。",
+        "domainEntities": [
+          "Ask Amie 胶囊",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.ask_capsule"
+      }
+    },
+    {
+      "id": "eu_L2_am_schedule",
+      "name": "第 47 周日程",
+      "level": "L2",
+      "parentId": "eu_L1_am_stage",
+      "childrenIds": [
+        "eu_L3_am_schedule_cards",
+        "eu_L3_am_hours_reel",
+        "eu_L3_am_filter_export"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.line",
+        "am.radius"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按日期核对本周工时和日程来源。",
+        "domainEntities": [
+          "第 47 周日程",
+          "会议转写与个人排程"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.schedule"
+      }
+    },
+    {
+      "id": "eu_L3_am_schedule_cards",
+      "name": "日程卡片列表",
+      "level": "L3",
+      "parentId": "eu_L2_am_schedule",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.inset",
+        "am.accent",
+        "am.secondary",
+        "am.positive"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "列出所选分类中每个时段的标题、日期和工时。",
+        "domainEntities": [
+          "日程卡片列表",
+          "会议转写与个人排程"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.schedule_cards"
+      }
+    },
+    {
+      "id": "eu_L3_am_hours_reel",
+      "name": "本周工时读数",
+      "level": "L3",
+      "parentId": "eu_L2_am_schedule",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.ink",
+        "am.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "合计本周全部日程的工时。",
+        "domainEntities": [
+          "本周工时读数",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "focal",
+        "dataBindingKey": "am.hours_reel"
+      }
+    },
+    {
+      "id": "eu_L3_am_filter_export",
+      "name": "日程筛选与导出",
+      "level": "L3",
+      "parentId": "eu_L2_am_schedule",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.muted",
+        "am.primary",
+        "am.on-primary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择日程分类并导出匹配的 CSV 行。",
+        "domainEntities": [
+          "日程筛选与导出",
+          "会议转写与个人排程"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "am.filter_export"
+      }
+    },
+    {
+      "id": "eu_L1_am_dialog",
+      "name": "新建日程弹窗",
+      "level": "L1",
+      "parentId": "eu_L0_am_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.line",
+        "am.ink",
+        "am.radius",
+        "am.evidence.master-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "填写并提交新建日程表单，关闭时返回触发按钮。",
+        "domainEntities": [
+          "新建日程弹窗",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "am.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_am_toast",
+      "name": "操作结果通知",
+      "level": "L1",
+      "parentId": "eu_L0_am_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "am.surface",
+        "am.ink",
+        "am.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-amie-collab/template.html",
+            "packages/registry/src/components/amie-collab-workspace/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-c",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "向使用者播报最近一次操作及其结果。",
+        "domainEntities": [
+          "操作结果通知",
+          "会议转写与个人排程"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "am.toast"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "edge-am-minute-to-block",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_am_transcript_lines",
+      "targetEuId": "eu_L3_am_schedule_cards",
+      "label": "从 00:31 的发言创建排程块。",
+      "evidenceRef": "am.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#am-line-0031",
+            "action": "click",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-am-focus-filter",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L3_am_filter_export",
+      "targetEuId": "eu_L3_am_schedule_cards",
+      "label": "仅列出专注时段。",
+      "evidenceRef": "am.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#am-filter-focus",
+            "action": "click",
+            "expectAttr": "data-filter",
+            "expectAttrValue": "Focus"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-am-week-route",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_am_route_week",
+      "targetEuId": "eu_L1_am_stage",
+      "label": "打开周日程视图。",
+      "evidenceRef": "am.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": ".kw-rg-dock-route[data-route=\"week\"]",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "week"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-am-open-dialog",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_am_dialog_trigger",
+      "targetEuId": "eu_L1_am_dialog",
+      "label": "进入新建日程表单。",
+      "evidenceRef": "am.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#am-new-block-trigger",
+            "action": "click",
+            "expectAttr": "open",
+            "expectAttrValue": ""
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-am-restore-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_am_dialog",
+      "targetEuId": "eu_L3_am_dialog_trigger",
+      "label": "用 Escape 关闭表单，将焦点归还给原始触发控件。",
+      "evidenceRef": "am.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#am-new-block-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#am-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#am-new-block-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
+  "atoms": {
+    "surface": {
+      "am.bg": {
+        "atomId": "am.bg",
+        "name": "画布背景",
+        "cssVar": "--am-bg",
+        "value": {
+          "coral-paper": {
+            "light": "#fcfcfd",
+            "dark": "#21191e"
+          },
+          "indigo-calm": {
+            "light": "#f0f2fb",
+            "dark": "#171927"
+          },
+          "meadow-night": {
+            "light": "#eff5e9",
+            "dark": "#14241c"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_am_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.surface": {
+        "atomId": "am.surface",
+        "name": "纸面底色",
+        "cssVar": "--am-surface",
+        "value": {
+          "coral-paper": {
+            "light": "#fcfcfd",
+            "dark": "#2b2027"
+          },
+          "indigo-calm": {
+            "light": "#fefeff",
+            "dark": "#222438"
+          },
+          "meadow-night": {
+            "light": "#fdfff8",
+            "dark": "#203027"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_am_nav",
+          "eu_L2_am_topbar",
+          "eu_L2_am_notes",
+          "eu_L3_am_transcript_card",
+          "eu_L2_am_assistant",
+          "eu_L2_am_schedule",
+          "eu_L1_am_dialog",
+          "eu_L1_am_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.inset": {
+        "atomId": "am.inset",
+        "name": "嵌入区底色",
+        "cssVar": "--am-inset",
+        "value": {
+          "coral-paper": {
+            "light": "#f3f4f8",
+            "dark": "#32262d"
+          },
+          "indigo-calm": {
+            "light": "#f4f4fc",
+            "dark": "#292c40"
+          },
+          "meadow-night": {
+            "light": "#f1f7ed",
+            "dark": "#243b2f"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_transcript_card",
+          "eu_L3_am_schedule_cards"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.tint": {
+        "atomId": "am.tint",
+        "name": "选中区底色",
+        "cssVar": "--am-tint",
+        "value": {
+          "coral-paper": {
+            "light": "#f3f4f8",
+            "dark": "#492c38"
+          },
+          "indigo-calm": {
+            "light": "#e1e4fc",
+            "dark": "#323653"
+          },
+          "meadow-night": {
+            "light": "#dcecd7",
+            "dark": "#2b4434"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_route_dock",
+          "eu_L4_am_transcript_lines",
+          "eu_L3_am_ask_capsule"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.line": {
+        "atomId": "am.line",
+        "name": "分隔线",
+        "cssVar": "--am-line",
+        "value": {
+          "coral-paper": {
+            "light": "#e4e6ef",
+            "dark": "#674652"
+          },
+          "indigo-calm": {
+            "light": "#c5c9df",
+            "dark": "#515678"
+          },
+          "meadow-night": {
+            "light": "#c3d2bd",
+            "dark": "#48634d"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_route_dock",
+          "eu_L2_am_notes",
+          "eu_L2_am_schedule",
+          "eu_L1_am_dialog",
+          "eu_L1_am_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.ink": {
+        "atomId": "am.ink",
+        "name": "正文墨色",
+        "cssVar": "--am-ink",
+        "value": {
+          "coral-paper": {
+            "light": "#111827",
+            "dark": "#fff8f0"
+          },
+          "indigo-calm": {
+            "light": "#202039",
+            "dark": "#f7f6ff"
+          },
+          "meadow-night": {
+            "light": "#202f25",
+            "dark": "#f5faf0"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_am_workspace",
+          "eu_L1_am_nav",
+          "eu_L3_am_route_group",
+          "eu_L4_am_route_notes",
+          "eu_L4_am_route_week",
+          "eu_L4_am_route_onboarding",
+          "eu_L4_am_route_faq",
+          "eu_L4_am_transcript_lines",
+          "eu_L3_am_hours_reel",
+          "eu_L1_am_dialog",
+          "eu_L1_am_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.muted": {
+        "atomId": "am.muted",
+        "name": "辅助文字",
+        "cssVar": "--am-muted",
+        "value": {
+          "coral-paper": {
+            "light": "#5b6375",
+            "dark": "#e7cbd0"
+          },
+          "indigo-calm": {
+            "light": "#4f506b",
+            "dark": "#cbcbe7"
+          },
+          "meadow-night": {
+            "light": "#445845",
+            "dark": "#cadaC6"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_topbar",
+          "eu_L3_am_filter_export"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.primary": {
+        "atomId": "am.primary",
+        "name": "主操作底色",
+        "cssVar": "--am-primary",
+        "value": {
+          "coral-paper": {
+            "light": "#d92c51",
+            "dark": "#be123c"
+          },
+          "indigo-calm": {
+            "light": "#3f408c",
+            "dark": "#49458e"
+          },
+          "meadow-night": {
+            "light": "#255740",
+            "dark": "#285940"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_dialog_trigger",
+          "eu_L3_am_filter_export"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.on-primary": {
+        "atomId": "am.on-primary",
+        "name": "主操作文字",
+        "cssVar": "--am-on-primary",
+        "value": {
+          "coral-paper": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          },
+          "indigo-calm": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          },
+          "meadow-night": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_dialog_trigger",
+          "eu_L3_am_filter_export"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.accent": {
+        "atomId": "am.accent",
+        "name": "焦点强调",
+        "cssVar": "--am-accent",
+        "value": {
+          "coral-paper": {
+            "light": "#ab2441",
+            "dark": "#ffadc0"
+          },
+          "indigo-calm": {
+            "light": "#353975",
+            "dark": "#c1c6ff"
+          },
+          "meadow-night": {
+            "light": "#244d36",
+            "dark": "#b7e5bd"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_route_dock",
+          "eu_L4_am_route_notes",
+          "eu_L4_am_route_week",
+          "eu_L4_am_route_onboarding",
+          "eu_L4_am_route_faq",
+          "eu_L3_am_transcript_card",
+          "eu_L4_am_transcript_lines",
+          "eu_L3_am_ask_capsule",
+          "eu_L3_am_schedule_cards"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.positive": {
+        "atomId": "am.positive",
+        "name": "可用容量色",
+        "cssVar": "--am-positive",
+        "value": {
+          "coral-paper": {
+            "light": "#285944",
+            "dark": "#abe7c8"
+          },
+          "indigo-calm": {
+            "light": "#225c51",
+            "dark": "#ade6d3"
+          },
+          "meadow-night": {
+            "light": "#39552d",
+            "dark": "#d0e9a5"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_schedule_cards"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.secondary": {
+        "atomId": "am.secondary",
+        "name": "第二分类标记",
+        "cssVar": "--am-secondary",
+        "value": {
+          "coral-paper": {
+            "light": "#4a4788",
+            "dark": "#cdc2fc"
+          },
+          "indigo-calm": {
+            "light": "#684785",
+            "dark": "#e3c5f3"
+          },
+          "meadow-night": {
+            "light": "#585185",
+            "dark": "#d5c5ef"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_ask_capsule",
+          "eu_L3_am_schedule_cards"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "am.font-sans": {
+        "atomId": "am.font-sans",
+        "name": "界面字体",
+        "cssVar": "--am-font-sans",
+        "value": "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_am_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.font-display": {
+        "atomId": "am.font-display",
+        "name": "标题字体",
+        "cssVar": "--am-font-display",
+        "value": "var(--am-font-sans)",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_am_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.font-mono": {
+        "atomId": "am.font-mono",
+        "name": "数字字体",
+        "cssVar": "--am-font-mono",
+        "value": "ui-monospace, Consolas, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_transcript_card",
+          "eu_L3_am_hours_reel"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "am.radius": {
+        "atomId": "am.radius",
+        "name": "面板圆角",
+        "cssVar": "--am-radius",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_am_transcript_card",
+          "eu_L2_am_assistant",
+          "eu_L2_am_schedule",
+          "eu_L1_am_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.gap": {
+        "atomId": "am.gap",
+        "name": "面板间距",
+        "cssVar": "--am-gap",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_am_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.rail": {
+        "atomId": "am.rail",
+        "name": "导航宽度",
+        "cssVar": "--am-rail",
+        "value": "76px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_am_nav"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "am.ease": {
+        "atomId": "am.ease",
+        "name": "重排缓动",
+        "cssVar": "--am-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_route_dock",
+          "eu_L1_am_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.duration": {
+        "atomId": "am.duration",
+        "name": "控件过渡时长",
+        "cssVar": "--am-duration",
+        "value": "200ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_route_dock"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "am.narrative.workspace_title": {
+        "atomId": "am.narrative.workspace_title",
+        "name": "工作台标题",
+        "cssVar": null,
+        "value": "Amie",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "am.narrative.sync_summary": {
+        "atomId": "am.narrative.sync_summary",
+        "name": "工作区摘要",
+        "cssVar": null,
+        "value": "Joyful AI Notes · Calendar & Todos",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_am_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/amie-collab-workspace/amie-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-c",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "am.evidence.master-spec": {
+        "atomId": "am.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-c/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:2ab43614866d0364bb7d307e23f735adc2cc3bac5208de124e1ed44573ad5427",
+        "usedBy": [
+          "eu_L0_am_workspace",
+          "eu_L2_am_route_dock",
+          "eu_L1_am_stage",
+          "eu_L1_am_dialog"
+        ]
+      },
+      "am.evidence.legacy-template": {
+        "atomId": "am.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-amie-collab/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:51685049c4603a88d9ee5b3d5246a745054c7e3ccfd30854c2b5fea67fc37b8d",
+        "usedBy": [
+          "eu_L0_am_workspace",
+          "eu_L1_am_nav",
+          "eu_L3_am_transcript_card"
+        ]
+      }
+    }
+  },
+  "opaqueArtifactRefs": [],
+  "unresolvedRegions": [],
+  "assumptions": []
+}

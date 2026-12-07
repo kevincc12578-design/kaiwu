@@ -1,0 +1,46 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const bentoRevealGridManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/bento-reveal-grid',
+  slug: 'bento-reveal-grid',
+  name: 'Bento Reveal Grid',
+  version: '3.5.0',
+  category: 'narrative-blocks',
+  spatialTier: '2D',
+  description: '响应式交错揭示 Bento 叙事栅格，在 1440/768/390 三断点自动重排并严守零横向溢出。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    { key: 'columns', label: '桌面列数', type: 'range', min: 2, max: 4, step: 1, defaultValue: 3 },
+    { key: 'gapPx', label: '栅格间距', type: 'range', min: 10, max: 24, step: 2, defaultValue: 16, unit: 'px' },
+    { key: 'staggerMs', label: '交错延迟', type: 'range', min: 0, max: 90, step: 5, defaultValue: 45, unit: 'ms' },
+  ],
+  physicsPresets: {
+    snappy: { columns: 3, gapPx: 14, staggerMs: 30 },
+    'heavy-glass': { columns: 3, gapPx: 18, staggerMs: 55 },
+    silk: { columns: 2, gapPx: 20, staggerMs: 70 },
+  },
+  degradation: {
+    reducedMotion: '将交错入场延迟归零，静态直出全部 Bento 卡片。',
+    lowGpu: '纯 CSS Grid 2D 排版，无硬件渲染负担。',
+  },
+  assertions: ['WB-02', 'UI-01', 'UI-02', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'bento_grid',
+});

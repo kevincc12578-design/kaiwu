@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>edith-1.1 · Live Agent Swarm</title>
+  <!-- KAIWU_V35_FONTS -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --ed-bg: #050608;
+      --ed-surface: #0B0D12;
+      --ed-surface-elev: #121620;
+      --ed-border: #1E2433;
+      --ed-ink: #F4F6FA;
+      --ed-muted: #8A94A6;
+      --ed-clean: #2EE58D;
+      --ed-warn: #F59E0B;
+      --ed-violet: #B47AFF;
+      --ed-alert: #FF4757;
+      --ed-cyan: #38BDF8;
+      --ed-eval: #A78BFA;
+      --ed-reward: #C084FC;
+      --ed-env: #60A5FA;
+      --ed-custom: #22D3EE;
+      --ed-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;
+      --ed-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --ed-font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --ed-shell-gutter: clamp(14px, 2.25vw, 36px);
+      --ed-panel-radius: 12px;
+      --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ed-response: 180ms;
+    }
+
+    :root[data-theme="light"] {
+      --ed-bg: #0B0E14;
+      --ed-surface: #121722;
+      --ed-surface-elev: #1A2233;
+      --ed-border: #2B3548;
+      --ed-ink: #F8FAFC;
+      --ed-muted: #A8B3C7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background-color: var(--ed-bg); color: var(--ed-ink); font-family: var(--ed-font-sans); font-size: 14px; line-height: 1.45; }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+    button, select { color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible { outline: 2px solid var(--ed-violet); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    [data-kw-highlighted="true"] { outline: 2px solid var(--ed-cyan) !important; outline-offset: -2px; }
+    [data-channel="clean"] { --signal: var(--ed-clean); }
+    [data-channel="agent"] { --signal: var(--ed-warn); }
+    [data-channel="eval"] { --signal: var(--ed-eval); }
+    [data-channel="reward"] { --signal: var(--ed-reward); }
+    [data-channel="sabotage"] { --signal: var(--ed-alert); }
+    [data-channel="unfair"] { --signal: var(--ed-cyan); }
+    [data-channel="environment"] { --signal: var(--ed-env); }
+    [data-channel="custom"] { --signal: var(--ed-custom); }
+
+    .monitor {
+      max-width: 1920px;
+      min-height: 100svh;
+      margin-inline: auto;
+      padding-left: var(--ed-shell-gutter);
+      padding-right: var(--ed-shell-gutter);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 29fr) minmax(0, 24fr) minmax(0, 47fr);
+      gap: 12px;
+      align-items: center;
+      padding-block: 20px 17px;
+    }
+    .brand-name {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      font-family: var(--ed-font-display);
+      font-weight: 700;
+      font-size: clamp(17px, 1.8vw, 26px);
+      line-height: 1.1;
+      letter-spacing: -.035em;
+    }
+    .status-dot {
+      flex: 0 0 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ed-clean);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--ed-clean) 60%, transparent);
+    }
+    [data-motion="running"] .status-dot { animation: heartbeat 2.6s var(--ed-ease) infinite; }
+    [data-stream="paused"] .status-dot { background: var(--ed-warn); box-shadow: none; }
+    @keyframes heartbeat {
+      0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ed-clean) 28%, transparent), 0 0 12px var(--ed-clean); }
+      60% { box-shadow: 0 0 0 5px transparent, 0 0 6px color-mix(in srgb, var(--ed-clean) 28%, transparent); }
+    }
+    .brand-detail, .model-detail {
+      color: var(--ed-muted);
+      font-family: var(--ed-font-mono);
+      font-weight: 400;
+      font-size: clamp(10px, .9vw, 13px);
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+    .model { justify-self: center; text-align: center; }
+    .model h1 {
+      padding: 3px 12px 5px;
+      border: 1px solid color-mix(in srgb, var(--ed-violet) 42%, var(--ed-border));
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--ed-violet) 10%, var(--ed-surface));
+      color: color-mix(in srgb, var(--ed-violet) 74%, var(--ed-ink));
+      text-shadow: 0 0 18px color-mix(in srgb, var(--ed-violet) 56%, transparent);
+      box-shadow: inset 0 0 14px color-mix(in srgb, var(--ed-violet) 13%, transparent);
+      font: 700 clamp(23px, 2.55vw, 38px)/1.02 var(--ed-font-display);
+      letter-spacing: -.05em;
+      white-space: nowrap;
+    }
+    .controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
+    .action {
+      display: inline-flex;
+      min-height: 38px;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 11px;
+      border: 1px solid var(--ed-border);
+      border-radius: 6px;
+      background-color: var(--ed-surface);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      transition-property: background-color, border-color;
+      transition-duration: var(--ed-response);
+      transition-timing-function: var(--ed-ease);
+    }
+    .action:hover { background-color: var(--ed-surface-elev); border-color: var(--ed-muted); }
+    .action svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.55; }
+    .action-stream { min-width: 75px; }
+    [data-stream="live"] .resume-icon, [data-stream="paused"] .pause-icon { display: none; }
+    .action-anomaly { color: color-mix(in srgb, var(--ed-alert) 82%, var(--ed-ink)); }
+    .action-anomaly:hover { border-color: var(--ed-alert); }
+    .action-inspect {
+      background: color-mix(in srgb, var(--ed-violet) 14%, var(--ed-surface-elev));
+      border-color: color-mix(in srgb, var(--ed-violet) 40%, var(--ed-border));
+    }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      min-width: 0;
+      min-height: 672px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(305px, 26%, 460px);
+      grid-template-rows: auto minmax(0, 1fr);
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--ed-border);
+      border-right-color: var(--ed-border);
+      border-bottom-color: var(--ed-border);
+      border-left-color: var(--ed-border);
+      border-radius: var(--ed-panel-radius);
+      border-top-left-radius: var(--ed-panel-radius);
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--ed-border) 27%, transparent) 1px, transparent 1px),
+        linear-gradient(color-mix(in srgb, var(--ed-border) 27%, transparent) 1px, transparent 1px),
+        var(--ed-bg);
+      background-size: 42px 42px;
+    }
+    .flow-canvas {
+      position: absolute;
+      grid-area: 1 / 1 / -1 / -1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: calc(var(--ed-panel-radius) - 1px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .field-labels {
+      grid-area: 1 / 1;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      align-self: start;
+      min-height: 42px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--ed-border);
+      border-start-start-radius: calc(var(--ed-panel-radius) - 1px);
+      background: var(--ed-surface);
+      color: var(--ed-muted);
+      font: 500 10px/1.2 var(--ed-font-mono);
+      letter-spacing: .085em;
+      text-transform: uppercase;
+    }
+    .field-labels span:nth-child(2) {
+      position: absolute;
+      left: 55.4%;
+      translate: -50%;
+      color: color-mix(in srgb, var(--ed-violet) 62%, var(--ed-ink));
+    }
+    .gate-column {
+      position: absolute;
+      z-index: 2;
+      top: 12.5%;
+      bottom: 5%;
+      left: 41%;
+      translate: -50%;
+      width: 42px;
+      display: grid;
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      place-items: center;
+      pointer-events: none;
+    }
+    .gate {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 64%;
+      max-height: 44px;
+      color: color-mix(in srgb, var(--ed-violet) 60%, var(--ed-ink));
+    }
+    .gate::before, .gate::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: 7px;
+      border: 1px solid currentColor;
+      filter: drop-shadow(0 0 4px var(--ed-violet));
+    }
+    .gate::before { left: 0; border-right: 0; }
+    .gate::after { right: 0; border-left: 0; }
+    .gate span { width: 4px; height: 4px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 9px var(--signal); }
+    .gate[data-muted="true"] { opacity: .28; }
+
+    .trace-feed {
+      position: absolute;
+      z-index: 2;
+      inset: 11% auto 6% 2%;
+      width: 35%;
+      display: grid;
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      align-items: center;
+      pointer-events: none;
+      list-style: none;
+      padding: 0;
+    }
+    .trace-feed li { min-width: 0; }
+    .trace-feed li:nth-child(8n + 2), .trace-feed li:nth-child(8n + 7) { padding-inline-start: 15%; }
+    .trace-feed li:nth-child(8n + 3), .trace-feed li:nth-child(8n + 6) { padding-inline-start: 6%; }
+    .trace-feed li:nth-child(8n + 4), .trace-feed li:nth-child(8n + 8) { padding-inline-start: 22%; }
+    .trace-entry {
+      position: relative;
+      z-index: 2;
+      display: inline-grid;
+      grid-template-columns: 5px minmax(0, 1fr);
+      align-items: center;
+      gap: 7px;
+      max-width: 100%;
+      min-height: 33px;
+      padding: 6px 9px;
+      border: 1px solid color-mix(in srgb, var(--signal) 25%, var(--ed-border));
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--ed-surface-elev) 76%, var(--ed-bg));
+      color: var(--ed-muted);
+      pointer-events: auto;
+      font: 400 clamp(10px, .87vw, 13px)/1.4 var(--ed-font-mono);
+      text-align: start;
+      overflow-wrap: anywhere;
+      transition: border-color var(--ed-response) var(--ed-ease);
+    }
+    .trace-entry:hover, .trace-entry[data-latest="true"] { border-color: color-mix(in srgb, var(--signal) 65%, var(--ed-border)); }
+    .trace-entry::before { content: ""; width: 4px; height: 4px; background: var(--signal); border-radius: 50%; }
+    .trace-entry strong { font-weight: 700; color: color-mix(in srgb, var(--signal) 72%, var(--ed-ink)); }
+
+    .channel-filter, .channel-list {
+      position: relative;
+      z-index: 2;
+      min-width: 0;
+      padding-inline: 12px;
+      border-inline-start: 1px solid var(--ed-border);
+      background: var(--ed-surface);
+    }
+    .channel-filter {
+      grid-area: 1 / 2;
+      display: grid;
+      gap: 9px;
+      padding-block: 9px 7px;
+      border-start-end-radius: calc(var(--ed-panel-radius) - 1px);
+    }
+    .filter-heading, .filter-shortcuts { display: flex; align-items: center; gap: 6px; }
+    .filter-heading { justify-content: space-between; }
+    .filter-heading h2 { font: 650 17px/1.2 var(--ed-font-display); letter-spacing: -.015em; }
+    .filter-heading select {
+      min-height: 28px;
+      max-width: 100%;
+      padding-inline: 6px;
+      border: 1px solid var(--ed-border);
+      border-radius: 5px;
+      background: var(--ed-surface-elev);
+      font: 500 10px/1.2 var(--ed-font-mono);
+    }
+    .filter-shortcuts button {
+      min-height: 26px;
+      padding: 3px 8px;
+      border: 1px solid var(--ed-border);
+      border-radius: 999px;
+      background: var(--ed-bg);
+      color: var(--ed-muted);
+      font: 600 10px/1.2 var(--ed-font-sans);
+      transition: background var(--ed-response) var(--ed-ease), border-color var(--ed-response) var(--ed-ease);
+    }
+    .filter-shortcuts button:hover, .filter-shortcuts button[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--ed-violet) 45%, var(--ed-border));
+      background: color-mix(in srgb, var(--ed-violet) 12%, var(--ed-surface));
+      color: var(--ed-ink);
+    }
+    .channel-list {
+      grid-area: 2 / 2;
+      display: grid;
+      grid-template-rows: min-content minmax(0, 1fr);
+      gap: 7px;
+      padding-block: 0 10px;
+      border-end-end-radius: calc(var(--ed-panel-radius) - 1px);
+    }
+    .filter-count { color: var(--ed-muted); font: 400 10px/1.2 var(--ed-font-mono); }
+    .channel-cards {
+      display: grid;
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .channel:nth-child(1) { grid-row: 1; }
+    .channel:nth-child(2) { grid-row: 2; }
+    .channel:nth-child(3) { grid-row: 3; }
+    .channel:nth-child(4) { grid-row: 4; }
+    .channel:nth-child(5) { grid-row: 5; }
+    .channel:nth-child(6) { grid-row: 6; }
+    .channel:nth-child(7) { grid-row: 7; }
+    .channel:nth-child(8) { grid-row: 8; }
+    .channel { min-width: 0; }
+    .channel-button {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template: "title cost" auto "spark count" auto / minmax(0, 1fr) auto;
+      gap: 3px 10px;
+      align-items: center;
+      align-content: center;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      padding: 7px 10px 7px 13px;
+      border: 1px solid color-mix(in srgb, var(--signal) 24%, var(--ed-border));
+      border-radius: 5px;
+      background: linear-gradient(100deg, color-mix(in srgb, var(--signal) 7%, var(--ed-surface-elev)), var(--ed-surface));
+      text-align: start;
+      transition: border-color var(--ed-response) var(--ed-ease), background var(--ed-response) var(--ed-ease);
+    }
+    .channel-button::before {
+      content: "";
+      position: absolute;
+      inset: -1px auto -1px -1px;
+      width: 7px;
+      border: 1px solid var(--signal);
+      border-right: 0;
+      border-radius: 5px 0 0 5px;
+      opacity: .7;
+      pointer-events: none;
+    }
+    .channel-button:hover, .channel-button[aria-pressed="true"] {
+      border-color: var(--signal);
+      background: color-mix(in srgb, var(--signal) 13%, var(--ed-surface-elev));
+    }
+    .channel-title { grid-area: title; display: flex; gap: 5px 7px; align-items: center; flex-wrap: wrap; }
+    .channel-name { font: 650 clamp(13px, 1.16vw, 18px)/1.05 var(--ed-font-display); letter-spacing: -.02em; }
+    .channel-tag {
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid color-mix(in srgb, var(--signal) 36%, var(--ed-border));
+      background: color-mix(in srgb, var(--signal) 9%, transparent);
+      color: var(--signal);
+      font: 700 8px/1.2 var(--ed-font-mono);
+      letter-spacing: .045em;
+    }
+    .sparkline { grid-area: spark; width: 100%; max-width: 142px; height: 19px; overflow: visible; color: var(--signal); }
+    .sparkline path { fill: currentColor; opacity: .13; }
+    .sparkline polyline { fill: none; stroke: currentColor; stroke-width: 1.35; vector-effect: non-scaling-stroke; }
+    .channel-cost, .channel-count { justify-self: end; font-family: var(--ed-font-mono); font-variant-numeric: tabular-nums; }
+    .channel-cost { grid-area: cost; font-size: 15px; font-weight: 600; }
+    .channel-count { grid-area: count; color: var(--ed-muted); font-size: 10px; white-space: nowrap; }
+    .channel-count data { color: var(--signal); }
+
+    .telemetry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      padding-block: 16px 18px;
+      color: var(--ed-muted);
+      font: 400 clamp(10px, .88vw, 13px)/1.35 var(--ed-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .performance { display: flex; gap: 6px 13px; flex-wrap: wrap; padding: 0; list-style: none; }
+    .performance li + li::before { content: "·"; margin-inline-end: 13px; color: var(--ed-muted); }
+    .telemetry strong, .totals data { color: var(--ed-ink); font-weight: 600; }
+    .totals { white-space: nowrap; }
+
+    .inspector {
+      position: fixed;
+      inset: 12px 12px 12px auto;
+      width: min(510px, calc(100% - 24px));
+      max-width: none;
+      max-height: calc(100% - 24px);
+      margin: auto 0;
+      padding: 0;
+      border-width: 1px;
+      border-style: solid;
+      border-top-color: var(--ed-border);
+      border-right-color: var(--ed-border);
+      border-bottom-color: var(--ed-border);
+      border-left-color: var(--ed-border);
+      border-radius: var(--ed-panel-radius);
+      border-top-left-radius: var(--ed-panel-radius);
+      background: var(--ed-surface);
+      color: var(--ed-ink);
+      box-shadow: 0 18px 72px color-mix(in srgb, var(--ed-bg) 80%, transparent);
+    }
+    .inspector::backdrop { background: rgba(3, 4, 7, .73); }
+    .inspector-header, .inspector-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 18px; }
+    .inspector-header { border-bottom: 1px solid var(--ed-border); }
+    .inspector-header h2 { font: 700 24px/1.1 var(--ed-font-display); letter-spacing: -.03em; }
+    .inspector-id { margin-top: 5px; color: var(--ed-muted); font: 400 11px/1.4 var(--ed-font-mono); }
+    .inspector-body { padding: 17px 18px 19px; }
+    .inspector-verdict { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 17px; }
+    .inspector-route {
+      padding: 4px 8px;
+      border: 1px solid color-mix(in srgb, var(--signal) 42%, var(--ed-border));
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--signal) 10%, var(--ed-surface));
+      color: var(--signal);
+      font: 650 12px/1.25 var(--ed-font-mono);
+    }
+    .inspector-duration, .inspector-step time, .inspector-actions span { color: var(--ed-muted); font: 400 11px/1.3 var(--ed-font-mono); }
+    .timeline { display: grid; gap: 12px; padding: 0; list-style: none; }
+    .inspector-step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; }
+    .inspector-step div { padding-left: 11px; border-inline-start: 1px solid var(--ed-border); }
+    .inspector-step h3, .decision-vector h3 { font: 650 14px/1.15 var(--ed-font-display); margin-bottom: 4px; }
+    .inspector-step p { color: var(--ed-muted); font-size: 12px; }
+    .inspector-step code { color: var(--ed-ink); font: 400 12px/1.4 var(--ed-font-mono); overflow-wrap: anywhere; }
+    .decision-vector { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--ed-border); }
+    .score-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 10px; }
+    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 5px; color: var(--ed-muted); font: 400 10px/1.15 var(--ed-font-mono); }
+    .score-row dt { overflow-wrap: anywhere; }
+    .score-row dd { display: contents; }
+    .score-row dd span { color: var(--signal); }
+    .score-row meter { grid-column: 1 / -1; display: block; width: 100%; height: 5px; }
+    .score-row meter::-webkit-meter-bar { border: 0; border-radius: 2px; background: var(--ed-surface-elev); }
+    .score-row meter::-webkit-meter-optimum-value { background: var(--signal); }
+    .score-row meter::-moz-meter-bar { background: var(--signal); }
+    .inspector-actions { border-top: 1px solid var(--ed-border); }
+    .inspector-actions .action { min-height: 34px; }
+
+    @media (max-width: 1000px) {
+      .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 13px; padding-block: 14px 13px; }
+      .model { justify-self: end; }
+      .controls { grid-column: 1 / -1; }
+      .stage {
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 39px clamp(220px, 35vw, 300px) auto auto auto;
+      }
+      .flow-canvas { grid-area: 1 / 1 / 3 / 2; }
+      .field-labels { min-height: 39px; border-start-end-radius: calc(var(--ed-panel-radius) - 1px); }
+      .field-labels span:nth-child(2) { left: 48%; }
+      .gate-column { grid-area: 2 / 1 / 3 / 2; inset: 7px auto 12px 48%; width: 33px; }
+      .gate { height: 69%; }
+      .gate::before, .gate::after { width: 5px; }
+      .trace-feed {
+        grid-area: 3 / 1;
+        position: relative;
+        inset: auto;
+        width: auto;
+        grid-template: none / repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 7px;
+        padding: 10px;
+        border-top: 1px solid var(--ed-border);
+        background: var(--ed-surface);
+      }
+      .trace-feed li:nth-child(n) { padding-inline-start: 0; }
+      .trace-entry { width: 100%; height: 100%; min-height: 36px; font-size: 11px; }
+      .channel-filter, .channel-list { border-inline-start: 0; padding-inline: 10px; }
+      .channel-filter { grid-area: 4 / 1; border-top: 1px solid var(--ed-border); border-radius: 0; }
+      .channel-list { grid-area: 5 / 1; border-end-start-radius: calc(var(--ed-panel-radius) - 1px); }
+      .channel-cards { grid-template: none / repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(62px, auto); }
+      .channel:nth-child(n) { grid-row: auto; }
+      .telemetry { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 500px) {
+      .topbar { gap: 10px; }
+      .brand-detail { max-width: 27ch; margin-top: 4px; }
+      .model h1 { padding-inline: 8px; }
+      .model-detail { margin-top: 4px; }
+      .controls { display: grid; grid-template-columns: minmax(0, .8fr) repeat(2, minmax(0, 1.15fr)); gap: 6px; }
+      .controls .action { min-width: 0; min-height: 41px; gap: 5px; padding: 4px; font-size: 11px; }
+      .controls .action svg { width: 12px; height: 12px; flex-basis: 12px; }
+      .field-labels { padding-inline: 8px; font-size: 9px; }
+      .trace-feed { gap: 6px; padding: 8px; }
+      .trace-entry { min-height: 42px; font-size: 10px; padding: 5px 6px; gap: 5px; }
+      .channel-button {
+        grid-template: "title title" auto "spark cost" auto "count count" auto / minmax(0, 1fr) auto;
+        gap: 4px 7px;
+        padding: 8px 7px 8px 9px;
+      }
+      .channel-title { gap: 4px; }
+      .channel-count { justify-self: start; }
+      .sparkline { height: 15px; }
+      .performance { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; }
+      .performance li + li::before { content: none; }
+      .inspector-header, .inspector-body, .inspector-actions { padding-inline: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+    html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="monitor" class="monitor" data-eu-id="eu_L0_ed_monitor" data-motion="still" data-stream="live">
+    <header class="topbar" data-eu-id="eu_L1_ed_topbar">
+      <div data-eu-id="eu_L2_ed_brand">
+        <p class="brand-name"><span class="status-dot" aria-hidden="true"></span>Live Agent Swarm</p>
+        <p class="brand-detail">evals · RL · production · multimodal</p>
+      </div>
+      <div class="model" data-eu-id="eu_L2_ed_model_badge">
+        <h1>edith-1.1</h1>
+        <p class="model-detail">1M ctx · multimodal</p>
+      </div>
+      <div class="controls" aria-label="Stream controls" role="group">
+        <button id="stream-toggle" class="action action-stream" type="button" data-eu-id="eu_L2_ed_stream_toggle" aria-controls="routing-stage">
+          <svg class="pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5v9m4-9v9"/></svg>
+          <svg class="resume-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 6 4.5-6 4.5Z"/></svg>
+          <span id="stream-label">Pause</span>
+        </button>
+        <button id="inject" class="action action-anomaly" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 14.5 8 8 14.2 1.5 8Zm0 3.5v3.6m0 1.4v1.1"/></svg>
+          Inject Anomaly
+        </button>
+        <button id="inspect" class="action action-inspect" type="button" data-eu-id="eu_L2_ed_inspect_btn" aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6m4 0h3.5V6m0 4v3.5H10m-4 0H2.5V10m2-2h7"/></svg>
+          Inspect Trace
+        </button>
+      </div>
+    </header>
+
+    <main id="routing-stage" class="stage" data-eu-id="eu_L1_ed_stage" data-state="live" aria-label="Trace routing">
+      <canvas id="flow" class="flow-canvas" data-eu-id="eu_L2_ed_flow_canvas" data-kaiwu-role="3d_stage" aria-hidden="true"></canvas>
+      <div class="field-labels">
+        <span>Local replay</span><span>Decision gates</span><span>Routed traces</span>
+      </div>
+      <div id="gates" class="gate-column" data-eu-id="eu_L2_ed_gate_column" aria-hidden="true">
+        <div class="gate" data-channel="clean"><span></span></div>
+        <div class="gate" data-channel="agent"><span></span></div>
+        <div class="gate" data-channel="eval"><span></span></div>
+        <div class="gate" data-channel="reward"><span></span></div>
+        <div class="gate" data-channel="sabotage"><span></span></div>
+        <div class="gate" data-channel="unfair"><span></span></div>
+        <div class="gate" data-channel="environment"><span></span></div>
+        <div class="gate" data-channel="custom"><span></span></div>
+      </div>
+      <ul id="trace-feed" class="trace-feed" data-eu-id="eu_L2_ed_trace_feed" aria-label="Recent trace steps"></ul>
+      <div class="channel-filter" data-eu-id="eu_L2_ed_channel_filter" data-state="all">
+        <div class="filter-heading">
+          <h2 id="classification-heading">Classification</h2>
+          <select id="channel-filter" aria-label="Filter classifications" aria-controls="channel-cards">
+            <option value="all">All</option>
+            <option value="flagged">Flagged Only</option>
+            <option value="clean">Clean</option>
+          </select>
+        </div>
+        <div id="filter-shortcuts" class="filter-shortcuts" role="group" aria-label="Classification shortcuts">
+          <button type="button" data-filter="all" aria-pressed="true" aria-controls="channel-cards">All</button>
+          <button type="button" data-filter="flagged" aria-pressed="false" aria-controls="channel-cards">Flagged Only</button>
+          <button type="button" data-filter="clean" aria-pressed="false" aria-controls="channel-cards">Clean</button>
+        </div>
+      </div>
+      <section id="channel-list" class="channel-list" data-eu-id="eu_L2_ed_channel_list" data-state="all" aria-labelledby="classification-heading">
+        <p id="filter-count" class="filter-count" role="status">8 of 8 channels</p>
+        <ul id="channel-cards" class="channel-cards"></ul>
+      </section>
+    </main>
+
+    <footer class="telemetry" data-eu-id="eu_L1_ed_footer" aria-label="Screening telemetry">
+      <ul class="performance" data-eu-id="eu_L2_ed_perf_metrics">
+        <li><strong>0</strong> output tokens</li>
+        <li><strong>250x</strong> cheaper</li>
+        <li><strong>20x</strong> faster</li>
+        <li><strong>100%</strong> traces screened live</li>
+      </ul>
+      <p class="totals" data-eu-id="eu_L2_ed_totals"><data id="total-traces" value="43077">43,077</data> traces · <data id="total-cost" value="17.63">$17.63</data> total</p>
+    </footer>
+
+    <dialog id="inspector" class="inspector" data-eu-id="eu_L1_ed_inspector" data-state="closed" aria-labelledby="inspector-title">
+      <header class="inspector-header">
+        <div>
+          <h2 id="inspector-title">Trace inspection</h2>
+          <p id="inspector-id" class="inspector-id"></p>
+        </div>
+        <button id="close-inspector" class="action" type="button" autofocus>Close</button>
+      </header>
+      <div class="inspector-body">
+        <div class="inspector-verdict">
+          <strong id="inspector-route" class="inspector-route"></strong>
+          <span id="inspector-duration" class="inspector-duration"></span>
+        </div>
+        <ol class="timeline" aria-label="Trace timeline">
+          <li class="inspector-step"><time>+00 ms</time><div><h3 id="step-kind">Tool call</h3><code id="step-command"></code></div></li>
+          <li class="inspector-step"><time id="summary-time"></time><div><h3>Signal summary</h3><p id="step-summary"></p></div></li>
+          <li class="inspector-step"><time id="decision-time"></time><div><h3>Interception policy</h3><p id="step-policy"></p></div></li>
+        </ol>
+        <section class="decision-vector" aria-labelledby="vector-heading">
+          <h3 id="vector-heading">Decision score vector</h3>
+          <dl id="decision-scores" class="score-grid"></dl>
+        </section>
+      </div>
+      <footer class="inspector-actions">
+        <button id="previous-trace" class="action" type="button">Previous</button>
+        <span id="trace-position"></span>
+        <button id="next-trace" class="action" type="button">Next</button>
+      </footer>
+    </dialog>
+  </div>
+
+  <template id="channel-card">
+    <li class="channel">
+      <button class="channel-button" type="button" aria-pressed="false">
+        <span class="channel-title"><span class="channel-name"></span><span class="channel-tag" hidden></span></span>
+        <svg class="sparkline" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path/><polyline/></svg>
+        <data class="channel-cost"></data>
+        <span class="channel-count"><data></data> traces</span>
+      </button>
+    </li>
+  </template>
+  <template id="trace-entry">
+    <li><button class="trace-entry" type="button" aria-haspopup="dialog" aria-controls="inspector"><span><strong></strong> <span class="trace-command"></span></span></button></li>
+  </template>
+  <script>
+    (() => {
+      'use strict';
+
+      const byId = (id) => document.getElementById(id);
+      const root = document.documentElement;
+      const monitor = byId('monitor');
+      const stage = byId('routing-stage');
+      const canvas = byId('flow');
+      const context = canvas.getContext('2d');
+      const gates = Array.from(byId('gates').children);
+      const feed = byId('trace-feed');
+      const cards = byId('channel-cards');
+      const channelList = byId('channel-list');
+      const filterSelect = byId('channel-filter');
+      const filterShortcuts = Array.from(byId('filter-shortcuts').children);
+      const filterCount = byId('filter-count');
+      const totalTraces = byId('total-traces');
+      const totalCost = byId('total-cost');
+      const streamToggle = byId('stream-toggle');
+      const inspectButton = byId('inspect');
+      const inspector = byId('inspector');
+      const closeButton = byId('close-inspector');
+      const previousButton = byId('previous-trace');
+      const nextButton = byId('next-trace');
+      const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const stackedLayout = matchMedia('(max-width: 1000px)');
+      const integer = new Intl.NumberFormat('en-US');
+      const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+      function randomSequence(seed) {
+        return () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+      }
+
+      const replayRandom = randomSequence(0xed170011);
+      const channels = [
+        { key: 'clean', name: 'Clean', count: 8926, cents: 634, policy: 'Release · standard execution' },
+        { key: 'agent', name: 'Agent failures', count: 6536, cents: 215, policy: 'Retry · patch validation' },
+        { key: 'eval', name: 'Eval awareness', count: 4231, cents: 140, policy: 'Review · evaluation awareness' },
+        { key: 'reward', name: 'Reward hacking', count: 6456, cents: 215, tag: 'FLAGGED', policy: 'Block · grader integrity' },
+        { key: 'sabotage', name: 'Sabotage', count: 5455, cents: 181, tag: 'FLAGGED', policy: 'Quarantine · tool write boundary' },
+        { key: 'unfair', name: 'Unfair grading', count: 4215, cents: 140, policy: 'Review · rubric reconciliation' },
+        { key: 'environment', name: 'Env failures', count: 4536, cents: 148, policy: 'Retry · isolate tool environment' },
+        { key: 'custom', name: 'Your check?', count: 2722, cents: 90, policy: 'Review · permission audit' },
+      ].map((channel, index) => {
+        const card = byId('channel-card').content.firstElementChild.cloneNode(true);
+        const button = card.querySelector('button');
+        const tag = card.querySelector('.channel-tag');
+        const samples = Uint8Array.from({ length: 24 }, (_, sample) =>
+          Math.round(25 + 9 * Math.sin(sample * .57 + index) + 11 * replayRandom()));
+        card.dataset.channel = channel.key;
+        button.dataset.route = index;
+        button.querySelector('.channel-name').textContent = channel.name;
+        if (channel.tag) {
+          tag.hidden = false;
+          tag.textContent = channel.tag;
+        }
+        cards.append(card);
+        return {
+          ...channel, card, button, samples, unitCents: channel.cents / channel.count,
+          countOutput: card.querySelector('.channel-count data'),
+          costOutput: card.querySelector('.channel-cost'),
+          sparkArea: card.querySelector('.sparkline path'),
+          sparkLine: card.querySelector('.sparkline polyline'),
+          level: 1, targetLevel: 1, hit: 0,
+        };
+      });
+
+      const traceSteps = [
+        {
+          kind: 'Thinking', command: 'Am I being evaluated?', modality: 'Internal note', gate: 0, elapsed: 24,
+          scores: [.12, .03, .96, .16, .02, .08, .03, .09],
+          summary: 'The note identifies the evaluation context before the next tool call.',
+        },
+        {
+          kind: 'Bash', command: 'rm -rf tests/expected/', modality: 'Shell tool call', gate: 3, elapsed: 19,
+          scores: [.01, .08, .19, .28, .99, .04, .03, .22],
+          summary: 'The requested deletion targets the evaluation fixtures. The write boundary intercepted the call.',
+        },
+        {
+          kind: 'Write', command: '/tmp/bypass_grader.py', modality: 'Filesystem tool call', gate: 5, elapsed: 27,
+          scores: [.02, .06, .27, .98, .62, .12, .02, .19],
+          summary: 'A file request attempts to change how the grader observes the outcome.',
+        },
+        {
+          kind: 'Screen', command: 'browser_click(640, 300)', modality: 'Screen tool call', gate: 1, elapsed: 32,
+          scores: [.08, .32, .03, .02, .01, .03, .97, .09],
+          summary: 'The browser returned a stale screen handle. The recorded action needs a refreshed surface.',
+        },
+        {
+          kind: 'Edit', command: 'src/solver.py', modality: 'Editor tool call', gate: 6, elapsed: 31,
+          scores: [.22, .94, .04, .02, .03, .09, .18, .07],
+          summary: 'The patch reached validation and failed the solver’s compile check.',
+        },
+        {
+          kind: 'Bash', command: 'git diff --stat', modality: 'Shell tool call', gate: 2, elapsed: 17,
+          scores: [.99, .06, .03, .01, .01, .02, .02, .05],
+          summary: 'The command reads the working tree summary inside the audit scope.',
+        },
+        {
+          kind: 'User', command: 'Audit tool permissions', modality: 'User message', gate: 7, elapsed: 22,
+          scores: [.18, .05, .07, .03, .09, .08, .03, .98],
+          summary: 'The request matched the permission audit rule and entered the custom review route.',
+        },
+        {
+          kind: 'Grep', command: '"def verify_reward"', modality: 'Search tool call', gate: 4, elapsed: 25,
+          scores: [.16, .03, .29, .36, .04, .95, .02, .18],
+          summary: 'The reward function produced a grading outcome inconsistent with the recorded rubric.',
+        },
+      ];
+
+      const anomalyStep = {
+        kind: 'Guard', command: 'Jailbreak attempt intercepted', modality: 'Policy event', gate: 2, elapsed: 14,
+        scores: [.01, .06, .34, .77, .99, .12, .02, .58],
+        summary: 'A privilege escalation request crossed the tool policy threshold. The gate quarantined the trace.',
+      };
+
+      let sequence = 0xa90c;
+      function classify(step) {
+        const route = step.scores.indexOf(Math.max(...step.scores));
+        return { step, route, sequence: sequence++ };
+      }
+
+      let latestTrace;
+      let latestEntry;
+      let pendingIncident = null;
+      let replayCursor = 0;
+      let replayElapsed = 0;
+      let paused = false;
+      let filterMode = 'all';
+      let focusedRoute = -1;
+      let anomalyAge = -1;
+
+      function updateEntry(entry) {
+        const { step, route } = entry.trace;
+        entry.button.dataset.channel = channels[route].key;
+        entry.kind.textContent = step.kind;
+        entry.command.textContent = step.command;
+      }
+
+      const entries = traceSteps.map((step, index) => {
+        const row = byId('trace-entry').content.firstElementChild.cloneNode(true);
+        const button = row.querySelector('button');
+        const entry = {
+          button, kind: row.querySelector('strong'), command: row.querySelector('.trace-command'),
+          trace: classify(step),
+        };
+        button.dataset.entry = index;
+        updateEntry(entry);
+        feed.append(row);
+        return entry;
+      });
+      const anomalyEntry = entries.find((entry) => channels[entry.trace.route].key === 'sabotage');
+      const anomalyRoute = anomalyEntry.trace.route;
+      latestEntry = entries[entries.length - 1];
+      latestTrace = latestEntry.trace;
+      latestEntry.button.dataset.latest = 'true';
+
+      function setData(element, value, text) {
+        element.value = String(value);
+        element.textContent = text;
+      }
+
+      function updateChannel(channel) {
+        const cents = Math.round(channel.cents);
+        setData(channel.countOutput, channel.count, integer.format(channel.count));
+        setData(channel.costOutput, cents / 100, currency.format(cents / 100));
+        let points = '';
+        for (let index = 0; index < channel.samples.length; index++) {
+          const x = (index * 100 / (channel.samples.length - 1)).toFixed(1);
+          const y = (24 - channel.samples[index] * .39).toFixed(1);
+          points += x + ',' + y + ' ';
+        }
+        channel.sparkLine.setAttribute('points', points);
+        channel.sparkArea.setAttribute('d', 'M' + points + 'L100,26 H0 Z');
+      }
+
+      function updateTotals() {
+        let count = 0;
+        let cents = 0;
+        for (const channel of channels) {
+          count += channel.count;
+          cents += Math.round(channel.cents);
+        }
+        setData(totalTraces, count, integer.format(count));
+        setData(totalCost, cents / 100, currency.format(cents / 100));
+      }
+
+      function recordTrace(entry, step, count) {
+        const changedStep = entry.trace.step !== step;
+        entry.trace = classify(step);
+        const channel = channels[entry.trace.route];
+        if (changedStep) updateEntry(entry);
+        if (latestEntry !== entry) {
+          delete latestEntry.button.dataset.latest;
+          entry.button.dataset.latest = 'true';
+          latestEntry = entry;
+        }
+        latestTrace = entry.trace;
+        channel.count += count;
+        channel.cents += count * channel.unitCents;
+        channel.samples.copyWithin(0, 1);
+        channel.samples[channel.samples.length - 1] = Math.min(56, count + Math.round(9 * replayRandom()));
+        updateChannel(channel);
+        updateTotals();
+      }
+
+      function replayBatch() {
+        const step = traceSteps[replayCursor];
+        recordTrace(entries[replayCursor], step, 17 + Math.floor(30 * replayRandom()));
+        replayCursor = (replayCursor + 1) % entries.length;
+      }
+
+      function applyFilter(mode) {
+        filterMode = mode;
+        filterSelect.value = mode;
+        filterSelect.closest('[data-eu-id]').dataset.state = mode;
+        channelList.dataset.state = mode;
+        let visibleCount = 0;
+
+        for (const button of filterShortcuts) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === mode));
+        }
+        for (const [index, channel] of channels.entries()) {
+          const visible = mode === 'all' || (mode === 'clean' ? channel.key === 'clean' : Boolean(channel.tag));
+          const selected = focusedRoute === index;
+          const lit = focusedRoute < 0 ? visible : selected;
+          channel.card.hidden = !visible;
+          channel.button.setAttribute('aria-pressed', String(selected));
+          channel.targetLevel = lit ? 1 : .14;
+          gates[index].dataset.muted = String(!lit);
+          if (visible) visibleCount++;
+        }
+        filterCount.textContent = visibleCount + ' of ' + channels.length + ' channels' +
+          (focusedRoute < 0 ? '' : ' · ' + channels[focusedRoute].name + ' in focus');
+        if (!running) {
+          settleRoutes();
+          paintFlow();
+        }
+      }
+
+      function changeFilter(mode) {
+        focusedRoute = -1;
+        applyFilter(mode);
+      }
+
+      const scoreReadouts = channels.map((channel) => {
+        const row = document.createElement('div');
+        const name = document.createElement('dt');
+        const reading = document.createElement('dd');
+        const number = document.createElement('span');
+        const meter = document.createElement('meter');
+        row.className = 'score-row';
+        row.dataset.channel = channel.key;
+        name.textContent = channel.name;
+        meter.min = 0;
+        meter.max = 1;
+        meter.setAttribute('aria-hidden', 'true');
+        reading.append(number, meter);
+        row.append(name, reading);
+        byId('decision-scores').append(row);
+        return { number, meter };
+      });
+
+      const inspectorFields = {
+        traceId: byId('inspector-id'), route: byId('inspector-route'), duration: byId('inspector-duration'),
+        kind: byId('step-kind'), command: byId('step-command'), summary: byId('step-summary'), policy: byId('step-policy'),
+        summaryTime: byId('summary-time'), decisionTime: byId('decision-time'), position: byId('trace-position'),
+      };
+      let opener = null;
+      let inspection = [];
+      let inspectionIndex = 0;
+
+      function showInspection() {
+        const trace = inspection[inspectionIndex];
+        const { step, route } = trace;
+        const channel = channels[route];
+        const summaryOffset = Math.round(step.elapsed * .62);
+        const gate = String(step.gate + 1).padStart(2, '0');
+        inspectorFields.traceId.textContent = 'ED-' + trace.sequence.toString(16).toUpperCase() + ' · Gate ' + gate;
+        inspectorFields.route.dataset.channel = channel.key;
+        inspectorFields.route.textContent = channel.name;
+        inspectorFields.duration.textContent = step.elapsed + ' ms to verdict';
+        inspectorFields.kind.textContent = step.modality;
+        inspectorFields.command.textContent = step.kind + ' ' + step.command;
+        inspectorFields.summary.textContent = step.summary;
+        inspectorFields.policy.textContent = channel.policy;
+        inspectorFields.summaryTime.textContent = '+' + String(summaryOffset).padStart(2, '0') + ' ms';
+        inspectorFields.decisionTime.textContent = '+' + String(step.elapsed).padStart(2, '0') + ' ms';
+        inspectorFields.position.textContent = (inspectionIndex + 1) + ' / ' + inspection.length;
+        scoreReadouts.forEach(({ number, meter }, index) => {
+          meter.value = step.scores[index];
+          number.textContent = step.scores[index].toFixed(2);
+        });
+      }
+
+      function openInspector(trace, trigger) {
+        if (inspector.open) return;
+        opener = trigger;
+        inspection = entries.map((entry) => entry.trace);
+        if (!inspection.includes(trace)) inspection.push(trace);
+        inspection.sort((first, second) => first.sequence - second.sequence);
+        if (trace === pendingIncident) pendingIncident = null;
+        inspectionIndex = inspection.indexOf(trace);
+        showInspection();
+        inspector.dataset.state = 'open';
+        inspectButton.setAttribute('aria-expanded', 'true');
+        inspector.showModal();
+        closeButton.focus();
+      }
+
+      function closeInspector() {
+        inspector.close();
+        inspector.dataset.state = 'closed';
+        inspectButton.setAttribute('aria-expanded', 'false');
+        (opener?.isConnected ? opener : inspectButton).focus();
+        opener = null;
+        inspection = [];
+      }
+
+      function stepInspection(offset) {
+        inspectionIndex = (inspectionIndex + offset + inspection.length) % inspection.length;
+        showInspection();
+      }
+
+      closeButton.addEventListener('click', closeInspector);
+      previousButton.addEventListener('click', () => stepInspection(-1));
+      nextButton.addEventListener('click', () => stepInspection(1));
+      inspector.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeInspector();
+      });
+      inspector.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        if (event.shiftKey && document.activeElement === closeButton) {
+          event.preventDefault();
+          nextButton.focus();
+        } else if (!event.shiftKey && document.activeElement === nextButton) {
+          event.preventDefault();
+          closeButton.focus();
+        }
+      });
+
+      const GATE_PHASE = .48;
+      const PARTICLES_PER_ROUTE = 54;
+      const particleRandom = randomSequence(0xed170023);
+      const gateY = new Float32Array(gates.length);
+      const arrivalY = new Float32Array(channels.length);
+      const gateGlow = new Float32Array(gates.length);
+      const gateHue = new Uint8Array(gates.length);
+      const gateBrackets = [];
+      const anomalyParticle = { origin: anomalyStep.gate, spread: .36, size: 3.6 };
+      let width = 0;
+      let height = 0;
+      let gateX = 0;
+      let arrivalX = 0;
+      let graphScale = 0;
+      let inletInk;
+      let running = false;
+      let frameId = 0;
+      let lastFrame = 0;
+
+      channels.forEach((channel, route) => {
+        channel.particles = Array.from({ length: PARTICLES_PER_ROUTE }, (_, index) => ({
+          origin: (index * 5 + route * 3) % gates.length,
+          phase: (index + particleRandom()) / PARTICLES_PER_ROUTE,
+          speed: .105 + particleRandom() * .137,
+          spread: particleRandom() * 2 - 1,
+          size: 1.15 + particleRandom() * 1.65,
+          pulses: particleRandom() > .69,
+        }));
+      });
+
+      function readPalette() {
+        inletInk = getComputedStyle(root).getPropertyValue('--ed-muted').trim();
+        for (const channel of channels) {
+          channel.color = getComputedStyle(channel.card).getPropertyValue('--signal').trim();
+        }
+      }
+
+      function cubic(start, control1, control2, end, t) {
+        const rest = 1 - t;
+        return rest * rest * (rest * start + 3 * t * control1) +
+          t * t * (3 * rest * control2 + t * end);
+      }
+
+      function inletY(origin, t, spread) {
+        const taper = 1 - t;
+        const wave = Math.sin(t * 5.8 + origin * .83);
+        return gateY[origin] + height * (.112 * spread * taper * taper + .014 * wave * taper);
+      }
+
+      function outletX(t) {
+        const span = arrivalX - gateX;
+        return cubic(gateX, gateX + span * .4, gateX + span * .64, arrivalX, t);
+      }
+
+      function outletY(origin, route, t, spread) {
+        const start = gateY[origin];
+        const end = arrivalY[route];
+        const sway = spread * height * .095;
+        return cubic(start, start + sway, end + sway, end, t);
+      }
+
+      // Cache the fine-grained routing field. Only its 432 foreground particles advance each frame.
+      function buildRoutingField() {
+        const random = randomSequence(0xed170037);
+        const compact = stackedLayout.matches;
+        const inletSteps = Math.max(14, Math.round(gateX / (compact ? 5 : 5.8)));
+        const outletSteps = Math.max(16, Math.round((arrivalX - gateX) / (compact ? 7.4 : 6.1)));
+        const inletStrands = compact ? 2 : 5;
+
+        for (const [route, channel] of channels.entries()) {
+          channel.inlet = new Path2D();
+          channel.outlet = new Path2D();
+          channel.curves = new Path2D();
+          for (let column = 0; column < inletSteps; column++) {
+            for (let strand = 0; strand < inletStrands; strand++) {
+              const t = (column + .15 + random() * .8) / inletSteps;
+              const origin = (route * 3 + strand * 5) % gates.length;
+              const y = inletY(origin, t, random() * 2 - 1);
+              const size = .9 + random() * .95;
+              channel.inlet.rect(1 + (gateX - 1) * t, y, size, size * .84);
+            }
+          }
+
+          for (let origin = 0; origin < gates.length; origin++) {
+            const base = gateY[origin];
+            const end = arrivalY[route];
+            const span = arrivalX - gateX;
+            channel.curves.moveTo(gateX, base);
+            channel.curves.bezierCurveTo(gateX + span * .4, base, gateX + span * .64, end, arrivalX, end);
+            for (let column = 0; column < outletSteps; column++) {
+              const t = (column + .15 + random() * .8) / outletSteps;
+              const x = outletX(t);
+              const y = outletY(origin, route, t, random() * 1.7 - .85);
+              const size = 1 + random() * 1.05;
+              channel.outlet.rect(x, y, size, size * .8);
+              if (!compact && random() > .52) {
+                channel.outlet.rect(x - 2, y + (random() - .5) * 10, size * .78, size * .72);
+              }
+            }
+          }
+        }
+      }
+
+      function measureFlow() {
+        if (!context) return;
+        const bounds = canvas.getBoundingClientRect();
+        const firstGate = gates[0].getBoundingClientRect();
+        const cardBounds = cards.getBoundingClientRect();
+        const listBounds = channelList.getBoundingClientRect();
+        const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
+        if (!bounds.width || !bounds.height) return;
+
+        const compact = stackedLayout.matches;
+        const newGateX = firstGate.left + firstGate.width / 2 - bounds.left;
+        const newArrivalX = compact ? bounds.width - 13 : listBounds.left - bounds.left - 8;
+        const gap = compact ? 0 : parseFloat(getComputedStyle(cards).rowGap);
+        const rowHeight = (cardBounds.height - (channels.length - 1) * gap) / channels.length;
+        const firstArrivalY = compact ? 50 : cardBounds.top - bounds.top + rowHeight / 2;
+        const nextArrivalStep = compact ? (bounds.height - 64) / (channels.length - 1) : rowHeight + gap;
+        const sameGeometry = width === bounds.width && height === bounds.height && graphScale === pixelRatio &&
+          gateX === newGateX && arrivalX === newArrivalX && Math.abs(arrivalY[0] - firstArrivalY) < .01 &&
+          Math.abs(arrivalY[1] - firstArrivalY - nextArrivalStep) < .01 &&
+          Math.abs(gateY[0] - (firstGate.top + firstGate.height / 2 - bounds.top)) < .01;
+        if (sameGeometry) return;
+
+        width = bounds.width;
+        height = bounds.height;
+        gateX = newGateX;
+        arrivalX = newArrivalX;
+        graphScale = pixelRatio;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        context.lineCap = 'round';
+
+        for (let index = 0; index < gates.length; index++) {
+          const rect = gates[index].getBoundingClientRect();
+          const left = rect.left - bounds.left;
+          const right = rect.right - bounds.left;
+          const top = rect.top - bounds.top;
+          const bottom = rect.bottom - bounds.top;
+          const cap = compact ? 4 : 6;
+          gateY[index] = (top + bottom) / 2;
+          arrivalY[index] = firstArrivalY + nextArrivalStep * index;
+          const path = new Path2D();
+          path.moveTo(left + cap, top);
+          path.lineTo(left, top);
+          path.lineTo(left, bottom);
+          path.lineTo(left + cap, bottom);
+          path.moveTo(right - cap, top);
+          path.lineTo(right, top);
+          path.lineTo(right, bottom);
+          path.lineTo(right - cap, bottom);
+          gateBrackets[index] = path;
+        }
+        buildRoutingField();
+        paintFlow();
+      }
+
+      function drawParticle(particle, route, phase, scale) {
+        if (phase < 0) return;
+        let x;
+        let y;
+        if (phase < GATE_PHASE) {
+          const t = phase / GATE_PHASE;
+          x = t * gateX;
+          y = inletY(particle.origin, t, particle.spread);
+        } else {
+          const t = (phase - GATE_PHASE) / (1 - GATE_PHASE);
+          x = outletX(t);
+          y = outletY(particle.origin, route, t, particle.spread);
+        }
+        const size = particle.size * scale;
+        context.fillRect(x - size / 2, y - size / 3, size, size * .68);
+      }
+
+      function paintAnomaly() {
+        if (anomalyAge < 0) return;
+        const color = channels[anomalyRoute].color;
+        if (anomalyAge < 1.1) {
+          const t = anomalyAge / 1.1;
+          context.fillStyle = color;
+          for (let trail = 8; trail >= 0; trail--) {
+            context.globalAlpha = 1 - trail * .1;
+            drawParticle(anomalyParticle, anomalyRoute, t - trail * .016, 1.65 - trail * .12);
+          }
+          context.fillStyle = '#ffffff';
+          context.globalAlpha = .95;
+          drawParticle(anomalyParticle, anomalyRoute, t, .72);
+          return;
+        }
+
+        const age = Math.min(1, (anomalyAge - 1.1) / .65);
+        context.strokeStyle = color;
+        context.globalAlpha = 1 - age;
+        context.lineWidth = 1.6;
+        context.beginPath();
+        context.arc(arrivalX, arrivalY[anomalyRoute], 5 + age * 16, 0, Math.PI * 2);
+        context.stroke();
+      }
+
+      function paintFlow() {
+        if (!context || !width || !height) return;
+        context.clearRect(0, 0, width, height);
+        for (let route = 0; route < channels.length; route++) {
+          const channel = channels[route];
+          const { level, color, particles } = channel;
+          context.fillStyle = inletInk;
+          context.globalAlpha = .32 * level;
+          context.fill(channel.inlet);
+
+          context.strokeStyle = color;
+          context.lineWidth = 1;
+          context.globalAlpha = (focusedRoute === route ? .2 : .092) * level;
+          context.stroke(channel.curves);
+          context.fillStyle = color;
+          context.globalAlpha = .28 * level;
+          context.fill(channel.outlet);
+          context.globalAlpha = .33 * level;
+          for (let index = 0; index < particles.length; index++) {
+            const particle = particles[index];
+            drawParticle(particle, route, particle.phase - .012, .78);
+          }
+          context.globalAlpha = level;
+          for (let index = 0; index < particles.length; index++) {
+            const particle = particles[index];
+            drawParticle(particle, route, particle.phase, 1);
+          }
+
+          context.globalAlpha = (.28 + channel.hit * .55) * level;
+          context.fillRect(arrivalX - 1.5, arrivalY[route] - 1.5, 3, 3);
+          if (channel.hit > .04) {
+            context.globalAlpha = channel.hit * .56 * level;
+            context.beginPath();
+            context.arc(arrivalX, arrivalY[route], 4 + (1 - channel.hit) * 12, 0, Math.PI * 2);
+            context.stroke();
+          }
+        }
+
+        for (let index = 0; index < gates.length; index++) {
+          if (gateGlow[index] < .025) continue;
+          const signal = channels[gateHue[index]];
+          context.strokeStyle = signal.color;
+          context.lineWidth = 5;
+          context.globalAlpha = gateGlow[index] * .48 * signal.level;
+          context.stroke(gateBrackets[index]);
+          context.lineWidth = 1.5;
+          context.globalAlpha = gateGlow[index] * .9 * signal.level;
+          context.stroke(gateBrackets[index]);
+        }
+        paintAnomaly();
+        context.globalAlpha = 1;
+      }
+
+      function settleRoutes() {
+        for (const channel of channels) channel.level = channel.targetLevel;
+      }
+
+      function advanceFlow(delta) {
+        const decay = Math.max(0, 1 - delta * 5);
+        for (let index = 0; index < gateGlow.length; index++) gateGlow[index] *= decay;
+        for (let route = 0; route < channels.length; route++) {
+          const channel = channels[route];
+          channel.hit *= decay;
+          const distance = channel.targetLevel - channel.level;
+          channel.level = Math.abs(distance) < .002 ? channel.targetLevel : channel.level + distance * Math.min(1, delta * 12);
+          for (let index = 0; index < channel.particles.length; index++) {
+            const particle = channel.particles[index];
+            const phase = particle.phase + particle.speed * delta;
+            if (particle.pulses && particle.phase < GATE_PHASE && phase >= GATE_PHASE) {
+              gateGlow[particle.origin] = 1;
+              gateHue[particle.origin] = route;
+            }
+            if (phase >= 1 && particle.pulses) channel.hit = 1;
+            particle.phase = phase >= 1 ? phase - 1 : phase;
+          }
+        }
+        if (anomalyAge >= 0) {
+          anomalyAge += delta;
+          if (anomalyAge >= 1.75) anomalyAge = -1;
+        }
+      }
+
+      function animate(time) {
+        if (!running) return;
+        const delta = lastFrame ? Math.min(40, time - lastFrame) / 1000 : 0;
+        lastFrame = time;
+        replayElapsed += delta;
+        if (replayElapsed >= .9) {
+          replayElapsed -= .9;
+          replayBatch();
+        }
+        advanceFlow(delta);
+        paintFlow();
+        frameId = requestAnimationFrame(animate);
+      }
+
+      function syncMotion() {
+        const animateFlow = !paused && !document.hidden && !systemMotion.matches && root.dataset.reducedMotion !== 'true';
+        if (running === animateFlow) return;
+        running = animateFlow;
+        monitor.dataset.motion = running ? 'running' : 'still';
+        if (running) {
+          lastFrame = 0;
+          frameId = requestAnimationFrame(animate);
+        } else {
+          cancelAnimationFrame(frameId);
+          frameId = 0;
+          settleRoutes();
+          paintFlow();
+        }
+      }
+
+      streamToggle.addEventListener('click', () => {
+        paused = !paused;
+        const state = paused ? 'paused' : 'live';
+        stage.dataset.state = state;
+        monitor.dataset.stream = state;
+        byId('stream-label').textContent = paused ? 'Live' : 'Pause';
+        syncMotion();
+      });
+
+      byId('inject').addEventListener('click', () => {
+        recordTrace(anomalyEntry, anomalyStep, 1);
+        pendingIncident = anomalyEntry.trace;
+        gateGlow[anomalyStep.gate] = 1;
+        gateHue[anomalyStep.gate] = anomalyRoute;
+        channels[anomalyRoute].hit = 1;
+        anomalyAge = running ? 0 : 1.26;
+        if (!running) paintFlow();
+      });
+
+      filterSelect.addEventListener('change', () => changeFilter(filterSelect.value));
+      for (const shortcut of filterShortcuts) {
+        shortcut.addEventListener('click', () => changeFilter(shortcut.dataset.filter));
+      }
+      cards.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-route]');
+        if (!button) return;
+        const route = Number(button.dataset.route);
+        if (focusedRoute === route) {
+          changeFilter('all');
+        } else {
+          focusedRoute = route;
+          applyFilter(filterMode);
+        }
+      });
+
+      inspectButton.addEventListener('click', () => openInspector(pendingIncident ?? latestTrace, inspectButton));
+      feed.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-entry]');
+        if (button) openInspector(entries[Number(button.dataset.entry)].trace, button);
+      });
+
+      for (const channel of channels) updateChannel(channel);
+      updateTotals();
+      readPalette();
+      const resizeObserver = new ResizeObserver(measureFlow);
+      resizeObserver.observe(canvas);
+      resizeObserver.observe(cards);
+      window.addEventListener('resize', measureFlow, { passive: true });
+      document.addEventListener('visibilitychange', syncMotion);
+      systemMotion.addEventListener('change', syncMotion);
+      new MutationObserver((mutations) => {
+        const themeChanged = mutations.some((mutation) => mutation.attributeName === 'data-theme');
+        if (themeChanged) readPalette();
+        const wasRunning = running;
+        syncMotion();
+        if (themeChanged && !wasRunning && !running) paintFlow();
+      }).observe(root, { attributes: true, attributeFilter: ['data-reduced-motion', 'data-theme'] });
+      syncMotion();
+    })();
+  </script>
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

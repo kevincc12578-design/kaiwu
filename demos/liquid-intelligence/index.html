@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050508">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="The New Liquid Intelligence. Where data shapes future.">
+  <link rel="icon" href="data:,">
+  <title>The New Liquid Intelligence</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #050508;
+      --muted: #a3a6b4;
+      --quiet: #7d8190;
+      --rail: 13.4%;
+      --glass: 42%;
+      --ui: Inter, "Segoe UI", system-ui, sans-serif;
+      --display: Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      --swatch: linear-gradient(135deg, #d9e7ff 2%, #4e70ff 32%, #8f50d6 63%, #e99765);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 0; background: var(--ink); color: #f7f8fd; font: 14px var(--ui); }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #bec6ff;
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+
+    .scene {
+      position: relative;
+      isolation: isolate;
+      min-height: max(100vh, 640px);
+      min-height: max(100svh, 640px);
+      background: var(--ink);
+    }
+    .optics {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; display: block;
+      background: var(--ink);
+    }
+    .masthead {
+      position: absolute; z-index: 4;
+      inset: clamp(17px, 2.45vh, 28px) var(--rail) auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      padding: 0; border: 0; background: none;
+      display: grid; place-items: center; border-radius: 7px;
+      width: 28px; height: 28px; flex: 0 0 28px;
+    }
+    .brand svg { display: block; width: 28px; height: 28px; }
+    .mast-actions { display: flex; align-items: center; gap: clamp(20px, 2.2vw, 34px); }
+    .nav { display: flex; gap: clamp(20px, 4.65vw, 68px); align-items: center; }
+    .nav button {
+      position: relative; border: 0; border-radius: 3px; padding: 9px 0;
+      background: none; color: var(--muted); white-space: nowrap;
+      font-size: clamp(12px, 1.02vw, 15px); font-weight: 440; transition: color .18s ease;
+    }
+    .nav button:hover, .nav button[aria-expanded="true"] { color: #fff; }
+    .nav button[aria-expanded="true"]::after {
+      content: ""; position: absolute; inset: auto 25% 2px; height: 1px;
+      background: linear-gradient(90deg, transparent, #b5a8ee, transparent);
+    }
+    .menu-trigger { display: none; }
+
+    .pill {
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid transparent; border-radius: 999px;
+      padding: 0 25px; min-height: 42px; white-space: nowrap;
+      font-size: 13px; font-weight: 530;
+      transition: background .2s ease, box-shadow .2s ease, color .2s ease, transform .2s ease;
+    }
+    .pill:active { transform: translateY(1px); }
+    .pill-light { color: #09090e; background: #fcfcff; box-shadow: 0 3px 9px #0006, inset 0 1px #fff; }
+    .pill-light:hover { background: #e7e6ff; box-shadow: 0 4px 21px #a4a2ff33; }
+    .pill-glass {
+      color: #eeeff6;
+      background: linear-gradient(135deg, #12131cf2, #15151ae0 48%, #22232cd9) padding-box,
+                  linear-gradient(149deg, #c1c6dcaf 0%, #5656658a 20%, #272733ce 46%, #888ba37a 81%, #b3b5c898) border-box;
+      box-shadow: inset 0 1px 5px #c4c6ee10, 0 4px 14px #03030733;
+    }
+    .pill-glass:hover, .pill-glass[aria-expanded="true"] { color: #fff; box-shadow: inset 0 0 16px #9c98e52b, 0 4px 20px #0005; }
+    .login-trigger { min-height: 36px; min-width: 90px; padding-inline: 23px; }
+
+    .hero {
+      position: absolute; z-index: 1; inset: 0 var(--rail) var(--glass);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding-bottom: clamp(40px, 7.2vh, 77px);
+      pointer-events: none;
+    }
+    .hero-inner { width: 100%; }
+    .hero button { pointer-events: auto; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 9px;
+      height: 34px; padding: 3px 13px 3px 5px;
+      border: 1px solid transparent; border-radius: 999px;
+      background: linear-gradient(145deg, #16121e, #09090edb 51%, #0f0f16) padding-box,
+                  linear-gradient(142deg, #c3b8d4b0, #393446 28%, #302c39 67%, #626075ad) border-box;
+      color: #c1c2ce; font-size: 11.5px; white-space: nowrap;
+    }
+    .badge-chip {
+      padding: 4px 7px 5px; line-height: 1;
+      border-radius: 999px; border: 1px solid #65427d80;
+      color: #eaddf9;
+      background: radial-gradient(ellipse at 28% 2%, #9c41b84d, transparent 72%), linear-gradient(105deg, #342147, #1c1429 55%, #291b38);
+      box-shadow: inset 0 1px #bb7cd729;
+    }
+    .badge:hover .badge-chip { border-color: #ba87dd9c; color: #fff; }
+    h1 {
+      margin: 14px 0 0;
+      font: 385 clamp(44px, 5.4vw, 76px)/.96 var(--display);
+      letter-spacing: -.043em;
+    }
+    .title-front, .title-back {
+      display: block; width: max-content; max-width: 100%;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .title-front {
+      padding: .045em .05em .08em 0;
+      background-image: linear-gradient(109deg, #93959f 0%, #bfc2cb 42%, #edeff5 97%);
+    }
+    .title-tail { display: flex; align-items: flex-end; gap: clamp(10px, 1.52vw, 21px); }
+    .title-back {
+      padding: .04em .055em .13em 0;
+      background-image: linear-gradient(103deg, #6f717d 0%, #515460 46%, #383b46 100%);
+    }
+    .tagline {
+      margin-bottom: .79em; font: 430 clamp(12px, 1.04vw, 15px)/1.23 var(--ui);
+      letter-spacing: 0; color: var(--quiet); white-space: nowrap;
+    }
+    .hero-end {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+      margin-top: clamp(18px, 3.35vh, 34px);
+    }
+    .cta-row { display: flex; align-items: center; gap: 12px; }
+    .cta-row .pill { min-width: 132px; }
+    .trust {
+      margin: 0 1px 0 0; display: flex; gap: 12px; align-items: center;
+      color: #9294a2; font-size: clamp(10px, .93vw, 14px); line-height: 1.24;
+      white-space: nowrap;
+    }
+    .portraits { display: flex; padding-left: 1px; }
+    .portraits svg {
+      width: 36px; height: 36px; margin-left: -1px; border-radius: 100%;
+      border: 1px solid #a8b0c49c; box-shadow: 0 0 0 1px #070713, 0 2px 8px #0008;
+    }
+    .portraits svg + svg { margin-left: -10px; }
+
+    .glass-panel {
+      border: 1px solid #a5a9d139; border-radius: 20px;
+      background: radial-gradient(ellipse at 85% -8%, #4b365e70, transparent 57%), linear-gradient(145deg, #181824fa, #0a0a10fa 57%, #141623f9);
+      box-shadow: inset 0 1px #e0e4ff18, 0 17px 75px #000a;
+      color: #f3f3fb;
+    }
+    .nav-note {
+      position: absolute; top: calc(100% + 12px); right: 0;
+      padding: 21px 43px 20px 22px; width: min(320px, 100%);
+      animation: reveal .19s ease-out;
+    }
+    .nav-note h2, .drawer h2, .modal h2 { margin: 0; font-weight: 530; letter-spacing: -.035em; }
+    .nav-note h2 { font-size: 18px; }
+    .nav-note p, .drawer p, .modal p { color: #afb0c1; font-size: 13px; line-height: 1.55; }
+    .nav-note p { margin: 7px 0 0; }
+    .icon-button {
+      display: grid; place-items: center; border: 1px solid transparent; border-radius: 50%;
+      width: 34px; height: 34px; padding: 0; background: transparent; color: #cacbd9;
+    }
+    .icon-button svg, .menu-trigger svg { width: 16px; height: 16px; }
+    .icon-button:hover { color: #fff; background: #c9c9fa17; border-color: #d4d6f433; }
+    .close { position: absolute; top: 11px; right: 11px; z-index: 1; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-6px); } }
+
+    .dock {
+      position: absolute; z-index: 2; bottom: clamp(14px, 2.25vh, 24px); right: clamp(14px, 1.65vw, 28px);
+      display: flex; align-items: center; border: 1px solid #d3d6ff35; border-radius: 999px;
+      background: #080910c9; color: #e0e1ee; box-shadow: 0 3px 15px #0303075c;
+      backdrop-filter: blur(12px); opacity: .78; transition: opacity .2s ease;
+    }
+    .dock:hover, .dock:focus-within, .dock[data-open="true"] { opacity: 1; }
+    .palette-toggle {
+      display: flex; gap: 8px; align-items: center; padding: 0 9px 0 11px;
+      background: none; border: 0; border-radius: 999px; min-height: 34px;
+      font-size: 11px; letter-spacing: .005em; white-space: nowrap;
+    }
+    .palette-toggle svg { width: 10px; height: 10px; opacity: .75; }
+    .swatch {
+      width: 10px; height: 10px; flex: 0 0 10px; border-radius: 50%; background: var(--swatch);
+      box-shadow: 0 0 9px #7a8dffc2, inset 0 0 0 1px #f2eeff46;
+    }
+    .dock-divider { width: 1px; height: 15px; background: #d3d6ff26; }
+    .motion-toggle { border: 0; width: 35px; padding-right: 2px; }
+    .motion-toggle svg { width: 13px; height: 13px; }
+    .motion-toggle:disabled { opacity: .45; }
+    .palette-list {
+      position: absolute; inset: auto 0 calc(100% + 8px) auto;
+      min-width: 164px; padding: 5px; border-radius: 14px; animation: reveal .17s ease-out;
+    }
+    .palette-list button {
+      display: flex; gap: 9px; align-items: center; width: 100%; background: none;
+      color: #b9bdcc; border: 1px solid transparent; border-radius: 9px;
+      text-align: left; padding: 8px; font-size: 12px; white-space: nowrap;
+    }
+    .palette-list button:hover, .palette-list button[aria-pressed="true"] {
+      background: #d0caff15; color: #fff; border-color: #d9d4ff1d;
+    }
+    [data-palette="1"] { --swatch: linear-gradient(135deg, #fff3cd, #ffaf5f 41%, #cf5026 66%, #7c361b); }
+    [data-palette="2"] { --swatch: linear-gradient(135deg, #fff, #aeb9cc 42%, #6b727e 60%, #d0d5df); }
+
+    .drawer {
+      position: absolute; z-index: 3; inset: auto clamp(14px, 2vw, 30px) 69px auto;
+      width: min(390px, calc(100% - 28px)); padding: 24px;
+      animation: draw-in .24s cubic-bezier(.2,.72,.24,1);
+    }
+    @keyframes draw-in { from { opacity: 0; transform: translateY(13px); } }
+    .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #b6a7e2; }
+    .drawer h2 { font-size: 24px; margin-top: 6px; }
+    .drawer [role="tablist"] { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 10px; }
+    .drawer [role="tab"] {
+      padding: 6px 9px; border: 1px solid transparent; border-radius: 999px;
+      color: #a8abbe; background: transparent; font-size: 11.5px;
+    }
+    .drawer [role="tab"]:hover, .drawer [role="tab"][aria-selected="true"] {
+      color: #f1edff; background: #a98af529; border-color: #bfa7ff38;
+    }
+    .drawer p { margin: 0; min-height: 42px; }
+
+    .modal {
+      width: min(428px, calc(100% - 28px)); max-height: calc(100% - 28px);
+      padding: 30px; margin: auto; animation: draw-in .24s ease-out; overflow: auto;
+    }
+    .modal::backdrop { background: #040409b5; backdrop-filter: blur(9px); }
+    .modal::before {
+      content: ""; display: block; height: 17px; margin: -30px -30px 13px; pointer-events: none;
+      background: repeating-linear-gradient(90deg, #04040918 0 calc(100% / 9 - 1px), #e1deff42 calc(100% / 9 - 1px) calc(100% / 9)),
+                  linear-gradient(180deg, #0a091228, #171522fc),
+                  linear-gradient(104deg, #223fa9, #8854a4 43%, #13152c 73%, #e2a876);
+    }
+    .modal h2 { font-size: 28px; margin-top: 6px; }
+    .modal p { margin: 7px 0 18px; }
+    .modal label { display: block; min-width: 0; color: #d1d1dd; font-size: 12px; }
+    .modal input, .modal select {
+      margin: 6px 0 12px; width: 100%; min-width: 0; height: 40px; padding: 0 10px;
+      color: #eeeefa; background: #080910b5; border: 1px solid #b2b1d43b; border-radius: 9px;
+    }
+    .modal .pill { margin-top: 5px; }
+    .modal .form-note { font-size: 11px; margin: 9px 0 0; color: #a6a8ba; }
+    .modal .form-result:not(:empty) { margin: 10px 0 0; color: #d6c9ff; }
+    .form-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 9px; }
+
+    @media (max-width: 1040px) {
+      :root { --rail: 9%; }
+      .nav { gap: clamp(18px, 4vw, 41px); }
+    }
+    @media (max-width: 720px) {
+      :root { --rail: 6%; }
+      .masthead { top: 15px; }
+      .mast-actions { gap: 9px; }
+      .menu-trigger {
+        display: grid; place-items: center; padding: 0; width: 43px; height: 41px;
+        border-radius: 999px; border: 1px solid #c5c4dc33; background: #14141d78;
+      }
+      .nav {
+        display: none; position: absolute; top: calc(100% + 10px); right: 0;
+        flex-direction: column; align-items: stretch; gap: 0; padding: 6px; min-width: 150px;
+        border: 1px solid #b6b2d847; border-radius: 14px; background: #14141ff7; box-shadow: 0 10px 30px #0009;
+      }
+      .nav[data-open="true"] { display: flex; animation: reveal .19s ease-out; }
+      .nav button { padding: 11px 13px; text-align: left; }
+      .nav button[aria-expanded="true"]::after { display: none; }
+      .login-trigger { min-height: 41px; min-width: 0; padding-inline: 17px; }
+      .hero { padding-bottom: clamp(27px, 6vh, 60px); }
+      .hero-end { align-items: flex-start; flex-direction: column; gap: 21px; margin-top: 19px; }
+      .cta-row { gap: 9px; }
+      .cta-row .pill { min-width: 0; min-height: 42px; padding-inline: 21px; }
+      .trust { gap: 9px; line-height: 1.18; font-size: 11px; }
+      .portraits svg { width: 29px; height: 29px; }
+      .portraits svg + svg { margin-left: -8px; }
+    }
+    @media (max-width: 359px) {
+      .title-tail { gap: 7px; }
+      .tagline { font-size: 10px; }
+      h1 { letter-spacing: -.066em; }
+      .modal { padding: 23px; }
+      .modal::before { margin: -23px -23px 13px; }
+    }
+    @media (max-width: 720px) and (max-height: 700px) {
+      .scene { min-height: max(100svh, 645px); }
+      .hero { padding-bottom: 27px; }
+      .hero-end { gap: 13px; margin-top: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <canvas class="optics" id="optics" aria-hidden="true"></canvas>
+
+    <header class="masthead">
+      <button class="brand" type="button" aria-label="The New Liquid Intelligence home">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#fff"/>
+          <path fill="#08080c" d="M13.7 14.8c-1.7-2.9-3.8-3.4-5.6-3.8.9 1.7 2.7 3.4 4.8 4.1C8 14.5 5.8 12.7 2.5 12c1.4 2.7 3.6 3.9 9.7 4.2L0 17.7v2.1l12.7-2.4L0 23.4v1.3l2.3 2.5 10.9-8.9-6.6 9.7H12l2-9.4 2.1 9.4h5.1l-6.3-9.7 10.6 8.3 2.5-3.2-12.6-6 12.6 2.4v-2.1l-12-1.5c5.9-.3 8.5-1.7 9.7-4.2-3.3.9-5.4 2.4-10.3 3.1 2.1-.7 4-2.4 4.8-4.1-2 .5-4 1.2-5.7 3.9.8-2.5 1.1-4.4-.5-6.5-1.4 2.1-1.2 4.1-.3 6.4Z"/>
+        </svg>
+      </button>
+      <div class="mast-actions">
+        <button class="menu-trigger" id="menu-trigger" type="button" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false">
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2 6h14M2 12h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <nav class="nav" id="nav" aria-label="Main navigation">
+          <button type="button" data-note="about" aria-expanded="false" aria-controls="nav-note">About Us</button>
+          <button type="button" data-note="results" aria-expanded="false" aria-controls="nav-note">Results</button>
+          <button type="button" data-note="services" aria-expanded="false" aria-controls="nav-note">Services</button>
+          <button type="button" data-note="process" aria-expanded="false" aria-controls="nav-note">Process</button>
+          <button type="button" data-note="faq" aria-expanded="false" aria-controls="nav-note">FAQ</button>
+        </nav>
+        <button class="pill pill-light login-trigger" type="button" data-open-dialog="login-dialog" aria-haspopup="dialog">Login</button>
+      </div>
+      <section class="glass-panel nav-note" id="nav-note" aria-labelledby="note-title" hidden>
+        <button class="icon-button close" type="button" data-close-panel="nav-note" aria-label="Close information">
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <h2 id="note-title" tabindex="-1"></h2>
+        <p id="note-copy"></p>
+      </section>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <button class="badge" type="button" data-open-dialog="login-dialog" aria-haspopup="dialog">
+          <span class="badge-chip">Get early access</span><span>Web3.0 Beta</span>
+        </button>
+        <h1 id="hero-title" aria-label="The New Liquid Intelligence">
+          <span class="title-front">The New Liquid</span>
+          <span class="title-tail"><span class="title-back">Intelligence</span><small class="tagline" aria-hidden="true">Where data<br>shapes future</small></span>
+        </h1>
+        <p class="sr-only">Where data shapes future.</p>
+        <div class="hero-end">
+          <div class="cta-row">
+            <button class="pill pill-light" type="button" data-open-dialog="book-dialog" aria-haspopup="dialog">Book Demo</button>
+            <button class="pill pill-glass" id="learn-trigger" type="button" aria-controls="engine-drawer" aria-expanded="false">Learn more</button>
+          </div>
+          <p class="trust">
+            <span class="portraits" aria-hidden="true">
+              <svg viewBox="0 0 40 40">
+                <defs>
+                  <radialGradient id="ash-bg" cx=".2" cy=".25" r=".95"><stop stop-color="#627d87"/><stop offset="1" stop-color="#1a2531"/></radialGradient>
+                  <linearGradient id="ash-skin" x2="1" y2=".3"><stop stop-color="#d8af94"/><stop offset=".54" stop-color="#9d725b"/><stop offset="1" stop-color="#5c443d"/></linearGradient>
+                  <linearGradient id="ash-coat" x2=".7" y2="1"><stop stop-color="#63716d"/><stop offset="1" stop-color="#151e25"/></linearGradient>
+                </defs>
+                <path fill="url(#ash-bg)" d="M0 0h40v40H0z"/>
+                <path fill="url(#ash-coat)" d="M-3 42c1-6 6-11 13-13l5-2 10 1 5 3c8 1 11 5 13 11Z"/>
+                <path fill="#323b3e" d="m10 31 5-4 10 1 4 4-5 8h-9Z"/>
+                <path fill="url(#ash-skin)" d="m15 23 10 1-.6 6c-.9 4-8.8 5.1-10.4-1Z"/>
+                <path fill="#322b2c" d="M11.1 16.5c-1-3.4-.7-8.2 1.7-10.7 2.5-2.7 6.6-3.5 10-2.6 3.4.6 7.7 3.6 6.4 11.2l-2.8 9.6-12.2 1.4Z"/>
+                <path fill="url(#ash-skin)" d="M14 11.2c1.9-1.2 5-.2 7-3.4 2.7.5 5 2.9 6.4 6l.1 6.8c-.7 4.7-4 9.1-7.3 9.1-3.8-.1-7.1-4.7-7.5-8.2l-.9-5Z"/>
+                <path fill="#9b7767" d="M12.8 16.7c-2.7-1.5-3.1.7-2.1 3.1l2.5 2.1m14.1-5.4c2.4-1.4 2.4 2.6.2 4.5l-.7 1"/>
+                <path fill="#48332e" d="M14.5 16.4q2.1-1.7 4-.3l-.2.6q-2-.6-3.7.1m7.1-.6q1.9-1.3 3.7.1l-.2.6q-1.9-.7-3.5-.1"/>
+                <path fill="#524339" d="M14.5 18q2-1.2 3.8.1-2.5.8-3.8-.1m7.4.1q1.8-1.4 3.5-.1-1.5 1-3.5.1"/>
+                <path fill="#e6b89b" d="m19.7 17.5-1 4 2.9.7-2.1-1.2Z"/>
+                <path fill="#65504a" d="M13.5 22.8c1.8 2 2.9 2.2 4.3 1.4l2.4.3 2.8-.5 2.8-1.2c-.6 4.2-3.7 6.7-5.8 6.9-2.3-.1-5.6-3-6.5-6.9Z" opacity=".69"/>
+                <path d="M18 24.4q2.5 1 4.5-.2" stroke="#b88b78" stroke-width=".65" fill="none"/>
+                <path d="M13 9c3.1-5.6 9-5.1 12.7-2.8M13.5 10q3.7-4.5 7.7-4.3" fill="none" stroke="#685550" stroke-width=".7" opacity=".7"/>
+              </svg>
+              <svg viewBox="0 0 40 40">
+                <defs>
+                  <radialGradient id="rose-bg" cx=".15" cy=".15" r="1"><stop stop-color="#bfc7bf"/><stop offset=".56" stop-color="#758c8f"/><stop offset="1" stop-color="#334349"/></radialGradient>
+                  <linearGradient id="rose-skin" x2="1" y2=".35"><stop stop-color="#f1cfad"/><stop offset=".57" stop-color="#cf9977"/><stop offset="1" stop-color="#95594b"/></linearGradient>
+                  <linearGradient id="rose-hair" x2="1" y2=".68"><stop stop-color="#ae7458"/><stop offset=".55" stop-color="#503536"/><stop offset="1" stop-color="#2b2229"/></linearGradient>
+                </defs>
+                <path fill="url(#rose-bg)" d="M0 0h40v40H0z"/>
+                <path fill="#ab7562" d="M5 38c1.2-6 5-8.3 12-9.5l7-.8c6 1.3 11 4.2 12.7 12.3H5Z"/>
+                <path fill="#bca297" d="M0 42c4-9 8-10 12.5-11.5L19 39l9-9.5c6 1.4 11 4.9 12 12.5Z"/>
+                <path fill="url(#rose-hair)" d="M11 11c2.3-8.5 9.8-9.6 15.6-6.2 5.3 3.3 5.2 10.2 3.8 15.1.1 4 1.4 6.7.2 11.2l-5.2 2.1-9.5-6.6-5.5 3.9C8.1 24.7 8.8 16 11 11Z"/>
+                <path fill="#bd846e" d="m16 23.6 9.6-.9-.1 6.3 1.5 1.9-7.1 6.2-5.2-6.4Z"/>
+                <path fill="url(#rose-skin)" d="M14 12.8c3.3.2 7-2 9.8-5 1.6 2.1 3.9 4.1 4.6 7.3l-.8 8.1c-.5 3-3.3 6.3-6 6.7-2.6.3-6.1-2.7-7.2-6.3L13 18.2Z"/>
+                <path fill="#bb816e" d="M14.1 18.5c-2.5-1.3-3.1.6-1.5 2.5l1.7 1.3m13.4-3.6c2-1.1 2 .6.7 2.7l-1.2.7"/>
+                <path d="M15.6 16.8q2-1.2 3.8 0m3.4-.4q2.1-1.2 3.9.2" stroke="#705048" stroke-width=".65" stroke-linecap="round" fill="none"/>
+                <path fill="#583b37" d="M15.7 18.5q2-1.2 3.7.1-1.7.9-3.7-.1m7.2-.2q1.9-1.3 3.6-.2-1.4 1-3.6.2"/>
+                <path fill="#f2c4a4" d="m21 17.8-.7 4.3 2.1.4-1.2-.8Z"/>
+                <path fill="#a45552" d="M19 24.5q.8.1 1.7-.25.7.24 1.4-.12l1.8-.1q-2.3 3.3-4.9.47Z"/>
+                <path d="M13.5 12.2c2.4-4.7 5.4-6.4 8.5-6.4m-10 21.1c-1.2-4.8-.4-9.4 1.2-12.5m13.6-6c1.5 2 2.6 4.5 2.5 7.1" fill="none" stroke="#e1a075" stroke-width=".68" opacity=".61"/>
+                <circle cx="13.5" cy="22.5" r=".6" fill="#edc597"/>
+              </svg>
+              <svg viewBox="0 0 40 40">
+                <defs>
+                  <radialGradient id="jules-bg" cx=".32" cy=".12" r="1"><stop stop-color="#a7a4ad"/><stop offset=".56" stop-color="#6b5360"/><stop offset="1" stop-color="#302a40"/></radialGradient>
+                  <linearGradient id="jules-skin" x2="1" y2=".6"><stop stop-color="#f2c9ab"/><stop offset=".55" stop-color="#b6816e"/><stop offset="1" stop-color="#774943"/></linearGradient>
+                  <linearGradient id="jules-shirt" x2=".9" y2="1"><stop stop-color="#d7cac2"/><stop offset="1" stop-color="#6a535a"/></linearGradient>
+                </defs>
+                <path fill="url(#jules-bg)" d="M0 0h40v40H0z"/>
+                <path fill="url(#jules-shirt)" d="M1 42c1-6 4.6-9.9 10.6-11.7l7.8-2.5 7.5 1.7c10.3 3 12.5 5.1 14 12.5Z"/>
+                <path fill="#493e48" d="m11 30.3 3.1-1.4 7 3.8 4.9-3.1 4 1.1-5.1 9.3h-9.2Z"/>
+                <path fill="url(#jules-skin)" d="m17.3 23.8 8.9-1.9-.6 6 .7 1.7-3.6 4.1-7.2-3.9Z"/>
+                <path fill="#251d28" d="M9.8 17.7C8.2 15 8.8 12.8 8.1 11.6c-.2-2.9 1.9-4 3.4-5.1 1.7-2.3 5.1-3.3 7.3-2.9 2.5-1.2 7 .1 9.1 2.2 3.9 1.7 4.1 5.4 2.8 8.8-.6 3.6-1 6.7-3.1 9.2L16.2 26Z"/>
+                <path fill="url(#jules-skin)" d="M15 12.6c2.3-1.7 3.7-5.5 7.4-4.8 3.4 1.1 5.9 3.1 6.1 7.1l-.4 6.1c-.8 4.7-3.9 8.5-6.4 8.8-3.1 0-6-2.9-7.1-5.3l-1.2-5.1Z"/>
+                <path fill="#aa735d" d="M14.4 17.9c-3.4-2-3.5 1.5-1.2 3.7l1.4.6"/>
+                <path fill="#34252d" d="M10 12.4c.5-4.1 4.6-8.2 9.7-8 3.4-1.6 6.6 1.4 7.3 3.4l-2.8 2.3c-3.4-1.4-4.6.1-6.4 2.5-2.5 2.3-4.3 1.2-5.2 5.5Z"/>
+                <path d="M16.7 16.6q2-1.2 3.9-.1m3.3-.5q1.8-1.1 3.4-.2" fill="none" stroke="#6c443a" stroke-width=".7" stroke-linecap="round"/>
+                <path fill="#5d3a37" d="M17 18.1q2.1-1 3.4 0-1.7 1-3.4 0m7-.5q1.5-1.3 3.1-.7-1.2 1.3-3.1.7"/>
+                <path fill="#d5a084" d="m22.9 17.2-.5 4.5 1.7-.4-.7-.7Z"/>
+                <path fill="#7f4747" d="M20.2 24.2q1.4.2 2.6-.4l2.1-.25q-2.4 2.75-4.7.65Z"/>
+                <path d="M11 10c2.6-3.5 6.1-3.6 8.3-4.3m-7.9 7.2c2.6-2.7 5.4-3.7 7.6-5.5m5.7-1.8q4.6 1.6 5 5.5" stroke="#776068" stroke-width=".7" fill="none" opacity=".8"/>
+              </svg>
+            </span>
+            <span>Supervised learning<br>from the best</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="glass-panel drawer" id="engine-drawer" aria-labelledby="engine-title" hidden>
+      <button class="icon-button close" type="button" data-close-panel="engine-drawer" aria-label="Close liquid engine">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <span class="eyebrow">Under the surface</span>
+      <h2 id="engine-title">The liquid engine</h2>
+      <div role="tablist" aria-label="Engine highlights">
+        <button type="button" role="tab" id="flow-tab" aria-selected="true" aria-controls="flow-panel">Flow field</button>
+        <button type="button" role="tab" id="flute-tab" aria-selected="false" aria-controls="flute-panel" tabindex="-1">Fluted glass</button>
+        <button type="button" role="tab" id="light-tab" aria-selected="false" aria-controls="light-panel" tabindex="-1">Dispersion</button>
+      </div>
+      <p id="flow-panel" role="tabpanel" aria-labelledby="flow-tab">Small eddies fold through a continuous liquid field. Move across the glass or tap it to send a ripple through the light.</p>
+      <p id="flute-panel" role="tabpanel" aria-labelledby="flute-tab" hidden>Each curved strip bends the same field at a slightly different angle, cutting a smooth wave into a stepped line.</p>
+      <p id="light-panel" role="tabpanel" aria-labelledby="light-tab" hidden>Red, green and blue bend by different amounts. At bright crests, the white light splits into warm and cool edges.</p>
+    </aside>
+
+    <div class="dock" id="dock" aria-label="Liquid controls">
+      <div class="glass-panel palette-list" id="palette-list" role="group" aria-label="Liquid palettes" hidden>
+        <button type="button" aria-pressed="true" data-palette="0"><span class="swatch"></span>Cobalt Prism</button>
+        <button type="button" aria-pressed="false" data-palette="1"><span class="swatch"></span>Solar Amber</button>
+        <button type="button" aria-pressed="false" data-palette="2"><span class="swatch"></span>Pure Chrome</button>
+      </div>
+      <button class="palette-toggle" id="palette-toggle" type="button" aria-controls="palette-list" aria-expanded="false" data-palette="0">
+        <span class="swatch" aria-hidden="true"></span><span id="palette-name">Cobalt Prism</span>
+        <svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="m2 6.5 3-3 3 3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="dock-divider" aria-hidden="true"></span>
+      <button class="icon-button motion-toggle" id="motion-toggle" type="button" aria-label="Pause fluid" title="Pause fluid">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path id="pause-mark" d="M5.5 4v8m5-8v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path id="play-mark" d="m5.5 3.5 7 4.5-7 4.5Z" fill="currentColor" hidden/>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <dialog class="glass-panel modal" id="login-dialog" aria-labelledby="login-title">
+    <button class="icon-button close" type="button" data-close-dialog aria-label="Close login">
+      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <span class="eyebrow">Liquid intelligence</span>
+    <h2 id="login-title">Login</h2>
+    <form id="login-form">
+      <p>Enter a display name to personalize your preview.</p>
+      <label>Display name<input name="handle" type="text" maxlength="32" autocomplete="nickname" required autofocus></label>
+      <button class="pill pill-light" type="submit">Enter preview</button>
+    </form>
+    <div id="profile" hidden>
+      <p id="profile-copy"></p>
+      <button class="pill pill-glass" id="reset-profile" type="button">Reset preview</button>
+    </div>
+  </dialog>
+
+  <dialog class="glass-panel modal" id="book-dialog" aria-labelledby="book-title">
+    <button class="icon-button close" type="button" data-close-dialog aria-label="Close booking">
+      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="m4.5 4.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <span class="eyebrow">See it in motion</span>
+    <h2 id="book-title">Book Demo</h2>
+    <p>Pick a 30-minute slot and save a hold to your calendar.</p>
+    <form id="book-form">
+      <div class="form-grid">
+        <label>Day<input type="date" id="demo-day" name="day" required autofocus></label>
+        <label>Local time
+          <select name="time"><option>10:00</option><option>13:30</option><option>16:00</option></select>
+        </label>
+      </div>
+      <label>Focus
+        <select name="topic"><option>Product walk-through</option><option>Technical deep dive</option></select>
+      </label>
+      <button class="pill pill-light" type="submit">Save calendar hold</button>
+      <p class="form-note">No invitation is sent.</p>
+      <p class="form-result" id="booking-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <script>
+    "use strict";
+    const vertexSource = `#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 corner = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+      vUv = corner;
+      gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+    }`;
+
+    // A continuous, padded optical source. Nothing in this pass depends on the strip index.
+    const liquidSource = `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    out vec4 fragment;
+    uniform float uAngle;
+    uniform vec2 uScene;
+    uniform vec3 uCobalt, uViolet, uChrome, uAmber;
+    const vec3 abyss = vec3(2.0, 2.0, 5.0) / 255.0;
+
+    float bell(float x) { return exp(-x*x); }
+
+    vec2 gradient(vec2 p) {
+      vec3 h = fract(vec3(p.x, p.y, p.x) * vec3(.1031, .1030, .0973));
+      h += dot(h, h.yzx + 33.33);
+      return fract((h.xx + h.yz) * h.zy) * 2.0 - 1.0;
+    }
+
+    // Analytic simplex derivative supplies the curl of the advecting vector field.
+    vec3 simplex(vec2 p) {
+      const float skew = .3660254038;
+      const float unskew = .2113248654;
+      vec2 cell = floor(p + (p.x + p.y)*skew);
+      vec2 a = p - cell + (cell.x + cell.y)*unskew;
+      vec2 stepCell = a.x > a.y ? vec2(1,0) : vec2(0,1);
+      vec2 b = a - stepCell + unskew;
+      vec2 c = a - 1.0 + 2.0*unskew;
+      vec2 g0 = gradient(cell);
+      vec2 g1 = gradient(cell + stepCell);
+      vec2 g2 = gradient(cell + 1.0);
+      vec3 d = vec3(dot(g0,a),dot(g1,b),dot(g2,c));
+      vec3 w = max(.5 - vec3(dot(a,a),dot(b,b),dot(c,c)), 0.0);
+      vec3 w2 = w*w;
+      vec3 w4 = w2*w2;
+      vec3 k = -8.0*w2*w*d;
+      vec2 grad = w4.x*g0 + w4.y*g1 + w4.z*g2 + k.x*a + k.y*b + k.z*c;
+      return 70.0 * vec3(dot(w4,d), grad);
+    }
+
+    float fbm(vec2 p) {
+      const mat2 turn = mat2(1.63, 1.19, -1.19, 1.63);
+      float f = .55*simplex(p).x;
+      p = turn*p + vec2(5.4, 2.9);
+      f += .27*simplex(p).x;
+      p = turn*p + vec2(1.7, 8.2);
+      f += .12*simplex(p).x;
+      return f + .06*simplex(turn*p).x;
+    }
+
+    vec3 frontispiece(vec2 p, float folds, float fine, float a) {
+      float x = p.x;
+      float y = p.y;
+      float crest = -.068 + 1.23*x - 1.20*max(x-.55,0.0)
+                  - .043*smoothstep(.55,.72,x) + .012*sin(24.0*x-a)
+                  + .063*sin(a)*sin(6.0*x+a) - .014*folds;
+      float d = y - crest;
+      float warm = smoothstep(.48,.88,x);
+      float fill = smoothstep(-.012,.075,d);
+      float cool = 1.0-.57*smoothstep(.28,.54,x);
+      float key = mix(.28,1.0,smoothstep(.075,.145,x))
+                 * (1.0-.48*smoothstep(.28,.52,x)*(1.0-smoothstep(.54,.80,x)));
+      vec3 col = abyss;
+      col += (uCobalt*.135 + uChrome*.036) * fill * (.69+.46*folds+.36*fine);
+      col *= 1.0 - .63*warm*smoothstep(.12,.37,d);
+      col += uCobalt * bell((d-.048)/.047) * (.62-.37*warm)*cool;
+      col += uCobalt * bell((d+.017)/.019) * (.19-.065*warm);
+      col += mix(uChrome, mix(uChrome,uAmber,.45), warm) * bell((d+.003)/(.015+.009*warm)) * key*(.91+.11*fine);
+      col += mix(uCobalt*.22+uChrome*.074,uViolet*.18+uChrome*.16,warm) * bell((d-.134)/.029);
+      col += mix(uChrome*.18,uAmber*.40,warm) * bell((d-.195-.031*sin(13.0*x+a))/.017) * (.30+.75*warm);
+      col += mix(uChrome,uViolet,.32) * bell((d-.226)/.073) * warm * (.33+.20*folds);
+      col += (uChrome*.19+uCobalt*.15) * bell((d-.30)/.145) * bell((x-.084)/.096);
+      col += (uAmber*.58+uChrome*.20) * bell((y+.080+.021*sin(x*12.0+a))/.012) * bell((x-.154)/.047);
+
+      // The silver fold and the far shoulder pass behind the same nine lenses.
+      float rise = .62 - .77*bell((x-.650)/.067) + .055*sin(8.2*x+a) + .068*folds;
+      float fan = y - rise;
+      float lobe = bell((x-.655)/.081);
+      col += lobe * (uChrome*.86+uCobalt*.15) * bell((fan-.070)/.093);
+      col += lobe * uChrome*.48 * bell((fan+.008)/.021);
+      col += lobe * uAmber*.56 * bell((fan+.017)/.012);
+      col += lobe * uViolet*.19 * bell((fan-.137)/.11);
+
+      float shoulder = y - .155 - .16*sin(9.3*x+1.47+.72*sin(a)) - fine*.065;
+      float shoulderMask = smoothstep(.71,.88,x) * (.36 + .61*smoothstep(.90,1.0,x));
+      col += (uChrome*.74+uCobalt*.31+uViolet*.14) * bell(shoulder/.152) * shoulderMask;
+      col += (uViolet*.37+uChrome*.22) * bell((shoulder-.31)/.061) * shoulderMask;
+      col += (uChrome*.43+uCobalt*.22) * bell((x-.835)/.048) * bell((y+.009-.03*fine)/.11);
+      col += (uChrome*.74+uAmber*.29) * bell((d-.137)/.012) * smoothstep(.63,.79,x);
+
+      float floorFold = y - (.988 + .106*bell((x-.79)/.13) - .035*sin(16.0*x+a));
+      col += (uChrome*.60+uCobalt*.19) * bell((floorFold+.060)/.18) * bell((x-.512)/.068);
+      col += (uAmber*.59+uViolet*.19) * bell((floorFold+.022)/.118) * bell((x-.557)/.17) * (.48+.40*folds);
+      col += (uCobalt*.26+uChrome*.18) * bell((floorFold-.016)/.069) * bell((x-.311)/.17);
+      float returnRay = y - (.869 + .020*sin(x*21.0+a) + folds*.015);
+      float pocket = smoothstep(.636,.708,x)*(1.0-smoothstep(.866,.912,x));
+      col = mix(col,abyss,pocket*smoothstep(-.009,.037,returnRay));
+      col += pocket*(uChrome*.80+uAmber*.13)*bell(returnRay/.012);
+      col += pocket*uAmber*.48*bell((returnRay-.159)/.012);
+      return col;
+    }
+
+    vec3 vapor(vec2 p, float folds, float fine, float a) {
+      float x = p.x + folds*.050;
+      float y = p.y + folds*.072;
+      float body = bell((x-.30)/.26) * bell((y-.41)/.76);
+      float hollow = 1.0 - .74*bell((x-.486)/.105)*bell((y-.65)/.35);
+      float slabs = .77 + .19*sin(y*7.5+x*15.0+folds*1.6+a) + .09*fine;
+      vec3 col = abyss + uCobalt*body*hollow*slabs*.63;
+      col += (uCobalt*.41+uChrome*.18) * bell((x-.365)/.11)*bell((y-.51)/.19) * (.4+.4*fine);
+      float floor = y - (1.02-.24*bell((x-.68)/.16)) + fine*.077;
+      col += (uViolet*.77+uChrome*.30) * bell((x-.186)/.14)*bell((floor-.015)/.191);
+      col += (uCobalt*.34+uChrome*.60) * bell((x-.43)/.19)*bell((floor-.039)/.13);
+      col += (uAmber*.71+uChrome*.24) * bell((x-.709)/.135)*bell((floor+.017)/.24);
+      col += (uViolet*.18+uChrome*.074) * bell((x-.82)/.18)*bell((y-.37)/.24);
+      float shore = y - (.69 - .28*sin(15.0*x+1.4));
+      float shelf = 1.0 - smoothstep(.085,.187,x) + smoothstep(.89,1.04,x);
+      col *= mix(1.0,smoothstep(-.09,.06,shore),clamp(shelf,0.0,1.0)*.96);
+      col += (uChrome*.52+uAmber*.19) * bell(shore/.023) * (1.0-smoothstep(.077,.149,x));
+      return col;
+    }
+
+    vec3 turnover(vec2 p, float folds, float fine, float a) {
+      float x = p.x;
+      float y = p.y;
+      float centre = .63 + .079*sin(a+1.6);
+      float mask = smoothstep(centre-.15,centre-.045,x) * (1.0-smoothstep(.865,.995,x));
+      float phase = (x-.575)*33.5 + .19*sin(5.1*y) + .37*(a-4.8);
+      float spine = .451 + .415*sin(phase) + .055*sin(x*48.0+a) + .029*folds;
+      float d = y - spine;
+      float gleam = .55 + .43*bell((x-.72)/.137);
+      vec3 col = abyss + mask * gleam * (
+          uChrome*.99*bell(d/.017) + uAmber*.32*bell((d+.018)/.016)
+        + uCobalt*.73*bell((d-.027)/.035) + uViolet*.61*bell((d-.096)/.060)
+        + uChrome*.44*bell((d-.156)/.031) + uCobalt*.22*bell((d+.146)/.050));
+      float curl = y - (.29 + .43*sin((x-.563)*30.0-.72+y*.72+.29*(a-4.8)) - .041*folds);
+      col += mask * (uCobalt*.53+uChrome*.26)*bell(curl/.019)*(.77+.23*fine);
+      col += mask * (uChrome*.14+uCobalt*.34)*bell((curl-.029)/.12)*bell((x-.76)/.173);
+      col += (uAmber*.24+uChrome*.38)*bell((x-.849)/.093)*bell((y-.17)/.22);
+      float slack = y-.47-.056*sin(x*23.0+uAngle);
+      col += (uChrome*.49+uViolet*.18)*bell(slack/.031)*smoothstep(.869,.98,x);
+      col += (uChrome*.19+uCobalt*.20)*bell((slack+.095)/.073)*smoothstep(.83,.98,x);
+      return col;
+    }
+
+    void main() {
+      vec2 p = vec2(-.16 + vUv.x*1.32, -.31 + (1.0-vUv.y)*1.62);
+      vec2 orbit = vec2(sin(uAngle),cos(uAngle)-1.0);
+      vec2 q = vec2(3.9,2.20)*p + vec2(7.81,12.65) + orbit*.52;
+      vec3 eddy = simplex(q*.72);
+      vec2 curl = vec2(eddy.z,-eddy.y);
+      float folds = fbm(q + curl*.21);
+      float fine = fbm((q + curl*.28)*1.8 + 8.2 + vec2(folds,-folds)*.55);
+      vec2 liquid = p + vec2(folds*.024+curl.x*.006, folds*.041+fine*.024+curl.y*.008);
+      vec3 ink = frontispiece(liquid,folds,fine,uAngle);
+      if (uScene.x > .001) ink = mix(ink,vapor(liquid,folds,fine,uAngle),uScene.x);
+      if (uScene.y > .001) ink = mix(ink,turnover(mix(liquid,p,.60),folds,fine,uAngle),uScene.y);
+      fragment = vec4(clamp(ink,0.0,1.0),1.0);
+    }`;
+
+    // Sample three wavelengths through the signed cylindrical normal, not three painted overlays.
+    const prismSource = `#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    out vec4 fragment;
+    uniform sampler2D uField;
+    uniform vec2 uSize;
+    uniform vec2 uScene;
+    uniform vec3 uCobalt, uViolet, uChrome, uAmber;
+    uniform vec4 uWakes[4];
+    uniform vec3 uPointer;
+    uniform float uAngle, uTime, uCount, uCut, uDispersion;
+    const float tau = 6.283185307;
+    const vec3 ink = vec3(5.0,5.0,8.0)/255.0;
+    float bell(float x) { return exp(-x*x); }
+
+    vec3 field(vec2 p) {
+      return texture(uField, vec2((p.x+.16)/1.32, 1.0-(p.y+.31)/1.62)).rgb;
+    }
+
+    vec3 atmosphere(vec2 p) {
+      float h = (uCut-p.y)/uCut;
+      float fade = 1.0-smoothstep(0.0,.79,h);
+      float drift = sin(uAngle);
+      vec3 low = field(vec2(p.x*.82+.083,.56))*.22
+               + field(vec2(p.x*.67+.19,.77))*.31
+               + field(vec2(p.x*.77+.047,.94))*.23;
+      float left = bell((p.x-.19+.074*drift)/.27) * bell(h/.40);
+      float right = bell((p.x-.74-.082*drift)/.23) * bell(h/.40);
+      float mid = bell((p.x-.58+.16*drift)/.27) * bell(h/.35);
+      return ink + fade*(uViolet*right*(.144-.058*uScene.x)
+                       + uCobalt*left*(.028+.13*uScene.x)
+                       + uAmber*mid*(.024+.065*uScene.x)
+                       + uChrome*mid*uScene.y*.10 + low*.058*bell(h/.23));
+    }
+
+    void main() {
+      vec2 p = vec2(vUv.x,1.0-vUv.y);
+      if (p.y < uCut) {
+        fragment = vec4(atmosphere(p),1.0);
+        return;
+      }
+      vec2 pane = vec2(p.x, (p.y-uCut)/(1.0-uCut));
+      float strip = min(floor(pane.x * uCount), uCount-1.0);
+      float lx = fract(pane.x * uCount) - .5;
+      float refractOffset = sign(lx) * pow(abs(lx) * 2.0, 1.8);
+      float y = pane.y;
+      float crown = 1.0 - refractOffset*refractOffset;
+      float lane = (strip+.5)/uCount;
+      float stepPhase = .022*(strip/(uCount-1.0)-.5)
+                      + .018*sin(strip*.92+.6 + uAngle);
+      float curvature = 1.0-.60*smoothstep(.16,.30,lane)+.34*bell((lane-.62)/.084);
+      float lensBow = crown*(.066+.032*cos(y*4.4+strip*.77+uAngle)) * curvature * (1.0+.67*uScene.y);
+      float lensTilt = refractOffset*(.031+.027*sin(strip*.57+1.0+uAngle)) * (.54+.63*y);
+      float twist = .027*sin((lx+.5)*tau+strip*.69-.68+uAngle) * crown;
+      float internalReturn = .126*smoothstep(.73,.91,y)*crown*bell((lane-.775)/.144)
+                           * (1.0-max(uScene.x,uScene.y));
+      vec2 ray = vec2((strip+.5 + lx*.50 + refractOffset*.23)/uCount
+                        + .009*sin(strip*2.41+uAngle),
+                      y-stepPhase-lensBow+lensTilt-twist+internalReturn);
+
+      vec2 geometry = vec2(uSize.x/uSize.y, 1.0-uCut);
+      vec2 reach = (pane-uPointer.xy)*geometry;
+      float focus = uPointer.z*bell(length(reach)/.075);
+      float impulse = 0.0;
+      float spark = .14*focus;
+      for (int n=0; n<4; n++) {
+        vec4 wake = uWakes[n];
+        float age = uTime-wake.z;
+        if (wake.w > 0.0 && age >= 0.0 && age < 1.65) {
+          float r = length((pane-wake.xy)*geometry);
+          float front = r-age*.235;
+          float envelope = wake.w*exp(-age*2.65)*bell(front/.039);
+          impulse += envelope*(.107*cos(front*92.0) + .085*bell(r/.069));
+          spark += envelope*.22;
+        }
+      }
+      ray.y += impulse + reach.y*focus*.51;
+      ray.x -= reach.x*focus*.15;
+
+      float side = abs(refractOffset);
+      float foot = bell((1.0-y)/.061);
+      vec2 dispersion = uDispersion*vec2(refractOffset*(.0021+.0028*side),
+                        .0017+.0095*pow(side,2.0)+.0049*foot);
+      vec3 mid = field(ray);
+      vec3 longRay = field(ray - dispersion*vec2(1.16,1.12));
+      vec3 shortRay = field(ray + dispersion*vec2(.93,.90));
+      vec3 prism = vec3(longRay.r,mid.g,shortRay.b);
+      float split = max(abs(longRay.r-shortRay.r),abs(longRay.b-shortRay.b));
+      float gloss = mix(.91,1.045,crown) + .13*side*side*max(mid.r,mid.b);
+      vec3 col = prism*gloss;
+      col += .13*split*vec3(longRay.r,mid.g*.33,shortRay.b)*(.35+.65*side);
+      col += (uChrome*.44 + uCobalt*.20)*spark * (.55+.45*max(prism.g,prism.b));
+
+      // Hairline cuts and a glint at the two exposed faces, specified in CSS pixels.
+      float cutDistance = (.5-abs(lx))*uSize.x/uCount;
+      float seam = 1.0-smoothstep(.17,.72,cutDistance);
+      float topPx = (p.y-uCut)*uSize.y;
+      float bottomPx = (1.0-p.y)*uSize.y;
+      float edgeLight = .018 + .085*max(mid.b,mid.r) + .019*bell((y-.08)/.27);
+      col += seam*(vec3(edgeLight)+prism*.135);
+      col += exp(-topPx*1.19) * (vec3(.033,.033,.043) + prism*.15);
+      col += exp(-bottomPx*.86) * (vec3(.010,.010,.017) + prism*.28 + split*.12*vec3(1.0,.38,.15));
+      float dither = fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) - .5;
+      fragment = vec4(clamp(col + dither/255.0,0.0,1.0),1.0);
+    }`;
+
+    const presets = [
+      { name: "Cobalt Prism", cobalt: [28,78,255], violet: [157,77,255], chrome: [244,247,255], amber: [255,171,94], dispersion: 1 },
+      { name: "Solar Amber", cobalt: [184,67,21], violet: [246,86,36], chrome: [255,239,212], amber: [255,190,92], dispersion: .86 },
+      { name: "Pure Chrome", cobalt: [113,132,156], violet: [157,157,173], chrome: [244,247,255], amber: [209,207,205], dispersion: .55 }
+    ];
+    const CUT = .58;
+    const PERIOD = 19.2;
+    const TAU = Math.PI*2;
+    const clamp = (x, min = 0, max = 1) => Math.max(min, Math.min(max, x));
+    const mix = (a,b,s) => a + (b-a)*s;
+    const bell = x => Math.exp(-x*x);
+    const smooth = (a,b,x) => {
+      const t = clamp((x-a)/(b-a));
+      return t*t*(3-2*t);
+    };
+    const easing = (a,b,x) => {
+      const t = clamp((x-a)/(b-a));
+      return t*t*t*(t*(6*t-15)+10);
+    };
+    const $ = selector => document.querySelector(selector);
+    const $$ = selector => Array.from(document.querySelectorAll(selector));
+    const narrow = matchMedia("(max-width: 720px)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const state = {
+      palette: 0, time: 0, angle: 0, vapor: 0, turn: 0, paused: false,
+      wakes: new Float32Array(16), wakeSlot: 0, pointer: new Float32Array(3),
+      pointerTarget: 0, width: 0, height: 0, count: 9
+    };
+    const debug = window.__DEMO_DEBUG__ = { ready: false, renderer: null, reducedMotion: reduced.matches };
+
+    function makeWebGL(canvas) {
+      const gl = canvas.getContext("webgl2", { alpha: false, depth: false, stencil: false, antialias: false });
+      if (!gl) return null;
+
+      function shader(type, source) {
+        const compiled = gl.createShader(type);
+        gl.shaderSource(compiled, source);
+        gl.compileShader(compiled);
+        if (!gl.getShaderParameter(compiled, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(compiled);
+          gl.deleteShader(compiled);
+          throw new Error(message || "Shader compilation failed");
+        }
+        return compiled;
+      }
+
+      const vertex = shader(gl.VERTEX_SHADER, vertexSource);
+      function program(source, uniformNames) {
+        const pixel = shader(gl.FRAGMENT_SHADER, source);
+        const linked = gl.createProgram();
+        gl.attachShader(linked, vertex);
+        gl.attachShader(linked, pixel);
+        gl.linkProgram(linked);
+        gl.deleteShader(pixel);
+        if (!gl.getProgramParameter(linked, gl.LINK_STATUS)) {
+          const message = gl.getProgramInfoLog(linked);
+          gl.deleteProgram(linked);
+          throw new Error(message || "Shader link failed");
+        }
+        const uniforms = Object.fromEntries(uniformNames.map(name => [name, gl.getUniformLocation(linked, name)]));
+        return { id: linked, uniforms };
+      }
+
+      const common = ["uAngle", "uScene", "uCobalt", "uViolet", "uChrome", "uAmber"];
+      const source = program(liquidSource, common);
+      const lens = program(prismSource, common.concat(["uField", "uSize", "uWakes[0]", "uPointer", "uTime", "uCount", "uCut", "uDispersion"]));
+      gl.deleteShader(vertex);
+      gl.bindVertexArray(gl.createVertexArray());
+
+      const buffer = gl.createFramebuffer();
+      const field = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, field);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, field, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      let fieldWidth = 0;
+      let fieldHeight = 0;
+      let fieldTime = -1;
+      let fieldPalette = -1;
+
+      function commonUniforms(u, palette) {
+        gl.uniform1f(u.uAngle, state.angle);
+        gl.uniform2f(u.uScene, state.vapor, state.turn);
+        gl.uniform3f(u.uCobalt, palette.cobalt[0]/255, palette.cobalt[1]/255, palette.cobalt[2]/255);
+        gl.uniform3f(u.uViolet, palette.violet[0]/255, palette.violet[1]/255, palette.violet[2]/255);
+        gl.uniform3f(u.uChrome, palette.chrome[0]/255, palette.chrome[1]/255, palette.chrome[2]/255);
+        gl.uniform3f(u.uAmber, palette.amber[0]/255, palette.amber[1]/255, palette.amber[2]/255);
+      }
+
+      return {
+        name: "webgl2",
+        draw(palette) {
+          const targetWidth = Math.round(clamp(state.width*.59, 432, 832));
+          const targetHeight = Math.round(clamp(state.height*.48, 260, 488));
+          if (fieldWidth !== targetWidth || fieldHeight !== targetHeight) {
+            fieldWidth = targetWidth;
+            fieldHeight = targetHeight;
+            gl.bindTexture(gl.TEXTURE_2D, field);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fieldWidth, fieldHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+              throw new Error("Liquid source framebuffer is unavailable");
+            }
+            fieldTime = -1;
+          }
+          if (fieldTime !== state.time || fieldPalette !== state.palette) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+            gl.viewport(0, 0, fieldWidth, fieldHeight);
+            gl.useProgram(source.id);
+            commonUniforms(source.uniforms, palette);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            fieldTime = state.time;
+            fieldPalette = state.palette;
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(lens.id);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, field);
+          const u = lens.uniforms;
+          commonUniforms(u, palette);
+          gl.uniform1i(u.uField, 0);
+          gl.uniform2f(u.uSize, state.width, state.height);
+          gl.uniform4fv(u["uWakes[0]"], state.wakes);
+          gl.uniform3fv(u.uPointer, state.pointer);
+          gl.uniform1f(u.uTime, state.time);
+          gl.uniform1f(u.uCount, state.count);
+          gl.uniform1f(u.uCut, CUT);
+          gl.uniform1f(u.uDispersion, palette.dispersion);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+      };
+    }
+
+    function makeCanvas2D(canvas) {
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) return null;
+      const surface = document.createElement("canvas");
+      const surfaceCtx = surface.getContext("2d", { alpha: false });
+      const sourceWidth = 296;
+      const sourceHeight = 170;
+      const field = new Uint8ClampedArray(sourceWidth*sourceHeight*3);
+      let glass;
+      let lastTime = -1;
+      let lastPalette = -1;
+
+      function paintField(palette) {
+        const { cobalt, violet, chrome, amber } = palette;
+        const a = state.angle;
+        const wave = Math.sin(a);
+        let i = 0;
+        for (let j=0; j<sourceHeight; j++) {
+          const v = -.31+j*1.62/(sourceHeight-1);
+          for (let k=0; k<sourceWidth; k++) {
+            const u = -.16+k*1.32/(sourceWidth-1);
+            const eddy = Math.sin(u*10.3+v*4.1+a+.78*Math.cos(v*7.8-u*3.7-wave));
+            const detail = Math.sin(u*24.1-v*11.8+a+eddy*.92);
+            const x = u + eddy*.009 + detail*.003;
+            const y = v + eddy*.020 + detail*.008;
+            const crest = -.068 + 1.23*x - 1.20*Math.max(x-.55,0)
+                        - .043*smooth(.55,.72,x) + .012*Math.sin(24*x-a) + .063*wave*Math.sin(6*x+a);
+            const d = y-crest;
+            const warm = smooth(.48,.88,x);
+            const cool = 1-.57*smooth(.28,.54,x);
+            const key = mix(.28,1,smooth(.075,.145,x))*(1-.48*smooth(.28,.52,x)*(1-smooth(.54,.80,x)));
+            const fill = smooth(-.012,.075,d)*(1-.46*warm*smooth(.12,.37,d));
+            const fan = y-(.62-.77*bell((x-.650)/.067)+.055*Math.sin(8.2*x+a)+eddy*.019);
+            const lobe = bell((x-.655)/.081);
+            const shoulder = y-.155-.16*Math.sin(9.3*x+1.47+.72*wave)-detail*.022;
+            const shoulderMask = smooth(.71,.88,x)*(.36+.61*smooth(.9,1,x));
+            const floor = y-(.988+.106*bell((x-.79)/.13)-.035*Math.sin(16*x+a));
+            const flare = bell((d+.003)/(.015+.009*warm))*key;
+            let b = .113*fill + bell((d-.048)/.047)*(.62-.37*warm)*cool
+                  + bell((d+.017)/.019)*(.19-.065*warm) + .22*(1-warm)*bell((d-.134)/.029);
+            let vLt = .15*warm*bell((d-.226)/.073) + .19*lobe*bell((fan-.137)/.11)
+                    + .14*shoulderMask*bell(shoulder/.152) + .19*shoulderMask*bell((shoulder-.31)/.061);
+            let c = .035*fill + (.91-.42*warm)*flare + (.074+.086*warm)*bell((d-.134)/.029)
+                  + lobe*(.86*bell((fan-.070)/.093)+.48*bell((fan+.008)/.021))
+                  + shoulderMask*(.74*bell(shoulder/.152)+.22*bell((shoulder-.31)/.061))
+                  + .43*bell((x-.835)/.048)*bell((y+.009-.013*detail)/.11)
+                  + .74*bell((d-.137)/.012)*smooth(.63,.79,x)
+                  + .60*bell((floor+.060)/.18)*bell((x-.512)/.068);
+            let h = .41*warm*flare + .56*lobe*bell((fan+.017)/.012)
+                  + .40*warm*bell((d-.195-.031*Math.sin(13*x+a))/.017)
+                  + .29*bell((d-.137)/.012)*smooth(.63,.79,x)
+                  + .58*bell((y+.080+.021*Math.sin(x*12+a))/.012)*bell((x-.154)/.047)
+                  + .44*bell((floor+.022)/.118)*bell((x-.557)/.17);
+            b += .15*lobe*bell((fan-.070)/.093) + .31*shoulderMask*bell(shoulder/.152);
+            const returnRay = y-(.869+.020*Math.sin(x*21+a)+eddy*.006);
+            const pocket = smooth(.636,.708,x)*(1-smooth(.866,.912,x));
+            const transmitted = 1-pocket*smooth(-.009,.037,returnRay);
+            b *= transmitted;
+            vLt *= transmitted;
+            c = c*transmitted + pocket*.80*bell(returnRay/.012);
+            h = h*transmitted + pocket*(.13*bell(returnRay/.012)+.48*bell((returnRay-.159)/.012));
+            if (state.vapor > 0) {
+              const fx = x + eddy*.016;
+              const fy = y + eddy*.028;
+              const floorline = fy-(1.02-.24*bell((fx-.68)/.16))+detail*.025;
+              const floorBlue = bell((fx-.43)/.19)*bell((floorline-.039)/.13);
+              const floorViolet = bell((fx-.186)/.14)*bell((floorline-.015)/.191);
+              const floorAmber = bell((fx-.709)/.135)*bell((floorline+.017)/.23);
+              const shore = fy-(.69-.28*Math.sin(15*fx+1.4));
+              const shelf = 1-smooth(.085,.187,fx)+smooth(.89,1.04,fx);
+              const shoreMask = 1-.96*clamp(shelf)*(1-smooth(-.09,.06,shore));
+              const shoreLine = bell(shore/.023)*(1-smooth(.077,.149,fx));
+              const body = bell((fx-.30)/.26)*bell((fy-.41)/.76)*(1-.74*bell((fx-.486)/.105)*bell((fy-.65)/.35));
+              const slabs = .77+.19*Math.sin(fy*7.5+fx*15+eddy*.42+a);
+              b = mix(b,(body*slabs*.63+floorBlue*.34)*shoreMask,state.vapor);
+              vLt = mix(vLt,.77*floorViolet*shoreMask,state.vapor);
+              c = mix(c,(.60*floorBlue+.30*floorViolet+.24*floorAmber)*shoreMask+.52*shoreLine,state.vapor);
+              h = mix(h,.71*floorAmber*shoreMask+.19*shoreLine,state.vapor);
+            }
+            if (state.turn > 0) {
+              const px = mix(x,u,.60);
+              const py = mix(y,v,.60);
+              const centre = .63+.079*Math.sin(a+1.6);
+              const mask = smooth(centre-.15,centre-.045,px)*(1-smooth(.865,.995,px));
+              const phase = (px-.575)*33.5+.19*Math.sin(5.1*py)+.37*(a-4.8);
+              const spine = .451+.415*Math.sin(phase)+.055*Math.sin(px*48+a)+.010*eddy;
+              const dist = py-spine;
+              const curl = py-(.29+.43*Math.sin((px-.563)*30-.72+py*.72+.29*(a-4.8))-.016*eddy);
+              const shoulderLight = bell((px-.849)/.093)*bell((py-.17)/.22);
+              const slack = py-.47-.056*Math.sin(px*23+a);
+              const slackLight = bell(slack/.031)*smooth(.869,.98,px);
+              b = mix(b,mask*(.73*bell((dist-.027)/.035)+.22*bell((dist+.146)/.050)+.53*bell(curl/.019)),state.turn);
+              vLt = mix(vLt,mask*.61*bell((dist-.096)/.060)+.18*slackLight,state.turn);
+              c = mix(c,mask*(.99*bell(dist/.017)+.44*bell((dist-.156)/.031)+.26*bell(curl/.019))+.38*shoulderLight+.49*slackLight,state.turn);
+              h = mix(h,mask*.32*bell((dist+.018)/.016)+.24*shoulderLight,state.turn);
+            }
+            for (let channel=0; channel<3; channel++) {
+              field[i++] = (channel===2 ? 5 : 2)+b*cobalt[channel]+vLt*violet[channel]+c*chrome[channel]+h*amber[channel];
+            }
+          }
+        }
+      }
+
+      function wavelength(x, y, component) {
+        const wx = clamp((x+.16)/1.32)*(sourceWidth-1);
+        const wy = clamp((y+.31)/1.62)*(sourceHeight-1);
+        const i = Math.min(Math.floor(wx),sourceWidth-2);
+        const j = Math.min(Math.floor(wy),sourceHeight-2);
+        const k = (j*sourceWidth+i)*3+component;
+        const l = k+sourceWidth*3;
+        return mix(mix(field[k],field[k+3],wx-i),mix(field[l],field[l+3],wx-i),wy-j);
+      }
+
+      function wash(x, r, color, intensity) {
+        const h = state.height*CUT;
+        const at = x*state.width;
+        const gradient = ctx.createRadialGradient(at,h,0,at,h,r);
+        const rgb = color.join(",");
+        gradient.addColorStop(0,"rgba("+rgb+","+intensity+")");
+        gradient.addColorStop(.44,"rgba("+rgb+","+(intensity*.44)+")");
+        gradient.addColorStop(1,"rgba("+rgb+",0)");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0,0,state.width,h);
+      }
+
+      return {
+        name: "canvas2d",
+        draw(palette) {
+          if (lastTime!==state.time || lastPalette!==state.palette) {
+            paintField(palette);
+            lastTime = state.time;
+            lastPalette = state.palette;
+          }
+          const w = Math.round(clamp(state.width*.46,260,470));
+          const h = Math.round(clamp(state.height*(1-CUT)*.64,138,247));
+          if (!glass || glass.width!==w || glass.height!==h) {
+            surface.width = w;
+            surface.height = h;
+            glass = surfaceCtx.createImageData(w,h);
+            for (let j=3; j<glass.data.length; j+=4) glass.data[j]=255;
+          }
+
+          const { angle: a, count, wakes, pointer } = state;
+          const aspect = state.width/state.height;
+          const activeWakes = [];
+          for (let n=0; n<wakes.length; n+=4) {
+            const age = state.time-wakes[n+2];
+            if (wakes[n+3]>0 && age>=0 && age<1.65) activeWakes.push([wakes[n],wakes[n+1],age,wakes[n+3]*Math.exp(-age*2.65)]);
+          }
+          for (let k=0; k<w; k++) {
+            const u = (k+.5)/w;
+            const strip = Math.floor(u*count);
+            const lx = u*count-strip-.5;
+            const normal = Math.sign(lx)*Math.pow(Math.abs(lx)*2,1.8);
+            const side = Math.abs(normal);
+            const crown = 1-normal*normal;
+            const lane = (strip+.5)/count;
+            const phase = .022*(strip/(count-1)-.5)+.018*Math.sin(strip*.92+.6+a);
+            const rayU = (strip+.5+lx*.50+normal*.23)/count+.009*Math.sin(strip*2.41+a);
+            const tilt = normal*(.031+.027*Math.sin(strip*.57+1+a));
+            const twist = .027*Math.sin((lx+.5)*TAU+strip*.69-.68+a)*crown;
+            const curvature = 1-.60*smooth(.16,.30,lane)+.34*bell((lane-.62)/.084);
+            const returnWeight = .126*crown*bell((lane-.775)/.144)*(1-Math.max(state.vapor,state.turn));
+            const dispersionX = palette.dispersion*normal*(.0021+.0028*side);
+            const red = rayU-dispersionX*1.16;
+            const blue = rayU+dispersionX*.93;
+            const dx = (u-pointer[0])*aspect;
+            for (let j=0; j<h; j++) {
+              const y = (j+.5)/h;
+              const bow = crown*(.066+.032*Math.cos(y*4.4+strip*.77+a))*curvature*(1+.67*state.turn);
+              const foot = bell((1-y)/.061);
+              const dispersionY = palette.dispersion*(.0017+.0095*side*side+.0049*foot);
+              const dy = (y-pointer[1])*(1-CUT);
+              const focus = pointer[2] ? pointer[2]*Math.exp(-(dx*dx+dy*dy)/.005625) : 0;
+              let rayV = y-phase-bow+tilt*(.54+.63*y)-twist+returnWeight*smooth(.73,.91,y)+dy*focus*.51;
+              let spark = .14*focus;
+              for (const wake of activeWakes) {
+                const r = Math.hypot((u-wake[0])*aspect,(y-wake[1])*(1-CUT));
+                const front = r-wake[2]*.235;
+                const amp = wake[3]*bell(front/.039);
+                rayV += amp*(.107*Math.cos(front*92)+.085*bell(r/.069));
+                spark += amp*.22;
+              }
+              const gain = .91+.135*crown;
+              const i = (j*w+k)*4;
+              glass.data[i] = wavelength(red-dx*focus*.15,rayV-dispersionY*1.12,0)*gain+spark*121;
+              glass.data[i+1] = wavelength(rayU-dx*focus*.15,rayV,1)*gain+spark*130;
+              glass.data[i+2] = wavelength(blue-dx*focus*.15,rayV+dispersionY*.90,2)*gain+spark*159;
+            }
+          }
+
+          surfaceCtx.putImageData(glass,0,0);
+          const y = state.height*CUT;
+          ctx.setTransform(canvas.width/state.width,0,0,canvas.height/state.height,0,0);
+          ctx.fillStyle = "#050508";
+          ctx.fillRect(0,0,state.width,state.height);
+          const drift = Math.sin(a);
+          ctx.globalCompositeOperation = "screen";
+          const radius = Math.min(state.width*.39,state.height*.49);
+          wash(.19-.074*drift,radius,palette.cobalt,.033+.133*state.vapor);
+          wash(.74+.082*drift,radius,palette.violet,.144-.058*state.vapor);
+          wash(.58-.16*drift,radius*.83,palette.amber,.029+.065*state.vapor);
+          if (state.turn>0) wash(.62,radius,palette.chrome,.10*state.turn);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(surface,0,y,state.width,state.height-y);
+          ctx.fillStyle = "rgba(190,194,229,.15)";
+          ctx.fillRect(0,y,state.width,1);
+          for (let strip=1; strip<count; strip++) {
+            const x = strip*state.width/count;
+            const alpha = .055+.049*wavelength(x,.71,2)/255;
+            ctx.fillStyle = "rgba(193,202,232,"+alpha+")";
+            ctx.fillRect(x-.5,y,1,state.height-y);
+          }
+          ctx.fillStyle = "rgba(191,188,232,.11)";
+          ctx.fillRect(0,state.height-1,state.width,1);
+        }
+      };
+    }
+
+    const scene = $("#scene");
+    let canvas = $("#optics");
+    let painter;
+    let raf = 0;
+    let lastTick = null;
+    let lastPaint = -Infinity;
+    let dirty = true;
+    let lastTrail = -1;
+
+    function configureFallback() {
+      // Once a canvas has acquired WebGL, it cannot also acquire a 2D context.
+      const replacement = canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      canvas = replacement;
+      painter = makeCanvas2D(canvas);
+      dirty = true;
+      debug.ready = false;
+      debug.renderer = painter ? painter.name : null;
+    }
+
+    function measure() {
+      const { width, height } = canvas.getBoundingClientRect();
+      state.width = Math.max(1,width);
+      state.height = Math.max(1,height);
+      state.count = narrow.matches ? 5 : 9;
+      canvas.dataset.strips = state.count;
+      const dpr = Math.min(devicePixelRatio||1,1.65,Math.sqrt(2200000/(state.width*state.height)));
+      const w = Math.max(1,Math.round(state.width*dpr));
+      const h = Math.max(1,Math.round(state.height*dpr));
+      if (canvas.width!==w) canvas.width=w;
+      if (canvas.height!==h) canvas.height=h;
+    }
+
+    function paint() {
+      if (!painter) return;
+      measure();
+      try {
+        painter.draw(presets[state.palette]);
+      } catch (error) {
+        if (painter.name!=="webgl2") throw error;
+        console.warn("Switching to the 2D optical renderer:", error.message);
+        configureFallback();
+        if (!painter) return;
+        measure();
+        painter.draw(presets[state.palette]);
+      }
+      debug.renderer = painter.name;
+      debug.ready = true;
+      dirty = false;
+    }
+
+    function isMoving() {
+      return !state.paused && !reduced.matches;
+    }
+
+    function requestFrame() {
+      if (!raf && painter) raf = requestAnimationFrame(tick);
+    }
+
+    function invalidate() {
+      dirty = true;
+      requestFrame();
+    }
+
+    function tick(stamp) {
+      raf = 0;
+      const moving = isMoving();
+      if (moving) {
+        const dt = lastTick===null ? 0 : clamp((stamp-lastTick)/1000,0,.10);
+        state.time += dt;
+        const p = (state.time%PERIOD)/PERIOD;
+        state.angle = p*TAU;
+        state.vapor = easing(.15,.40,p)*(1-easing(.53,.71,p));
+        state.turn = easing(.55,.73,p)*(1-easing(.82,1,p));
+        state.pointer[2] = mix(state.pointer[2],state.pointerTarget,1-Math.exp(-dt*11));
+      }
+      lastTick = moving ? stamp : null;
+      const tickLimit = painter.name==="canvas2d" ? 42 : 16;
+      if (dirty || (moving && stamp-lastPaint>=tickLimit)) {
+        paint();
+        lastPaint = stamp;
+      }
+      if (moving) requestFrame();
+    }
+
+    function addWake(x,y,strength) {
+      const start = state.wakeSlot*4;
+      state.wakes.set([x,y,state.time,strength],start);
+      state.wakeSlot = (state.wakeSlot+1)%4;
+    }
+
+    function coordinates(event) {
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX-box.left)/box.width;
+      const y = ((event.clientY-box.top)/box.height-CUT)/(1-CUT);
+      return x>=0 && x<=1 && y>=0 && y<=1 ? [x,y] : null;
+    }
+
+    scene.addEventListener("pointermove", event => {
+      if (event.target!==canvas || !isMoving()) {
+        state.pointerTarget = 0;
+        return;
+      }
+      const at = coordinates(event);
+      if (!at) {
+        state.pointerTarget = 0;
+        return;
+      }
+      const delta = Math.hypot(at[0]-state.pointer[0],(at[1]-state.pointer[1])*.42);
+      state.pointer[0] = at[0];
+      state.pointer[1] = at[1];
+      state.pointerTarget = 1;
+      if (delta>.018 && state.time-lastTrail>.10) {
+        addWake(at[0],at[1],.40);
+        lastTrail = state.time;
+      }
+    }, { passive: true });
+    scene.addEventListener("pointerleave", () => { state.pointerTarget = 0; });
+    scene.addEventListener("pointercancel", () => { state.pointerTarget = 0; });
+    scene.addEventListener("pointerdown", event => {
+      if (event.target!==canvas || !isMoving() || event.button!==0) return;
+      const at = coordinates(event);
+      if (at) addWake(at[0],at[1],1.19);
+    }, { passive: true });
+
+    function startRenderer() {
+      try {
+        painter = makeWebGL(canvas);
+      } catch (error) {
+        console.warn("WebGL2 optical setup failed:",error.message);
+      }
+      if (!painter) configureFallback();
+      else {
+        canvas.addEventListener("webglcontextlost", event => {
+          event.preventDefault();
+          if (event.currentTarget!==canvas || painter?.name!=="webgl2") return;
+          configureFallback();
+          paint();
+          requestFrame();
+        }, { once: true });
+      }
+      paint();
+      if (isMoving()) requestFrame();
+      window.addEventListener("resize",invalidate,{ passive: true });
+      narrow.addEventListener("change",invalidate);
+    }
+    const note = $("#nav-note");
+    const nav = $("#nav");
+    const menu = $("#menu-trigger");
+    const learn = $("#learn-trigger");
+    const drawer = $("#engine-drawer");
+    const dock = $("#dock");
+    const palettes = $("#palette-list");
+    const choosePalette = $("#palette-toggle");
+    const pause = $("#motion-toggle");
+    const noteButton = $$(".nav button");
+    const paletteButton = $$("#palette-list button");
+    const notes = {
+      about: "The New Liquid Intelligence explores how complex signals can become something you can see, touch and shape.",
+      results: "Try it on the glass. Move sideways to see one continuous current refract into separate ribbons of light.",
+      services: "Explore an interactive data surface, a live shader study and three optical palettes for different kinds of light.",
+      process: "A moving liquid field meets curved glass. Each strip bends the field and splits bright edges into distinct wavelengths.",
+      faq: "You can change the palette or pause the fluid at any time. The entire experience runs offline."
+    };
+    let currentNote = null;
+
+    function showMenu(open, focus = false) {
+      nav.dataset.open = String(open);
+      menu.setAttribute("aria-expanded",String(open));
+      if (focus) (open ? noteButton[0] : menu).focus();
+    }
+
+    function closeNote(focus = false) {
+      if (!currentNote) return;
+      currentNote.setAttribute("aria-expanded","false");
+      note.hidden = true;
+      if (focus) (narrow.matches ? menu : currentNote).focus();
+      currentNote = null;
+    }
+
+    menu.addEventListener("click",() => {
+      const open = menu.getAttribute("aria-expanded")!=="true";
+      closeNote();
+      showMenu(open,open);
+    });
+
+    for (const button of noteButton) {
+      button.addEventListener("click",() => {
+        if (button===currentNote) {
+          closeNote(true);
+          return;
+        }
+        closeNote();
+        currentNote = button;
+        button.setAttribute("aria-expanded","true");
+        $("#note-title").textContent = button.textContent;
+        $("#note-copy").textContent = notes[button.dataset.note];
+        note.hidden = false;
+        if (narrow.matches) {
+          showMenu(false);
+          $("#note-title").focus();
+        }
+      });
+    }
+
+    function showDrawer(open, returnFocus = false) {
+      drawer.hidden = !open;
+      learn.setAttribute("aria-expanded",String(open));
+      if (open) drawer.querySelector('[aria-selected="true"]').focus();
+      else if (returnFocus) learn.focus();
+    }
+
+    function showPalettes(open, focus = false) {
+      palettes.hidden = !open;
+      dock.dataset.open = String(open);
+      choosePalette.setAttribute("aria-expanded",String(open));
+      if (focus) (open ? paletteButton[state.palette] : choosePalette).focus();
+    }
+
+    learn.addEventListener("click",() => showDrawer(drawer.hidden));
+    $('[data-close-panel="nav-note"]').addEventListener("click",() => closeNote(true));
+    $('[data-close-panel="engine-drawer"]').addEventListener("click",() => showDrawer(false,true));
+    const engineTabs = $$('#engine-drawer [role="tab"]');
+    function chooseTab(active) {
+      for (const tab of engineTabs) {
+        const selected = tab===active;
+        tab.setAttribute("aria-selected",String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+      }
+      active.focus();
+    }
+    for (const tab of engineTabs) {
+      tab.addEventListener("click",() => chooseTab(tab));
+      tab.addEventListener("keydown",event => {
+        const i = engineTabs.indexOf(tab);
+        const targets = { ArrowLeft: (i+2)%3, ArrowRight: (i+1)%3, Home: 0, End: 2 };
+        if (!Object.hasOwn(targets,event.key)) return;
+        event.preventDefault();
+        chooseTab(engineTabs[targets[event.key]]);
+      });
+    }
+
+    choosePalette.addEventListener("click",() => showPalettes(palettes.hidden,true));
+    for (const button of paletteButton) {
+      button.addEventListener("click",() => {
+        state.palette = Number(button.dataset.palette);
+        choosePalette.dataset.palette = state.palette;
+        $("#palette-name").textContent = presets[state.palette].name;
+        for (const item of paletteButton) item.setAttribute("aria-pressed",String(Number(item.dataset.palette)===state.palette));
+        showPalettes(false,true);
+        invalidate();
+      });
+    }
+
+    function updateMotionButton() {
+      const label = reduced.matches ? "Motion reduced" : (state.paused ? "Resume fluid" : "Pause fluid");
+      pause.disabled = reduced.matches;
+      pause.setAttribute("aria-label",label);
+      pause.title = label;
+      $("#pause-mark").toggleAttribute("hidden",!isMoving());
+      $("#play-mark").toggleAttribute("hidden",isMoving());
+    }
+
+    pause.addEventListener("click",() => {
+      state.paused = !state.paused;
+      lastTick = null;
+      state.pointerTarget = 0;
+      updateMotionButton();
+      if (isMoving()) requestFrame();
+    });
+    reduced.addEventListener("change",() => {
+      debug.reducedMotion = reduced.matches;
+      lastTick = null;
+      if (reduced.matches) {
+        state.time = state.angle = state.vapor = state.turn = state.pointerTarget = 0;
+        state.wakes.fill(0);
+        state.pointer.fill(0);
+        lastTrail = -1;
+      }
+      updateMotionButton();
+      invalidate();
+    });
+
+    const dialogOpener = new WeakMap();
+    for (const button of $$("[data-open-dialog]")) {
+      button.addEventListener("click",() => {
+        showMenu(false);
+        closeNote();
+        showPalettes(false);
+        const modal = document.getElementById(button.dataset.openDialog);
+        dialogOpener.set(modal,button);
+        if (modal.id==="book-dialog") syncBookingDay();
+        modal.showModal();
+        if (modal.id==="login-dialog" && !$("#profile").hidden) $("#reset-profile").focus();
+      });
+    }
+    for (const dialog of $$("dialog")) {
+      dialog.querySelector("[data-close-dialog]").addEventListener("click",() => dialog.close());
+      dialog.addEventListener("click",event => {
+        if (event.target!==dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) dialog.close();
+      });
+      dialog.addEventListener("close",() => dialogOpener.get(dialog)?.focus());
+    }
+
+    const loginForm = $("#login-form");
+    const loginInput = loginForm.elements.handle;
+    loginInput.addEventListener("input",() => loginInput.setCustomValidity(""));
+    loginForm.addEventListener("submit",event => {
+      event.preventDefault();
+      const handle = loginInput.value.trim();
+      if (!handle) {
+        loginInput.setCustomValidity("Enter a display name.");
+        loginInput.reportValidity();
+        return;
+      }
+      $("#profile-copy").textContent = "You're exploring as "+handle+".";
+      loginForm.hidden = true;
+      $("#profile").hidden = false;
+      $(".login-trigger").textContent = "Preview";
+      $("#login-title").textContent = "Your preview";
+      $("#reset-profile").focus();
+    });
+    $("#reset-profile").addEventListener("click",() => {
+      loginForm.reset();
+      $("#profile").hidden = true;
+      $("#profile-copy").textContent = "";
+      loginForm.hidden = false;
+      $(".login-trigger").textContent = "Login";
+      $("#login-title").textContent = "Login";
+      loginInput.focus();
+    });
+
+    const demoDay = $("#demo-day");
+    const bookingForm = $("#book-form");
+    const bookingStatus = $("#booking-status");
+    const localDay = date => [
+      date.getFullYear(),
+      String(date.getMonth()+1).padStart(2,"0"),
+      String(date.getDate()).padStart(2,"0")
+    ].join("-");
+    const calendarTime = date => date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+    function syncBookingDay() {
+      const nextDay = new Date();
+      demoDay.min = localDay(nextDay);
+      if (!demoDay.value || demoDay.value<demoDay.min) {
+        nextDay.setDate(nextDay.getDate()+1);
+        demoDay.value = localDay(nextDay);
+      }
+    }
+    bookingForm.addEventListener("input",() => {
+      bookingStatus.textContent = "";
+      bookingForm.elements.time.setCustomValidity("");
+    });
+    bookingForm.addEventListener("submit",event => {
+      event.preventDefault();
+      const time = bookingForm.elements.time;
+      const topic = bookingForm.elements.topic.value;
+      const start = new Date(demoDay.value+"T"+time.value+":00");
+      if (!Number.isFinite(start.getTime()) || start<=new Date()) {
+        time.setCustomValidity("Choose a future time.");
+        time.reportValidity();
+        return;
+      }
+      const end = new Date(start.getTime()+30*60000);
+      const now = new Date();
+      const uid = now.getTime().toString(36)+"-"+Math.random().toString(36).slice(2);
+      const ical = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Liquid Intelligence//Demo Hold//EN",
+        "CALSCALE:GREGORIAN", "BEGIN:VEVENT", "UID:"+uid+"@liquid-intelligence",
+        "DTSTAMP:"+calendarTime(now), "DTSTART:"+calendarTime(start), "DTEND:"+calendarTime(end),
+        "SUMMARY:Liquid Intelligence demo hold", "DESCRIPTION:"+topic,
+        "STATUS:TENTATIVE", "END:VEVENT", "END:VCALENDAR", ""
+      ].join("\r\n");
+      const download = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([ical],{ type: "text/calendar;charset=utf-8" }));
+      download.href = url;
+      download.download = "liquid-intelligence-demo.ics";
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url),1500);
+      bookingStatus.textContent = "Calendar file created for "+new Intl.DateTimeFormat("en",{ dateStyle:"medium", timeStyle:"short" }).format(start)+".";
+    });
+
+    $(".brand").addEventListener("click",() => {
+      closeNote();
+      showMenu(false);
+      showDrawer(false);
+      showPalettes(false);
+      window.scrollTo(0,0);
+    });
+    document.addEventListener("pointerdown",event => {
+      if (!dock.contains(event.target) && !palettes.hidden) showPalettes(false);
+      if (!note.hidden && !event.target.closest(".masthead")) closeNote();
+      if (nav.dataset.open==="true" && !event.target.closest(".masthead")) showMenu(false);
+    });
+    document.addEventListener("keydown",event => {
+      if (event.key!=="Escape" || $("dialog[open]")) return;
+      if (!palettes.hidden) showPalettes(false,true);
+      else if (!note.hidden) closeNote(true);
+      else if (nav.dataset.open==="true") showMenu(false,true);
+      else if (!drawer.hidden) showDrawer(false,true);
+    });
+    narrow.addEventListener("change",() => showMenu(false));
+    updateMotionButton();
+    startRenderer();
+  </script>
+</body>
+</html>

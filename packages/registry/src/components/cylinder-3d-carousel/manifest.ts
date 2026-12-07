@@ -1,0 +1,47 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const cylinder3dCarouselManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/cylinder-3d-carousel',
+  slug: 'cylinder-3d-carousel',
+  name: 'Cylinder 3D Carousel',
+  version: '3.5.0',
+  category: 'tactile-3d',
+  spatialTier: 'CSS_3D',
+  description: '复用升级自 Scrolltide 04 的圆柱环面深度排序 3D 轮播，支持半径/倾角/透视实时调参、键盘方向键与窄屏零溢出自适应。',
+  entryFile: 'index.tsx',
+  dependencies: ['react', 'lucide-react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'radiusPx', label: '圆柱半径', type: 'range', min: 110, max: 260, step: 5, defaultValue: 165, unit: 'px' },
+    { key: 'tiltDeg', label: '环面倾角', type: 'range', min: -12, max: 12, step: 1, defaultValue: -6, unit: 'deg' },
+    { key: 'perspectivePx', label: '透视视距', type: 'range', min: 600, max: 1200, step: 20, defaultValue: 860, unit: 'px' },
+  ],
+  physicsPresets: {
+    snappy: { radiusPx: 150, tiltDeg: -4, perspectivePx: 820 },
+    'heavy-glass': { radiusPx: 180, tiltDeg: -7, perspectivePx: 920 },
+    silk: { radiusPx: 200, tiltDeg: -9, perspectivePx: 1000 },
+  },
+  degradation: {
+    reducedMotion: '关闭环面旋转过渡与景深模糊，即时切换焦点卡片。',
+    lowGpu: '关闭背面卡片高斯模糊，仅保留透明度与层级排序。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'cylinder_carousel',
+});

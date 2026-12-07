@@ -1,0 +1,2050 @@
+{
+  "schemaVersion": "3.6.0",
+  "projectId": "v34-poolsuite-os",
+  "revision": "v36-0001",
+  "title": "Poolsuite OS 9 复古夏日桌面",
+  "activeDomains": [
+    "uiux",
+    "visual"
+  ],
+  "primaryBranch": "APP_WORKBENCH",
+  "recipeId": "pro-workbench",
+  "rootId": "eu_L0_ps_workspace",
+  "flagshipSemantics": {
+    "domain": "独立广播频道与复古音频工作站",
+    "audience": "独立电台主持人、听众与播出工程师",
+    "narrativeArc": [
+      "从桌面快捷栏置顶磁带机，选择下一条播出频道。",
+      "对照听众曲线、曲风占比与系统资源，按曲风导出队列。"
+    ],
+    "artDirectionThesis": "以奶油色点阵桌布、条纹标题栏与实心蓝色传输键组织一张夏日广播桌面。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 6,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ps_shortcut_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "desktop_window_navigation"
+      },
+      {
+        "slotEuId": "eu_L4_ps_listeners",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "concurrent_listeners"
+      },
+      {
+        "slotEuId": "eu_L4_ps_genre",
+        "primitiveId": "@kaiwu/segmented-arc-gauge",
+        "role": "genre_distribution"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "eu_L0_ps_workspace",
+      "name": "夏日广播桌面",
+      "level": "L0",
+      "parentId": null,
+      "childrenIds": [
+        "eu_L1_ps_menu",
+        "eu_L1_ps_nav",
+        "eu_L1_ps_stage",
+        "eu_L1_ps_dialog",
+        "eu_L1_ps_toast"
+      ],
+      "nodeKind": "workspace.shell",
+      "role": "application",
+      "templateSlot": "slot-root",
+      "rendered": true,
+      "mutable": "SLOT_ONLY",
+      "atomRefs": [
+        "ps.canvas",
+        "ps.font-body",
+        "ps.ink",
+        "ps.gutter",
+        "ps.maxw",
+        "ps.evidence.master",
+        "ps.evidence.legacy"
+      ],
+      "contentBrief": {
+        "intent": "组织桌面菜单、三个播出窗口和频道队列。",
+        "domainEntities": [
+          "夏日广播桌面",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ps.workspace"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/poolsuite-retro-desktop",
+        "versionRange": "^3.6.0",
+        "variant": "desktop",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "malibu-peach",
+          "layout": "desktop"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_ps_menu",
+      "name": "系统菜单栏",
+      "level": "L1",
+      "parentId": "eu_L0_ps_workspace",
+      "childrenIds": [
+        "eu_L2_ps_appearance",
+        "eu_L2_ps_about"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.panel",
+        "ps.line",
+        "ps.narrative.os_title"
+      ],
+      "contentBrief": {
+        "intent": "提供桌面识别、外观设置与系统资料入口。",
+        "domainEntities": [
+          "系统菜单栏",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.menu"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ps_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ps_appearance",
+      "name": "复古桌布标签",
+      "level": "L2",
+      "parentId": "eu_L1_ps_menu",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.raised",
+        "ps.muted",
+        "ps.radius",
+        "ps.ease"
+      ],
+      "contentBrief": {
+        "intent": "在菜单栏切换 Malibu Peach、Tokyo Mint 与 Platinum 9 三套桌布。",
+        "domainEntities": [
+          "复古桌布",
+          "Malibu Peach",
+          "Tokyo Mint",
+          "Platinum 9"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.appearance"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ps_menu"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ps_about",
+      "name": "系统资料入口",
+      "level": "L2",
+      "parentId": "eu_L1_ps_menu",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent",
+        "ps.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "打开系统版本、内存和当前频道的资料。",
+        "domainEntities": [
+          "系统资料入口",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.about"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ps_menu"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ps_nav",
+      "name": "桌面启动栏",
+      "level": "L1",
+      "parentId": "eu_L0_ps_workspace",
+      "childrenIds": [
+        "eu_L2_ps_shortcut_dock"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.tint",
+        "ps.gap"
+      ],
+      "contentBrief": {
+        "intent": "沿桌面左边缘排列广播工作站的快捷方式。",
+        "domainEntities": [
+          "桌面启动栏",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.nav"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ps_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ps_shortcut_dock",
+      "name": "折光快捷图标坞",
+      "level": "L2",
+      "parentId": "eu_L1_ps_nav",
+      "childrenIds": [
+        "eu_L3_ps_shortcuts"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ps.panel",
+        "ps.line",
+        "ps.ease",
+        "ps.evidence.master",
+        "ps.evidence.legacy"
+      ],
+      "contentBrief": {
+        "intent": "保持矢量快捷图标的磁吸反馈和当前窗口标记。",
+        "domainEntities": [
+          "折光快捷图标坞",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "focal",
+        "dataBindingKey": "ps.shortcut_dock",
+        "lockRationale": "锁定图标导航位置和事件冒泡，以便精确选中各窗口的快捷方式。"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ps_nav"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ps_shortcuts",
+      "name": "桌面程序快捷方式",
+      "level": "L3",
+      "parentId": "eu_L2_ps_shortcut_dock",
+      "childrenIds": [
+        "eu_L4_ps_route_cassette",
+        "eu_L4_ps_route_stats",
+        "eu_L4_ps_route_system"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.ink",
+        "ps.gap"
+      ],
+      "contentBrief": {
+        "intent": "集合磁带机、听众统计与系统资源三个程序入口。",
+        "domainEntities": [
+          "桌面程序快捷方式",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.shortcuts"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ps_shortcut_dock"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_route_cassette",
+      "name": "磁带机快捷图标",
+      "level": "L4",
+      "parentId": "eu_L3_ps_shortcuts",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent",
+        "ps.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "在桌面将当前播出频道的磁带机窗口置顶。",
+        "domainEntities": [
+          "磁带机快捷图标",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.route_cassette"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_shortcuts"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_route_stats",
+      "name": "听众统计快捷图标",
+      "level": "L4",
+      "parentId": "eu_L3_ps_shortcuts",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent",
+        "ps.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "在桌面将实时听众和曲风分布窗口置顶。",
+        "domainEntities": [
+          "听众统计快捷图标",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.route_stats"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_shortcuts"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_route_system",
+      "name": "系统资源快捷图标",
+      "level": "L4",
+      "parentId": "eu_L3_ps_shortcuts",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent",
+        "ps.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "在桌面将系统负载与缓存热力矩窗口置顶。",
+        "domainEntities": [
+          "系统资源快捷图标",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.route_system"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_shortcuts"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ps_stage",
+      "name": "广播工作区",
+      "level": "L1",
+      "parentId": "eu_L0_ps_workspace",
+      "childrenIds": [
+        "eu_L2_ps_windows",
+        "eu_L2_ps_queue"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.canvas",
+        "ps.gap",
+        "ps.ease",
+        "ps.font-display"
+      ],
+      "contentBrief": {
+        "intent": "将三窗桌面和频道队列按所选布局排列。",
+        "domainEntities": [
+          "广播工作区",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.stage"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ps_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ps_windows",
+      "name": "播出窗口组",
+      "level": "L2",
+      "parentId": "eu_L1_ps_stage",
+      "childrenIds": [
+        "eu_L3_ps_cassette_win",
+        "eu_L3_ps_stats_win",
+        "eu_L3_ps_system_win"
+      ],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.gap",
+        "ps.line"
+      ],
+      "contentBrief": {
+        "intent": "管理磁带机、统计和系统监控的前后层级。",
+        "domainEntities": [
+          "播出窗口组",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.windows"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ps_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ps_cassette_win",
+      "name": "磁带播放窗口",
+      "level": "L3",
+      "parentId": "eu_L2_ps_windows",
+      "childrenIds": [
+        "eu_L4_ps_transport"
+      ],
+      "nodeKind": "workbench.focal_metric",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ps.accent",
+        "ps.tint",
+        "ps.panel",
+        "ps.line",
+        "ps.evidence.master",
+        "ps.evidence.legacy"
+      ],
+      "contentBrief": {
+        "intent": "显示当前磁带、频道速度和十六柱频谱。",
+        "domainEntities": [
+          "磁带播放窗口",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ps.cassette_win",
+        "lockRationale": "保留磁带标牌、十六柱频谱与机械传输键的空间关系。"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ps_windows"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_transport",
+      "name": "磁带传输控制",
+      "level": "L4",
+      "parentId": "eu_L3_ps_cassette_win",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent-ink",
+        "ps.accent",
+        "ps.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "前后切换频道并暂停、继续频谱播放。",
+        "domainEntities": [
+          "磁带传输控制",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ps.transport"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_cassette_win"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ps_stats_win",
+      "name": "听众与曲风统计窗口",
+      "level": "L3",
+      "parentId": "eu_L2_ps_windows",
+      "childrenIds": [
+        "eu_L4_ps_listeners",
+        "eu_L4_ps_genre"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.signal",
+        "ps.panel"
+      ],
+      "contentBrief": {
+        "intent": "以同期曲线和曲风分布解释当前在线听众。",
+        "domainEntities": [
+          "听众与曲风统计窗口",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.stats_win"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ps_windows"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_listeners",
+      "name": "在线听众读数",
+      "level": "L4",
+      "parentId": "eu_L3_ps_stats_win",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.ink",
+        "ps.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "以准确数字字形列示四个频道的在线听众总数。",
+        "domainEntities": [
+          "在线听众读数",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.listeners"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_stats_win"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_ps_genre",
+      "name": "曲风分布仪表",
+      "level": "L4",
+      "parentId": "eu_L3_ps_stats_win",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "figure",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.signal",
+        "ps.good",
+        "ps.warn"
+      ],
+      "contentBrief": {
+        "intent": "以三段弧线读出合成波、游艇摇滚和低保真占比。",
+        "domainEntities": [
+          "曲风分布仪表",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.genre"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L3_ps_stats_win"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ps_system_win",
+      "name": "系统资源与缓存窗口",
+      "level": "L3",
+      "parentId": "eu_L2_ps_windows",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.good",
+        "ps.tint",
+        "ps.muted"
+      ],
+      "contentBrief": {
+        "intent": "显示四项资源占用及过去二十一天的缓存活动。",
+        "domainEntities": [
+          "系统资源与缓存窗口",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.system_win"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ps_windows"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_ps_queue",
+      "name": "频道播出队列",
+      "level": "L2",
+      "parentId": "eu_L1_ps_stage",
+      "childrenIds": [
+        "eu_L3_ps_channel_list"
+      ],
+      "nodeKind": "workbench.feed_list",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.raised",
+        "ps.line"
+      ],
+      "contentBrief": {
+        "intent": "筛选曲风、导出频道记录并选定正在播出的频道。",
+        "domainEntities": [
+          "频道播出队列",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.queue"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L1_ps_stage"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_ps_channel_list",
+      "name": "频道明细与调台键",
+      "level": "L3",
+      "parentId": "eu_L2_ps_queue",
+      "childrenIds": [],
+      "nodeKind": "workbench.feed_list",
+      "role": "list",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.muted",
+        "ps.accent",
+        "ps.font-mono"
+      ],
+      "contentBrief": {
+        "intent": "列出频道名称、节拍与听众，切台后更新磁带机。",
+        "domainEntities": [
+          "频道明细与调台键",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.channel_list"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L2_ps_queue"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ps_dialog",
+      "name": "系统资料对话框",
+      "level": "L1",
+      "parentId": "eu_L0_ps_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.panel",
+        "ps.ink",
+        "ps.radius",
+        "ps.narrative.station_tagline"
+      ],
+      "contentBrief": {
+        "intent": "展示系统内存、系统版本及当前频道并归还键盘焦点。",
+        "domainEntities": [
+          "系统资料对话框",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.dialog"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ps_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_ps_toast",
+      "name": "播出操作回执",
+      "level": "L1",
+      "parentId": "eu_L0_ps_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ps.accent",
+        "ps.accent-ink"
+      ],
+      "contentBrief": {
+        "intent": "播报频道更换和队列导出的完成状态。",
+        "domainEntities": [
+          "播出操作回执",
+          "独立广播频道与复古音频工作站"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ps.toast"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+            "packages/registry/src/components/poolsuite-retro-desktop/index.tsx"
+          ],
+          "parentRefs": [
+            "eu_L0_ps_workspace"
+          ],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v34-0001"
+        }
+      },
+      "assertions": []
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "edge-ps-spotlight",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ps_route_stats",
+      "targetEuId": "eu_L2_ps_windows",
+      "label": "在快捷栏调出听众窗口。",
+      "evidenceRef": "ps.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "button[data-route=\"stats\"]",
+            "action": "click",
+            "expectAttr": "data-front",
+            "expectAttrValue": "stats"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ps-tune",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ps_transport",
+      "targetEuId": "eu_L3_ps_cassette_win",
+      "label": "播放队列中的下一条频道。",
+      "evidenceRef": "ps.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ps-next",
+            "action": "click",
+            "expectAttr": "data-channel",
+            "expectAttrValue": "ch-yacht"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ps-genre",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_ps_queue",
+      "targetEuId": "eu_L3_ps_channel_list",
+      "label": "只显示游艇摇滚频道。",
+      "evidenceRef": "ps.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ps-filter-yacht",
+            "action": "click",
+            "expectAttr": "data-filter",
+            "expectAttrValue": "Yacht",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ps-open",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_ps_about",
+      "targetEuId": "eu_L1_ps_dialog",
+      "label": "点击入口打开对应的系统对话框。",
+      "evidenceRef": "ps.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ps-about-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ps-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ps_dialog",
+      "targetEuId": "eu_L2_ps_about",
+      "label": "按 Escape 关闭弹窗并将焦点归还原入口。",
+      "evidenceRef": "ps.evidence.master",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ps-about-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ps-about-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ps-about-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
+  "atoms": {
+    "surface": {
+      "ps.canvas": {
+        "atomId": "ps.canvas",
+        "name": "桌面底色",
+        "cssVar": "--ps-canvas",
+        "value": {
+          "malibu-peach": {
+            "light": "#f4ece1",
+            "dark": "#1b181d"
+          },
+          "tokyo-mint": {
+            "light": "#e3f3eb",
+            "dark": "#14211d"
+          },
+          "platinum-nine": {
+            "light": "#e5e7ec",
+            "dark": "#191b23"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ps_workspace",
+          "eu_L1_ps_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.panel": {
+        "atomId": "ps.panel",
+        "name": "主面板底色",
+        "cssVar": "--ps-panel",
+        "value": {
+          "malibu-peach": {
+            "light": "#fbf7f0",
+            "dark": "#2a2427"
+          },
+          "tokyo-mint": {
+            "light": "#f7fcf9",
+            "dark": "#1d2d28"
+          },
+          "platinum-nine": {
+            "light": "#f5f6f9",
+            "dark": "#262a33"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_menu",
+          "eu_L2_ps_shortcut_dock",
+          "eu_L3_ps_cassette_win",
+          "eu_L3_ps_stats_win",
+          "eu_L1_ps_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.raised": {
+        "atomId": "ps.raised",
+        "name": "次级面板底色",
+        "cssVar": "--ps-raised",
+        "value": {
+          "malibu-peach": {
+            "light": "#f4ece1",
+            "dark": "#392d30"
+          },
+          "tokyo-mint": {
+            "light": "#d7e7d8",
+            "dark": "#283b33"
+          },
+          "platinum-nine": {
+            "light": "#d9dce4",
+            "dark": "#343944"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_appearance",
+          "eu_L2_ps_queue"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.line": {
+        "atomId": "ps.line",
+        "name": "边框与网格",
+        "cssVar": "--ps-line",
+        "value": {
+          "malibu-peach": {
+            "light": "#1c1917",
+            "dark": "#ad998c"
+          },
+          "tokyo-mint": {
+            "light": "#293c38",
+            "dark": "#8cae99"
+          },
+          "platinum-nine": {
+            "light": "#383c4d",
+            "dark": "#969cab"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_menu",
+          "eu_L2_ps_shortcut_dock",
+          "eu_L2_ps_windows",
+          "eu_L3_ps_cassette_win",
+          "eu_L2_ps_queue"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.ink": {
+        "atomId": "ps.ink",
+        "name": "正文字色",
+        "cssVar": "--ps-ink",
+        "value": {
+          "malibu-peach": {
+            "light": "#1c1917",
+            "dark": "#fff4e8"
+          },
+          "tokyo-mint": {
+            "light": "#172e2b",
+            "dark": "#effdf0"
+          },
+          "platinum-nine": {
+            "light": "#202332",
+            "dark": "#f4f4fc"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ps_workspace",
+          "eu_L3_ps_shortcuts",
+          "eu_L4_ps_listeners",
+          "eu_L1_ps_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.muted": {
+        "atomId": "ps.muted",
+        "name": "次要文字",
+        "cssVar": "--ps-muted",
+        "value": {
+          "malibu-peach": {
+            "light": "#5c5349",
+            "dark": "#ddc8b6"
+          },
+          "tokyo-mint": {
+            "light": "#405a4f",
+            "dark": "#bed9c6"
+          },
+          "platinum-nine": {
+            "light": "#4d5062",
+            "dark": "#c7c9d8"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_appearance",
+          "eu_L3_ps_system_win",
+          "eu_L3_ps_channel_list"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.accent": {
+        "atomId": "ps.accent",
+        "name": "主操作底色",
+        "cssVar": "--ps-accent",
+        "value": {
+          "malibu-peach": {
+            "light": "#3b6ef6",
+            "dark": "#2553d6"
+          },
+          "tokyo-mint": {
+            "light": "#234f50",
+            "dark": "#345e53"
+          },
+          "platinum-nine": {
+            "light": "#39428a",
+            "dark": "#39428a"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_about",
+          "eu_L4_ps_route_cassette",
+          "eu_L4_ps_route_stats",
+          "eu_L4_ps_route_system",
+          "eu_L3_ps_cassette_win",
+          "eu_L4_ps_transport",
+          "eu_L3_ps_channel_list",
+          "eu_L1_ps_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.accent-ink": {
+        "atomId": "ps.accent-ink",
+        "name": "主操作文字",
+        "cssVar": "--ps-accent-ink",
+        "value": {
+          "malibu-peach": {
+            "light": "#050508",
+            "dark": "#ffffff"
+          },
+          "tokyo-mint": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          },
+          "platinum-nine": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_about",
+          "eu_L4_ps_route_cassette",
+          "eu_L4_ps_route_stats",
+          "eu_L4_ps_route_system",
+          "eu_L4_ps_transport",
+          "eu_L1_ps_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.tint": {
+        "atomId": "ps.tint",
+        "name": "分区衬色",
+        "cssVar": "--ps-tint",
+        "value": {
+          "malibu-peach": {
+            "light": "#ffb7a5",
+            "dark": "#a36b65"
+          },
+          "tokyo-mint": {
+            "light": "#9ce6c8",
+            "dark": "#668f78"
+          },
+          "platinum-nine": {
+            "light": "#bfc8de",
+            "dark": "#8188aa"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_nav",
+          "eu_L3_ps_cassette_win",
+          "eu_L3_ps_system_win"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.signal": {
+        "atomId": "ps.signal",
+        "name": "序列标记",
+        "cssVar": "--ps-signal",
+        "value": {
+          "malibu-peach": {
+            "light": "#3b6ef6",
+            "dark": "#b3c7ff"
+          },
+          "tokyo-mint": {
+            "light": "#29564f",
+            "dark": "#9ee5c3"
+          },
+          "platinum-nine": {
+            "light": "#38418a",
+            "dark": "#bec8ff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ps_stats_win",
+          "eu_L4_ps_genre"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.good": {
+        "atomId": "ps.good",
+        "name": "完成状态色",
+        "cssVar": "--ps-good",
+        "value": {
+          "malibu-peach": {
+            "light": "#336153",
+            "dark": "#9ce1c2"
+          },
+          "tokyo-mint": {
+            "light": "#275a74",
+            "dark": "#a7dce9"
+          },
+          "platinum-nine": {
+            "light": "#305a61",
+            "dark": "#a4dccc"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ps_genre",
+          "eu_L3_ps_system_win"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.warn": {
+        "atomId": "ps.warn",
+        "name": "异常状态色",
+        "cssVar": "--ps-warn",
+        "value": {
+          "malibu-peach": {
+            "light": "#774432",
+            "dark": "#f3b69a"
+          },
+          "tokyo-mint": {
+            "light": "#68532e",
+            "dark": "#ebcd9b"
+          },
+          "platinum-nine": {
+            "light": "#774954",
+            "dark": "#edb9cb"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ps_genre"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "ps.font-body": {
+        "atomId": "ps.font-body",
+        "name": "正文字族",
+        "cssVar": "--ps-font-body",
+        "value": "\"Chicago\", \"Geneva\", ui-monospace, Menlo, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ps_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.font-mono": {
+        "atomId": "ps.font-mono",
+        "name": "数据等宽字族",
+        "cssVar": "--ps-font-mono",
+        "value": "var(--ps-font-body)",
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ps_transport",
+          "eu_L4_ps_listeners",
+          "eu_L3_ps_channel_list"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.font-display": {
+        "atomId": "ps.font-display",
+        "name": "标题字族",
+        "cssVar": "--ps-font-display",
+        "value": "var(--ps-font-body)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ps.maxw": {
+        "atomId": "ps.maxw",
+        "name": "阅读区最大宽度",
+        "cssVar": "--ps-maxw",
+        "value": "1380px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ps_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.gap": {
+        "atomId": "ps.gap",
+        "name": "工作区间距",
+        "cssVar": "--ps-gap",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_nav",
+          "eu_L3_ps_shortcuts",
+          "eu_L1_ps_stage",
+          "eu_L2_ps_windows"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.radius": {
+        "atomId": "ps.radius",
+        "name": "控件圆角",
+        "cssVar": "--ps-radius",
+        "value": "4px",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_appearance",
+          "eu_L1_ps_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.gutter": {
+        "atomId": "ps.gutter",
+        "name": "舞台边距",
+        "cssVar": "--ps-gutter",
+        "value": "18px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ps_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ps.ease": {
+        "atomId": "ps.ease",
+        "name": "布局缓动曲线",
+        "cssVar": "--ps-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ps_appearance",
+          "eu_L2_ps_shortcut_dock",
+          "eu_L1_ps_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ps.narrative.os_title": {
+        "atomId": "ps.narrative.os_title",
+        "name": "工作区标题",
+        "cssVar": null,
+        "value": "Poolsuite OS 9.2",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_menu"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      },
+      "ps.narrative.station_tagline": {
+        "atomId": "ps.narrative.station_tagline",
+        "name": "工作区简介",
+        "cssVar": null,
+        "value": "Summer radio, on your desktop.",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ps_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/poolsuite-retro-desktop/poolsuite-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "ps.evidence.master": {
+        "atomId": "ps.evidence.master",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+        "usedBy": [
+          "eu_L0_ps_workspace",
+          "eu_L2_ps_shortcut_dock",
+          "eu_L3_ps_cassette_win"
+        ]
+      },
+      "ps.evidence.legacy": {
+        "atomId": "ps.evidence.legacy",
+        "sourceRef": "apps/workbench/templates/v34/v34-poolsuite-os/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:f33bae281be6d863fd631a9fea85baa8aad3d077a897e86b6b2059f9f76878b7",
+        "usedBy": [
+          "eu_L0_ps_workspace",
+          "eu_L2_ps_shortcut_dock",
+          "eu_L3_ps_cassette_win"
+        ]
+      }
+    }
+  },
+  "opaqueArtifactRefs": [],
+  "unresolvedRegions": [],
+  "assumptions": []
+}

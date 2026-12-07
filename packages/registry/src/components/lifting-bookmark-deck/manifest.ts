@@ -1,0 +1,47 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const liftingBookmarkDeckManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/lifting-bookmark-deck',
+  slug: 'lifting-bookmark-deck',
+  name: 'Lifting Bookmark Deck',
+  version: '3.5.0',
+  category: 'tactile-3d',
+  spatialTier: 'CSS_3D',
+  description: '复用升级自 Scrolltide 02 的 3D 抬升书签卡组，含顶耳标、矢量波纹视窗与窄屏零溢出自适应排版。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'hoverLift', label: '抬升高度', type: 'range', min: 6, max: 28, step: 1, defaultValue: 18, unit: 'px' },
+    { key: 'rotateX', label: '透视仰角', type: 'range', min: 0, max: 16, step: 1, defaultValue: 6, unit: 'deg' },
+    { key: 'glowAlpha', label: '折射光晕强度', type: 'range', min: 0, max: 1, step: 0.05, defaultValue: 0.55 },
+  ],
+  physicsPresets: {
+    snappy: { hoverLift: 20, rotateX: 8, glowAlpha: 0.65 },
+    'heavy-glass': { hoverLift: 18, rotateX: 6, glowAlpha: 0.55 },
+    silk: { hoverLift: 12, rotateX: 4, glowAlpha: 0.4 },
+  },
+  degradation: {
+    reducedMotion: '关闭 3D 仰角抬升动效，以边框与耳标高亮指示焦点。',
+    lowGpu: '隐藏光晕投射并降级为扁平卡片边框。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'bookmark_deck',
+});

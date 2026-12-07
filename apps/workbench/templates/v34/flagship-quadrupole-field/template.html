@@ -1,0 +1,1542 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-webgl-active-contexts="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive study of four alternating poles and their complex logarithmic field.">
+  <title>QUADRUPOLE — Model 4</title>
+  <!-- KAIWU_V35_FONTS -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --qp-black: #000000;
+      --qp-surface: #080B12;
+      --qp-surface-elev: #111726;
+      --qp-ink: #FFFFFF;
+      --qp-muted: #94A3B8;
+      --qp-line: #1E293B;
+      --qp-cyan: #00E5FF;
+      --qp-magenta: #FF2E93;
+      --qp-yellow: #F9E438;
+      --qp-cobalt: #2E6BFF;
+      --qp-emerald: #00F5A0;
+      --qp-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --qp-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;
+      --qp-font-body: "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --qp-font-serif: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+      --qp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --qp-gutter: clamp(18px, 4.6vw, 72px);
+      --qp-chapter-height: clamp(675px, 86svh, 832px);
+    }
+
+    :root[data-theme="light"] {
+      --qp-black: #060911;
+      --qp-surface: #0E1422;
+      --qp-surface-elev: #172034;
+      --qp-ink: #F8FAFC;
+      --qp-muted: #CBD5E1;
+      --qp-line: #334155;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    [data-kw-highlighted="true"] {
+      outline: 2px solid var(--qp-cyan) !important;
+      outline-offset: -3px;
+    }
+    :focus-visible { outline: 2px solid var(--qp-cyan); outline-offset: 4px; }
+    body {
+      margin: 0;
+      isolation: isolate;
+      background-color: var(--qp-black);
+      color: var(--qp-ink);
+      font-family: var(--qp-font-body);
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    button, select, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .58; }
+    a { color: inherit; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    svg { display: block; }
+
+    .shell {
+      width: min(1320px, calc(100% - 2 * var(--qp-gutter)));
+      margin-inline: auto;
+    }
+    .mono { font-family: var(--qp-font-mono); font-variant-numeric: tabular-nums; }
+    .accent-cyan { color: var(--qp-cyan); }
+    .accent-magenta { color: var(--qp-magenta); }
+    .accent-yellow { color: var(--qp-yellow); }
+    .accent-cobalt { color: var(--qp-cobalt); }
+    .accent-emerald { color: var(--qp-emerald); }
+
+    .hud {
+      position: relative;
+      z-index: 2;
+      border-bottom: 1px solid var(--qp-line);
+      background: var(--qp-black);
+    }
+    .hud-inner {
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: clamp(12px, 2vw, 32px);
+      padding-block: 12px;
+    }
+    .brand {
+      width: fit-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .brand-glyph {
+      display: grid;
+      grid-template-columns: repeat(2, 6px);
+      gap: 3px;
+      flex: none;
+      padding: 7px;
+      border: 1px solid var(--qp-line);
+    }
+    .brand-glyph i { aspect-ratio: 1; background: var(--qp-cyan); }
+    .brand-glyph i:nth-child(2), .brand-glyph i:nth-child(3) { background: var(--qp-ink); }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: .88rem; letter-spacing: .105em; line-height: 1.25; }
+    .brand small { margin-top: 3px; color: var(--qp-muted); font-size: .625rem; letter-spacing: .065em; }
+    .hud-frame {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      color: var(--qp-cyan);
+      font-size: .78rem;
+    }
+    .hud-frame::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background: currentColor;
+    }
+    .hud-actions, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .control {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--qp-line);
+      border-radius: 2px;
+      background-color: var(--qp-surface);
+      color: var(--qp-ink);
+      font-family: var(--qp-font-mono);
+      font-weight: 500;
+      font-size: .75rem;
+      line-height: 1.3;
+      text-decoration: none;
+      transition-property: background-color, border-color, color;
+      transition-duration: .22s;
+      transition-timing-function: var(--qp-ease);
+    }
+    .control:hover:not(:disabled), .control[aria-pressed="true"] {
+      border-color: var(--qp-muted);
+      background-color: var(--qp-surface-elev);
+    }
+    .control-primary {
+      padding-inline: 15px;
+      border-color: var(--qp-cyan);
+      background: var(--qp-cyan);
+      color: var(--qp-black);
+    }
+    .control-primary:hover:not(:disabled) {
+      border-color: var(--qp-ink);
+      background: var(--qp-ink);
+      color: var(--qp-black);
+    }
+
+    .field-canvas, .vector-field {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      background: transparent;
+    }
+    .field-canvas { inset: 0; width: 100%; height: 100%; }
+    .vector-field { inset: 0 auto auto 0; }
+    .vector-base { fill: var(--qp-black); }
+    .vector-grid, .vector-guides { fill: none; stroke: var(--qp-line); }
+    .vector-flow { fill: none; stroke-width: 2.4; stroke-dasharray: 1 1.25; }
+    .vector-fine { stroke-width: 1.1; opacity: .78; }
+    .vector-pole { stroke: currentColor; fill: var(--qp-black); stroke-width: 1.7; }
+    .vector-shard { fill: currentColor; }
+
+    .chapter {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      align-content: center;
+      min-height: var(--qp-chapter-height);
+      padding-block: clamp(52px, 7vw, 100px);
+    }
+    .chapter + .chapter { border-top: 1px solid var(--qp-line); }
+    .hero {
+      min-height: clamp(740px, 94svh, 880px);
+      padding-block: 42px;
+    }
+    .field-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+      gap: clamp(24px, 5vw, 76px);
+      align-items: center;
+    }
+    .field-layout > * { min-width: 0; }
+    .hero-copy { display: grid; justify-items: start; gap: 26px; }
+    .hero-copy, .chapter-copy, .lab-title {
+      background: color-mix(in srgb, var(--qp-black) 95%, transparent);
+    }
+    .cue {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--qp-muted);
+      font: 500 .68rem/1.4 var(--qp-font-mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .cue::before { content: ""; flex: none; width: 16px; height: 1px; background: var(--qp-cyan); }
+    .hero-title {
+      display: grid;
+      font-family: var(--qp-font-display);
+      font-weight: 700;
+      font-size: clamp(4.2rem, 10.2vw, 9.6rem);
+      line-height: .82;
+      letter-spacing: -.095em;
+      padding: .035em .12em .09em 0;
+    }
+    .hero-title .accent-cyan { margin-left: .015em; }
+    .intro, .chapter-copy > p {
+      max-width: 37ch;
+      color: var(--qp-muted);
+      font-size: clamp(.95rem, 1.4vw, 1.12rem);
+    }
+    .hero-copy .intro { max-width: 31ch; }
+    .hero-copy .actions { margin-top: 5px; }
+
+    .plot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border: 1px solid var(--qp-line);
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(90deg, var(--qp-line) 0 1px, transparent 1px 25px) top / 100% 6px no-repeat,
+        repeating-linear-gradient(90deg, var(--qp-line) 0 1px, transparent 1px 25px) bottom / 100% 6px no-repeat,
+        repeating-linear-gradient(var(--qp-line) 0 1px, transparent 1px 25px) left / 6px 100% no-repeat,
+        repeating-linear-gradient(var(--qp-line) 0 1px, transparent 1px 25px) right / 6px 100% no-repeat;
+    }
+    .plot::before, .plot::after {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--qp-muted);
+      border-style: solid;
+      content: "";
+    }
+    .plot::before { inset: -1px auto auto -1px; border-width: 1px 0 0 1px; }
+    .plot::after { inset: auto -1px -1px auto; border-width: 0 1px 1px 0; }
+    .plot-index {
+      position: absolute;
+      color: var(--qp-muted);
+      font: 500 .63rem/1.2 var(--qp-font-mono);
+      letter-spacing: .035em;
+    }
+    .plot-index.origin { inset: 12px auto auto 13px; }
+    .plot-index.axis { inset: auto 13px 12px auto; }
+    .plot-key {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      padding: 12px 0 0;
+      color: var(--qp-muted);
+      font-size: .66rem;
+    }
+    .spectrum { display: inline-flex; align-items: center; gap: 4px; }
+    .spectrum i { width: 12px; height: 3px; background: currentColor; }
+
+    .chapter-copy { display: grid; justify-items: start; gap: 19px; }
+    .chapter-copy > p.cue { font-size: .68rem; }
+    h2 {
+      font: 650 clamp(2.9rem, 6vw, 6.1rem)/.94 var(--qp-font-display);
+      letter-spacing: -.065em;
+      overflow-wrap: break-word;
+    }
+    .formula {
+      display: block;
+      max-width: 100%;
+      padding: 11px 13px;
+      border-left: 2px solid var(--qp-cyan);
+      background: var(--qp-surface);
+      color: var(--qp-ink);
+      font-size: clamp(.72rem, 1.5vw, .95rem);
+      overflow-wrap: anywhere;
+    }
+    .surface {
+      border: 1px solid var(--qp-line);
+      background: color-mix(in srgb, var(--qp-surface) 96%, transparent);
+    }
+    .preset-bar {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      padding: 7px;
+    }
+    .preset {
+      min-height: 48px;
+      justify-content: flex-start;
+      text-align: left;
+    }
+    .preset[aria-pressed="true"] { border-color: var(--qp-cyan); color: var(--qp-cyan); }
+    .preset-readout {
+      display: grid;
+      width: 100%;
+      gap: 7px;
+      padding: 14px;
+      border-left: 2px solid var(--qp-magenta);
+      background: var(--qp-surface);
+    }
+    .preset-readout p { color: var(--qp-muted); font-size: .8rem; }
+    .preset-tuning { color: var(--qp-cyan); font-size: .7rem; }
+    .compact-figure { width: min(100%, 520px); margin-inline: auto; }
+
+    .lab { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .lab-visual { align-self: center; }
+    .lab-title { margin-bottom: 24px; }
+    .lab-title h2 { margin-block: 12px; }
+    .lab-title p:last-child { max-width: 50ch; color: var(--qp-muted); }
+    .lab-controls { padding: 15px; }
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--qp-line);
+    }
+    .lab-toolbar label { font-size: .75rem; }
+    select {
+      min-height: 34px;
+      max-width: 100%;
+      padding: 5px 9px;
+      border: 1px solid var(--qp-line);
+      background: var(--qp-surface-elev);
+      color: var(--qp-ink);
+      border-radius: 2px;
+      font-size: .75rem;
+    }
+    .range-controls { display: grid; gap: 10px; }
+    .lab-controls .range-controls { margin-top: 12px; }
+    .range-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 3px 8px;
+      font-size: .78rem;
+    }
+    .setting-value { color: var(--qp-cyan); font: 500 .69rem/1.4 var(--qp-font-mono); }
+    input[type="range"] {
+      grid-column: 1 / -1;
+      width: 100%;
+      margin: 0;
+      min-height: 24px;
+      accent-color: var(--qp-cyan);
+      cursor: pointer;
+    }
+    .range-controls .control { justify-self: start; }
+    .control-dock {
+      position: fixed;
+      inset: 80px var(--qp-gutter) auto auto;
+      width: min(345px, calc(100% - 2 * var(--qp-gutter)));
+      max-height: calc(100svh - 104px);
+      overflow: auto;
+      padding: 17px;
+      margin: 0;
+      color: var(--qp-ink);
+      background: var(--qp-surface-elev);
+      box-shadow: 0 12px 48px var(--qp-black);
+    }
+    .control-dock h2 { margin-bottom: 12px; font: 650 1.1rem/1.2 var(--qp-font-display); letter-spacing: 0; }
+
+    .data-panel { margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    caption {
+      padding: 11px 13px;
+      text-align: left;
+      color: var(--qp-muted);
+      font: 500 .69rem/1.35 var(--qp-font-mono);
+      letter-spacing: .04em;
+    }
+    th, td {
+      padding: 9px 13px;
+      text-align: left;
+      border-top: 1px solid var(--qp-line);
+      font-size: .75rem;
+      overflow-wrap: anywhere;
+    }
+    th { font-weight: 500; }
+    td { text-align: right; color: var(--qp-muted); }
+
+    .telemetry-grid { grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr); }
+    .telemetry-copy { align-self: start; }
+    .telemetry-sheet { min-width: 0; }
+    .telemetry-sheet table th, .telemetry-sheet table td { padding: 15px 18px; }
+    .telemetry-sheet td { color: var(--qp-ink); }
+    .telemetry-sheet .live-mode { color: var(--qp-emerald); }
+    .cycle-meter {
+      display: grid;
+      gap: 9px;
+      padding: 18px;
+      border-top: 1px solid var(--qp-line);
+    }
+    .cycle-meter label { display: flex; justify-content: space-between; gap: 8px; color: var(--qp-muted); font-size: .68rem; }
+    progress {
+      width: 100%;
+      height: 5px;
+      border: 0;
+      border-radius: 0;
+      background: var(--qp-line);
+      accent-color: var(--qp-cyan);
+    }
+    progress::-webkit-progress-bar { background: var(--qp-line); }
+    progress::-webkit-progress-value { background: var(--qp-cyan); }
+    progress::-moz-progress-bar { background: var(--qp-cyan); }
+
+    .archive-layout { display: grid; gap: 30px; }
+    .archive-title {
+      font-family: var(--qp-font-serif);
+      font-weight: 400;
+      font-size: clamp(5.1rem, 13vw, 12.5rem);
+      line-height: .82;
+      letter-spacing: -.04em;
+    }
+    .archive-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 20px;
+      padding: clamp(14px, 2vw, 25px);
+    }
+    .archive-detail p { color: var(--qp-muted); font-size: .88rem; }
+    .archive-title [lang] { font-size: .2em; vertical-align: top; color: var(--qp-magenta); letter-spacing: 0; }
+    .archive-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 9px 20px;
+      padding-top: 15px;
+      border-top: 1px solid var(--qp-line);
+      color: var(--qp-muted);
+      font-size: .69rem;
+    }
+    .archive-footer a { text-underline-offset: 4px; }
+
+    .spec-dialog {
+      width: min(620px, calc(100% - 2 * var(--qp-gutter)));
+      max-height: calc(100svh - 2 * var(--qp-gutter));
+      padding: clamp(17px, 4vw, 34px);
+      color: var(--qp-ink);
+      background: var(--qp-surface-elev);
+    }
+    .spec-dialog::backdrop { background: color-mix(in srgb, var(--qp-black) 79%, transparent); }
+    .spec-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .spec-header h2 { font-size: clamp(1.65rem, 5vw, 2.8rem); letter-spacing: -.04em; }
+    .spec-header .control { min-height: 34px; }
+    .spec-body { display: grid; gap: 13px; }
+    .spec-body p { color: var(--qp-muted); font-size: .86rem; }
+    .spec-body .control { justify-self: start; }
+
+    @media (max-width: 760px) {
+      .hud-inner { gap: 10px 12px; }
+      .field-layout, .telemetry-grid, .archive-detail { grid-template-columns: minmax(0, 1fr); }
+      .chapter { padding-block: 50px; }
+      .hero { padding-block: 38px; }
+      .hero-copy { gap: 18px; }
+      .hero-title { display: block; font-size: clamp(4.2rem, 14vw, 6.6rem); }
+      .hero-title > span { display: inline-block; }
+      .aperture-figure { width: min(100%, 540px); margin-inline: auto; }
+      .compact-figure { width: min(100%, 420px); }
+      .lab { gap: 20px; }
+      .lab-visual { grid-row: 1; }
+    }
+    @media (max-width: 540px) {
+      .hud-inner { grid-template-columns: minmax(0, 1fr) auto; }
+      .hud-actions { grid-column: 1 / -1; }
+      .hud-actions .control { min-height: 34px; }
+      .control-dock { top: 108px; max-height: calc(100svh - 129px); }
+      .plot-key { gap: 5px 10px; }
+      .plot-index.origin { inset: 8px auto auto 9px; }
+      .plot-index.axis { inset: auto 9px 8px auto; }
+      .archive-title [lang] { display: block; margin-top: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    :root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before,
+    :root[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  </style>
+</head>
+<body data-eu-id="eu_L0_qp_site">
+  <header class="hud" data-eu-id="eu_L1_qp_hud">
+    <div class="shell hud-inner">
+      <a class="brand mono" href="#ch-aperture" data-eu-id="eu_L2_qp_brand">
+        <span class="brand-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>QUADRUPOLE</strong><small>MODEL 4 · 1080×1080</small></span>
+      </a>
+      <output class="hud-frame mono" data-eu-id="eu_L2_qp_frame_counter" aria-label="Loop frame" aria-live="off" data-frame>F029/720</output>
+      <nav class="hud-actions" aria-label="Field tools">
+        <button class="control" type="button" popovertarget="control-dock">Controls</button>
+        <button class="control" type="button" data-renderer-toggle aria-pressed="false" aria-label="Vector renderer">WebGL2</button>
+        <button class="control" type="button" data-eu-id="eu_L2_qp_spec_trigger" data-open-spec aria-haspopup="dialog" aria-controls="field-spec">Specs</button>
+      </nav>
+      <div class="control-dock surface" id="control-dock" popover aria-labelledby="dock-title">
+        <h2 id="dock-title">Field controls</h2>
+      </div>
+    </div>
+  </header>
+
+  <main data-eu-id="eu_L1_qp_main" data-state="aperture">
+    <canvas id="field-canvas" class="field-canvas" data-eu-id="eu_L2_qp_webgl_stage" data-kaiwu-role="3d_stage" aria-hidden="true" hidden></canvas>
+
+    <svg class="vector-field" id="vector-field" data-kaiwu-fallback="true" viewBox="0 0 1080 1080" aria-hidden="true" hidden>
+      <defs>
+        <pattern id="qp-cross" width="34" height="34" patternUnits="userSpaceOnUse">
+          <path class="vector-grid" d="M17 13.5v7m-3.5-3.5h7" stroke-width=".9"/>
+        </pattern>
+        <clipPath id="qp-vector-disc"><circle cx="540" cy="540" r="518"/></clipPath>
+        <g id="qp-vector-sector" fill="none">
+          <path class="accent-magenta" stroke="currentColor" pathLength="100" d="M557 25C665 161 598 297 645 356S823 365 824 283 742 189 701 240 706 327 753 313"/>
+          <path class="accent-cobalt" stroke="currentColor" pathLength="100" d="M657 38C724 164 636 254 670 320S801 355 803 281 724 217 710 261"/>
+          <path class="accent-emerald" stroke="currentColor" pathLength="100" d="M768 73C789 189 664 211 689 284S792 315 781 270 726 245 728 275"/>
+          <path class="accent-yellow" stroke="currentColor" pathLength="100" d="M934 210C844 176 754 219 745 261S789 305 788 268 728 203 681 224"/>
+          <path class="accent-cyan" stroke="currentColor" pathLength="100" d="M1020 339C920 370 850 306 805 247S688 165 646 224 672 350 741 368"/>
+          <path class="accent-cyan vector-fine" stroke="currentColor" pathLength="118" d="M971 218C943 105 738 77 641 196S651 423 750 410"/>
+          <path class="accent-magenta vector-fine" stroke="currentColor" pathLength="92" d="M979 320C907 233 831 189 766 202S667 281 700 320 788 316 798 273"/>
+          <path class="accent-cobalt vector-fine" stroke="currentColor" pathLength="90" d="M922 69C820 43 643 137 617 225S665 410 774 407"/>
+        </g>
+        <g id="qp-star">
+          <circle class="vector-pole" r="10"/>
+          <path class="vector-pole" fill="none" d="M-18 0h7m22 0h7M0-18v7m0 22v7M-3.5 0h7"/>
+        </g>
+        <g id="qp-shards" class="vector-shard">
+          <path class="accent-cyan" fill="currentColor" d="M-35-20h8v8h-8zm22 7h5v5h-5zm24-12h11v6H11zm4 28h8v9h-8z"/>
+          <path class="accent-magenta" fill="currentColor" d="M-23-31h12v7h-12zm30 22h7v8H7zm20 14h11v7H27z"/>
+          <path class="accent-yellow" fill="currentColor" d="M-26 9h8v5h-8zm22-28h7v7h-7zm29 1h5v5h-5z"/>
+          <path class="accent-emerald" fill="currentColor" d="M-8 5h6v6h-6zm21-22h8v5h-8zM3 18h8v7H3z"/>
+          <path class="accent-cobalt" fill="currentColor" d="M-27-6h9v5h-9zM2-29h6v6H2zm28 6h8v7h-8z"/>
+        </g>
+      </defs>
+      <g clip-path="url(#qp-vector-disc)">
+        <circle class="vector-base" cx="540" cy="540" r="518"/>
+        <rect width="1080" height="1080" fill="url(#qp-cross)"/>
+        <circle class="vector-guides" cx="540" cy="540" r="516" stroke-width="2"/>
+        <circle class="vector-guides" cx="540" cy="540" r="506" stroke-dasharray="2 6"/>
+        <circle class="vector-guides" cx="540" cy="540" r="454" stroke-dasharray="3 12"/>
+        <circle class="vector-guides" cx="540" cy="540" r="328" stroke-dasharray="3 9"/>
+        <path class="vector-guides" d="M22 540h1036M540 22v1036" stroke-dasharray="2 9"/>
+        <g class="vector-flow" id="vector-flow">
+          <use href="#qp-vector-sector"/>
+          <use href="#qp-vector-sector" transform="rotate(90 540 540)"/>
+          <use href="#qp-vector-sector" transform="rotate(180 540 540)"/>
+          <use href="#qp-vector-sector" transform="rotate(270 540 540)"/>
+        </g>
+        <use href="#qp-shards" data-vector-shards transform="translate(783 254)"/>
+        <use href="#qp-shards" data-vector-shards transform="translate(826 783) rotate(90)"/>
+        <use href="#qp-shards" data-vector-shards transform="translate(297 826) rotate(180)"/>
+        <use href="#qp-shards" data-vector-shards transform="translate(254 297) rotate(270)"/>
+        <use href="#qp-star" class="accent-cyan" data-vector-pole transform="translate(742 338)"/>
+        <use href="#qp-star" class="accent-magenta" data-vector-pole transform="translate(742 742)"/>
+        <use href="#qp-star" class="accent-cyan" data-vector-pole transform="translate(338 742)"/>
+        <use href="#qp-star" class="accent-magenta" data-vector-pole transform="translate(338 338)"/>
+      </g>
+    </svg>
+
+    <section class="chapter hero" id="ch-aperture" aria-labelledby="aperture-title" data-eu-id="eu_L2_qp_ch_aperture"
+      data-scroll-chapter="ch-aperture" data-scroll-start="0" data-scroll-end=".22" data-scroll-progress="0.000">
+      <div class="shell field-layout">
+        <div class="hero-copy">
+          <p class="cue">Complex field study <span lang="zh-CN">四极场</span></p>
+          <h1 class="hero-title" id="aperture-title" aria-label="Quadrupole"><span>Quadru</span><span>pole<span class="accent-cyan">.</span></span></h1>
+          <p class="intro">Four alternating poles trace a field in neon. Follow the flow, then change the parameters that shape it.</p>
+          <div class="actions">
+            <a class="control control-primary" href="#ch-lattice">Open the lab <span aria-hidden="true">↘</span></a>
+            <a class="control" href="#ch-singularities">Explore the model</a>
+          </div>
+        </div>
+        <figure class="aperture-figure">
+          <div class="plot" id="aperture-plot" role="img" aria-label="Circular complex field with four alternating poles and colored streamlines"
+            data-eu-id="eu_L3_qp_stage_proxy" data-eu-3d-proxy="eu_L3_qp_stage_proxy" data-scroll-progress="0.000">
+            <span class="plot-index origin" aria-hidden="true">Re / Im</span>
+            <span class="plot-index axis" aria-hidden="true">R = 1.00</span>
+          </div>
+          <figcaption class="plot-key mono">
+            <span>W(z) · complex potential</span>
+            <span class="spectrum" aria-label="Streamline color spectrum">
+              <i class="accent-cobalt"></i><i class="accent-cyan"></i><i class="accent-emerald"></i><i class="accent-yellow"></i><i class="accent-magenta"></i>
+            </span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-singularities" aria-labelledby="singularities-title" data-eu-id="eu_L2_qp_ch_singularities"
+      data-scroll-chapter="ch-singularities" data-scroll-start=".15" data-scroll-end=".43" data-scroll-progress="0.000">
+      <div class="shell field-layout">
+        <div class="chapter-copy">
+          <p class="cue">Singularities</p>
+          <h2 id="singularities-title">Four poles.<br>One field.</h2>
+          <p>Two positive and two negative poles alternate around the center. Their logarithmic potentials add, bending the streamlines between neighboring poles.</p>
+          <code class="formula mono">W(z) = ∑ sₖ log(z − zₖ), &nbsp;sₖ ∈ {+1, −1}</code>
+          <div class="surface preset-bar" role="group" aria-label="Field presets" data-eu-id="eu_L3_qp_preset_bar" data-state="vortex">
+            <button class="control preset" type="button" data-preset="harmonic" aria-pressed="false">Harmonic Collapse</button>
+            <button class="control preset" type="button" data-preset="vortex" aria-pressed="true">Vortex Quadrupole</button>
+            <button class="control preset" type="button" data-preset="lattice" aria-pressed="false">Lattice Dipole</button>
+            <button class="control preset" type="button" data-preset="inversion" aria-pressed="false">Phase Inversion</button>
+          </div>
+          <div class="preset-readout" id="preset-readout" data-eu-id="eu_L3_qp_preset_readout" data-state="vortex" role="status">
+            <strong id="preset-name">Vortex Quadrupole</strong>
+            <p id="preset-description">Four evenly spaced poles with a helical phase shear.</p>
+            <span id="preset-tuning" class="preset-tuning mono">0.54 R · 44 dashes · 168 cells</span>
+          </div>
+        </div>
+        <figure class="compact-figure">
+          <div class="plot" data-field-port role="img" aria-label="Live field geometry for the selected preset">
+            <span class="plot-index origin" aria-hidden="true">zₖ · pole orbit</span>
+            <span class="plot-index axis" aria-hidden="true">+ − + −</span>
+          </div>
+          <figcaption class="plot-key mono"><span data-preset-caption>Vortex Quadrupole</span><span data-frame>F029/720</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-lattice" aria-labelledby="lattice-title" data-eu-id="eu_L2_qp_ch_lattice"
+      data-scroll-chapter="ch-lattice" data-scroll-start=".35" data-scroll-end=".65" data-scroll-progress="0.000">
+      <div class="shell">
+        <div class="lab-title">
+          <p class="cue">Lattice lab</p>
+          <h2 id="lattice-title">Sample the flow.</h2>
+          <p>The pixel lattice aligns with the local field tangent. Lower the sampling count to expose the blocks, or scrub the phase to hold a frame.</p>
+        </div>
+        <div class="field-layout lab">
+          <div>
+            <div class="surface lab-controls" role="group" aria-label="Field parameters" data-eu-id="eu_L3_qp_param_controls" data-state="all">
+              <div class="lab-toolbar">
+                <label for="harmonic-filter" class="mono">Harmonic layers</label>
+                <select id="harmonic-filter">
+                  <option value="all">All layers</option>
+                  <option value="poles">Poles</option>
+                  <option value="lattice">Lattice</option>
+                </select>
+              </div>
+              <div id="range-controls" class="range-controls">
+                <label class="range-row">
+                  <span>Pole orbit radius</span><span class="setting-value" aria-hidden="true" data-setting-value="radius">0.54 R</span>
+                  <input type="range" min=".30" max=".72" step=".01" value=".54" data-setting="radius">
+                </label>
+                <label class="range-row">
+                  <span>Streamline dash density</span><span class="setting-value" aria-hidden="true" data-setting-value="dashes">44 / band</span>
+                  <input type="range" min="18" max="72" step="1" value="44" data-setting="dashes">
+                </label>
+                <label class="range-row">
+                  <span>Pixel quantization</span><span class="setting-value" aria-hidden="true" data-setting-value="pixels">168 / dia.</span>
+                  <input type="range" min="80" max="240" step="1" value="168" data-setting="pixels">
+                </label>
+                <label class="range-row">
+                  <span>Phase frame</span><span class="setting-value" aria-hidden="true" data-setting-value="frame">F029/720</span>
+                  <input type="range" min="0" max="719" step="1" value="29" data-setting="frame">
+                </label>
+                <button class="control" type="button" data-play-toggle aria-pressed="true">Pause loop</button>
+              </div>
+            </div>
+            <div class="surface data-panel" role="region" aria-label="Harmonic table" data-eu-id="eu_L3_qp_harmonic_table" data-state="all">
+              <table>
+                <caption id="harmonic-caption">All layers · 4 rows</caption>
+                <tbody>
+                  <tr data-layer="poles"><th scope="row">Orbit radius</th><td class="mono" data-setting-value="radius">0.54 R</td></tr>
+                  <tr data-layer="poles"><th scope="row">Alternating polarity</th><td class="mono" id="polarity-value">+ − + −</td></tr>
+                  <tr data-layer="lattice"><th scope="row">Dash density</th><td class="mono" data-setting-value="dashes">44 / band</td></tr>
+                  <tr data-layer="lattice"><th scope="row">Quantization</th><td class="mono" data-setting-value="pixels">168 / dia.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <figure class="compact-figure lab-visual">
+            <div class="plot" data-field-port role="img" aria-label="Live field showing the current dash density and sampling lattice">
+              <span class="plot-index origin" aria-hidden="true">Δ · lattice</span>
+              <span class="plot-index axis" aria-hidden="true">Re × Im</span>
+            </div>
+            <figcaption class="plot-key mono"><span data-preset-caption>Vortex Quadrupole</span><span data-frame>F029/720</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-telemetry" aria-labelledby="telemetry-title" data-eu-id="eu_L2_qp_ch_telemetry"
+      data-scroll-chapter="ch-telemetry" data-scroll-start=".55" data-scroll-end=".83" data-scroll-progress="0.000">
+      <div class="shell field-layout telemetry-grid">
+        <div class="chapter-copy telemetry-copy">
+          <p class="cue">GPU telemetry</p>
+          <h2 id="telemetry-title">One draw.<br>720 frames.</h2>
+          <p>The vertex shader places three vertices over the viewport. The fragment shader derives the entire field from those pixels and the current parameters.</p>
+        </div>
+        <div class="surface telemetry-sheet">
+          <table>
+            <caption>Renderer readback</caption>
+            <tbody>
+              <tr><th scope="row">Stage renderer</th><td class="mono live-mode" id="stat-renderer">—</td></tr>
+              <tr><th scope="row">Active contexts</th><td class="mono" id="stat-contexts">0</td></tr>
+              <tr><th scope="row">Draws / triangles per frame</th><td class="mono" id="stat-draw">0 / 0</td></tr>
+              <tr><th scope="row">Buffer / texture allocations</th><td class="mono">0 / 0</td></tr>
+              <tr><th scope="row">Frame interval · p95</th><td class="mono" id="stat-interval">—</td></tr>
+            </tbody>
+          </table>
+          <div class="cycle-meter">
+            <label for="cycle-progress" class="mono"><span>Phase cycle</span><span data-frame>F029/720</span></label>
+            <progress id="cycle-progress" value="29" max="719"></progress>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="ch-archive" aria-labelledby="archive-title" data-eu-id="eu_L2_qp_ch_archive"
+      data-scroll-chapter="ch-archive" data-scroll-start=".74" data-scroll-end=".99" data-scroll-progress="0.000">
+      <div class="shell archive-layout">
+        <p class="cue">Model archive</p>
+        <h2 class="archive-title" id="archive-title">Field notes. <span lang="zh-CN">四极场</span></h2>
+        <div class="surface archive-detail">
+          <p>Read the field equation and sampling ranges, or switch the stage to its SVG plate.</p>
+          <div class="actions">
+            <button class="control control-primary" type="button" data-open-spec aria-haspopup="dialog" aria-controls="field-spec">Read specs <span aria-hidden="true">↗</span></button>
+            <button class="control" type="button" data-renderer-toggle data-view-stage>View SVG plate</button>
+          </div>
+        </div>
+        <footer class="archive-footer mono">
+          <span>Original QUADRUPOLE visual study by @tuukzs</span>
+          <a href="#ch-aperture">Back to the field ↑</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="surface spec-dialog" id="field-spec" data-eu-id="eu_L1_qp_spec_dialog" data-state="closed" aria-labelledby="spec-title">
+    <div class="spec-header">
+      <h2 id="spec-title">Model 4 specifications</h2>
+      <button class="control" type="button" data-close-spec autofocus>Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="spec-body">
+      <code class="formula mono">W(z) = ∑ₖ₌₁⁴ sₖ log(z − zₖ)</code>
+      <p>The real part gives the equipotential contours. The imaginary part supplies the streamline phase. The plate shears that phase by the real potential to give each orbit its winding.</p>
+      <table>
+        <caption>Parameter ranges</caption>
+        <tbody>
+          <tr><th scope="row">Orbit radius</th><td class="mono">0.30–0.72 R</td></tr>
+          <tr><th scope="row">Dash density</th><td class="mono">18–72 / band</td></tr>
+          <tr><th scope="row">Quantization</th><td class="mono">80–240 / dia.</td></tr>
+          <tr><th scope="row">Phase</th><td class="mono">F000–F719</td></tr>
+        </tbody>
+      </table>
+      <a class="control" href="#ch-lattice" id="spec-lab-link">Open parameter lab <span aria-hidden="true">↘</span></a>
+    </div>
+  </dialog>
+
+  <script id="qp-vertex" type="x-shader/x-vertex">#version 300 es
+    void main() {
+      vec2 vertex = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+      gl_Position = vec4(vertex * 2.0 - 1.0, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="qp-fragment" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+
+    uniform vec2 u_resolution;
+    uniform vec2 u_view;
+    uniform vec4 u_stageRect;
+    uniform vec4 u_presetRect;
+    uniform vec4 u_labRect;
+    uniform vec2 u_poles[4];
+    uniform vec4 u_sampling;
+    uniform float u_phase;
+    uniform float u_polarity;
+    uniform vec3 u_base;
+    uniform vec3 u_ink;
+    uniform vec3 u_grid;
+    uniform vec3 u_spectrum[5];
+
+    out vec4 fragColor;
+
+    const float TAU = 6.28318530718;
+    const float STREAM_BANDS = 20.0;
+
+    vec2 perpendicular(vec2 v) { return vec2(-v.y, v.x); }
+
+    bool contains(vec4 rect, vec2 point) {
+      vec2 local = point - rect.xy;
+      return all(greaterThanEqual(local, vec2(0.0))) && all(lessThan(local, rect.zw));
+    }
+
+    float periodicDistance(float value) {
+      return abs(fract(value + 0.5) - 0.5);
+    }
+
+    float band(float value, float width, float feather) {
+      return 1.0 - smoothstep(width, width + feather, periodicDistance(value));
+    }
+
+    float ring(float radius, float at, float width, float pixel) {
+      return 1.0 - smoothstep(width * pixel, (width + 0.8) * pixel, abs(radius - at));
+    }
+
+    float crossGrid(vec2 screen) {
+      vec2 cell = abs(mod(screen + 17.0, 34.0) - 17.0);
+      float arm = min(max(cell.x, cell.y * 3.5), max(cell.x * 3.5, cell.y));
+      return 1.0 - smoothstep(1.35, 2.65, arm);
+    }
+
+    float hashCell(vec2 cell) {
+      vec3 p = fract(vec3(cell.xyx) * 0.1031);
+      p += dot(p, p.yzx + 33.33);
+      return fract((p.x + p.y) * p.z);
+    }
+
+    vec3 spectralColor(float index) {
+      float slot = mod(index, 5.0);
+      int i = int(floor(slot));
+      return mix(u_spectrum[i], u_spectrum[(i + 1) % 5], smoothstep(0.22, 0.82, fract(slot)));
+    }
+
+    vec3 lattice(vec3 color, vec2 p, vec2 pole, vec2 gradient, float charge, float pixel) {
+      vec2 radial = normalize(pole);
+      vec2 center = pole + radial * (0.084 + 0.042 * cos(u_phase) * charge)
+                         + perpendicular(radial) * (0.15 * charge);
+      vec2 local = p - center;
+      float radius = length(local);
+      if (radius > 0.215) return color;
+
+      vec2 tangent = normalize(perpendicular(gradient) + vec2(0.0001, 0.0));
+      vec2 grid = vec2(dot(local, tangent), dot(local, perpendicular(tangent))) * (u_sampling.y * 0.48);
+      vec2 cell = floor(grid);
+      vec2 block = abs(fract(grid) - 0.5);
+      float seed = hashCell(cell + charge * 23.0);
+      float spoke = atan(local.y, local.x) + charge * (8.3 * radius - u_phase);
+      float blades = band(spoke * (9.0 / TAU), 0.12, 0.18);
+      float annulus = band(radius * 24.0 + 0.25 * sin(3.0 * spoke), 0.21, 0.15);
+      float envelope = (1.0 - smoothstep(0.135, 0.215, radius)) * smoothstep(0.015, 0.049, radius);
+      float shape = 1.0 - step(0.43, max(block.x, block.y));
+      if (seed > 0.77) shape *= step(0.22, max(block.x, block.y));
+      float facet = mix(blades * 0.48, 1.0, blades * annulus);
+      float weight = clamp(shape * envelope * facet * step(0.30, seed) * u_sampling.w, 0.0, 1.0);
+      float spokeIndex = mod(floor(spoke * 9.0 / TAU), 9.0);
+      vec3 chip = spectralColor(spokeIndex * 0.56 + radius * 17.0 + seed * 1.5);
+      if (seed > 0.955) chip = mix(chip, u_ink, 0.82);
+      color = mix(color, chip, weight);
+      return mix(color, chip, ring(radius, 0.176, 0.32, pixel) * blades * 0.29);
+    }
+
+    void main() {
+      vec2 screen = vec2(gl_FragCoord.x / u_resolution.x, 1.0 - gl_FragCoord.y / u_resolution.y) * u_view;
+      vec4 rect = u_stageRect;
+      if (!contains(rect, screen)) rect = u_presetRect;
+      if (!contains(rect, screen)) rect = u_labRect;
+      float grid = crossGrid(screen);
+      if (!contains(rect, screen)) {
+        fragColor = vec4(u_grid * grid * 0.43, grid * 0.43);
+        return;
+      }
+
+      vec2 p = ((screen - rect.xy) / rect.zw * 2.0 - 1.0) * vec2(1.0, -1.0);
+      float radius = length(p);
+      if (radius > 0.973) {
+        fragColor = vec4(u_grid * grid * 0.43, grid * 0.43);
+        return;
+      }
+
+      float pixel = 2.0 * u_view.x / (rect.z * u_resolution.x);
+      float angle = atan(p.y, p.x);
+      float angleIndex = angle / TAU;
+      float guides = ring(radius, 0.967, 0.38, pixel) * 0.62;
+      guides += ring(radius, 0.938, 0.56, pixel) * band(angleIndex * 112.0, 0.17, 0.12);
+      guides += ring(radius, 0.828, 0.44, pixel) * band(angleIndex * 72.0, 0.14, 0.17) * 0.65;
+      guides += ring(radius, 0.558, 0.42, pixel) * band(angleIndex * 42.0, 0.18, 0.13) * 0.31;
+      float axes = 1.0 - smoothstep(pixel * 0.25, pixel * 1.1, min(abs(p.x), abs(p.y)));
+      guides += axes * band(max(abs(p.x), abs(p.y)) * 32.0, 0.12, 0.11) * 0.34;
+      vec3 color = u_base + u_grid * grid * 0.55;
+      color = mix(color, mix(u_grid, u_ink, 0.22), min(0.9, guides));
+
+      float cells = u_sampling.y * 0.5;
+      vec2 sampled = mix(p, (floor(p * cells) + 0.5) / cells, 0.52);
+      vec2 d0 = sampled - u_poles[0];
+      vec2 d1 = sampled - u_poles[1];
+      vec2 d2 = sampled - u_poles[2];
+      vec2 d3 = sampled - u_poles[3];
+      vec4 r2 = max(vec4(dot(d0, d0), dot(d1, d1), dot(d2, d2), dot(d3, d3)), vec4(0.000025));
+      vec4 charges = vec4(1.0, -1.0, 1.0, -1.0) * u_polarity;
+
+      // Real and imaginary parts of the four complex logarithms.
+      float potential = 0.5 * dot(charges, log(r2));
+      float stream = dot(charges, vec4(atan(d0.y, d0.x), atan(d1.y, d1.x), atan(d2.y, d2.x), atan(d3.y, d3.x)));
+      vec2 gradient = (d0 / r2.x - d1 / r2.y + d2 / r2.z - d3 / r2.w) * u_polarity;
+
+      float contour = potential * 4.2;
+      float contourSlope = length(gradient) * 4.2 * pixel;
+      float contourLine = band(contour, clamp(contourSlope * 0.42, 0.014, 0.105), 0.047);
+      float contourDash = band(stream / TAU * u_sampling.x + potential * 0.35, 0.11, 0.16);
+      float contourWeight = contourLine * contourDash * (1.0 - smoothstep(0.28, 0.68, contourSlope)) * 0.56;
+      vec3 contourColor = spectralColor(floor(contour + 0.5) * 0.82 + u_phase * 5.0 / TAU);
+      color = mix(color, contourColor, contourWeight);
+
+      // Shear the argument by the real potential. A whole number of bands closes the logarithm branch cut.
+      float flow = (stream + u_sampling.z * potential) * (STREAM_BANDS / TAU);
+      float flowSlope = length(perpendicular(gradient) + u_sampling.z * gradient) * (STREAM_BANDS / TAU) * pixel;
+      float path = mod(floor(flow + 0.5), STREAM_BANDS);
+      float pathLength = potential * u_sampling.x * 0.37;
+      float dashAxis = pathLength + path * 0.381 - u_phase / TAU;
+      float dash = band(dashAxis, 0.227, 0.066);
+      float streamer = band(flow, clamp(flowSlope * 0.66, 0.026, 0.126), clamp(flowSlope * 0.65, 0.015, 0.075));
+      streamer *= mix(0.04, 1.0, dash) * (1.0 - smoothstep(0.34, 0.77, flowSlope));
+      vec3 flowColor = spectralColor(path * 0.61 + u_phase * 5.0 / TAU + 0.13 * cos(potential));
+      color = mix(color, flowColor, streamer);
+      float terminal = step(0.88, radius) * band(dashAxis, 0.055, 0.066) * step(0.81, hashCell(vec2(path, floor(pathLength + 0.5))));
+      color = mix(color, u_ink, streamer * terminal * 0.9);
+
+      int closest = r2.x < r2.y ? 0 : 1;
+      if (r2.z < r2[closest]) closest = 2;
+      if (r2.w < r2[closest]) closest = 3;
+      vec2 pole = u_poles[closest];
+      vec2 offset = p - pole;
+      float charge = charges[closest];
+      float poleDistance = length(offset);
+      if (poleDistance < 0.43) color = lattice(color, p, pole, gradient, charge, pixel);
+
+      float marker = ring(poleDistance, 0.025, 0.75, pixel);
+      marker += ring(poleDistance, 0.047, 0.46, pixel)
+              * band(atan(offset.y, offset.x) * (8.0 / TAU), 0.14, 0.12) * 0.58;
+      float horizontal = step(abs(offset.x), 0.010) * (1.0 - smoothstep(pixel * 0.35, pixel, abs(offset.y)));
+      float vertical = step(abs(offset.y), 0.010) * (1.0 - smoothstep(pixel * 0.35, pixel, abs(offset.x)));
+      marker += max(horizontal, vertical * step(0.0, charge));
+      color = mix(color, u_base, 1.0 - smoothstep(0.017, 0.021, poleDistance));
+      color = mix(color, mix(charge > 0.0 ? u_spectrum[0] : u_spectrum[3], u_ink, 0.72), min(1.0, marker));
+      fragColor = vec4(color, 1.0);
+    }
+  </script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+      const root = document.documentElement;
+      const main = $("main");
+      const canvas = $("#field-canvas");
+      const fallback = $("#vector-field");
+      const proxy = $("#aperture-plot");
+      const ports = [proxy, ...$$("[data-field-port]")];
+      const chapters = $$("[data-scroll-chapter]").map(element => ({
+        element, start: Number(element.dataset.scrollStart), end: Number(element.dataset.scrollEnd)
+      }));
+      const reducePreference = matchMedia("(prefers-reduced-motion: reduce)");
+      const framesPerCycle = 720;
+      const frameRate = 30;
+      const turn = Math.PI * 2;
+      const triangleVertices = 3;
+      const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+      const presets = {
+        vortex: {
+          name: "Vortex Quadrupole", description: "Four evenly spaced poles with a helical phase shear.",
+          radius: 0.54, dashes: 44, pixels: 168, aspect: 1, twist: 0.43, shards: 1.45, polarity: 1
+        },
+        harmonic: {
+          name: "Harmonic Collapse", description: "A smaller orbit folds the equipotential contours into the center.",
+          radius: 0.38, dashes: 34, pixels: 216, aspect: 1, twist: 0.19, shards: 1.1, polarity: 1
+        },
+        lattice: {
+          name: "Lattice Dipole", description: "One pole pair moves inward and coarser sampling reveals the lattice.",
+          radius: 0.61, dashes: 56, pixels: 102, aspect: 0.64, twist: 0.51, shards: 1.8, polarity: 1
+        },
+        inversion: {
+          name: "Phase Inversion", description: "All four poles exchange signs, reversing the stream winding.",
+          radius: 0.55, dashes: 48, pixels: 148, aspect: 1, twist: -0.46, shards: 1.48, polarity: -1
+        }
+      };
+
+      const ranges = ["radius", "dashes", "pixels", "frame"];
+      const dockControls = $("#range-controls").cloneNode(true);
+      dockControls.removeAttribute("id");
+      $("#control-dock").append(dockControls);
+      const rangeInputs = Object.fromEntries(ranges.map(key => [key, $$('[data-setting="' + key + '"]')]));
+      const rangeOutputs = Object.fromEntries(ranges.map(key => [key, $$('[data-setting-value="' + key + '"]')]));
+      const presetButtons = $$("[data-preset]");
+      const presetReadout = $("#preset-readout");
+      const presetCaptions = $$("[data-preset-caption]");
+      const playButtons = $$("[data-play-toggle]");
+      const frameOutputs = $$("[data-frame]");
+      const cycleProgress = $("#cycle-progress");
+      const modeButtons = $$("[data-renderer-toggle]");
+      const vectorFlow = $("#vector-flow");
+      const vectorPoles = $$("[data-vector-pole]");
+      const vectorShards = $$("[data-vector-shards]");
+      const telemetry = {
+        renderer: $("#stat-renderer"), contexts: $("#stat-contexts"),
+        draw: $("#stat-draw"), interval: $("#stat-interval")
+      };
+      const displayFrame = (number) => "F" + String(Math.floor(number)).padStart(3, "0") + "/720";
+      const formatRange = {
+        radius: value => value.toFixed(2) + " R",
+        dashes: value => value + " / band",
+        pixels: value => value + " / dia.",
+        frame: displayFrame
+      };
+
+      let selectedPreset = "vortex";
+      const settings = { radius: presets.vortex.radius, dashes: presets.vortex.dashes, pixels: presets.vortex.pixels, frame: 29 };
+      let phaseClock = settings.frame;
+      let loopRequested = true;
+      let reduced = false;
+      let vectorRequested = false;
+      let contextAttempted = false;
+      let contextLost = false;
+      let intentionalLoss = false;
+      let restorePending = false;
+      let gl = null;
+      let scene = null;
+      let lossApi = null;
+      let softwareRenderer = false;
+      let frameRequest = 0;
+      let needsPaint = true;
+      let lastFrameTime = 0;
+      let intervalCount = 0;
+      let lastTelemetry = 0;
+      let scrollPhase = 0;
+      let lastProgress = -1;
+      let layoutKey = "";
+      const geometry = { width: 0, height: 0, rects: [] };
+      const poles = new Float32Array(8);
+      const frameIntervals = new Float32Array(120);
+
+      function setText(element, value) {
+        if (element.textContent !== value) element.textContent = value;
+      }
+
+      function updateRange(key) {
+        const value = settings[key];
+        const formatted = formatRange[key](value);
+        for (const input of rangeInputs[key]) {
+          if (input.valueAsNumber !== value) input.valueAsNumber = value;
+          input.setAttribute("aria-valuetext", formatted);
+        }
+        for (const output of rangeOutputs[key]) setText(output, formatted);
+      }
+
+      function updateFrame() {
+        updateRange("frame");
+        for (const output of frameOutputs) setText(output, displayFrame(settings.frame));
+        cycleProgress.value = settings.frame;
+      }
+
+      function updatePresetReadout() {
+        setText($("#preset-tuning"), settings.radius.toFixed(2) + " R · " + settings.dashes + " dashes · " + settings.pixels + " cells");
+      }
+
+      function applyPreset(key) {
+        selectedPreset = key;
+        const preset = presets[key];
+        for (const item of ["radius", "dashes", "pixels"]) {
+          settings[item] = preset[item];
+          updateRange(item);
+        }
+        for (const button of presetButtons) button.setAttribute("aria-pressed", String(button.dataset.preset === key));
+        presetButtons[0].parentElement.dataset.state = key;
+        presetReadout.dataset.state = key;
+        setText($("#preset-name"), preset.name);
+        setText($("#preset-description"), preset.description);
+        setText($("#polarity-value"), preset.polarity < 0 ? "− + − +" : "+ − + −");
+        for (const caption of presetCaptions) setText(caption, preset.name);
+        updatePresetReadout();
+        invalidate();
+      }
+
+      for (const button of presetButtons) button.addEventListener("click", () => applyPreset(button.dataset.preset));
+
+      const filter = $("#harmonic-filter");
+      const harmonicTable = $('[data-eu-id="eu_L3_qp_harmonic_table"]');
+      const harmonicRows = $$("[data-layer]");
+      filter.addEventListener("change", () => {
+        const key = filter.value;
+        let visibleRows = 0;
+        for (const row of harmonicRows) {
+          row.hidden = key !== "all" && row.dataset.layer !== key;
+          if (!row.hidden) visibleRows++;
+        }
+        filter.closest(".lab-controls").dataset.state = key;
+        harmonicTable.dataset.state = key;
+        setText($("#harmonic-caption"), filter.selectedOptions[0].textContent + " · " + visibleRows + " rows");
+      });
+
+      for (const key of ranges) {
+        for (const input of rangeInputs[key]) input.addEventListener("input", () => {
+          settings[key] = input.valueAsNumber;
+          if (key === "frame") {
+            loopRequested = false;
+            phaseClock = settings.frame;
+            stopFrames();
+            updateFrame();
+            updatePlayButtons();
+          } else {
+            updateRange(key);
+            updatePresetReadout();
+          }
+          invalidate();
+        });
+      }
+      for (const button of playButtons) button.addEventListener("click", () => {
+        loopRequested = !loopRequested;
+        stopFrames();
+        updatePlayButtons();
+        invalidate();
+      });
+
+      function updatePlayButtons() {
+        const enabled = !reduced && !canvas.hidden;
+        const moving = enabled && loopRequested;
+        for (const button of playButtons) {
+          button.disabled = !enabled;
+          button.setAttribute("aria-pressed", String(moving));
+          setText(button, moving ? "Pause loop" : "Play loop");
+        }
+      }
+
+      const specDialog = $("#field-spec");
+      const specClose = $("[data-close-spec]");
+      const specLabLink = $("#spec-lab-link");
+      let specOpener = null;
+      for (const button of $$("[data-open-spec]")) button.addEventListener("click", () => {
+        specOpener = button;
+        button.setAttribute("aria-expanded", "true");
+        specDialog.showModal();
+        specDialog.dataset.state = "open";
+        specClose.focus({ preventScroll: true });
+      });
+      specClose.addEventListener("click", () => specDialog.close());
+      specDialog.addEventListener("close", () => {
+        specDialog.dataset.state = "closed";
+        if (specOpener) {
+          specOpener.setAttribute("aria-expanded", "false");
+          specOpener.focus({ preventScroll: true });
+          specOpener = null;
+        }
+      });
+      specDialog.addEventListener("keydown", event => {
+        if (event.key !== "Tab") return;
+        const boundary = event.shiftKey ? specClose : specLabLink;
+        if (document.activeElement !== boundary) return;
+        event.preventDefault();
+        (event.shiftKey ? specLabLink : specClose).focus();
+      });
+      specLabLink.addEventListener("click", event => {
+        event.preventDefault();
+        specOpener?.setAttribute("aria-expanded", "false");
+        specOpener = null;
+        specDialog.close();
+        filter.focus();
+      });
+
+      function syncLayout() {
+        const width = root.clientWidth;
+        const height = root.clientHeight;
+        const extent = root.scrollHeight - height;
+        const progress = extent > 0 ? clamp(window.scrollY / extent) : 0;
+        if (progress !== lastProgress) {
+          for (const { element, start, end } of chapters) {
+            element.dataset.scrollProgress = clamp((progress - start) / (end - start)).toFixed(3);
+          }
+          main.dataset.state = progress > 0 ? "tracking" : "aperture";
+          proxy.dataset.scrollProgress = chapters[0].element.dataset.scrollProgress;
+          scrollPhase = Number(proxy.dataset.scrollProgress) * 0.68 + progress * 0.28;
+          lastProgress = progress;
+        }
+
+        const rects = ports.map(port => {
+          const { x, y, width, height } = port.getBoundingClientRect();
+          return [x, y, width, height];
+        });
+        proxy.setAttribute("data-3d-projected-rect", JSON.stringify(rects[0]));
+        const key = [width, height, ...rects.flat()].join(",");
+        if (key === layoutKey) return false;
+        layoutKey = key;
+        geometry.width = width;
+        geometry.height = height;
+        geometry.rects = rects;
+
+        let plate = rects[0];
+        let largestArea = -1;
+        for (const rect of rects) {
+          const [x, y, w, h] = rect;
+          const area = Math.max(0, Math.min(x + w, width) - Math.max(x, 0)) *
+            Math.max(0, Math.min(y + h, height) - Math.max(y, 0));
+          if (area > largestArea) {
+            plate = rect;
+            largestArea = area;
+          }
+        }
+        const [x, y, w, h] = plate;
+        fallback.style.transform = "translate(" + x + "px, " + y + "px)";
+        fallback.style.width = w + "px";
+        fallback.style.height = h + "px";
+        return true;
+      }
+
+      function computePoles(scroll) {
+        const preset = presets[selectedPreset];
+        const phase = settings.frame / framesPerCycle * turn;
+        const angle = 0.58 + phase + 0.21 * Math.sin(2 * phase) + scroll;
+        const radius = settings.radius * (1 + 0.084 * Math.sin(2 * phase + scroll) + 0.035 * Math.cos(phase));
+        for (let index = 0; index < 4; index++) {
+          const azimuth = angle + index * Math.PI / 2;
+          const distance = radius * (index % 2 === 0 ? 1 : preset.aspect);
+          poles[index * 2] = distance * Math.cos(azimuth);
+          poles[index * 2 + 1] = distance * Math.sin(azimuth);
+        }
+        return { phase, angle, radius, preset };
+      }
+
+      function updateVector() {
+        const { phase, angle, radius, preset } = computePoles(0);
+        const scale = radius / 0.54;
+        vectorFlow.setAttribute("transform", "translate(540 540) rotate(" + (45 - angle * 360 / turn) +
+          ") scale(" + scale + " " + scale * preset.aspect + ") translate(-540 -540)");
+        vectorFlow.style.strokeDasharray = (44 / settings.dashes) + " " + (55 / settings.dashes);
+        for (let index = 0; index < vectorPoles.length; index++) {
+          const x = poles[index * 2];
+          const y = poles[index * 2 + 1];
+          const positive = index % 2 === (preset.polarity > 0 ? 0 : 1);
+          const sign = positive ? 1 : -1;
+          const radialLength = Math.hypot(x, y);
+          const reach = 0.084 + 0.042 * Math.cos(phase) * sign;
+          const shardX = x + (reach * x - 0.15 * sign * y) / radialLength;
+          const shardY = y + (reach * y + 0.15 * sign * x) / radialLength;
+          vectorPoles[index].setAttribute("transform", "translate(" + (540 + x * 540) + " " + (540 - y * 540) + ")");
+          vectorPoles[index].classList.toggle("accent-cyan", positive);
+          vectorPoles[index].classList.toggle("accent-magenta", !positive);
+          vectorShards[index].setAttribute("transform", "translate(" + (540 + shardX * 540) + " " +
+            (540 - shardY * 540) + ") rotate(" + (-angle * 360 / turn - 90 * index) + ") scale(" + (168 / settings.pixels) + ")");
+        }
+      }
+
+      function readPalette() {
+        const style = getComputedStyle(root);
+        function color(name) {
+          const hex = parseInt(style.getPropertyValue("--qp-" + name).trim().slice(1), 16);
+          return [hex >> 16, (hex >> 8) & 255, hex & 255].map(channel => channel / 255);
+        }
+        return {
+          base: color("black"), ink: color("ink"), grid: color("line"),
+          spectrum: ["cyan", "emerald", "yellow", "magenta", "cobalt"].flatMap(color)
+        };
+      }
+      let palette = readPalette();
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        if (!shader) throw new Error("Shader allocation failed");
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+        const reason = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error(reason || "Shader compilation failed");
+      }
+
+      function createScene() {
+        let vertex, fragment, program;
+        try {
+          vertex = compileShader(gl.VERTEX_SHADER, $("#qp-vertex").textContent.trim());
+          fragment = compileShader(gl.FRAGMENT_SHADER, $("#qp-fragment").textContent.trim());
+          program = gl.createProgram();
+          if (!program) throw new Error("Program allocation failed");
+          gl.attachShader(program, vertex);
+          gl.attachShader(program, fragment);
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Program linking failed");
+          gl.detachShader(program, vertex);
+          gl.detachShader(program, fragment);
+          gl.useProgram(program);
+          const names = ["resolution", "view", "stageRect", "presetRect", "labRect", "poles[0]", "sampling",
+            "phase", "polarity", "base", "ink", "grid", "spectrum[0]"];
+          const uniforms = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, "u_" + name)]));
+          return { program, uniforms };
+        } catch (error) {
+          if (program) gl.deleteProgram(program);
+          if (!gl.isContextLost()) console.warn("Quadrupole WebGL2 setup:", error.message);
+          return null;
+        } finally {
+          if (vertex) gl.deleteShader(vertex);
+          if (fragment) gl.deleteShader(fragment);
+        }
+      }
+
+      function configureContext() {
+        lossApi = gl.getExtension("WEBGL_lose_context");
+        const debug = gl.getExtension("WEBGL_debug_renderer_info");
+        const device = gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+        softwareRenderer = /swiftshader|llvmpipe|software rasterizer/i.test(String(device));
+        scene = createScene();
+      }
+
+      function initializeContext() {
+        contextAttempted = true;
+        try {
+          gl = canvas.getContext("webgl2", { alpha: true, antialias: false, preserveDrawingBuffer: false });
+        } catch (error) {
+          console.warn("Quadrupole WebGL2 context:", error.message);
+        }
+        if (gl) configureContext();
+      }
+
+      function forcedVector() {
+        return vectorRequested || root.dataset.lowGpu === "true";
+      }
+
+      function documentBlocked() {
+        return document.hidden || getComputedStyle(document.body).display === "none";
+      }
+
+      function stopFrames() {
+        if (frameRequest) cancelAnimationFrame(frameRequest);
+        frameRequest = 0;
+        lastFrameTime = 0;
+        intervalCount = 0;
+        lastTelemetry = 0;
+        setText(telemetry.interval, "—");
+      }
+
+      function setRenderer(active) {
+        // These attributes are switched synchronously, including on context loss.
+        fallback.toggleAttribute("hidden", active);
+        canvas.hidden = !active;
+        root.dataset.webglActiveContexts = active ? "1" : "0";
+        if (!active) stopFrames();
+        setText(telemetry.renderer, active ? "WebGL2" : "SVG vector");
+        setText(telemetry.contexts, root.dataset.webglActiveContexts);
+        if (!active) setText(telemetry.draw, "0 / 0");
+        const locked = root.dataset.lowGpu === "true" || restorePending ||
+          (contextAttempted && !scene && !intentionalLoss);
+        for (const button of modeButtons) {
+          const archive = button.hasAttribute("data-view-stage");
+          button.disabled = locked;
+          if (!archive) button.setAttribute("aria-pressed", String(!active));
+          const name = active ? "WebGL2" : "SVG";
+          setText(button, archive ? (active ? "View SVG plate" : "View WebGL2 stage") : name);
+        }
+        updatePlayButtons();
+      }
+
+      function syncRenderer() {
+        const vector = forcedVector();
+        if (vector) {
+          setRenderer(false);
+          invalidate();
+          if (scene && lossApi && !intentionalLoss && !gl.isContextLost()) {
+            intentionalLoss = true;
+            lossApi.loseContext();
+          }
+          return;
+        }
+        if (!contextAttempted && !documentBlocked()) initializeContext();
+        if (contextLost && intentionalLoss && !restorePending) {
+          restorePending = true;
+          lossApi.restoreContext();
+        }
+        const active = Boolean(scene && !contextLost && !gl.isContextLost());
+        setRenderer(active);
+        invalidate();
+      }
+
+      canvas.addEventListener("webglcontextlost", event => {
+        event.preventDefault();
+        contextLost = true;
+        restorePending = false;
+        const previousScene = scene;
+        scene = null;
+        setRenderer(false);
+        if (previousScene && !gl.isContextLost()) gl.deleteProgram(previousScene.program);
+        updateVector();
+        if (intentionalLoss && !forcedVector()) setTimeout(syncRenderer, 0);
+      });
+      canvas.addEventListener("webglcontextrestored", () => {
+        contextLost = false;
+        intentionalLoss = false;
+        restorePending = false;
+        configureContext();
+        syncRenderer();
+      });
+      for (const button of modeButtons) button.addEventListener("click", () => {
+        vectorRequested = !vectorRequested;
+        syncRenderer();
+        if (button.hasAttribute("data-view-stage")) window.scrollTo(0, 0);
+      });
+
+      function draw() {
+        const { width, height, rects } = geometry;
+        if (!width || !height) return;
+        const maxPixels = softwareRenderer ? 430000 : 1150000;
+        const ratio = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(maxPixels / (width * height)));
+        const drawWidth = Math.max(1, Math.round(width * ratio));
+        const drawHeight = Math.max(1, Math.round(height * ratio));
+        if (canvas.width !== drawWidth) canvas.width = drawWidth;
+        if (canvas.height !== drawHeight) canvas.height = drawHeight;
+
+        const { phase, preset } = computePoles(reduced ? 0 : scrollPhase);
+        const { uniforms } = scene;
+        gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        gl.uniform2f(uniforms.resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);
+        gl.uniform2f(uniforms.view, width, height);
+        gl.uniform4fv(uniforms.stageRect, rects[0]);
+        gl.uniform4fv(uniforms.presetRect, rects[1]);
+        gl.uniform4fv(uniforms.labRect, rects[2]);
+        gl.uniform2fv(uniforms["poles[0]"], poles);
+        gl.uniform4f(uniforms.sampling, settings.dashes, settings.pixels, preset.twist, preset.shards);
+        gl.uniform1f(uniforms.phase, phase);
+        gl.uniform1f(uniforms.polarity, preset.polarity);
+        gl.uniform3fv(uniforms.base, palette.base);
+        gl.uniform3fv(uniforms.ink, palette.ink);
+        gl.uniform3fv(uniforms.grid, palette.grid);
+        gl.uniform3fv(uniforms["spectrum[0]"], palette.spectrum);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        setText(telemetry.draw, "1 / " + triangleVertices / 3);
+      }
+
+      function advancePhase(now) {
+        if (lastFrameTime) {
+          const interval = now - lastFrameTime;
+          frameIntervals[intervalCount++ % frameIntervals.length] = interval;
+          phaseClock = (phaseClock + interval * frameRate / 1000) % framesPerCycle;
+          if (intervalCount > 2 && now - lastTelemetry > 550) {
+            const sample = frameIntervals.slice(0, Math.min(intervalCount, frameIntervals.length)).sort();
+            const p95 = sample[Math.ceil(sample.length * 0.95) - 1];
+            setText(telemetry.interval, p95.toFixed(1) + " ms");
+            lastTelemetry = now;
+          }
+        }
+        lastFrameTime = now;
+        const frame = Math.floor(phaseClock);
+        if (frame !== settings.frame) {
+          settings.frame = frame;
+          updateFrame();
+        }
+      }
+
+      function renderFrame(now) {
+        frameRequest = 0;
+        if (documentBlocked() || forcedVector() || contextLost || canvas.hidden || !scene || gl.isContextLost()) return;
+        const layoutChanged = syncLayout();
+        const moving = loopRequested && !reduced;
+        if (moving) advancePhase(now);
+        if (moving || needsPaint || layoutChanged) {
+          draw();
+          needsPaint = false;
+        }
+        if (moving) frameRequest = requestAnimationFrame(renderFrame);
+      }
+
+      function scheduleFrame() {
+        if (!frameRequest && !canvas.hidden && !documentBlocked()) frameRequest = requestAnimationFrame(renderFrame);
+      }
+
+      function invalidate() {
+        needsPaint = true;
+        if (canvas.hidden) updateVector();
+        else scheduleFrame();
+      }
+
+      function refreshViewport() {
+        if (documentBlocked()) return;
+        if (canvas.hidden) syncLayout();
+        else scheduleFrame();
+      }
+
+      function syncMotion() {
+        const next = reducePreference.matches || root.dataset.reducedMotion === "true";
+        if (next === reduced) return;
+        reduced = next;
+        stopFrames();
+        if (reduced) {
+          phaseClock = settings.frame = 240;
+          updateFrame();
+        }
+        updatePlayButtons();
+        invalidate();
+      }
+
+      function refreshVisibility() {
+        if (documentBlocked()) {
+          stopFrames();
+        } else if (!contextAttempted && !forcedVector()) {
+          syncLayout();
+          syncRenderer();
+        } else {
+          refreshViewport();
+          invalidate();
+        }
+      }
+
+      window.addEventListener("scroll", refreshViewport, { passive: true });
+      window.addEventListener("resize", refreshViewport, { passive: true });
+      document.addEventListener("visibilitychange", refreshVisibility);
+      reducePreference.addEventListener("change", syncMotion);
+      new MutationObserver(refreshVisibility).observe(document.body, { attributes: true, attributeFilter: ["style", "class"] });
+      new MutationObserver(records => {
+        const changed = new Set(records.map(record => record.attributeName));
+        if (changed.has("data-reduced-motion")) syncMotion();
+        if (changed.has("data-theme")) {
+          palette = readPalette();
+          invalidate();
+        }
+        if (changed.has("data-low-gpu")) syncRenderer();
+      }).observe(root, { attributes: true, attributeFilter: ["data-reduced-motion", "data-theme", "data-low-gpu"] });
+      const layoutObserver = new ResizeObserver(refreshViewport);
+      for (const element of [main, ...ports]) layoutObserver.observe(element);
+      document.fonts.ready.then(refreshViewport);
+      window.addEventListener("pageshow", refreshViewport);
+      window.addEventListener("pagehide", event => {
+        stopFrames();
+        if (!event.persisted && scene && !gl.isContextLost()) gl.deleteProgram(scene.program);
+      });
+
+      for (const key of ranges) updateRange(key);
+      syncLayout();
+      syncMotion();
+      syncRenderer();
+    })();
+  </script>
+
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

@@ -1,0 +1,2940 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#743326">
+<link rel="icon" href="data:,">
+<title>旗舰 · 霁云 Atelier OS 暖玉折光工作台</title>
+<style>
+  :root {
+    color-scheme: light;
+    --atelier-ink: #32211b;
+    --atelier-ink-muted: #674e42;
+    --atelier-paper: #fff8ec;
+    --atelier-edge: #e3c9b4;
+    --atelier-cinnabar: #743326;
+    --atelier-bronze: #853d2c;
+    --atelier-jade: #244737;
+    --atelier-jade-wash: #e4ede0;
+    --atelier-rail-ink: #fff3e2;
+    --atelier-body-size: 14px;
+    --atelier-caption-size: 12px;
+    --atelier-title-size: 40px;
+    --atelier-card-radius: 22px;
+    --atelier-gap: 16px;
+    --atelier-card-pad: 22px;
+    --atelier-sidebar-wide: 224px;
+    --atelier-sidebar-narrow: 76px;
+    --atelier-aperture-ms: 620ms;
+    --atelier-arrive-ms: 500ms;
+    --atelier-glide-ms: 340ms;
+    --atelier-ease-arrive: cubic-bezier(.18, .82, .24, 1);
+    --atelier-ease-spring: cubic-bezier(.2, .84, .36, 1.18);
+    --atelier-stagger: 60ms;
+    --porcelain: #fff3e0;
+    --space: #a4503d;
+    --digital: #bd7951;
+    --identity: #677a61;
+    --exhibition: #ad7979;
+    --font-body: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    --font-serif: "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", Georgia, serif;
+    --font-number: "Iowan Old Style", "Baskerville", Georgia, "Microsoft YaHei UI", serif;
+    --panel-pad: var(--atelier-card-pad);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { min-inline-size: 0; background-color: #eacdb7; }
+  body {
+    isolation: isolate;
+    min-inline-size: 0;
+    margin: 0;
+    color: var(--atelier-ink);
+    font-family: var(--font-body);
+    font-size: var(--atelier-body-size);
+    line-height: 1.55;
+  }
+  html[data-density="compact"] { --panel-pad: 16px; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :where(button, input, select, [tabindex]):focus-visible {
+    outline: 2px solid #9e4a34;
+    outline-offset: 3px;
+  }
+  :where(.rail, .hero-feature) button:focus-visible { outline-color: #ffe7a6; }
+  [data-kw-highlighted="true"] { outline: 2px solid #b04b2f; outline-offset: 3px; }
+  h1, h2, h3, p, figure, ul, dl { margin: 0; }
+  ul { list-style: none; padding: 0; }
+  dd { margin: 0; }
+  svg { display: block; }
+  time, .number { font-variant-numeric: lining-nums tabular-nums; }
+  .number { position: relative; font-family: var(--font-number); font-weight: 400; letter-spacing: -.045em; line-height: 1.02; }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    font-size: 0;
+    pointer-events: none;
+  }
+  .icon { flex: none; inline-size: 18px; block-size: 18px; }
+  .icon-sm { inline-size: 15px; block-size: 15px; }
+  .quiet { color: var(--atelier-ink-muted); }
+  .label {
+    color: var(--atelier-ink-muted);
+    font-size: var(--atelier-caption-size);
+    font-weight: 650;
+    letter-spacing: .07em;
+  }
+
+  .atelier-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'128'%20height%3D'128'%3E%3Cpath%20opacity%3D'.19'%20stroke%3D'%238a5240'%20stroke-width%3D'.55'%20d%3D'M23%2034h.7M39%2040h.7M103%2025h1.05M89%2013h1.05M120%2021h.7M45%2022h.7M10%2040h.7M95%2020h.7M78%2042h.7M115%2075h1.05M109%2057h.7M84%2088h.7M76%2084h.7M120%2034h.7M99%20126h.7M54%205h.7M76%2066h1.05M2%20115h1.05M55%2097h1.05M90%2095h1.05M112%2079h.7M60%2074h1.05M70%20110h.7M47%2011h1.05M21%20115h.7M37%2027h1.05M52%2039h1.05M57%2038h1.05M87%20125h1.05M43%2035h.7M57%2029h.7M120%2038h1.05M83%2046h.7M51%2097h.7M110%2013h.7M94%20108h.7M101%20107h.7M24%2025h.7M107%2099h.7M100%2030h1.05M116%2084h.7M72%2076h.7M113%203h.7M55%2059h1.05M39%2054h.7M25%2054h.7M20%2094h.7M96%20109h1.05M36%20114h.7M27%2082h1.05M70%2022h1.05M115%2071h.7M6%2046h.7M64%2014h.7M61%20110h.7M123%20116h1.05M112%2022h1.05M123%2085h.7M46%20121h.7M9%2015h.7M113%2040h1.05M112%2073h.7M35%204h.7M45%2029h1.05M4%2056h.7M83%20119h.7M0%20111h.7M111%2050h.7M43%2028h.7M23%20111h.7M64%20110h.7M8%2068h1.05M38%2056h.7M123%20121h.7M120%2082h1.05M9%2096h.7M19%20125h1.05M65%2084h.7M64%2052h1.05M6%203h.7M93%2035h.7M54%2090h.7M35%202h1.05M54%20123h.7M20%2058h.7M6%2046h1.05M7%20117h.7M124%2051h.7M108%2082h.7M57%20118h.7M66%2031h1.05M74%2046h1.05M77%20106h1.05M28%207h.7M97%2084h1.05M29%2082h.7M64%2018h.7M108%20123h.7M120%2091h1.05M48%2053h.7M120%2030h.7M21%2034h.7M36%2062h1.05M54%2025h.7M54%20125h.7M30%2034h.7M23%2060h.7M4%209h.7M38%2041h.7M4%20101h.7M29%2079h.7M104%20121h.7M6%2037h1.05M99%209h.7M62%2043h.7M94%2043h1.05M97%2021h.7M49%2026h1.05M39%2088h.7M126%2018h.7M54%20100h.7M27%200h.7M70%2018h1.05M24%20112h1.05M83%2019h.7M21%2093h.7M44%2047h1.05M92%2023h.7M47%20103h.7M11%2047h1.05M43%2042h.7M101%20110h1.05M63%2051h1.05M118%2039h1.05M47%2098h.7M53%2027h1.05M0%2063h1.05M50%2036h.7M119%200h1.05'%2F%3E%3Cpath%20opacity%3D'.61'%20stroke%3D'%23fff7dc'%20stroke-width%3D'.63'%20d%3D'M64%2085h1.05M36%2092h.7M62%20126h.7M8%2087h.7M45%2020h.7M69%2030h1.05M113%20108h.7M59%2089h.7M24%2021h.7M127%2048h.7M65%20126h1.05M49%2097h.7M47%2067h.7M112%2031h.7M24%2069h.7M92%2046h.7M100%2041h.7M13%20122h1.05M85%2081h.7M98%20110h.7M103%20115h.7M115%2079h1.05M41%2059h1.05M20%2050h.7M92%2057h.7M111%20118h1.05M37%20116h.7M42%2059h.7M89%2065h1.05M78%2020h.7M50%2095h.7M74%209h1.05M76%2098h1.05M46%2035h1.05M106%203h.7M16%2058h1.05M74%2078h.7M109%2055h.7M9%2055h.7M39%208h1.05M110%2059h1.05M123%20121h.7M73%2095h.7M120%20114h1.05M92%2012h1.05M66%2073h1.05M72%2050h.7M115%2058h.7M63%2057h.7M114%208h.7M38%2068h.7M14%2055h1.05M18%2080h.7M97%2045h.7M96%20122h.7M33%2060h1.05M122%2020h1.05M104%2077h1.05M25%2022h1.05M77%2010h.7M66%2039h1.05M106%20108h1.05M82%2051h.7M82%20122h.7M4%20108h.7M67%2014h.7M77%2092h.7M16%20107h1.05M120%2096h.7M32%2043h.7M55%2063h.7M31%2072h.7M28%2076h.7M127%2062h1.05M87%2083h1.05M55%2065h.7M113%203h.7M88%2052h.7M60%2094h1.05M49%209h.7M88%2011h.7'%2F%3E%3C%2Fsvg%3E"),
+      repeating-linear-gradient(124deg, transparent 0 8%, #fff0d935 10%, #fff7e95f 13%, transparent 16% 26%),
+      radial-gradient(ellipse at 84% 2%, #fff9e0 0%, #f9dab285 30%, transparent 58%),
+      radial-gradient(ellipse at 94% 88%, #dda38cbd, transparent 62%),
+      radial-gradient(ellipse at 29% 50%, #f7e8c8, transparent 64%),
+      radial-gradient(ellipse at 0% 100%, #c87562, #e1b197 60%, #ead0b7);
+  }
+  .overlay-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .atelier-aperture {
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: min(56vw, 760px);
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse at 49% 44%, #ffeed000 25%, #ffefcf24 45%, #fffbed36 48%, #ffefd500 65%),
+      linear-gradient(108deg, transparent 28%, #ffedc71a 43%, #fff9e838 50%, #fbe1b017 57%, transparent 72%);
+    animation-name: aperture-pass;
+    animation-duration: var(--atelier-aperture-ms);
+    animation-timing-function: var(--atelier-ease-arrive);
+    animation-fill-mode: both;
+  }
+  @keyframes aperture-pass {
+    0% { opacity: 0; transform: translate3d(-100%, 0, 0); }
+    26% { opacity: .95; }
+    100% { opacity: 0; transform: translate3d(100vw, 0, 0); }
+  }
+
+  .atelier {
+    display: grid;
+    grid-template-columns: var(--atelier-sidebar-wide) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--atelier-gap);
+    max-inline-size: 1632px;
+    min-block-size: 100dvh;
+    padding: 16px;
+    margin-inline: auto;
+    transition-property: grid-template-columns;
+    transition-duration: var(--atelier-glide-ms);
+    transition-timing-function: var(--atelier-ease-arrive);
+  }
+  .atelier[data-folded="true"] {
+    grid-template-columns: var(--atelier-sidebar-narrow) minmax(0, 1fr);
+  }
+  .rail {
+    position: sticky;
+    inset-block-start: 16px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: calc(100dvh - 32px);
+    padding: 20px 13px 14px;
+    border: 1px solid #e5baa4;
+    border-block-start-color: #ffddbc;
+    border-radius: 23px;
+    color: var(--atelier-rail-ink);
+    background-color: #512b2bca;
+    background-image:
+      radial-gradient(ellipse at 0% 0%, #a7645559, transparent 58%),
+      linear-gradient(163deg, #6a3836e8 0%, #502a2bf4 38%, #3c2329f1 100%);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px #ffe4ca50, 0 10px 30px #65382e30;
+  }
+  .rail::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image:
+      repeating-radial-gradient(ellipse at 2% 110%, transparent 0 27px, #f5c4a010 28px 29px, transparent 31px 42px),
+      radial-gradient(ellipse at -20% 106%, #bf7c644d, transparent 56%);
+  }
+  .rail-head, .rail-foot { position: relative; min-inline-size: 0; }
+  .rail-head { display: grid; row-gap: 15px; padding-inline: 5px; }
+  .brand {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-inline-size: 0;
+    min-block-size: 42px;
+  }
+  .brand-mark {
+    flex: none;
+    display: grid;
+    inline-size: 41px;
+    block-size: 41px;
+    place-items: center;
+    border: 1px solid #ffcfad;
+    border-radius: 11px;
+    color: #673426;
+    background: linear-gradient(147deg, #ffe2bd, #e7ad82 80%);
+    box-shadow: 0 4px 10px #27161950, inset 0 1px #fff5d6;
+  }
+  .brand-mark svg { inline-size: 27px; block-size: 27px; }
+  .brand-name { min-inline-size: 0; }
+  .brand-name strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.18;
+    white-space: nowrap;
+  }
+  .brand-name small {
+    display: block;
+    margin-block-start: 4px;
+    color: #ffe1c6;
+    font-size: 9px;
+    letter-spacing: .035em;
+    white-space: nowrap;
+  }
+  .rail-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    border-block-start: 1px solid #ffdaba36;
+    padding-block-start: 10px;
+  }
+  .rail-meta span:not(.sr-only) { color: #efd2be; font-size: 11px; letter-spacing: .12em; }
+  .rail-fold {
+    display: grid;
+    flex: none;
+    inline-size: 32px;
+    block-size: 32px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #ffd8b535;
+    border-radius: 8px;
+    color: #fff5e4;
+    background: #f8c7a611;
+  }
+  .rail-fold:hover, .rail-close:hover { background: #f8c7a62d; }
+  .rail .rail-close { display: none; }
+  .rail-menu { position: relative; display: grid; row-gap: 5px; margin-block-start: 8px; }
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    inline-size: 100%;
+    min-block-size: 45px;
+    border: 0;
+    border-radius: 10px;
+    padding: 0 9px;
+    color: var(--atelier-rail-ink);
+    background: transparent;
+    text-align: start;
+    --dock-scale: 1;
+    --dock-shift: 0px;
+  }
+  .dock-plinth {
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  .nav-item[aria-current="page"] .dock-plinth {
+    border-color: #f5be9c4d;
+    border-block-start-color: #ffe9c982;
+    background: linear-gradient(116deg, #dea0824d, #f0ad7f24 84%);
+    box-shadow: inset 2px 0 #f8bd96, 0 3px 8px #2c151e26;
+  }
+  .nav-item:hover .dock-plinth { background-color: #ffe1c01a; }
+  .dock-symbol, .nav-copy, .nav-notice { position: relative; }
+  .dock-symbol {
+    display: grid;
+    flex: 0 0 27px;
+    block-size: 27px;
+    place-items: center;
+    color: #ffdcbb;
+  }
+  .nav-copy { font-size: 13px; white-space: nowrap; }
+  .nav-notice {
+    inline-size: 5px;
+    block-size: 5px;
+    margin-inline-start: auto;
+    margin-inline-end: 2px;
+    border-radius: 50%;
+    background: #fac097;
+  }
+  .dock-tip { display: none; }
+  .rail-foot { display: grid; row-gap: 12px; margin-block-start: auto; padding-block-start: 48px; }
+  .rail-reminder {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 10px;
+    color: #fce8d5;
+    border: 1px solid #ffd2ab36;
+    border-radius: 11px;
+    background: #351b2157;
+    text-align: start;
+    font-size: 11px;
+  }
+  .rail-reminder > span { display: inline-flex; align-items: center; gap: 7px; }
+  .rail-reminder .icon { color: #f8c2a1; }
+  .rail-reminder strong { color: #ffd2ab; }
+  .rail-user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-inline-size: 0;
+    border-block-start: 1px solid #ffd8bb36;
+    padding: 12px 3px 1px;
+  }
+  .rail-user strong, .rail-user small { display: block; white-space: nowrap; }
+  .rail-user strong { font-size: 13px; }
+  .rail-user small { color: #f0cbb7; font-size: 10px; }
+  .rail-user .portrait { inline-size: 34px; block-size: 34px; }
+  .atelier[data-folded="true"] .rail { padding-inline: 10px; }
+  .atelier[data-folded="true"] .rail-head, .atelier[data-folded="true"] .rail-user { padding-inline: 0; }
+  .atelier[data-folded="true"] :is(.brand, .rail-meta, .rail-user, .nav-item) { justify-content: center; }
+  .atelier[data-folded="true"] :is(.brand-name, .rail-meta > span, .nav-copy, .nav-notice, .rail-reminder, .rail-user > div) { display: none; }
+  .atelier[data-folded="true"] .rail-fold .icon { transform: scaleX(-1); }
+  .atelier[data-folded="true"] :is(.dock-symbol, .dock-plinth) {
+    transform: translateX(var(--dock-shift)) scale(var(--dock-scale));
+  }
+  .atelier[data-folded="true"] .dock-plinth { inset-inline: 4px; }
+  .atelier[data-folded="true"] .dock-tip {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: calc(100% + 12px);
+    inset-block-start: 50%;
+    border: 1px solid #eac6a6;
+    border-radius: 8px;
+    padding: 5px 9px;
+    color: var(--atelier-ink);
+    background: #fff4e4;
+    box-shadow: 0 5px 16px #643d2b29;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    transform: translate(-3px, -50%);
+    transition-property: opacity, transform;
+    transition-duration: 160ms;
+  }
+  .atelier[data-folded="true"] .nav-item:is(:hover, :focus-visible) .dock-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+  .drawer-scrim, .topbar .mobile-menu { display: none; }
+
+  .main-glass {
+    container: workspace / inline-size;
+    min-inline-size: 0;
+    min-block-size: calc(100dvh - 32px);
+    padding: 0 clamp(16px, 2.1vw, 31px) 32px;
+    padding-block-start: calc(var(--atelier-card-pad) - 2px);
+    border: 1px solid #f8dfc7;
+    border-block-start-color: #fff9e8;
+    border-radius: 25px;
+    background-color: #fbf0dfbb;
+    background-image:
+      radial-gradient(ellipse at 79% 0%, #fff8e5bd, transparent 60%),
+      linear-gradient(147deg, #fffaf0b8, #f9e8d877 58%, #f3dccc6b);
+    box-shadow: inset 0 1px 0 #fffaf1, 0 12px 38px #784c3530;
+  }
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 16px;
+    align-items: end;
+    padding-block: 2px 19px;
+  }
+  .date-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-block-end: 3px;
+    color: var(--atelier-ink-muted);
+    font-size: var(--atelier-caption-size);
+    font-weight: 630;
+    letter-spacing: .055em;
+  }
+  .date-line .icon { color: var(--atelier-bronze); }
+  .greeting {
+    font-family: var(--font-serif);
+    font-size: var(--atelier-title-size);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.065em;
+    text-wrap: balance;
+  }
+  .top-actions { display: flex; flex-wrap: wrap; justify-content: end; align-items: center; gap: 7px; }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-block-size: 38px;
+    padding: 7px 11px;
+    border: 1px solid #d9bda5;
+    border-radius: 9px;
+    color: var(--atelier-bronze);
+    background: linear-gradient(#fffaf0, #f9e8d7);
+    font-size: 12px;
+    font-weight: 650;
+    text-align: center;
+    line-height: 1.4;
+    transition-property: background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  .action:hover { border-color: #bb8e73; box-shadow: inset 0 0 0 1px #d7ad9366; }
+  .action:disabled { opacity: .44; box-shadow: none; }
+  .action-primary {
+    border-color: #753a2b;
+    border-block-start-color: #ad7356;
+    color: #fff8ea;
+    background-color: var(--atelier-cinnabar);
+    background-image: linear-gradient(160deg, #ae654844, #4f221d33);
+    box-shadow: inset 0 1px #f7bc9663, 0 3px 8px #67382930;
+  }
+  .action-primary:hover { border-color: #6f2f22; box-shadow: inset 0 0 0 1px #ffd5bd5e, 0 4px 9px #67382930; }
+  .action-key kbd {
+    border: 1px solid #d9bda5;
+    border-radius: 4px;
+    padding-inline: 4px;
+    color: #6b4a3d;
+    background: #f1ddc9;
+    font: 500 11px/1.5 var(--font-body);
+    white-space: nowrap;
+  }
+  .stage { min-inline-size: 0; }
+  .dashboard { display: grid; row-gap: var(--atelier-gap); min-inline-size: 0; }
+  .hero-grid, .analysis-grid, .metric-grid { display: grid; gap: var(--atelier-gap); min-inline-size: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .analysis-grid { grid-template-columns: minmax(0, 1.64fr) minmax(0, 1fr); }
+
+  .glass {
+    position: relative;
+    min-inline-size: 0;
+    padding: var(--panel-pad);
+    border-width: 1px;
+    border-style: solid;
+    border-top-color: #fffdf4;
+    border-right-color: var(--atelier-edge);
+    border-bottom-color: var(--atelier-edge);
+    border-left-color: var(--atelier-edge);
+    border-top-left-radius: var(--atelier-card-radius);
+    border-top-right-radius: var(--atelier-card-radius);
+    border-bottom-right-radius: var(--atelier-card-radius);
+    border-bottom-left-radius: var(--atelier-card-radius);
+    color: var(--atelier-ink);
+    background-color: var(--atelier-paper);
+    background-image: linear-gradient(147deg, #fffdf4a6, #f7e4d359);
+    box-shadow: inset 0 1px 0 #fffdf2, 0 6px 16px #804c3613;
+  }
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(120px circle at var(--mx, 50%) var(--my, 40%), #fffdeccd, #fff4cd55 55%, transparent);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-duration: 200ms;
+  }
+  .glass[data-luster]::after { opacity: 1; }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-head h2 { font: 700 24px/1.24 var(--font-serif); letter-spacing: -.055em; }
+  .section-head h3 { font: 700 21px/1.25 var(--font-serif); letter-spacing: -.04em; }
+  .section-head .label { letter-spacing: .025em; }
+
+  .hero-feature {
+    container: focus-card / inline-size;
+    isolation: isolate;
+    overflow: clip;
+    min-block-size: 298px;
+    border-color: #9a5d48;
+    border-block-start-color: #c79171;
+    border-start-start-radius: 29px;
+    color: #fff8e8;
+    background-color: var(--atelier-cinnabar);
+    background-image:
+      radial-gradient(ellipse at 97% -24%, #d7956eac, transparent 62%),
+      radial-gradient(ellipse at 53% 108%, #a25336c9, transparent 56%),
+      linear-gradient(127deg, #853e2b 0%, #6f3428 51%, #4b2625 100%);
+    box-shadow: inset 0 1px #ffd6ad38, 0 8px 18px #6836252c;
+  }
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      repeating-radial-gradient(ellipse at 92% -34%, #ffdb9f00 0 23px, #ffd59e22 24px 25px, #ffdb9f00 26px 38px),
+      linear-gradient(111deg, transparent 30%, #ffc28912 60%, #ffe9ac26 62%, transparent 64%);
+    mask-image: linear-gradient(97deg, transparent 22%, #000 66%);
+  }
+  .hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.11fr);
+    align-items: center;
+    min-block-size: 249px;
+    column-gap: 5px;
+  }
+  .hero-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffe4bc;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .1em;
+  }
+  .hero-kicker::before { content: ""; inline-size: 19px; block-size: 1px; background: #fbc493; }
+  .hero-feature h2 {
+    margin-block: 11px 8px;
+    font: 700 clamp(32px, 8.6cqi, 52px)/1.15 var(--font-serif);
+    letter-spacing: -.075em;
+    text-wrap: balance;
+  }
+  .hero-status { color: #ffe5ce; font-size: 12px; font-weight: 500; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-block-start: 19px; }
+  .hero-actions .action { min-block-size: 34px; border-color: #e6b994; }
+  .hero-actions .hero-link {
+    color: #fff4e4;
+    border-color: #f3c4a56e;
+    background: #4e241b43;
+  }
+  .hero-actions .hero-link:hover { background-color: #4c241ba1; }
+  .hero-visual { align-self: center; inline-size: 100%; min-inline-size: 0; margin-inline: auto; }
+  .orbit-map {
+    position: relative;
+    inline-size: min(100%, 277px);
+    aspect-ratio: 278 / 238;
+    margin-inline: auto;
+  }
+  .orbit-map > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    contain: layout paint;
+    pointer-events: none;
+  }
+  .orbit-metric {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 47%;
+    transform: translate(-50%, -48%);
+    text-align: center;
+  }
+  .orbit-metric .number { display: block; font-size: clamp(29px, 7.4cqi, 49px); color: #ffefd9; }
+  .orbit-metric .orbit-label {
+    display: block;
+    margin-block-start: 4px;
+    color: #ffe4c5;
+    font-size: 10px;
+    letter-spacing: .14em;
+  }
+  .orbit-member {
+    position: absolute;
+    inset: var(--avatar-y) auto auto var(--avatar-x);
+    display: grid;
+    inline-size: clamp(30px, 15.5%, 40px);
+    padding: 2px;
+    aspect-ratio: 1;
+    place-items: center;
+    border: 1px solid #efc29d;
+    border-radius: 50%;
+    color: #fff4e6;
+    background: #885142;
+    box-shadow: 0 3px 9px #391d215e, inset 0 1px #fff0cd66;
+    transform: translate(-50%, -50%);
+    transition-property: box-shadow, border-color;
+    transition-duration: 160ms;
+  }
+  .orbit-member:hover { border-color: #fff0d1; box-shadow: 0 0 0 3px #f7c58f58, 0 4px 10px #391d215e; }
+  .portrait { inline-size: 100%; block-size: auto; aspect-ratio: 1; flex: none; border-radius: 50%; overflow: clip; }
+  .orbit-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 13px;
+    color: #ffe0c1;
+    font-size: 10px;
+    font-weight: 550;
+  }
+  .orbit-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .orbit-legend i { inline-size: 12px; block-size: 2px; border-radius: 5px; background: #f6c597; }
+  .orbit-legend .inner i { background: #df9673; }
+  @container focus-card (max-width: 445px) {
+    .hero-layout { grid-template-columns: minmax(0, 1fr); gap: 9px; align-items: start; }
+    .hero-feature h2 { font-size: 37px; }
+    .hero-visual { max-inline-size: 244px; }
+    .orbit-metric .number { font-size: 40px; }
+  }
+
+  .calendar-card { display: flex; flex-direction: column; gap: 11px; }
+  .calendar-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+  .calendar-head h2 { font: 700 25px/1.18 var(--font-serif); letter-spacing: -.04em; }
+  .calendar-week { margin-block-start: 4px; color: var(--atelier-ink-muted); font-size: 11px; letter-spacing: .055em; }
+  .calendar-control { display: flex; gap: 4px; }
+  .icon-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 30px;
+    block-size: 30px;
+    border: 1px solid #e2c9b3;
+    border-radius: 8px;
+    padding: 0;
+    color: var(--atelier-bronze);
+    background: #fff5e7;
+  }
+  .icon-button:hover { background: #f4dfca; }
+  .segmented {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--pill-count, 3), minmax(0, 1fr));
+    inline-size: min(100%, var(--segment-width, 100%));
+    min-inline-size: 0;
+    border: 1px solid #e6cdb7;
+    border-radius: 10px;
+    padding: 3px;
+    background: #ead5c266;
+  }
+  .pill-slide {
+    position: absolute;
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    inline-size: calc((100% - 6px) / var(--pill-count, 3));
+    border: 1px solid #dcbea8;
+    border-block-start-color: #fffdef;
+    border-radius: 7px;
+    background: linear-gradient(#fffaf0, #fbebdc);
+    box-shadow: 0 2px 5px #64342421;
+    pointer-events: none;
+    transform: translateX(calc(100% * var(--pill-index, 0)));
+    transition-property: transform;
+    transition-duration: var(--atelier-glide-ms);
+    transition-timing-function: var(--atelier-ease-spring);
+  }
+  .segment {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 31px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--atelier-ink-muted);
+    background: transparent;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .segment[aria-pressed="true"] { color: var(--atelier-bronze); }
+  .segment:hover { color: var(--atelier-ink); }
+  .date-strip { --pill-count: 7; margin-block: 1px; }
+  .date-strip .segment { display: grid; justify-items: center; align-content: center; gap: 2px; min-block-size: 45px; }
+  .date-strip .pill-slide {
+    border-color: #854932;
+    border-block-start-color: #ca956e;
+    background: linear-gradient(145deg, #a45b42, #763127);
+  }
+  .date-strip .segment[aria-pressed="true"] { color: #fff7ea; }
+  .date-strip .weekday { font-size: 10px; font-weight: 650; }
+  .date-strip .day-number { font: 400 18px/1 var(--font-number); }
+  .agenda-list { display: grid; gap: 6px; align-content: start; min-block-size: 109px; }
+  .agenda-item {
+    display: grid;
+    grid-template-columns: 43px minmax(0, 1fr) 15px;
+    gap: 7px;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 49px;
+    border: 1px solid #ebd7c4;
+    border-inline-start: 2px solid var(--agenda-tone, #ad654b);
+    border-radius: 8px;
+    padding: 5px 7px;
+    color: var(--atelier-ink);
+    background: #fffbf260;
+    text-align: start;
+  }
+  .agenda-item:hover { background: #f6e2d0; border-color: #d7b9a0; }
+  .agenda-item time { color: var(--atelier-bronze); font-size: 11px; font-weight: 700; }
+  .agenda-item strong { display: block; font-size: 11px; font-weight: 720; }
+  .agenda-item small { display: block; color: var(--atelier-ink-muted); font-size: 10px; }
+  .agenda-item .icon { color: #854836; inline-size: 14px; }
+  .agenda-empty { padding: 9px 2px; color: var(--atelier-ink-muted); font-size: 12px; }
+  .calendar-foot { margin-block-start: auto; color: var(--atelier-ink-muted); font-size: 11px; letter-spacing: .025em; }
+
+  .metric {
+    display: grid;
+    grid-template-rows: auto minmax(26px, auto) auto;
+    row-gap: 6px;
+    min-block-size: 117px;
+    padding: 15px var(--panel-pad);
+  }
+  .metric-title { display: flex; gap: 6px; align-items: center; color: var(--atelier-ink-muted); font-size: var(--atelier-caption-size); font-weight: 680; }
+  .metric-title .icon { color: var(--atelier-bronze); }
+  .metric .number { font-size: clamp(23px, 3.2cqi, 38px); overflow-wrap: anywhere; }
+  .metric-foot { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+  .metric-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+    padding: 2px 6px;
+    border-radius: 15px;
+    color: var(--atelier-jade);
+    background-color: var(--atelier-jade-wash);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+  .metric-delta .icon { inline-size: 10px; block-size: 10px; }
+  .metric-delta[data-down="true"] { color: #782f25; background-color: #f4dfd5; }
+  .metric.spark-clay {
+    color: #fff6e6;
+    background-color: var(--atelier-cinnabar);
+    background-image: radial-gradient(ellipse at 96% 3%, #bc7957a8, #b46b4730 52%, transparent 76%), linear-gradient(139deg, #934932, #6b2c25);
+    border-color: #9d6147;
+    border-block-start-color: #d7a584;
+    box-shadow: inset 0 1px 0 #f3ba876a, 0 6px 16px #804c362d;
+  }
+  .spark-clay :is(.metric-title, .metric-title .icon) { color: #ffe9cc; }
+  .sparkline { flex: 0 1 66px; min-inline-size: 23px; max-inline-size: 33%; block-size: 24px; color: #ae6a4d; }
+  .spark-clay .sparkline { color: #ffd5a2; }
+  .spark-area { fill: currentColor; opacity: .14; }
+  .spark-stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .spark-tip { fill: currentColor; }
+
+  [data-value] { position: relative; }
+  .reel-static { display: inline; }
+  .reel-hole { display: inline; visibility: hidden; }
+  .reel-display { position: absolute; inset: 0; pointer-events: none; }
+  .reel-slot { position: absolute; overflow: hidden; pointer-events: none; text-align: left; }
+  .reel-wheel { display: block; }
+  .reel-wheel > span { display: block; letter-spacing: 0; }
+  .reel-wheel > span::before { content: attr(data-digit); }
+
+  .chart-card, .mix-card { min-block-size: 322px; }
+  .chart-card .section-head { align-items: start; margin-block-end: 13px; }
+  .chart-card .segmented { --segment-width: 205px; }
+  .chart-card .segment { min-block-size: 28px; }
+  .chart-subhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 12px; }
+  .chart-total { display: grid; row-gap: 3px; }
+  .chart-total .number { font-size: clamp(25px, 3.5cqi, 35px); }
+  .chart-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; }
+  .chart-key span { display: inline-flex; gap: 5px; align-items: center; color: var(--atelier-ink-muted); font-size: 11px; }
+  .chart-key i, .legend-swatch { inline-size: 8px; block-size: 8px; border-radius: 3px; background: var(--tone, var(--space)); }
+  .chart-meter {
+    display: grid;
+    grid-template-columns: 33px minmax(0, 1fr);
+    align-items: stretch;
+    margin-block-start: 11px;
+  }
+  .chart-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 0 20px;
+    color: var(--atelier-ink-muted);
+    font-size: 10px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-columns {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--ticks, 6), minmax(0, 1fr));
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .chart-columns::before {
+    content: "";
+    position: absolute;
+    inset: 5px 0 22px;
+    pointer-events: none;
+    background: repeating-linear-gradient(to top, #b9957d50 0 1px, transparent 1px 25%);
+  }
+  .bar-group {
+    display: grid;
+    grid-template-rows: 112px 20px;
+    align-items: end;
+    gap: 5px;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    color: var(--atelier-ink-muted);
+    background: transparent;
+    text-align: center;
+  }
+  .bar-group:hover { background: #b96f4820; color: var(--atelier-ink); }
+  .bar-group > span:last-child { font-size: clamp(8px, 1.55cqi, 11px); white-space: nowrap; line-height: 1.35; }
+  .bar-pair { display: flex; align-items: end; justify-content: center; gap: clamp(1px, .45cqi, 5px); block-size: 100%; }
+  .bar {
+    display: block;
+    flex: 0 0 min(18px, 34%);
+    block-size: var(--bar-height);
+    border: 1px solid #a66037;
+    border-block-start-color: #e9b795;
+    border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(163deg, #ca825d, #a24f3c 80%);
+    transform-origin: bottom;
+  }
+  .bar.cost { border-color: #66826a; border-block-start-color: #b2c5a7; background: linear-gradient(162deg, #a8b598, #6e876f); }
+  .chart-foot { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 7px; }
+  .chart-foot .action { min-block-size: 29px; padding: 4px 8px; font-size: 11px; }
+
+  .mix-card .section-head { margin-block-end: 15px; }
+  .mix-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; }
+  .donut {
+    isolation: isolate;
+    position: relative;
+    aspect-ratio: 1;
+    inline-size: min(100%, 166px);
+    margin-inline: auto;
+    border-radius: 50%;
+    background: var(--donut-fill, #ead6c4);
+    box-shadow: inset 0 0 0 1px #9f59412e, 0 4px 12px #8a50331c;
+    text-align: center;
+  }
+  .donut-core {
+    position: absolute;
+    inset: 17%;
+    display: grid;
+    place-content: center;
+    border: 1px solid #fef9ec;
+    border-radius: 50%;
+    background: linear-gradient(148deg, #fff8ea, #f8e8d9);
+    box-shadow: 0 0 0 1px #9f594132, inset 0 2px 5px #87553a12;
+  }
+  .donut-core .number { font-size: clamp(20px, 3.3cqi, 36px); }
+  .donut-name { margin-block-start: 2px; color: var(--atelier-ink-muted); font-size: 10px; }
+  .mix-legend { display: grid; gap: 4px; min-inline-size: 0; }
+  .legend-row {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    inline-size: 100%;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 4px;
+    color: var(--atelier-ink);
+    background: transparent;
+    font-size: 11px;
+    line-height: 1.28;
+    text-align: start;
+  }
+  .legend-row strong { font-weight: 680; font-variant-numeric: tabular-nums; }
+  .legend-row:is([aria-pressed="true"], [data-preview]) { border-color: #e3c9b4; background: #f9e6d7; }
+  .legend-row:hover { border-color: #d7b299; }
+  .mix-note {
+    margin-block-start: 17px;
+    border-block-start: 1px solid #e9d2bd;
+    padding-block-start: 11px;
+    color: var(--atelier-ink-muted);
+    font-size: 11px;
+  }
+
+  .secondary {
+    display: grid;
+    gap: var(--atelier-gap);
+    min-inline-size: 0;
+  }
+  .route-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 10px 15px;
+    margin-block: 1px 2px;
+    border-block-start: 1px solid #e9d3c0;
+    padding-block-start: 15px;
+  }
+  .route-heading h2 {
+    font: 700 clamp(23px, 4.4cqi, 37px)/1.16 var(--font-serif);
+    letter-spacing: -.057em;
+  }
+  .route-heading p { margin-block-start: 5px; color: var(--atelier-ink-muted); font-size: 12px; }
+  .route-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 9px 12px;
+  }
+  .route-toolbar .segmented { --segment-width: 430px; }
+  .route-toolbar .segment { min-block-size: 36px; }
+  .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atelier-gap); }
+  .lane {
+    min-inline-size: 0;
+    min-block-size: 270px;
+    border: 1px solid #e5cdb7;
+    border-radius: 15px;
+    padding: 11px;
+    background: #f0dcca77;
+  }
+  .lane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-block-end: 10px;
+    padding: 3px 2px;
+    color: var(--atelier-ink);
+  }
+  .lane-head h3 { display: inline-flex; align-items: center; gap: 6px; font: 700 19px/1.28 var(--font-serif); }
+  .lane-head h3::before { content: ""; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--lane-tone); }
+  .lane-count { padding: 1px 6px; border-radius: 7px; color: var(--atelier-bronze); background: #fff7e9; font-size: 11px; font-weight: 650; white-space: nowrap; }
+  .lane-list { display: grid; gap: 9px; }
+  .project-card {
+    display: grid;
+    gap: 8px;
+    min-inline-size: 0;
+    padding: 11px;
+    border-radius: 10px;
+  }
+  .project-meta, .project-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+  .project-meta span, .project-meta time { color: var(--atelier-ink-muted); font-size: 10px; }
+  .project-card h4 { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  .project-detail {
+    display: block;
+    padding: 0;
+    border: 0;
+    color: var(--atelier-ink);
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .project-detail:hover { color: var(--atelier-bronze); text-decoration: underline; text-underline-offset: 3px; }
+  .project-owner { display: inline-flex; align-items: center; gap: 6px; color: var(--atelier-ink-muted); font-size: 11px; }
+  .project-owner .portrait { inline-size: 21px; }
+  .project-actions > div { display: flex; gap: 4px; }
+  .project-actions .icon-button { inline-size: 27px; block-size: 27px; }
+  .empty { color: var(--atelier-ink-muted); padding: 8px 3px; font-size: 12px; }
+
+  .finance-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atelier-gap); }
+  .finance-tile .number { display: block; margin-block-start: 7px; font-size: clamp(22px, 4.5cqi, 35px); }
+  .table-card { padding: 7px var(--panel-pad) var(--panel-pad); }
+  .ledger { inline-size: 100%; border-collapse: collapse; text-align: start; }
+  .ledger th, .ledger td { padding: 9px 7px; border-block-end: 1px solid #ead5bd; vertical-align: middle; }
+  .ledger thead th { color: var(--atelier-ink-muted); font-size: 11px; font-weight: 650; text-align: start; }
+  .ledger tbody th { text-align: start; }
+  .ledger tbody tr:last-child :is(td, th) { border-block-end: 0; }
+  .ledger td { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ledger .project-detail { font-size: 12px; }
+  .ledger .milestone { display: block; margin-block-start: 2px; color: var(--atelier-ink-muted); font-size: 10px; }
+  .ledger .numeric-cell { white-space: nowrap; }
+  .status-paid, .status-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 12px;
+    padding: 3px 7px;
+    color: var(--atelier-jade);
+    background-color: var(--atelier-jade-wash);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .status-open { color: #713627; background-color: #f1ded2; }
+  .status-change { display: inline-grid; gap: 4px; justify-items: start; }
+  .status-change .action { min-block-size: 29px; padding: 4px 7px; font-size: 11px; }
+
+  .member-grid, .asset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--atelier-gap); }
+  .member-card { display: grid; gap: 13px; align-content: start; }
+  .member-intro { display: flex; align-items: center; gap: 10px; }
+  .member-intro > span { flex: none; inline-size: 58px; }
+  .member-intro h3 { font: 700 23px/1.17 var(--font-serif); }
+  .member-intro p { color: var(--atelier-ink-muted); font-size: 11px; }
+  .member-load-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; font-size: 11px; }
+  .member-load-caption strong { color: var(--atelier-jade); font-variant-numeric: tabular-nums; }
+  .load-track { display: block; block-size: 6px; overflow: clip; border-radius: 6px; background: #e9d3be; }
+  .load-fill {
+    display: block;
+    inline-size: calc(var(--load) * 1%);
+    block-size: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #819879, #476754);
+    transform-origin: left;
+  }
+  .member-card .action { justify-self: start; min-block-size: 32px; }
+  .invite-list { display: grid; gap: 5px; }
+  .invite-list li { overflow-wrap: anywhere; }
+  .search-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    min-block-size: 38px;
+    padding: 5px 9px;
+    border: 1px solid #debea4;
+    border-radius: 8px;
+    color: var(--atelier-bronze);
+    background: #fffbf1;
+  }
+  .search-field:focus-within { outline: 2px solid #ad6147; outline-offset: 2px; }
+  .search-field input { inline-size: 100%; min-inline-size: 0; border: 0; padding: 0; color: var(--atelier-ink); background: transparent; outline: none; }
+  .asset-search { inline-size: min(100%, 290px); }
+  .asset-search label { flex: none; font-size: 11px; color: var(--atelier-ink-muted); }
+  .asset-card { display: grid; gap: 10px; }
+  .asset-card h3 { font: 700 19px/1.3 var(--font-serif); }
+  .asset-card p { color: var(--atelier-ink-muted); font-size: 11px; }
+  .asset-card .action { justify-self: start; min-block-size: 32px; }
+  .asset-palette {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: clip;
+    min-block-size: 70px;
+    border: 1px solid #dcbda4;
+    border-radius: 10px;
+  }
+  .asset-palette > span { background-color: var(--swatch); }
+  .asset-palette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(147deg, transparent 0 8px, #fff9e73f 9px, transparent 10px 12px);
+    pointer-events: none;
+  }
+  .preference { display: grid; gap: 9px; }
+  .preference .segmented { --segment-width: 260px; }
+  .preference .action { justify-self: start; }
+  .preference p { color: var(--atelier-ink-muted); font-size: 12px; }
+  .switch {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    inline-size: fit-content;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    color: var(--atelier-ink);
+    background: transparent;
+    text-align: start;
+  }
+  .switch .track {
+    position: relative;
+    inline-size: 34px;
+    block-size: 19px;
+    border: 1px solid #ae8e7d;
+    border-radius: 13px;
+    background: #e1c9b7;
+  }
+  .switch[aria-checked="true"] .track { border-color: #456653; background: #627d61; }
+  .switch .track::after {
+    content: "";
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    inline-size: 13px;
+    border-radius: 50%;
+    background: #fff8e7;
+    pointer-events: none;
+    transition-property: transform;
+    transition-duration: var(--atelier-glide-ms);
+    transition-timing-function: var(--atelier-ease-spring);
+  }
+  .switch[aria-checked="true"] .track::after { transform: translateX(15px); }
+
+  .atelier-dialog {
+    pointer-events: auto;
+    inline-size: min(515px, calc(100% - 30px));
+    max-block-size: calc(100dvh - 35px);
+    margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    border: 1px solid var(--atelier-edge);
+    border-block-start-color: #fffcf1;
+    border-radius: var(--atelier-card-radius);
+    color: var(--atelier-ink);
+    background-color: var(--atelier-paper);
+    background-image: linear-gradient(141deg, #fffdf5, #f8e8d8);
+    box-shadow: inset 0 1px #fffefa, 0 18px 70px #3b211b66;
+  }
+  .atelier-dialog::backdrop { background: #3f24283f; }
+  .dialog-inner { display: grid; gap: 13px; padding: 17px 19px 20px; }
+  .dialog-head { display: flex; min-inline-size: 0; justify-content: space-between; align-items: start; gap: 11px; }
+  .dialog-head h2 { font: 700 25px/1.27 var(--font-serif); overflow-wrap: anywhere; }
+  .dialog-content { display: grid; min-inline-size: 0; gap: 10px; }
+  .dialog-content p, .detail-pairs dd { overflow-wrap: anywhere; }
+  .dialog-toolbar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: end; }
+  .command-results { display: grid; gap: 4px; }
+  .command-result {
+    display: grid;
+    grid-template-columns: 19px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    inline-size: 100%;
+    min-block-size: 35px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 5px 8px;
+    color: var(--atelier-ink);
+    background: #f4e1d26e;
+    text-align: start;
+  }
+  .command-result :is(.icon, small) { color: var(--atelier-bronze); }
+  .command-result:hover, .command-result:focus-visible { border-color: #ccad93; background: #f4deca; }
+  .atelier-form { display: grid; gap: 11px; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .atelier-form label { display: grid; gap: 4px; min-inline-size: 0; color: var(--atelier-ink-muted); font-size: 12px; font-weight: 650; }
+  .atelier-form :is(input, select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 37px;
+    border: 1px solid #d8b99e;
+    border-radius: 7px;
+    padding: 5px 7px;
+    color: var(--atelier-ink);
+    background: #fffaf0;
+    font-size: 13px;
+  }
+  .form-message { color: var(--atelier-bronze); font-size: 12px; }
+  .detail-pairs { display: grid; gap: 8px; }
+  .detail-pairs > div { display: grid; grid-template-columns: minmax(0, 92px) minmax(0, 1fr); align-items: baseline; gap: 8px; border-block-end: 1px solid #ebd4bf; padding-block-end: 6px; }
+  .detail-pairs dt { color: var(--atelier-ink-muted); font-size: 11px; }
+  .detail-rows { display: grid; gap: 6px; }
+  .detail-rows li { border: 1px solid #ead3bd; border-radius: 8px; padding: 6px 8px; background: #fff9ed78; }
+  .detail-rows li strong, .detail-rows li small { display: block; }
+  .detail-rows li small { color: var(--atelier-ink-muted); }
+  .palette-codes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; color: var(--atelier-ink-muted); font-size: 10px; text-align: center; }
+
+  .arrival.animated {
+    --stagger: calc(var(--order, 0) * var(--atelier-stagger));
+    animation-name: stair-arrive;
+    animation-duration: var(--atelier-arrive-ms);
+    animation-delay: var(--stagger);
+    animation-timing-function: var(--atelier-ease-arrive);
+    animation-fill-mode: backwards;
+  }
+  @keyframes stair-arrive {
+    from { opacity: 0.08; transform: translateY(12px) scale(.99); }
+    to { opacity: 1; transform: none; }
+  }
+  .sparkline.drawing .spark-stroke { animation: draw-line 620ms var(--atelier-ease-arrive) backwards; animation-delay: var(--stagger, 60ms); }
+  .sparkline.drawing .spark-tip {
+    animation: show-tip 130ms ease-out backwards;
+    animation-delay: calc(var(--stagger, 60ms) + 620ms);
+  }
+  @keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes show-tip { from { opacity: 0; } to { opacity: 1; } }
+  .chart-columns.growing .bar { animation: bar-grow 510ms var(--atelier-ease-spring) backwards; animation-delay: calc(var(--column-order, 0) * 28ms); }
+  .chart-columns.growing .bar.cost { animation-delay: calc(var(--column-order, 0) * 28ms + 26ms); }
+  @keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .load-fill.growing { animation: load-grow 540ms var(--atelier-ease-spring) backwards; animation-delay: calc(var(--order, 0) * var(--atelier-stagger) + 100ms); }
+  @keyframes load-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .orbit-map.assembling .orbit-member { animation: vertex-arrive 455ms var(--atelier-ease-spring) backwards; animation-delay: calc(58ms * var(--avatar-order) + 100ms); }
+  @keyframes vertex-arrive {
+    from { opacity: 0; transform: translate(-50%, -34%) scale(.72); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  @container workspace (max-width: 950px) {
+    .hero-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .metric { padding-inline: 12px; }
+  }
+  @container workspace (max-width: 800px) {
+    .hero-grid, .analysis-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-feature { min-block-size: 258px; }
+    .hero-layout { min-block-size: 218px; }
+    .mix-content { grid-template-columns: minmax(0, 175px) minmax(0, 255px); justify-content: center; }
+    .mix-card { min-block-size: 0; }
+  }
+  @container workspace (max-width: 645px) {
+    .metric-grid, .member-grid, .asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .member-grid, .asset-grid { gap: 10px; }
+    .metric .number { font-size: clamp(24px, 5cqi, 36px); }
+    .topbar { align-items: start; }
+    .top-actions :is(.action-replay, .action-key) .action-text { display: none; }
+    .top-actions .action-replay { inline-size: 35px; padding-inline: 0; }
+    .greeting { font-size: 32px; }
+    .table-card { padding-block-start: 3px; }
+    .ledger, .ledger tbody { display: block; }
+    .ledger thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .ledger tbody tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px 8px;
+      border-block-end: 1px solid #ead5bd;
+      padding-block: 10px;
+    }
+    .ledger tbody tr:last-child { border-block-end: 0; }
+    .ledger tbody th { grid-column: 1 / -1; }
+    .ledger tbody :is(td, th) { padding: 0; border-block-end: 0; }
+    .ledger td::before { content: attr(data-label); display: block; margin-block-end: 2px; color: var(--atelier-ink-muted); font-size: 10px; }
+    .ledger .status-cell { grid-column: span 2; }
+  }
+  @container workspace (max-width: 475px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .lane { min-block-size: 112px; }
+    .metric-grid { gap: 9px; }
+    .metric { min-block-size: 105px; }
+    .member-card, .asset-card { padding: 11px; }
+    .member-intro { gap: 6px; }
+    .member-intro > span { inline-size: 41px; }
+    .member-intro h3 { font-size: 18px; }
+    .asset-card h3 { font-size: 16px; }
+    .finance-summary { gap: 6px; }
+    .finance-tile { padding: 9px 7px; }
+    .finance-tile .label { font-size: 10px; }
+    .finance-tile .number { font-size: clamp(16px, 5.5cqi, 25px); }
+    .mix-content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1050px) {
+    :root { --atelier-sidebar-wide: 169px; }
+    .atelier { padding: 11px; gap: 11px; }
+    .rail { inset-block-start: 11px; min-block-size: calc(100dvh - 22px); padding-inline: 9px; }
+    .brand-name strong { font-size: 19px; }
+    .brand-name small { font-size: 8px; }
+  }
+  @media (max-width: 699px) {
+    :root { --atelier-gap: 12px; --panel-pad: 15px; }
+    html[data-density="compact"] { --panel-pad: 12px; }
+    .atelier, .atelier[data-folded="true"] { display: block; padding: 7px; }
+    .main-glass { border-radius: 17px; padding: 11px 11px 20px; min-block-size: calc(100dvh - 14px); }
+    .rail, .atelier[data-folded="true"] .rail {
+      position: fixed;
+      inset: 7px auto 7px 7px;
+      inline-size: min(260px, calc(100vw - 36px));
+      min-block-size: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 16px 13px 12px;
+      transform: translateX(calc(-100% - 10px));
+      visibility: hidden;
+      transition-property: transform;
+      transition-duration: var(--atelier-glide-ms);
+      transition-timing-function: var(--atelier-ease-arrive);
+    }
+    .atelier.drawer-open .rail { transform: none; visibility: visible; }
+    .atelier[data-folded="true"] :is(.brand, .rail-meta, .rail-user, .nav-item) { justify-content: start; }
+    .atelier[data-folded="true"] .rail-meta { justify-content: space-between; }
+    .atelier[data-folded="true"] :is(.brand-name, .rail-meta > span, .nav-copy, .nav-notice, .rail-user > div) { display: block; }
+    .atelier[data-folded="true"] .rail-reminder:not([hidden]) { display: flex; }
+    .atelier[data-folded="true"] .dock-plinth { inset-inline: 0; }
+    .atelier[data-folded="true"] :is(.dock-tip, .rail-fold), .rail-fold { display: none; }
+    .rail .rail-close { display: grid; }
+    .drawer-scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      background: #43242b5e;
+    }
+    .topbar .mobile-menu { display: grid; inline-size: 31px; block-size: 31px; margin-inline-end: 2px; }
+    .topbar { grid-template-columns: minmax(0, 1fr); padding-block: 0 12px; gap: 9px; }
+    .date-line { margin-block-end: 4px; }
+    .date-line > .icon { display: none; }
+    .greeting { font-size: 31px; }
+    .top-actions { justify-content: start; }
+    .top-actions .action { min-block-size: 33px; }
+    .hero-feature { border-start-start-radius: 22px; }
+    .chart-meter { grid-template-columns: 26px minmax(0, 1fr); }
+    .chart-card .segmented { --segment-width: 100%; }
+    .calendar-control .icon-button { inline-size: 32px; block-size: 32px; }
+    .calendar-card, .chart-card { min-block-size: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .atelier-aperture, .glass::after { opacity: 0 !important; }
+  }
+  html[data-reduced-motion="true"] *, html[data-reduced-motion="true"] *::before, html[data-reduced-motion="true"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-reduced-motion="true"] .atelier-aperture, html[data-reduced-motion="true"] .glass::after { opacity: 0 !important; }
+  html[data-low-gpu="true"] .rail { backdrop-filter: none; }
+</style>
+</head>
+<body>
+  <div class="atelier-ambient" aria-hidden="true"></div>
+  <div class="atelier" id="atelier" data-eu-id="eu_L0_atelier" data-folded="false">
+    <div class="drawer-scrim" id="drawer-scrim" data-action="drawer-close" hidden></div>
+    <aside class="rail" id="studio-rail" data-eu-id="eu_L1_at_nav" data-state="expanded">
+      <div class="rail-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 25c5-2 9-8 13-15l7 10 6 5M8 25h20M11 29h14M15 18l3 2 3-2M5 10h6m-3-3 0 6M26 10h4"/>
+              <path d="M4 25c6 0 11-1 16-5"/>
+            </svg>
+          </span>
+          <div class="brand-name"><strong>霁云事务</strong><small>Atelier Jiyun · Studio OS</small></div>
+        </div>
+        <div class="rail-meta">
+          <span>事务所工作区</span>
+          <button class="rail-fold" id="rail-fold" type="button" data-eu-id="eu_L2_at_fold" data-action="fold" aria-label="折叠侧栏" aria-expanded="true" title="折叠侧栏"><span class="sr-only">折叠侧栏</span></button>
+          <button class="rail-close icon-button" type="button" data-action="drawer-close" aria-label="关闭侧栏"></button>
+        </div>
+      </div>
+      <nav class="rail-menu" aria-label="工作台导航"></nav>
+      <div class="rail-foot">
+        <button class="rail-reminder" type="button" id="rail-reminder" data-action="show-agenda" hidden></button>
+        <div class="rail-user" id="rail-user"><div><strong>沈砚</strong><small>事务所主理人</small></div></div>
+      </div>
+    </aside>
+    <div class="main-glass">
+      <header class="topbar" data-eu-id="eu_L1_at_intro">
+        <div>
+          <div class="date-line">
+            <button class="mobile-menu icon-button" id="mobile-menu" type="button" data-action="drawer-open" aria-expanded="false" aria-controls="studio-rail" aria-label="打开导航"></button>
+            <span id="header-sun" aria-hidden="true"></span>
+            <time id="today"></time>
+          </div>
+          <h1 class="greeting" id="greeting">霁云事务</h1>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="action action-replay" data-eu-id="eu_L2_at_replay" data-action="replay" aria-label="重播动效" title="重播动效"><span class="action-text">重播动效</span></button>
+          <button type="button" class="action action-key" id="command-trigger" data-eu-id="eu_L2_at_command" data-action="command" aria-label="打开命令盘" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" aria-expanded="false" title="打开命令盘"><span class="action-text">命令盘</span><kbd aria-hidden="true">⌘ K</kbd></button>
+          <button type="button" class="action action-primary" data-eu-id="eu_L2_at_new" data-action="new" aria-haspopup="dialog"><span>新建委任</span></button>
+        </div>
+      </header>
+      <main class="stage" id="main-stage" data-eu-id="eu_L1_at_stage" data-state="overview">
+        <div class="dashboard" id="overview-view" aria-label="经营总览">
+          <div class="hero-grid" data-eu-id="eu_L2_at_hero">
+            <section class="glass arrival hero-feature" data-eu-id="eu_L3_at_focus" aria-labelledby="sprint-title">
+              <div class="hero-grain" aria-hidden="true"></div>
+              <div class="hero-layout">
+                <div class="hero-text">
+                  <p class="hero-kicker" id="sprint-quarter"></p>
+                  <h2 id="sprint-title" tabindex="-1">交付冲刺</h2>
+                  <p class="hero-status" id="sprint-status"></p>
+                  <div class="hero-actions">
+                    <button class="action" type="button" data-route="studio"><span>打开看板</span></button>
+                    <button class="action hero-link" type="button" data-action="sprint-detail" aria-haspopup="dialog"><span>查看进度</span></button>
+                  </div>
+                </div>
+                <div class="hero-visual">
+                  <div class="orbit-map">
+                    <svg viewBox="0 0 278 238" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="orbit-gold" x1="0" y1="1" x2="1" y2="0">
+                          <stop offset="0%" stop-color="#e3926c"/><stop offset="100%" stop-color="#fff0c7"/>
+                        </linearGradient>
+                        <radialGradient id="orb-aura">
+                          <stop offset="0%" stop-color="#fff3c8" stop-opacity=".86"/><stop offset="100%" stop-color="#ffe0ab" stop-opacity="0"/>
+                        </radialGradient>
+                      </defs>
+                      <circle cx="139" cy="119" r="108" fill="none" stroke="#ffdbb5" stroke-opacity=".27" stroke-dasharray="1 4"/>
+                      <circle cx="139" cy="119" r="94" fill="#542820" fill-opacity=".51" stroke="#efc89b" stroke-opacity=".24"/>
+                      <circle cx="139" cy="119" r="83" fill="none" stroke="#ffcaa5" stroke-opacity=".23" stroke-width="5"/>
+                      <circle cx="139" cy="119" r="73" fill="none" stroke="#ffcaa5" stroke-opacity=".19" stroke-width="2"/>
+                      <circle cx="139" cy="119" r="64" fill="none" stroke="#ffcba0" stroke-opacity=".22" stroke-dasharray="1 5"/>
+                      <path d="M139 14v13m0 184v13M34 119h13m184 0h13" stroke="#ffdea7" stroke-opacity=".45"/>
+                      <g transform="rotate(-90 139 119)" fill="none" stroke-linecap="round">
+                        <circle id="orbit-outer" cx="139" cy="119" r="83" pathLength="100" stroke="url(#orbit-gold)" stroke-width="5" stroke-dasharray="0 100"/>
+                        <circle id="orbit-inner" cx="139" cy="119" r="73" pathLength="100" stroke="#df9673" stroke-width="2" stroke-dasharray="0 100"/>
+                      </g>
+                      <circle id="orbit-aura" cx="139" cy="36" r="13" fill="url(#orb-aura)"/>
+                      <circle id="orbit-light" cx="139" cy="36" r="4" fill="#fff3cb"/>
+                    </svg>
+                    <div class="orbit-metric" id="orbit-metric" role="progressbar" aria-label="季度交付工序完成率" aria-valuemin="0" aria-valuemax="100">
+                      <span class="number" id="orbit-number"></span><span class="orbit-label" aria-hidden="true">工序完成率</span>
+                    </div>
+                    <div id="orbit-members"></div>
+                  </div>
+                  <div class="orbit-legend" aria-hidden="true"><span><i></i>加权工序</span><span class="inner"><i></i>终审占比</span></div>
+                </div>
+              </div>
+            </section>
+            <section class="glass calendar-card" data-eu-id="eu_L3_at_calendar" aria-labelledby="agenda-title">
+              <div class="calendar-head arrival">
+                <div><h2 id="agenda-title">审稿日历</h2><p class="calendar-week" id="calendar-week"></p></div>
+                <div class="calendar-control">
+                  <button type="button" class="icon-button" data-action="week-back" aria-label="上一周"></button>
+                  <button type="button" class="icon-button" data-action="week-forward" aria-label="下一周"></button>
+                </div>
+              </div>
+              <div class="segmented date-strip" id="date-strip" role="group" aria-label="按日期查看审稿">
+                <span class="pill-slide" aria-hidden="true"></span>
+              </div>
+              <ul class="agenda-list arrival" id="agenda-list" data-state="unselected" data-eu-id="eu_L4_at_agenda" aria-live="polite"></ul>
+              <p class="calendar-foot" id="calendar-foot"></p>
+            </section>
+          </div>
+          <section class="metric-grid" id="metrics" aria-label="季度经营指标" data-eu-id="eu_L2_at_metrics"></section>
+          <div class="analysis-grid" data-eu-id="eu_L2_at_analysis">
+            <section class="glass chart-card" data-eu-id="eu_L3_at_revenue" aria-labelledby="revenue-title">
+              <div class="section-head"><h2 id="revenue-title">营收与成本</h2><div id="period-filter"></div></div>
+              <div class="arrival" id="revenue-plot" data-state="half" data-eu-id="eu_L4_at_plot"></div>
+              <div class="chart-foot"><span class="label">结算币种 USD</span><button type="button" class="action" data-action="csv-chart"><span>导出财务 CSV</span></button></div>
+            </section>
+            <section class="glass arrival mix-card" data-eu-id="eu_L3_at_mix" aria-labelledby="mix-title">
+              <div class="section-head"><h2 id="mix-title">业务线占比</h2><span id="mix-quarter" class="label"></span></div>
+              <div class="mix-content">
+                <div class="donut" id="mix-donut"><div class="donut-core"><span class="number" id="mix-number"></span><span class="donut-name" id="mix-name"></span></div></div>
+                <div class="mix-legend" id="mix-legend" role="group" aria-label="业务线营收占比"></div>
+              </div>
+              <p class="mix-note" id="mix-note"></p>
+            </section>
+          </div>
+        </div>
+        <div class="secondary" id="secondary-view" hidden></div>
+      </main>
+    </div>
+    <div class="overlay-shell" data-eu-id="eu_L1_at_overlay">
+      <div class="atelier-aperture" id="aperture" aria-hidden="true" hidden></div>
+      <div data-eu-id="eu_L2_at_dialogs">
+        <dialog class="atelier-dialog" id="atelier-dialog" data-eu-id="eu_L3_at_dialog" aria-labelledby="dialog-title" data-state="closed">
+          <div class="dialog-inner">
+            <div class="dialog-head">
+              <h2 id="dialog-title"></h2>
+              <button class="icon-button" id="dialog-close" type="button" data-action="dialog-close" aria-label="关闭对话框"></button>
+            </div>
+            <div class="dialog-content" id="dialog-content"></div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </div>
+  <span class="sr-only" id="announcer" role="status"></span>
+  <script>
+  (() => {
+    "use strict";
+
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+    const root = document.documentElement;
+    const shell = $("#atelier");
+    const rail = $("#studio-rail");
+    const nav = $(".rail-menu");
+    const stage = $("#main-stage");
+    const overview = $("#overview-view");
+    const secondary = $("#secondary-view");
+    const dialog = $("#atelier-dialog");
+    const reducedMedia = matchMedia("(prefers-reduced-motion: reduce)");
+    const smallMedia = matchMedia("(max-width: 699px)");
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+    const timezone = "Asia/Shanghai";
+    const stateKey = "atelier-jiyun.workspace.v1";
+    const frameStateKey = stateKey + ":" + location.href + "\n";
+    const maxDayField = "9999-12-31";
+    const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const dateParts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" });
+    const dayDisplay = new Intl.DateTimeFormat("zh-CN", { timeZone: timezone, month: "long", day: "numeric", weekday: "long" });
+    const fullDate = new Intl.DateTimeFormat("zh-CN", { timeZone: timezone, year: "numeric", month: "long", day: "numeric", weekday: "long" });
+    const hourDisplay = new Intl.DateTimeFormat("en-US", { timeZone: timezone, hourCycle: "h23", hour: "numeric" });
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+    const paths = {
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+      overview: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-11 0v11m4-6h4"/>',
+      studio: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16M5.5 8h1m5 4h1m5-4h1"/>',
+      finance: '<path d="M4 20h16M6 16v-4m6 4V8m6 8V4M4 10l5-4 4 1 5-4"/>',
+      team: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19v-2a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v2m2-13a2.5 2.5 0 0 1 0 5m1 3a3.5 3.5 0 0 1 3 3.5V19"/>',
+      archive: '<path d="M3 7h18v4H3zM5 11v9h14v-9m-9 4h4M5 7V4h14v3"/>',
+      settings: '<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/>',
+      fold: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/>',
+      menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+      replay: '<path d="M4 11a8 8 0 1 1 1.6 5m-2-10v5h5"/>',
+      command: '<path d="M9 9h6v6H9zM9 9H6a2 2 0 1 1 2-2zm6 0h3a2 2 0 1 0-2-2zm0 6h3a2 2 0 1 1-2 2zm-6 0H6a2 2 0 1 0 2 2z"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      left: '<path d="m14 6-6 6 6 6"/>',
+      right: '<path d="m10 6 6 6-6 6"/>',
+      arrow: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
+      rise: '<path d="m3 17 6-6 4 3 7-7m-6 0h6v6"/>',
+      fall: '<path d="m3 7 6 6 4-3 7 7m-6 0h6v-6"/>',
+      check: '<circle cx="12" cy="12" r="8"/><path d="m8 12 2.5 2.5L16 9"/>',
+      calendar: '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-8 3v3"/>',
+      load: '<path d="M5 17a8 8 0 1 1 14 0M12 13l5-5m-8 9h6"/>',
+      download: '<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>',
+      search: '<circle cx="10" cy="10" r="5.5"/><path d="m14.5 14.5 4.5 4.5"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'
+    };
+    const icon = (name, size = "") => `<svg class="icon ${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+
+    const routes = [
+      ["overview", "经营总览", "交付、排期与季度指标"],
+      ["studio", "项目冲刺", "委任阶段与交付责任"],
+      ["finance", "营收账务", "账期损益与回款登记"],
+      ["team", "主创团队", "人员负荷与协作安排"],
+      ["archive", "交付资产库", "设计资产与规格条目"],
+      ["settings", "工作区设置", "视图偏好与工作区备份"]
+    ];
+    const types = {
+      space: { label: "空间导视", swatch: "--space" },
+      digital: { label: "交互原型", swatch: "--digital" },
+      identity: { label: "品牌系统", swatch: "--identity" },
+      exhibition: { label: "数字展陈", swatch: "--exhibition" }
+    };
+    const phases = [
+      { name: "概念构思", weight: 38, tone: "#bc764a" },
+      { name: "深化打样", weight: 68, tone: "#a55d50" },
+      { name: "终审交付", weight: 100, tone: "#6d8770" }
+    ];
+    const members = [
+      { id: "yan", name: "沈砚", role: "创意总监", field: "建筑叙事与空间导视", load: 36, capacity: 40, skin: "#d8a17b", hair: "#3c2b2d", cloth: "#53403b", background: "#e7c9a3", shadow: "#a26452" },
+      { id: "su", name: "顾素", role: "展陈设计总监", field: "数字展陈与叙事动线", load: 32, capacity: 40, skin: "#dbab88", hair: "#453234", cloth: "#8e594d", background: "#dec4b8", shadow: "#b87668" },
+      { id: "qiao", name: "乔樱", role: "品牌设计主创", field: "品牌策略与视觉识别", load: 34, capacity: 40, skin: "#edbb96", hair: "#514033", cloth: "#677764", background: "#e3d3af", shadow: "#b49460" },
+      { id: "lin", name: "林徵", role: "建筑交付主创", field: "空间校核与光学集成", load: 31, capacity: 40, skin: "#be8268", hair: "#292b30", cloth: "#5d6370", background: "#cfcbc7", shadow: "#907f85" },
+      { id: "ning", name: "许宁", role: "交互设计主创", field: "产品交互与数字原型", load: 35, capacity: 40, skin: "#deaa81", hair: "#3d2933", cloth: "#a06d57", background: "#ded0ad", shadow: "#a28463" },
+      { id: "lu", name: "陆遥", role: "技术设计主创", field: "原型工程与交付验证", load: 34, capacity: 40, skin: "#d29c76", hair: "#3a302b", cloth: "#555f4f", background: "#cfd0b2", shadow: "#829276" }
+    ];
+    const memberById = (id) => members.find((member) => member.id === id);
+    const rawProjects = [
+      ["kyoto", "京都器物品牌重塑", "京都", "identity", "qiao", 0, "2026-12-29", 106000, "器物谱系、包装应用与零售陈列"],
+      ["jingan", "静安里弄导视更新", "上海", "space", "yan", 0, "2026-12-30", 89000, "三条步行支路的公共识别系统"],
+      ["taipei", "台北书店服务触点", "台北", "digital", "ning", 0, "2026-12-22", 76500, "选书、借阅与活动签到的桌面原型"],
+      ["nanshan", "南山光学体验馆", "深圳", "space", "lin", 1, "2026-12-22", 240000, "展项寻路与光路标识系统"],
+      ["suzhou", "苏州园林数字孪生展陈", "苏州", "exhibition", "su", 1, "2026-12-23", 302000, "传统园林场景、交互台与数字图册"],
+      ["fukuoka", "福冈港湾材料档案", "福冈", "exhibition", "su", 1, "2026-12-24", 98600, "港区材料的编目与样本展柜"],
+      ["jingdezhen", "景德镇窑口数字选样", "景德镇", "digital", "ning", 1, "2026-12-18", 128000, "窑口色阶索引与交互选样流程"],
+      ["westlake", "西湖美术馆导视系统", "杭州", "space", "yan", 2, "2026-12-18", 280000, "馆内导视、入口铭牌与无障碍路径"],
+      ["shenzhenbay", "深圳湾声学展厅", "深圳", "exhibition", "lin", 2, "2026-12-17", 205000, "声场实测、展墙与听觉互动单元"],
+      ["tokyo", "东京纸品店品牌系统", "东京", "identity", "qiao", 2, "2026-12-21", 114000, "纸张标识、包装体系与店内应用"],
+      ["shanghai", "上海滨江步行导览", "上海", "digital", "lu", 2, "2026-12-11", 192000, "步行导航原型及沿江内容节点"],
+      ["chengdu", "成都设计双年展展陈", "成都", "exhibition", "lu", 2, "2026-12-15", 132000, "展览图形系统与展陈工程移交"]
+    ];
+    const baseProjects = rawProjects.map(([id, name, city, type, lead, phase, due, budget, scope]) => ({ id, name, city, type, lead, phase, due, budget, scope }));
+    const completedProjects = [
+      ["hk", "香港岛艺术中心灯光导览", "香港", "space", "lin"],
+      ["ningbo", "宁波港口设计文献馆", "宁波", "exhibition", "su"],
+      ["taipei-hall", "台北社区剧场预约产品", "台北", "digital", "ning"],
+      ["guangzhou", "广州荔湾织物品牌更新", "广州", "identity", "qiao"],
+      ["qingdao", "青岛海岸展馆公众档案", "青岛", "exhibition", "su"],
+      ["osaka", "大阪手作工场识别系统", "大阪", "identity", "qiao"],
+      ["qiantang", "钱塘书房空间导视", "杭州", "space", "yan"]
+    ].map(([id, name, city, type, lead]) => ({ id, name, city, type, lead, complete: true }));
+
+    const ledger = [
+      ["2025-12-08", "hk", "导览方案签认", 64000, 36900, "2025-12-15"],
+      ["2025-12-19", "ningbo", "展柜施工放样", 42000, 23100, "2025-12-26"],
+      ["2026-01-09", "hk", "夜间照度复核", 88000, 48600, "2026-01-19"],
+      ["2026-01-20", "ningbo", "文献馆交付验收", 39000, 20800, "2026-01-30"],
+      ["2026-02-05", "taipei-hall", "观众旅程与服务蓝图", 52000, 26100, "2026-02-12"],
+      ["2026-02-21", "guangzhou", "织物识别预付款", 33000, 14800, "2026-02-27"],
+      ["2026-03-06", "taipei-hall", "交互原型可用性验收", 61000, 30600, "2026-03-13"],
+      ["2026-03-24", "guangzhou", "主品牌识别签认", 72000, 29300, "2026-03-31"],
+      ["2026-04-08", "qingdao", "海岸展馆策展签认", 78000, 39400, "2026-04-17"],
+      ["2026-04-18", "taipei-hall", "前端上线验收", 28000, 15500, "2026-04-29"],
+      ["2026-05-07", "qingdao", "展厅首批打样", 54000, 28300, "2026-05-15"],
+      ["2026-05-18", "guangzhou", "包装系统印前验收", 60000, 28700, "2026-05-27"],
+      ["2026-06-05", "qingdao", "公众档案上线", 63500, 31000, "2026-06-12"],
+      ["2026-06-22", "osaka", "工场识别系统立项", 68000, 30300, "2026-06-29"],
+      ["2026-07-07", "osaka", "物料设计系统签认", 94000, 51300, "2026-07-16"],
+      ["2026-07-22", "qiantang", "借阅及寻路调研", 41500, 19200, "2026-07-30"],
+      ["2026-08-13", "osaka", "零售识别与门店验收", 83000, 45300, "2026-08-25"],
+      ["2026-08-24", "qiantang", "导视概念深化", 38500, 19800, "2026-08-31"],
+      ["2026-09-08", "qiantang", "标牌落成验收", 78000, 43200, "2026-09-18"],
+      ["2026-09-21", "westlake", "现场踏勘及委任启动", 32000, 15100, "2026-09-28"],
+      ["2026-10-08", "westlake", "导视体系阶段签认", 148000, 68200, "2026-10-19"],
+      ["2026-10-21", "nanshan", "光学展项深化样本", 112600, 58800, "2026-10-30"],
+      ["2026-11-04", "suzhou", "园林场景与交互审阅", 96000, 47200, "2026-11-12"],
+      ["2026-11-10", "shenzhenbay", "吸声材料验收款", 72000, 40200, "2026-11-18"],
+      ["2026-11-19", "jingdezhen", "釉面色阶原型校核", 38400, 19400, null],
+      ["2026-11-24", "tokyo", "货架物料与厂样签认", 64000, 28300, null]
+    ].map(([date, project, scope, revenue, cost, paidAt], index) => ({
+      id: `JY-${date.slice(2, 7).replace("-", "")}-${String(index + 1).padStart(2, "0")}`,
+      date, project, scope, revenue, cost, paidAt
+    }));
+
+    const events = [
+      ["2026-11-23", "09:30", 60, "nanshan", "光路标识样板审查", "深圳南山 · 展厅现场", "确认偏振光展项的访客动线与标识安装高度。"],
+      ["2026-11-23", "14:00", 45, "suzhou", "园林模型材质评审", "苏州 · 线上会审", "核对漏窗、铺地与水面层级的材质反射参数。"],
+      ["2026-11-24", "10:00", 75, "westlake", "一级导视样牌签认", "杭州西湖 · 馆务会议室", "现场对照宋体字样、盲文间距和雕刻深度。"],
+      ["2026-11-25", "11:00", 45, "shenzhenbay", "混响复测与展墙验收", "深圳湾 · 声学展厅", "按 500 Hz 和 1 kHz 的实测记录确认展墙收口。"],
+      ["2026-11-25", "15:00", 50, "kyoto", "器物品牌叙事提案", "京都 · 线上会审", "确认制器谱系、门店陈列与季节包装的叙事顺序。"],
+      ["2026-11-26", "10:30", 60, "shanghai", "沿江导航原型走查", "上海杨浦 · 滨江步道", "对照四处沿江节点的距离标记和转向提示。"],
+      ["2026-11-26", "15:00", 45, "jingdezhen", "釉面色阶与色差复核", "景德镇 · 窑口选样室", "用日光与暖光两套光源对照透明釉与缎光釉。"],
+      ["2026-11-27", "09:45", 60, "fukuoka", "材料档案目录审阅", "福冈博多 · 线上会审", "校准港区材料编号与样柜实物标签。"],
+      ["2026-11-27", "14:30", 60, "chengdu", "主展厅试装见证", "成都 · 双年展展馆", "复核展陈节点、现场电源与移交编号。"],
+      ["2026-11-28", "10:30", 50, "tokyo", "纸品包装厂样终审", "东京神保町 · 线上会审", "签认棉纸压凹、纸带克重和首批印刷色序。"],
+      ["2026-11-28", "15:00", 45, "suzhou", "园林孪生场景走查", "苏州园林 · 数字展厅", "对照漏窗视角和水面行走路径完成展前核对。"],
+      ["2026-11-30", "09:30", 45, "westlake", "馆内导视动线复核", "杭州西湖 · 美术馆", "从无障碍入口逐点核对通道宽度和标牌阅读高度。"],
+      ["2026-12-01", "13:30", 60, "nanshan", "光学体验样板交接", "深圳南山 · 光学体验馆", "向现场工班移交展项编号、安装定位与图纸。"],
+      ["2026-12-02", "10:00", 45, "taipei", "借阅触点访谈", "台北 · 门店一层", "记录咨询、检索与归还时的主要操作路径。"],
+      ["2026-12-03", "14:00", 45, "jingan", "里弄步行节点核查", "上海静安 · 街区现场", "记录行人流线、檐下灯位与历史门牌边界。"],
+      ["2026-12-04", "11:00", 60, "shenzhenbay", "声学展厅完工复听", "深圳湾 · 声学展厅", "通过固定点位试听确认导览和隔声门的最终表现。"],
+      ["2026-12-07", "10:00", 90, "shanghai", "滨江导览客户验收", "上海杨浦 · 滨江步道", "按沿江节点顺序验收移动端交付包。"],
+      ["2026-12-09", "15:30", 60, "chengdu", "展陈竣工资料审阅", "成都 · 组委会会议室", "审核节点图、用料清单及工程质保联系表。"]
+    ].map(([date, time, duration, project, name, venue, decision], index) => ({ id: `meeting-${index + 1}`, date, time, duration, project, name, venue, decision }));
+
+    const assets = [
+      { id: "lake-sign", name: "西湖馆一级导视", type: "space", project: "westlake", format: "SVG / PDF", version: "R4", size: "600 × 320 mm", note: "入口、廊道和无障碍路径统一使用暖铜蚀刻，盲文与信息正文保持 18 mm 净距。", colors: ["#62362c", "#aa7857", "#e2bd93", "#f7eddb"] },
+      { id: "light-mark", name: "南山展项光路标识", type: "space", project: "nanshan", format: "SVG / DXF", version: "R3", size: "420 × 145 mm", note: "发光标识用于偏振光交互区与暗适应廊道，线稿最小笔画 2.4 mm。", colors: ["#433634", "#8a5140", "#d49268", "#f4d9ad"] },
+      { id: "garden-map", name: "园林数字导览原型", type: "digital", project: "suzhou", format: "HTML / SVG", version: "R5", size: "1280 × 800 px", note: "覆盖漏窗叙事、水面视角和三条自主游览路径，支持触屏与键盘寻路。", colors: ["#455d59", "#7b8d76", "#c1be92", "#eee7cc"] },
+      { id: "walk-flow", name: "滨江步行触点原型", type: "digital", project: "shanghai", format: "HTML / PDF", version: "R3", size: "390 × 844 px", note: "包括当前位置、步行距离、障碍通道和离线导览四组主状态。", colors: ["#415e6a", "#6e8a8f", "#d2a77d", "#f6e6d1"] },
+      { id: "kiln-samples", name: "景德镇窑口釉面色阶", type: "material", project: "jingdezhen", format: "PDF / 色板", version: "R2", size: "35 × 55 mm", note: "包含朱砂红、茶白、雨青和淡杏四枚缎光釉片，按 4000 K 与自然日光复核色差。", colors: ["#9a4e3c", "#cca887", "#8a9c87", "#eadbc0"] },
+      { id: "paper-spec", name: "京都手作纸纤维样板", type: "material", project: "kyoto", format: "PDF / 色板", version: "R2", size: "148 × 105 mm", note: "对照楮皮纸、再生棉纸和米色染浆，供器物吊牌与包装内衬选型。", colors: ["#644943", "#b2806b", "#d7b39a", "#f0dfbb"] }
+    ];
+    const assetTypes = { space: "空间导视", digital: "交互原型", material: "材质样板" };
+    const rangeOptions = [["half", "近 6 月"], ["year", "近 12 月"], ["quarters", "季度对比"]];
+    const reviewSamples = [[43, 48], [48, 53], [49, 54], [50, 54], [51, 54], [53, 55]];
+    const capacityHistory = [72, 73, 71, 77, 78];
+    const commissionHistory = [7, 8, 9, 8, 10];
+
+    const asDate = (day) => new Date(`${day}T12:00:00Z`);
+    function isoDay(date = new Date()) {
+      const parts = Object.fromEntries(dateParts.formatToParts(date).map(({type, value}) => [type, value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
+    }
+    function addDays(day, delta) {
+      const date = asDate(day);
+      date.setUTCDate(date.getUTCDate() + delta);
+      return date.toISOString().slice(0, 10);
+    }
+    function weekStart(day) {
+      return addDays(day, -((asDate(day).getUTCDay() + 6) % 7));
+    }
+    const dayShort = (day) => `${Number(day.slice(5, 7))}月${Number(day.slice(8, 10))}日`;
+    const quarterOf = (day) => `${day.slice(0, 4)}-Q${Math.ceil(Number(day.slice(5, 7)) / 3)}`;
+    const quarterLabel = (quarter) => `${quarter.slice(0, 4)} 年第${"一二三四"[Number(quarter.at(-1)) - 1]}季度`;
+    const quarters = [...new Set(ledger.map((row) => quarterOf(row.date)))].reverse();
+    const ledgerQuarter = quarters[0];
+    const today = isoDay();
+    const realWeek = weekStart(today);
+    const dateIndex = (asDate(today).getUTCDay() + 6) % 7;
+    const validDate = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(asDate(value).getTime());
+    const validProject = (item) => item && /^[a-z0-9-]{1,64}$/.test(item.id) && typeof item.name === "string" &&
+      typeof item.city === "string" && Object.hasOwn(types, item.type) && memberById(item.lead) &&
+      Number.isInteger(item.phase) && item.phase >= 0 && item.phase < phases.length && validDate(item.due) &&
+      Number.isFinite(item.budget) && item.budget > 0 && typeof item.scope === "string";
+    const assetFilters = [["all", "全部资产"], ...Object.entries(assetTypes)];
+    const boardFilters = [["all", "全部委任"], ...Object.entries(types).map(([key, entry]) => [key, entry.label])];
+
+    function loadState() {
+      let entry;
+      try {
+        entry = localStorage.getItem(stateKey);
+      } catch {
+        if (window.origin === "null" && window.parent !== window && window.name.startsWith(frameStateKey)) {
+          entry = window.name.slice(frameStateKey.length);
+        }
+      }
+      try { return entry ? JSON.parse(entry) : null; } catch { return null; }
+    }
+
+    const saved = loadState() ?? {};
+    const state = {
+      route: routes.some(([id]) => id === saved.route) ? saved.route : "overview",
+      projects: Array.isArray(saved.projects) && saved.projects.length && saved.projects.every(validProject)
+        ? saved.projects : baseProjects,
+      paid: Object.fromEntries(ledger.flatMap((row) => {
+        const value = saved.paid?.[row.id];
+        return value === null || validDate(value) ? [[row.id, value]] : [];
+      })),
+      invites: Array.isArray(saved.invites) ? saved.invites.filter((entry) => entry && typeof entry.name === "string" &&
+        typeof entry.email === "string" && typeof entry.discipline === "string" && validDate(entry.date)) : [],
+      range: rangeOptions.some(([id]) => id === saved.range) ? saved.range : "half",
+      quarter: quarters.includes(saved.quarter) ? saved.quarter : ledgerQuarter,
+      week: validDate(saved.week) ? weekStart(saved.week) : realWeek,
+      day: Number.isInteger(saved.day) && saved.day >= 0 && saved.day <= 6 ? saved.day : dateIndex,
+      folded: saved.folded === true,
+      category: boardFilters.some(([id]) => id === saved.category) ? saved.category : "all",
+      assetCategory: assetFilters.some(([id]) => id === saved.assetCategory) ? saved.assetCategory : "all",
+      assetQuery: typeof saved.assetQuery === "string" ? saved.assetQuery.slice(0, 80) : "",
+      mix: Object.hasOwn(types, saved.mix) ? saved.mix : "space",
+      density: saved.density === "compact" ? "compact" : "comfortable",
+      reminders: saved.reminders !== false
+    };
+    function saveState() {
+      const snapshot = JSON.stringify(state);
+      try {
+        localStorage.setItem(stateKey, snapshot);
+      } catch {
+        // The preview owns an unnamed frame. Keep its state scoped to that frame and its current URL.
+        if (window.origin === "null" && window.parent !== window && (!window.name || window.name.startsWith(frameStateKey))) {
+          window.name = frameStateKey + snapshot;
+        }
+      }
+    }
+
+    const projectById = (id) => state.projects.find((project) => project.id === id) ?? completedProjects.find((project) => project.id === id);
+    const paidDate = (row) => Object.hasOwn(state.paid, row.id) ? state.paid[row.id] : row.paidAt;
+    const rowsForQuarter = (quarter) => ledger.filter((row) => quarterOf(row.date) === quarter);
+    const total = (rows, key) => rows.reduce((sum, row) => sum + row[key], 0);
+    const reviewRate = ([ok, all]) => ok / all * 100;
+    const utilization = () => Math.round(total(members, "load") / total(members, "capacity") * 100);
+    const signed = (value, decimals = 0) => `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(decimals)}`;
+    const weightedProgress = () => Math.round(state.projects.reduce((sum, project) => sum + phases[project.phase].weight, 0) / state.projects.length);
+    const countByPhase = (projects = state.projects) => phases.map((_, phase) => projects.filter((project) => project.phase === phase).length);
+
+    const hairShapes = [
+      "M15 37c-8-14 2-25 16-25s22 11 17 24c-2-3-3-7-4-11-7 5-14 7-23 5l-4 9Z",
+      "M14 46c-3-5-5-12-3-19 1-10 9-16 20-16 15 0 22 11 21 23l-3 14-4-9c1-8-1-14-4-18-4 5-12 10-23 12l-2 10Z",
+      "M13 39c-5-19 4-26 15-29 16-3 24 8 22 22l-2 6-4-10c-6 0-10-3-14-9-4 8-10 12-16 13Z",
+      "M16 35c-5-9-1-20 5-23 5-2 11-4 15 0 7-2 12 1 13 6 2 5 0 11-1 16l-4-8c-8-4-16 2-23-2l-4 12Z",
+      "M14 47c-4-8-3-24 2-28 2-9 17-13 25-6 8 4 11 12 8 22l-4 9c-1-8 0-16-7-20-6 4-12 7-20 7l-1 11Z",
+      "M15 33c-3-10 4-16 11-18 5-5 16-3 20 2 3 3 5 9 2 17l-4-8-4-1c-7 1-13 1-19-1l-4 10Z"
+    ];
+    function portrait(member) {
+      const index = members.indexOf(member);
+      const eyeglasses = index === 0 || index === 3
+        ? '<path d="M20 34h9v4h-7l-2-2Zm15 0h9v2l-2 2h-7Zm-6 1h6" fill="none" stroke="#4f3837" stroke-width="1.3" stroke-linejoin="round"/>'
+        : '<path d="M23 35h3m12 0h3" stroke="#533d3e" stroke-width="1.5" stroke-linecap="round"/>';
+      return `<svg class="portrait" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="32" fill="${member.background}"/>
+        <path d="M-4 54C7 27 37 14 68 17M-7 59C8 31 49 21 68 24M4 59C23 34 48 28 69 31" fill="none" stroke="${member.shadow}" stroke-width=".65" opacity=".43"/>
+        <path d="M5 65c2-11 11-15 19-17h16c9 2 17 7 19 17Z" fill="${member.cloth}"/>
+        <path d="M25 43v8l7 5 7-5v-9" fill="${member.skin}"/><path d="m24 49 8 7 8-7m-8 8v7" fill="none" stroke="#f8dcc2" stroke-opacity=".55"/>
+        <path d="M16 29c0-12 7-18 16-18 10 0 17 8 17 20l-2 9c-2 9-8 13-15 13-7-1-13-6-15-14Z" fill="${member.skin}"/>
+        <path d="${hairShapes[index]}" fill="${member.hair}"/>
+        <path d="M18 35c-3-2-4 2 0 4m28-4c3-2 5 3 0 4" fill="${member.skin}"/>
+        <path d="m32 36-2 5h3m-4 5c2 1 4 1 6 0" fill="none" stroke="#8f5b51" stroke-width=".85" stroke-linecap="round"/>
+        <path d="M22 32h5m10 0h5" fill="none" stroke="${member.hair}" stroke-width="1.1" stroke-linecap="round"/>
+        ${eyeglasses}${index === 1 || index === 4 ? '<circle cx="46" cy="42" r="1.7" fill="#f8d895"/>' : ""}
+      </svg>`;
+    }
+
+    const frames = new Map();
+    const reelTimers = new Map();
+    let frameId = 0;
+    let apertureTimer = 0;
+    const motionAllowed = () => !reducedMedia.matches && root.dataset.reducedMotion !== "true";
+    const cubicOut = (progress) => 1 - (1 - progress) ** 3;
+    const stepValue = (elapsed, delay, duration) => Math.max(0, Math.min(1, (elapsed - delay) / duration));
+    function tickMotion(now) {
+      frameId = 0;
+      if (!motionAllowed()) {
+        settleMotion();
+        return;
+      }
+      for (const [key, job] of frames) {
+        if (job.tick(now)) {
+          frames.delete(key);
+          job.finish();
+        }
+      }
+      if (frames.size) frameId = requestAnimationFrame(tickMotion);
+    }
+    function animate(key, tick, finish) {
+      frames.delete(key);
+      if (!motionAllowed()) {
+        finish();
+        return;
+      }
+      frames.set(key, { tick, finish });
+      if (!frameId) frameId = requestAnimationFrame(tickMotion);
+    }
+    function settleMotion() {
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = 0;
+      for (const job of frames.values()) job.finish();
+      frames.clear();
+      for (const node of reelTimers.keys()) settleReel(node);
+      hideAperture();
+      clearMotionClasses(stage);
+      $$(".glass[data-luster]").forEach((card) => card.removeAttribute("data-luster"));
+      resetDock();
+    }
+
+    const transientClasses = ["animated", "drawing", "growing", "assembling"];
+    function clearMotionClasses(scope) {
+      const active = $$(transientClasses.map((name) => `.${name}`).join(","), scope);
+      active.forEach((node) => node.classList.remove(...transientClasses));
+      return active.length > 0;
+    }
+    function finishSubtree(scope) {
+      for (const [key, job] of frames) {
+        if (key instanceof Element && scope.contains(key)) {
+          frames.delete(key);
+          job.finish();
+        }
+      }
+      for (const node of reelTimers.keys()) {
+        if (scope.contains(node)) settleReel(node);
+      }
+    }
+    function replayAperture() {
+      const curtain = $("#aperture");
+      const restarting = !curtain.hidden;
+      hideAperture();
+      if (!motionAllowed()) return;
+      if (restarting) void curtain.offsetWidth;
+      curtain.hidden = false;
+      apertureTimer = setTimeout(hideAperture, 655);
+    }
+    function hideAperture() {
+      clearTimeout(apertureTimer);
+      $("#aperture").hidden = true;
+    }
+    function playEntrance(scope) {
+      const restarting = clearMotionClasses(scope);
+      if (!motionAllowed()) return;
+      if (restarting) void scope.offsetWidth;
+      $$(".arrival", scope).forEach((node, index) => {
+        node.style.setProperty("--order", index);
+        node.classList.add("animated");
+      });
+      $$(".sparkline", scope).forEach((node) => node.classList.add("drawing"));
+      $$(".chart-columns, .load-fill", scope).forEach((node) => node.classList.add("growing"));
+      $$(".orbit-map", scope).forEach((node) => node.classList.add("assembling"));
+    }
+
+    function settleReel(node) {
+      clearTimeout(reelTimers.get(node));
+      reelTimers.delete(node);
+      frames.delete(node);
+      node.textContent = node.dataset.value;
+    }
+    function setReel(node, value, moving = true) {
+      const previous = node.dataset.value ?? "";
+      clearTimeout(reelTimers.get(node));
+      frames.delete(node);
+      node.dataset.value = value;
+      if (!moving || !motionAllowed() || !/\d/.test(value)) {
+        settleReel(node);
+        return;
+      }
+      node.textContent = value;
+      const textNode = node.firstChild;
+      const hostRect = node.getBoundingClientRect();
+      if (!textNode || !hostRect.width || !hostRect.height) return;
+      const scaleX = node.offsetWidth > 0 ? hostRect.width / node.offsetWidth : 1;
+      const scaleY = node.offsetHeight > 0 ? hostRect.height / node.offsetHeight : 1;
+      const range = document.createRange();
+      const metrics = [];
+      for (let i = 0; i < value.length; i++) {
+        if (!/^\d$/.test(value[i])) continue;
+        range.setStart(textNode, i);
+        range.setEnd(textNode, i + 1);
+        const r = range.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        metrics.push({
+          idx: i,
+          char: value[i],
+          x: (r.left - hostRect.left) / scaleX,
+          y: (r.top - hostRect.top) / scaleY,
+          w: r.width / scaleX,
+          h: r.height / scaleY,
+        });
+      }
+      if (!metrics.length) return;
+      const preserved = document.createElement("span");
+      preserved.className = "sr-only";
+      preserved.textContent = value;
+      const base = document.createElement("span");
+      base.className = "reel-static";
+      base.setAttribute("aria-hidden", "true");
+      const digitSet = new Set(metrics.map((m) => m.idx));
+      for (let i = 0; i < value.length; i++) {
+        if (digitSet.has(i)) {
+          const hole = document.createElement("span");
+          hole.className = "reel-hole";
+          hole.textContent = value[i];
+          base.append(hole);
+        } else {
+          base.append(value[i]);
+        }
+      }
+      const visual = document.createElement("span");
+      visual.className = "reel-display";
+      visual.setAttribute("aria-hidden", "true");
+      const padX = 2;
+      const duration = 620;
+      const tracks = [];
+      let lastDelay = 0;
+      metrics.forEach((m, index) => {
+        const target = Number(m.char);
+        const old = previous[m.idx] ?? "";
+        const from = /^\d$/.test(old) ? Number(old) : (target + 4 + index) % 10;
+        const steps = 10 + (10 + target - from) % 10;
+        const slot = document.createElement("span");
+        slot.className = "reel-slot";
+        slot.style.left = `${(m.x - padX).toFixed(3)}px`;
+        slot.style.top = `${m.y.toFixed(3)}px`;
+        slot.style.width = `${(m.w + padX * 2).toFixed(3)}px`;
+        slot.style.height = `${m.h.toFixed(3)}px`;
+        const wheel = document.createElement("span");
+        wheel.className = "reel-wheel";
+        for (let turn = 0; turn <= steps; turn++) {
+          const face = document.createElement("span");
+          face.dataset.digit = String((from + turn) % 10);
+          face.style.height = `${m.h.toFixed(3)}px`;
+          face.style.lineHeight = `${m.h.toFixed(3)}px`;
+          face.style.paddingLeft = `${padX}px`;
+          wheel.append(face);
+        }
+        const delay = 22 * (index % 4) + 18 * (index % 2);
+        lastDelay = Math.max(lastDelay, delay);
+        slot.append(wheel);
+        visual.append(slot);
+        tracks.push({ wheel, travelPx: steps * m.h, delay });
+      });
+      node.replaceChildren(preserved, base, visual);
+      const started = performance.now();
+      const total = duration + lastDelay;
+      animate(
+        node,
+        (now) => {
+          const elapsed = now - started;
+          for (const item of tracks) {
+            const p = Math.max(0, Math.min(1, (elapsed - item.delay) / duration));
+            const eased = 1 - (1 - p) ** 3;
+            item.wheel.style.transform = `translateY(${(-item.travelPx * eased).toFixed(3)}px)`;
+          }
+          return elapsed >= total;
+        },
+        () => settleReel(node),
+      );
+    }
+
+    function drawOrbit(moving) {
+      const finishRate = weightedProgress();
+      const finalShare = countByPhase()[2] / state.projects.length * 100;
+      const outer = $("#orbit-outer");
+      const inner = $("#orbit-inner");
+      const dot = $("#orbit-light");
+      const aura = $("#orbit-aura");
+      const metric = $("#orbit-metric");
+      metric.setAttribute("aria-valuenow", finishRate);
+      setReel($("#orbit-number"), `${finishRate}%`, moving);
+      function trace(t) {
+        const outerSpan = finishRate * t;
+        outer.setAttribute("stroke-dasharray", `${outerSpan} 100`);
+        inner.setAttribute("stroke-dasharray", `${finalShare * t} 100`);
+        const angle = Math.PI * (outerSpan / 50 - .5);
+        for (const marker of [dot, aura]) {
+          marker.setAttribute("cx", (139 + Math.cos(angle) * 83).toFixed(2));
+          marker.setAttribute("cy", (119 + Math.sin(angle) * 83).toFixed(2));
+        }
+      }
+      frames.delete(outer);
+      if (!moving || !motionAllowed()) {
+        trace(1);
+        return;
+      }
+      trace(0);
+      const started = performance.now();
+      animate(outer, (now) => {
+        const progress = stepValue(now - started, 55, 750);
+        trace(cubicOut(progress));
+        return progress >= 1;
+      }, () => trace(1));
+    }
+
+    function segments(group, options, chosen, label, euOption = null) {
+      const index = Math.max(0, options.findIndex(([key]) => key === chosen));
+      return `<div class="segmented" data-segments="${group}" role="group" aria-label="${label}" style="--pill-count:${options.length};--pill-index:${index}">
+        <span class="pill-slide" aria-hidden="true"></span>
+        ${options.map(([key, text]) => `<button type="button" class="segment" data-segment="${group}" data-value="${key}" aria-pressed="${key === chosen}"
+          ${euOption?.[0] === key ? `data-eu-id="${euOption[1]}"` : ""}>${escapeHtml(text)}</button>`).join("")}
+      </div>`;
+    }
+    function selectPill(group, value) {
+      const buttons = $$(".segment", group);
+      const index = buttons.findIndex((button) => button.dataset.value === String(value));
+      if (index === -1) return;
+      group.style.setProperty("--pill-index", index);
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+    }
+
+    const boundDay = (state.day + 2) % 7;
+    function renderWeek() {
+      const strip = $("#date-strip");
+      const weekdays = "一二三四五六日";
+      const days = Array.from({ length: 7 }, (_, index) => addDays(state.week, index));
+      $("#calendar-week").textContent = `${dayShort(days[0])} – ${dayShort(days[6])} · 中国标准时间`;
+      strip.replaceChildren($(".pill-slide", strip), ...days.map((day, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "segment";
+        button.dataset.segment = "calendar";
+        button.dataset.value = index;
+        if (index === boundDay) button.dataset.euId = "eu_L4_at_day";
+        button.setAttribute("aria-label", dayDisplay.format(asDate(day)));
+        if (day === today) button.setAttribute("aria-current", "date");
+        button.innerHTML = `<span class="weekday" aria-hidden="true">${weekdays[index]}</span><span class="day-number" aria-hidden="true">${Number(day.slice(8, 10))}</span>`;
+        return button;
+      }));
+      showAgenda();
+    }
+    function showAgenda() {
+      selectPill($("#date-strip"), state.day);
+      const day = addDays(state.week, state.day);
+      const dayEvents = events.filter((entry) => entry.date === day);
+      const weekEvents = events.filter((entry) => entry.date >= state.week && entry.date <= addDays(state.week, 6));
+      const list = $("#agenda-list");
+      list.dataset.state = Number(state.day) === boundDay ? "selected" : "unselected";
+      list.innerHTML = dayEvents.length ? dayEvents.map((entry) => {
+        const project = projectById(entry.project);
+        return `<li><button type="button" class="agenda-item" data-action="meeting" data-id="${entry.id}" aria-haspopup="dialog" style="--agenda-tone:var(${types[project.type].swatch})">
+          <time datetime="${entry.date}T${entry.time}:00+08:00">${entry.time}</time>
+          <span><strong>${entry.name}</strong><small>${escapeHtml(project.name)} · ${entry.venue.split(" · ")[0]}</small></span>
+          ${icon("right")}
+        </button></li>`;
+      }).join("") : `<li class="agenda-empty">${dayShort(day)}没有审稿或客户汇报安排</li>`;
+      $("#calendar-foot").textContent = `本周 ${weekEvents.length} 场 · 当日 ${dayEvents.length} 场`;
+    }
+
+    function renderSprint() {
+      const counts = countByPhase();
+      $("#sprint-quarter").textContent = quarterLabel(ledgerQuarter);
+      $("#sprint-status").textContent = `${counts[2]} 项终审交付 · ${counts[1]} 项深化打样`;
+      const positions = [[19.4, 25], [72.5, 15], [90.2, 47], [75.3, 80], [21.9, 82]];
+      $("#orbit-members").innerHTML = members.slice(0, 5).map((member, index) => {
+        const [x, y] = positions[index];
+        return `<button type="button" class="orbit-member" data-action="member" data-id="${member.id}"
+          style="--avatar-x:${x}%;--avatar-y:${y}%;--avatar-order:${index}" title="${member.name} · ${member.role}"
+          aria-label="查看${member.name}的主创负荷" aria-haspopup="dialog">${portrait(member)}</button>`;
+      }).join("");
+      drawOrbit(false);
+    }
+    function sparkline(series) {
+      const high = Math.max(...series), low = Math.min(...series);
+      const coordinates = series.map((value, index) => [
+        2 + index * 62 / (series.length - 1),
+        20 - (value - low) * 16 / (high - low || 1)
+      ]);
+      const trace = coordinates.map(([x, y], index) => `${index ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join("");
+      const end = coordinates.at(-1);
+      return `<svg class="sparkline" viewBox="0 0 67 24" aria-hidden="true">
+        <path class="spark-area" d="${trace}L64 23H2Z"/>
+        <path class="spark-stroke" pathLength="1" d="${trace}"/>
+        <circle class="spark-tip" cx="${end[0]}" cy="${end[1]}" r="2.1"/>
+      </svg>`;
+    }
+
+    function chartGroups(range) {
+      const latest = ledger.at(-1).date.slice(0, 7);
+      const periods = range === "quarters"
+        ? quarters.slice(0, 4).reverse().map((quarter) => ({ id: quarter, label: quarter.slice(-2), title: quarterLabel(quarter) }))
+        : Array.from({ length: range === "year" ? 12 : 6 }, (_, index) => {
+          const date = asDate(`${latest}-01`);
+          date.setUTCMonth(date.getUTCMonth() + index - (range === "year" ? 11 : 5));
+          const id = date.toISOString().slice(0, 7);
+          const label = `${date.getUTCMonth() + 1}月`;
+          return { id, label, title: `${date.getUTCFullYear()} 年 ${label}` };
+        });
+      return periods.map((period) => {
+        const rows = ledger.filter((row) => range === "quarters" ? quarterOf(row.date) === period.id : row.date.startsWith(period.id));
+        return { ...period, rows, revenue: total(rows, "revenue"), cost: total(rows, "cost") };
+      });
+    }
+
+    function renderMetrics() {
+      const paidTotal = (quarter) => total(rowsForQuarter(quarter).filter(paidDate), "revenue");
+      const actual = paidTotal(ledgerQuarter);
+      const previous = paidTotal(quarters[1]);
+      const revenueDelta = previous ? (actual - previous) / previous * 100 : actual;
+      const revenueChange = previous ? `${signed(revenueDelta, 1)}%` : `+${usd.format(actual)}`;
+      const reviewTrend = reviewSamples.map(reviewRate);
+      const rate = reviewTrend.at(-1);
+      const reviewDelta = rate - reviewTrend[3];
+      const load = utilization();
+      const recentCash = chartGroups("half").map(({ rows }) => total(rows.filter(paidDate), "revenue"));
+      const metrics = [
+        ["cash", "季度回款", usd.format(actual), "finance", revenueDelta, revenueChange, recentCash],
+        ["commissions", "进行中委任", `${state.projects.length} 项`, "studio", state.projects.length - 10,
+          `${signed(state.projects.length - 10)} 项`, [...commissionHistory, state.projects.length]],
+        ["reviews", "设计评审通过率", `${rate.toFixed(1)}%`, "check", reviewDelta, `${signed(reviewDelta, 1)} 个百分点`, reviewTrend],
+        ["capacity", "产能利用率", `${load}%`, "load", load - 78, `${signed(load - 78)} 个百分点`, [...capacityHistory, load]]
+      ];
+      $("#metrics").innerHTML = metrics.map(([id, label, value, glyph, delta, difference, series]) => `
+        <figure class="glass metric arrival ${id === "cash" ? "spark-clay" : ""}" data-eu-id="eu_L3_at_${id}">
+          <figcaption class="metric-title">${icon(glyph, "icon-sm")}${label}</figcaption>
+          <div class="number" data-reel data-value="${value}">${value}</div>
+          <div class="metric-foot"><span class="metric-delta" data-down="${delta < 0}" title="较上季度">
+            ${icon(delta < 0 ? "fall" : "rise")}<span><span class="sr-only">较上季度 </span>${difference}</span>
+          </span>${sparkline(series)}</div>
+        </figure>`).join("");
+    }
+
+    function renderRevenue(moving) {
+      const plot = $("#revenue-plot");
+      const previous = $("#revenue-total")?.dataset.value;
+      finishSubtree(plot);
+      const groups = chartGroups(state.range);
+      const peak = Math.max(...groups.map((group) => Math.max(group.revenue, group.cost)));
+      const step = Math.max(25000, Math.ceil(peak / 40000) * 10000);
+      const upper = step * 4;
+      const axes = Array.from({ length: 5 }, (_, index) => index === 4 ? "0" : `${(upper - index * step) / 1000}k`);
+      plot.dataset.state = state.range;
+      plot.innerHTML = `
+        <div class="chart-subhead">
+          <div class="chart-total"><span class="label">区间确认收入</span><span class="number" id="revenue-total"></span></div>
+          <div class="chart-key" aria-label="图例"><span><i></i>收入</span><span><i style="--tone:#738c73"></i>成本</span></div>
+        </div>
+        <div class="chart-meter">
+          <div class="chart-axis" aria-hidden="true">${axes.map((label) => `<span>${label}</span>`).join("")}</div>
+          <div class="chart-columns${moving && motionAllowed() ? " growing" : ""}" style="--ticks:${groups.length}" role="group" aria-label="各期营收与成本，可查看利润明细">
+            ${groups.map(({ id, title, label, revenue, cost }, index) => `
+              <button type="button" class="bar-group" data-action="chart-details" data-id="${id}" aria-haspopup="dialog"
+                aria-label="${title}，收入 ${usd.format(revenue)}，成本 ${usd.format(cost)}" style="--column-order:${index}">
+                <span class="bar-pair" aria-hidden="true">
+                  <i class="bar" style="--bar-height:${revenue / upper * 100}%"></i>
+                  <i class="bar cost" style="--bar-height:${cost / upper * 100}%"></i>
+                </span><span aria-hidden="true">${label}</span>
+              </button>`).join("")}
+          </div>
+        </div>`;
+      const amount = $("#revenue-total");
+      if (previous) amount.dataset.value = previous;
+      setReel(amount, usd.format(total(groups, "revenue")), moving);
+    }
+
+    let previewMix = null;
+    function mixBreakdown() {
+      const rows = rowsForQuarter(ledgerQuarter);
+      const sum = total(rows, "revenue");
+      return Object.entries(types).map(([id, entry]) => {
+        const income = total(rows.filter((row) => projectById(row.project)?.type === id), "revenue");
+        return { ...entry, id, income, proportion: income / sum * 100 };
+      });
+    }
+    function renderMixLegend() {
+      const legend = $("#mix-legend");
+      legend.innerHTML = mixBreakdown().map(({ id, label, swatch, proportion }) => `
+        <button type="button" class="legend-row" data-action="mix" data-id="${id}" aria-pressed="${state.mix === id}">
+          <span class="legend-swatch" aria-hidden="true" style="--tone:var(${swatch})"></span>
+          <span>${label}</span><strong>${proportion.toFixed(1)}%</strong>
+        </button>`).join("");
+      $("#mix-quarter").textContent = quarterLabel(ledgerQuarter);
+    }
+    function showMix(moving) {
+      const active = previewMix ?? state.mix;
+      const values = mixBreakdown();
+      let position = 0;
+      const stops = values.map(({ id, swatch, proportion }) => {
+        const start = position;
+        position += proportion;
+        const color = id === active ? `var(${swatch})` : `color-mix(in srgb, var(${swatch}) 48%, #f6e3d2)`;
+        return `${color} ${start}% ${position - .5}%, #fff3e3 ${position - .5}% ${position}%`;
+      });
+      const item = values.find(({ id }) => active === id);
+      $("#mix-donut").style.setProperty("--donut-fill", `conic-gradient(from -67deg, ${stops.join(", ")})`);
+      $$(".legend-row").forEach((button) => {
+        button.setAttribute("aria-pressed", button.dataset.id === state.mix);
+        button.toggleAttribute("data-preview", previewMix === button.dataset.id);
+      });
+      $("#mix-name").textContent = item.label;
+      $("#mix-note").textContent = `${item.label}确认收入 ${usd.format(item.income)} · 按已确认收入分配`;
+      setReel($("#mix-number"), `${item.proportion.toFixed(1)}%`, moving);
+    }
+
+    function renderOverview() {
+      finishSubtree(overview);
+      previewMix = null;
+      renderSprint();
+      renderWeek();
+      renderMetrics();
+      $("#period-filter").innerHTML = segments("revenue", rangeOptions, state.range, "营收范围", ["year", "eu_L4_at_period"]);
+      renderRevenue(false);
+      renderMixLegend();
+      showMix(false);
+    }
+
+    function routeHeading(title, summary, action = "") {
+      return `<div class="route-heading"><div><h2 tabindex="-1">${title}</h2><p>${summary}</p></div>${action}</div>`;
+    }
+    function projectCard(project) {
+      const member = memberById(project.lead);
+      return `<article class="project-card glass arrival" data-project="${project.id}">
+        <div class="project-meta"><span>${escapeHtml(project.city)} · ${types[project.type].label}</span><time datetime="${project.due}">${dayShort(project.due)}交付</time></div>
+        <h4><button type="button" class="project-detail" data-action="project" data-id="${project.id}" aria-haspopup="dialog">${escapeHtml(project.name)}</button></h4>
+        <div class="project-actions">
+          <span class="project-owner">${portrait(member)}${member.name}</span>
+          <div>
+            <button type="button" class="icon-button" data-action="move" data-delta="-1" aria-label="回退 ${escapeHtml(project.name)}" ${project.phase === 0 ? "disabled" : ""}>${icon("left")}</button>
+            <button type="button" class="icon-button" data-action="move" data-delta="1" aria-label="推进 ${escapeHtml(project.name)}" ${project.phase === phases.length - 1 ? "disabled" : ""}>${icon("right")}</button>
+          </div>
+        </div>
+      </article>`;
+    }
+    function renderBoardRows() {
+      const selected = state.projects.filter((project) => state.category === "all" || project.type === state.category);
+      $("#board-status").textContent = `${selected.length} 项委任 · 工序完成率 ${weightedProgress()}%`;
+      $("#project-board").innerHTML = phases.map(({ name, tone }, index) => {
+        const projects = selected.filter((project) => project.phase === index).sort((a, b) => a.due.localeCompare(b.due));
+        return `<section class="lane arrival" aria-label="${name}" style="--lane-tone:${tone}">
+          <div class="lane-head"><h3>${name}</h3><span class="lane-count">${projects.length} 项</span></div>
+          <div class="lane-list">${projects.length ? projects.map(projectCard).join("") : '<p class="empty">这个阶段暂无委任</p>'}</div>
+        </section>`;
+      }).join("");
+    }
+    function renderStudio() {
+      secondary.innerHTML = `${routeHeading("项目冲刺看板", "按委任阶段分配审稿与交付。")}
+        <div class="route-toolbar">
+          ${segments("board", boardFilters, state.category, "按委任类别筛选")}
+          <span class="label" id="board-status" aria-live="polite"></span>
+        </div>
+        <div class="board" id="project-board"></div>`;
+      renderBoardRows();
+    }
+
+    function renderFinanceRows(moving) {
+      const tiles = $("#finance-tiles");
+      finishSubtree(tiles);
+      const rows = rowsForQuarter(state.quarter);
+      const collected = total(rows.filter(paidDate), "revenue");
+      const revenue = total(rows, "revenue");
+      const cost = total(rows, "cost");
+      $("#ledger-period").textContent = `${quarterLabel(state.quarter)} · ${rows.length} 笔款项`;
+      const cards = [["已回款", collected], ["待开票", revenue - collected], ["确认毛利", revenue - cost]];
+      tiles.innerHTML = cards.map(([name, amount]) => `<div class="glass arrival finance-tile"><span class="label">${name}</span>
+        <span class="number" data-reel data-value="${usd.format(amount)}">${usd.format(amount)}</span></div>`).join("");
+      $("#ledger-rows").innerHTML = [...rows].reverse().map((row) => {
+        const project = projectById(row.project), paid = paidDate(row);
+        return `<tr>
+          <th scope="row"><button type="button" class="project-detail" data-action="invoice" data-id="${row.id}" aria-haspopup="dialog">${escapeHtml(project.name)}</button>
+            <small class="milestone">${row.scope} · ${row.id}</small></th>
+          <td data-label="确认日期"><time datetime="${row.date}">${dayShort(row.date)}</time></td>
+          <td data-label="收入" class="numeric-cell">${usd.format(row.revenue)}</td>
+          <td data-label="成本" class="numeric-cell">${usd.format(row.cost)}</td>
+          <td data-label="毛利" class="numeric-cell">${usd.format(row.revenue - row.cost)}</td>
+          <td data-label="收款状态" class="status-cell"><div class="status-change">
+            <span class="${paid ? "status-paid" : "status-open"}">${paid ? "已回款" : "待开票"}</span>
+            <button type="button" class="action" data-action="payment" data-id="${row.id}"
+              aria-label="${paid ? "撤回回款" : "登记回款"} ${escapeHtml(project.name)}">${paid ? "撤回登记" : "登记回款"}</button>
+          </div></td></tr>`;
+      }).join("");
+      if (moving) {
+        playEntrance(tiles);
+        $$("[data-reel]", tiles).forEach((node) => setReel(node, node.dataset.value));
+      }
+    }
+    function renderFinance() {
+      const options = quarters.slice(0, 4).map((quarter) => [quarter, `${quarter.slice(0, 4)} ${quarter.slice(-2)}`]);
+      secondary.innerHTML = `${routeHeading("营收与账务洞察", "以里程碑确认日归集收入、成本和回款。", `<button type="button" class="action" data-action="csv-finance">${icon("download", "icon-sm")}导出账目 CSV</button>`)}
+        <div class="route-toolbar">${segments("finance", options, state.quarter, "按财务季度筛选")}<span id="ledger-period" class="label" aria-live="polite"></span></div>
+        <div class="finance-summary" id="finance-tiles"></div>
+        <div class="glass arrival table-card"><table class="ledger" role="table" aria-label="季度营收账目">
+          <thead><tr><th scope="col">委任与里程碑</th><th scope="col">确认日期</th><th scope="col">收入 (USD)</th>
+            <th scope="col">成本 (USD)</th><th scope="col">毛利 (USD)</th><th scope="col">收款状态</th></tr></thead>
+          <tbody id="ledger-rows"></tbody>
+        </table></div>`;
+      renderFinanceRows(false);
+    }
+
+    function renderTeam() {
+      const summary = `${members.length} 位主创 · 本周已排 ${total(members, "load")} / ${total(members, "capacity")} 小时`;
+      const invitations = state.invites.length ? `<section class="glass arrival preference">
+        <div class="section-head"><h3>待发送邀请</h3><span class="label">${state.invites.length} 份</span></div>
+        <ul class="invite-list">${state.invites.map((entry) => `<li>${escapeHtml(entry.name)} · ${escapeHtml(entry.discipline)} · ${escapeHtml(entry.email)}</li>`).join("")}</ul>
+      </section>` : "";
+      secondary.innerHTML = `${routeHeading("主创团队与负荷", summary, `<button type="button" class="action action-primary" data-action="invite" aria-haspopup="dialog">${icon("mail", "icon-sm")}邀请协作者</button>`)}
+        <div class="member-grid">${members.map((member, index) => {
+          const projectCount = state.projects.filter(({ lead }) => lead === member.id).length;
+          return `<article class="glass arrival member-card">
+            <div class="member-intro"><span>${portrait(member)}</span><div><h3>${member.name}</h3><p>${member.role}</p></div></div>
+            <div><div class="member-load-caption"><span>${projectCount} 项委任</span><strong>${member.load} / ${member.capacity} h</strong></div>
+              <span class="load-track" role="meter" aria-label="${member.name}本周工时" aria-valuenow="${member.load}" aria-valuemin="0" aria-valuemax="${member.capacity}">
+                <i class="load-fill" style="--load:${member.load / member.capacity * 100};--order:${index}"></i></span></div>
+            <button type="button" class="action" data-action="member" data-id="${member.id}" aria-label="查看${member.name}负荷详情" aria-haspopup="dialog">查看负责委任</button>
+          </article>`;
+        }).join("")}</div>${invitations}`;
+    }
+
+    function palette(asset) {
+      return `<div class="asset-palette" aria-hidden="true">${asset.colors.map((color) => `<span style="--swatch:${color}"></span>`).join("")}</div>`;
+    }
+    function renderAssetRows(moving) {
+      const query = state.assetQuery.trim().toLocaleLowerCase("zh-CN");
+      const matching = assets.filter((asset) => {
+        const text = `${asset.name} ${asset.version} ${asset.format} ${asset.note} ${projectById(asset.project).name}`.toLocaleLowerCase("zh-CN");
+        return (state.assetCategory === "all" || asset.type === state.assetCategory) &&
+          query.split(/\s+/).filter(Boolean).every((term) => text.includes(term));
+      });
+      $("#asset-count").textContent = `${matching.length} / ${assets.length} 项资产`;
+      const grid = $("#asset-results");
+      grid.innerHTML = matching.length ? matching.map((asset) => `<article class="glass arrival asset-card">
+        ${palette(asset)}<div><h3>${asset.name}</h3><p>${assetTypes[asset.type]} · ${asset.version} · ${asset.format}</p></div>
+        <button type="button" class="action" data-action="asset" data-id="${asset.id}" aria-label="查看${asset.name}的色板与规格" aria-haspopup="dialog">色板与规格</button>
+      </article>`).join("") : '<p class="glass empty">没有匹配的资产</p>';
+      if (moving) playEntrance(grid);
+    }
+    function renderArchive() {
+      secondary.innerHTML = `${routeHeading("灵感与交付资产库", "按委任归档色板、打样规格和交互原型。")}
+        <div class="route-toolbar">
+          ${segments("assets", assetFilters, state.assetCategory, "按资产类型筛选")}
+          <div class="search-field asset-search">${icon("search", "icon-sm")}<label for="asset-query">搜索资产</label>
+            <input id="asset-query" type="search" maxlength="80" value="${escapeHtml(state.assetQuery)}"></div>
+        </div>
+        <span class="label" id="asset-count" aria-live="polite"></span><div class="asset-grid" id="asset-results"></div>`;
+      renderAssetRows(false);
+    }
+    function renderSettings() {
+      secondary.innerHTML = `${routeHeading("工作区偏好与备份", "调整全工作台的显示与审稿安排。")}
+        <section class="glass arrival preference">
+          <div class="section-head"><h3>视图密度</h3></div>
+          ${segments("density", [["comfortable", "舒展"], ["compact", "紧凑"]], state.density, "显示密度")}
+        </section>
+        <section class="glass arrival preference">
+          <div class="section-head"><h3>审稿提醒</h3></div>
+          <p>在工作区导航列显示未来七天排期，点开可跳转到下一场审稿。</p>
+          <button type="button" class="switch" data-action="reminders" role="switch" aria-label="自动审稿提醒" aria-checked="${state.reminders}">
+            <span class="track" aria-hidden="true"></span><span>自动提醒</span>
+          </button>
+        </section>
+        <section class="glass arrival preference">
+          <div class="section-head"><h3>工作区快照</h3></div>
+          <p>包含 ${state.projects.length} 项委任、${ledger.length} 笔账目、${events.length} 场审稿和工作区偏好。</p>
+          <button type="button" class="action action-primary" data-action="backup">${icon("download", "icon-sm")}下载 JSON 快照</button>
+        </section>`;
+    }
+    const viewRenderers = { studio: renderStudio, finance: renderFinance, team: renderTeam, archive: renderArchive, settings: renderSettings };
+
+    let opener = null;
+    let afterDialog = null;
+    let drawerOpen = false;
+
+    function showDialog(kind, trigger, title, body) {
+      opener = trigger?.isConnected ? trigger : $("#command-trigger");
+      afterDialog = null;
+      dialog.dataset.state = kind;
+      $("#dialog-title").textContent = title;
+      $("#dialog-content").innerHTML = body;
+      $("#command-trigger").setAttribute("aria-expanded", kind === "command");
+      if (!dialog.open) dialog.showModal();
+      ($("input, select, [data-initial-focus]", dialog) ?? $("#dialog-close")).focus({ preventScroll: true });
+    }
+    function dismissDialog(after = null) {
+      if (!dialog.open) return;
+      afterDialog = after;
+      dialog.close();
+    }
+    dialog.addEventListener("close", () => {
+      const action = afterDialog;
+      const trigger = opener;
+      dialog.dataset.state = "closed";
+      $("#command-trigger").setAttribute("aria-expanded", "false");
+      $("#dialog-content").replaceChildren();
+      afterDialog = null;
+      opener = null;
+      if (action) action();
+      else if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      dismissDialog();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dismissDialog();
+    });
+
+    function detailPairs(entries) {
+      return `<dl class="detail-pairs">${entries.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`;
+    }
+    function showSprint(trigger) {
+      showDialog("sprint", trigger, "季度交付工序", `
+        ${detailPairs([["经营周期", quarterLabel(ledgerQuarter)], ["工序完成率", `${weightedProgress()}%`]])}
+        <ul class="detail-rows">${phases.map(({ name, weight }, index) =>
+          `<li><strong>${name} · ${countByPhase()[index]} 项</strong><small>单项委任在此阶段计入 ${weight}% 工序进度</small></li>`).join("")}</ul>
+        <div class="dialog-toolbar"><button type="button" class="action action-primary" data-route="studio">打开项目冲刺看板${icon("arrow", "icon-sm")}</button></div>`);
+    }
+    function showMember(trigger, member) {
+      const workload = state.projects.filter(({ lead }) => lead === member.id);
+      showDialog("member", trigger, `${member.name} · ${member.role}`, `
+        ${detailPairs([["专业方向", member.field], ["本周工时", `${member.load} / ${member.capacity} 小时`],
+          ["可分配时间", `${member.capacity - member.load} 小时`], ["在手委任", `${workload.length} 项`]])}
+        ${workload.length ? `<ul class="detail-rows">${workload.map((project) => `<li><strong>${escapeHtml(project.name)}</strong>
+          <small>${phases[project.phase].name} · ${dayShort(project.due)}交付</small></li>`).join("")}</ul>` : ""}`);
+    }
+    function showMeeting(trigger, entry) {
+      const project = projectById(entry.project);
+      showDialog("meeting", trigger, entry.name, `
+        ${detailPairs([["所属委任", project.name], ["会议时间", `${dayDisplay.format(asDate(entry.date))} ${entry.time} · 预计 ${entry.duration} 分钟`],
+          ["会场", entry.venue], ["负责主创", memberById(project.lead).name], ["审稿事项", entry.decision]])}`);
+    }
+    function showProject(trigger, project) {
+      showDialog("project", trigger, project.name, `
+        ${detailPairs([["城市与业务线", `${project.city} · ${types[project.type].label}`], ["负责主创", memberById(project.lead).name],
+          ["当前阶段", phases[project.phase].name], ["委任预算", usd.format(project.budget)],
+          ["交付日期", fullDate.format(asDate(project.due))], ["工作范围", project.scope]])}`);
+    }
+    function showAsset(trigger, asset) {
+      showDialog("asset", trigger, asset.name, `
+        ${palette(asset)}
+        <div class="palette-codes" aria-label="色板 HEX 色值">${asset.colors.map((color) => `<span>${color.toUpperCase()}</span>`).join("")}</div>
+        ${detailPairs([["关联委任", projectById(asset.project).name], ["交付格式", asset.format], ["规格尺寸", asset.size],
+          ["归档版本", asset.version], ["审查记录", asset.note]])}`);
+    }
+    function showInvoice(trigger, row) {
+      if (!row) return;
+      const project = projectById(row.project), settled = paidDate(row);
+      showDialog("invoice", trigger, project.name, `
+        ${detailPairs([["账目编号", row.id], ["确认里程碑", row.scope], ["确认日期", fullDate.format(asDate(row.date))],
+          ["确认收入", usd.format(row.revenue)], ["计入成本", usd.format(row.cost)], ["确认毛利", usd.format(row.revenue - row.cost)],
+          ["收款状态", settled ? `${dayShort(settled)}已回款` : "待开票"]])}`);
+    }
+    function showChartDetails(trigger, group) {
+      const profit = group.revenue - group.cost;
+      showDialog("chart", trigger, `${group.title}损益`, `
+        ${detailPairs([["确认收入", usd.format(group.revenue)], ["计入成本", usd.format(group.cost)], ["确认毛利", usd.format(profit)],
+          ["毛利率", `${(group.revenue ? profit / group.revenue * 100 : 0).toFixed(1)}%`]])}
+        <ul class="detail-rows">${group.rows.map((row) => `<li><strong>${escapeHtml(projectById(row.project).name)}</strong>
+          <small>${row.scope} · ${usd.format(row.revenue)} 收入</small></li>`).join("")}</ul>
+        <div class="dialog-toolbar"><button type="button" class="action" data-action="csv-period" data-id="${group.id}">${icon("download", "icon-sm")}导出本期 CSV</button></div>`);
+    }
+    function showCommissionForm(trigger) {
+      showDialog("new", trigger, "新建委任", `<form class="atelier-form" id="commission-form">
+        <label>委任名称<input name="name" required autocomplete="off" maxlength="48"></label>
+        <div class="form-grid">
+          <label>项目城市<input name="city" autocomplete="address-level2" required maxlength="22"></label>
+          <label>业务类别<select name="type">${Object.entries(types).map(([id, { label }]) => `<option value="${id}">${label}</option>`).join("")}</select></label>
+          <label>负责主创<select name="lead">${members.map(({ id, name }) => `<option value="${id}">${name}</option>`).join("")}</select></label>
+          <label>初始阶段<select name="phase">${phases.map(({ name }, index) => `<option value="${index}">${name}</option>`).join("")}</select></label>
+          <label>交付日期<input name="due" type="date" min="${today}" max="${maxDayField}" value="${addDays(today, 28)}" required></label>
+          <label>委任预算 (USD)<input name="budget" type="number" min="1" max="999999999" step="1" required></label>
+        </div>
+        <label>工作范围<input name="scope" required maxlength="100" autocomplete="off"></label>
+        <p class="form-message" role="status" hidden></p>
+        <div class="dialog-toolbar"><button type="button" class="action" data-action="dialog-close">取消</button>
+          <button type="submit" class="action action-primary">${icon("plus", "icon-sm")}创建委任</button></div>
+      </form>`);
+    }
+    function showInviteForm(trigger) {
+      showDialog("invite", trigger, "邀请协作者", `<form class="atelier-form" id="invite-form">
+        <label>协作者姓名<input name="name" required maxlength="36" autocomplete="name"></label>
+        <label>联系邮箱<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+        <label>拟协作方向<input name="discipline" required maxlength="60" autocomplete="off"></label>
+        <p class="form-message" role="status" hidden></p>
+        <div class="dialog-toolbar"><button type="button" class="action" data-action="dialog-close">取消</button>
+          <button type="submit" class="action action-primary">${icon("download", "icon-sm")}登记并下载邀请函</button></div>
+      </form>`);
+    }
+    function showCommand(trigger) {
+      const commands = routes.map(([id, label, context]) => ({ id, label, context, glyph: id, attribute: `data-route="${id}"` }));
+      commands.push({ id: "new", label: "新建委任", context: "登记项目与交付时间", glyph: "plus", attribute: 'data-action="command-new"' });
+      showDialog("command", trigger, "霁云命令盘", `
+        <label class="search-field">${icon("search")}<span class="sr-only">搜索命令或视图</span><input id="command-query" type="search" maxlength="80" autocomplete="off"></label>
+        <div class="command-results" id="command-results">${commands.map(({ id, label, context, glyph, attribute }) => `
+          <button type="button" class="command-result" ${attribute} data-keywords="${id} ${label} ${context}">
+            ${icon(glyph, "icon-sm")}<span>${label}</span><small>${context}</small>
+          </button>`).join("")}</div><p class="empty" id="command-empty" hidden>没有匹配的命令</p>`);
+    }
+
+    function download(name, body, type) {
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([body], { type }));
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+    function csvCell(value) {
+      if (typeof value === "number") return String(value);
+      const raw = String(value ?? "");
+      const safe = /^\s*[=+\-@]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replaceAll('"', '""')}"`;
+    }
+    function downloadCsv(name, headers, rows) {
+      const text = [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+      download(name, `\uFEFF${text}\r\n`, "text/csv;charset=utf-8");
+    }
+    function downloadLedger(rows, label) {
+      downloadCsv(`jiyun-ledger-${label}.csv`,
+        ["账目编号", "确认日期", "委任", "里程碑", "确认收入 USD", "计入成本 USD", "确认毛利 USD", "收款状态", "回款日期"],
+        rows.map((row) => [row.id, row.date, projectById(row.project).name, row.scope, row.revenue, row.cost,
+          row.revenue - row.cost, paidDate(row) ? "已回款" : "待开票", paidDate(row)]));
+    }
+    function downloadChart() {
+      const groups = chartGroups(state.range);
+      downloadCsv(`jiyun-revenue-${state.range}.csv`,
+        ["周期", "确认收入 USD", "计入成本 USD", "确认毛利 USD", "已回款 USD"],
+        groups.map(({ id, revenue, cost, rows }) => [id, revenue, cost, revenue - cost, total(rows.filter(paidDate), "revenue")]));
+    }
+    function backupWorkspace() {
+      const snapshot = {
+        schemaVersion: 1,
+        studio: "霁云事务",
+        createdAt: new Date().toISOString(),
+        currency: "USD",
+        workspace: state,
+        ledger: ledger.map((row) => ({ ...row, paidAt: paidDate(row) })),
+        deliveredProjects: completedProjects,
+        members, events, assets
+      };
+      download(`jiyun-atelier-${isoDay()}.json`, JSON.stringify(snapshot, null, 2), "application/json;charset=utf-8");
+    }
+
+    function updateMasthead() {
+      const now = new Date();
+      const hour = Number(hourDisplay.format(now));
+      const greeting = hour < 6 || hour >= 19 ? "晚上好" : (hour < 12 ? "上午好" : "下午好");
+      $("#greeting").textContent = `${greeting}，沈砚`;
+      const calendar = $("#today");
+      calendar.dateTime = isoDay(now);
+      calendar.textContent = fullDate.format(now);
+    }
+    function upcomingReviews() {
+      const now = new Date();
+      const inSevenDays = addDays(isoDay(now), 7);
+      return events.filter(({ date, time }) => date < inSevenDays && new Date(`${date}T${time}:00+08:00`) >= now);
+    }
+    function updateReminder() {
+      const count = upcomingReviews().length;
+      const reminder = $("#rail-reminder");
+      reminder.hidden = !state.reminders || !count;
+      reminder.innerHTML = `<span>${icon("calendar", "icon-sm")}待审稿</span><strong>${count} 场</strong>`;
+      $(".nav-notice").hidden = reminder.hidden;
+    }
+    function updateRail() {
+      shell.dataset.folded = state.folded;
+      rail.dataset.state = state.folded ? "compact" : "expanded";
+      const label = state.folded ? "展开侧栏" : "折叠侧栏";
+      const fold = $("#rail-fold");
+      fold.setAttribute("aria-expanded", !state.folded);
+      fold.setAttribute("aria-label", label);
+      fold.title = label;
+      $(".sr-only", fold).textContent = label;
+      $$("[data-route]", nav).forEach((button) => {
+        if (button.dataset.route === state.route) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      updateReminder();
+    }
+    function toggleDrawer(open, restore = true) {
+      drawerOpen = smallMedia.matches && open;
+      shell.classList.toggle("drawer-open", drawerOpen);
+      $("#drawer-scrim").hidden = !drawerOpen;
+      $("#mobile-menu").setAttribute("aria-expanded", drawerOpen);
+      if (drawerOpen) $("[aria-current='page']", nav)?.focus({ preventScroll: true });
+      else if (restore && smallMedia.matches) $("#mobile-menu").focus({ preventScroll: true });
+    }
+
+    function playVisibleStage() {
+      const scope = state.route === "overview" ? overview : secondary;
+      playEntrance(scope);
+      $$("[data-reel]", scope).forEach((node) => setReel(node, node.dataset.value));
+      if (state.route === "overview") {
+        drawOrbit(true);
+        setReel($("#revenue-total"), $("#revenue-total").dataset.value);
+        showMix(true);
+      }
+    }
+    function goTo(route, focus = true) {
+      if (!routes.some(([id]) => id === route)) return;
+      if (drawerOpen) toggleDrawer(false, false);
+      const previous = state.route;
+      state.route = route;
+      stage.dataset.state = route;
+      overview.hidden = route !== "overview";
+      secondary.hidden = route === "overview";
+      finishSubtree(previous === "overview" ? overview : secondary);
+      if (route === "overview") renderOverview();
+      else viewRenderers[route]();
+      updateRail();
+      playVisibleStage();
+      if (focus) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        (route === "overview" ? $("#sprint-title") : $(".route-heading h2", secondary)).focus({ preventScroll: true });
+        saveState();
+      }
+    }
+
+    const dockKey = Symbol("dock");
+    let dockTargets = [];
+    let dockValues = [];
+    let dockLast = 0;
+    function neutralDock() {
+      return $$(".nav-item", nav).map(() => ({ scale: 1, shift: 0 }));
+    }
+    function paintDock() {
+      $$(".nav-item", nav).forEach((button, index) => {
+        button.style.setProperty("--dock-scale", dockValues[index].scale.toFixed(4));
+        button.style.setProperty("--dock-shift", `${dockValues[index].shift.toFixed(2)}px`);
+      });
+    }
+    function resetDock() {
+      frames.delete(dockKey);
+      dockTargets = neutralDock();
+      dockValues = neutralDock();
+      paintDock();
+    }
+    function animateDock() {
+      if (frames.has(dockKey)) return;
+      dockLast = performance.now();
+      animate(dockKey, (now) => {
+        const factor = 1 - Math.exp(-Math.max(now - dockLast, 1) / 67);
+        dockLast = now;
+        let stable = true;
+        dockValues = dockValues.map((value, index) => {
+          const target = dockTargets[index];
+          stable &&= Math.abs(target.scale - value.scale) < .001 && Math.abs(target.shift - value.shift) < .04;
+          return { scale: value.scale + (target.scale - value.scale) * factor, shift: value.shift + (target.shift - value.shift) * factor };
+        });
+        paintDock();
+        return stable;
+      }, () => {
+        dockValues = dockTargets.map((value) => ({ ...value }));
+        paintDock();
+      });
+    }
+    nav.addEventListener("pointermove", (event) => {
+      if (!state.folded || !finePointer.matches || !motionAllowed() || smallMedia.matches || event.pointerType !== "mouse") return;
+      dockTargets = $$(".nav-item", nav).map((button) => {
+        const bounds = button.getBoundingClientRect();
+        const dx = bounds.left + bounds.width / 2 - event.clientX;
+        const dy = bounds.top + bounds.height / 2 - event.clientY;
+        const proximity = Math.exp(-(dy * dy + dx * dx * .3) / (2 * 40 ** 2));
+        return { scale: 1 + .38 * proximity, shift: 6.2 * proximity };
+      });
+      animateDock();
+    });
+    nav.addEventListener("pointerleave", () => {
+      if (!state.folded || !motionAllowed() || smallMedia.matches) return;
+      dockTargets = neutralDock();
+      animateDock();
+    });
+
+    function buttonChange(button) {
+      const group = button.dataset.segment;
+      const value = button.dataset.value;
+      if (button.getAttribute("aria-pressed") === "true") return;
+      selectPill(button.closest(".segmented"), value);
+      if (group === "calendar") {
+        state.day = Number(value);
+        showAgenda();
+      } else if (group === "revenue") {
+        state.range = value;
+        renderRevenue(true);
+      } else if (group === "board") {
+        state.category = value;
+        renderBoardRows();
+        playEntrance($("#project-board"));
+      } else if (group === "finance") {
+        state.quarter = value;
+        renderFinanceRows(true);
+      } else if (group === "assets") {
+        state.assetCategory = value;
+        renderAssetRows(true);
+      } else if (group === "density") {
+        state.density = value;
+        root.dataset.density = value;
+      }
+      saveState();
+    }
+
+    function moveProject(button) {
+      const project = projectById(button.closest("[data-project]").dataset.project);
+      const delta = Number(button.dataset.delta);
+      const phase = project.phase + delta;
+      if (!phases[phase]) return;
+      project.phase = phase;
+      saveState();
+      renderBoardRows();
+      const relocated = $(`[data-project="${project.id}"]`);
+      playEntrance(relocated.parentElement);
+      ($(`[data-delta="${delta}"]:enabled`, relocated) ?? $(".project-detail", relocated)).focus();
+      $("#announcer").textContent = `${project.name}已移至${phases[phase].name}`;
+    }
+    function togglePayment(button) {
+      const row = ledger.find(({ id }) => id === button.dataset.id);
+      state.paid[row.id] = paidDate(row) ? null : isoDay();
+      saveState();
+      renderFinanceRows(true);
+      $(`[data-action="payment"][data-id="${row.id}"]`)?.focus({ preventScroll: true });
+    }
+
+    const actions = {
+      replay: () => {
+        replayAperture();
+        playVisibleStage();
+      },
+      command: showCommand,
+      "dialog-close": () => dismissDialog(),
+      new: showCommissionForm,
+      "command-new": () => dismissDialog(() => showCommissionForm($("#command-trigger"))),
+      "sprint-detail": showSprint,
+      "week-back": () => {
+        state.week = addDays(state.week, -7);
+        renderWeek();
+        saveState();
+      },
+      "week-forward": () => {
+        state.week = addDays(state.week, 7);
+        renderWeek();
+        saveState();
+      },
+      "show-agenda": () => {
+        const next = upcomingReviews()[0];
+        if (next) {
+          state.week = weekStart(next.date);
+          state.day = (asDate(next.date).getUTCDay() + 6) % 7;
+        }
+        goTo("overview");
+        $(".date-strip [aria-pressed='true']").focus();
+      },
+      "chart-details": (button) => showChartDetails(button, chartGroups(state.range).find(({ id }) => id === button.dataset.id)),
+      "csv-chart": downloadChart,
+      "csv-period": (button) => {
+        const group = chartGroups(state.range).find(({ id }) => id === button.dataset.id);
+        downloadLedger(group.rows, group.id);
+      },
+      "csv-finance": () => downloadLedger(rowsForQuarter(state.quarter), state.quarter),
+      mix: (button) => {
+        state.mix = button.dataset.id;
+        previewMix = null;
+        saveState();
+        showMix(true);
+      },
+      member: (button) => showMember(button, memberById(button.dataset.id)),
+      meeting: (button) => showMeeting(button, events.find(({ id }) => id === button.dataset.id)),
+      project: (button) => showProject(button, projectById(button.dataset.id)),
+      asset: (button) => showAsset(button, assets.find(({ id }) => id === button.dataset.id)),
+      invoice: (button) => showInvoice(button, ledger.find(({ id }) => id === button.dataset.id)),
+      move: moveProject,
+      payment: togglePayment,
+      invite: showInviteForm,
+      fold: () => {
+        state.folded = !state.folded;
+        resetDock();
+        updateRail();
+        saveState();
+      },
+      "drawer-open": () => toggleDrawer(true),
+      "drawer-close": () => toggleDrawer(false),
+      reminders: (button) => {
+        state.reminders = !state.reminders;
+        button.setAttribute("aria-checked", state.reminders);
+        updateReminder();
+        saveState();
+      },
+      backup: backupWorkspace
+    };
+
+    function wireControls() {
+      document.addEventListener("click", (event) => {
+        const control = event.target.closest("[data-route],[data-action],[data-segment]");
+        if (!control || control.disabled) return;
+        if (control.dataset.route) {
+          const route = control.dataset.route;
+          if (dialog.open) dismissDialog(() => goTo(route));
+          else goTo(route);
+        } else if (control.dataset.segment) buttonChange(control);
+        else actions[control.dataset.action]?.(control);
+      });
+      document.addEventListener("input", ({ target }) => {
+        if (target.id === "asset-query") {
+          state.assetQuery = target.value.slice(0, 80);
+          renderAssetRows(false);
+          saveState();
+        }
+        if (target.id === "command-query") {
+          const query = target.value.trim().toLowerCase();
+          const matches = $$(".command-result").map((button) => {
+            const visible = button.dataset.keywords.toLowerCase().includes(query);
+            button.hidden = !visible;
+            return visible;
+          });
+          $("#command-empty").hidden = matches.some(Boolean);
+        }
+      });
+      dialog.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const fields = new FormData(form);
+        const value = (key) => String(fields.get(key) ?? "").trim();
+        const warn = (message) => {
+          const error = $(".form-message", form);
+          error.hidden = false;
+          error.textContent = message;
+        };
+        if (form.id === "commission-form") {
+          const project = {
+            id: `commission-${crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)}`,
+            name: value("name"), city: value("city"), lead: value("lead"), type: value("type"), phase: Number(value("phase")),
+            due: value("due"), budget: Number(value("budget")), scope: value("scope")
+          };
+          if (!project.name || !project.city || !project.scope || !validProject(project)) {
+            warn("请填写委任名称、项目城市、工作范围和有效预算。");
+            return;
+          }
+          state.projects.push(project);
+          state.category = "all";
+          saveState();
+          dismissDialog(() => {
+            goTo("studio");
+            $(`[data-project="${project.id}"] .project-detail`)?.focus();
+            $("#announcer").textContent = `已创建${project.name}`;
+          });
+        } else if (form.id === "invite-form") {
+          const invite = { name: value("name"), email: value("email"), discipline: value("discipline"), date: isoDay() };
+          if (!invite.name || !invite.discipline) {
+            warn("请填写协作者姓名与拟协作方向。");
+            return;
+          }
+          state.invites.push(invite);
+          saveState();
+          download(`jiyun-invitation-${state.invites.length}.txt`,
+            `致 ${invite.name}\n\n霁云事务诚邀您就「${invite.discipline}」开展协作，欢迎回复此邮件讨论交付范围及可投入时间。\n\n霁云事务 Atelier Jiyun\n${invite.date}\n\n收件人：${invite.email}\n`,
+            "text/plain;charset=utf-8");
+          dismissDialog(() => goTo("team"));
+        }
+      });
+    }
+
+    const focusSelector = "button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]";
+    function trapTab(event, scope) {
+      const focusable = $$(focusSelector, scope).filter((el) => el.checkVisibility({ checkVisibilityCSS: true }));
+      const first = focusable[0], last = focusable.at(-1);
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      }
+    }
+    function wireKeyboard() {
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (drawerOpen) toggleDrawer(false, false);
+          if (dialog.dataset.state === "command") $("#command-query").focus();
+          else showCommand($("#command-trigger"));
+          return;
+        }
+        if (dialog.open || drawerOpen) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            if (dialog.open) dismissDialog();
+            else toggleDrawer(false);
+            return;
+          }
+          if (event.key === "Tab") trapTab(event, dialog.open ? dialog : rail);
+        }
+        if (dialog.dataset.state === "command" && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+          const results = $$(".command-result:not([hidden])", dialog);
+          if (!results.length) return;
+          event.preventDefault();
+          const index = results.indexOf(document.activeElement);
+          const delta = event.key === "ArrowDown" ? 1 : -1;
+          results[index < 0 ? (delta > 0 ? 0 : results.length - 1) : (index + delta + results.length) % results.length].focus();
+        }
+        const segments = event.target.closest(".segmented");
+        if (segments && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+          const controls = $$(".segment", segments);
+          const current = controls.indexOf(event.target);
+          const next = event.key === "Home" ? 0 : (event.key === "End" ? controls.length - 1 :
+            (current + (event.key === "ArrowRight" ? 1 : -1) + controls.length) % controls.length);
+          event.preventDefault();
+          controls[next].focus();
+          controls[next].click();
+        }
+      });
+    }
+    function wireOptics() {
+      stage.addEventListener("pointermove", (event) => {
+        if (!finePointer.matches || !motionAllowed() || event.pointerType !== "mouse") return;
+        const card = event.target.closest(".glass");
+        if (!card) return;
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${Math.max(0, Math.min(bounds.width, event.clientX - bounds.left)).toFixed(1)}px`);
+        card.style.setProperty("--my", `${Math.max(0, Math.min(bounds.height, event.clientY - bounds.top)).toFixed(1)}px`);
+        card.toggleAttribute("data-luster", true);
+      });
+      stage.addEventListener("pointerout", (event) => {
+        const card = event.target.closest(".glass");
+        if (card && !card.contains(event.relatedTarget)) card.removeAttribute("data-luster");
+      });
+      const legend = $("#mix-legend");
+      legend.addEventListener("pointerover", (event) => {
+        if (event.pointerType !== "mouse" || !finePointer.matches) return;
+        const row = event.target.closest(".legend-row");
+        if (!row || row.contains(event.relatedTarget) || previewMix === row.dataset.id) return;
+        previewMix = row.dataset.id;
+        showMix(true);
+      });
+      legend.addEventListener("pointerleave", () => {
+        if (!previewMix) return;
+        previewMix = null;
+        showMix(true);
+      });
+      reducedMedia.addEventListener("change", () => { if (!motionAllowed()) settleMotion(); });
+      smallMedia.addEventListener("change", () => {
+        toggleDrawer(false, false);
+        resetDock();
+      });
+      new MutationObserver(() => { if (!motionAllowed()) settleMotion(); })
+        .observe(root, { attributes: true, attributeFilter: ["data-reduced-motion"] });
+    }
+
+    function mount() {
+      nav.innerHTML = routes.map(([id, label]) => `<button type="button" class="nav-item" data-route="${id}" aria-label="${label}"
+        ${id === "studio" ? 'data-eu-id="eu_L2_at_studio"' : ""}>
+        <span class="dock-plinth" aria-hidden="true"></span><span class="dock-symbol">${icon(id)}</span><span class="nav-copy">${label}</span>
+        ${id === "overview" ? '<span class="nav-notice" hidden></span>' : ""}
+        <span class="dock-tip" aria-hidden="true">${label}</span>
+      </button>`).join("");
+      $("#rail-user").insertAdjacentHTML("afterbegin", portrait(members[0]));
+      $("#header-sun").innerHTML = icon("sun", "icon-sm");
+      $("#rail-fold").insertAdjacentHTML("afterbegin", icon("fold", "icon-sm"));
+      $(".rail-close").innerHTML = icon("close");
+      $("#mobile-menu").innerHTML = icon("menu");
+      $("#dialog-close").innerHTML = icon("close");
+      $("[data-action='week-back']").innerHTML = icon("left");
+      $("[data-action='week-forward']").innerHTML = icon("right");
+      $("[data-action='replay']").insertAdjacentHTML("afterbegin", icon("replay", "icon-sm"));
+      $("#command-trigger").insertAdjacentHTML("afterbegin", icon("command", "icon-sm"));
+      $("[data-eu-id='eu_L2_at_new']").insertAdjacentHTML("afterbegin", icon("plus", "icon-sm"));
+      $("[data-action='csv-chart']").insertAdjacentHTML("afterbegin", icon("download", "icon-sm"));
+      $("[data-route='studio']", overview).insertAdjacentHTML("beforeend", icon("arrow", "icon-sm"));
+      root.dataset.density = state.density;
+      resetDock();
+      updateMasthead();
+      wireControls();
+      wireKeyboard();
+      wireOptics();
+      if (state.route !== "overview") renderOverview();
+      goTo(state.route, false);
+      replayAperture();
+    }
+    mount();
+  })();
+  </script>
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

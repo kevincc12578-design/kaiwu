@@ -1,0 +1,3291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI Moments — 36 Micro Interactions 06</title>
+  <style>
+:root {
+  --um-bg: #000000;
+  --um-card: #0c0c0e;
+  --um-line: #222227;
+  --um-ink: #f5f5f7;
+  --um-muted: #8a8a94;
+  --um-font-h1: clamp(20px, 2.2vw, 30px);
+  --um-font-mono: 11.5px;
+  --um-font-body: 13.5px;
+  --um-radius: 14px;
+  --um-gap: 12px;
+  --um-dur-spring: 360ms;
+  --um-slow-scale: 1;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--um-bg);
+  color: var(--um-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: var(--um-font-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  background: var(--um-ink);
+  color: var(--um-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.um-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 960px 380px at 50% -80px, rgba(255, 255, 255, 0.05), transparent 72%),
+    var(--um-bg);
+}
+
+.um-main {
+  padding: 18px 22px 40px;
+}
+
+.um-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--um-gap) + 6px);
+}
+
+/* Topbar */
+.um-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--um-gap);
+  padding: 12px 16px;
+  background: rgba(12, 12, 14, 0.9);
+  border: 1px solid var(--um-line);
+  border-radius: var(--um-radius);
+  backdrop-filter: blur(10px);
+}
+
+.um-brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.um-title {
+  margin: 0;
+  font-size: var(--um-font-h1);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--um-ink);
+  line-height: 1.08;
+}
+
+.um-count-label {
+  font-size: 13px;
+  color: var(--um-muted);
+  font-weight: 500;
+}
+
+.um-edition {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  letter-spacing: 0.14em;
+  color: var(--um-muted);
+  padding: 2px 8px;
+  border: 1px solid var(--um-line);
+  border-radius: 999px;
+}
+
+.um-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.um-nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--um-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.um-nav-btn:hover {
+  color: var(--um-ink);
+  background: rgba(255, 255, 255, 0.05);
+}
+.um-nav-btn.is-active {
+  color: var(--um-bg);
+  background: var(--um-ink);
+  border-color: var(--um-ink);
+}
+
+.um-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.um-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--um-line);
+  background: #141418;
+  color: var(--um-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform calc(var(--um-dur-spring) * 0.5 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 160ms ease,
+              background 160ms ease;
+}
+.um-ctrl-btn:hover { border-color: #3f3f48; background: #1a1a20; }
+.um-ctrl-btn:active { transform: scale(0.96); }
+.um-ctrl-btn.is-on {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.um-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #52525b;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+.um-ctrl-btn.is-on .um-led {
+  background: var(--um-ink);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.um-rate-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--um-ink);
+}
+
+/* 6x6 Matrix Stage */
+.um-matrix-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--um-gap);
+}
+
+.um-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--um-gap);
+}
+
+.um-card {
+  position: relative;
+  background: linear-gradient(180deg, #111114 0%, var(--um-card) 100%);
+  border: 1px solid var(--um-line);
+  border-radius: var(--um-radius);
+  padding: 10px 10px 12px;
+  min-height: 174px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: border-color calc(var(--um-dur-spring) * 0.6 * var(--um-slow-scale)) ease,
+              transform calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms ease;
+}
+.um-card:hover {
+  border-color: #3a3a44;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+}
+.um-card.is-hidden { display: none; }
+
+.um-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
+}
+
+.um-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  color: #5a5a64;
+  letter-spacing: 0.04em;
+}
+
+.um-inspect-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--um-muted);
+  font-size: 11px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.35;
+  display: grid;
+  place-items: center;
+  transition: opacity 150ms ease, background 150ms ease, color 150ms ease;
+}
+.um-card:hover .um-inspect-btn,
+.um-inspect-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--um-ink);
+}
+
+.um-demo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 106px;
+  position: relative;
+}
+.um-interactive { cursor: pointer; }
+
+.um-label {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #a4a4ae;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.um-matrix-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 2px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  color: #666670;
+}
+
+/* ==========================================================================
+   36 MICRO INTERACTIONS (01 - 36)
+   ========================================================================== */
+
+/* 01. Eight Dot Orbit */
+.m01-orbit {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  animation: um-spin calc(2.4s * var(--um-slow-scale)) linear infinite;
+}
+.m01-orbit.is-fast { animation-duration: calc(0.95s * var(--um-slow-scale)); }
+.m01-orbit span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9.5px;
+  height: 9.5px;
+  margin: -4.75px 0 0 -4.75px;
+  border-radius: 50%;
+  background: var(--um-ink);
+  transform: rotate(calc(var(--i) * 45deg)) translateY(-23px);
+  animation: m01-pulse calc(1.4s * var(--um-slow-scale)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.175s * var(--um-slow-scale));
+}
+@keyframes um-spin { to { transform: rotate(360deg); } }
+@keyframes m01-pulse {
+  0%, 100% { opacity: 0.38; transform: rotate(calc(var(--i) * 45deg)) translateY(-23px) scale(0.84); }
+  50% { opacity: 1; transform: rotate(calc(var(--i) * 45deg)) translateY(-23px) scale(1.06); }
+}
+
+/* 02. Theme Switch */
+.m02-switch {
+  position: relative;
+  width: 92px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid #35353e;
+  background: linear-gradient(180deg, #1b1b20 0%, #26262d 100%);
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 14px;
+  transition: background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m02-switch:not(.is-dark) {
+  background: linear-gradient(180deg, #dcdce2 0%, #bdbdc6 100%);
+  border-color: #ffffff;
+}
+.m02-icon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #6f6f79;
+  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.m02-switch.is-dark .m02-moon { color: #16161a; transform: scale(1.08); }
+.m02-switch:not(.is-dark) .m02-sun { color: #16161a; transform: rotate(35deg) scale(1.08); }
+.m02-thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffffff 0%, #c8c8d0 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.m02-switch.is-dark .m02-thumb { transform: translateX(48px); }
+
+/* 03. Live Search */
+.m03-box {
+  width: 118px;
+  border-radius: 10px;
+  border: 1px solid #2b2b33;
+  background: #141418;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.m03-input-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 3px 4px;
+  border-bottom: 1px solid #25252c;
+}
+.m03-mag { color: #7e7e88; flex: none; }
+.m03-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--um-ink);
+  font-size: 11px;
+  font-family: inherit;
+  padding: 0;
+}
+.m03-caret {
+  width: 1.5px;
+  height: 11px;
+  background: var(--um-ink);
+  animation: m03-blink calc(1s * var(--um-slow-scale)) steps(1) infinite;
+}
+@keyframes m03-blink { 50% { opacity: 0; } }
+.m03-results {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m03-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  color: #8f8f99;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.m03-row.is-active, .m03-row:hover {
+  background: #23232a;
+  color: var(--um-ink);
+}
+.m03-row-ic { font-size: 9px; opacity: 0.7; }
+.m03-row-tx { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m03-row-ar { font-size: 10px; opacity: 0.65; }
+
+/* 04. Like Button */
+.m04-like {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid #44444e;
+  background: linear-gradient(180deg, #5d5d66 0%, #3d3d45 100%);
+  color: #1c1c21;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.65, 0.64, 1),
+              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m04-like:active { transform: scale(0.88); }
+.m04-like.is-liked {
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4dc 100%);
+  border-color: #ffffff;
+  color: #0e0e11;
+  transform: scale(1.06);
+}
+.m04-like.is-liked .m04-heart {
+  fill: #141418;
+  stroke: #141418;
+  animation: m04-pop calc(420ms * var(--um-slow-scale)) cubic-bezier(0.34, 1.75, 0.64, 1);
+}
+@keyframes m04-pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+.m04-sparks { position: absolute; inset: 0; pointer-events: none; }
+.m04-sparks i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  border-radius: 99px;
+  background: #ffffff;
+  opacity: 0;
+  transform-origin: center;
+}
+.m04-like.is-burst .m04-sparks i { animation: m04-spark calc(520ms * var(--um-slow-scale)) ease-out forwards; }
+.m04-sparks i:nth-child(1) { --r: 0deg; }
+.m04-sparks i:nth-child(2) { --r: 45deg; }
+.m04-sparks i:nth-child(3) { --r: 90deg; }
+.m04-sparks i:nth-child(4) { --r: 135deg; }
+.m04-sparks i:nth-child(5) { --r: 180deg; }
+.m04-sparks i:nth-child(6) { --r: 225deg; }
+.m04-sparks i:nth-child(7) { --r: 270deg; }
+.m04-sparks i:nth-child(8) { --r: 315deg; }
+@keyframes m04-spark {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) translateY(-20px) scaleY(0.6); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) translateY(-38px) scaleY(1.1); }
+}
+
+/* 05. Save Status */
+.m05-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 82px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #484852;
+  background: linear-gradient(180deg, #52525b 0%, #37373f 100%);
+  color: #f4f4f6;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m05-check {
+  width: 0;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.m05-save.is-saved {
+  min-width: 96px;
+  border-color: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #cfd0d8 100%);
+  color: #111114;
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.16);
+}
+.m05-save.is-saved .m05-check {
+  width: 13px;
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 06. Wave Scanner */
+.m06-wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 58px;
+}
+.m06-wave span {
+  width: 4.5px;
+  height: var(--h);
+  border-radius: 99px;
+  background: #6c6c76;
+  animation: m06-scan calc(1.7s * var(--um-slow-scale)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.11s * var(--um-slow-scale));
+}
+.m06-wave.is-boost span { animation-duration: calc(0.85s * var(--um-slow-scale)); }
+@keyframes m06-scan {
+  0%, 100% { transform: scaleY(0.45); background: #5a5a64; }
+  45% { transform: scaleY(1.06); background: #ffffff; }
+}
+
+/* 07. Center Dots */
+.m07-dots {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.m07-dots span {
+  border-radius: 50%;
+  background: var(--um-ink);
+}
+.m07-side {
+  width: 9px;
+  height: 9px;
+  opacity: 0.65;
+  animation: m07-side-anim calc(1.35s * var(--um-slow-scale)) ease-in-out infinite;
+}
+.m07-mid {
+  width: 16px;
+  height: 16px;
+  animation: m07-mid-anim calc(1.35s * var(--um-slow-scale)) ease-in-out infinite;
+}
+@keyframes m07-mid-anim {
+  0%, 100% { transform: scale(0.72); opacity: 0.6; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+@keyframes m07-side-anim {
+  0%, 100% { transform: scale(1.1); opacity: 0.95; }
+  50% { transform: scale(0.75); opacity: 0.45; }
+}
+
+/* 08. Filter Tags */
+.m08-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 122px;
+}
+.m08-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #35353e;
+  background: #141418;
+  color: #a8a8b2;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.m08-ck {
+  font-style: normal;
+  font-size: 9px;
+  display: none;
+}
+.m08-tag.is-on {
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4dc 100%);
+  color: #111114;
+  border-color: #ffffff;
+}
+.m08-tag.is-on .m08-ck { display: inline; }
+
+/* 09. Bottom Sheet */
+.m09-phone {
+  position: relative;
+  width: 68px;
+  height: 82px;
+  border-radius: 13px;
+  border: 1.5px solid #3c3c45;
+  background: #17171c;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+.m09-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m09-phone.is-open .m09-backdrop { opacity: 1; }
+.m09-bg-card {
+  position: absolute;
+  top: 8px;
+  left: 7px;
+  right: 7px;
+  height: 22px;
+  border-radius: 6px;
+  background: #2f2f37;
+}
+.m09-bg-line {
+  position: absolute;
+  left: 9px;
+  height: 4px;
+  border-radius: 4px;
+  background: #2a2a32;
+}
+.m09-bg-line.l1 { top: 36px; width: 34px; }
+.m09-bg-line.l2 { top: 44px; width: 22px; }
+.m09-sheet {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 48px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #f3f3f6 0%, #c6c6ce 100%);
+  color: #141418;
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform: translateY(36px);
+  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m09-phone.is-open .m09-sheet { transform: translateY(0); }
+.m09-grab {
+  align-self: center;
+  width: 18px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: #6c6c74;
+}
+.m09-sh-title { font-size: 9.5px; text-align: left; line-height: 1.1; }
+.m09-sh-row { display: flex; align-items: center; gap: 4px; }
+.m09-sh-row i { width: 7px; height: 7px; border-radius: 50%; background: #8e8e98; }
+.m09-sh-row b { flex: 1; height: 4px; border-radius: 4px; background: #9c9ca6; }
+.m09-sh-row.short b { max-width: 65%; }
+
+/* 10. Play / Pause */
+.m10-media {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid #494954;
+  background: linear-gradient(180deg, #4b4b54 0%, #2c2c33 100%);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
+              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m10-media:active { transform: scale(0.9); }
+.m10-media.is-playing {
+  background: linear-gradient(180deg, #ffffff 0%, #d2d2da 100%);
+  border-color: #ffffff;
+}
+.m10-play {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 15px solid #f5f5f7;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease;
+}
+.m10-pause {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+  opacity: 0;
+  transform: scale(0.5) rotate(-25deg);
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease;
+}
+.m10-pause i {
+  width: 4.5px;
+  height: 16px;
+  border-radius: 2px;
+  background: #111114;
+}
+.m10-media.is-playing .m10-play { opacity: 0; transform: scale(0.5) rotate(25deg); }
+.m10-media.is-playing .m10-pause { opacity: 1; transform: scale(1) rotate(0deg); }
+
+/* 11. Clear Input */
+.m11-wrap {
+  width: 108px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #35353e;
+  background: #17171c;
+  display: flex;
+  align-items: center;
+  padding: 0 6px 0 10px;
+  gap: 6px;
+  transition: border-color 180ms ease;
+}
+.m11-wrap:focus-within { border-color: #7c7c88; }
+.m11-input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--um-ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+}
+.m11-input::placeholder { color: #666670; font-weight: 400; }
+.m11-clear {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 0;
+  background: #7c7c86;
+  color: #111114;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.55, 0.64, 1),
+              opacity calc(var(--um-dur-spring) * 0.7 * var(--um-slow-scale)) ease,
+              background 150ms ease;
+}
+.m11-wrap.has-val .m11-clear { transform: scale(1); opacity: 1; }
+.m11-clear:hover { background: #ffffff; }
+
+/* 12. Split Diamond */
+.m12-diamond {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  transform: rotate(45deg);
+}
+.m12-diamond i {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  animation: m12-breathe calc(2.0s * var(--um-slow-scale)) ease-in-out infinite;
+}
+.m12-diamond .d1 { top: 4px; left: 4px; background: #74747e; --dx: -5px; --dy: -5px; animation-delay: 0s; }
+.m12-diamond .d2 { top: 4px; right: 4px; background: #a8a8b2; --dx: 5px; --dy: -5px; animation-delay: calc(0.25s * var(--um-slow-scale)); }
+.m12-diamond .d3 { bottom: 4px; left: 4px; background: #ffffff; --dx: -5px; --dy: 5px; animation-delay: calc(0.5s * var(--um-slow-scale)); }
+.m12-diamond .d4 { bottom: 4px; right: 4px; background: #4a4a54; --dx: 5px; --dy: 5px; animation-delay: calc(0.75s * var(--um-slow-scale)); }
+.m12-diamond.is-pop i { animation-duration: calc(0.9s * var(--um-slow-scale)); }
+@keyframes m12-breathe {
+  0%, 100% { transform: translate(0, 0) scale(1); filter: brightness(0.85); }
+  50% { transform: translate(var(--dx), var(--dy)) scale(0.92); filter: brightness(1.35); }
+}
+
+/* 13. Radio Select */
+.m13-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m13-item {
+  border: 0;
+  background: transparent;
+  color: #7c7c86;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m13-item.is-on { color: var(--um-ink); }
+.m13-ring {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.8px solid #52525c;
+  display: grid;
+  place-items: center;
+  transition: border-color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m13-ring i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #111114;
+  transform: scale(0);
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.m13-item.is-on .m13-ring {
+  border-color: #ffffff;
+  background: #ffffff;
+}
+.m13-item.is-on .m13-ring i { transform: scale(1); }
+
+/* 14. Step Relay */
+.m14-node {
+  fill: #32323a;
+  stroke: #5c5c66;
+  stroke-width: 1.5;
+  transition: fill calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              stroke calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              filter calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m14-node.is-lit {
+  fill: #ffffff;
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+.m14-beam {
+  opacity: 0.72;
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 15. Undo Toast */
+.m15-stage {
+  position: relative;
+  width: 112px;
+  height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.m15-list {
+  border: 1px solid #2b2b33;
+  border-radius: 9px;
+  background: #16161b;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m15-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m15-row i { width: 5px; height: 5px; border-radius: 50%; background: #8a8a94; }
+.m15-row b { height: 4px; border-radius: 4px; background: #5a5a64; flex: 1; }
+.m15-row.r2 b { max-width: 66%; }
+.m15-row.r3 b { max-width: 48%; }
+.m15-stage.is-removed .m15-row.r1 { opacity: 0.18; transform: translateX(-16px); }
+.m15-toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #d2d2da 100%);
+  color: #111114;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transform: translateY(14px) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m15-stage.is-removed .m15-toast {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.m15-undo { font-size: 12px; }
+
+/* 16. Upload Queue */
+.m16-queue {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m16-item {
+  height: 20px;
+  border-radius: 6px;
+  border: 1px solid #2b2b33;
+  background: #17171c;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 220ms ease, background 220ms ease;
+}
+.m16-item.is-active { border-color: #52525c; background: #1e1e24; }
+.m16-ic { font-size: 9px; color: #8a8a94; width: 10px; text-align: center; }
+.m16-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 99px;
+  background: #2b2b34;
+  overflow: hidden;
+}
+.m16-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #9c9ca6 0%, #ffffff 100%);
+  transition: width calc(var(--um-dur-spring) * 1.4 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m16-st {
+  font-size: 9px;
+  color: #ffffff;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.m16-item.is-done .m16-st { opacity: 1; transform: scale(1); }
+
+/* 17. Link Preview */
+.m17-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #3c3c46;
+  background: linear-gradient(180deg, #27272e 0%, #19191f 100%);
+  color: #e4e4ec;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m17-pill:hover, .m17-pill.is-hover {
+  border-color: #ffffff;
+  background: linear-gradient(180deg, #34343e 0%, #202028 100%);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.12);
+}
+.m17-arrow {
+  display: inline-block;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.m17-pill:hover .m17-arrow,
+.m17-pill.is-hover .m17-arrow {
+  transform: translateX(4px);
+}
+
+/* 18. Six Dot Scale */
+.m18-arc {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  animation: um-spin calc(1.35s * var(--um-slow-scale)) linear infinite;
+}
+.m18-arc.is-rev { animation-direction: reverse; }
+.m18-arc span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: var(--s);
+  transform: rotate(var(--a)) translateY(-22px) scale(var(--s));
+}
+
+/* 19. Folder Drop */
+.m19-folder {
+  position: relative;
+  width: 80px;
+  height: 68px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.m19-back {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 64px;
+  height: 44px;
+  border-radius: 9px;
+  background: #2f2f37;
+  border: 1px solid #484852;
+}
+.m19-back::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 26px;
+  height: 10px;
+  border-radius: 6px 6px 0 0;
+  background: #2f2f37;
+  border: 1px solid #484852;
+  border-bottom: 0;
+}
+.m19-doc {
+  position: absolute;
+  left: 26px;
+  top: 4px;
+  width: 28px;
+  height: 34px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4dc 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.m19-folder:not(.is-dropped) .m19-doc { transform: translateY(-10px) rotate(-4deg); }
+.m19-folder.is-dropped .m19-doc { transform: translateY(7px) rotate(0deg); }
+.m19-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: #b6b6c0;
+  border-bottom-left-radius: 4px;
+}
+.m19-dline {
+  position: absolute;
+  left: 6px;
+  top: 15px;
+  width: 14px;
+  height: 3px;
+  border-radius: 3px;
+  background: #8a8a94;
+}
+.m19-front {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 68px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #6b6b76;
+  background: linear-gradient(180deg, rgba(118, 118, 128, 0.85) 0%, rgba(62, 62, 70, 0.92) 100%);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1),
+              border-color 200ms ease;
+}
+.m19-folder.is-dropped .m19-front {
+  border-color: #b4b4c0;
+  transform: scaleX(1.03);
+}
+.m19-ck {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+.m19-folder.is-dropped .m19-ck { opacity: 1; transform: scale(1); }
+
+/* 20. Scale Fade */
+.m20-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 54px;
+}
+.m20-bars span {
+  width: 14px;
+  height: 52px;
+  border-radius: 3px;
+  background: #ffffff;
+  transform-origin: bottom center;
+  animation: m20-bar calc(1.3s * var(--um-slow-scale)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.22s * var(--um-slow-scale));
+}
+@keyframes m20-bar {
+  0%, 100% { transform: scaleY(0.48); opacity: 0.28; }
+  45% { transform: scaleY(1); opacity: 1; }
+}
+
+/* 21. Quick Reply */
+.m21-chat {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m21-bubble {
+  align-self: flex-end;
+  padding: 5px 10px;
+  border-radius: 12px 12px 3px 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #d4d4dc 100%);
+  color: #111114;
+  font-size: 10.5px;
+  font-weight: 700;
+  transform-origin: right bottom;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
+              opacity calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m21-chat:not(.is-sent) .m21-bubble { opacity: 0; transform: translateY(10px) scale(0.75); }
+.m21-bar {
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid #35353e;
+  background: #17171c;
+  padding: 0 3px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.m21-placeholder { font-size: 10.5px; color: #72727c; }
+.m21-send {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  background: #6c6c76;
+  color: #111114;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+.m21-send:hover { background: #ffffff; transform: scale(1.08); }
+
+/* 22. Mute Switch */
+.m22-mute {
+  position: relative;
+  width: 92px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid #52525c;
+  background: linear-gradient(180deg, #8e8e98 0%, #666670 100%);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m22-mute:not(.is-muted) {
+  background: linear-gradient(180deg, #2b2b32 0%, #19191f 100%);
+}
+.m22-ic {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  color: #1c1c22;
+  transition: color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m22-mute.is-muted .m22-off { color: #ffffff; }
+.m22-mute:not(.is-muted) .m22-mic { color: #ffffff; }
+.m22-mute:not(.is-muted) .m22-off { color: #666670; }
+.m22-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #27272e 0%, #111115 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+.m22-mute.is-muted .m22-knob { transform: translateX(48px); }
+
+/* 23. Twin Pulse */
+.m23-pulse {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+.m23-ring {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.6px solid #ffffff;
+  animation: m23-wave calc(1.9s * var(--um-slow-scale)) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.m23-ring.r2 { animation-delay: calc(0.95s * var(--um-slow-scale)); }
+@keyframes m23-wave {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  75% { transform: scale(1.05); opacity: 0.55; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+/* 24. Reaction Tray */
+.m24-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 999px;
+  border: 1px solid #35353e;
+  background: #17171c;
+}
+.m24-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: #23232a;
+  color: #9e9ea8;
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.6, 0.64, 1),
+              background calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              color calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m24-btn.is-active {
+  background: linear-gradient(180deg, #ffffff 0%, #d2d2da 100%);
+  color: #111114;
+  transform: translateY(-4px) scale(1.16);
+  box-shadow: 0 6px 14px rgba(255, 255, 255, 0.18);
+}
+
+/* 25. Focus Lock */
+.m25-lock {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.m25-shackle {
+  transform-origin: 43px 31px;
+  transition: transform calc(var(--um-dur-spring) * 1.1 * var(--um-slow-scale)) cubic-bezier(0.34, 1.55, 0.64, 1),
+              stroke 220ms ease;
+}
+.m25-lock.is-unlocked .m25-shackle {
+  transform: translateY(-7px) rotate(14deg);
+  stroke: #ffffff;
+}
+.m25-lock:not(.is-unlocked) .m25-shackle {
+  transform: translateY(0) rotate(0deg);
+}
+
+/* 26. Pin Toggle */
+.m26-pin {
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  border: 1px solid #3c3c46;
+  background: linear-gradient(180deg, #27272f 0%, #18181d 100%);
+  color: #9a9aa4;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.m26-pin svg {
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+.m26-pin.is-pinned {
+  border-color: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #cacad2 100%);
+  color: #141418;
+  box-shadow: 0 8px 20px rgba(255, 255, 255, 0.14);
+}
+.m26-pin.is-pinned svg { transform: rotate(-22deg) scale(1.06); }
+
+/* 27. Signal Trace */
+.m27-glow {
+  stroke-dasharray: 28 160;
+  animation: m27-dash calc(2.1s * var(--um-slow-scale)) linear infinite;
+}
+@keyframes m27-dash {
+  from { stroke-dashoffset: 188; }
+  to { stroke-dashoffset: 0; }
+}
+.m27-dot {
+  filter: drop-shadow(0 0 6px #ffffff);
+  animation: m27-blink calc(2.1s * var(--um-slow-scale)) ease-in-out infinite;
+}
+@keyframes m27-blink {
+  0%, 100% { r: 2.6; opacity: 0.5; }
+  75% { r: 4.1; opacity: 1; }
+}
+
+/* 28. Loop Track */
+.m28-arc {
+  stroke-dasharray: 34 210;
+  animation: m28-run calc(1.9s * var(--um-slow-scale)) linear infinite;
+}
+.m28-svg.is-rev .m28-arc { animation-direction: reverse; }
+@keyframes m28-run {
+  from { stroke-dashoffset: 244; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 29. List to Grid */
+.m29-wrap {
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.m29-toggle {
+  position: relative;
+  width: 68px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid #3c3c46;
+  background: #1b1b21;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  cursor: pointer;
+}
+.m29-ind {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 31px;
+  height: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.m29-wrap.is-grid .m29-ind { transform: translateX(31px); }
+.m29-opt {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  color: #8a8a94;
+  text-align: center;
+  transition: color 180ms ease;
+}
+.m29-wrap:not(.is-grid) .o-list,
+.m29-wrap.is-grid .o-grid { color: #111114; }
+.m29-canvas {
+  position: relative;
+  width: 84px;
+  height: 46px;
+}
+.m29-blk {
+  position: absolute;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #c6c6ce 0%, #8e8e98 100%);
+  transition: all calc(var(--um-dur-spring) * 1.1 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* List state */
+.m29-wrap:not(.is-grid) .b1 { left: 0; top: 0; width: 84px; height: 8px; }
+.m29-wrap:not(.is-grid) .b2 { left: 0; top: 12px; width: 84px; height: 8px; }
+.m29-wrap:not(.is-grid) .b3 { left: 0; top: 24px; width: 84px; height: 8px; }
+.m29-wrap:not(.is-grid) .b4 { left: 0; top: 36px; width: 84px; height: 8px; }
+/* Grid state */
+.m29-wrap.is-grid .b1 { left: 0; top: 0; width: 39px; height: 20px; }
+.m29-wrap.is-grid .b2 { left: 45px; top: 0; width: 39px; height: 20px; }
+.m29-wrap.is-grid .b3 { left: 0; top: 25px; width: 39px; height: 20px; }
+.m29-wrap.is-grid .b4 { left: 45px; top: 25px; width: 39px; height: 20px; }
+
+/* 30. Permission Gate */
+.m30-gate {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.m30-shield {
+  transition: stroke calc(var(--um-dur-spring) * var(--um-slow-scale)) ease,
+              filter calc(var(--um-dur-spring) * var(--um-slow-scale)) ease;
+}
+.m30-halo {
+  transform-origin: 32px 34px;
+  transition: transform calc(var(--um-dur-spring) * var(--um-slow-scale)) cubic-bezier(0.34, 1.5, 0.64, 1),
+              fill 200ms ease;
+}
+.m30-gate.is-verified .m30-shield {
+  stroke: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.25));
+}
+.m30-gate.is-verified .m30-halo {
+  fill: #454550;
+  transform: scale(1.14);
+}
+
+/* 31. Face Scan */
+.m31-face {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 14px;
+  border: 1px solid #2b2b33;
+  background: #141418;
+  color: #e4e4ec;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+}
+.m31-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-color: #d4d4dc;
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 200ms ease, transform 220ms ease;
+}
+.m31-corner.tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+.m31-corner.tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+.m31-corner.bl { bottom: 6px; left: 6px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.m31-corner.br { bottom: 6px; right: 6px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+.m31-beam {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+  animation: m31-sweep calc(2.1s * var(--um-slow-scale)) ease-in-out infinite;
+}
+@keyframes m31-sweep {
+  0%, 100% { top: 10px; opacity: 0.25; }
+  50% { top: 54px; opacity: 1; }
+}
+.m31-face.is-locked .m31-corner { border-color: #ffffff; transform: scale(1.08); }
+
+/* 32. Crop Frame */
+.m32-stage {
+  position: relative;
+  width: 82px;
+  height: 62px;
+  border-radius: 10px;
+  border: 1px solid #2b2b33;
+  background: #141418;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.m32-box {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 62px;
+  height: 46px;
+  border: 1.4px solid rgba(255, 255, 255, 0.78);
+  transition: all calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m32-stage[data-crop="1"] .m32-box { left: 18px; top: 6px; width: 46px; height: 48px; }
+.m32-stage[data-crop="2"] .m32-box { left: 8px; top: 15px; width: 66px; height: 32px; }
+.m32-box .c {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #ffffff;
+  border-radius: 1px;
+}
+.m32-box .tl { top: -3px; left: -3px; }
+.m32-box .tr { top: -3px; right: -3px; }
+.m32-box .bl { bottom: -3px; left: -3px; }
+.m32-box .br { bottom: -3px; right: -3px; }
+
+/* 33. Half Ring */
+.m33-arc {
+  stroke-dasharray: 69 70;
+  transform-origin: 32px 32px;
+  animation: um-spin calc(1.25s * var(--um-slow-scale)) cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
+}
+.m33-svg.is-rev .m33-arc { animation-direction: reverse; }
+
+/* 34. Sort Handle */
+.m34-list {
+  position: relative;
+  width: 96px;
+  height: 55px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.m34-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 15px;
+  border-radius: 5px;
+  border: 1px solid #35353e;
+  background: #23232a;
+  padding: 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 200ms ease,
+              background 200ms ease,
+              box-shadow 200ms ease;
+}
+.m34-row[data-slot="0"] { transform: translateY(0px); }
+.m34-row[data-slot="1"] { transform: translateY(20px); }
+.m34-row[data-slot="2"] { transform: translateY(40px); }
+.m34-row.is-lifted {
+  z-index: 3;
+  border-color: #ffffff;
+  background: #34343e;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.m34-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: #8a8a94;
+}
+.m34-bar.long { width: 46px; }
+.m34-bar.mid { width: 34px; }
+.m34-bar.short { width: 26px; }
+.m34-grip { font-style: normal; font-size: 11px; color: #7a7a84; }
+
+/* 35. Type Sweep */
+.m35-box {
+  width: 108px;
+  padding: 9px 8px 8px;
+  border-radius: 10px;
+  border: 1px dashed #3d3d46;
+  background: #141418;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.m35-word {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5e5e68;
+}
+.m35-word span {
+  display: inline-block;
+  animation: m35-char calc(2.1s * var(--um-slow-scale)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.16s * var(--um-slow-scale));
+}
+@keyframes m35-char {
+  0%, 100% { color: #5e5e68; transform: scale(1); }
+  22% { color: #ffffff; transform: scale(1.36); }
+  45% { color: #7e7e88; transform: scale(1); }
+}
+.m35-dots {
+  display: flex;
+  gap: 5px;
+}
+.m35-dots i {
+  width: 5px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: #32323a;
+  animation: m35-dot calc(2.1s * var(--um-slow-scale)) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.16s * var(--um-slow-scale));
+}
+@keyframes m35-dot {
+  0%, 100% { background: #32323a; }
+  22% { background: #ffffff; }
+  45% { background: #484852; }
+}
+
+/* 36. Resize Frame */
+.m36-stage {
+  position: relative;
+  width: 96px;
+  height: 68px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.m36-frame {
+  position: relative;
+  width: 72px;
+  height: 46px;
+  border-radius: 7px;
+  border: 1.4px solid #6c6c76;
+  background: #222229;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: width calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              height calc(var(--um-dur-spring) * 1.15 * var(--um-slow-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 200ms ease;
+}
+.m36-stage[data-size="0"] .m36-frame { width: 56px; height: 36px; }
+.m36-stage[data-size="1"] .m36-frame { width: 76px; height: 48px; border-color: #b4b4c0; }
+.m36-stage[data-size="2"] .m36-frame { width: 88px; height: 56px; border-color: #ffffff; }
+.m36-h1 { width: 55%; height: 4px; border-radius: 4px; background: #d4d4dc; }
+.m36-h2 { width: 35%; height: 3px; border-radius: 4px; background: #6c6c76; }
+.m36-knob {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111114;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Bottom FOLD_ARRAY Catalog Section */
+.um-catalog-section {
+  background: var(--um-card);
+  border: 1px solid var(--um-line);
+  border-radius: var(--um-radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.um-catalog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.um-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  letter-spacing: 0.12em;
+  color: var(--um-muted);
+}
+.um-catalog-head h2 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+.um-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.um-mono-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #141418;
+  border: 1px solid var(--um-line);
+  color: var(--um-muted);
+}
+
+.um-family-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--um-gap);
+}
+.um-family-card {
+  border: 1px solid var(--um-line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #08080a;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.um-family-card:hover, .um-family-card.is-selected {
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-2px);
+}
+.um-fam-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  color: var(--um-muted);
+}
+.um-fam-top code { color: var(--um-ink); }
+.um-family-card h3 { margin: 8px 0 6px; font-size: 14px; }
+.um-family-card p { margin: 0; font-size: 12px; color: var(--um-muted); line-height: 1.5; }
+
+/* Inspector Dialog */
+.um-dialog {
+  border: 1px solid #35353e;
+  border-radius: var(--um-radius);
+  background: #101014;
+  color: var(--um-ink);
+  padding: 18px;
+  width: min(560px, 92vw);
+}
+.um-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+}
+.um-dlg-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.um-dlg-hd h3 { margin: 3px 0 0; font-size: 17px; }
+.um-dlg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.um-dlg-stat {
+  padding: 10px;
+  border: 1px solid var(--um-line);
+  border-radius: 10px;
+  background: #08080a;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.um-dlg-stat span { font-size: 11px; color: var(--um-muted); }
+.um-dlg-stat code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--um-font-mono);
+  color: var(--um-ink);
+}
+.um-dlg-snippet {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--um-line);
+  background: #050507;
+  color: #c8c8d2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  max-height: 170px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.um-dlg-ft {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.kaiwu-eu-highlight {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18) !important;
+}
+
+@media (max-width: 1080px) {
+  .um-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .um-family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 740px) {
+  .um-main { padding: 12px 12px 32px; }
+  .um-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .um-family-grid, .um-dlg-grid { grid-template-columns: 1fr; }
+  .um-card { min-height: 162px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body class="um-body">
+  <div id="viewport" class="um-page" data-page="all" data-slow="1" data-cycle="on" data-eu-id="eu_L0_um_kit">
+    <a class="skip-link" href="#mainStage" data-eu-id="eu_L3_um_skip_entry">Skip to Matrix Stage</a>
+
+    <main id="mainStage" class="um-main">
+      <div class="um-container">
+        <header class="um-topbar" data-eu-id="eu_L1_um_header">
+          <div class="um-brand">
+            <h1 class="um-title">UI Moments</h1>
+            <span class="um-count-label">36 Animations · 6 × 6</span>
+            <span class="um-edition">MICRO INTERACTIONS 06</span>
+          </div>
+
+          <nav class="um-nav" data-eu-id="eu_L3_um_nav_tabs" data-eu-id="eu_L3_um_nav_tabs" aria-label="Component Category Filter">
+            <button type="button" class="um-nav-btn is-active" data-route="all" role="tab" aria-selected="true">All 36</button>
+            <button type="button" class="um-nav-btn" data-route="loaders" role="tab" aria-selected="false">Loaders</button>
+            <button type="button" class="um-nav-btn" data-route="controls" role="tab" aria-selected="false">Controls</button>
+            <button type="button" class="um-nav-btn" data-route="feedback" role="tab" aria-selected="false">Feedback</button>
+            <button type="button" class="um-nav-btn" data-route="workspace" role="tab" aria-selected="false">Workspace</button>
+          </nav>
+
+          <div class="um-controls" data-eu-id="eu_L4_um_mode_ctrl">
+            <button type="button" id="autoCycleBtn" class="um-ctrl-btn is-on" aria-pressed="true">
+              <span class="um-led" aria-hidden="true"></span>
+              <span>Auto Cycle</span>
+            </button>
+            <button type="button" id="slowMoBtn" class="um-ctrl-btn" aria-pressed="false">
+              <span>Slow Mo</span>
+              <code id="slowRateTag" class="um-rate-tag">1.0x</code>
+            </button>
+            <button type="button" id="openInspectorBtn" class="um-ctrl-btn">Specs</button>
+          </div>
+        </header>
+
+        <section class="um-matrix-stage" data-eu-id="eu_L1_um_matrix" aria-label="36 Micro Interactions Grid">
+          <div id="momentsGrid" class="um-grid">
+
+            <!-- 01. Eight Dot Orbit -->
+            <article class="um-card" data-eu-id="eu_L3_um_c01" data-id="01" data-name="Eight Dot Orbit" data-cat="loaders" data-curve="linear / 1.4s orbit">
+              <div class="um-card-top">
+                <span class="um-num">01</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Eight Dot Orbit">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="toggle-orbit" tabindex="0" role="button" aria-label="Toggle Eight Dot Orbit speed">
+                <div class="m01-orbit" id="m01Orbit">
+                  <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span>
+                  <span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span><span style="--i:7"></span>
+                </div>
+              </div>
+              <div class="um-label">Eight Dot Orbit</div>
+            </article>
+
+            <!-- 02. Theme Switch -->
+            <article class="um-card" data-eu-id="eu_L3_um_c02" data-id="02" data-name="Theme Switch" data-cat="controls" data-curve="cubic-bezier(0.34, 1.45, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">02</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Theme Switch">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m02-switch is-dark" id="m02Switch" role="switch" aria-checked="true" aria-label="Theme Switch">
+                  <span class="m02-icon m02-sun" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                      <circle cx="9" cy="9" r="3.2"></circle>
+                      <path d="M9 2v1.6M9 14.4V16M2 9h1.6M14.4 9H16M4.1 4.1l1.1 1.1M12.8 12.8l1.1 1.1M13.9 4.1l-1.1 1.1M5.2 12.8l-1.1 1.1"></path>
+                    </svg>
+                  </span>
+                  <span class="m02-icon m02-moon" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13.6 10.9A5.4 5.4 0 0 1 7.1 4.4a5.4 5.4 0 1 0 6.5 6.5Z"></path>
+                    </svg>
+                  </span>
+                  <span class="m02-thumb" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="um-label">Theme Switch</div>
+            </article>
+
+            <!-- 03. Live Search -->
+            <article class="um-card" data-eu-id="eu_L3_um_c03" data-id="03" data-name="Live Search" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">03</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Live Search">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m03-box is-open" id="m03Box">
+                  <div class="m03-input-row">
+                    <svg class="m03-mag" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <circle cx="7" cy="7" r="4.5"></circle>
+                      <path d="M10.5 10.5 14 14" stroke-linecap="round"></path>
+                    </svg>
+                    <input type="text" id="m03Input" class="m03-input" value="Inbox" aria-label="Live Search query" autocomplete="off">
+                    <span class="m03-caret" aria-hidden="true"></span>
+                  </div>
+                  <div class="m03-results" id="m03Results">
+                    <div class="m03-row is-active" data-val="Inbox">
+                      <span class="m03-row-ic">▤</span><span class="m03-row-tx">Inbox</span><span class="m03-row-ar">→</span>
+                    </div>
+                    <div class="m03-row" data-val="Invoices">
+                      <span class="m03-row-ic">▤</span><span class="m03-row-tx">Invoices</span><span class="m03-row-ar">→</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="um-label">Live Search</div>
+            </article>
+
+            <!-- 04. Like Button -->
+            <article class="um-card" data-eu-id="eu_L3_um_c04" data-id="04" data-name="Like Button" data-cat="feedback" data-curve="cubic-bezier(0.34, 1.65, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">04</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Like Button">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m04-like" id="m04Like" aria-pressed="false" aria-label="Like Button">
+                  <span class="m04-sparks" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </span>
+                  <svg class="m04-heart" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20.4s-7.2-4.6-9.1-8.7C1.5 8.5 3.6 5 7 5c2 0 3.7 1.1 5 2.7C13.3 6.1 15 5 17 5c3.4 0 5.5 3.5 4.1 6.7-1.9 4.1-9.1 8.7-9.1 8.7Z"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="um-label">Like Button</div>
+            </article>
+
+            <!-- 05. Save Status -->
+            <article class="um-card" data-eu-id="eu_L3_um_c05" data-id="05" data-name="Save Status" data-cat="feedback" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">05</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Save Status">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m05-save is-saved" id="m05Save" aria-pressed="true">
+                  <svg class="m05-check" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 8.4 6.4 11.8 13 4.8"></path>
+                  </svg>
+                  <span class="m05-text" id="m05Text">Saved</span>
+                </button>
+              </div>
+              <div class="um-label">Save Status</div>
+            </article>
+
+            <!-- 06. Wave Scanner -->
+            <article class="um-card" data-eu-id="eu_L3_um_c06" data-id="06" data-name="Wave Scanner" data-cat="loaders" data-curve="sine-envelope / 1.8s sweep">
+              <div class="um-card-top">
+                <span class="um-num">06</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Wave Scanner">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="pulse-wave" tabindex="0" role="button" aria-label="Trigger Wave Scanner pulse">
+                <div class="m06-wave" id="m06Wave">
+                  <span style="--i:0;--h:14px"></span><span style="--i:1;--h:24px"></span><span style="--i:2;--h:36px"></span>
+                  <span style="--i:3;--h:46px"></span><span style="--i:4;--h:54px"></span><span style="--i:5;--h:48px"></span>
+                  <span style="--i:6;--h:38px"></span><span style="--i:7;--h:28px"></span><span style="--i:8;--h:20px"></span>
+                  <span style="--i:9;--h:14px"></span>
+                </div>
+              </div>
+              <div class="um-label">Wave Scanner</div>
+            </article>
+
+            <!-- 07. Center Dots -->
+            <article class="um-card" data-eu-id="eu_L3_um_c07" data-id="07" data-name="Center Dots" data-cat="loaders" data-curve="cubic-bezier(0.45, 0, 0.55, 1)">
+              <div class="um-card-top">
+                <span class="um-num">07</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Center Dots">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="pulse-dots" tabindex="0" role="button" aria-label="Pulse Center Dots">
+                <div class="m07-dots" id="m07Dots">
+                  <span class="m07-side"></span>
+                  <span class="m07-mid"></span>
+                  <span class="m07-side"></span>
+                </div>
+              </div>
+              <div class="um-label">Center Dots</div>
+            </article>
+
+            <!-- 08. Filter Tags -->
+            <article class="um-card" data-eu-id="eu_L3_um_c08" data-id="08" data-name="Filter Tags" data-cat="controls" data-curve="cubic-bezier(0.34, 1.4, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">08</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Filter Tags">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m08-tags" id="m08Tags">
+                  <button type="button" class="m08-tag is-on" data-tag="Design"><span>Design</span><i class="m08-ck">✓</i></button>
+                  <button type="button" class="m08-tag" data-tag="UI"><span>UI</span><i class="m08-ck">✓</i></button>
+                  <button type="button" class="m08-tag" data-tag="Motion"><span>Motion</span><i class="m08-ck">✓</i></button>
+                  <button type="button" class="m08-tag m08-add" data-tag="add" aria-label="Cycle tags">+</button>
+                </div>
+              </div>
+              <div class="um-label">Filter Tags</div>
+            </article>
+
+            <!-- 09. Bottom Sheet -->
+            <article class="um-card" data-eu-id="eu_L3_um_c09" data-id="09" data-name="Bottom Sheet" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">09</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Bottom Sheet">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m09-phone is-open" id="m09Phone" aria-label="Toggle Bottom Sheet">
+                  <span class="m09-backdrop"></span>
+                  <span class="m09-bg-card"></span>
+                  <span class="m09-bg-line l1"></span>
+                  <span class="m09-bg-line l2"></span>
+                  <span class="m09-sheet">
+                    <i class="m09-grab"></i>
+                    <strong class="m09-sh-title">Share</strong>
+                    <span class="m09-sh-row"><i></i><b></b></span>
+                    <span class="m09-sh-row short"><i></i><b></b></span>
+                  </span>
+                </button>
+              </div>
+              <div class="um-label">Bottom Sheet</div>
+            </article>
+
+            <!-- 10. Play / Pause -->
+            <article class="um-card" data-eu-id="eu_L3_um_c10" data-id="10" data-name="Play / Pause" data-cat="controls" data-curve="cubic-bezier(0.34, 1.5, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">10</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Play / Pause">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m10-media" id="m10Media" aria-pressed="false" aria-label="Toggle Play or Pause">
+                  <span class="m10-play" aria-hidden="true"></span>
+                  <span class="m10-pause" aria-hidden="true"><i></i><i></i></span>
+                </button>
+              </div>
+              <div class="um-label">Play / Pause</div>
+            </article>
+
+            <!-- 11. Clear Input -->
+            <article class="um-card" data-eu-id="eu_L3_um_c11" data-id="11" data-name="Clear Input" data-cat="controls" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">11</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Clear Input">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m11-wrap has-val" id="m11Wrap">
+                  <input type="text" id="m11Input" class="m11-input" value="Alex" placeholder="Name" aria-label="Clearable Name Input" autocomplete="off">
+                  <button type="button" id="m11Clear" class="m11-clear" aria-label="Clear input">×</button>
+                </div>
+              </div>
+              <div class="um-label">Clear Input</div>
+            </article>
+
+            <!-- 12. Split Diamond -->
+            <article class="um-card" data-eu-id="eu_L3_um_c12" data-id="12" data-name="Split Diamond" data-cat="loaders" data-curve="cubic-bezier(0.45, 0.05, 0.55, 0.95)">
+              <div class="um-card-top">
+                <span class="um-num">12</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Split Diamond">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="split-diamond" tabindex="0" role="button" aria-label="Trigger Split Diamond">
+                <div class="m12-diamond" id="m12Diamond">
+                  <i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i>
+                </div>
+              </div>
+              <div class="um-label">Split Diamond</div>
+            </article>
+
+            <!-- 13. Radio Select -->
+            <article class="um-card" data-eu-id="eu_L3_um_c13" data-id="13" data-name="Radio Select" data-cat="controls" data-curve="cubic-bezier(0.34, 1.56, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">13</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Radio Select">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m13-group" id="m13Group" role="radiogroup" aria-label="Frequency">
+                  <button type="button" class="m13-item" role="radio" aria-checked="false" data-val="Daily">
+                    <span class="m13-ring"><i></i></span><span>Daily</span>
+                  </button>
+                  <button type="button" class="m13-item is-on" role="radio" aria-checked="true" data-val="Weekly">
+                    <span class="m13-ring"><i></i></span><span>Weekly</span>
+                  </button>
+                </div>
+              </div>
+              <div class="um-label">Radio Select</div>
+            </article>
+
+            <!-- 14. Step Relay -->
+            <article class="um-card" data-eu-id="eu_L3_um_c14" data-id="14" data-name="Step Relay" data-cat="loaders" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">14</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Step Relay">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="step-relay" tabindex="0" role="button" aria-label="Advance Step Relay">
+                <svg class="m14-svg" id="m14Svg" viewBox="0 0 100 88" width="84" height="74">
+                  <polygon class="m14-tri" points="50,14 84,72 16,72" fill="none" stroke="#36363d" stroke-width="1.6"></polygon>
+                  <line class="m14-beam" id="m14Beam" x1="16" y1="72" x2="50" y2="14" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></line>
+                  <circle class="m14-node" data-step="0" cx="50" cy="14" r="7.5"></circle>
+                  <circle class="m14-node" data-step="1" cx="84" cy="72" r="7.5"></circle>
+                  <circle class="m14-node is-lit" data-step="2" cx="16" cy="72" r="7.5"></circle>
+                </svg>
+              </div>
+              <div class="um-label">Step Relay</div>
+            </article>
+
+            <!-- 15. Undo Toast -->
+            <article class="um-card" data-eu-id="eu_L3_um_c15" data-id="15" data-name="Undo Toast" data-cat="feedback" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">15</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Undo Toast">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m15-stage is-removed" id="m15Stage">
+                  <div class="m15-list">
+                    <div class="m15-row r1"><i></i><b></b></div>
+                    <div class="m15-row r2"><i></i><b></b></div>
+                    <div class="m15-row r3"><i></i><b></b></div>
+                  </div>
+                  <button type="button" class="m15-toast" id="m15Toast" aria-label="Undo removal">
+                    <span>Removed</span>
+                    <span class="m15-undo">↺</span>
+                  </button>
+                </div>
+              </div>
+              <div class="um-label">Undo Toast</div>
+            </article>
+
+            <!-- 16. Upload Queue -->
+            <article class="um-card" data-eu-id="eu_L3_um_c16" data-id="16" data-name="Upload Queue" data-cat="feedback" data-curve="cubic-bezier(0.25, 0.8, 0.25, 1)">
+              <div class="um-card-top">
+                <span class="um-num">16</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Upload Queue">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="replay-upload" tabindex="0" role="button" aria-label="Replay Upload Queue">
+                <div class="m16-queue" id="m16Queue">
+                  <div class="m16-item is-done" data-idx="0">
+                    <span class="m16-ic">↑</span>
+                    <span class="m16-bar"><i style="width:100%"></i></span>
+                    <span class="m16-st">✓</span>
+                  </div>
+                  <div class="m16-item is-active" data-idx="1">
+                    <span class="m16-ic">▤</span>
+                    <span class="m16-bar"><i style="width:72%"></i></span>
+                    <span class="m16-st">✓</span>
+                  </div>
+                  <div class="m16-item" data-idx="2">
+                    <span class="m16-ic">▤</span>
+                    <span class="m16-bar"><i style="width:36%"></i></span>
+                    <span class="m16-st">✓</span>
+                  </div>
+                </div>
+              </div>
+              <div class="um-label">Upload Queue</div>
+            </article>
+
+            <!-- 17. Link Preview -->
+            <article class="um-card" data-eu-id="eu_L3_um_c17" data-id="17" data-name="Link Preview" data-cat="controls" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">17</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Link Preview">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m17-pill" id="m17Pill">
+                  <svg class="m17-chain" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M6.8 9.2 9.2 6.8M5.2 10.8a2.5 2.5 0 0 1 0-3.5l1.2-1.2a2.5 2.5 0 0 1 3.5 0M10.8 5.2a2.5 2.5 0 0 1 0 3.5l-1.2 1.2a2.5 2.5 0 0 1-3.5 0"></path>
+                  </svg>
+                  <span>Open link</span>
+                  <span class="m17-arrow">→</span>
+                </button>
+              </div>
+              <div class="um-label">Link Preview</div>
+            </article>
+
+            <!-- 18. Six Dot Scale -->
+            <article class="um-card" data-eu-id="eu_L3_um_c18" data-id="18" data-name="Six Dot Scale" data-cat="loaders" data-curve="linear / 1.35s arc">
+              <div class="um-card-top">
+                <span class="um-num">18</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Six Dot Scale">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="flip-six" tabindex="0" role="button" aria-label="Reverse Six Dot Scale">
+                <div class="m18-arc" id="m18Arc">
+                  <span style="--a:0deg;--s:1"></span>
+                  <span style="--a:36deg;--s:0.86"></span>
+                  <span style="--a:72deg;--s:0.72"></span>
+                  <span style="--a:108deg;--s:0.58"></span>
+                  <span style="--a:144deg;--s:0.44"></span>
+                  <span style="--a:180deg;--s:0.32"></span>
+                </div>
+              </div>
+              <div class="um-label">Six Dot Scale</div>
+            </article>
+
+            <!-- 19. Folder Drop -->
+            <article class="um-card" data-eu-id="eu_L3_um_c19" data-id="19" data-name="Folder Drop" data-cat="workspace" data-curve="cubic-bezier(0.34, 1.4, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">19</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Folder Drop">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m19-folder is-dropped" id="m19Folder" aria-label="Trigger Folder Drop">
+                  <span class="m19-back"></span>
+                  <span class="m19-doc">
+                    <i class="m19-fold"></i>
+                    <b class="m19-dline"></b>
+                  </span>
+                  <span class="m19-front">
+                    <span class="m19-ck">✓</span>
+                  </span>
+                </button>
+              </div>
+              <div class="um-label">Folder Drop</div>
+            </article>
+
+            <!-- 20. Scale Fade -->
+            <article class="um-card" data-eu-id="eu_L3_um_c20" data-id="20" data-name="Scale Fade" data-cat="loaders" data-curve="cubic-bezier(0.45, 0, 0.55, 1)">
+              <div class="um-card-top">
+                <span class="um-num">20</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Scale Fade">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="pulse-bars" tabindex="0" role="button" aria-label="Trigger Scale Fade bars">
+                <div class="m20-bars" id="m20Bars">
+                  <span style="--i:0"></span>
+                  <span style="--i:1"></span>
+                  <span style="--i:2"></span>
+                </div>
+              </div>
+              <div class="um-label">Scale Fade</div>
+            </article>
+
+            <!-- 21. Quick Reply -->
+            <article class="um-card" data-eu-id="eu_L3_um_c21" data-id="21" data-name="Quick Reply" data-cat="feedback" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">21</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Quick Reply">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m21-chat is-sent" id="m21Chat">
+                  <div class="m21-bubble" id="m21Bubble">On my way</div>
+                  <div class="m21-bar">
+                    <span class="m21-placeholder" id="m21Field">Reply...</span>
+                    <button type="button" class="m21-send" id="m21Send" aria-label="Send quick reply">
+                      <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                        <path d="M14 2 7.5 8.5M14 2l-4 12-2.5-5.5L2 6l12-4Z"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="um-label">Quick Reply</div>
+            </article>
+
+            <!-- 22. Mute Switch -->
+            <article class="um-card" data-eu-id="eu_L3_um_c22" data-id="22" data-name="Mute Switch" data-cat="controls" data-curve="cubic-bezier(0.34, 1.45, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">22</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Mute Switch">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m22-mute is-muted" id="m22Mute" role="switch" aria-checked="true" aria-label="Mute Switch">
+                  <span class="m22-ic m22-mic" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                      <rect x="6.6" y="2.5" width="4.8" height="7.6" rx="2.4"></rect>
+                      <path d="M4.3 8.8a4.7 4.7 0 0 0 9.4 0M9 13.5V16"></path>
+                    </svg>
+                  </span>
+                  <span class="m22-ic m22-off" aria-hidden="true">
+                    <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                      <rect x="6.6" y="2.5" width="4.8" height="7.6" rx="2.4"></rect>
+                      <path d="M4.3 8.8a4.7 4.7 0 0 0 9.4 0M9 13.5V16M3 3l12 12"></path>
+                    </svg>
+                  </span>
+                  <span class="m22-knob" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="um-label">Mute Switch</div>
+            </article>
+
+            <!-- 23. Twin Pulse -->
+            <article class="um-card" data-eu-id="eu_L3_um_c23" data-id="23" data-name="Twin Pulse" data-cat="loaders" data-curve="cubic-bezier(0.2, 0.8, 0.2, 1)">
+              <div class="um-card-top">
+                <span class="um-num">23</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Twin Pulse">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="twin-pulse" tabindex="0" role="button" aria-label="Burst Twin Pulse">
+                <div class="m23-pulse" id="m23Pulse">
+                  <span class="m23-ring r1"></span>
+                  <span class="m23-ring r2"></span>
+                </div>
+              </div>
+              <div class="um-label">Twin Pulse</div>
+            </article>
+
+            <!-- 24. Reaction Tray -->
+            <article class="um-card" data-eu-id="eu_L3_um_c24" data-id="24" data-name="Reaction Tray" data-cat="feedback" data-curve="cubic-bezier(0.34, 1.55, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">24</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Reaction Tray">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m24-tray" id="m24Tray">
+                  <button type="button" class="m24-btn" data-rx="0" aria-label="Heart reaction">♡</button>
+                  <button type="button" class="m24-btn" data-rx="1" aria-label="Smile reaction">☺</button>
+                  <button type="button" class="m24-btn is-active" data-rx="2" aria-label="Sparkle reaction">✦</button>
+                </div>
+              </div>
+              <div class="um-label">Reaction Tray</div>
+            </article>
+
+            <!-- 25. Focus Lock -->
+            <article class="um-card" data-eu-id="eu_L3_um_c25" data-id="25" data-name="Focus Lock" data-cat="controls" data-curve="cubic-bezier(0.34, 1.55, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">25</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Focus Lock">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m25-lock is-unlocked" id="m25Lock" aria-pressed="false" aria-label="Toggle Focus Lock">
+                  <svg viewBox="0 0 64 74" width="54" height="62" fill="none">
+                    <path class="m25-shackle" d="M21 31V20a11 11 0 0 1 22 0v11" stroke="#b4b4be" stroke-width="4.4" stroke-linecap="round"></path>
+                    <rect class="m25-body" x="11" y="30" width="42" height="33" rx="9" fill="url(#m25Grad)" stroke="#62626c" stroke-width="1.2"></rect>
+                    <circle cx="32" cy="44" r="3.4" fill="#121215"></circle>
+                    <rect x="30.5" y="45" width="3" height="7" rx="1.5" fill="#121215"></rect>
+                    <defs>
+                      <linearGradient id="m25Grad" x1="32" y1="30" x2="32" y2="63" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#8b8b94"></stop>
+                        <stop offset="100%" stop-color="#3c3c44"></stop>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </button>
+              </div>
+              <div class="um-label">Focus Lock</div>
+            </article>
+
+            <!-- 26. Pin Toggle -->
+            <article class="um-card" data-eu-id="eu_L3_um_c26" data-id="26" data-name="Pin Toggle" data-cat="controls" data-curve="cubic-bezier(0.34, 1.5, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">26</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Pin Toggle">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m26-pin is-pinned" id="m26Pin" aria-pressed="true" aria-label="Toggle Pin">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 4h6l-1 5 3 3v2H7v-2l3-3-1-5Z"></path>
+                    <path d="M12 14v6"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="um-label">Pin Toggle</div>
+            </article>
+
+            <!-- 27. Signal Trace -->
+            <article class="um-card" data-eu-id="eu_L3_um_c27" data-id="27" data-name="Signal Trace" data-cat="loaders" data-curve="path-trace / 2.2s continuous">
+              <div class="um-card-top">
+                <span class="um-num">27</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Signal Trace">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="signal-trace" tabindex="0" role="button" aria-label="Replay Signal Trace">
+                <svg class="m27-svg" viewBox="0 0 110 56" width="96" height="50" fill="none">
+                  <path d="M6 34 C16 10, 26 10, 36 30 C46 50, 56 46, 68 32 C78 22, 88 32, 102 26" stroke="#36363e" stroke-width="1.6" stroke-linecap="round"></path>
+                  <path class="m27-glow" id="m27Path" d="M6 34 C16 10, 26 10, 36 30 C46 50, 56 46, 68 32 C78 22, 88 32, 102 26" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path>
+                  <circle class="m27-dot" id="m27Dot" cx="102" cy="26" r="3.4" fill="#ffffff"></circle>
+                </svg>
+              </div>
+              <div class="um-label">Signal Trace</div>
+            </article>
+
+            <!-- 28. Loop Track -->
+            <article class="um-card" data-eu-id="eu_L3_um_c28" data-id="28" data-name="Loop Track" data-cat="loaders" data-curve="linear / 1.8s stadium orbit">
+              <div class="um-card-top">
+                <span class="um-num">28</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Loop Track">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="loop-track" tabindex="0" role="button" aria-label="Flip Loop Track direction">
+                <svg class="m28-svg" id="m28Svg" viewBox="0 0 110 58" width="96" height="52" fill="none">
+                  <rect x="11" y="10" width="88" height="38" rx="19" stroke="#383840" stroke-width="1.6"></rect>
+                  <rect class="m28-arc" x="11" y="10" width="88" height="38" rx="19" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round"></rect>
+                </svg>
+              </div>
+              <div class="um-label">Loop Track</div>
+            </article>
+
+            <!-- 29. List to Grid -->
+            <article class="um-card" data-eu-id="eu_L3_um_c29" data-id="29" data-name="List to Grid" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">29</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect List to Grid">↗</button>
+              </div>
+              <div class="um-demo">
+                <div class="m29-wrap is-grid" id="m29Wrap">
+                  <button type="button" class="m29-toggle" id="m29Toggle" aria-label="Switch List or Grid layout">
+                    <span class="m29-ind"></span>
+                    <span class="m29-opt o-list">☰</span>
+                    <span class="m29-opt o-grid">⊞</span>
+                  </button>
+                  <div class="m29-canvas">
+                    <span class="m29-blk b1"></span>
+                    <span class="m29-blk b2"></span>
+                    <span class="m29-blk b3"></span>
+                    <span class="m29-blk b4"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="um-label">List to Grid</div>
+            </article>
+
+            <!-- 30. Permission Gate -->
+            <article class="um-card" data-eu-id="eu_L3_um_c30" data-id="30" data-name="Permission Gate" data-cat="feedback" data-curve="cubic-bezier(0.34, 1.45, 0.64, 1)">
+              <div class="um-card-top">
+                <span class="um-num">30</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Permission Gate">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m30-gate is-verified" id="m30Gate" aria-label="Verify Permission Gate">
+                  <svg viewBox="0 0 64 72" width="56" height="64" fill="none">
+                    <path class="m30-shield" d="M32 7 54 16v17c0 15.2-9.4 26.8-22 32C19.4 59.8 10 48.2 10 33V16L32 7Z" fill="#18181c" stroke="#7d7d88" stroke-width="1.8" stroke-linejoin="round"></path>
+                    <circle class="m30-halo" cx="32" cy="34" r="11" fill="#2c2c34"></circle>
+                    <path d="M28.5 33v-2.2a3.5 3.5 0 0 1 7 0V33" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round"></path>
+                    <rect x="26.5" y="32.5" width="11" height="8.5" rx="2.2" fill="#f5f5f7"></rect>
+                  </svg>
+                </button>
+              </div>
+              <div class="um-label">Permission Gate</div>
+            </article>
+
+            <!-- 31. Face Scan -->
+            <article class="um-card" data-eu-id="eu_L3_um_c31" data-id="31" data-name="Face Scan" data-cat="feedback" data-curve="cubic-bezier(0.45, 0, 0.55, 1)">
+              <div class="um-card-top">
+                <span class="um-num">31</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Face Scan">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m31-face is-scanning" id="m31Face" aria-label="Trigger Face Scan">
+                  <span class="m31-corner tl"></span><span class="m31-corner tr"></span>
+                  <span class="m31-corner bl"></span><span class="m31-corner br"></span>
+                  <svg class="m31-glyph" viewBox="0 0 36 36" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 12.5v3.5M24 12.5v3.5M18 12.5v6.5h-2M12.5 23.5c1.6 2 3.5 3 5.5 3s3.9-1 5.5-3"></path>
+                  </svg>
+                  <span class="m31-beam" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div class="um-label">Face Scan</div>
+            </article>
+
+            <!-- 32. Crop Frame -->
+            <article class="um-card" data-eu-id="eu_L3_um_c32" data-id="32" data-name="Crop Frame" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">32</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Crop Frame">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m32-stage" id="m32Stage" data-crop="0" aria-label="Cycle Crop Frame aspect">
+                  <svg class="m32-pic" viewBox="0 0 80 60" width="76" height="58" fill="none">
+                    <circle cx="58" cy="18" r="4.5" fill="#7c7c86"></circle>
+                    <path d="M8 52 28 24 44 42 54 30 72 52Z" fill="#232329" stroke="#7c7c86" stroke-width="1.6" stroke-linejoin="round"></path>
+                  </svg>
+                  <span class="m32-box" id="m32Box">
+                    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+                  </span>
+                </button>
+              </div>
+              <div class="um-label">Crop Frame</div>
+            </article>
+
+            <!-- 33. Half Ring -->
+            <article class="um-card" data-eu-id="eu_L3_um_c33" data-id="33" data-name="Half Ring" data-cat="loaders" data-curve="cubic-bezier(0.6, 0.2, 0.4, 0.8)">
+              <div class="um-card-top">
+                <span class="um-num">33</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Half Ring">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="half-ring" tabindex="0" role="button" aria-label="Flip Half Ring spin">
+                <svg class="m33-svg" id="m33Svg" viewBox="0 0 64 64" width="58" height="58" fill="none">
+                  <circle cx="32" cy="32" r="22" stroke="#2d2d34" stroke-width="6.5"></circle>
+                  <circle class="m33-arc" cx="32" cy="32" r="22" stroke="#f5f5f7" stroke-width="6.5" stroke-linecap="round"></circle>
+                </svg>
+              </div>
+              <div class="um-label">Half Ring</div>
+            </article>
+
+            <!-- 34. Sort Handle -->
+            <article class="um-card" data-eu-id="eu_L3_um_c34" data-id="34" data-name="Sort Handle" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">34</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Sort Handle">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m34-list" id="m34List" data-order="0" aria-label="Reorder Sort Handle rows">
+                  <span class="m34-row r-a" data-slot="0"><i class="m34-bar long"></i><i class="m34-grip">≡</i></span>
+                  <span class="m34-row r-b" data-slot="1"><i class="m34-bar mid"></i><i class="m34-grip">≡</i></span>
+                  <span class="m34-row r-c" data-slot="2"><i class="m34-bar short"></i><i class="m34-grip">≡</i></span>
+                </button>
+              </div>
+              <div class="um-label">Sort Handle</div>
+            </article>
+
+            <!-- 35. Type Sweep -->
+            <article class="um-card" data-eu-id="eu_L3_um_c35" data-id="35" data-name="Type Sweep" data-cat="loaders" data-curve="step-sweep / 2.1s wave">
+              <div class="um-card-top">
+                <span class="um-num">35</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Type Sweep">↗</button>
+              </div>
+              <div class="um-demo um-interactive" data-trigger="type-sweep" tabindex="0" role="button" aria-label="Trigger Type Sweep">
+                <div class="m35-box" id="m35Box">
+                  <div class="m35-word" aria-label="LOADING">
+                    <span style="--i:0">L</span><span style="--i:1">O</span><span style="--i:2">A</span><span style="--i:3">D</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">G</span>
+                  </div>
+                  <div class="m35-dots" aria-hidden="true">
+                    <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="um-label">Type Sweep</div>
+            </article>
+
+            <!-- 36. Resize Frame -->
+            <article class="um-card" data-eu-id="eu_L3_um_c36" data-id="36" data-name="Resize Frame" data-cat="workspace" data-curve="cubic-bezier(0.22, 1, 0.36, 1)">
+              <div class="um-card-top">
+                <span class="um-num">36</span>
+                <button type="button" class="um-inspect-btn" aria-label="Inspect Resize Frame">↗</button>
+              </div>
+              <div class="um-demo">
+                <button type="button" class="m36-stage" id="m36Stage" data-size="1" aria-label="Cycle Resize Frame size">
+                  <span class="m36-frame" id="m36Frame">
+                    <i class="m36-h1"></i>
+                    <i class="m36-h2"></i>
+                    <span class="m36-knob" aria-hidden="true">↘</span>
+                  </span>
+                </button>
+              </div>
+              <div class="um-label">Resize Frame</div>
+            </article>
+
+          </div>
+
+          <footer class="um-matrix-foot">
+            <span>UI Moments · SVG Spinners / Utkarsh Verma</span>
+            <span>github.com/guanmo-ai/ui-moments</span>
+          </footer>
+        </section>
+
+        <section class="um-catalog-section" data-eu-id="eu_L1_um_taxonomy" aria-label="Category Taxonomy and Token Export">
+          <div class="um-catalog-head" data-eu-id="eu_L4_um_filter_export">
+            <div>
+              <span class="um-eyebrow">MICRO INTERACTIONS 06 · TAXONOMY INDEX</span>
+              <h2>4 Motion Families · 36 Verified Components</h2>
+            </div>
+            <div class="um-export-actions">
+              <span id="filterSummary" class="um-mono-pill">Scope: all · 36 items</span>
+              <button type="button" id="exportCsvBtn" class="um-ctrl-btn is-on">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="um-family-grid" id="familyGrid" data-eu-id="eu_L3_um_catalog_array">
+            <article class="um-family-card" data-family="loaders">
+              <div class="um-fam-top"><span>01</span><code>12 ITEMS</code></div>
+              <h3>Loaders &amp; Signal Loops</h3>
+              <p>Eight Dot Orbit, Wave Scanner, Center Dots, Split Diamond, Step Relay, Six Dot Scale, Scale Fade, Twin Pulse, Signal Trace, Loop Track, Half Ring, Type Sweep.</p>
+            </article>
+            <article class="um-family-card" data-family="controls">
+              <div class="um-fam-top"><span>02</span><code>09 ITEMS</code></div>
+              <h3>Switches &amp; Tactile Controls</h3>
+              <p>Theme Switch, Filter Tags, Play / Pause, Clear Input, Radio Select, Link Preview, Mute Switch, Focus Lock, Pin Toggle.</p>
+            </article>
+            <article class="um-family-card" data-family="feedback">
+              <div class="um-fam-top"><span>03</span><code>08 ITEMS</code></div>
+              <h3>Feedback &amp; Verification</h3>
+              <p>Like Button, Save Status, Undo Toast, Upload Queue, Quick Reply, Reaction Tray, Permission Gate, Face Scan.</p>
+            </article>
+            <article class="um-family-card" data-family="workspace">
+              <div class="um-fam-top"><span>04</span><code>07 ITEMS</code></div>
+              <h3>Workspace &amp; Direct Manipulation</h3>
+              <p>Live Search, Bottom Sheet, Folder Drop, List to Grid, Crop Frame, Sort Handle, Resize Frame.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="inspectorDialog" class="um-dialog" data-eu-id="eu_L3_um_inspector_dialog" aria-labelledby="dlgTitle">
+      <div class="um-dlg-hd">
+        <div>
+          <span class="um-eyebrow" id="dlgCode">COMPONENT 01 / 36</span>
+          <h3 id="dlgTitle">UI Moments Motion Spec</h3>
+        </div>
+        <button type="button" id="closeDlgBtn" class="um-ctrl-btn">Close</button>
+      </div>
+      <div class="um-dlg-body">
+        <div class="um-dlg-grid">
+          <div class="um-dlg-stat"><span>Category</span><code id="dlgCat">loaders</code></div>
+          <div class="um-dlg-stat"><span>Damping Curve</span><code id="dlgCurve">cubic-bezier(0.22, 1, 0.36, 1)</code></div>
+          <div class="um-dlg-stat"><span>Timescale</span><code id="dlgSlowVal">1.00x (360ms)</code></div>
+          <div class="um-dlg-stat"><span>Palette</span><code>#000000 / #0c0c0e / #f5f5f7</code></div>
+        </div>
+        <pre class="um-dlg-snippet" id="dlgSnippet"></pre>
+      </div>
+      <div class="um-dlg-ft">
+        <button type="button" id="copySnippetBtn" class="um-ctrl-btn">Copy Markup</button>
+        <button type="button" id="toggleSlowFromDlg" class="um-ctrl-btn is-on">Toggle 0.25x Slow Mo</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+  const viewport = document.getElementById("viewport");
+  const navBtns = Array.from(document.querySelectorAll(".um-nav-btn"));
+  const cards = Array.from(document.querySelectorAll(".um-card"));
+  const familyCards = Array.from(document.querySelectorAll(".um-family-card"));
+  const autoCycleBtn = document.getElementById("autoCycleBtn");
+  const slowMoBtn = document.getElementById("slowMoBtn");
+  const slowRateTag = document.getElementById("slowRateTag");
+  const filterSummary = document.getElementById("filterSummary");
+  const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+  const dialog = document.getElementById("inspectorDialog");
+  const openInspectorBtn = document.getElementById("openInspectorBtn");
+  const closeDlgBtn = document.getElementById("closeDlgBtn");
+  const copySnippetBtn = document.getElementById("copySnippetBtn");
+  const toggleSlowFromDlg = document.getElementById("toggleSlowFromDlg");
+  const dlgCode = document.getElementById("dlgCode");
+  const dlgTitle = document.getElementById("dlgTitle");
+  const dlgCat = document.getElementById("dlgCat");
+  const dlgCurve = document.getElementById("dlgCurve");
+  const dlgSlowVal = document.getElementById("dlgSlowVal");
+  const dlgSnippet = document.getElementById("dlgSnippet");
+
+  let activeDomain = "all";
+  let slowMo = false;
+  let autoCycle = true;
+  let lastTriggerEl = openInspectorBtn;
+  let tickStep = 0;
+  let cycleTimer = 0;
+  const manualPauseUntil = new Map();
+
+  function markManual(id) {
+    manualPauseUntil.set(id, Date.now() + 5500);
+  }
+  function isAutoAllowed(id) {
+    return autoCycle && (manualPauseUntil.get(id) || 0) < Date.now();
+  }
+
+  /* ---------------- Navigation & Category Filter (TRIGGERS_STATE / FILTERS_VIEW) ---------------- */
+  function navigate(route) {
+    activeDomain = route || "all";
+    viewport.dataset.page = activeDomain;
+    navBtns.forEach((btn) => {
+      const on = btn.dataset.route === activeDomain;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    let visible = 0;
+    cards.forEach((card) => {
+      const match = activeDomain === "all" || card.dataset.cat === activeDomain;
+      card.classList.toggle("is-hidden", !match);
+      if (match) visible += 1;
+    });
+    familyCards.forEach((fc) => {
+      fc.classList.toggle("is-selected", fc.dataset.family === activeDomain);
+    });
+    filterSummary.textContent = `Scope: ${activeDomain} · ${visible} items`;
+  }
+
+  function setSlowMotion(flag) {
+    slowMo = Boolean(flag);
+    const scale = slowMo ? 4 : 1;
+    document.documentElement.style.setProperty("--um-slow-scale", String(scale));
+    viewport.dataset.slow = slowMo ? "0.25" : "1";
+    slowMoBtn.setAttribute("aria-pressed", slowMo ? "true" : "false");
+    slowMoBtn.classList.toggle("is-on", slowMo);
+    slowRateTag.textContent = slowMo ? "0.25x" : "1.0x";
+    dlgSlowVal.textContent = slowMo ? "0.25x (1440ms)" : "1.00x (360ms)";
+    restartCycleLoop();
+  }
+
+  function setAutoCycle(flag) {
+    autoCycle = Boolean(flag);
+    viewport.dataset.cycle = autoCycle ? "on" : "off";
+    autoCycleBtn.setAttribute("aria-pressed", autoCycle ? "true" : "false");
+    autoCycleBtn.classList.toggle("is-on", autoCycle);
+    restartCycleLoop();
+  }
+
+  function exportCsv() {
+    const rows = [["id", "name", "category", "motion_curve"]];
+    cards.forEach((card) => {
+      if (activeDomain === "all" || card.dataset.cat === activeDomain) {
+        rows.push([
+          card.dataset.id || "",
+          card.dataset.name || "",
+          card.dataset.cat || "",
+          card.dataset.curve || "",
+        ]);
+      }
+    });
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ui-moments-06-${activeDomain}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  /* ---------------- 36 Component Micro-Interaction Controllers ---------------- */
+  // 01 Eight Dot Orbit
+  const m01Orbit = document.getElementById("m01Orbit");
+  const m01Trigger = document.querySelector('[data-trigger="toggle-orbit"]');
+  if (m01Trigger && m01Orbit) {
+    m01Trigger.addEventListener("click", () => m01Orbit.classList.toggle("is-fast"));
+  }
+
+  // 02 Theme Switch
+  const m02Switch = document.getElementById("m02Switch");
+  function toggleM02(fromUser) {
+    if (fromUser) markManual("02");
+    const next = !m02Switch.classList.contains("is-dark");
+    m02Switch.classList.toggle("is-dark", next);
+    m02Switch.setAttribute("aria-checked", String(next));
+  }
+  m02Switch.addEventListener("click", () => toggleM02(true));
+
+  // 03 Live Search
+  const m03Input = document.getElementById("m03Input");
+  const m03Results = document.getElementById("m03Results");
+  const M03_DATA = ["Inbox", "Invoices", "Invites", "Integrations"];
+  const M03_QUERIES = ["Inbox", "Inv", "Int", "In"];
+  function renderM03(q) {
+    const query = (q || "").trim().toLowerCase();
+    const hits = M03_DATA.filter((item) => !query || item.toLowerCase().includes(query)).slice(0, 2);
+    const list = hits.length ? hits : ["No match"];
+    m03Results.innerHTML = list
+      .map(
+        (txt, idx) =>
+          `<div class="m03-row${idx === 0 ? " is-active" : ""}" data-val="${txt}"><span class="m03-row-ic">▤</span><span class="m03-row-tx">${txt}</span><span class="m03-row-ar">→</span></div>`
+      )
+      .join("");
+  }
+  m03Input.addEventListener("input", () => {
+    markManual("03");
+    renderM03(m03Input.value);
+  });
+  m03Results.addEventListener("click", (e) => {
+    const row = e.target.closest(".m03-row");
+    if (!row) return;
+    markManual("03");
+    m03Input.value = row.dataset.val || "Inbox";
+    renderM03(m03Input.value);
+  });
+
+  // 04 Like Button
+  const m04Like = document.getElementById("m04Like");
+  function toggleM04(fromUser) {
+    if (fromUser) markManual("04");
+    const next = !m04Like.classList.contains("is-liked");
+    m04Like.classList.toggle("is-liked", next);
+    m04Like.setAttribute("aria-pressed", String(next));
+    if (next) {
+      m04Like.classList.remove("is-burst");
+      void m04Like.offsetWidth;
+      m04Like.classList.add("is-burst");
+    }
+  }
+  m04Like.addEventListener("click", () => toggleM04(true));
+
+  // 05 Save Status
+  const m05Save = document.getElementById("m05Save");
+  const m05Text = document.getElementById("m05Text");
+  function toggleM05(fromUser) {
+    if (fromUser) markManual("05");
+    const next = !m05Save.classList.contains("is-saved");
+    m05Save.classList.toggle("is-saved", next);
+    m05Save.setAttribute("aria-pressed", String(next));
+    m05Text.textContent = next ? "Saved" : "Save";
+  }
+  m05Save.addEventListener("click", () => toggleM05(true));
+
+  // 06 Wave Scanner
+  const m06Wave = document.getElementById("m06Wave");
+  const m06Trigger = document.querySelector('[data-trigger="pulse-wave"]');
+  if (m06Trigger && m06Wave) {
+    m06Trigger.addEventListener("click", () => m06Wave.classList.toggle("is-boost"));
+  }
+
+  // 08 Filter Tags
+  const m08Tags = document.getElementById("m08Tags");
+  const m08List = Array.from(m08Tags.querySelectorAll(".m08-tag:not(.m08-add)"));
+  m08Tags.addEventListener("click", (e) => {
+    const btn = e.target.closest(".m08-tag");
+    if (!btn) return;
+    markManual("08");
+    if (btn.classList.contains("m08-add")) {
+      const idx = m08List.findIndex((b) => b.classList.contains("is-on"));
+      const next = (idx + 1) % m08List.length;
+      m08List.forEach((b, i) => b.classList.toggle("is-on", i === next));
+    } else {
+      btn.classList.toggle("is-on");
+    }
+  });
+
+  // 09 Bottom Sheet
+  const m09Phone = document.getElementById("m09Phone");
+  m09Phone.addEventListener("click", () => {
+    markManual("09");
+    m09Phone.classList.toggle("is-open");
+  });
+
+  // 10 Play / Pause
+  const m10Media = document.getElementById("m10Media");
+  function toggleM10(fromUser) {
+    if (fromUser) markManual("10");
+    const next = !m10Media.classList.contains("is-playing");
+    m10Media.classList.toggle("is-playing", next);
+    m10Media.setAttribute("aria-pressed", String(next));
+  }
+  m10Media.addEventListener("click", () => toggleM10(true));
+
+  // 11 Clear Input
+  const m11Wrap = document.getElementById("m11Wrap");
+  const m11Input = document.getElementById("m11Input");
+  const m11Clear = document.getElementById("m11Clear");
+  function syncM11() {
+    m11Wrap.classList.toggle("has-val", Boolean(m11Input.value.trim()));
+  }
+  m11Input.addEventListener("input", () => {
+    markManual("11");
+    syncM11();
+  });
+  m11Clear.addEventListener("click", () => {
+    markManual("11");
+    m11Input.value = "";
+    syncM11();
+    m11Input.focus();
+  });
+
+  // 12 Split Diamond
+  const m12Diamond = document.getElementById("m12Diamond");
+  const m12Trigger = document.querySelector('[data-trigger="split-diamond"]');
+  if (m12Trigger && m12Diamond) {
+    m12Trigger.addEventListener("click", () => m12Diamond.classList.toggle("is-pop"));
+  }
+
+  // 13 Radio Select
+  const m13Group = document.getElementById("m13Group");
+  const m13Items = Array.from(m13Group.querySelectorAll(".m13-item"));
+  function setM13(idx, fromUser) {
+    if (fromUser) markManual("13");
+    m13Items.forEach((btn, i) => {
+      const on = i === idx;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-checked", String(on));
+    });
+  }
+  m13Items.forEach((btn, idx) => btn.addEventListener("click", () => setM13(idx, true)));
+
+  // 14 Step Relay
+  const m14Svg = document.getElementById("m14Svg");
+  const m14Nodes = Array.from(m14Svg.querySelectorAll(".m14-node"));
+  const m14Beam = document.getElementById("m14Beam");
+  const M14_PTS = [
+    [50, 14],
+    [84, 72],
+    [16, 72],
+  ];
+  let m14Step = 2;
+  function advanceM14() {
+    const prev = M14_PTS[m14Step];
+    m14Step = (m14Step + 1) % 3;
+    const cur = M14_PTS[m14Step];
+    m14Nodes.forEach((n, i) => n.classList.toggle("is-lit", i === m14Step));
+    m14Beam.setAttribute("x1", String(prev[0]));
+    m14Beam.setAttribute("y1", String(prev[1]));
+    m14Beam.setAttribute("x2", String(cur[0]));
+    m14Beam.setAttribute("y2", String(cur[1]));
+  }
+  const m14Trigger = document.querySelector('[data-trigger="step-relay"]');
+  if (m14Trigger) m14Trigger.addEventListener("click", advanceM14);
+
+  // 15 Undo Toast
+  const m15Stage = document.getElementById("m15Stage");
+  const m15Toast = document.getElementById("m15Toast");
+  m15Stage.addEventListener("click", () => {
+    markManual("15");
+    m15Stage.classList.toggle("is-removed");
+  });
+  m15Toast.addEventListener("click", (e) => {
+    e.stopPropagation();
+    markManual("15");
+    m15Stage.classList.remove("is-removed");
+  });
+
+  // 16 Upload Queue
+  const m16Queue = document.getElementById("m16Queue");
+  const m16Items = Array.from(m16Queue.querySelectorAll(".m16-item"));
+  let m16Phase = 1;
+  function updateM16(phase) {
+    m16Phase = phase % 4;
+    const widths = [
+      [35, 10, 5],
+      [100, 68, 28],
+      [100, 100, 74],
+      [100, 100, 100],
+    ][m16Phase];
+    m16Items.forEach((item, i) => {
+      const w = widths[i];
+      item.querySelector(".m16-bar i").style.width = `${w}%`;
+      item.classList.toggle("is-done", w >= 100);
+      item.classList.toggle("is-active", w > 0 && w < 100);
+    });
+  }
+  const m16Trigger = document.querySelector('[data-trigger="replay-upload"]');
+  if (m16Trigger) {
+    m16Trigger.addEventListener("click", () => {
+      markManual("16");
+      updateM16(m16Phase + 1);
+    });
+  }
+
+  // 17 Link Preview
+  const m17Pill = document.getElementById("m17Pill");
+  m17Pill.addEventListener("click", () => {
+    markManual("17");
+    m17Pill.classList.toggle("is-hover");
+  });
+
+  // 18 Six Dot Scale
+  const m18Arc = document.getElementById("m18Arc");
+  const m18Trigger = document.querySelector('[data-trigger="flip-six"]');
+  if (m18Trigger && m18Arc) {
+    m18Trigger.addEventListener("click", () => m18Arc.classList.toggle("is-rev"));
+  }
+
+  // 19 Folder Drop
+  const m19Folder = document.getElementById("m19Folder");
+  m19Folder.addEventListener("click", () => {
+    markManual("19");
+    m19Folder.classList.toggle("is-dropped");
+  });
+
+  // 21 Quick Reply
+  const m21Chat = document.getElementById("m21Chat");
+  const m21Bubble = document.getElementById("m21Bubble");
+  const m21Send = document.getElementById("m21Send");
+  const M21_PHRASES = ["On my way", "Sounds good", "Ship it!"];
+  let m21Idx = 0;
+  function cycleM21(fromUser) {
+    if (fromUser) markManual("21");
+    if (m21Chat.classList.contains("is-sent") && !fromUser) {
+      m21Chat.classList.remove("is-sent");
+    } else {
+      m21Idx = (m21Idx + 1) % M21_PHRASES.length;
+      m21Bubble.textContent = M21_PHRASES[m21Idx];
+      m21Chat.classList.add("is-sent");
+    }
+  }
+  m21Send.addEventListener("click", () => cycleM21(true));
+
+  // 22 Mute Switch
+  const m22Mute = document.getElementById("m22Mute");
+  function toggleM22(fromUser) {
+    if (fromUser) markManual("22");
+    const next = !m22Mute.classList.contains("is-muted");
+    m22Mute.classList.toggle("is-muted", next);
+    m22Mute.setAttribute("aria-checked", String(next));
+  }
+  m22Mute.addEventListener("click", () => toggleM22(true));
+
+  // 24 Reaction Tray
+  const m24Tray = document.getElementById("m24Tray");
+  const m24Btns = Array.from(m24Tray.querySelectorAll(".m24-btn"));
+  let m24Idx = 2;
+  function setM24(idx, fromUser) {
+    if (fromUser) markManual("24");
+    m24Idx = idx % m24Btns.length;
+    m24Btns.forEach((b, i) => b.classList.toggle("is-active", i === m24Idx));
+  }
+  m24Btns.forEach((b, i) => b.addEventListener("click", () => setM24(i, true)));
+
+  // 25 Focus Lock
+  const m25Lock = document.getElementById("m25Lock");
+  function toggleM25(fromUser) {
+    if (fromUser) markManual("25");
+    const next = !m25Lock.classList.contains("is-unlocked");
+    m25Lock.classList.toggle("is-unlocked", next);
+    m25Lock.setAttribute("aria-pressed", String(!next));
+  }
+  m25Lock.addEventListener("click", () => toggleM25(true));
+
+  // 26 Pin Toggle
+  const m26Pin = document.getElementById("m26Pin");
+  function toggleM26(fromUser) {
+    if (fromUser) markManual("26");
+    const next = !m26Pin.classList.contains("is-pinned");
+    m26Pin.classList.toggle("is-pinned", next);
+    m26Pin.setAttribute("aria-pressed", String(next));
+  }
+  m26Pin.addEventListener("click", () => toggleM26(true));
+
+  // 28 Loop Track
+  const m28Svg = document.getElementById("m28Svg");
+  const m28Trigger = document.querySelector('[data-trigger="loop-track"]');
+  if (m28Trigger && m28Svg) {
+    m28Trigger.addEventListener("click", () => m28Svg.classList.toggle("is-rev"));
+  }
+
+  // 29 List to Grid
+  const m29Wrap = document.getElementById("m29Wrap");
+  const m29Toggle = document.getElementById("m29Toggle");
+  m29Toggle.addEventListener("click", () => {
+    markManual("29");
+    m29Wrap.classList.toggle("is-grid");
+  });
+
+  // 30 Permission Gate
+  const m30Gate = document.getElementById("m30Gate");
+  m30Gate.addEventListener("click", () => {
+    markManual("30");
+    m30Gate.classList.toggle("is-verified");
+  });
+
+  // 31 Face Scan
+  const m31Face = document.getElementById("m31Face");
+  m31Face.addEventListener("click", () => {
+    markManual("31");
+    m31Face.classList.toggle("is-locked");
+  });
+
+  // 32 Crop Frame
+  const m32Stage = document.getElementById("m32Stage");
+  function cycleM32(fromUser) {
+    if (fromUser) markManual("32");
+    const next = (Number(m32Stage.dataset.crop || "0") + 1) % 3;
+    m32Stage.dataset.crop = String(next);
+  }
+  m32Stage.addEventListener("click", () => cycleM32(true));
+
+  // 33 Half Ring
+  const m33Svg = document.getElementById("m33Svg");
+  const m33Trigger = document.querySelector('[data-trigger="half-ring"]');
+  if (m33Trigger && m33Svg) {
+    m33Trigger.addEventListener("click", () => m33Svg.classList.toggle("is-rev"));
+  }
+
+  // 34 Sort Handle
+  const m34List = document.getElementById("m34List");
+  const m34Rows = Array.from(m34List.querySelectorAll(".m34-row"));
+  const M34_ORDERS = [
+    [0, 1, 2],
+    [1, 0, 2],
+    [2, 0, 1],
+  ];
+  let m34OrderIdx = 0;
+  function cycleM34(fromUser) {
+    if (fromUser) markManual("34");
+    m34OrderIdx = (m34OrderIdx + 1) % M34_ORDERS.length;
+    const slots = M34_ORDERS[m34OrderIdx];
+    m34Rows.forEach((row, i) => {
+      row.dataset.slot = String(slots[i]);
+      row.classList.toggle("is-lifted", i === m34OrderIdx);
+    });
+  }
+  m34List.addEventListener("click", () => cycleM34(true));
+
+  // 36 Resize Frame
+  const m36Stage = document.getElementById("m36Stage");
+  function cycleM36(fromUser) {
+    if (fromUser) markManual("36");
+    const next = (Number(m36Stage.dataset.size || "1") + 1) % 3;
+    m36Stage.dataset.size = String(next);
+  }
+  m36Stage.addEventListener("click", () => cycleM36(true));
+
+  /* ---------------- Synchronized Choreographed Auto Cycle ---------------- */
+  function runAutoTick() {
+    if (!autoCycle) return;
+    tickStep += 1;
+
+    advanceM14();
+    if (isAutoAllowed("16")) updateM16(tickStep);
+    if (isAutoAllowed("24")) setM24(tickStep, false);
+
+    if (tickStep % 2 === 0) {
+      if (isAutoAllowed("02")) toggleM02(false);
+      if (isAutoAllowed("04")) toggleM04(false);
+      if (isAutoAllowed("05")) toggleM05(false);
+      if (isAutoAllowed("10")) toggleM10(false);
+      if (isAutoAllowed("13")) setM13((tickStep / 2) % 2, false);
+      if (isAutoAllowed("17")) m17Pill.classList.toggle("is-hover");
+      if (isAutoAllowed("22")) toggleM22(false);
+      if (isAutoAllowed("25")) toggleM25(false);
+      if (isAutoAllowed("26")) toggleM26(false);
+      if (isAutoAllowed("29")) m29Wrap.classList.toggle("is-grid");
+      if (isAutoAllowed("30")) m30Gate.classList.toggle("is-verified");
+      if (isAutoAllowed("32")) cycleM32(false);
+      if (isAutoAllowed("34")) cycleM34(false);
+      if (isAutoAllowed("36")) cycleM36(false);
+    }
+
+    if (tickStep % 3 === 0) {
+      if (isAutoAllowed("03")) {
+        const q = M03_QUERIES[(tickStep / 3) % M03_QUERIES.length];
+        m03Input.value = q;
+        renderM03(q);
+      }
+      if (isAutoAllowed("08")) {
+        const idx = (tickStep / 3) % m08List.length;
+        m08List.forEach((b, i) => b.classList.toggle("is-on", i === idx));
+      }
+      if (isAutoAllowed("09")) m09Phone.classList.toggle("is-open");
+      if (isAutoAllowed("11")) {
+        m11Input.value = m11Input.value ? "" : "Alex";
+        syncM11();
+      }
+      if (isAutoAllowed("15")) m15Stage.classList.toggle("is-removed");
+      if (isAutoAllowed("19")) m19Folder.classList.toggle("is-dropped");
+      if (isAutoAllowed("21")) cycleM21(false);
+      if (isAutoAllowed("31")) m31Face.classList.toggle("is-locked");
+    }
+  }
+
+  function restartCycleLoop() {
+    clearInterval(cycleTimer);
+    if (!autoCycle) return;
+    const ms = slowMo ? 3200 : 1150;
+    cycleTimer = setInterval(runAutoTick, ms);
+  }
+
+  /* ---------------- Inspector Dialog & Focus Restore (RESTORES_FOCUS) ---------------- */
+  function openInspectorForCard(card, triggerEl) {
+    lastTriggerEl = triggerEl || openInspectorBtn;
+    if (card) {
+      dlgCode.textContent = `COMPONENT ${card.dataset.id} / 36`;
+      dlgTitle.textContent = card.dataset.name || "UI Moments";
+      dlgCat.textContent = card.dataset.cat || "loaders";
+      dlgCurve.textContent = card.dataset.curve || "cubic-bezier(0.22, 1, 0.36, 1)";
+      const demo = card.querySelector(".um-demo");
+      dlgSnippet.textContent = demo ? demo.innerHTML.trim() : "";
+    } else {
+      dlgCode.textContent = "MICRO INTERACTIONS 06 · 36 MODULES";
+      dlgTitle.textContent = "UI Moments Motion System";
+      dlgCat.textContent = activeDomain;
+      dlgCurve.textContent = "cubic-bezier(0.22, 1, 0.36, 1) / spring";
+      dlgSnippet.textContent = `:root {\n  --um-bg: #000000;\n  --um-card: #0c0c0e;\n  --um-line: #222227;\n  --um-ink: #f5f5f7;\n  --um-dur-spring: 360ms;\n}`;
+    }
+    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+  }
+
+  cards.forEach((card) => {
+    const btn = card.querySelector(".um-inspect-btn");
+    if (btn) {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openInspectorForCard(card, btn);
+      });
+    }
+  });
+
+  navBtns.forEach((btn) => btn.addEventListener("click", () => navigate(btn.dataset.route)));
+  familyCards.forEach((fc) => {
+    fc.addEventListener("click", () => {
+      const fam = fc.dataset.family;
+      navigate(activeDomain === fam ? "all" : fam);
+    });
+  });
+
+  autoCycleBtn.addEventListener("click", () => setAutoCycle(!autoCycle));
+  slowMoBtn.addEventListener("click", () => setSlowMotion(!slowMo));
+  exportCsvBtn.addEventListener("click", exportCsv);
+
+  openInspectorBtn.addEventListener("click", () => openInspectorForCard(null, openInspectorBtn));
+  closeDlgBtn.addEventListener("click", () => dialog && dialog.close());
+  toggleSlowFromDlg.addEventListener("click", () => {
+    setSlowMotion(!slowMo);
+    dialog.close();
+  });
+  copySnippetBtn.addEventListener("click", () => {
+    if (navigator.clipboard && dlgSnippet.textContent) {
+      navigator.clipboard.writeText(dlgSnippet.textContent).catch(() => {});
+    }
+    copySnippetBtn.textContent = "Copied";
+    setTimeout(() => {
+      copySnippetBtn.textContent = "Copy Markup";
+    }, 1200);
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+        lastTriggerEl.focus();
+      }
+    });
+  }
+
+  /* ---------------- Kaiwu Workbench postMessage Linkage ---------------- */
+  document.querySelectorAll("[data-eu-id]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-eu-id]");
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener("message", (event) => {
+    const msg = event.data || {};
+    if (msg.type === "KAIWU_HIGHLIGHT_EU") {
+      document.querySelectorAll(".kaiwu-eu-highlight,[data-kaiwu-active]").forEach((n) => {
+        n.classList.remove("kaiwu-eu-highlight");
+        n.removeAttribute("data-kaiwu-active");
+      });
+      const node =
+        document.querySelector(`[data-eu-id="${msg.eu_id}"]`) ||
+        (msg.fallback_eu_id ? document.querySelector(`[data-eu-id="${msg.fallback_eu_id}"]`) : null);
+      if (node) {
+        node.classList.add("kaiwu-eu-highlight");
+        node.setAttribute("data-kaiwu-active", "true");
+        node.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    } else if (msg.type === "KAIWU_PREVIEW_ACTION") {
+      if (msg.action === "normal") {
+        setSlowMotion(false);
+        setAutoCycle(true);
+        navigate("all");
+      } else if (msg.action === "toggle_demo") {
+        setAutoCycle(true);
+        runAutoTick();
+      } else if (msg.action === "toggle_slowmo") {
+        setSlowMotion(true);
+        setAutoCycle(true);
+      }
+    }
+  });
+
+  navigate("all");
+  restartCycleLoop();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

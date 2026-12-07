@@ -1,0 +1,3852 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "v34-resend-dev",
+    "revision": "v36-0001",
+    "title": "Resend 邮件开发者控制台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "tactile-editorial",
+    "rootId": "eu_L0_rs_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_rs_workspace",
+        "name": "邮件开发者控制台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_rs_topbar",
+          "eu_L1_rs_stage",
+          "eu_L1_rs_dialog",
+          "eu_L1_rs_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "rs.canvas",
+          "rs.ink",
+          "rs.font-body",
+          "rs.gutter",
+          "rs.maxw",
+          "rs.evidence.master",
+          "rs.evidence.legacy"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/resend-dev-console",
+          "versionRange": "^3.6.0",
+          "variant": "console",
+          "paramOverrides": {
+            "theme": "dark",
+            "palette": "oled-emerald",
+            "layout": "console"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "汇集邮件请求、流式日志、回调和邮件模板预览。",
+          "domainEntities": [
+            "邮件开发者控制台",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "rs.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_rs_topbar",
+        "name": "邮件控制台顶栏",
+        "level": "L1",
+        "parentId": "eu_L0_rs_workspace",
+        "childrenIds": [
+          "eu_L2_rs_modes",
+          "eu_L2_rs_key_trigger"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.panel",
+          "rs.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L0_rs_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在不同开发模式、外观控件和沙盒密钥之间导航。",
+          "domainEntities": [
+            "邮件控制台顶栏",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.topbar"
+        }
+      },
+      {
+        "id": "eu_L2_rs_modes",
+        "name": "开发模式导航",
+        "level": "L2",
+        "parentId": "eu_L1_rs_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "tablist",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.raised",
+          "rs.signal",
+          "rs.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_topbar"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择邮件试发、回调监测或邮件预览。",
+          "domainEntities": [
+            "开发模式导航",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.modes"
+        }
+      },
+      {
+        "id": "eu_L2_rs_appearance",
+        "name": "控制台外观设置",
+        "level": "L2",
+        "parentId": "eu_L1_rs_stage",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.radius",
+          "rs.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换控制台的色板、明暗和分栏布局。",
+          "domainEntities": [
+            "控制台外观设置",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.appearance"
+        }
+      },
+      {
+        "id": "eu_L2_rs_key_trigger",
+        "name": "沙盒密钥入口",
+        "level": "L2",
+        "parentId": "eu_L1_rs_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.tint",
+          "rs.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_topbar"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开邮件沙盒密钥与访问范围。",
+          "domainEntities": [
+            "沙盒密钥入口",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.key_trigger"
+        }
+      },
+      {
+        "id": "eu_L1_rs_stage",
+        "name": "邮件开发主舞台",
+        "level": "L1",
+        "parentId": "eu_L0_rs_workspace",
+        "childrenIds": [
+          "eu_L2_rs_hero",
+          "eu_L2_rs_console_band",
+          "eu_L2_rs_webhooks",
+          "eu_L2_rs_preview",
+          "eu_L2_rs_appearance"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": "primary_surface",
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.gap",
+          "rs.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L0_rs_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按工作模式和布局排列 SDK、投递事件与预览。",
+          "domainEntities": [
+            "邮件开发主舞台",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.stage"
+        }
+      },
+      {
+        "id": "eu_L2_rs_hero",
+        "name": "邮件控制台标题区",
+        "level": "L2",
+        "parentId": "eu_L1_rs_stage",
+        "childrenIds": [],
+        "nodeKind": "narrative.hero",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.font-display",
+          "rs.narrative.hero_title",
+          "rs.narrative.hero_subtitle"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "介绍邮件控制台并以柔光表现其品牌视觉。",
+          "domainEntities": [
+            "邮件控制台标题区",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "hero",
+          "visualPriority": "focal",
+          "dataBindingKey": "rs.hero"
+        }
+      },
+      {
+        "id": "eu_L2_rs_console_band",
+        "name": "调用与响应联调区",
+        "level": "L2",
+        "parentId": "eu_L1_rs_stage",
+        "childrenIds": [
+          "eu_L3_rs_sdk_panel",
+          "eu_L3_rs_stream"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "rs.panel",
+          "rs.line",
+          "rs.gap",
+          "rs.evidence.master",
+          "rs.evidence.legacy"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "并置 SDK 请求示例与对应的试发响应。",
+          "domainEntities": [
+            "调用与响应联调区",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "rs.console_band",
+          "lockRationale": "锁定请求与响应的邻接关系，保持邮件调用反馈可追踪。"
+        }
+      },
+      {
+        "id": "eu_L3_rs_sdk_panel",
+        "name": "语言 SDK 示例面板",
+        "level": "L3",
+        "parentId": "eu_L2_rs_console_band",
+        "childrenIds": [
+          "eu_L4_rs_sdk_tabs",
+          "eu_L4_rs_snippet",
+          "eu_L4_rs_send"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "rs.panel",
+          "rs.font-mono",
+          "rs.evidence.master",
+          "rs.evidence.legacy"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L2_rs_console_band"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换四种语言以读取相同邮件的调用示例。",
+          "domainEntities": [
+            "语言 SDK 示例面板",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "rs.sdk_panel",
+          "lockRationale": "保留语言标签、示例文件名与可选择代码之间的对应关系。"
+        }
+      },
+      {
+        "id": "eu_L4_rs_sdk_tabs",
+        "name": "开发语言滑动选项",
+        "level": "L4",
+        "parentId": "eu_L3_rs_sdk_panel",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "tablist",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.signal",
+          "rs.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L3_rs_sdk_panel"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择 Node.js、Python、Go 或 Rust 客户端。",
+          "domainEntities": [
+            "开发语言滑动选项",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.sdk_tabs"
+        }
+      },
+      {
+        "id": "eu_L4_rs_snippet",
+        "name": "邮件请求示例代码",
+        "level": "L4",
+        "parentId": "eu_L3_rs_sdk_panel",
+        "childrenIds": [],
+        "nodeKind": "workbench.report_panel",
+        "role": "code",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.good",
+          "rs.ink",
+          "rs.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L3_rs_sdk_panel"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "呈现所选语言的请求、收件人和邮件主题。",
+          "domainEntities": [
+            "邮件请求示例代码",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.snippet"
+        }
+      },
+      {
+        "id": "eu_L3_rs_stream",
+        "name": "试发响应日志",
+        "level": "L3",
+        "parentId": "eu_L2_rs_console_band",
+        "childrenIds": [
+          "eu_L4_rs_latency"
+        ],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.raised",
+          "rs.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L2_rs_console_band"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "显示最新 HTTP 应答和按时间排列的试发记录。",
+          "domainEntities": [
+            "试发响应日志",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.stream"
+        }
+      },
+      {
+        "id": "eu_L4_rs_send",
+        "name": "发送测试邮件按钮",
+        "level": "L4",
+        "parentId": "eu_L3_rs_sdk_panel",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.accent",
+          "rs.accent-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L3_rs_sdk_panel"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "向沙盒请求流提交一封测试邮件。",
+          "domainEntities": [
+            "发送测试邮件按钮",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.send"
+        }
+      },
+      {
+        "id": "eu_L4_rs_latency",
+        "name": "请求耗时滚轮",
+        "level": "L4",
+        "parentId": "eu_L3_rs_stream",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.font-mono",
+          "rs.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L3_rs_stream"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "显示最近一次沙盒试发的毫秒耗时。",
+          "domainEntities": [
+            "请求耗时滚轮",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.latency"
+        }
+      },
+      {
+        "id": "eu_L2_rs_webhooks",
+        "name": "邮件回调事件面板",
+        "level": "L2",
+        "parentId": "eu_L1_rs_stage",
+        "childrenIds": [
+          "eu_L3_rs_filters",
+          "eu_L3_rs_webhook_list"
+        ],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.panel",
+          "rs.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "检查投递、打开、点击和退信事件。",
+          "domainEntities": [
+            "邮件回调事件面板",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.webhooks"
+        }
+      },
+      {
+        "id": "eu_L3_rs_filters",
+        "name": "回调筛选与导出",
+        "level": "L3",
+        "parentId": "eu_L2_rs_webhooks",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.raised",
+          "rs.signal"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L2_rs_webhooks"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按回调状态过滤并下载当前事件集合。",
+          "domainEntities": [
+            "回调筛选与导出",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "rs.filters"
+        }
+      },
+      {
+        "id": "eu_L3_rs_webhook_list",
+        "name": "邮件回调明细",
+        "level": "L3",
+        "parentId": "eu_L2_rs_webhooks",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "list",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.good",
+          "rs.warn",
+          "rs.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L2_rs_webhooks"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "列出事件类型、收件人、到达时刻及投递状态。",
+          "domainEntities": [
+            "邮件回调明细",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.webhook_list"
+        }
+      },
+      {
+        "id": "eu_L2_rs_preview",
+        "name": "独立明暗邮件预览",
+        "level": "L2",
+        "parentId": "eu_L1_rs_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.report_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.tint",
+          "rs.radius"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L1_rs_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "独立切换收件人所见邮件的暗亮底色。",
+          "domainEntities": [
+            "独立明暗邮件预览",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.preview"
+        }
+      },
+      {
+        "id": "eu_L1_rs_dialog",
+        "name": "沙盒密钥对话框",
+        "level": "L1",
+        "parentId": "eu_L0_rs_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.panel",
+          "rs.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L0_rs_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "查看并轮换沙盒发送密钥与访问范围。",
+          "domainEntities": [
+            "沙盒密钥对话框",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "editorial",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_rs_toast",
+        "name": "邮件开发操作回执",
+        "level": "L1",
+        "parentId": "eu_L0_rs_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "rs.accent",
+          "rs.accent-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_02_desktop-hud-a.md",
+              "packages/registry/src/components/resend-dev-console/index.tsx"
+            ],
+            "parentRefs": [
+              "eu_L0_rs_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v34-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "播报已接受试发、回调导出和密钥轮换状态。",
+          "domainEntities": [
+            "邮件开发操作回执",
+            "事务邮件联调与投递事件监测"
+          ],
+          "density": "editorial",
+          "visualPriority": "secondary",
+          "dataBindingKey": "rs.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-rs-language",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L4_rs_sdk_tabs",
+        "targetEuId": "eu_L4_rs_snippet",
+        "label": "切换到 Python 客户端调用示例。",
+        "evidenceRef": "rs.evidence.master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "button[role=\"tab\"]:nth-of-type(2)",
+              "action": "click",
+              "expectAttr": "data-language",
+              "expectAttrValue": "python",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-rs-send",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L4_rs_send",
+        "targetEuId": "eu_L3_rs_stream",
+        "label": "试发邮件并读取新增的应答记录。",
+        "evidenceRef": "rs.evidence.master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rs-send",
+              "action": "click",
+              "expectAttr": "data-sequence",
+              "expectAttrValue": "1",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-rs-delivery",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L3_rs_filters",
+        "targetEuId": "eu_L3_rs_webhook_list",
+        "label": "仅显示已打开邮件的事件。",
+        "evidenceRef": "rs.evidence.master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rs-filter-opened",
+              "action": "click",
+              "expectAttr": "data-filter",
+              "expectAttrValue": "opened",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-rs-open",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_rs_key_trigger",
+        "targetEuId": "eu_L1_rs_dialog",
+        "label": "点击入口打开对应的系统对话框。",
+        "evidenceRef": "rs.evidence.master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rs-key-trigger",
+              "action": "click",
+              "expectAttr": "data-state",
+              "expectAttrValue": "open"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-rs-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_rs_dialog",
+        "targetEuId": "eu_L2_rs_key_trigger",
+        "label": "按 Escape 关闭弹窗并将焦点归还原入口。",
+        "evidenceRef": "rs.evidence.master",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#rs-key-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#rs-key-close",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            },
+            {
+              "selector": "#rs-key-trigger:focus",
+              "action": "keypress",
+              "key": "Shift",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "rs.canvas": {
+          "atomId": "rs.canvas",
+          "name": "桌面底色",
+          "cssVar": "--rs-canvas",
+          "value": {
+            "oled-emerald": {
+              "light": "#f1f5f2",
+              "dark": "#000000"
+            },
+            "cobalt-relay": {
+              "light": "#eef2fa",
+              "dark": "#090d16"
+            },
+            "porcelain-mail": {
+              "light": "#f4efe8",
+              "dark": "#1c1918"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rs_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.panel": {
+          "atomId": "rs.panel",
+          "name": "主面板底色",
+          "cssVar": "--rs-panel",
+          "value": {
+            "oled-emerald": {
+              "light": "#ffffff",
+              "dark": "#0a0a0c"
+            },
+            "cobalt-relay": {
+              "light": "#ffffff",
+              "dark": "#101725"
+            },
+            "porcelain-mail": {
+              "light": "#fffcf6",
+              "dark": "#292321"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rs_topbar",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel",
+            "eu_L2_rs_webhooks",
+            "eu_L1_rs_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.raised": {
+          "atomId": "rs.raised",
+          "name": "次级面板底色",
+          "cssVar": "--rs-raised",
+          "value": {
+            "oled-emerald": {
+              "light": "#e6ede8",
+              "dark": "#17171b"
+            },
+            "cobalt-relay": {
+              "light": "#e4eaf6",
+              "dark": "#192336"
+            },
+            "porcelain-mail": {
+              "light": "#eee4d9",
+              "dark": "#352c28"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_modes",
+            "eu_L3_rs_stream",
+            "eu_L3_rs_filters"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.line": {
+          "atomId": "rs.line",
+          "name": "边框与网格",
+          "cssVar": "--rs-line",
+          "value": {
+            "oled-emerald": {
+              "light": "#bfccc3",
+              "dark": "#1f2026"
+            },
+            "cobalt-relay": {
+              "light": "#bdc8da",
+              "dark": "#38465c"
+            },
+            "porcelain-mail": {
+              "light": "#cdbfab",
+              "dark": "#54483e"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rs_topbar",
+            "eu_L2_rs_console_band",
+            "eu_L2_rs_webhooks"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.ink": {
+          "atomId": "rs.ink",
+          "name": "正文字色",
+          "cssVar": "--rs-ink",
+          "value": {
+            "oled-emerald": {
+              "light": "#14251c",
+              "dark": "#ededef"
+            },
+            "cobalt-relay": {
+              "light": "#172440",
+              "dark": "#f0f4ff"
+            },
+            "porcelain-mail": {
+              "light": "#322a24",
+              "dark": "#fdf5ee"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rs_workspace",
+            "eu_L2_rs_key_trigger",
+            "eu_L4_rs_snippet",
+            "eu_L4_rs_latency",
+            "eu_L1_rs_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.muted": {
+          "atomId": "rs.muted",
+          "name": "次要文字",
+          "cssVar": "--rs-muted",
+          "value": {
+            "oled-emerald": {
+              "light": "#465b4e",
+              "dark": "#8b8d98"
+            },
+            "cobalt-relay": {
+              "light": "#44556f",
+              "dark": "#b0c0d6"
+            },
+            "porcelain-mail": {
+              "light": "#5c5043",
+              "dark": "#d7c7b8"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_modes",
+            "eu_L3_rs_stream",
+            "eu_L3_rs_webhook_list"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.accent": {
+          "atomId": "rs.accent",
+          "name": "主操作底色",
+          "cssVar": "--rs-accent",
+          "value": {
+            "oled-emerald": {
+              "light": "#176345",
+              "dark": "#10b981"
+            },
+            "cobalt-relay": {
+              "light": "#284fac",
+              "dark": "#a3bfff"
+            },
+            "porcelain-mail": {
+              "light": "#694333",
+              "dark": "#e6bfa6"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L4_rs_send",
+            "eu_L1_rs_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.accent-ink": {
+          "atomId": "rs.accent-ink",
+          "name": "主操作文字",
+          "cssVar": "--rs-accent-ink",
+          "value": {
+            "oled-emerald": {
+              "light": "#ffffff",
+              "dark": "#02140c"
+            },
+            "cobalt-relay": {
+              "light": "#ffffff",
+              "dark": "#0d1830"
+            },
+            "porcelain-mail": {
+              "light": "#ffffff",
+              "dark": "#302018"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L4_rs_send",
+            "eu_L1_rs_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.tint": {
+          "atomId": "rs.tint",
+          "name": "分区衬色",
+          "cssVar": "--rs-tint",
+          "value": {
+            "oled-emerald": {
+              "light": "#cfe4d8",
+              "dark": "#07231b"
+            },
+            "cobalt-relay": {
+              "light": "#d5dff4",
+              "dark": "#273855"
+            },
+            "porcelain-mail": {
+              "light": "#ecdbce",
+              "dark": "#44352e"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_key_trigger",
+            "eu_L2_rs_preview"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.signal": {
+          "atomId": "rs.signal",
+          "name": "序列标记",
+          "cssVar": "--rs-signal",
+          "value": {
+            "oled-emerald": {
+              "light": "#175f43",
+              "dark": "#aab0bf"
+            },
+            "cobalt-relay": {
+              "light": "#2b4d94",
+              "dark": "#aecbff"
+            },
+            "porcelain-mail": {
+              "light": "#654331",
+              "dark": "#edc3a5"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_modes",
+            "eu_L4_rs_sdk_tabs",
+            "eu_L3_rs_filters"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.good": {
+          "atomId": "rs.good",
+          "name": "完成状态色",
+          "cssVar": "--rs-good",
+          "value": {
+            "oled-emerald": {
+              "light": "#255848",
+              "dark": "#10b981"
+            },
+            "cobalt-relay": {
+              "light": "#175c65",
+              "dark": "#8adfce"
+            },
+            "porcelain-mail": {
+              "light": "#2c594d",
+              "dark": "#b4d7ba"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L4_rs_snippet",
+            "eu_L3_rs_webhook_list"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.warn": {
+          "atomId": "rs.warn",
+          "name": "异常状态色",
+          "cssVar": "--rs-warn",
+          "value": {
+            "oled-emerald": {
+              "light": "#86412b",
+              "dark": "#f5b497"
+            },
+            "cobalt-relay": {
+              "light": "#7c3a4e",
+              "dark": "#f1b6c0"
+            },
+            "porcelain-mail": {
+              "light": "#853d36",
+              "dark": "#f4b09f"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rs_webhook_list"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "rs.font-body": {
+          "atomId": "rs.font-body",
+          "name": "正文字族",
+          "cssVar": "--rs-font-body",
+          "value": "\"Segoe UI\", \"Inter\", sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rs_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.font-mono": {
+          "atomId": "rs.font-mono",
+          "name": "数据等宽字族",
+          "cssVar": "--rs-font-mono",
+          "value": "\"Geist Mono\", Consolas, ui-monospace, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_rs_sdk_panel",
+            "eu_L4_rs_snippet",
+            "eu_L4_rs_latency"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.font-display": {
+          "atomId": "rs.font-display",
+          "name": "标题字族",
+          "cssVar": "--rs-font-display",
+          "value": "\"Segoe UI\", \"Inter\", sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_hero"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "rs.maxw": {
+          "atomId": "rs.maxw",
+          "name": "阅读区最大宽度",
+          "cssVar": "--rs-maxw",
+          "value": "1180px",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rs_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.gap": {
+          "atomId": "rs.gap",
+          "name": "工作区间距",
+          "cssVar": "--rs-gap",
+          "value": "16px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_rs_stage",
+            "eu_L2_rs_console_band"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.radius": {
+          "atomId": "rs.radius",
+          "name": "控件圆角",
+          "cssVar": "--rs-radius",
+          "value": "12px",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_appearance",
+            "eu_L2_rs_preview"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.gutter": {
+          "atomId": "rs.gutter",
+          "name": "舞台边距",
+          "cssVar": "--rs-gutter",
+          "value": "clamp(14px, 3vw, 24px)",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_rs_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "rs.ease": {
+          "atomId": "rs.ease",
+          "name": "布局缓动曲线",
+          "cssVar": "--rs-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_appearance",
+            "eu_L1_rs_stage",
+            "eu_L4_rs_sdk_tabs"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "rs.narrative.hero_title": {
+          "atomId": "rs.narrative.hero_title",
+          "name": "工作区标题",
+          "cssVar": null,
+          "value": "Email for developers, crafted for deliverability.",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_hero"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        },
+        "rs.narrative.hero_subtitle": {
+          "atomId": "rs.narrative.hero_subtitle",
+          "name": "工作区简介",
+          "cssVar": null,
+          "value": "Switch SDK languages, send Test Mode emails with streaming HTTP 200 logs, and inspect React Email layouts in dark or light mode.",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_rs_hero"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/resend-dev-console/resend-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v34-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "rs.evidence.master": {
+          "atomId": "rs.evidence.master",
+          "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+          "usedBy": [
+            "eu_L0_rs_workspace",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel"
+          ]
+        },
+        "rs.evidence.legacy": {
+          "atomId": "rs.evidence.legacy",
+          "sourceRef": "apps/workbench/templates/v34/v34-resend-dev/template.html",
+          "kind": "ast_static",
+          "digest": "sha256:61b54e4ae15bfb862846f8e480691cb897058a798c1c44c07f356b79d961115d",
+          "usedBy": [
+            "eu_L0_rs_workspace",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "事务邮件联调与投递事件监测",
+      "audience": "邮件工程师、前端开发者与应用集成人员",
+      "narrativeArc": [
+        "选择语言读取邮件调用示例，在沙盒试发并检查 HTTP 回执。",
+        "按投递状态导出回调事件，在独立的暗亮邮件画布核对模板。"
+      ],
+      "artDirectionThesis": "从 OLED 黑色界面顶部投下一束柔光，以翡翠色标记已接受的请求和完成的投递。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 6,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_rs_modes",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "developer_console_modes"
+        },
+        {
+          "slotEuId": "eu_L4_rs_latency",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "sandbox_delivery_latency"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:eaf086e5ccadce5f1d5e9ca0c6bf6ec307e8a0c48221fd082764c16d2481e6a5",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "v34-resend-dev/58bdf608-041b-4b59-9550-54f8f68bc159@sha256:b43b4bd9a906289c0ebdcd6777d2e1491fae809fa02098890618145108d043dd",
+    "observedAt": "2026-12-07T05:11:01.317Z",
+    "contractHash": "sha256:7625255b9928fc4ebc5980b9435da6df24fa96846262e47b7b5cdc8b5b8668e3",
+    "artifactHash": "sha256:eaf086e5ccadce5f1d5e9ca0c6bf6ec307e8a0c48221fd082764c16d2481e6a5",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_rs_dialog",
+        "eu_L1_rs_stage",
+        "eu_L1_rs_toast",
+        "eu_L1_rs_topbar",
+        "eu_L2_rs_appearance",
+        "eu_L2_rs_console_band",
+        "eu_L2_rs_hero",
+        "eu_L2_rs_key_trigger",
+        "eu_L2_rs_preview",
+        "eu_L2_rs_webhooks",
+        "eu_L3_rs_filters",
+        "eu_L3_rs_sdk_panel",
+        "eu_L3_rs_stream",
+        "eu_L3_rs_webhook_list",
+        "eu_L4_rs_send",
+        "eu_L4_rs_snippet"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rs_workspace",
+          "eu_L1_rs_topbar",
+          "eu_L2_rs_modes",
+          "eu_L2_rs_key_trigger",
+          "eu_L1_rs_stage",
+          "eu_L2_rs_hero",
+          "eu_L2_rs_console_band",
+          "eu_L3_rs_sdk_panel",
+          "eu_L4_rs_sdk_tabs",
+          "eu_L4_rs_send",
+          "eu_L4_rs_snippet",
+          "eu_L3_rs_stream",
+          "eu_L4_rs_latency",
+          "eu_L2_rs_webhooks",
+          "eu_L3_rs_filters",
+          "eu_L3_rs_webhook_list",
+          "eu_L2_rs_preview",
+          "eu_L2_rs_appearance",
+          "eu_L1_rs_dialog",
+          "eu_L1_rs_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 83,
+        "interactiveControlCount": 25,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rs-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#000000"
+          },
+          "--rs-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0a0a0c"
+          },
+          "--rs-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#17171b"
+          },
+          "--rs-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1f2026"
+          },
+          "--rs-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ededef"
+          },
+          "--rs-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8b8d98"
+          },
+          "--rs-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#02140c"
+          },
+          "--rs-tint": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#07231b"
+          },
+          "--rs-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#aab0bf"
+          },
+          "--rs-good": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-warn": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f5b497"
+          },
+          "--rs-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--rs-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-maxw": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1180px"
+          },
+          "--rs-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--rs-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--rs-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--rs-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rs_workspace",
+          "eu_L1_rs_topbar",
+          "eu_L2_rs_modes",
+          "eu_L2_rs_key_trigger",
+          "eu_L1_rs_stage",
+          "eu_L2_rs_hero",
+          "eu_L2_rs_console_band",
+          "eu_L3_rs_sdk_panel",
+          "eu_L4_rs_sdk_tabs",
+          "eu_L4_rs_send",
+          "eu_L4_rs_snippet",
+          "eu_L3_rs_stream",
+          "eu_L4_rs_latency",
+          "eu_L2_rs_webhooks",
+          "eu_L3_rs_filters",
+          "eu_L3_rs_webhook_list",
+          "eu_L2_rs_preview",
+          "eu_L2_rs_appearance",
+          "eu_L1_rs_dialog",
+          "eu_L1_rs_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 83,
+        "interactiveControlCount": 25,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rs-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#000000"
+          },
+          "--rs-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0a0a0c"
+          },
+          "--rs-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#17171b"
+          },
+          "--rs-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1f2026"
+          },
+          "--rs-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ededef"
+          },
+          "--rs-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8b8d98"
+          },
+          "--rs-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#02140c"
+          },
+          "--rs-tint": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#07231b"
+          },
+          "--rs-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#aab0bf"
+          },
+          "--rs-good": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-warn": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f5b497"
+          },
+          "--rs-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--rs-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-maxw": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1180px"
+          },
+          "--rs-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--rs-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--rs-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--rs-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_rs_workspace",
+          "eu_L1_rs_topbar",
+          "eu_L2_rs_modes",
+          "eu_L2_rs_key_trigger",
+          "eu_L1_rs_stage",
+          "eu_L2_rs_hero",
+          "eu_L2_rs_console_band",
+          "eu_L3_rs_sdk_panel",
+          "eu_L4_rs_sdk_tabs",
+          "eu_L4_rs_send",
+          "eu_L4_rs_snippet",
+          "eu_L3_rs_stream",
+          "eu_L4_rs_latency",
+          "eu_L2_rs_webhooks",
+          "eu_L3_rs_filters",
+          "eu_L3_rs_webhook_list",
+          "eu_L2_rs_preview",
+          "eu_L2_rs_appearance",
+          "eu_L1_rs_dialog",
+          "eu_L1_rs_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 83,
+        "interactiveControlCount": 25,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--rs-canvas": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#000000"
+          },
+          "--rs-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0a0a0c"
+          },
+          "--rs-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#17171b"
+          },
+          "--rs-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1f2026"
+          },
+          "--rs-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ededef"
+          },
+          "--rs-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#8b8d98"
+          },
+          "--rs-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#02140c"
+          },
+          "--rs-tint": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#07231b"
+          },
+          "--rs-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#aab0bf"
+          },
+          "--rs-good": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#10b981"
+          },
+          "--rs-warn": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f5b497"
+          },
+          "--rs-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+          },
+          "--rs-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--rs-maxw": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1180px"
+          },
+          "--rs-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--rs-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "12px"
+          },
+          "--rs-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--rs-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-rs-language",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-rs-send",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-rs-delivery",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-rs-open",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-rs-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 3,
+          "stepsPassed": 3
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_rs_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_rs_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L1_rs_stage",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L1_rs_stage",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 34,
+          "chapters": {}
+        },
+        {
+          "scrollY": 67,
+          "chapters": {}
+        },
+        {
+          "scrollY": 101,
+          "chapters": {}
+        },
+        {
+          "scrollY": 134,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.800000000000068
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 1034,
+        "headerHeight": 52,
+        "headerRatio": 0.057777777777777775,
+        "firstFoldDocRatio": 1.1488888888888888,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1367,
+        "headerHeight": 52,
+        "headerRatio": 0.05078125,
+        "firstFoldDocRatio": 1.3349609375,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1602,
+        "headerHeight": 125,
+        "headerRatio": 0.1481042654028436,
+        "firstFoldDocRatio": 1.8981042654028435,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 81,
+      "minObservedRatio": 5.414584902549189,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 1034,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rs_console_band",
+            "rect": {
+              "x": 130,
+              "y": 330.72,
+              "width": 1180,
+              "height": 301.75
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rs_sdk_panel",
+            "rect": {
+              "x": 130,
+              "y": 330.72,
+              "width": 582,
+              "height": 301.75
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:3cc579c02b939c2e16e673955d325d3d1e14741beaef23257309975c33a69ae4"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1367,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rs_console_band",
+            "rect": {
+              "x": 23.05,
+              "y": 254.41,
+              "width": 721.91,
+              "height": 470.19
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rs_sdk_panel",
+            "rect": {
+              "x": 23.05,
+              "y": 254.41,
+              "width": 721.91,
+              "height": 301.75
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:3fb6117007434d4fc99b3247075ed5a115fd83f294a16b08fafe7233a1a349ce"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1602,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_rs_console_band",
+            "rect": {
+              "x": 14,
+              "y": 376.31,
+              "width": 362,
+              "height": 500.81
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_rs_sdk_panel",
+            "rect": {
+              "x": 14,
+              "y": 376.31,
+              "width": 362,
+              "height": 278.13
+            },
+            "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:5d3655808c4d2e38172a787fea9cafcd657e0a704a6eb58c60b21639f8fa5912"
+      }
+    ],
+    "observationHash": "sha256:c017e4b558e493bcdf6d2aaab0f423fc6a6e27e9cde975d9759549e66b56100d",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:d6f7dfd3d438b520cbf997b8e9fd9f7850a31cebe519cf0d778fec849841ff8b",
+      "signature": "6MYFYZWPfQGOcWSXDuzCTBYsO5i95OoWlIP02BNiIX0VtUKmxPRxtrtUu_jar6jguiAES54IZZyDkGj9em1aCQ",
+      "signedAt": "2026-12-07T05:11:01.317Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-07T05:11:01.317Z",
+    "projectId": "v34-resend-dev",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:7625255b9928fc4ebc5980b9435da6df24fa96846262e47b7b5cdc8b5b8668e3",
+    "artifactHash": "sha256:eaf086e5ccadce5f1d5e9ca0c6bf6ec307e8a0c48221fd082764c16d2481e6a5",
+    "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=5/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=2",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:53985ef5533239da4914a7524442c140ad9ab1d22fe313d1c513c7c3dc298cd8",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.057777777777777775/0.1, doc_ratio=1.1488888888888888/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 81 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:b43b4bd9a906289c0ebdcd6777d2e1491fae809fa02098890618145108d043dd",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:c017e4b558e493bcdf6d2aaab0f423fc6a6e27e9cde975d9759549e66b56100d",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:d6f7dfd3d438b520cbf997b8e9fd9f7850a31cebe519cf0d778fec849841ff8b",
+      "signature": "6MYFYZWPfQGOcWSXDuzCTBYsO5i95OoWlIP02BNiIX0VtUKmxPRxtrtUu_jar6jguiAES54IZZyDkGj9em1aCQ",
+      "signedAt": "2026-12-07T05:11:01.317Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:0c27de9d36990521b4cb70aa5faee9fd12a80d1a48a6b4098b3e99d6f35efc9f",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:0c27de9d36990521b4cb70aa5faee9fd12a80d1a48a6b4098b3e99d6f35efc9f",
+      "signature": "8m_ih7xju5O9xumQDEGDJYJ1TqHSdVNxFGNA2jtrBagdTnif_LprEZHtiTKS0ixZ9Vw7H2hUdkXpAKSB5eFaAw",
+      "signedAt": "2026-12-07T05:11:05.887Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:c8a7bc55f9e2159958bd19912392d10cbc1c3662e7e77037537a46dc4f6298b7",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "v34-resend-dev/1d690f58-b2d7-4d89-b33b-3973660efd00@sha256:b43b4bd9a906289c0ebdcd6777d2e1491fae809fa02098890618145108d043dd",
+      "observedAt": "2026-12-07T05:11:07.796Z",
+      "contractHash": "sha256:7625255b9928fc4ebc5980b9435da6df24fa96846262e47b7b5cdc8b5b8668e3",
+      "artifactHash": "sha256:c8a7bc55f9e2159958bd19912392d10cbc1c3662e7e77037537a46dc4f6298b7",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_rs_dialog",
+          "eu_L1_rs_stage",
+          "eu_L1_rs_toast",
+          "eu_L1_rs_topbar",
+          "eu_L2_rs_appearance",
+          "eu_L2_rs_console_band",
+          "eu_L2_rs_hero",
+          "eu_L2_rs_key_trigger",
+          "eu_L2_rs_preview",
+          "eu_L2_rs_webhooks",
+          "eu_L3_rs_filters",
+          "eu_L3_rs_sdk_panel",
+          "eu_L3_rs_stream",
+          "eu_L3_rs_webhook_list",
+          "eu_L4_rs_send",
+          "eu_L4_rs_snippet"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rs_workspace",
+            "eu_L1_rs_topbar",
+            "eu_L2_rs_modes",
+            "eu_L2_rs_key_trigger",
+            "eu_L1_rs_stage",
+            "eu_L2_rs_hero",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel",
+            "eu_L4_rs_sdk_tabs",
+            "eu_L4_rs_send",
+            "eu_L4_rs_snippet",
+            "eu_L3_rs_stream",
+            "eu_L4_rs_latency",
+            "eu_L2_rs_webhooks",
+            "eu_L3_rs_filters",
+            "eu_L3_rs_webhook_list",
+            "eu_L2_rs_preview",
+            "eu_L2_rs_appearance",
+            "eu_L1_rs_dialog",
+            "eu_L1_rs_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 83,
+          "interactiveControlCount": 25,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rs-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#000000"
+            },
+            "--rs-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0a0a0c"
+            },
+            "--rs-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#17171b"
+            },
+            "--rs-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1f2026"
+            },
+            "--rs-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ededef"
+            },
+            "--rs-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8b8d98"
+            },
+            "--rs-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#02140c"
+            },
+            "--rs-tint": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#07231b"
+            },
+            "--rs-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#aab0bf"
+            },
+            "--rs-good": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-warn": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f5b497"
+            },
+            "--rs-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--rs-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-maxw": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1180px"
+            },
+            "--rs-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--rs-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--rs-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--rs-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rs_workspace",
+            "eu_L1_rs_topbar",
+            "eu_L2_rs_modes",
+            "eu_L2_rs_key_trigger",
+            "eu_L1_rs_stage",
+            "eu_L2_rs_hero",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel",
+            "eu_L4_rs_sdk_tabs",
+            "eu_L4_rs_send",
+            "eu_L4_rs_snippet",
+            "eu_L3_rs_stream",
+            "eu_L4_rs_latency",
+            "eu_L2_rs_webhooks",
+            "eu_L3_rs_filters",
+            "eu_L3_rs_webhook_list",
+            "eu_L2_rs_preview",
+            "eu_L2_rs_appearance",
+            "eu_L1_rs_dialog",
+            "eu_L1_rs_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 83,
+          "interactiveControlCount": 25,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rs-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#000000"
+            },
+            "--rs-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0a0a0c"
+            },
+            "--rs-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#17171b"
+            },
+            "--rs-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1f2026"
+            },
+            "--rs-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ededef"
+            },
+            "--rs-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8b8d98"
+            },
+            "--rs-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#02140c"
+            },
+            "--rs-tint": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#07231b"
+            },
+            "--rs-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#aab0bf"
+            },
+            "--rs-good": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-warn": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f5b497"
+            },
+            "--rs-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--rs-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-maxw": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1180px"
+            },
+            "--rs-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--rs-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--rs-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--rs-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_rs_workspace",
+            "eu_L1_rs_topbar",
+            "eu_L2_rs_modes",
+            "eu_L2_rs_key_trigger",
+            "eu_L1_rs_stage",
+            "eu_L2_rs_hero",
+            "eu_L2_rs_console_band",
+            "eu_L3_rs_sdk_panel",
+            "eu_L4_rs_sdk_tabs",
+            "eu_L4_rs_send",
+            "eu_L4_rs_snippet",
+            "eu_L3_rs_stream",
+            "eu_L4_rs_latency",
+            "eu_L2_rs_webhooks",
+            "eu_L3_rs_filters",
+            "eu_L3_rs_webhook_list",
+            "eu_L2_rs_preview",
+            "eu_L2_rs_appearance",
+            "eu_L1_rs_dialog",
+            "eu_L1_rs_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 83,
+          "interactiveControlCount": 25,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--rs-canvas": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#000000"
+            },
+            "--rs-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0a0a0c"
+            },
+            "--rs-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#17171b"
+            },
+            "--rs-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1f2026"
+            },
+            "--rs-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ededef"
+            },
+            "--rs-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#8b8d98"
+            },
+            "--rs-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#02140c"
+            },
+            "--rs-tint": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#07231b"
+            },
+            "--rs-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#aab0bf"
+            },
+            "--rs-good": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#10b981"
+            },
+            "--rs-warn": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f5b497"
+            },
+            "--rs-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Geist Mono\", Consolas, ui-monospace, monospace"
+            },
+            "--rs-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--rs-maxw": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1180px"
+            },
+            "--rs-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--rs-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "12px"
+            },
+            "--rs-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--rs-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-rs-language",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-rs-send",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-rs-delivery",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-rs-open",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-rs-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 3,
+            "stepsPassed": 3
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_rs_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_rs_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L1_rs_stage",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L1_rs_stage",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 34,
+            "chapters": {}
+          },
+          {
+            "scrollY": 67,
+            "chapters": {}
+          },
+          {
+            "scrollY": 101,
+            "chapters": {}
+          },
+          {
+            "scrollY": 134,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.799999999999955
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 1034,
+          "headerHeight": 52,
+          "headerRatio": 0.057777777777777775,
+          "firstFoldDocRatio": 1.1488888888888888,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1367,
+          "headerHeight": 52,
+          "headerRatio": 0.05078125,
+          "firstFoldDocRatio": 1.3349609375,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1602,
+          "headerHeight": 125,
+          "headerRatio": 0.1481042654028436,
+          "firstFoldDocRatio": 1.8981042654028435,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 81,
+        "minObservedRatio": 5.414584902549189,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 1034,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rs_console_band",
+              "rect": {
+                "x": 130,
+                "y": 330.72,
+                "width": 1180,
+                "height": 301.75
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rs_sdk_panel",
+              "rect": {
+                "x": 130,
+                "y": 330.72,
+                "width": 582,
+                "height": 301.75
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:3cc579c02b939c2e16e673955d325d3d1e14741beaef23257309975c33a69ae4"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1367,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rs_console_band",
+              "rect": {
+                "x": 23.05,
+                "y": 254.41,
+                "width": 721.91,
+                "height": 470.19
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rs_sdk_panel",
+              "rect": {
+                "x": 23.05,
+                "y": 254.41,
+                "width": 721.91,
+                "height": 301.75
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:3fb6117007434d4fc99b3247075ed5a115fd83f294a16b08fafe7233a1a349ce"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1602,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_rs_console_band",
+              "rect": {
+                "x": 14,
+                "y": 376.31,
+                "width": 362,
+                "height": 500.81
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgba(0, 0, 0, 0)|14px|21px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_rs_sdk_panel",
+              "rect": {
+                "x": 14,
+                "y": 376.31,
+                "width": 362,
+                "height": 278.13
+              },
+              "styleSignature": "rgb(237, 237, 239)|rgb(10, 10, 12)|14px|21px|400|flex|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:5d3655808c4d2e38172a787fea9cafcd657e0a704a6eb58c60b21639f8fa5912"
+        }
+      ],
+      "observationHash": "sha256:1d9d66dd8ed4c65b5c1b21fca43276691e4f01bd1741a97d1d016e68b05b9ca0",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:fe4e2c976ca98d08e7ea08c063d04557a30e54d512b8f31cb89465e025ba795b",
+        "signature": "Zquaiu4dCPA0N2diqjTxJ2CK36Ivaqo8tFzPxkyzwU4WO1CreC6XkQV_i7GMoEbbVoF-Z0P9F0ZKUtlQgff-Bg",
+        "signedAt": "2026-12-07T05:11:07.796Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-07T05:11:07.796Z",
+      "projectId": "v34-resend-dev",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:7625255b9928fc4ebc5980b9435da6df24fa96846262e47b7b5cdc8b5b8668e3",
+      "artifactHash": "sha256:c8a7bc55f9e2159958bd19912392d10cbc1c3662e7e77037537a46dc4f6298b7",
+      "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=5/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=2",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:53985ef5533239da4914a7524442c140ad9ab1d22fe313d1c513c7c3dc298cd8",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.057777777777777775/0.1, doc_ratio=1.1488888888888888/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 81 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:b43b4bd9a906289c0ebdcd6777d2e1491fae809fa02098890618145108d043dd",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:1d9d66dd8ed4c65b5c1b21fca43276691e4f01bd1741a97d1d016e68b05b9ca0",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:fe4e2c976ca98d08e7ea08c063d04557a30e54d512b8f31cb89465e025ba795b",
+        "signature": "Zquaiu4dCPA0N2diqjTxJ2CK36Ivaqo8tFzPxkyzwU4WO1CreC6XkQV_i7GMoEbbVoF-Z0P9F0ZKUtlQgff-Bg",
+        "signedAt": "2026-12-07T05:11:07.796Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:08aa41f4bdb0619501de19f7ba8f9b65b7871b07af4de5d1c1110f7fe2a1f824",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:08aa41f4bdb0619501de19f7ba8f9b65b7871b07af4de5d1c1110f7fe2a1f824",
+        "signature": "8omnwzurxIIi350GMAQz4SRarWte-KQ_R35Bg4KvM8YdH4xrw0ihhnydVCuKKUGxDIGwLH0Y-4qg-QxPI7AnCQ",
+        "signedAt": "2026-12-07T05:11:12.383Z"
+      }
+    }
+  }
+}

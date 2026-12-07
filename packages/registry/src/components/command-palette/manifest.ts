@@ -1,0 +1,46 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const commandPaletteManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/command-palette',
+  slug: 'command-palette',
+  name: 'Command Palette',
+  version: '3.5.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description: '带键盘导航、实时过滤与 Esc 焦点归还的 ARIA 命令面板。',
+  entryFile: 'index.tsx',
+  dependencies: ['react', 'lucide-react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-lg',
+  ],
+  controls: [
+    { key: 'blurPx', label: '背景模糊', type: 'range', min: 0, max: 24, step: 1, defaultValue: 12, unit: 'px' },
+    { key: 'maxItems', label: '最大条数', type: 'range', min: 4, max: 10, step: 1, defaultValue: 6 },
+    { key: 'showShortcuts', label: '显示快捷键', type: 'boolean', defaultValue: true },
+  ],
+  physicsPresets: {
+    snappy: { blurPx: 10, maxItems: 6, showShortcuts: true },
+    'heavy-glass': { blurPx: 20, maxItems: 8, showShortcuts: true },
+    silk: { blurPx: 14, maxItems: 6, showShortcuts: false },
+  },
+  degradation: {
+    reducedMotion: '关闭弹窗缩放动画并保持即时显隐与焦点归还。',
+    lowGpu: '将 backdropFilter 模糊回退为高不透明度表面色。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'command_palette',
+});

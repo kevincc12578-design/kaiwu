@@ -1,0 +1,47 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const dataMetricCardManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/data-metric-card',
+  slug: 'data-metric-card',
+  name: 'Data Metric Card',
+  version: '3.5.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description: '纯矢量 SVG 平滑折线与等宽数字（tabular-nums）驱动的高密数据指标卡。',
+  entryFile: 'index.tsx',
+  dependencies: ['react', 'lucide-react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-pass',
+    '--kw-fail',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-sm',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'sparklineSmooth', label: '折线平滑度', type: 'range', min: 0, max: 1, step: 0.05, defaultValue: 0.45 },
+    { key: 'elevation', label: '卡片抬升层级', type: 'range', min: 0, max: 2, step: 1, defaultValue: 1 },
+    { key: 'compact', label: '紧凑模式', type: 'boolean', defaultValue: false },
+  ],
+  physicsPresets: {
+    snappy: { sparklineSmooth: 0.3, elevation: 1, compact: false },
+    'heavy-glass': { sparklineSmooth: 0.65, elevation: 2, compact: false },
+    silk: { sparklineSmooth: 0.85, elevation: 1, compact: true },
+  },
+  degradation: {
+    reducedMotion: '关闭折线切换过渡动画并即时重绘 SVG 路径。',
+    lowGpu: '移除卡片阴影，仅保留 1px 发丝边框。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-04', 'KT-01', 'KT-02'],
+  defaultEuRole: 'metric_card',
+});

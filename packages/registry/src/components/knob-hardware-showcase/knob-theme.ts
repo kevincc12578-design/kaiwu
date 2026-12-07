@@ -1,0 +1,118 @@
+import { buildThemeCss } from '@kaiwu/theme-engine';
+
+export const KNOB_LAYOUTS = {
+  "showcase": "Showcase",
+  "specs": "Specs",
+  "compact": "Compact"
+} as const;
+
+export const KNOB_PALETTES = {
+  'anodized-volt': {
+    id: 'anodized-volt', label: 'Anodized volt',
+    tokens: {
+      '--kb-bg': '#070708',
+      '--kb-panel': '#111110',
+      '--kb-raised': '#262622',
+      '--kb-ink': '#f4f1e8',
+      '--kb-muted': '#c7c7b9',
+      '--kb-line': '#41413b',
+      '--kb-accent': '#d4ec13',
+      '--kb-accent-ink': '#0b0b09',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#f7bd61',
+      '--kb-key': '#d2cec0',
+    },
+    light: {
+      '--kb-bg': '#e8e8dd',
+      '--kb-panel': '#f5f3ea',
+      '--kb-raised': '#ddddd1',
+      '--kb-ink': '#1c1d18',
+      '--kb-muted': '#484a40',
+      '--kb-line': '#858477',
+      '--kb-accent': '#d4ec13',
+      '--kb-accent-ink': '#0b0b09',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#f7bd61',
+      '--kb-key': '#d2cec0',
+    },
+  },
+  'rust-graphite': {
+    id: 'rust-graphite', label: 'Rust graphite',
+    tokens: {
+      '--kb-bg': '#211b19',
+      '--kb-panel': '#2c2320',
+      '--kb-raised': '#392e29',
+      '--kb-ink': '#fff2e8',
+      '--kb-muted': '#d6c3b8',
+      '--kb-line': '#796154',
+      '--kb-accent': '#f2a37e',
+      '--kb-accent-ink': '#22100b',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#ffc07c',
+      '--kb-key': '#dfcbbd',
+    },
+    light: {
+      '--kb-bg': '#efe4dc',
+      '--kb-panel': '#fcf1e9',
+      '--kb-raised': '#e6d4c7',
+      '--kb-ink': '#261c18',
+      '--kb-muted': '#59453a',
+      '--kb-line': '#947563',
+      '--kb-accent': '#94462b',
+      '--kb-accent-ink': '#ffffff',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#ffc07c',
+      '--kb-key': '#dfcbbd',
+    },
+  },
+  'brushed-silver': {
+    id: 'brushed-silver', label: 'Brushed silver',
+    tokens: {
+      '--kb-bg': '#171c1f',
+      '--kb-panel': '#22292d',
+      '--kb-raised': '#323b40',
+      '--kb-ink': '#f4f7f7',
+      '--kb-muted': '#c1d0d2',
+      '--kb-line': '#66777b',
+      '--kb-accent': '#c1e5ed',
+      '--kb-accent-ink': '#132429',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#efcc83',
+      '--kb-key': '#d5dadd',
+    },
+    light: {
+      '--kb-bg': '#e3e9e9',
+      '--kb-panel': '#f5f8f7',
+      '--kb-raised': '#d5dfe0',
+      '--kb-ink': '#172328',
+      '--kb-muted': '#405257',
+      '--kb-line': '#83969b',
+      '--kb-accent': '#28585f',
+      '--kb-accent-ink': '#ffffff',
+      '--kb-rust': '#8b3022',
+      '--kb-lcd': '#efcc83',
+      '--kb-key': '#d5dadd',
+    },
+  },
+} as const;
+
+export const KNOB_THEME_CSS = buildThemeCss({
+  defaultMode: 'dark', defaultPalette: 'anodized-volt',
+  modes: { dark: {}, light: KNOB_PALETTES['anodized-volt'].light },
+  palettes: KNOB_PALETTES,
+  compoundOverrides: Object.values(KNOB_PALETTES).map((palette) => ({
+    selector: `html[data-theme="light"][data-palette="${palette.id}"]`, tokens: palette.light,
+  })),
+  colorProperties: [], transitionDurationMs: 0,
+  staticTokens: {
+    '--kb-font-body': "\"Inter\", \"Segoe UI\", sans-serif",
+    '--kb-font-serif': "\"Instrument Serif\", Georgia, serif",
+    '--kb-font-mono': "\"IBM Plex Mono\", Consolas, monospace",
+    '--kb-body-size': "16px",
+    '--kb-hero-size': "clamp(2.9rem, 4.65vw, 4.45rem)",
+    '--kb-gap': "clamp(12px, 1.6vw, 24px)",
+    '--kb-gutter': "clamp(16px, 3vw, 52px)",
+    '--kb-ease': "cubic-bezier(0.22, 1, 0.36, 1)",
+    '--kb-tempo': "180ms",
+  },
+});

@@ -1,0 +1,2114 @@
+{
+  "schemaVersion": "3.6.0",
+  "projectId": "v34-screen-studio",
+  "revision": "v36-0001",
+  "title": "Screen Studio 多轨运镜剪辑台",
+  "activeDomains": [
+    "uiux",
+    "visual"
+  ],
+  "primaryBranch": "APP_WORKBENCH",
+  "recipeId": "pro-workbench",
+  "rootId": "eu_L0_ss_workspace",
+  "flagshipSemantics": {
+    "domain": "屏幕录制与多轨剪辑",
+    "audience": "屏幕录制作者、剪辑师和课程制作者",
+    "narrativeArc": [
+      "打开录制素材，选择一个业务指标作为画面焦点。",
+      "由镜头关键帧定位时间轴，再选择音频配置核对波形。",
+      "在交付模块核对录制规格并下载剪辑清单。"
+    ],
+    "artDirectionThesis": "在深紫摄影室中用带窗框的采集画布、冷色时间刻度和胶片轨道区分素材与剪辑工具。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 6,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L2_ss_route_dock",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "studio_modules"
+      },
+      {
+        "slotEuId": "eu_L3_ss_timecode",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "playhead_readout"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "eu_L0_ss_workspace",
+      "name": "Screen Studio 多轨运镜剪辑台",
+      "level": "L0",
+      "parentId": null,
+      "childrenIds": [
+        "eu_L1_ss_nav",
+        "eu_L1_ss_stage",
+        "eu_L1_ss_dialog",
+        "eu_L1_ss_toast"
+      ],
+      "nodeKind": "workspace.shell",
+      "role": "application",
+      "templateSlot": "slot-root",
+      "rendered": true,
+      "mutable": "SLOT_ONLY",
+      "atomRefs": [
+        "ss.bg",
+        "ss.ink",
+        "ss.font-sans",
+        "ss.evidence.master-spec",
+        "ss.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "把局部变焦、音频波形和关键帧放在一条可定位的剪辑时间线上。",
+        "domainEntities": [
+          "屏幕录制与多轨剪辑",
+          "工作室模块"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.workspace"
+      },
+      "componentRef": {
+        "registryId": "@kaiwu/screen-studio-editor",
+        "versionRange": "^3.6.0",
+        "variant": "studio",
+        "paramOverrides": {
+          "theme": "dark",
+          "palette": "violet-cinema",
+          "layout": "studio"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_ss_nav",
+      "name": "左侧磁吸导轨",
+      "level": "L1",
+      "parentId": "eu_L0_ss_workspace",
+      "childrenIds": [
+        "eu_L2_ss_route_dock"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "complementary",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.rail",
+        "ss.evidence.legacy-template",
+        "ss.surface",
+        "ss.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "承载剪辑模块图标并响应指针的邻近放大。",
+        "domainEntities": [
+          "剪辑模块",
+          "图标",
+          "指针位置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.nav"
+      }
+    },
+    {
+      "id": "eu_L2_ss_route_dock",
+      "name": "剪辑模块导航",
+      "level": "L2",
+      "parentId": "eu_L1_ss_nav",
+      "childrenIds": [
+        "eu_L3_ss_route_group"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ss.raised",
+        "ss.line",
+        "ss.accent",
+        "ss.duration",
+        "ss.evidence.master-spec",
+        "ss.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以四枚独立按钮定位工作室模块，并标明当前选择。",
+        "domainEntities": [
+          "录制素材",
+          "多轨剪辑",
+          "光标与相机",
+          "录制交付"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.dock",
+        "lockRationale": "保持四个图标的点击锚点与相邻感应距离，使路由与语义选区稳定对应。"
+      }
+    },
+    {
+      "id": "eu_L3_ss_route_group",
+      "name": "工作室模块",
+      "level": "L3",
+      "parentId": "eu_L2_ss_route_dock",
+      "childrenIds": [
+        "eu_L4_ss_route_recording",
+        "eu_L4_ss_route_editing",
+        "eu_L4_ss_route_cursor",
+        "eu_L4_ss_route_sharing"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.ink"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "组织录制素材、多轨剪辑、光标与相机、录制交付四个入口。",
+        "domainEntities": [
+          "录制素材",
+          "多轨剪辑",
+          "光标与相机",
+          "录制交付"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.group"
+      }
+    },
+    {
+      "id": "eu_L4_ss_route_recording",
+      "name": "录制素材按钮",
+      "level": "L4",
+      "parentId": "eu_L3_ss_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.ink",
+        "ss.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "检查当前窗口素材的采集设置。",
+        "domainEntities": [
+          "录制素材按钮"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.recording"
+      }
+    },
+    {
+      "id": "eu_L4_ss_route_editing",
+      "name": "多轨剪辑按钮",
+      "level": "L4",
+      "parentId": "eu_L3_ss_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.ink",
+        "ss.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "调整关键帧并对照时间轴。",
+        "domainEntities": [
+          "多轨剪辑按钮"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.editing"
+      }
+    },
+    {
+      "id": "eu_L4_ss_route_cursor",
+      "name": "光标与相机按钮",
+      "level": "L4",
+      "parentId": "eu_L3_ss_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.ink",
+        "ss.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "设置变焦焦点、光标及相机位置。",
+        "domainEntities": [
+          "光标与相机按钮"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.cursor"
+      }
+    },
+    {
+      "id": "eu_L4_ss_route_sharing",
+      "name": "录制交付按钮",
+      "level": "L4",
+      "parentId": "eu_L3_ss_route_group",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.ink",
+        "ss.accent"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "核对导出规格并生成轨道清单。",
+        "domainEntities": [
+          "录制交付按钮"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.route.sharing"
+      }
+    },
+    {
+      "id": "eu_L1_ss_stage",
+      "name": "主工作舞台",
+      "level": "L1",
+      "parentId": "eu_L0_ss_workspace",
+      "childrenIds": [
+        "eu_L2_ss_topbar",
+        "eu_L2_ss_preview",
+        "eu_L2_ss_inspector",
+        "eu_L2_ss_timeline"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.gap",
+        "ss.ease",
+        "ss.evidence.master-spec"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在三种布局间重排屏幕录制与多轨剪辑的业务面板。",
+        "domainEntities": [
+          "录制素材",
+          "多轨剪辑",
+          "光标与相机",
+          "录制交付"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.stage"
+      }
+    },
+    {
+      "id": "eu_L2_ss_topbar",
+      "name": "工作台标题栏",
+      "level": "L2",
+      "parentId": "eu_L1_ss_stage",
+      "childrenIds": [
+        "eu_L3_ss_dialog_trigger",
+        "eu_L3_ss_mode_switch"
+      ],
+      "nodeKind": "chrome.topbar",
+      "role": "banner",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.raised",
+        "ss.muted",
+        "ss.narrative.studio_title",
+        "ss.narrative.capture_meta"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "显示采集规格并提供四种编辑模式、自动变焦播放与录制导出。",
+        "domainEntities": [
+          "采集规格",
+          "编辑模式",
+          "自动变焦",
+          "录制导出"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.topbar"
+      }
+    },
+    {
+      "id": "eu_L3_ss_dialog_trigger",
+      "name": "录制导出入口",
+      "level": "L3",
+      "parentId": "eu_L2_ss_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.primary",
+        "ss.on-primary"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "核对录制规格和音频配置，下载剪辑轨道清单。",
+        "domainEntities": [
+          "Export Recording"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.dialog.trigger"
+      }
+    },
+    {
+      "id": "eu_L3_ss_mode_switch",
+      "name": "剪辑模块切换",
+      "level": "L3",
+      "parentId": "eu_L2_ss_topbar",
+      "childrenIds": [],
+      "nodeKind": "chrome.nav",
+      "role": "tablist",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.accent",
+        "ss.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "从标题栏切换工作室模块并同步导轨。",
+        "domainEntities": [
+          "剪辑模块切换"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "ss.mode.switch"
+      }
+    },
+    {
+      "id": "eu_L2_ss_preview",
+      "name": "采集预览区",
+      "level": "L2",
+      "parentId": "eu_L1_ss_stage",
+      "childrenIds": [
+        "eu_L3_ss_zoom_canvas"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "承载单列通栏采集预览、镜头倍率、指标焦点和相机画中画。",
+        "domainEntities": [
+          "录制窗口",
+          "播放头",
+          "画中画"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.preview"
+      }
+    },
+    {
+      "id": "eu_L3_ss_zoom_canvas",
+      "name": "局部变焦画布",
+      "level": "L3",
+      "parentId": "eu_L2_ss_preview",
+      "childrenIds": [
+        "eu_L4_ss_camera"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "ss.surface",
+        "ss.inset",
+        "ss.line",
+        "ss.radius",
+        "ss.ease",
+        "ss.duration",
+        "ss.evidence.legacy-template"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选取画面内三个指标以对齐镜头焦点和光标。",
+        "domainEntities": [
+          "收入",
+          "延迟",
+          "可用率"
+        ],
+        "density": "dense_data",
+        "visualPriority": "focal",
+        "dataBindingKey": "ss.zoom.canvas",
+        "lockRationale": "保留热点、平滑光标与画中画的共同坐标系以确保镜头定位。"
+      }
+    },
+    {
+      "id": "eu_L4_ss_camera",
+      "name": "焦点与光标取景框",
+      "level": "L4",
+      "parentId": "eu_L3_ss_zoom_canvas",
+      "childrenIds": [],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.accent",
+        "ss.secondary",
+        "ss.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以当前热点为缩放原点定位采集窗口与光标。",
+        "domainEntities": [
+          "缩放倍率",
+          "热点坐标",
+          "光标位置"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.camera"
+      }
+    },
+    {
+      "id": "eu_L2_ss_inspector",
+      "name": "采集设置条",
+      "level": "L2",
+      "parentId": "eu_L1_ss_stage",
+      "childrenIds": [
+        "eu_L3_ss_audio",
+        "eu_L3_ss_timecode"
+      ],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.muted"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "在采集窗口下方选择音频处理，并读取播放位置、调整画中画或重置镜头。",
+        "domainEntities": [
+          "音频处理",
+          "播放位置",
+          "画中画",
+          "镜头深度"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.inspector"
+      }
+    },
+    {
+      "id": "eu_L3_ss_audio",
+      "name": "音频处理配置",
+      "level": "L3",
+      "parentId": "eu_L2_ss_inspector",
+      "childrenIds": [],
+      "nodeKind": "workbench.inspector_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.accent",
+        "ss.raised"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "选择原声、降噪或播客处理并联动音轨。",
+        "domainEntities": [
+          "标准",
+          "降噪",
+          "播客"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.audio"
+      }
+    },
+    {
+      "id": "eu_L3_ss_timecode",
+      "name": "播放位置滚轮",
+      "level": "L3",
+      "parentId": "eu_L2_ss_inspector",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "以秒和百分秒显示当前关键帧位置。",
+        "domainEntities": [
+          "播放头",
+          "秒",
+          "百分秒"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.timecode"
+      }
+    },
+    {
+      "id": "eu_L2_ss_timeline",
+      "name": "多轨时间轴",
+      "level": "L2",
+      "parentId": "eu_L1_ss_stage",
+      "childrenIds": [
+        "eu_L3_ss_track_board"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "对照视频、变焦、音频轨与当前播放头。",
+        "domainEntities": [
+          "视频",
+          "镜头",
+          "音频"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.timeline"
+      }
+    },
+    {
+      "id": "eu_L3_ss_track_board",
+      "name": "轨道筛选面板",
+      "level": "L3",
+      "parentId": "eu_L2_ss_timeline",
+      "childrenIds": [
+        "eu_L4_ss_keys",
+        "eu_L4_ss_waveform"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.inset",
+        "ss.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "按轨道类型过滤可见片段与波形。",
+        "domainEntities": [
+          "轨道类型",
+          "剪辑区间"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.track.board"
+      }
+    },
+    {
+      "id": "eu_L4_ss_keys",
+      "name": "镜头关键帧",
+      "level": "L4",
+      "parentId": "eu_L3_ss_track_board",
+      "childrenIds": [],
+      "nodeKind": "workbench.timeline_board",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.warning",
+        "ss.font-mono"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "跳转到指定时间并重定位预览窗口。",
+        "domainEntities": [
+          "关键帧时间",
+          "焦点坐标"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.keys"
+      }
+    },
+    {
+      "id": "eu_L4_ss_waveform",
+      "name": "音频振幅波形",
+      "level": "L4",
+      "parentId": "eu_L3_ss_track_board",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.inset",
+        "ss.muted",
+        "ss.positive",
+        "ss.warning",
+        "ss.evidence.legacy-template",
+        "ss.duration"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "用四十个采样柱呈现当前音频方案的振幅。",
+        "domainEntities": [
+          "音频模式",
+          "振幅采样"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "ss.waveform"
+      }
+    },
+    {
+      "id": "eu_L1_ss_dialog",
+      "name": "录制导出弹窗",
+      "level": "L1",
+      "parentId": "eu_L0_ss_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.ink",
+        "ss.radius",
+        "ss.evidence.master-spec",
+        "ss.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "核对录制规格和音频配置，下载剪辑轨道清单。",
+        "domainEntities": [
+          "Export Recording",
+          "返回焦点"
+        ],
+        "density": "editorial",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ss.dialog"
+      }
+    },
+    {
+      "id": "eu_L1_ss_toast",
+      "name": "操作结果通知",
+      "level": "L1",
+      "parentId": "eu_L0_ss_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "ss.surface",
+        "ss.ink",
+        "ss.line"
+      ],
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+            "apps/workbench/templates/v34/v34-screen-studio/template.html"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-b",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "contentBrief": {
+        "intent": "公布最近一次提交或文件导出的结果。",
+        "domainEntities": [
+          "提交状态",
+          "导出结果"
+        ],
+        "density": "dense_data",
+        "visualPriority": "secondary",
+        "dataBindingKey": "ss.toast"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "edge-ss-route-cursor",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_ss_route_cursor",
+      "targetEuId": "eu_L1_ss_stage",
+      "label": "聚焦光标与相机模块，并切换检查器。",
+      "evidenceRef": "ss.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-route=\"cursor\"].kw-rg-dock-route",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "cursor"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ss-keys",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L4_ss_keys",
+      "targetEuId": "eu_L4_ss_camera",
+      "label": "跳到延迟关键帧以改变预览的镜头原点。",
+      "evidenceRef": "ss.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-keyframe=\"latency\"]",
+            "action": "click",
+            "expectAttr": "data-focus",
+            "expectAttrValue": "latency"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ss-audio",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_ss_audio",
+      "targetEuId": "eu_L4_ss_waveform",
+      "label": "选择降噪处理后重算四十个波形采样。",
+      "evidenceRef": "ss.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-audio-choice=\"noise\"]",
+            "action": "click",
+            "expectAttr": "data-profile",
+            "expectAttrValue": "noise"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ss-open-dialog",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L3_ss_dialog_trigger",
+      "targetEuId": "eu_L1_ss_dialog",
+      "label": "从标题栏进入模态操作。",
+      "evidenceRef": "ss.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ss-export-trigger",
+            "action": "click",
+            "expectAttr": "open",
+            "expectAttrValue": ""
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-ss-return-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_ss_dialog",
+      "targetEuId": "eu_L3_ss_dialog_trigger",
+      "label": "按 Escape 关闭弹窗，将键盘焦点归还给触发按钮。",
+      "evidenceRef": "ss.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#ss-export-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#ss-dialog-close",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#ss-export-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
+  "atoms": {
+    "surface": {
+      "ss.bg": {
+        "atomId": "ss.bg",
+        "name": "工作台背景",
+        "cssVar": "--ss-bg",
+        "value": {
+          "violet-cinema": {
+            "light": "#f3f1f9",
+            "dark": "#0e0b1a"
+          },
+          "teal-broadcast": {
+            "light": "#eef7f5",
+            "dark": "#101a1c"
+          },
+          "studio-daylight": {
+            "light": "#faf4ed",
+            "dark": "#1a1614"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ss_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.surface": {
+        "atomId": "ss.surface",
+        "name": "面板表面",
+        "cssVar": "--ss-surface",
+        "value": {
+          "violet-cinema": {
+            "light": "#ffffff",
+            "dark": "#19152b"
+          },
+          "teal-broadcast": {
+            "light": "#ffffff",
+            "dark": "#19272a"
+          },
+          "studio-daylight": {
+            "light": "#fffdf9",
+            "dark": "#28211f"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_topbar",
+          "eu_L3_ss_zoom_canvas",
+          "eu_L1_ss_dialog",
+          "eu_L1_ss_nav",
+          "eu_L2_ss_preview",
+          "eu_L2_ss_inspector",
+          "eu_L2_ss_timeline",
+          "eu_L1_ss_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.raised": {
+        "atomId": "ss.raised",
+        "name": "控件底色",
+        "cssVar": "--ss-raised",
+        "value": {
+          "violet-cinema": {
+            "light": "#f0eaf8",
+            "dark": "#201a33"
+          },
+          "teal-broadcast": {
+            "light": "#e5f2ef",
+            "dark": "#213438"
+          },
+          "studio-daylight": {
+            "light": "#f5e9dc",
+            "dark": "#352b26"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_route_dock",
+          "eu_L2_ss_topbar",
+          "eu_L3_ss_audio"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.inset": {
+        "atomId": "ss.inset",
+        "name": "图表底板",
+        "cssVar": "--ss-inset",
+        "value": {
+          "violet-cinema": {
+            "light": "#f7f5fc",
+            "dark": "#120f21"
+          },
+          "teal-broadcast": {
+            "light": "#f4faf8",
+            "dark": "#121f22"
+          },
+          "studio-daylight": {
+            "light": "#fcf7f0",
+            "dark": "#1e1916"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ss_zoom_canvas",
+          "eu_L4_ss_waveform",
+          "eu_L3_ss_track_board"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.line": {
+        "atomId": "ss.line",
+        "name": "分隔边线",
+        "cssVar": "--ss-line",
+        "value": {
+          "violet-cinema": {
+            "light": "#d6ccdf",
+            "dark": "rgba(245, 243, 255, 0.12)"
+          },
+          "teal-broadcast": {
+            "light": "#bfdbd5",
+            "dark": "#385458"
+          },
+          "studio-daylight": {
+            "light": "#dccec2",
+            "dark": "#55453a"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_route_dock",
+          "eu_L3_ss_zoom_canvas",
+          "eu_L2_ss_preview",
+          "eu_L2_ss_timeline",
+          "eu_L3_ss_track_board",
+          "eu_L1_ss_dialog",
+          "eu_L1_ss_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.ink": {
+        "atomId": "ss.ink",
+        "name": "正文墨色",
+        "cssVar": "--ss-ink",
+        "value": {
+          "violet-cinema": {
+            "light": "#262136",
+            "dark": "#f5f3ff"
+          },
+          "teal-broadcast": {
+            "light": "#142c2b",
+            "dark": "#eefcf9"
+          },
+          "studio-daylight": {
+            "light": "#302722",
+            "dark": "#fff7ee"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ss_workspace",
+          "eu_L1_ss_dialog",
+          "eu_L1_ss_nav",
+          "eu_L2_ss_route_dock",
+          "eu_L3_ss_route_group",
+          "eu_L4_ss_route_recording",
+          "eu_L4_ss_route_editing",
+          "eu_L4_ss_route_cursor",
+          "eu_L4_ss_route_sharing",
+          "eu_L1_ss_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.muted": {
+        "atomId": "ss.muted",
+        "name": "次要正文",
+        "cssVar": "--ss-muted",
+        "value": {
+          "violet-cinema": {
+            "light": "#51475f",
+            "dark": "#a69ec8"
+          },
+          "teal-broadcast": {
+            "light": "#3f5751",
+            "dark": "#b4d6ce"
+          },
+          "studio-daylight": {
+            "light": "#594b42",
+            "dark": "#dbccc0"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_topbar",
+          "eu_L4_ss_waveform",
+          "eu_L3_ss_mode_switch",
+          "eu_L2_ss_inspector"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.primary": {
+        "atomId": "ss.primary",
+        "name": "主操作底色",
+        "cssVar": "--ss-primary",
+        "value": {
+          "violet-cinema": {
+            "light": "#6d28d9",
+            "dark": "#8b5cf6"
+          },
+          "teal-broadcast": {
+            "light": "#126157",
+            "dark": "#155c55"
+          },
+          "studio-daylight": {
+            "light": "#8a421d",
+            "dark": "#783f27"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ss_dialog_trigger"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.on-primary": {
+        "atomId": "ss.on-primary",
+        "name": "主操作文字",
+        "cssVar": "--ss-on-primary",
+        "value": {
+          "violet-cinema": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          },
+          "teal-broadcast": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          },
+          "studio-daylight": {
+            "light": "#ffffff",
+            "dark": "#ffffff"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ss_dialog_trigger"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.accent": {
+        "atomId": "ss.accent",
+        "name": "强调文字与图线",
+        "cssVar": "--ss-accent",
+        "value": {
+          "violet-cinema": {
+            "light": "#61259d",
+            "dark": "#ddd6fe"
+          },
+          "teal-broadcast": {
+            "light": "#155d57",
+            "dark": "#84e5cf"
+          },
+          "studio-daylight": {
+            "light": "#743819",
+            "dark": "#ffc69d"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_route_dock",
+          "eu_L4_ss_camera",
+          "eu_L4_ss_route_recording",
+          "eu_L4_ss_route_editing",
+          "eu_L4_ss_route_cursor",
+          "eu_L4_ss_route_sharing",
+          "eu_L3_ss_mode_switch",
+          "eu_L3_ss_audio"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.positive": {
+        "atomId": "ss.positive",
+        "name": "完成状态色",
+        "cssVar": "--ss-positive",
+        "value": {
+          "violet-cinema": {
+            "light": "#116855",
+            "dark": "#5eead4"
+          },
+          "teal-broadcast": {
+            "light": "#245f33",
+            "dark": "#addeac"
+          },
+          "studio-daylight": {
+            "light": "#286447",
+            "dark": "#a3deb8"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ss_waveform"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.warning": {
+        "atomId": "ss.warning",
+        "name": "待办状态色",
+        "cssVar": "--ss-warning",
+        "value": {
+          "violet-cinema": {
+            "light": "#75411c",
+            "dark": "#f0c793"
+          },
+          "teal-broadcast": {
+            "light": "#78481e",
+            "dark": "#eed294"
+          },
+          "studio-daylight": {
+            "light": "#754819",
+            "dark": "#e9c694"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ss_waveform",
+          "eu_L4_ss_keys"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.secondary": {
+        "atomId": "ss.secondary",
+        "name": "对照序列色",
+        "cssVar": "--ss-secondary",
+        "value": {
+          "violet-cinema": {
+            "light": "#224f87",
+            "dark": "#a5caff"
+          },
+          "teal-broadcast": {
+            "light": "#36568c",
+            "dark": "#a7c6fc"
+          },
+          "studio-daylight": {
+            "light": "#664783",
+            "dark": "#d0b9ed"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L4_ss_camera"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "ss.font-sans": {
+        "atomId": "ss.font-sans",
+        "name": "界面字体",
+        "cssVar": "--ss-font-sans",
+        "value": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Inter\", sans-serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_ss_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.font-mono": {
+        "atomId": "ss.font-mono",
+        "name": "数值等宽字体",
+        "cssVar": "--ss-font-mono",
+        "value": "ui-monospace, monospace",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ss_timecode",
+          "eu_L4_ss_camera",
+          "eu_L4_ss_keys"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "ss.radius": {
+        "atomId": "ss.radius",
+        "name": "面板圆角",
+        "cssVar": "--ss-radius",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L3_ss_zoom_canvas",
+          "eu_L1_ss_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.gap": {
+        "atomId": "ss.gap",
+        "name": "面板间距",
+        "cssVar": "--ss-gap",
+        "value": "14px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ss_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.rail": {
+        "atomId": "ss.rail",
+        "name": "侧栏宽度",
+        "cssVar": "--ss-rail",
+        "value": "76px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ss_nav"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "ss.ease": {
+        "atomId": "ss.ease",
+        "name": "动效曲线",
+        "cssVar": "--ss-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_ss_stage",
+          "eu_L3_ss_zoom_canvas"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.duration": {
+        "atomId": "ss.duration",
+        "name": "控件过渡时长",
+        "cssVar": "--ss-duration",
+        "value": "192ms",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_route_dock",
+          "eu_L3_ss_zoom_canvas",
+          "eu_L4_ss_waveform"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "ss.narrative.studio_title": {
+        "atomId": "ss.narrative.studio_title",
+        "name": "剪辑工作室名称",
+        "cssVar": null,
+        "value": "Screen Studio",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "ss.narrative.capture_meta": {
+        "atomId": "ss.narrative.capture_meta",
+        "name": "采集规格",
+        "cssVar": null,
+        "value": "macOS Capture · 1440×900 · 60fps",
+        "unit": null,
+        "usedBy": [
+          "eu_L2_ss_topbar"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/screen-studio-editor/screen-studio-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "ss.evidence.master-spec": {
+        "atomId": "ss.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+        "usedBy": [
+          "eu_L0_ss_workspace",
+          "eu_L1_ss_stage",
+          "eu_L2_ss_route_dock",
+          "eu_L1_ss_dialog"
+        ]
+      },
+      "ss.evidence.legacy-template": {
+        "atomId": "ss.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/v34-screen-studio/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:e430ad8c1b19d53d4542bbce92075d7652f459d5f9ac065e2d187ae49c0e68af",
+        "usedBy": [
+          "eu_L0_ss_workspace",
+          "eu_L1_ss_nav",
+          "eu_L3_ss_zoom_canvas",
+          "eu_L4_ss_waveform"
+        ]
+      }
+    }
+  },
+  "opaqueArtifactRefs": [],
+  "unresolvedRegions": [],
+  "assumptions": []
+}

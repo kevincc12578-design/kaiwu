@@ -1,0 +1,68 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const roundedStackedBarsManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/rounded-stacked-bars',
+  slug: 'rounded-stacked-bars',
+  name: 'Rounded Stacked Bars',
+  version: '3.6.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description:
+    '圆角四层堆叠柱状图原语：支持 6/12 月切换、ResizeObserver 精准坐标智能翻转浮层 Tooltip 与键盘聚焦高亮，支持 embedded 模式零漂移内嵌。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-pass',
+    '--kw-warn',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    {
+      key: 'monthCount',
+      label: '周期列数',
+      type: 'select',
+      options: ['6', '12'],
+      defaultValue: '6',
+    },
+    {
+      key: 'barRadius',
+      label: '柱段圆角',
+      type: 'range',
+      min: 2,
+      max: 10,
+      step: 0.5,
+      defaultValue: 7.5,
+      unit: 'px',
+    },
+    {
+      key: 'compact',
+      label: '紧凑模式',
+      type: 'boolean',
+      defaultValue: false,
+    },
+  ],
+  physicsPresets: {
+    snappy: { monthCount: '6', barRadius: 7.5, compact: false },
+    'heavy-glass': { monthCount: '12', barRadius: 5, compact: false },
+    silk: { monthCount: '6', barRadius: 9, compact: true },
+  },
+  degradation: {
+    reducedMotion: '关闭柱高与透明度过渡动画，直接落定目标分布。',
+    lowGpu: '移除浮层阴影模糊，保留高对比实色边框 Tooltip。',
+  },
+  assertions: ['UI-01', 'UI-02', 'KT-01', 'KT-02'],
+  defaultEuRole: 'chart_bars',
+});

@@ -1,0 +1,46 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const haloGainDialManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/halo-gain-dial',
+  slug: 'halo-gain-dial',
+  name: 'Halo Gain Dial',
+  version: '3.5.0',
+  category: 'tactile-3d',
+  spatialTier: 'CSS_3D',
+  description: '复用升级自 Halo 09 的弥散光增益旋钮，支持 280° 径向刻度、键盘方向键精确微调与蓄能切换。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-specular',
+    '--kw-radius-sm',
+    '--kw-radius-md',
+    '--kw-radius-lg',
+    '--kw-font-sans',
+    '--kw-font-mono',
+    '--kw-shadow-md',
+  ],
+  controls: [
+    { key: 'gainDb', label: '增益分贝', type: 'range', min: -12, max: 12, step: 0.5, defaultValue: 2.5, unit: 'dB' },
+    { key: 'auraIntensity', label: '弥散光强', type: 'range', min: 0, max: 1, step: 0.05, defaultValue: 0.65 },
+    { key: 'tickCount', label: '径向刻度数', type: 'range', min: 16, max: 36, step: 2, defaultValue: 28 },
+  ],
+  physicsPresets: {
+    snappy: { gainDb: 4.0, auraIntensity: 0.7, tickCount: 28 },
+    'heavy-glass': { gainDb: 2.5, auraIntensity: 0.85, tickCount: 32 },
+    silk: { gainDb: 0.0, auraIntensity: 0.5, tickCount: 24 },
+  },
+  degradation: {
+    reducedMotion: '停止光晕过渡与旋钮阻尼回弹，保留瞬时角度和刻度反馈。',
+    lowGpu: '关闭高斯弥散 blur 滤镜，以径向渐变环替代。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'KT-01', 'KT-02'],
+  defaultEuRole: 'tactile_dial',
+});

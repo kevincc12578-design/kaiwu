@@ -1,0 +1,3837 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "v34-raycast-cmd",
+    "revision": "v36-0001",
+    "title": "Raycast 命令面板与键阵 HUD",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "tactile-editorial",
+    "rootId": "eu_L0_ry_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_ry_workspace",
+        "name": "Raycast 命令工作台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_ry_topbar",
+          "eu_L1_ry_stage",
+          "eu_L1_ry_dialog",
+          "eu_L1_ry_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "ry.bg",
+          "ry.ink",
+          "ry.font-body",
+          "ry.evidence.master-spec",
+          "ry.evidence.hud-spec",
+          "ry.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/raycast-command-hud",
+          "versionRange": "^3.6.0",
+          "variant": "command",
+          "paramOverrides": {
+            "theme": "dark",
+            "palette": "flame-obsidian",
+            "layout": "command"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "汇合命令检索、实体键阵与扩展快捷键。",
+          "domainEntities": [
+            "Raycast 命令工作台"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_ry_topbar",
+        "name": "启动器顶栏",
+        "level": "L1",
+        "parentId": "eu_L0_ry_workspace",
+        "childrenIds": [
+          "eu_L2_ry_views",
+          "eu_L2_ry_hotkey"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.raised",
+          "ry.gutter",
+          "ry.measure"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L0_ry_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在当前视图与全局快捷键之间切换。",
+          "domainEntities": [
+            "启动器顶栏"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.topbar"
+        }
+      },
+      {
+        "id": "eu_L2_ry_views",
+        "name": "命令视图切换",
+        "level": "L2",
+        "parentId": "eu_L1_ry_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "tablist",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_topbar"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "定位剪贴记录、键盘和扩展目录。",
+          "domainEntities": [
+            "命令视图切换"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.views"
+        }
+      },
+      {
+        "id": "eu_L2_ry_hotkey",
+        "name": "绑定全局和弦",
+        "level": "L2",
+        "parentId": "eu_L1_ry_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.accent",
+          "ry.accent-ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_topbar"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [
+          {
+            "ruleId": "UI-03",
+            "params": {
+              "requireKeyboardFocus": true
+            }
+          }
+        ],
+        "contentBrief": {
+          "intent": "选择与命令关联的一组组合键。",
+          "domainEntities": [
+            "绑定全局和弦"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.hotkey"
+        }
+      },
+      {
+        "id": "eu_L1_ry_stage",
+        "name": "命令操作舞台",
+        "level": "L1",
+        "parentId": "eu_L0_ry_workspace",
+        "childrenIds": [
+          "eu_L2_ry_intro",
+          "eu_L2_ry_palette_hud",
+          "eu_L2_ry_keyboard",
+          "eu_L2_ry_extensions",
+          "eu_L2_ry_appearance"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.line",
+          "ry.gap",
+          "ry.gutter",
+          "ry.measure",
+          "ry.ease",
+          "ry.evidence.master-spec",
+          "ry.evidence.hud-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L0_ry_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "编排命令面板、键阵与扩展目录的相对位置。",
+          "domainEntities": [
+            "命令操作舞台"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.stage"
+        }
+      },
+      {
+        "id": "eu_L2_ry_intro",
+        "name": "命令台题签",
+        "level": "L2",
+        "parentId": "eu_L1_ry_stage",
+        "childrenIds": [],
+        "nodeKind": "narrative.hero",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.muted",
+          "ry.font-mono",
+          "ry.narrative.hero_kicker",
+          "ry.narrative.hero_title"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "标出当前启动器与工作视图。",
+          "domainEntities": [
+            "命令台题签"
+          ],
+          "density": "hero",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.intro"
+        }
+      },
+      {
+        "id": "eu_L2_ry_appearance",
+        "name": "命令台显示设置",
+        "level": "L2",
+        "parentId": "eu_L1_ry_stage",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换星尘色板、明暗模式和面板排列。",
+          "domainEntities": [
+            "命令台显示设置"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.appearance"
+        }
+      },
+      {
+        "id": "eu_L2_ry_palette_hud",
+        "name": "剪贴命令面板",
+        "level": "L2",
+        "parentId": "eu_L1_ry_stage",
+        "childrenIds": [
+          "eu_L3_ry_search",
+          "eu_L3_ry_results",
+          "eu_L3_ry_preview"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "ry.panel",
+          "ry.signal",
+          "ry.grid",
+          "ry.radius",
+          "ry.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按输入匹配记录并查看所选色值或代码。",
+          "domainEntities": [
+            "剪贴命令面板"
+          ],
+          "density": "editorial",
+          "visualPriority": "focal",
+          "dataBindingKey": "ry.palette_hud",
+          "lockRationale": "检索框、记录列表与预览必须共用当前匹配记录，保持双栏命令面板的输入反馈。"
+        }
+      },
+      {
+        "id": "eu_L3_ry_search",
+        "name": "剪贴检索栏",
+        "level": "L3",
+        "parentId": "eu_L2_ry_palette_hud",
+        "childrenIds": [
+          "eu_L4_ry_match_count"
+        ],
+        "nodeKind": "chrome.search",
+        "role": "search",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_palette_hud"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按内容、类型和命令名称实时筛选。",
+          "domainEntities": [
+            "剪贴检索栏"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.search"
+        }
+      },
+      {
+        "id": "eu_L4_ry_match_count",
+        "name": "命令匹配数",
+        "level": "L4",
+        "parentId": "eu_L3_ry_search",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L3_ry_search"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "滚动显示当前检索的匹配条数。",
+          "domainEntities": [
+            "命令匹配数"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.match_count"
+        }
+      },
+      {
+        "id": "eu_L3_ry_results",
+        "name": "匹配记录列表",
+        "level": "L3",
+        "parentId": "eu_L2_ry_palette_hud",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_palette_hud"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择要预览的剪贴历史记录。",
+          "domainEntities": [
+            "匹配记录列表"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.results"
+        }
+      },
+      {
+        "id": "eu_L3_ry_preview",
+        "name": "色样代码预览",
+        "level": "L3",
+        "parentId": "eu_L2_ry_palette_hud",
+        "childrenIds": [],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_palette_hud"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "呈现所选条目的颜色、代码与来源。",
+          "domainEntities": [
+            "色样代码预览"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.preview"
+        }
+      },
+      {
+        "id": "eu_L2_ry_keyboard",
+        "name": "快捷键背光台",
+        "level": "L2",
+        "parentId": "eu_L1_ry_stage",
+        "childrenIds": [
+          "eu_L3_ry_chord_controls",
+          "eu_L3_ry_keycap_matrix"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组合十八枚键帽并读取当前和弦。",
+          "domainEntities": [
+            "快捷键背光台"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.keyboard"
+        }
+      },
+      {
+        "id": "eu_L3_ry_chord_controls",
+        "name": "和弦试亮控制",
+        "level": "L3",
+        "parentId": "eu_L2_ry_keyboard",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_keyboard"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "依次点亮三个预设组合键。",
+          "domainEntities": [
+            "和弦试亮控制"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.chord_controls"
+        }
+      },
+      {
+        "id": "eu_L3_ry_keycap_matrix",
+        "name": "机械键帽矩阵",
+        "level": "L3",
+        "parentId": "eu_L2_ry_keyboard",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "ry.panel",
+          "ry.raised",
+          "ry.accent",
+          "ry.trace",
+          "ry.font-mono",
+          "ry.tempo",
+          "ry.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_keyboard"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "独立切换三行六列键位的背光。",
+          "domainEntities": [
+            "机械键帽矩阵"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "ry.keycap_matrix",
+          "lockRationale": "三行六列键位与三组快捷键共享同一物理位置映射。"
+        }
+      },
+      {
+        "id": "eu_L2_ry_extensions",
+        "name": "扩展命令目录",
+        "level": "L2",
+        "parentId": "eu_L1_ry_stage",
+        "childrenIds": [
+          "eu_L3_ry_extension_filters",
+          "eu_L3_ry_extension_cards"
+        ],
+        "nodeKind": "workbench.report_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L1_ry_stage"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按类别查阅已安装扩展与快捷键。",
+          "domainEntities": [
+            "扩展命令目录"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.extensions"
+        }
+      },
+      {
+        "id": "eu_L3_ry_extension_filters",
+        "name": "扩展分类与导出",
+        "level": "L3",
+        "parentId": "eu_L2_ry_extensions",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_extensions"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换目录分类并导出所见命令。",
+          "domainEntities": [
+            "扩展分类与导出"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "ry.extension_filters"
+        }
+      },
+      {
+        "id": "eu_L3_ry_extension_cards",
+        "name": "扩展快捷键卡列",
+        "level": "L3",
+        "parentId": "eu_L2_ry_extensions",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "list",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L2_ry_extensions"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "列出当前分类的扩展、动作与按键。",
+          "domainEntities": [
+            "扩展快捷键卡列"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.extension_cards"
+        }
+      },
+      {
+        "id": "eu_L1_ry_dialog",
+        "name": "全局和弦绑定窗",
+        "level": "L1",
+        "parentId": "eu_L0_ry_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.panel",
+          "ry.line",
+          "ry.shadow",
+          "ry.radius"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L0_ry_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "以三种预设绑定当前启动器快捷键。",
+          "domainEntities": [
+            "全局和弦绑定窗"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_ry_toast",
+        "name": "快捷键操作回执",
+        "level": "L1",
+        "parentId": "eu_L0_ry_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "ry.signal"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+              "apps/workbench/templates/v34/v34-raycast-cmd/template.html"
+            ],
+            "parentRefs": [
+              "eu_L0_ry_workspace"
+            ],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "确认和弦绑定和导出结果。",
+          "domainEntities": [
+            "快捷键操作回执"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "ry.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-ry-search",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L3_ry_search",
+        "targetEuId": "eu_L4_ry_match_count",
+        "label": "搜索弹簧曲线后仅余一条代码记录。",
+        "evidenceRef": "ry.evidence.hud-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ry-query",
+              "action": "input",
+              "inputValue": "spring",
+              "expectAttr": "data-glyph-value",
+              "expectAttrValue": "1"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ry-chord",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_ry_chord_controls",
+        "targetEuId": "eu_L3_ry_keycap_matrix",
+        "label": "试亮命令面板的双键和弦。",
+        "evidenceRef": "ry.evidence.hud-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ry-flash",
+              "action": "click",
+              "expectAttr": "data-chord",
+              "expectAttrValue": "Cmd+K"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ry-design",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L3_ry_extension_filters",
+        "targetEuId": "eu_L3_ry_extension_cards",
+        "label": "切换设计分类并显示取色扩展。",
+        "evidenceRef": "ry.evidence.hud-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-category=\"Design\"]",
+              "action": "click",
+              "expectAttr": "data-category",
+              "expectAttrValue": "Design",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ry-open",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_ry_hotkey",
+        "targetEuId": "eu_L1_ry_dialog",
+        "label": "打开参数窗口并读取其原生模态状态。",
+        "evidenceRef": "ry.evidence.hud-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ry-hotkey-trigger",
+              "action": "click",
+              "expectAttr": "data-state",
+              "expectAttrValue": "open"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-ry-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_ry_dialog",
+        "targetEuId": "eu_L2_ry_hotkey",
+        "label": "按 Escape 关闭窗口，键盘焦点返回原触发按钮。",
+        "evidenceRef": "ry.evidence.hud-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#ry-hotkey-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#ry-dialog-close",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            },
+            {
+              "selector": "#ry-hotkey-trigger:focus",
+              "action": "keypress",
+              "key": "Shift",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "ry.bg": {
+          "atomId": "ry.bg",
+          "name": "工作区底色",
+          "cssVar": "--ry-bg",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#070709",
+              "light": "#f7f2ef"
+            },
+            "crimson-carbon": {
+              "dark": "#100f15",
+              "light": "#fbf1f4"
+            },
+            "studio-ivory": {
+              "dark": "#1d1c1b",
+              "light": "#f4f1e9"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ry_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.panel": {
+          "atomId": "ry.panel",
+          "name": "面板底色",
+          "cssVar": "--ry-panel",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#121318",
+              "light": "#fffcf9"
+            },
+            "crimson-carbon": {
+              "dark": "#201a24",
+              "light": "#fffafd"
+            },
+            "studio-ivory": {
+              "dark": "#292824",
+              "light": "#fdfbf5"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_palette_hud",
+            "eu_L3_ry_keycap_matrix",
+            "eu_L1_ry_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.raised": {
+          "atomId": "ry.raised",
+          "name": "控件表面",
+          "cssVar": "--ry-raised",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#1a1b22",
+              "light": "#f0e6e1"
+            },
+            "crimson-carbon": {
+              "dark": "#302632",
+              "light": "#f1e4eb"
+            },
+            "studio-ivory": {
+              "dark": "#373632",
+              "light": "#ebe7dd"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_topbar",
+            "eu_L3_ry_keycap_matrix"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.line": {
+          "atomId": "ry.line",
+          "name": "结构边线",
+          "cssVar": "--ry-line",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#27272e",
+              "light": "#c7afa9"
+            },
+            "crimson-carbon": {
+              "dark": "#51404f",
+              "light": "#c8aeba"
+            },
+            "studio-ivory": {
+              "dark": "#55544e",
+              "light": "#bcb7ac"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_stage",
+            "eu_L1_ry_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.ink": {
+          "atomId": "ry.ink",
+          "name": "正文前景",
+          "cssVar": "--ry-ink",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#f4f4f6",
+              "light": "#281c22"
+            },
+            "crimson-carbon": {
+              "dark": "#fff1f4",
+              "light": "#301826"
+            },
+            "studio-ivory": {
+              "dark": "#fff9ee",
+              "light": "#272623"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ry_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.muted": {
+          "atomId": "ry.muted",
+          "name": "次级文字",
+          "cssVar": "--ry-muted",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#90929c",
+              "light": "#654e55"
+            },
+            "crimson-carbon": {
+              "dark": "#d8becc",
+              "light": "#654353"
+            },
+            "studio-ivory": {
+              "dark": "#d4cdbd",
+              "light": "#555149"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_intro"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.accent": {
+          "atomId": "ry.accent",
+          "name": "操作强调色",
+          "cssVar": "--ry-accent",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#ff6363",
+              "light": "#b32438"
+            },
+            "crimson-carbon": {
+              "dark": "#ff7796",
+              "light": "#a51e47"
+            },
+            "studio-ivory": {
+              "dark": "#eec8a8",
+              "light": "#825039"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_hotkey",
+            "eu_L3_ry_keycap_matrix"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.accent-ink": {
+          "atomId": "ry.accent-ink",
+          "name": "强调按钮前景",
+          "cssVar": "--ry-accent-ink",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#160606",
+              "light": "#ffffff"
+            },
+            "crimson-carbon": {
+              "dark": "#230810",
+              "light": "#ffffff"
+            },
+            "studio-ivory": {
+              "dark": "#261b15",
+              "light": "#ffffff"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_hotkey"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.signal": {
+          "atomId": "ry.signal",
+          "name": "信号注记",
+          "cssVar": "--ry-signal",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#ff6363",
+              "light": "#9d2536"
+            },
+            "crimson-carbon": {
+              "dark": "#ffa9ba",
+              "light": "#912146"
+            },
+            "studio-ivory": {
+              "dark": "#f4c8a4",
+              "light": "#81412d"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_palette_hud",
+            "eu_L1_ry_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.trace": {
+          "atomId": "ry.trace",
+          "name": "仪表轨迹",
+          "cssVar": "--ry-trace",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#bcb5ed",
+              "light": "#584386"
+            },
+            "crimson-carbon": {
+              "dark": "#dfb3ed",
+              "light": "#693679"
+            },
+            "studio-ivory": {
+              "dark": "#c4d2b2",
+              "light": "#455a39"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ry_keycap_matrix"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.grid": {
+          "atomId": "ry.grid",
+          "name": "刻度网纹",
+          "cssVar": "--ry-grid",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#53404a",
+              "light": "#dfc9c2"
+            },
+            "crimson-carbon": {
+              "dark": "#583743",
+              "light": "#e5cbd5"
+            },
+            "studio-ivory": {
+              "dark": "#555046",
+              "light": "#dcd7cc"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_palette_hud"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.shadow": {
+          "atomId": "ry.shadow",
+          "name": "层间投影",
+          "cssVar": "--ry-shadow",
+          "value": {
+            "flame-obsidian": {
+              "dark": "#09090c",
+              "light": "#d8c6c1"
+            },
+            "crimson-carbon": {
+              "dark": "#08070a",
+              "light": "#d8c1cb"
+            },
+            "studio-ivory": {
+              "dark": "#11110f",
+              "light": "#d2cec3"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "ry.font-body": {
+          "atomId": "ry.font-body",
+          "name": "正文字族",
+          "cssVar": "--ry-font-body",
+          "value": "\"Segoe UI\", \"Inter\", sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_ry_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.font-mono": {
+          "atomId": "ry.font-mono",
+          "name": "仪表等宽字族",
+          "cssVar": "--ry-font-mono",
+          "value": "\"IBM Plex Mono\", Consolas, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_intro",
+            "eu_L3_ry_keycap_matrix"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "ry.gap": {
+          "atomId": "ry.gap",
+          "name": "面板间隔",
+          "cssVar": "--ry-gap",
+          "value": "14px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.gutter": {
+          "atomId": "ry.gutter",
+          "name": "页边留白",
+          "cssVar": "--ry-gutter",
+          "value": "clamp(14px, 3vw, 24px)",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_stage",
+            "eu_L1_ry_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.radius": {
+          "atomId": "ry.radius",
+          "name": "面板圆角",
+          "cssVar": "--ry-radius",
+          "value": "14px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_dialog",
+            "eu_L2_ry_palette_hud"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.measure": {
+          "atomId": "ry.measure",
+          "name": "舞台最大宽度",
+          "cssVar": "--ry-measure",
+          "value": "1160px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_stage",
+            "eu_L1_ry_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "ry.ease": {
+          "atomId": "ry.ease",
+          "name": "位置过渡曲线",
+          "cssVar": "--ry-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_ry_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.tempo": {
+          "atomId": "ry.tempo",
+          "name": "交互基础时长",
+          "cssVar": "--ry-tempo",
+          "value": "180ms",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_ry_keycap_matrix"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02",
+                "V-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "ry.narrative.hero_kicker": {
+          "atomId": "ry.narrative.hero_kicker",
+          "name": "命令台引题",
+          "cssVar": null,
+          "value": "YOUR SHORTCUT TO EVERYTHING",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_intro"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "ry.narrative.hero_title": {
+          "atomId": "ry.narrative.hero_title",
+          "name": "命令面板标题",
+          "cssVar": null,
+          "value": "Supercharged launcher built for keyboard velocity.",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_ry_intro"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/raycast-command-hud/raycast-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "ry.evidence.master-spec": {
+          "atomId": "ry.evidence.master-spec",
+          "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+          "usedBy": [
+            "eu_L0_ry_workspace",
+            "eu_L1_ry_stage"
+          ]
+        },
+        "ry.evidence.hud-spec": {
+          "atomId": "ry.evidence.hud-spec",
+          "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_AGENT_03_huds-b.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:f1335a75c86f36d148758486b56cc5484abf3433e4e8d7dc655a8707fd8caaf7",
+          "usedBy": [
+            "eu_L0_ry_workspace",
+            "eu_L1_ry_stage"
+          ]
+        },
+        "ry.evidence.legacy-template": {
+          "atomId": "ry.evidence.legacy-template",
+          "sourceRef": "apps/workbench/templates/v34/v34-raycast-cmd/template.html",
+          "kind": "manifest_anchor",
+          "digest": "sha256:70e6ead576194317a6335d63644a752eae75fddd645b4f2042b902c1c234da98",
+          "usedBy": [
+            "eu_L0_ry_workspace",
+            "eu_L2_ry_palette_hud",
+            "eu_L3_ry_keycap_matrix"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "桌面命令检索与快捷键编排",
+      "audience": "键盘用户、开发者与界面设计师",
+      "narrativeArc": [
+        "编排命令面板、键阵与扩展目录的相对位置。",
+        "按输入匹配记录并查看所选色值或代码。",
+        "独立切换三行六列键位的背光。",
+        "以三种预设绑定当前启动器快捷键。"
+      ],
+      "artDirectionThesis": "深色命令面板叠放在火焰星尘上，凹槽键盘与整块色样以同一强调色关联键盘操作和当前命令。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 8,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_ry_views",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "command_view_selector"
+        },
+        {
+          "slotEuId": "eu_L4_ry_match_count",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "filtered_command_count"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:4027072b709f346f02f03b28a485de3f6ac41c70f4b3e2509e18ec6434209c8d",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "v34-raycast-cmd/669e900d-0228-47a5-ade8-a55793b6ac29@sha256:b475e27c0bd7cf970c9c19d07631de733e5d6c22d21eddbd5d47b61cdc945cf5",
+    "observedAt": "2026-12-07T05:11:13.335Z",
+    "contractHash": "sha256:89b7c3f7fed45328dce33f44d5de1d8fd4bc204bd31ed817c92e59a27a7bf029",
+    "artifactHash": "sha256:4027072b709f346f02f03b28a485de3f6ac41c70f4b3e2509e18ec6434209c8d",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_ry_dialog",
+        "eu_L1_ry_stage",
+        "eu_L1_ry_toast",
+        "eu_L1_ry_topbar",
+        "eu_L2_ry_appearance",
+        "eu_L2_ry_extensions",
+        "eu_L2_ry_hotkey",
+        "eu_L2_ry_intro",
+        "eu_L2_ry_keyboard",
+        "eu_L2_ry_palette_hud",
+        "eu_L3_ry_chord_controls",
+        "eu_L3_ry_extension_cards",
+        "eu_L3_ry_extension_filters",
+        "eu_L3_ry_keycap_matrix",
+        "eu_L3_ry_preview",
+        "eu_L3_ry_results",
+        "eu_L3_ry_search"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ry_workspace",
+          "eu_L1_ry_topbar",
+          "eu_L2_ry_views",
+          "eu_L2_ry_hotkey",
+          "eu_L1_ry_stage",
+          "eu_L2_ry_intro",
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_search",
+          "eu_L4_ry_match_count",
+          "eu_L3_ry_results",
+          "eu_L3_ry_preview",
+          "eu_L2_ry_keyboard",
+          "eu_L3_ry_chord_controls",
+          "eu_L3_ry_keycap_matrix",
+          "eu_L2_ry_extensions",
+          "eu_L3_ry_extension_filters",
+          "eu_L3_ry_extension_cards",
+          "eu_L2_ry_appearance",
+          "eu_L1_ry_dialog",
+          "eu_L1_ry_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 73,
+        "interactiveControlCount": 44,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ry-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#070709"
+          },
+          "--ry-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#121318"
+          },
+          "--ry-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1a1b22"
+          },
+          "--ry-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#27272e"
+          },
+          "--ry-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f4f4f6"
+          },
+          "--ry-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#90929c"
+          },
+          "--ry-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#160606"
+          },
+          "--ry-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-trace": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#bcb5ed"
+          },
+          "--ry-grid": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#53404a"
+          },
+          "--ry-shadow": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#09090c"
+          },
+          "--ry-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--ry-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+          },
+          "--ry-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--ry-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-measure": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1160px"
+          },
+          "--ry-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ry-tempo": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "180ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ry_workspace",
+          "eu_L1_ry_topbar",
+          "eu_L2_ry_views",
+          "eu_L2_ry_hotkey",
+          "eu_L1_ry_stage",
+          "eu_L2_ry_intro",
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_search",
+          "eu_L4_ry_match_count",
+          "eu_L3_ry_results",
+          "eu_L3_ry_preview",
+          "eu_L2_ry_keyboard",
+          "eu_L3_ry_chord_controls",
+          "eu_L3_ry_keycap_matrix",
+          "eu_L2_ry_extensions",
+          "eu_L3_ry_extension_filters",
+          "eu_L3_ry_extension_cards",
+          "eu_L2_ry_appearance",
+          "eu_L1_ry_dialog",
+          "eu_L1_ry_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 73,
+        "interactiveControlCount": 44,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ry-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#070709"
+          },
+          "--ry-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#121318"
+          },
+          "--ry-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1a1b22"
+          },
+          "--ry-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#27272e"
+          },
+          "--ry-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f4f4f6"
+          },
+          "--ry-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#90929c"
+          },
+          "--ry-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#160606"
+          },
+          "--ry-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-trace": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#bcb5ed"
+          },
+          "--ry-grid": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#53404a"
+          },
+          "--ry-shadow": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#09090c"
+          },
+          "--ry-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--ry-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+          },
+          "--ry-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--ry-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-measure": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1160px"
+          },
+          "--ry-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ry-tempo": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "180ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_ry_workspace",
+          "eu_L1_ry_topbar",
+          "eu_L2_ry_views",
+          "eu_L2_ry_hotkey",
+          "eu_L1_ry_stage",
+          "eu_L2_ry_intro",
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_search",
+          "eu_L4_ry_match_count",
+          "eu_L3_ry_results",
+          "eu_L3_ry_preview",
+          "eu_L2_ry_keyboard",
+          "eu_L3_ry_chord_controls",
+          "eu_L3_ry_keycap_matrix",
+          "eu_L2_ry_extensions",
+          "eu_L3_ry_extension_filters",
+          "eu_L3_ry_extension_cards",
+          "eu_L2_ry_appearance",
+          "eu_L1_ry_dialog",
+          "eu_L1_ry_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 73,
+        "interactiveControlCount": 44,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--ry-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#070709"
+          },
+          "--ry-panel": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#121318"
+          },
+          "--ry-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#1a1b22"
+          },
+          "--ry-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#27272e"
+          },
+          "--ry-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f4f4f6"
+          },
+          "--ry-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#90929c"
+          },
+          "--ry-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-accent-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#160606"
+          },
+          "--ry-signal": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ff6363"
+          },
+          "--ry-trace": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#bcb5ed"
+          },
+          "--ry-grid": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#53404a"
+          },
+          "--ry-shadow": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#09090c"
+          },
+          "--ry-font-body": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+          },
+          "--ry-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+          },
+          "--ry-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-gutter": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "clamp(14px, 3vw, 24px)"
+          },
+          "--ry-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "14px"
+          },
+          "--ry-measure": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "1160px"
+          },
+          "--ry-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--ry-tempo": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "180ms"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-ry-search",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ry-chord",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ry-design",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ry-open",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-ry-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 3,
+          "stepsPassed": 3
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_ry_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_ry_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L2_ry_hotkey",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L2_ry_hotkey",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 23,
+          "chapters": {}
+        },
+        {
+          "scrollY": 45,
+          "chapters": {}
+        },
+        {
+          "scrollY": 68,
+          "chapters": {}
+        },
+        {
+          "scrollY": 90,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.700000000000045
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 990,
+        "headerHeight": 52,
+        "headerRatio": 0.057777777777777775,
+        "firstFoldDocRatio": 1.1,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1160,
+        "headerHeight": 52,
+        "headerRatio": 0.05078125,
+        "firstFoldDocRatio": 1.1328125,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1458,
+        "headerHeight": 121,
+        "headerRatio": 0.14336492890995262,
+        "firstFoldDocRatio": 1.7274881516587677,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 73,
+      "minObservedRatio": 4.75344117926541,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 990,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ry_palette_hud",
+            "rect": {
+              "x": 140,
+              "y": 253.92,
+              "width": 651.13,
+              "height": 302.8
+            },
+            "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ry_keycap_matrix",
+            "rect": {
+              "x": 820.13,
+              "y": 322.05,
+              "width": 464.86,
+              "height": 146
+            },
+            "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:8448331f5f516e2dc55070d2f384857c5227f4f8cd0300c16333443e46f1ec5d"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1160,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ry_palette_hud",
+            "rect": {
+              "x": 23.05,
+              "y": 182.66,
+              "width": 721.91,
+              "height": 302.8
+            },
+            "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ry_keycap_matrix",
+            "rect": {
+              "x": 38.05,
+              "y": 573.58,
+              "width": 691.91,
+              "height": 146
+            },
+            "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:5122578269c61a53f0b056066c72af8904524c461fd982de74f8599e10bd74f9"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1458,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_ry_palette_hud",
+            "rect": {
+              "x": 14,
+              "y": 278.05,
+              "width": 362,
+              "height": 418.48
+            },
+            "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_ry_keycap_matrix",
+            "rect": {
+              "x": 29,
+              "y": 784.66,
+              "width": 332,
+              "height": 128
+            },
+            "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:5f1ca4668b0aa5bafb6f1119d32b2e3f4e9ca0fa2d506e94f44f03afcb39d0f3"
+      }
+    ],
+    "observationHash": "sha256:4d67c29e0f33c5edd33459e6af04756d311d6243bf83f51b51bd8337fcbacc24",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:3d40b37c90480c2b40db9dc5ccecefc9c01cf33c0aee66bb291d534e43d6e308",
+      "signature": "Czx_s2S2weV6aWitbWrblohP3-5WeJbOnBcYOThC5IzFl1N21VvIS-VcBVPgZmHiQzN-H9VpyppXG_MmHcKDBQ",
+      "signedAt": "2026-12-07T05:11:13.335Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-07T05:11:13.335Z",
+    "projectId": "v34-raycast-cmd",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:89b7c3f7fed45328dce33f44d5de1d8fd4bc204bd31ed817c92e59a27a7bf029",
+    "artifactHash": "sha256:4027072b709f346f02f03b28a485de3f6ac41c70f4b3e2509e18ec6434209c8d",
+    "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=5/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=1",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:2b6f4ce91a42db0af5d62e2ccc85769e9bf06e46168ea46ad2cf4347fd6af890",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.057777777777777775/0.1, doc_ratio=1.1/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 73 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:b475e27c0bd7cf970c9c19d07631de733e5d6c22d21eddbd5d47b61cdc945cf5",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:4d67c29e0f33c5edd33459e6af04756d311d6243bf83f51b51bd8337fcbacc24",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:3d40b37c90480c2b40db9dc5ccecefc9c01cf33c0aee66bb291d534e43d6e308",
+      "signature": "Czx_s2S2weV6aWitbWrblohP3-5WeJbOnBcYOThC5IzFl1N21VvIS-VcBVPgZmHiQzN-H9VpyppXG_MmHcKDBQ",
+      "signedAt": "2026-12-07T05:11:13.335Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:cc1351603813fb438bbc2c7f6c3550f214365d01262988a55a6b56e181bc3a99",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:cc1351603813fb438bbc2c7f6c3550f214365d01262988a55a6b56e181bc3a99",
+      "signature": "oisDIM1XnvGeu8TsvUy2cPt0tCWLHV_5HX0Hq2961U8F85Iqh0mmWwNqFIVjcmbcEqowMp9TNeGM_cE6YTx3Aw",
+      "signedAt": "2026-12-07T05:11:16.756Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:fb4a0fbb0da65decef6b972e38261fc0b59d5686b9e5debe9e880778f0a2cc2d",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "v34-raycast-cmd/7411dab4-1ceb-4b4c-8563-b972c22777d0@sha256:b475e27c0bd7cf970c9c19d07631de733e5d6c22d21eddbd5d47b61cdc945cf5",
+      "observedAt": "2026-12-07T05:11:18.690Z",
+      "contractHash": "sha256:89b7c3f7fed45328dce33f44d5de1d8fd4bc204bd31ed817c92e59a27a7bf029",
+      "artifactHash": "sha256:fb4a0fbb0da65decef6b972e38261fc0b59d5686b9e5debe9e880778f0a2cc2d",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_ry_dialog",
+          "eu_L1_ry_stage",
+          "eu_L1_ry_toast",
+          "eu_L1_ry_topbar",
+          "eu_L2_ry_appearance",
+          "eu_L2_ry_extensions",
+          "eu_L2_ry_hotkey",
+          "eu_L2_ry_intro",
+          "eu_L2_ry_keyboard",
+          "eu_L2_ry_palette_hud",
+          "eu_L3_ry_chord_controls",
+          "eu_L3_ry_extension_cards",
+          "eu_L3_ry_extension_filters",
+          "eu_L3_ry_keycap_matrix",
+          "eu_L3_ry_preview",
+          "eu_L3_ry_results",
+          "eu_L3_ry_search"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ry_workspace",
+            "eu_L1_ry_topbar",
+            "eu_L2_ry_views",
+            "eu_L2_ry_hotkey",
+            "eu_L1_ry_stage",
+            "eu_L2_ry_intro",
+            "eu_L2_ry_palette_hud",
+            "eu_L3_ry_search",
+            "eu_L4_ry_match_count",
+            "eu_L3_ry_results",
+            "eu_L3_ry_preview",
+            "eu_L2_ry_keyboard",
+            "eu_L3_ry_chord_controls",
+            "eu_L3_ry_keycap_matrix",
+            "eu_L2_ry_extensions",
+            "eu_L3_ry_extension_filters",
+            "eu_L3_ry_extension_cards",
+            "eu_L2_ry_appearance",
+            "eu_L1_ry_dialog",
+            "eu_L1_ry_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 73,
+          "interactiveControlCount": 44,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ry-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#070709"
+            },
+            "--ry-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#121318"
+            },
+            "--ry-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1a1b22"
+            },
+            "--ry-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#27272e"
+            },
+            "--ry-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f4f4f6"
+            },
+            "--ry-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#90929c"
+            },
+            "--ry-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#160606"
+            },
+            "--ry-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-trace": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#bcb5ed"
+            },
+            "--ry-grid": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#53404a"
+            },
+            "--ry-shadow": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#09090c"
+            },
+            "--ry-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--ry-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+            },
+            "--ry-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--ry-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-measure": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1160px"
+            },
+            "--ry-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ry-tempo": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".18s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ry_workspace",
+            "eu_L1_ry_topbar",
+            "eu_L2_ry_views",
+            "eu_L2_ry_hotkey",
+            "eu_L1_ry_stage",
+            "eu_L2_ry_intro",
+            "eu_L2_ry_palette_hud",
+            "eu_L3_ry_search",
+            "eu_L4_ry_match_count",
+            "eu_L3_ry_results",
+            "eu_L3_ry_preview",
+            "eu_L2_ry_keyboard",
+            "eu_L3_ry_chord_controls",
+            "eu_L3_ry_keycap_matrix",
+            "eu_L2_ry_extensions",
+            "eu_L3_ry_extension_filters",
+            "eu_L3_ry_extension_cards",
+            "eu_L2_ry_appearance",
+            "eu_L1_ry_dialog",
+            "eu_L1_ry_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 73,
+          "interactiveControlCount": 44,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ry-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#070709"
+            },
+            "--ry-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#121318"
+            },
+            "--ry-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1a1b22"
+            },
+            "--ry-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#27272e"
+            },
+            "--ry-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f4f4f6"
+            },
+            "--ry-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#90929c"
+            },
+            "--ry-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#160606"
+            },
+            "--ry-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-trace": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#bcb5ed"
+            },
+            "--ry-grid": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#53404a"
+            },
+            "--ry-shadow": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#09090c"
+            },
+            "--ry-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--ry-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+            },
+            "--ry-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--ry-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-measure": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1160px"
+            },
+            "--ry-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ry-tempo": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".18s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_ry_workspace",
+            "eu_L1_ry_topbar",
+            "eu_L2_ry_views",
+            "eu_L2_ry_hotkey",
+            "eu_L1_ry_stage",
+            "eu_L2_ry_intro",
+            "eu_L2_ry_palette_hud",
+            "eu_L3_ry_search",
+            "eu_L4_ry_match_count",
+            "eu_L3_ry_results",
+            "eu_L3_ry_preview",
+            "eu_L2_ry_keyboard",
+            "eu_L3_ry_chord_controls",
+            "eu_L3_ry_keycap_matrix",
+            "eu_L2_ry_extensions",
+            "eu_L3_ry_extension_filters",
+            "eu_L3_ry_extension_cards",
+            "eu_L2_ry_appearance",
+            "eu_L1_ry_dialog",
+            "eu_L1_ry_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 73,
+          "interactiveControlCount": 44,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--ry-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#070709"
+            },
+            "--ry-panel": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#121318"
+            },
+            "--ry-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#1a1b22"
+            },
+            "--ry-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#27272e"
+            },
+            "--ry-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f4f4f6"
+            },
+            "--ry-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#90929c"
+            },
+            "--ry-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-accent-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#160606"
+            },
+            "--ry-signal": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ff6363"
+            },
+            "--ry-trace": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#bcb5ed"
+            },
+            "--ry-grid": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#53404a"
+            },
+            "--ry-shadow": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#09090c"
+            },
+            "--ry-font-body": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Segoe UI\", \"Inter\", sans-serif"
+            },
+            "--ry-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"IBM Plex Mono\", Consolas, monospace"
+            },
+            "--ry-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-gutter": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "clamp(14px, 3vw, 24px)"
+            },
+            "--ry-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "14px"
+            },
+            "--ry-measure": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "1160px"
+            },
+            "--ry-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--ry-tempo": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".18s"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-ry-search",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ry-chord",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ry-design",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ry-open",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-ry-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 3,
+            "stepsPassed": 3
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_ry_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_ry_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L2_ry_hotkey",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L2_ry_hotkey",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 23,
+            "chapters": {}
+          },
+          {
+            "scrollY": 45,
+            "chapters": {}
+          },
+          {
+            "scrollY": 68,
+            "chapters": {}
+          },
+          {
+            "scrollY": 90,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.799999999999955
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 990,
+          "headerHeight": 52,
+          "headerRatio": 0.057777777777777775,
+          "firstFoldDocRatio": 1.1,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1160,
+          "headerHeight": 52,
+          "headerRatio": 0.05078125,
+          "firstFoldDocRatio": 1.1328125,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1458,
+          "headerHeight": 121,
+          "headerRatio": 0.14336492890995262,
+          "firstFoldDocRatio": 1.7274881516587677,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 73,
+        "minObservedRatio": 4.75344117926541,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 990,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ry_palette_hud",
+              "rect": {
+                "x": 140,
+                "y": 253.92,
+                "width": 651.13,
+                "height": 302.8
+              },
+              "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ry_keycap_matrix",
+              "rect": {
+                "x": 820.13,
+                "y": 322.05,
+                "width": 464.86,
+                "height": 146
+              },
+              "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:8448331f5f516e2dc55070d2f384857c5227f4f8cd0300c16333443e46f1ec5d"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1160,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ry_palette_hud",
+              "rect": {
+                "x": 23.05,
+                "y": 182.66,
+                "width": 721.91,
+                "height": 302.8
+              },
+              "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ry_keycap_matrix",
+              "rect": {
+                "x": 38.05,
+                "y": 573.58,
+                "width": 691.91,
+                "height": 146
+              },
+              "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:5122578269c61a53f0b056066c72af8904524c461fd982de74f8599e10bd74f9"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1458,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_ry_palette_hud",
+              "rect": {
+                "x": 14,
+                "y": 278.05,
+                "width": 362,
+                "height": 418.48
+              },
+              "styleSignature": "rgb(244, 244, 246)|color(srgb 0.0671373 0.0707451 0.0894118)|13.5px|19.98px|400|block|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_ry_keycap_matrix",
+              "rect": {
+                "x": 29,
+                "y": 784.66,
+                "width": 332,
+                "height": 128
+              },
+              "styleSignature": "rgb(244, 244, 246)|rgba(0, 0, 0, 0)|13.5px|19.98px|400|grid|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:5f1ca4668b0aa5bafb6f1119d32b2e3f4e9ca0fa2d506e94f44f03afcb39d0f3"
+        }
+      ],
+      "observationHash": "sha256:56985cf865a1e0e53d3dd696b00051d73c5ea339660b824309a8d7d0b81a5bb1",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:09168b0f3e85635b8bf1d004e95c2d1eb7ca59f8c62e281682cfb9838324f294",
+        "signature": "SljiF8idEvc9-5du-TzhvrLuHKcujbkwu9lLrDGmLO1FHuqWEPDK5nK5oKPtoFnv46tKEC9CQjeG4lTX4NOZAg",
+        "signedAt": "2026-12-07T05:11:18.690Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-07T05:11:18.690Z",
+      "projectId": "v34-raycast-cmd",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:89b7c3f7fed45328dce33f44d5de1d8fd4bc204bd31ed817c92e59a27a7bf029",
+      "artifactHash": "sha256:fb4a0fbb0da65decef6b972e38261fc0b59d5686b9e5debe9e880778f0a2cc2d",
+      "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=5/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=1",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:2b6f4ce91a42db0af5d62e2ccc85769e9bf06e46168ea46ad2cf4347fd6af890",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.057777777777777775/0.1, doc_ratio=1.1/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 73 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:b475e27c0bd7cf970c9c19d07631de733e5d6c22d21eddbd5d47b61cdc945cf5",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:56985cf865a1e0e53d3dd696b00051d73c5ea339660b824309a8d7d0b81a5bb1",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:09168b0f3e85635b8bf1d004e95c2d1eb7ca59f8c62e281682cfb9838324f294",
+        "signature": "SljiF8idEvc9-5du-TzhvrLuHKcujbkwu9lLrDGmLO1FHuqWEPDK5nK5oKPtoFnv46tKEC9CQjeG4lTX4NOZAg",
+        "signedAt": "2026-12-07T05:11:18.690Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:7a31960c94b95e83c9440316822c08543b1e9ba920f73b6e9b57435de7177161",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:7a31960c94b95e83c9440316822c08543b1e9ba920f73b6e9b57435de7177161",
+        "signature": "L-vXfnuTNAVF15-ldxcbBZKF6B_ji-SA2bNK5EJ7gjOk570f7fGHb8lCnyM-eDnJH39F2ryrI9WQYB-bvF2LBw",
+        "signedAt": "2026-12-07T05:11:22.070Z"
+      }
+    }
+  }
+}

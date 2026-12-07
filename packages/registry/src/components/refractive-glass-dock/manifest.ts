@@ -1,0 +1,56 @@
+import { ComponentManifestSchema, type ComponentManifest } from '@kaiwu/core-contracts';
+
+export const refractiveGlassDockManifest: ComponentManifest = ComponentManifestSchema.parse({
+  id: '@kaiwu/refractive-glass-dock',
+  slug: 'refractive-glass-dock',
+  name: 'Refractive Glass Dock',
+  version: '3.6.0',
+  category: 'primitives',
+  spatialTier: '2D',
+  description: '可折叠的玻璃导航侧栏与图标导轨，提供近场磁吸、键盘焦点和独立路由语义。',
+  entryFile: 'index.tsx',
+  dependencies: ['react'],
+  registryDependencies: [],
+  tokensRequired: [
+    '--kw-bg',
+    '--kw-surface',
+    '--kw-surface-elevated',
+    '--kw-border',
+    '--kw-ink',
+    '--kw-ink-muted',
+    '--kw-accent',
+    '--kw-accent-ink',
+    '--kw-font-sans',
+    '--kw-font-mono',
+  ],
+  controls: [
+    {
+      key: 'mode',
+      label: '导航形态',
+      type: 'select',
+      options: ['collapsible-sidebar', 'icon-rail'],
+      defaultValue: 'collapsible-sidebar',
+    },
+    { key: 'collapsed', label: '折叠侧栏', type: 'boolean', defaultValue: false },
+    {
+      key: 'magnifyGain',
+      label: '磁吸放大增益',
+      type: 'range',
+      min: 0,
+      max: 0.45,
+      step: 0.05,
+      defaultValue: 0.28,
+    },
+  ],
+  physicsPresets: {
+    snappy: { mode: 'collapsible-sidebar', collapsed: false, magnifyGain: 0.24 },
+    'heavy-glass': { mode: 'icon-rail', collapsed: true, magnifyGain: 0.34 },
+    silk: { mode: 'collapsible-sidebar', collapsed: false, magnifyGain: 0.16 },
+  },
+  degradation: {
+    reducedMotion: '清零近场磁吸缩放与过渡，保留精准焦点轮廓与即时视图切换。',
+    lowGpu: '关闭 backdrop-filter 模糊并提升实底不透明度以维持高对比度。',
+  },
+  assertions: ['UI-01', 'UI-02', 'UI-03', 'UI-04', 'V-02', 'V-03'],
+  defaultEuRole: 'navigation',
+});

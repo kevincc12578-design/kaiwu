@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AXIOM · The modern machine data platform.</title>
+  <style>
+:root {
+  --ax-void: #050608;
+  --ax-panel: #0b0d11;
+  --ax-line: #1f242d;
+  --ax-orange: #e8642c;
+  --ax-ink: #f3f4f6;
+  --ax-muted: #8b94a3;
+  --ax-font-h1: clamp(34px, 4vw, 54px);
+  --ax-font-code: 13px;
+  --ax-font-body: 13.5px;
+  --ax-container-w: 1240px;
+  --ax-radius: 8px;
+  --ax-gap: 14px;
+  --ax-dur-run: 180ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--ax-void);
+  color: var(--ax-ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  font-size: var(--ax-font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 16px;
+  z-index: 90;
+  padding: 8px 14px;
+  background: var(--ax-orange);
+  color: var(--ax-void);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--ax-radius);
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.ax-page {
+  min-height: 100vh;
+  background-color: var(--ax-void);
+  background-image:
+    linear-gradient(to right, rgba(31, 36, 45, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 36, 45, 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.ax-main {
+  padding: 16px 28px 44px;
+}
+
+.ax-container {
+  max-width: var(--ax-container-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ax-topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--ax-gap);
+  padding: 10px 0 26px;
+}
+
+.ax-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+}
+
+.ax-nav-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+
+.ax-link {
+  border: none;
+  background: transparent;
+  color: var(--ax-muted);
+  font-size: var(--ax-font-body);
+  cursor: pointer;
+  padding: 4px 6px;
+  transition: color var(--ax-dur-run) ease;
+}
+.ax-link:hover,
+.ax-link.is-active {
+  color: var(--ax-ink);
+}
+
+.ax-auth-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ax-ghost-btn {
+  background: transparent;
+  color: var(--ax-ink);
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-radius);
+  padding: 7px 14px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.ax-ghost-btn:hover { border-color: var(--ax-muted); }
+
+.btn-orange,
+.btn-dark {
+  border-radius: var(--ax-radius);
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--ax-dur-run) ease, border-color var(--ax-dur-run) ease;
+}
+
+.btn-orange {
+  background: var(--ax-orange);
+  color: #ffffff;
+  border: 1px solid var(--ax-orange);
+}
+.btn-orange:hover { background: #f2753f; }
+
+.btn-dark {
+  background: var(--ax-panel);
+  color: var(--ax-ink);
+  border: 1px solid var(--ax-line);
+}
+.btn-dark:hover { border-color: var(--ax-muted); }
+.btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+.ax-hero {
+  max-width: 720px;
+  padding-bottom: 10px;
+}
+
+.ax-h1 {
+  margin: 0 0 14px;
+  font-size: var(--ax-font-h1);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ax-ink);
+}
+
+.ax-lead {
+  margin: 0 0 22px;
+  max-width: 56ch;
+  color: var(--ax-muted);
+  font-size: 15px;
+}
+
+.ax-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.query-hud {
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-radius);
+  background: var(--ax-panel);
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.hud-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--ax-line);
+  background: #080a0e;
+}
+
+.hud-tab {
+  border: none;
+  border-right: 1px solid var(--ax-line);
+  background: transparent;
+  color: var(--ax-muted);
+  padding: 11px 18px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.hud-tab.is-active {
+  background: var(--ax-panel);
+  color: var(--ax-ink);
+  box-shadow: inset 0 2px 0 var(--ax-orange);
+}
+
+.hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ax-line);
+}
+
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.mode-btn {
+  border: none;
+  background: var(--ax-void);
+  color: var(--ax-muted);
+  padding: 6px 12px;
+  font-family: ui-monospace, monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.mode-btn.is-active {
+  background: var(--ax-line);
+  color: var(--ax-ink);
+}
+
+.ax-select {
+  background: var(--ax-void);
+  color: var(--ax-ink);
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.btn-run {
+  border: 1px solid var(--ax-line);
+  background: #ffffff;
+  color: var(--ax-void);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--ax-dur-run) ease;
+}
+.btn-run:hover { background: var(--ax-orange); color: #ffffff; border-color: var(--ax-orange); }
+
+.run-meta {
+  margin-left: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ax-muted);
+}
+
+.apl-editor {
+  background: #06080b;
+  border-bottom: 1px solid var(--ax-line);
+}
+
+.builder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--ax-line);
+}
+.builder-row.is-hidden { display: none; }
+
+.chip-kv {
+  padding: 4px 10px;
+  border: 1px solid var(--ax-line);
+  border-radius: 5px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ax-muted);
+}
+.chip-kv b { color: var(--ax-orange); }
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.line-nums {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0;
+  font-family: ui-monospace, monospace;
+  font-size: var(--ax-font-code);
+  line-height: 1.6;
+  color: #4b5563;
+  border-right: 1px solid var(--ax-line);
+  user-select: none;
+}
+
+.apl-textarea {
+  width: 100%;
+  min-height: 86px;
+  resize: vertical;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #93c5fd;
+  padding: 14px 16px;
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-size: var(--ax-font-code);
+  line-height: 1.6;
+}
+
+.results-array {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ax-gap);
+}
+
+.results-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.res-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.res-badge {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ax-ink);
+}
+.chart-caption {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ax-muted);
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flt-btn {
+  border: 1px solid var(--ax-line);
+  background: var(--ax-void);
+  color: var(--ax-muted);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.flt-btn.is-active {
+  border-color: var(--ax-orange);
+  color: var(--ax-ink);
+}
+
+.bar-grid {
+  height: 92px;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+  background: var(--ax-void);
+}
+.bar-col { height: 100%; display: flex; align-items: flex-end; }
+.bar-fill { width: 100%; background: var(--ax-orange); border-radius: 2px 2px 0 0; transition: height var(--ax-dur-run) ease; }
+.bar-fill.is-dim { background: #2c3442; }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ax-line);
+  border-radius: 6px;
+}
+.ax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.ax-table th, .ax-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ax-line);
+  text-align: left;
+  white-space: nowrap;
+}
+.ax-table th { background: var(--ax-void); color: var(--ax-muted); font-size: 11px; }
+.status-ok { color: #4ade80; }
+.status-warn { color: var(--ax-orange); }
+
+.ax-dialog {
+  border: 1px solid var(--ax-line);
+  border-radius: var(--ax-radius);
+  background: var(--ax-panel);
+  color: var(--ax-ink);
+  padding: 0;
+  max-width: 460px;
+  width: calc(100% - 32px);
+}
+.ax-dialog::backdrop { background: rgba(5, 6, 8, 0.82); }
+.dialog-panel { padding: 20px; }
+.dialog-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.dialog-top h2 { margin: 0; font-size: 16px; }
+.dialog-desc { margin: 0 0 14px; color: var(--ax-muted); font-size: 13px; }
+.token-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--ax-line);
+  background: var(--ax-void);
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+.token-perm { color: var(--ax-orange); font-size: 10px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.kaiwu-eu-highlight, [data-kaiwu-active="true"] {
+  outline: 2px solid var(--ax-orange) !important;
+  outline-offset: 2px;
+}
+
+@media (max-width: 740px) {
+  .ax-main { padding: 12px 14px 28px; }
+  .ax-topbar { grid-template-columns: 1fr; gap: 10px; padding-bottom: 16px; }
+  .ax-nav-links { justify-content: flex-start; gap: 12px; }
+  .run-meta { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}
+
+
+/* Kaiwu v3.5 bridge highlight & reduced-motion guard */
+[data-kw-highlighted="true"] {
+  outline: 2px solid #C84B31 !important;
+  outline-offset: 2px;
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="ax-page" id="viewport" data-page="query" data-eu-id="eu_L0_ax_workspace">
+    <a class="skip-link" href="#main-stage" data-eu-id="eu_L3_ax_skip_entry">Skip to APL query HUD</a>
+
+    <main class="ax-main" id="main-stage" tabindex="-1" data-eu-id="eu_L1_ax_stage">
+      <div class="ax-container">
+        <div class="ax-hero-block" data-eu-id="eu_L3_ax_hero_deck">
+          <header class="ax-topbar">
+            <div class="ax-logo">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <polygon points="12,3 21,19 3,19" fill="none" stroke="currentColor" stroke-width="2"/>
+                <line x1="7" y1="14" x2="17" y2="14" stroke="#e8642c" stroke-width="2"/>
+              </svg>
+              <span>AXIOM</span>
+            </div>
+
+            <nav class="ax-nav-links" aria-label="Axiom navigation" data-eu-id="eu_L4_ax_cta_bar">
+              <button type="button" class="ax-link is-active" data-route="query">Platform</button>
+              <button type="button" class="ax-link" data-route="stream">Solutions</button>
+              <button type="button" class="ax-link" data-route="dashboards">Use cases</button>
+              <button type="button" class="ax-link" data-route="monitors">Pricing</button>
+              <button type="button" class="ax-link" data-route="datasets">Docs</button>
+            </nav>
+
+            <div class="ax-auth-pair">
+              <button type="button" class="ax-ghost-btn" id="openDialogTopBtn">Sign in</button>
+              <button type="button" class="btn-orange" id="startFreeBtn">Start free →</button>
+            </div>
+          </header>
+
+          <section class="ax-hero">
+            <h1 class="ax-h1">The modern<br>machine data platform.</h1>
+            <p class="ax-lead">Petabyte-scale, schema-less ingest on a fully managed event store, so you keep every byte without the operational cost of running it yourself.</p>
+            <div class="ax-hero-ctas">
+              <button type="button" class="btn-orange" id="heroStartBtn">Start free →</button>
+              <button type="button" class="btn-dark" id="jumpHudBtn">Talk to sales</button>
+            </div>
+          </section>
+        </div>
+
+        <section class="query-hud" data-eu-id="eu_L3_ax_query_hud">
+          <div class="hud-tabs" role="tablist" aria-label="Telemetry workbench">
+            <button type="button" class="hud-tab is-active" data-route="query">Query</button>
+            <button type="button" class="hud-tab" data-route="stream">Stream</button>
+            <button type="button" class="hud-tab" data-route="dashboards">Dashboards</button>
+            <button type="button" class="hud-tab" data-route="monitors">Monitors</button>
+            <button type="button" class="hud-tab" data-route="datasets">Datasets</button>
+          </div>
+
+          <div class="hud-controls">
+            <div class="mode-switch" role="group" aria-label="Query input mode">
+              <button type="button" class="mode-btn" data-mode="builder">Builder</button>
+              <button type="button" class="mode-btn is-active" data-mode="editor">&lt;/&gt; Editor</button>
+            </div>
+
+            <label class="time-wrap">
+              <span class="sr-only">Timeframe</span>
+              <select id="timeWindowSelect" class="ax-select">
+                <option value="15m">Last 15 mins</option>
+                <option value="30m" selected>Last 30 mins</option>
+                <option value="6h">Last 6 hours</option>
+                <option value="24h">Last 24 hours</option>
+              </select>
+            </label>
+
+            <button type="button" class="btn-run" id="runAplBtn">▶ Run</button>
+            <span class="run-meta" id="runLatencyLabel">Last execution: 16 ms · 4,820,190 events scanned</span>
+          </div>
+
+          <div class="apl-editor" data-eu-id="eu_L4_ax_apl_editor">
+            <div id="builderControls" class="builder-row is-hidden">
+              <span class="chip-kv">where <b>['event.type'] == "charge.failed"</b></span>
+              <span class="chip-kv">summarize <b>count()</b></span>
+              <span class="chip-kv">by <b>['decline.reason']</b></span>
+            </div>
+            <div class="editor-grid">
+              <div class="line-nums" aria-hidden="true"><span>1</span><span>2</span><span>3</span></div>
+              <textarea id="aplInput" class="apl-textarea" spellcheck="false" aria-label="APL query input">['payment-service']
+| where ['event.type'] == "charge.failed"
+| summarize count() by ['decline.reason']</textarea>
+            </div>
+          </div>
+
+          <div class="results-array" data-eu-id="eu_L3_ax_results_array">
+            <div class="results-toolbar" data-eu-id="eu_L4_ax_filter_export">
+              <div class="res-title-row">
+                <span class="res-badge">Results</span>
+                <span class="chart-caption" id="chartTitle">EVENT DISTRIBUTION (30M BUCKETS)</span>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="flt-btn is-active" data-filter="all">All Services</button>
+                <button type="button" class="flt-btn" data-filter="payment-service">payment-service</button>
+                <button type="button" class="flt-btn" data-filter="edge-proxy">edge-proxy</button>
+                <button type="button" class="flt-btn" data-filter="auth-core">auth-core</button>
+                <button type="button" class="ax-ghost-btn btn-sm" id="exportCsvBtn">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="bar-grid" id="barGrid" aria-live="polite"></div>
+
+            <div class="table-wrap">
+              <table class="ax-table">
+                <thead>
+                  <tr>
+                    <th>_time (UTC)</th>
+                    <th>service</th>
+                    <th>decline.reason</th>
+                    <th>status</th>
+                    <th>duration_ms</th>
+                    <th>trace_id</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="ax-dialog" id="queryDialog" aria-labelledby="axDlgTitle" data-eu-id="eu_L3_ax_query_dialog">
+      <form method="dialog" class="dialog-panel">
+        <div class="dialog-top">
+          <h2 id="axDlgTitle">Provision Axiom Workspace</h2>
+          <button type="submit" value="cancel" class="ax-ghost-btn btn-sm">ESC</button>
+        </div>
+        <p class="dialog-desc">Bind an API token to ingest structured JSON events, OpenTelemetry traces, and Prometheus metrics directly into your APL dataset.</p>
+        <div class="token-box">
+          <code>xaat-92f4c8e1-prod-us-east-1-edge</code>
+          <span class="token-perm">INGEST + QUERY</span>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit" value="close" class="btn-dark">Close</button>
+          <button type="button" class="btn-orange" id="confirmRunFromDialog">Execute Query</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script>
+(function () {
+  const viewport = document.getElementById('viewport');
+  const navLinks = Array.from(document.querySelectorAll('.ax-link'));
+  const hudTabs = Array.from(document.querySelectorAll('.hud-tab'));
+  const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+  const builderControls = document.getElementById('builderControls');
+  const aplInput = document.getElementById('aplInput');
+  const timeSelect = document.getElementById('timeWindowSelect');
+  const runAplBtn = document.getElementById('runAplBtn');
+  const jumpHudBtn = document.getElementById('jumpHudBtn');
+  const runLatencyLabel = document.getElementById('runLatencyLabel');
+  const chartTitle = document.getElementById('chartTitle');
+  const barGrid = document.getElementById('barGrid');
+  const eventsTbody = document.getElementById('eventsTbody');
+  const fltBtns = Array.from(document.querySelectorAll('.flt-btn'));
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const dialog = document.getElementById('queryDialog');
+  const startFreeBtn = document.getElementById('startFreeBtn');
+  const heroStartBtn = document.getElementById('heroStartBtn');
+  const openDialogTopBtn = document.getElementById('openDialogTopBtn');
+  const confirmRunFromDialog = document.getElementById('confirmRunFromDialog');
+
+  let activeRange = 'all';
+  let activeWindow = '30m';
+  let runTick = 0;
+  let lastTriggerEl = startFreeBtn;
+
+  const LOG_ROWS = [
+    { ts: '11:24:18.104', service: 'payment-service', reason: 'insufficient_funds', status: 402, dur: 18.4, trace: 'tr_94bc11a0' },
+    { ts: '11:24:17.882', service: 'edge-proxy', reason: 'upstream_timeout', status: 504, dur: 41.2, trace: 'tr_94bc117b' },
+    { ts: '11:24:17.410', service: 'payment-service', reason: 'card_declined', status: 402, dur: 15.9, trace: 'tr_94bc1152' },
+    { ts: '11:24:16.955', service: 'auth-core', reason: 'token_expired', status: 401, dur: 9.8, trace: 'tr_94bc112e' },
+    { ts: '11:24:16.320', service: 'payment-service', reason: 'risk_threshold', status: 403, dur: 22.7, trace: 'tr_94bc10ff' },
+    { ts: '11:24:15.790', service: 'edge-proxy', reason: 'ok_dispatched', status: 200, dur: 8.1, trace: 'tr_94bc10a3' },
+  ];
+
+  const SERIES_BY_WIN = {
+    '15m': [42, 56, 51, 68, 75, 71, 86, 92, 65, 74, 88, 94, 80, 69, 85, 89],
+    '30m': [38, 46, 60, 54, 72, 86, 93, 74, 62, 71, 84, 90, 66, 75, 81, 88],
+    '6h': [29, 36, 48, 62, 57, 76, 85, 96, 80, 64, 59, 73, 81, 87, 78, 91],
+    '24h': [49, 41, 39, 47, 60, 68, 75, 84, 94, 86, 78, 70, 64, 75, 83, 89],
+  };
+
+  function navigate(route) {
+    const target = route || 'query';
+    viewport.dataset.page = target;
+    navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.route === target));
+    hudTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.route === target));
+
+    if (target === 'dashboards') {
+      chartTitle.textContent = 'DASHBOARD OVERVIEW · P95 LATENCY & DECLINE REASONS';
+      aplInput.value = "['payment-service']\n| summarize hits = count(), p95 = percentile(duration_ms, 95) by ['decline.reason']\n| sort by p95 desc";
+    } else if (target === 'stream') {
+      chartTitle.textContent = 'LIVE TAIL STREAM · REAL-TIME EVENT PIPE';
+    } else {
+      chartTitle.textContent = `EVENT DISTRIBUTION (${activeWindow.toUpperCase()} BUCKETS)`;
+    }
+    renderSeriesAndRows();
+  }
+
+  function renderSeriesAndRows() {
+    const base = SERIES_BY_WIN[activeWindow] || SERIES_BY_WIN['30m'];
+    barGrid.innerHTML = base
+      .map((val, idx) => {
+        const adj = Math.max(14, Math.min(99, val + ((runTick * 7 + idx * 3) % 13) - 6));
+        const dimCls = idx % 5 === 3 ? ' is-dim' : '';
+        return `<div class="bar-col" title="Bucket #${idx + 1}: ${adj}%"><div class="bar-fill${dimCls}" style="height:${adj}%"></div></div>`;
+      })
+      .join('');
+
+    const filtered = LOG_ROWS.filter((row) => activeRange === 'all' || row.service === activeRange);
+    eventsTbody.innerHTML = filtered
+      .map((row) => {
+        const cls = row.status >= 400 ? 'status-warn' : 'status-ok';
+        return `<tr><td>${row.ts}</td><td>${row.service}</td><td>${row.reason}</td><td class="${cls}">${row.status}</td><td>${(row.dur + (runTick % 4) * 0.4).toFixed(1)} ms</td><td>${row.trace}</td></tr>`;
+      })
+      .join('');
+  }
+
+  function runAplQuery() {
+    runTick += 1;
+    const ms = 14 + ((runTick * 5) % 11);
+    const scanned = (4.82 + runTick * 0.14).toFixed(2);
+    runLatencyLabel.textContent = `Last execution: ${ms} ms · ${scanned}M events scanned`;
+    renderSeriesAndRows();
+  }
+
+  function exportCsv() {
+    const filtered = LOG_ROWS.filter((row) => activeRange === 'all' || row.service === activeRange);
+    const header = '_time,service,decline_reason,status,duration_ms,trace_id\n';
+    const body = filtered.map((r) => `${r.ts},${r.service},${r.reason},${r.status},${r.dur},${r.trace}`).join('\n');
+    const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `axiom-${activeRange}-${activeWindow}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  navLinks.forEach((l) => l.addEventListener('click', () => navigate(l.dataset.route)));
+  hudTabs.forEach((t) => t.addEventListener('click', () => navigate(t.dataset.route)));
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.mode;
+      modeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      builderControls.classList.toggle('is-hidden', mode !== 'builder');
+    });
+  });
+
+  timeSelect.addEventListener('change', () => {
+    activeWindow = timeSelect.value;
+    chartTitle.textContent = `EVENT DISTRIBUTION (${activeWindow.toUpperCase()} BUCKETS)`;
+    runAplQuery();
+  });
+
+  runAplBtn.addEventListener('click', runAplQuery);
+  jumpHudBtn.addEventListener('click', () => {
+    runAplQuery();
+    aplInput.focus();
+  });
+
+  fltBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeRange = btn.dataset.filter;
+      fltBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderSeriesAndRows();
+    });
+  });
+
+  exportCsvBtn.addEventListener('click', exportCsv);
+
+  function openDialogFrom(el) {
+    lastTriggerEl = el;
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+  }
+
+  startFreeBtn.addEventListener('click', () => openDialogFrom(startFreeBtn));
+  heroStartBtn.addEventListener('click', () => openDialogFrom(heroStartBtn));
+  openDialogTopBtn.addEventListener('click', () => openDialogFrom(openDialogTopBtn));
+  confirmRunFromDialog.addEventListener('click', () => {
+    dialog.close();
+    runAplQuery();
+  });
+
+  if (dialog) {
+    dialog.addEventListener('close', () => {
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') lastTriggerEl.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-eu-id]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-eu-id]');
+      if (!target) return;
+      void 0;
+    });
+  });
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data || {};
+    if (msg.type === 'KAIWU_HIGHLIGHT_EU') {
+      document.querySelectorAll('.kaiwu-eu-highlight,[data-kaiwu-active]').forEach((n) => {
+        n.classList.remove('kaiwu-eu-highlight');
+        n.removeAttribute('data-kaiwu-active');
+      });
+      const node = document.querySelector(`[data-eu-id="${msg.eu_id}"]`);
+      if (node) {
+        node.classList.add('kaiwu-eu-highlight');
+        node.setAttribute('data-kaiwu-active', 'true');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else if (msg.type === 'KAIWU_PREVIEW_ACTION') {
+      if (msg.action === 'normal') {
+        navigate('query');
+      } else if (msg.action === 'run_apl') {
+        runAplQuery();
+      } else if (msg.action === 'analytics' || msg.action === 'dashboards') {
+        navigate('dashboards');
+      }
+    }
+  });
+
+  renderSeriesAndRows();
+})();
+
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

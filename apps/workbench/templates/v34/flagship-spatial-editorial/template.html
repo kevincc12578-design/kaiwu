@@ -1,0 +1,1736 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-webgl-active-contexts="0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aether Spatial Studio 建筑展陈与数字空间设计。探索光影材质、建成案例和项目委托流程。">
+  <title>Aether Spatial Studio · 空间建筑与数字体验</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --ae-bg: #07090e;
+      --ae-surface: #0f131d;
+      --ae-surface-elevated: #171d2c;
+      --ae-border: #253047;
+      --ae-ink: #f8fafc;
+      --ae-ink-muted: #94a3b8;
+      --ae-accent: #3b82f6;
+      --ae-amber: #f59e0b;
+      --ae-radius-md: 12px;
+      --ae-gap: 20px;
+      --ae-font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --ae-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+      --ae-motion-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ae-perspective: 960px;
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+    :root[data-theme="light"] {
+      --ae-bg: #edf0f5;
+      --ae-surface: #f9fbff;
+      --ae-surface-elevated: #e2e9f5;
+      --ae-border: #adbcd3;
+      --ae-ink: #152437;
+      --ae-ink-muted: #465873;
+      --ae-accent: #1859ba;
+      --ae-amber: #87510a;
+      color-scheme: light;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background-color: var(--ae-bg);
+      color: var(--ae-ink);
+      font: 1rem/1.6 sans-serif;
+      font-family: var(--ae-font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    input, select, textarea { min-width: 0; }
+    button:disabled { cursor: wait; }
+    svg { vertical-align: middle; }
+    :focus-visible { outline: 2px solid var(--ae-accent); outline-offset: 4px; }
+    [data-kw-highlighted="true"] { outline: 2px solid #C84B31 !important; outline-offset: 2px; }
+    [id] { scroll-margin-block-start: 32px; }
+    .shell { width: min(1272px, calc(100% - 112px)); margin-inline: auto; }
+    .eyebrow, .mono, kbd, output {
+      font-family: var(--ae-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow {
+      color: var(--ae-ink-muted);
+      font-size: .8125rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .line-top { border-top: 1px solid; border-top-color: var(--ae-border); }
+    .frame {
+      background-color: var(--ae-surface);
+      border: 1px solid;
+      border-top-color: var(--ae-border);
+      border-right-color: var(--ae-border);
+      border-bottom-color: var(--ae-border);
+      border-left-color: var(--ae-border);
+      border-top-left-radius: var(--ae-radius-md);
+      border-top-right-radius: var(--ae-radius-md);
+      border-bottom-right-radius: var(--ae-radius-md);
+      border-bottom-left-radius: var(--ae-radius-md);
+    }
+    .studio-nav { border-bottom: 1px solid; border-bottom-color: var(--ae-border); }
+    .nav-layout {
+      min-height: 73px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 28px;
+    }
+    .brand { width: fit-content; display: inline-flex; align-items: center; gap: 11px; }
+    .brand svg { color: var(--ae-accent); flex: none; }
+    .brand-text { color: var(--ae-ink); font-size: .875rem; font-weight: 800; letter-spacing: .085em; }
+    .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px clamp(12px, 2.2vw, 32px); }
+    .nav-links a {
+      padding-block: 8px;
+      color: var(--ae-ink-muted);
+      font-size: .875rem;
+      white-space: nowrap;
+    }
+    .nav-links a:hover, .nav-links a[aria-current="location"] { color: var(--ae-ink); }
+    .nav-links a[aria-current="location"] { box-shadow: 0 2px 0 var(--ae-accent); }
+    .button, .quiet-button, .case-open, .criterion {
+      transition-property: color, background-color, border-color;
+      transition-duration: 220ms;
+      transition-timing-function: var(--ae-motion-silk);
+    }
+    .button, .quiet-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 9px 15px;
+      border: 1px solid;
+      border-color: var(--ae-border);
+      border-radius: 7px;
+      background-color: var(--ae-surface);
+      line-height: 1.35;
+      font-size: .875rem;
+      font-weight: 650;
+    }
+    .button:hover, .quiet-button:hover { background-color: var(--ae-surface-elevated); }
+    .button--solid {
+      padding-inline: 18px;
+      background-color: #f1f5ff;
+      color: #111d32;
+      border-color: #f1f5ff;
+    }
+    .button--solid:hover { background-color: #cfe1ff; border-color: #cfe1ff; }
+    [data-theme="light"] .button--solid { color: #f8fafc; background-color: #162846; border-color: #162846; }
+    [data-theme="light"] .button--solid:hover { background-color: #244574; border-color: #244574; }
+    .command-key {
+      color: var(--ae-ink-muted);
+      border: 1px solid;
+      border-color: var(--ae-border);
+      border-radius: 4px;
+      padding: 2px 5px;
+      white-space: nowrap;
+      font-size: .75rem;
+    }
+    .hero {
+      padding-block: clamp(62px, 7vw, 104px) 30px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(30px, 5vw, 76px);
+    }
+    .hero-title {
+      margin-top: 27px;
+      font-size: clamp(4rem, 7.4vw, 7.5rem);
+      font-weight: 650;
+      letter-spacing: -.067em;
+      line-height: .98;
+    }
+    .hero-title span { display: block; }
+    .hero-title .hero-outline {
+      margin-top: .14em;
+      color: var(--ae-ink-muted);
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.25px currentColor;
+    }
+    .hero-lead {
+      margin-top: 33px;
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      font-weight: 650;
+      letter-spacing: -.04em;
+    }
+    .hero-copy, .section-copy {
+      max-width: 39ch;
+      margin-top: 12px;
+      color: var(--ae-ink-muted);
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 27px; }
+    .hero-drawing {
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #293955;
+      background-color: #0d1424;
+      color: #a0afc8;
+    }
+    .drawing-header, .drawing-caption {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 15px;
+      padding: 12px 17px;
+      font-size: .75rem;
+      letter-spacing: .05em;
+    }
+    .drawing-header { border-bottom: 1px solid #293955; }
+    .drawing-header strong { color: #e9f0fc; }
+    .hero-drawing svg { width: 100%; height: auto; display: block; }
+    .drawing-caption { border-top: 1px solid #293955; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: clamp(32px, 5vw, 63px);
+      padding-block: 21px;
+      border-bottom: 1px solid;
+      border-bottom-color: var(--ae-border);
+    }
+    .metrics > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 2px 15px;
+    }
+    .metrics > div + div { border-left: 1px solid; border-left-color: var(--ae-border); }
+    .metrics dt { order: 1; color: var(--ae-ink-muted); font-size: .875rem; }
+    .metrics dd { font-size: clamp(1.3rem, 2.85vw, 2.75rem); font-weight: 650; letter-spacing: -.07em; line-height: 1.2; white-space: nowrap; }
+    .metrics dd small { font-size: .52em; letter-spacing: 0; margin-inline-start: 2px; }
+    .read-progress { margin-top: 24px; }
+    .read-progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ae-ink-muted);
+      font-size: .75rem;
+    }
+    .read-progress-track {
+      display: block;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      margin-top: 8px;
+      border: 0;
+      background-color: var(--ae-border);
+    }
+    .read-progress-track::-webkit-progress-bar { background-color: var(--ae-border); }
+    .read-progress-track::-webkit-progress-value { background-color: var(--ae-accent); }
+    .read-progress-track::-moz-progress-bar { background-color: var(--ae-accent); }
+    .chapter { padding-block: clamp(68px, 8vw, 112px); }
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr);
+      align-items: end;
+      column-gap: 36px;
+      row-gap: var(--ae-gap);
+      margin-bottom: 29px;
+    }
+    .section-head h2, .commission-copy h2 {
+      margin-top: 7px;
+      font-size: clamp(2.35rem, 5.15vw, 4.8rem);
+      line-height: 1.04;
+      letter-spacing: -.045em;
+      font-weight: 650;
+    }
+    .section-copy { margin-top: 0; }
+    .stage-section { border-bottom: 1px solid; border-bottom-color: var(--ae-border); }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+      align-items: stretch;
+      column-gap: var(--ae-gap);
+      row-gap: var(--ae-gap);
+    }
+    .stage-figure { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+    .stage-heading, .stage-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      padding: 14px 18px;
+      font-size: .8125rem;
+    }
+    .stage-heading { color: var(--ae-ink-muted); border-bottom: 1px solid; border-bottom-color: var(--ae-border); }
+    .stage-heading strong { color: var(--ae-ink); }
+    .stage-caption { color: var(--ae-ink-muted); }
+    .scene-mode { display: inline-flex; align-items: center; gap: 7px; color: var(--ae-ink); }
+    .scene-mode::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: var(--ae-accent); }
+    [data-renderer="vector"] .scene-mode::before { background-color: var(--ae-amber); }
+    .stage-view {
+      isolation: isolate;
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 420px;
+      background-color: #080d17;
+      background-image:
+        radial-gradient(ellipse at 52% 70%, #172c4a 0%, transparent 65%),
+        linear-gradient(90deg, #26354a38 1px, transparent 1px),
+        linear-gradient(#26354a38 1px, transparent 1px);
+      background-size: auto, 42px 42px, 42px 42px;
+    }
+    .stage-view::before {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 16px;
+      border: 1px solid #5275a14a;
+      background: linear-gradient(90deg, transparent 49.9%, #7ba5e62c 50%, transparent 50.1%);
+    }
+    .stage-view canvas, .stage-view > svg {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .stage-view canvas { outline-offset: -4px; cursor: grab; touch-action: pan-y; }
+    .stage-view canvas:active { cursor: grabbing; }
+    .stage-view .projection { position: absolute; inset: 16px; pointer-events: none; }
+    .lab {
+      padding: 21px;
+      display: grid;
+      align-content: start;
+      row-gap: var(--ae-gap);
+    }
+    .lab h3 { font-size: 1.55rem; line-height: 1.35; font-weight: 650; letter-spacing: -.05em; }
+    .material-panel { display: grid; row-gap: var(--ae-gap); }
+    .presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .material-preset {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      min-height: 51px;
+      padding: 8px 9px;
+      gap: 8px;
+      text-align: left;
+      font-size: .8125rem;
+    }
+    .material-preset[aria-pressed="true"], .criterion[aria-pressed="true"] {
+      background-color: var(--ae-surface-elevated);
+      border-color: var(--ae-accent);
+    }
+    .swatch { flex: 0 0 15px; height: 24px; border-radius: 3px; border: 1px solid #8499b3; }
+    .swatch--titanium { background: linear-gradient(135deg, #869ec7, #222b40 55%, #52647d); }
+    .swatch--brass { background: linear-gradient(135deg, #ffdf9f, #986c36 55%, #e0ab5d); }
+    .swatch--silica { background: linear-gradient(135deg, #f0fbff, #638497 80%); }
+    .swatch--wire { background: repeating-linear-gradient(135deg, #141c31 0 4px, #72b6ff 4px 5px); }
+    .parameters { display: grid; gap: 9px; }
+    .parameter { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: .875rem; }
+    .parameter output { color: var(--ae-ink-muted); }
+    .parameter input {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--ae-accent);
+      cursor: ew-resize;
+    }
+    .gpu-controls { padding-top: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 11px; }
+    .gpu-controls .mono { color: var(--ae-ink-muted); font-size: .75rem; }
+    .gallery-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px var(--ae-gap);
+      justify-content: space-between;
+      align-items: center;
+      padding-block: 17px;
+    }
+    .criteria { display: flex; flex-wrap: wrap; gap: 7px; }
+    .criterion { min-height: 41px; }
+    .field {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid;
+      border-color: var(--ae-border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      background-color: var(--ae-bg);
+      color: var(--ae-ink);
+    }
+    .field::placeholder { color: var(--ae-ink-muted); opacity: 1; }
+    .gallery-search { width: min(100%, 270px); }
+    .gallery-count { margin: 2px 0 12px; color: var(--ae-ink-muted); font-size: .8125rem; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--ae-gap);
+      row-gap: var(--ae-gap);
+    }
+    .case-card { min-width: 0; perspective: var(--ae-perspective); }
+    .case-open {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      text-align: start;
+      overflow: hidden;
+      transition-property: color, background-color, border-color, transform;
+      transition-duration: 270ms;
+    }
+    .case-open:hover, .case-open:focus-visible { border-color: var(--ae-accent); }
+    @media (hover: hover) and (pointer: fine) {
+      .case-open:hover { transform: rotateX(2deg) rotateY(-3deg) translateY(-2px); }
+    }
+    .case-art { display: block; width: 100%; aspect-ratio: 19 / 11; color: #c2d8f8; }
+    .case-art--glass { background-color: #172840; }
+    .case-art--water { background-color: #163d47; }
+    .case-art--wall { background-color: #423044; }
+    .case-art--seed { background-color: #493b28; }
+    .case-art--borderless { background-color: #2c2450; }
+    .case-art--future { background-color: #233b34; }
+    .case-text { display: grid; gap: 7px; padding: 17px; width: 100%; }
+    .case-tag { color: var(--ae-ink-muted); font-size: .8125rem; }
+    .case-title { font-size: clamp(1.12rem, 2vw, 1.52rem); font-weight: 650; letter-spacing: -.04em; line-height: 1.2; }
+    .case-meta { color: var(--ae-ink-muted); font-size: .8125rem; }
+    .case-meta [data-stat] { white-space: nowrap; }
+    .case-empty { padding: 24px; color: var(--ae-ink-muted); }
+    .case-empty button { margin-top: 10px; }
+    .commission-section {
+      border-top: 1px solid;
+      border-top-color: var(--ae-border);
+      background-color: var(--ae-surface);
+    }
+    .process-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--ae-gap);
+      row-gap: var(--ae-gap);
+      padding: 0;
+      margin: 20px 0 0;
+      list-style: none;
+    }
+    .process-list li { padding-block: 16px 4px; }
+    .process-list strong { display: block; margin-top: 5px; font-size: 1.12rem; }
+    .process-step { color: var(--ae-accent); font-size: .8125rem; font-weight: 700; }
+    .process-list p { margin-top: 5px; color: var(--ae-ink-muted); font-size: .9375rem; }
+    .commission-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      align-items: start;
+      column-gap: clamp(26px, 7vw, 96px);
+      row-gap: var(--ae-gap);
+      margin-top: clamp(58px, 8vw, 104px);
+      padding-top: clamp(46px, 6vw, 88px);
+    }
+    .commission-copy .section-copy { margin-top: 18px; }
+    .brief { display: grid; gap: 14px; padding: 22px; background-color: var(--ae-surface-elevated); }
+    .brief-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .brief label { display: grid; gap: 4px; min-width: 0; font-size: .875rem; }
+    .brief textarea { min-height: 96px; resize: vertical; }
+    .brief button { justify-self: start; }
+    .receipt { display: grid; gap: 8px; }
+    .receipt p { color: var(--ae-ink-muted); overflow-wrap: anywhere; font-size: .875rem; }
+    .receipt a { justify-self: start; }
+    .footer-layout {
+      padding-block: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      column-gap: var(--ae-gap);
+      row-gap: var(--ae-gap);
+      font-size: .8125rem;
+      color: var(--ae-ink-muted);
+    }
+    .footer-layout > a:last-child:hover { color: var(--ae-ink); }
+    .modal {
+      width: min(620px, calc(100% - 32px));
+      max-height: min(780px, calc(100% - 32px));
+      margin: auto;
+      padding: clamp(16px, 3vw, 26px);
+      color: var(--ae-ink);
+      overflow: auto;
+      overscroll-behavior: contain;
+      box-shadow: 0 28px 100px #0009;
+    }
+    .modal::backdrop { background-color: #03070dc7; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .modal-head h2 { font-size: clamp(1.35rem, 4vw, 1.85rem); line-height: 1.2; letter-spacing: -.04em; }
+    .modal-head .quiet-button { flex: none; }
+    .command-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
+    .command-list :is(a, button) {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 14px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 5px;
+      background-color: var(--ae-surface);
+      text-align: start;
+      font-size: .9375rem;
+    }
+    .command-list :is(a, button):hover, .command-list :is(a, button):focus-visible { background-color: var(--ae-surface-elevated); }
+    .command-list span { color: var(--ae-ink-muted); font-size: .75rem; flex: none; }
+    .modal-art { overflow: hidden; border-radius: 7px; }
+    .modal-art .case-art { aspect-ratio: 2.5 / 1; }
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-block: 17px;
+    }
+    .detail-stats dt, .detail-credit { color: var(--ae-ink-muted); font-size: .8125rem; }
+    .detail-stats dd { line-height: 1.35; }
+    .detail-credit { margin-top: 14px; overflow-wrap: anywhere; }
+    .svg-library { width: 0; height: 0; position: absolute; pointer-events: none; }
+    @media (max-width: 1020px) {
+      .shell { width: calc(100% - 64px); }
+      .nav-layout { column-gap: 15px; }
+      .hero-grid { column-gap: 30px; }
+      .stage-grid { grid-template-columns: minmax(0, 1.3fr) minmax(285px, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .shell { width: calc(100% - 48px); }
+      .nav-layout { padding-block: 9px; row-gap: 4px; }
+      .nav-links { grid-row: 2; grid-column: 1 / -1; justify-content: start; }
+      .quick-access { grid-column: 3; justify-self: end; }
+      .hero-title { font-size: clamp(3.6rem, 8.5vw, 5rem); }
+      .section-head { grid-template-columns: 1fr; row-gap: 9px; }
+      .section-copy { max-width: 55ch; }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .process-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .shell { width: calc(100% - 32px); }
+      .nav-layout { grid-template-columns: minmax(0, 1fr) auto; }
+      .quick-access { grid-column: 2; }
+      .nav-links { gap: 1px 14px; }
+      .nav-links a { padding-block: 5px 7px; font-size: .8125rem; }
+      .hero { padding-top: 51px; }
+      .hero-grid, .stage-grid, .commission-layout { grid-template-columns: minmax(0, 1fr); }
+      .hero-title { margin-top: 18px; font-size: clamp(3.25rem, 13vw, 5.6rem); }
+      .hero-lead { margin-top: 20px; }
+      .hero-actions { margin-top: 19px; }
+      .stage-view { min-height: clamp(300px, 79vw, 420px); }
+      .lab { padding: 16px; }
+      .metrics { padding-block: 15px; }
+      .metrics > div { display: grid; text-align: center; align-content: baseline; }
+      .metrics dt { font-size: .75rem; }
+      .metrics dd { font-size: 1.58rem; }
+      .gallery-search { width: 100%; }
+      .gallery-grid { gap: 12px; }
+      .case-text { gap: 6px; padding: 12px; }
+      .case-meta { font-size: .75rem; }
+      .brief { padding: 15px; }
+    }
+    @media (max-width: 390px) {
+      .brief-fields { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .case-open:hover { transform: none; }
+    }
+    :root[data-reduced-motion="true"] { scroll-behavior: auto; }
+    [data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    [data-reduced-motion="true"] .case-open:hover { transform: none; }
+  </style>
+</head>
+<body>
+<div data-eu-id="eu_L0_ae_site">
+  <header class="studio-nav" data-eu-id="eu_L1_ae_nav">
+    <div class="shell nav-layout">
+      <a class="brand" href="#overview" aria-label="Aether Studio 首页">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5 25.5 23H2.5L14 2.5Z M14 10 20 21 M14 10 8 21 M8 21 21 14.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">AETHER STUDIO</span>
+      </a>
+      <nav class="nav-links" aria-label="网站章节" data-eu-id="eu_L2_ae_navigation">
+        <a href="#overview" aria-current="location">工作室</a>
+        <a href="#sculpture">3D 雕塑</a>
+        <a href="#material-lab">材质实验室</a>
+        <a href="#projects">空间作品</a>
+        <a href="#commission">委托咨询</a>
+      </nav>
+      <div class="quick-access" data-eu-id="eu_L2_ae_quick_access">
+        <button id="command-trigger" class="quiet-button" type="button" aria-haspopup="dialog" aria-controls="command-dialog"
+          aria-expanded="false" aria-keyshortcuts="Meta+K Control+K" data-eu-id="eu_L3_ae_cmd_trigger">
+          <span>速览</span><kbd class="command-key">⌘ K</kbd>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" class="hero shell" aria-labelledby="hero-title" tabindex="-1"
+      data-eu-id="eu_L1_ae_hero" data-scroll-chapter="ch-01" data-scroll-progress="0">
+      <div class="hero-grid">
+        <div data-eu-id="eu_L2_ae_manifesto">
+          <p class="eyebrow">Aether Spatial Studio</p>
+          <h1 id="hero-title" class="hero-title" lang="en"><span>Space takes</span><span class="hero-outline">shape.</span></h1>
+          <p class="hero-lead">以光刻形，让空间发生。</p>
+          <p class="hero-copy">从第一道截面到最后一束光，设计建筑展陈、场地装置与数字交互空间。</p>
+          <div class="hero-actions">
+            <a class="button button--solid" href="#sculpture" data-eu-id="eu_L3_ae_hero_cta">进入雕塑舞台</a>
+            <a class="button" href="#projects">浏览建成案例</a>
+          </div>
+        </div>
+        <figure class="hero-drawing" data-eu-id="eu_L2_ae_section_drawing">
+          <div class="drawing-header mono"><strong>SECTION A–A</strong><span>折光展厅空间剖面</span></div>
+          <svg viewBox="0 0 620 457" role="img" aria-label="蓝黑工程底图上的折光展厅剖面，展示穿过中庭的折板与光路">
+            <defs>
+              <pattern id="hero-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M24 0H0V24" fill="none" stroke="#344866" stroke-width=".6" opacity=".65"/>
+              </pattern>
+              <linearGradient id="hero-ground" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#121c35"/><stop offset="1" stop-color="#080c16"/>
+              </linearGradient>
+              <linearGradient id="hero-edge" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#f0f4ff"/><stop offset=".51" stop-color="#a8bedc"/><stop offset="1" stop-color="#39577d"/>
+              </linearGradient>
+              <linearGradient id="hero-slope" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#bed5ee"/><stop offset=".46" stop-color="#607fa7"/><stop offset="1" stop-color="#263c5b"/>
+              </linearGradient>
+              <linearGradient id="hero-side" x1="0" x2="1" y1="1" y2="0">
+                <stop stop-color="#0e192c"/><stop offset="1" stop-color="#4e6c99"/>
+              </linearGradient>
+              <linearGradient id="hero-light" x1="0" y1="0" x2="0" y2="1">
+                <stop stop-color="#dff4ff" stop-opacity=".8"/><stop offset="1" stop-color="#589afa" stop-opacity=".06"/>
+              </linearGradient>
+              <radialGradient id="hero-field">
+                <stop stop-color="#335f9b" stop-opacity=".67"/><stop offset="1" stop-color="#253e64" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <path fill="url(#hero-ground)" d="M0 0h620v457H0z"/>
+            <path fill="url(#hero-grid)" d="M0 0h620v457H0z"/>
+            <ellipse cx="329" cy="271" rx="276" ry="180" fill="url(#hero-field)"/>
+            <g fill="none" stroke="#7ca5d8" stroke-width=".75" opacity=".58">
+              <path d="M26 28h26m-13-13v26M568 28h26m-13-13v26M26 429h26m-13-13v26m516-13h26m-13-13v26"/>
+              <path d="M61 331V121h486v210M94 370H531M143 395H470M307 40V404" stroke-dasharray="3 5"/>
+              <path d="M94 391v13m437-13v13M94 398h437M81 116H67m14 228H67m7-228v228"/>
+              <path d="m60 338 252 90 241-90-245-96Z"/>
+              <path d="m102 352 209-82 203 81m-361 19 157-61 153 61m-260 18 106-43 108 43"/>
+            </g>
+            <path d="m97 326 215-88 220 91-216 81Z" fill="#050912" stroke="#45658e"/>
+            <path d="m127 329 184-72 196 72-188 70Z" fill="#1a2b46" stroke="#637eaa" stroke-width=".7"/>
+            <path d="m128 330 63-208 166-59-43 145-144 109Z" fill="url(#hero-slope)" stroke="#adc3e0"/>
+            <path d="m191 122 166-59 90 33-165 60Z" fill="url(#hero-edge)" stroke="#b5cde9" stroke-width="1.1"/>
+            <path d="m128 330 63-208 91 34-50 151-63 41Z" fill="url(#hero-side)" stroke="#89accb"/>
+            <path d="m282 156 165-60-52 154-163 57Z" fill="#526c95" stroke="#b3cbe6"/>
+            <path d="m230 307 165-57 98 34-170 62Z" fill="url(#hero-slope)" stroke="#94b1d8"/>
+            <path d="m169 348 63-41 91 39-1 33Z" fill="#223a58" stroke="#647fa1"/>
+            <path d="m323 346 170-62v39l-171 56Z" fill="#14253e" stroke="#7a9ac2"/>
+            <path d="m447 96 43 19-51 145 69 24-15 39v-39l-98-34Z" fill="#121f32" stroke="#6783a8"/>
+            <path d="m287 185 130-47-35 105-130 46Z" fill="#0b1528" stroke="#abc7ed" stroke-width="1.15"/>
+            <path d="m287 185 130-47-18 54-130 48Z" fill="#213756" stroke="#779bc7"/>
+            <path d="m338 190 50-18-24 86-47 17Z" fill="url(#hero-light)"/>
+            <path d="m338 190 29 115 38-14-17-119" fill="url(#hero-light)" opacity=".58"/>
+            <g fill="none" stroke="#d7e7fb" opacity=".55" stroke-width=".85">
+              <path d="m140 294 46 18 59-162m-92 102 45 18 40-123m-73 65 44 17 28-84m-59 26 45 16 15-40"/>
+              <path d="m218 113 91 33m-57-47 91 35m-58-47 91 34m-57-47 91 33M264 315l170-61m-138 74 170-62M323 354l170-61m-170 69 170-61"/>
+            </g>
+            <g fill="none" stroke="#77aafd" stroke-width="1.2">
+              <path d="M343 81 462 40h82m-78 136 56-20h35M211 227l-84-31H79m254 132 75 47h125" stroke-dasharray="3 3"/>
+              <path d="m330 207 48-17m-51 27 48-17m-51 27 48-17m-50 27 48-17" opacity=".62"/>
+              <path d="M28 218h16m-8-8v16M577 218h16m-8-8v16"/>
+            </g>
+            <g fill="#b5d4ff">
+              <circle cx="343" cy="81" r="3"/><circle cx="466" cy="176" r="3"/><circle cx="211" cy="227" r="3"/><circle cx="333" cy="328" r="3"/>
+            </g>
+          </svg>
+          <figcaption class="drawing-caption mono"><span>折板 · 中庭 · 入射光</span><span>AXONOMETRIC</span></figcaption>
+        </figure>
+      </div>
+      <dl class="metrics line-top" data-eu-id="eu_L2_ae_indicators">
+        <div><dt>建成空间</dt><dd class="mono">42<small>座</small></dd></div>
+        <div><dt>投影公差</dt><dd class="mono">0.08<small>mm</small></dd></div>
+        <div><dt>实时光影</dt><dd class="mono">60<small>fps</small></dd></div>
+      </dl>
+      <div class="read-progress" data-eu-id="eu_L2_ae_narrative_progress">
+        <div class="read-progress-label mono"><span>阅读进度</span><span id="read-percent" aria-hidden="true">0%</span></div>
+        <progress class="read-progress-track" id="read-progress" aria-label="阅读进度" max="100" value="0"></progress>
+      </div>
+    </section>
+
+    <section id="sculpture" class="chapter stage-section line-top" aria-labelledby="sculpture-title" tabindex="-1"
+      data-eu-id="eu_L1_ae_stage_section" data-scroll-chapter="ch-02" data-scroll-progress="0">
+      <div class="shell">
+        <div class="section-head">
+          <div><p class="eyebrow">Interactive sculpture</p><h2 id="sculpture-title">光落在截面上。</h2></div>
+          <p class="section-copy">棱晶的切面折返同一束光。在舞台上旋转观察角度，用材质台改变它的表面与光源。</p>
+        </div>
+        <div class="stage-grid">
+          <figure class="stage-figure frame" data-eu-id="eu_L2_ae_prism_stage" data-eu-role="3d_stage">
+            <div class="stage-heading mono"><strong>PRISM / CUTAWAY</strong><span>二十面体外壳 · 八面体内核</span></div>
+            <div class="stage-view">
+              <canvas id="ae-webgl-canvas" width="960" height="480" data-eu-role="3d_stage"
+                role="img" tabindex="0" aria-label="棱晶交互雕塑" aria-describedby="stage-gesture"></canvas>
+              <svg id="ae-webgl-fallback" data-eu-id="eu_L3_ae_prism_fallback" data-kaiwu-fallback="true" hidden
+                viewBox="0 0 720 500" role="img" aria-label="棱晶截面矢量图，冷银外壳包围带暖色反光的内核">
+                <defs>
+                  <linearGradient id="prism-silver" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#e6f4ff"/><stop offset=".4" stop-color="#537bab"/><stop offset="1" stop-color="#10213b"/>
+                  </linearGradient>
+                  <linearGradient id="prism-cobalt" x1="0" x2="1" y1="1" y2="0">
+                    <stop stop-color="#101b30"/><stop offset=".64" stop-color="#416890"/><stop offset="1" stop-color="#95c8fc"/>
+                  </linearGradient>
+                  <linearGradient id="prism-brass" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#f8e3b5"/><stop offset="1" stop-color="#9a6835"/>
+                  </linearGradient>
+                </defs>
+                <g fill="none" stroke="#486996" opacity=".65">
+                  <ellipse cx="360" cy="401" rx="199" ry="35"/>
+                  <ellipse cx="360" cy="401" rx="149" ry="24" stroke-dasharray="3 5"/>
+                  <path d="M123 401H597M360 436V73M202 186h67m190 0h65M241 300h54m133 0h51" stroke-dasharray="3 6"/>
+                </g>
+                <g stroke="#82a6cc" stroke-linejoin="round">
+                  <path d="M346 73 481 155 502 265 379 415 249 329 211 210Z" fill="#111a2b"/>
+                  <path d="M346 73 383 152 481 155Z" fill="url(#prism-silver)"/>
+                  <path d="M346 73 291 157 383 152Z" fill="#b5c9e6"/>
+                  <path d="M346 73 211 210 291 157Z" fill="url(#prism-cobalt)"/>
+                  <path d="M211 210 291 157 265 254Z" fill="url(#prism-silver)"/>
+                  <path d="M291 157 383 152 346 215Z" fill="url(#prism-cobalt)"/>
+                  <path d="M383 152 481 155 420 210Z" fill="#597ba3"/>
+                  <path d="M481 155 502 265 420 210Z" fill="url(#prism-silver)"/>
+                  <path d="M420 210 502 265 428 300Z" fill="#355a86"/>
+                  <path d="M502 265 379 415 428 300Z" fill="url(#prism-cobalt)"/>
+                  <path d="M379 415 249 329 329 329Z" fill="#2f527d"/>
+                  <path d="M249 329 211 210 265 254Z" fill="#273f5c"/>
+                  <path d="M265 254 249 329 329 329Z" fill="url(#prism-silver)"/>
+                  <path d="M329 329 379 415 428 300Z" fill="url(#prism-silver)"/>
+                  <path d="M291 157 346 215 329 329 265 254Z" fill="#0e1829"/>
+                  <path d="M346 215 383 152 420 210 428 300 329 329Z" fill="#101829"/>
+                  <path d="M367 196 422 260 372 340 316 267Z" fill="#416083" stroke="#98b3cc"/>
+                  <path d="M367 196 422 260 373 266Z" fill="url(#prism-brass)" stroke="#eed1a0"/>
+                  <path d="M367 196 316 267 373 266Z" fill="#bed3ec"/>
+                  <path d="M422 260 372 340 373 266Z" fill="#735c4a" stroke="#b99771"/>
+                  <path d="M316 267 372 340 373 266Z" fill="url(#prism-silver)"/>
+                </g>
+              </svg>
+              <div class="projection" data-eu-3d-proxy="eu_L2_ae_prism_stage" aria-hidden="true"></div>
+            </div>
+            <figcaption class="stage-caption line-top" data-eu-id="eu_L3_ae_scene_legend">
+              <span class="scene-mode mono" id="scene-mode" role="status">正在加载材质</span>
+              <span id="stage-gesture">拖动或使用方向键旋转</span>
+            </figcaption>
+          </figure>
+
+          <section id="material-lab" class="lab frame" aria-labelledby="lab-title" tabindex="-1" data-eu-id="eu_L2_ae_material_lab">
+            <div><p class="eyebrow">Material lab</p><h3 id="lab-title">材质与光影实验室</h3></div>
+            <div class="material-panel" data-eu-id="eu_L3_ae_material_panel" data-eu-3d-proxy="eu_L3_ae_material_panel">
+              <div class="presets" role="group" aria-label="建筑材质预设" data-eu-id="eu_L4_ae_presets">
+                <button class="quiet-button material-preset" type="button" data-material="titanium" aria-pressed="true"><i class="swatch swatch--titanium" aria-hidden="true"></i>Obsidian Titanium</button>
+                <button class="quiet-button material-preset" type="button" data-material="brass" aria-pressed="false"><i class="swatch swatch--brass" aria-hidden="true"></i>Brushed Brass</button>
+                <button class="quiet-button material-preset" type="button" data-material="silica" aria-pressed="false"><i class="swatch swatch--silica" aria-hidden="true"></i>Frosted Silica</button>
+                <button class="quiet-button material-preset" type="button" data-material="wire" aria-pressed="false"><i class="swatch swatch--wire" aria-hidden="true"></i>Wireframe Blueprint</button>
+              </div>
+              <div class="parameters" data-eu-id="eu_L4_ae_parameters">
+                <div class="parameter"><label for="speed">旋转速率</label><output for="speed">18°/s</output><input id="speed" type="range" min="0" max="60" step="1" value="18"></div>
+                <div class="parameter"><label for="metal">金属度</label><output for="metal">86%</output><input id="metal" type="range" min="0" max="100" step="1" value="86"></div>
+                <div class="parameter"><label for="roughness">粗糙度</label><output for="roughness">26%</output><input id="roughness" type="range" min="0" max="100" step="1" value="26"></div>
+                <div class="parameter"><label for="light-angle">光照仰角</label><output for="light-angle">45°</output><input id="light-angle" type="range" min="0" max="85" step="1" value="45"></div>
+                <div class="parameter"><label for="temperature">光照色温</label><output for="temperature">6200 K</output><input id="temperature" type="range" min="2400" max="8500" step="100" value="6200"></div>
+              </div>
+              <div class="gpu-controls line-top" data-eu-id="eu_L4_ae_gpu_mode">
+                <button id="gpu-toggle" class="quiet-button" type="button" aria-pressed="false" aria-controls="ae-webgl-canvas ae-webgl-fallback">模拟 GPU 失联</button>
+                <span id="gpu-version" class="mono"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="chapter shell" aria-labelledby="projects-title" tabindex="-1"
+      data-eu-id="eu_L1_ae_gallery" data-scroll-chapter="ch-03" data-scroll-progress="0" data-state="all">
+      <div class="section-head">
+        <div><p class="eyebrow">Built precedents</p><h2 id="projects-title">空间作品集</h2></div>
+        <p class="section-copy">六座建成空间，三种设计命题。按类型或城市检索案例，查看面积、年代与设计方法。</p>
+      </div>
+      <div class="gallery-tools line-top" data-eu-id="eu_L2_ae_gallery_tools">
+        <div class="criteria" role="group" aria-label="项目类型" data-eu-id="eu_L3_ae_gallery_categories">
+          <button class="quiet-button criterion" type="button" data-category="all" aria-pressed="true" aria-controls="case-grid">全部</button>
+          <button class="quiet-button criterion" type="button" data-category="flagship" aria-pressed="false" aria-controls="case-grid">旗舰展厅</button>
+          <button class="quiet-button criterion" type="button" data-category="installation" aria-pressed="false" aria-controls="case-grid">建筑装置</button>
+          <button class="quiet-button criterion" type="button" data-category="digital" aria-pressed="false" aria-controls="case-grid">数字交互空间</button>
+        </div>
+        <input id="gallery-search" class="field gallery-search" type="search" placeholder="搜索作品、城市或设计方" aria-label="搜索空间作品"
+          aria-controls="case-grid" data-eu-id="eu_L3_ae_gallery_filter">
+      </div>
+      <p id="gallery-count" class="gallery-count mono" role="status">6 个项目</p>
+      <div class="gallery-grid" id="case-grid" data-eu-id="eu_L2_ae_case_index">
+        <article class="case-card" data-case="westlake" data-category="flagship" data-eu-id="eu_L3_ae_case_westlake">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--glass" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-westlake"/></svg>
+            <span class="case-text"><span class="case-tag">旗舰展厅</span><strong class="case-title">Apple Westlake</strong><span class="case-meta mono"><span data-stat="location">杭州</span> · <span data-stat="year">2015</span> · <span data-stat="area">2,896 m²</span></span></span>
+          </button>
+        </article>
+        <article class="case-card" data-case="marina" data-category="flagship" data-eu-id="eu_L3_ae_case_marina">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--water" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-marina"/></svg>
+            <span class="case-text"><span class="case-tag">旗舰展厅</span><strong class="case-title">Apple Marina Bay Sands</strong><span class="case-meta mono"><span data-stat="location">新加坡</span> · <span data-stat="year">2020</span> · <span data-stat="area">2,575 m²</span></span></span>
+          </button>
+        </article>
+        <article class="case-card" data-case="serpentine" data-category="installation" data-eu-id="eu_L3_ae_case_serpentine">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--wall" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-serpentine"/></svg>
+            <span class="case-text"><span class="case-tag">建筑装置</span><strong class="case-title">Serpentine Pavilion</strong><span class="case-meta mono"><span data-stat="location">伦敦</span> · <span data-stat="year">2016</span> · <span data-stat="area">300 m²</span></span></span>
+          </button>
+        </article>
+        <article class="case-card" data-case="seed" data-category="installation" data-eu-id="eu_L3_ae_case_seed">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--seed" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-seed"/></svg>
+            <span class="case-text"><span class="case-tag">建筑装置</span><strong class="case-title">Seed Cathedral</strong><span class="case-meta mono"><span data-stat="location">上海</span> · <span data-stat="year">2010</span> · 场地 <span data-stat="area">6,000 m²</span></span></span>
+          </button>
+        </article>
+        <article class="case-card" data-case="borderless" data-category="digital" data-eu-id="eu_L3_ae_case_borderless">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--borderless" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-borderless"/></svg>
+            <span class="case-text"><span class="case-tag">数字交互空间</span><strong class="case-title">teamLab Borderless 台场馆</strong><span class="case-meta mono"><span data-stat="location">东京</span> · <span data-stat="year">2018</span> · <span data-stat="area">约 10,000 m²</span></span></span>
+          </button>
+        </article>
+        <article class="case-card" data-case="future" data-category="digital" data-eu-id="eu_L3_ae_case_future">
+          <button class="case-open frame" type="button" aria-haspopup="dialog">
+            <svg class="case-art case-art--future" viewBox="0 0 380 220" aria-hidden="true"><use href="#art-future"/></svg>
+            <span class="case-text"><span class="case-tag">数字交互空间</span><strong class="case-title">Future World</strong><span class="case-meta mono"><span data-stat="location">新加坡</span> · <span data-stat="year">2016</span> · <span data-stat="area">1,500 m²</span></span></span>
+          </button>
+        </article>
+      </div>
+      <div id="case-empty" class="case-empty frame" hidden>
+        <p>没有符合条件的项目。</p><button id="clear-gallery" class="quiet-button" type="button">清除筛选</button>
+      </div>
+      <dialog id="case-dialog" class="modal frame" aria-modal="true" aria-labelledby="case-dialog-title"
+        data-eu-id="eu_L2_ae_case_dialog" data-state="closed" hidden>
+        <div class="modal-head"><div><p class="eyebrow" id="case-dialog-category"></p><h2 id="case-dialog-title"></h2></div>
+          <button class="quiet-button" data-close-dialog type="button" aria-label="关闭项目详情">关闭</button></div>
+        <figure class="modal-art">
+          <svg id="case-dialog-art" class="case-art" viewBox="0 0 380 220" aria-hidden="true"><use/></svg>
+        </figure>
+        <dl class="detail-stats">
+          <div><dt>地点</dt><dd id="case-location"></dd></div>
+          <div><dt>建成年份</dt><dd id="case-year"></dd></div>
+          <div><dt id="case-area-label">项目面积</dt><dd id="case-area"></dd></div>
+        </dl>
+        <p id="case-description"></p><p id="case-credit" class="detail-credit"></p>
+      </dialog>
+    </section>
+
+    <section class="commission-section" aria-labelledby="process-title"
+      data-eu-id="eu_L1_ae_studio_footer" data-scroll-chapter="ch-04" data-scroll-progress="0">
+      <div class="chapter shell">
+        <div data-eu-id="eu_L2_ae_process">
+          <div class="section-head">
+            <div><p class="eyebrow">Design to delivery</p><h2 id="process-title">从场地到建成。</h2></div>
+            <p class="section-copy">四个阶段把空间策略变成可制造、可安装、可维护的设计。</p>
+          </div>
+          <ol class="process-list">
+            <li class="line-top" data-eu-id="eu_L3_ae_survey"><span class="process-step mono">01 / SURVEY</span><strong>读场地</strong><p>勘查动线、采光与结构界面，确认使用场景和交付边界。</p></li>
+            <li class="line-top" data-eu-id="eu_L3_ae_prototype"><span class="process-step mono">02 / PROTOTYPE</span><strong>做原型</strong><p>制作材质与光学样件，实测反射、色温和观看距离。</p></li>
+            <li class="line-top" data-eu-id="eu_L3_ae_engineer"><span class="process-step mono">03 / ENGINEER</span><strong>定构造</strong><p>固化节点、机电接口及交互逻辑，协调加工与安装顺序。</p></li>
+            <li class="line-top" data-eu-id="eu_L3_ae_deliver"><span class="process-step mono">04 / DELIVER</span><strong>联调交付</strong><p>现场校准光源与传感器，按动线验收并移交维护手册。</p></li>
+          </ol>
+        </div>
+        <div id="commission" class="commission-layout line-top" tabindex="-1" data-eu-id="eu_L2_ae_commission">
+          <div class="commission-copy">
+            <p class="eyebrow">Commission an environment</p>
+            <h2 id="commission-title">开启空间委托。</h2>
+            <p class="section-copy">写下项目类型、地点和目标，生成一份可保存与传阅的设计委托书。</p>
+          </div>
+          <form id="brief-form" class="brief frame" aria-labelledby="commission-title" data-eu-id="eu_L3_ae_brief_form" data-state="idle">
+            <div class="brief-fields">
+              <label>姓名<input class="field" name="name" autocomplete="name" required maxlength="80"></label>
+              <label>电子邮箱<input class="field" name="email" type="email" autocomplete="email" required maxlength="254"></label>
+              <label>项目类型<select class="field" name="type" required>
+                <option value="">请选择</option><option>旗舰展厅</option><option>建筑装置</option><option>数字交互空间</option><option>其他空间</option>
+              </select></label>
+              <label>项目城市<input class="field" name="city" autocomplete="address-level2" maxlength="80" required></label>
+            </div>
+            <label>项目目标与要求<textarea class="field" name="scope" required maxlength="1600" placeholder="计划开放时间、场地面积与想实现的空间体验"></textarea></label>
+            <button class="button button--solid" type="submit">生成委托书</button>
+            <div class="receipt" data-eu-id="eu_L4_ae_submission">
+              <p id="brief-status" role="status"></p>
+              <a id="brief-download" class="quiet-button" download hidden>下载委托书</a>
+            </div>
+          </form>
+        </div>
+      </div>
+      <footer class="line-top" data-eu-id="eu_L2_ae_imprint">
+        <div class="shell footer-layout"><span class="brand-text">AETHER STUDIO</span><small>© Aether Spatial Studio</small><a href="#overview">返回首屏</a></div>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="command-dialog" class="modal frame" role="dialog" aria-modal="true" aria-labelledby="command-title"
+    data-eu-id="eu_L1_ae_cmd_dialog" data-state="closed" hidden>
+    <div class="modal-head">
+      <div><p class="eyebrow">Studio index</p><h2 id="command-title">章节与作品速览</h2></div>
+      <button class="quiet-button" data-close-dialog type="button" aria-label="关闭速览">关闭</button>
+    </div>
+    <input id="command-query" class="field" type="search" placeholder="输入章节、作品或地点" aria-label="搜索章节或作品"
+      data-eu-id="eu_L2_ae_cmd_query">
+    <ul id="command-list" class="command-list" data-eu-id="eu_L2_ae_cmd_results"></ul>
+  </dialog>
+</div>
+
+<svg class="svg-library" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="art-glass"><stop stop-color="#9ac3f1" stop-opacity=".82"/><stop offset="1" stop-color="#33628f" stop-opacity=".36"/></linearGradient>
+    <linearGradient id="art-water" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a2d6de"/><stop offset="1" stop-color="#286477"/></linearGradient>
+    <linearGradient id="art-wall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#edd1e6"/><stop offset="1" stop-color="#966b91"/></linearGradient>
+    <linearGradient id="art-seed-light"><stop stop-color="#f5e9ce"/><stop offset="1" stop-color="#e8b872"/></linearGradient>
+    <radialGradient id="art-immersive"><stop stop-color="#f1c9ff"/><stop offset="1" stop-color="#8e62f0"/></radialGradient>
+    <linearGradient id="art-light-grid" x2="1" y2="1"><stop stop-color="#def4b1"/><stop offset="1" stop-color="#67b891"/></linearGradient>
+    <pattern id="art-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 8 0" stroke="#dbd4cd" stroke-width=".45" opacity=".5"/></pattern>
+  </defs>
+  <symbol id="art-westlake" viewBox="0 0 380 220">
+    <g fill="none" stroke="#7dace1" stroke-width=".65" opacity=".5">
+      <path d="m34 156 158 54 156-54-158-55Zm33-12 157 54m-123-66 157 55m-123-67 157 55m-124-66 157 55m-256 4 155-55m-122 66 155-54m-123 66 157-55"/>
+      <path d="M47 57v95m302-95v95M47 67h302" stroke-dasharray="4 4"/>
+    </g>
+    <path d="m61 150 132 46 132-47-132-45Z" fill="#27476b" stroke="#a1c4ef"/>
+    <path d="m84 80 111 38 0 66-111-38Z" fill="url(#art-glass)" stroke="#d2e8ff"/>
+    <path d="m195 118 110-38v65l-110 39Z" fill="#1b3857" stroke="#c3ddf2"/>
+    <path d="m84 80 111-38 110 38-110 38Z" fill="#b1c9e8" stroke="#e3edff"/>
+    <path d="m95 121 100 35 100-36m-100 36v28m-77-92v66m27-57v66m24-57v66m49-66v66m26-75v65m25-75v66m24-73v66" fill="none" stroke="#90b5dd" stroke-width=".9"/>
+    <path d="m88 116 107 38 104-38m-104 38v8" fill="none" stroke="#dfedff" stroke-width="1.6"/>
+    <path d="m108 81 87-30 85 29-85 29Z" fill="none" stroke="#6b8bb2" stroke-width=".8"/>
+  </symbol>
+  <symbol id="art-marina" viewBox="0 0 380 220">
+    <g fill="none" stroke="#77bfce" opacity=".55" stroke-width=".75">
+      <path d="m23 149 167 59 167-59-165-60Zm45 17 166-60m-121 76 166-60m-122 75 165-61m-253-5 165 62m-125-77 169 61m-127-76 169 60"/>
+      <ellipse cx="191" cy="155" rx="118" ry="36" stroke-dasharray="4 4"/>
+    </g>
+    <path d="M258 146 349 116l17 7-91 36z" fill="#3a6874" stroke="#9fcbd0"/>
+    <ellipse cx="190" cy="153" rx="91" ry="30" fill="#184952" stroke="#a0cdd7"/>
+    <path d="M112 141a78 78 0 0 1 156 0c0 18-35 31-78 31s-78-13-78-31Z" fill="url(#art-water)" stroke="#c6f1f1"/>
+    <g fill="none" stroke="#d1f6fa" stroke-width=".85" opacity=".72">
+      <path d="M119 114c8 13 35 22 71 22s62-9 71-22M130 94c11 9 33 14 60 14s49-5 60-14M151 74c10 5 24 8 39 8s29-3 39-8m-39-11v109"/>
+      <path d="M190 63c-29 12-45 49-45 99m45-99c29 12 45 49 45 99m-45-99c-49 11-66 40-66 89m66-89c49 11 66 40 66 89"/>
+    </g>
+    <path d="M159 160c13 7 48 7 62 0" stroke="#ebfaff" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="art-serpentine" viewBox="0 0 380 220">
+    <path d="m42 161 154 43 145-51-152-44Z" fill="#3b2940" stroke="#c29ebd"/>
+    <path d="m52 158 142 39 137-47m-235 20 139-49m-93 62 139-49m-46 53-144-40m186 25-144-40" stroke="#bd93b8" stroke-width=".6" fill="none"/>
+    <path d="M73 154 105 116 146 91 235 46 267 42 299 73 312 148 265 164 242 113 200 133 158 173Z" fill="url(#art-wall)" stroke="#f8e5f6"/>
+    <path d="m73 154 32-38 41-25 89-45 32-4-34 33-60 45-15 53Z" fill="#735875" stroke="#e8bfdc"/>
+    <path d="m158 173 15-53 60-45 34-33 32 31 13 75-47 16-23-51-42 20Z" fill="url(#art-hatch)" stroke="#f5d8ed"/>
+    <path d="m81 144 80 21 42-40 42-19 27 51 39-16m-220-11 73 22 43-38 43-19 27 52 31-14m-205-18 66 22 43-37 42-19 30 54 22-9m-190-21 58 20 48-37 44-21 29 54m-172-26 57 19 47-38 44-23m-128 31 56 19 45-37 23-16m-106 26 59 19 30-27" fill="none" stroke="#f5d8ed" stroke-width="1.05"/>
+    <path d="m237 46 19 23m-40-11 20 23m-40-13 19 26m-42-10 21 25m-41-14 19 28m-41-18 37 37m121-75-8 32m23-7-9 32" fill="none" stroke="#523952" stroke-width="1" opacity=".65"/>
+  </symbol>
+  <symbol id="art-seed" viewBox="0 0 380 220">
+    <path d="m41 152 152 53 146-51-150-52Z" fill="#554632" stroke="#cbb086" stroke-width=".8"/>
+    <path d="m57 157 146-50m-115 61 146-50m-114 61 146-50m-114 61 146-50m-105 59 135-47" fill="none" stroke="#8f7657" stroke-width=".6"/>
+    <path d="m143 153-30-44 16-44 62-26 65 28 15 42-35 45-47 14Z" fill="#765740" stroke="#ecca9d"/>
+    <path d="m112 109 77 24 82-24m-82 24V39m-60 26 60 22 67-20m-67 20v81" stroke="#e3bd80" stroke-width="1" fill="none"/>
+    <g fill="none" stroke="url(#art-seed-light)" stroke-width="1.55" stroke-linecap="round">
+      <path d="m111 147 59-45m-72 31 66-36m-72 19 69-26M83 95l76-12M81 77l79 1M88 57l77 17M102 41l66 28m-44-44 52 39m-29-45 33 42m-11-49 18 47m4-52-1 60m21-54-17 49m38-41-33 46m61-40-53 44m72-25-65 30m82-15-78 21m84-1-81 8m80 11-82-7m72 27-76-22m69 38-73-32m54 47-58-43m32 54-36-50m16 60-21-55m-2 59-3-55m-20 48 13-53m-43 47 33-55m-54 47 49-52"/>
+    </g>
+    <circle cx="191" cy="94" r="15" fill="#eab47a" opacity=".7"/>
+    <path d="m183 174 14 5 17-6v-27l-17 7-14-5Z" fill="#2f231c" stroke="#dabb82" stroke-width=".75"/>
+  </symbol>
+  <symbol id="art-borderless" viewBox="0 0 380 220">
+    <path d="m49 144 141 53 146-53-146-51Z" fill="#342a61" stroke="#b49ff9"/>
+    <path d="M49 144V69l141-47 146 47v75M190 22v75m0 100v-75L49 69m287 0-146 53" fill="none" stroke="#b098f2" stroke-width=".9" opacity=".7"/>
+    <g fill="none" stroke="url(#art-immersive)" stroke-width="2">
+      <path d="m86 154 14-44 76-26 38 13-13 44-78 28Zm46-82 3 38 55 20 55-20 2-40-55-22Zm77 75 15-48 61-24 28 13-13 45-62 25Z" opacity=".92"/>
+      <path d="m97 145 11-31 67-23 24 9-10 34-63 23Zm46-70 3 30 45 17 46-18 1-30-45-17Zm78 66 12-36 52-20 17 8-11 35-53 20Z" opacity=".59"/>
+    </g>
+    <g fill="#e3c9ff">
+      <circle cx="100" cy="110" r="2.5"/><circle cx="135" cy="108" r="3"/><circle cx="156" cy="138" r="1.5"/>
+      <circle cx="191" cy="48" r="2"/><circle cx="225" cy="99" r="3"/><circle cx="285" cy="75" r="2.5"/><circle cx="288" cy="125" r="1.5"/>
+    </g>
+    <path d="m49 144 141 53 146-53m-208 29 143-53m-119 65 144-53m-50 45-147-53m172 43-147-52" fill="none" stroke="#9a82da" stroke-width=".65" opacity=".65"/>
+  </symbol>
+  <symbol id="art-future" viewBox="0 0 380 220">
+    <path d="m38 149 151 55 153-52-151-57Z" fill="#2b4d42" stroke="#88b8a0"/>
+    <path d="m38 149 153-54 151 57-153 52m-151-55v-37m304 40v-37m-151-20V58" fill="none" stroke="#91ba9f" stroke-dasharray="3 4"/>
+    <path d="m63 145 42-14 87 32 83-29 42 15-127 44Z" fill="#517968" stroke="#94bda7"/>
+    <g fill="none" stroke="url(#art-light-grid)" stroke-width="1.5">
+      <path d="M89 151V92l55-20v99m-40-14V87l56-20v110m-39-14V81l56-20v122m-39-14V75l56-20v133m-40-14V69l57-20v134m-40-3V63l57-19v133m-40 8V57l57 20v100m-41 3V63l57 20v88m-40 3V69l56 19v77m-40 4V75l56 20v64m-40 4V80l57 20v54"/>
+      <path d="m89 98 100 37 113-40M89 118l100 37 113-40m-213 25 100 36 113-40" opacity=".5"/>
+    </g>
+    <g fill="#d8ffce">
+      <circle cx="105" cy="108" r="3"/><circle cx="139" cy="122" r="3"/><circle cx="173" cy="135" r="3"/>
+      <circle cx="213" cy="133" r="3"/><circle cx="247" cy="120" r="3"/><circle cx="280" cy="109" r="3"/>
+    </g>
+  </symbol>
+</svg>
+
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const node = (id) => document.getElementById(id);
+  const chapterLinks = [...document.querySelectorAll(".nav-links a")];
+  const chapterAnchors = chapterLinks.map((link) => node(link.hash.slice(1)));
+  const chapters = [...document.querySelectorAll("[data-scroll-chapter]")];
+  const proxies = [...document.querySelectorAll("[data-eu-3d-proxy]")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const isStill = () => motion.matches || root.dataset.reducedMotion === "true";
+  const isLowGpu = () => root.dataset.lowGpu === "true";
+  const radians = Math.PI / 180;
+  const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+  let progress = 0;
+
+  function updateProxyRects() {
+    for (const proxy of proxies) {
+      const { x, y, width, height } = proxy.getBoundingClientRect();
+      const projected = JSON.stringify([x, y, width, height].map((value) => Number(value.toFixed(3))));
+      if (proxy.dataset["3dProjectedRect"] !== projected) proxy.dataset["3dProjectedRect"] = projected;
+    }
+  }
+
+  function updateScroll() {
+    const extent = Math.max(1, root.scrollHeight - innerHeight);
+    progress = clamp(scrollY / extent, 0, 1);
+    const chapterProgress = progress.toFixed(4);
+    for (const chapter of chapters) chapter.dataset.scrollProgress = chapterProgress;
+    node("read-progress").value = progress * 100;
+    node("read-percent").textContent = Math.round(progress * 100) + "%";
+    const current = chapterAnchors.findLastIndex((anchor) => anchor.getBoundingClientRect().top <= innerHeight * .27);
+    chapterLinks.forEach((link, index) => {
+      if (index === Math.max(0, current)) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    if (!isStill()) {
+      updateProxyRects();
+      requestFrame();
+    }
+  }
+
+  const canvas = node("ae-webgl-canvas");
+  const fallback = node("ae-webgl-fallback");
+  const stage = canvas.closest(".stage-figure");
+  const gpuToggle = node("gpu-toggle");
+  const materialButtons = [...document.querySelectorAll("[data-material]")];
+  const finishes = {
+    titanium: { tone: [.26, .40, .61], metal: 86, roughness: 26, "light-angle": 45, temperature: 6200, wire: false },
+    brass: { tone: [.83, .49, .19], metal: 92, roughness: 34, "light-angle": 28, temperature: 3900, wire: false },
+    silica: { tone: [.63, .78, .83], metal: 12, roughness: 74, "light-angle": 59, temperature: 7200, wire: false },
+    wire: { tone: [.20, .50, .93], metal: 32, roughness: 46, "light-angle": 48, temperature: 8100, wire: true },
+  };
+  const tuning = {
+    speed: (value) => value + "°/s",
+    metal: (value) => value + "%",
+    roughness: (value) => value + "%",
+    "light-angle": (value) => value + "°",
+    temperature: (value) => value + " K",
+  };
+  const parameters = Object.fromEntries(Object.keys(tuning).map((id) => [id, node(id)]));
+  const readouts = Object.fromEntries([...document.querySelectorAll(".parameter output")].map((output) => [output.htmlFor[0], output]));
+  let selectedFinish = finishes.titanium;
+  let gl = null;
+  let scene = null;
+  let extension = null;
+  let renderer = "";
+  let contextLost = false;
+  let simulatedLoss = false;
+  let pendingLoss = false;
+  let rafId = 0;
+  let lastFrame = 0;
+  let paintRequested = true;
+  let spin = .55;
+  let orbit = 0;
+  let elevation = .18;
+  let drag = null;
+  let aimX = 0;
+  let aimY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
+
+  function makeGeometry() {
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const corners = [
+      [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+      [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+      [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+    ];
+    const faces = [
+      [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+      [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+      [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+      [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+    ];
+    const vertices = [];
+    const edges = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    function unit(point) {
+      const length = Math.hypot(...point);
+      return point.map((value) => value / length);
+    }
+    const mid = (a, b) => unit(a.map((value, index) => value + b[index]));
+    const shell = ([x, y, z]) => [x * .87, y * 1.24, z * .85];
+    const core = ([x, y, z]) => [x * .41 + y * .13, y * .84, z * .43 - y * .08];
+
+    function triangle(a, b, c, finish) {
+      const ab = b.map((value, index) => value - a[index]);
+      const ac = c.map((value, index) => value - a[index]);
+      const normal = unit([
+        ab[1] * ac[2] - ab[2] * ac[1],
+        ab[2] * ac[0] - ab[0] * ac[2],
+        ab[0] * ac[1] - ab[1] * ac[0],
+      ]);
+      [a, b, c].forEach((point, index) => vertices.push(...point, ...normal, ...edges[index], finish));
+    }
+
+    function subdivide(a, b, c, shape, finish) {
+      const ab = shape(mid(a, b));
+      const bc = shape(mid(b, c));
+      const ca = shape(mid(c, a));
+      triangle(shape(a), ab, ca, finish);
+      triangle(ab, shape(b), bc, finish);
+      triangle(ca, bc, shape(c), finish);
+      triangle(ab, bc, ca, finish);
+    }
+
+    const normalized = corners.map(unit);
+    faces.forEach((face, index) => {
+      const [a, b, c] = face.map((corner) => normalized[corner]);
+      if (index % 5 !== 0) {
+        subdivide(a, b, c, shell, 0);
+        return;
+      }
+      // Four apertures expose the smaller crystal without adding a second draw.
+      const rim = [a, b, c].map(shell);
+      const center = rim[0].map((value, axis) => (value + rim[1][axis] + rim[2][axis]) / 3);
+      const inset = rim.map((point) => point.map((value, axis) => value * .72 + center[axis] * .25));
+      rim.forEach((start, side) => {
+        const next = (side + 1) % 3;
+        const crest = shell(mid(normalized[face[side]], normalized[face[next]]));
+        triangle(start, crest, inset[side], .35);
+        triangle(crest, inset[next], inset[side], .35);
+        triangle(crest, rim[next], inset[next], .35);
+      });
+    });
+    const equator = [[1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 0, 1]];
+    equator.forEach((point, index) => {
+      const next = equator[(index + 1) % equator.length];
+      subdivide([0, 1, 0], point, next, core, 1);
+      subdivide([0, -1, 0], next, point, core, 1);
+    });
+    return new Float32Array(vertices);
+  }
+
+  const vertexShader = `
+    ATTR vec3 aPosition;
+    ATTR vec3 aNormal;
+    ATTR vec3 aEdge;
+    ATTR float aFinish;
+    VARY vec3 vPosition;
+    VARY vec3 vNormal;
+    VARY vec3 vEdge;
+    VARY float vFinish;
+    uniform vec2 uAngles;
+    uniform float uAspect;
+    vec3 orient(vec3 p) {
+      float sy = sin(uAngles.x), cy = cos(uAngles.x);
+      float sx = sin(uAngles.y), cx = cos(uAngles.y);
+      vec3 y = vec3(cy*p.x + sy*p.z, p.y, -sy*p.x + cy*p.z);
+      return vec3(y.x, cx*y.y - sx*y.z, sx*y.y + cx*y.z);
+    }
+    void main() {
+      vPosition = orient(aPosition);
+      vNormal = orient(aNormal);
+      vEdge = aEdge;
+      vFinish = aFinish;
+      float depth = 4.4 - vPosition.z;
+      gl_Position = vec4(vPosition.x * 2.82 / uAspect, vPosition.y * 2.82, depth * 1.008 - .201, depth);
+    }`;
+  const fragmentShader = `
+    VARY vec3 vPosition;
+    VARY vec3 vNormal;
+    VARY vec3 vEdge;
+    VARY float vFinish;
+    uniform vec3 uTone;
+    uniform vec3 uLight;
+    uniform float uMetal;
+    uniform float uRoughness;
+    uniform float uTemperature;
+    uniform float uWire;
+    void main() {
+      vec3 normal = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+      vec3 view = normalize(vec3(0.0, 0.0, 4.4) - vPosition);
+      vec3 warm = vec3(1.0, .58, .30);
+      vec3 cool = vec3(.63, .82, 1.0);
+      vec3 key = mix(warm, cool, uTemperature);
+      vec3 fill = vec3(.16, .36, .77);
+      float ndl = max(dot(normal, uLight), 0.0);
+      float rim = pow(1.0 - max(dot(normal, view), 0.0), 2.7);
+      float fillLight = max(dot(normal, normalize(vec3(-.8, .19, .5))), 0.0);
+      float bounce = max(dot(normal, normalize(vec3(.23, -.94, .08))), 0.0);
+      float gloss = pow(max(dot(normal, normalize(uLight + view)), 0.0), mix(92.0, 5.0, uRoughness));
+      vec3 pigment = mix(uTone, vec3(.67, .40, .18), vFinish * .89);
+      vec3 base = pigment * (.13 + .62 * ndl * (1.0 - .54 * uMetal)) * key;
+      vec3 reflection = mix(vec3(.56), pigment * 1.5, uMetal);
+      vec3 reflected = reflect(-view, normal);
+      float strip = 1.0 - smoothstep(.035, .09 + .34 * uRoughness, abs(reflected.y - .42));
+      vec3 environment = reflection * strip * key * mix(.10, .64, uMetal);
+      vec3 lit = base + reflection * gloss * key * (1.7 - uRoughness) +
+        environment + pigment * fill * (.24 + .86 * fillLight) + rim * fill * .49 + warm * bounce * .12;
+      float edge = min(min(vEdge.x, vEdge.y), vEdge.z);
+      float line = 1.0 - smoothstep(.0, EDGE_WIDTH, edge);
+      if (uWire > .5) {
+        if (line < .08) discard;
+        OUTPUT = vec4(mix(vec3(.22, .52, .86), vec3(.77, .9, 1.0), ndl), line * .94);
+      } else {
+        lit += line * (.07 + .08 * vFinish) * vec3(.57, .75, 1.0);
+        OUTPUT = vec4(pow(lit / (lit + vec3(1.0)), vec3(.52)), 1.0);
+      }
+    }`;
+
+  function compileShader(type, source) {
+    const shader = gl.createShader(type);
+    if (!shader) throw new Error("Shader allocation failed");
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+    gl.deleteShader(shader);
+    throw new Error("Shader compilation failed");
+  }
+
+  function createScene() {
+    const isWebGL2 = renderer === "WebGL 2";
+    const derivatives = isWebGL2 || gl.getExtension("OES_standard_derivatives");
+    const version = isWebGL2 ? "#version 300 es\n" : "";
+    const precision = "precision mediump float;\n";
+    const vertex = version + precision + vertexShader
+      .replaceAll("ATTR", isWebGL2 ? "in" : "attribute").replaceAll("VARY", isWebGL2 ? "out" : "varying");
+    const fragment = version + (!isWebGL2 && derivatives ? "#extension GL_OES_standard_derivatives : enable\n" : "") +
+      precision + (isWebGL2 ? "out vec4 fragmentColor;\n" : "") + fragmentShader
+      .replaceAll("VARY", isWebGL2 ? "in" : "varying")
+      .replaceAll("OUTPUT", isWebGL2 ? "fragmentColor" : "gl_FragColor")
+      .replace("EDGE_WIDTH", derivatives ? "max(fwidth(edge) * 1.45, .002)" : ".02");
+    let vs = null;
+    let fs = null;
+    let program = null;
+    let buffer = null;
+    try {
+      vs = compileShader(gl.VERTEX_SHADER, vertex);
+      fs = compileShader(gl.FRAGMENT_SHADER, fragment);
+      program = gl.createProgram();
+      if (!program) throw new Error("Program allocation failed");
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("Program link failed");
+      gl.useProgram(program);
+      const geometry = makeGeometry();
+      buffer = gl.createBuffer();
+      if (!buffer) throw new Error("Geometry allocation failed");
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, geometry, gl.STATIC_DRAW);
+      for (const [name, size, offset] of [["aPosition", 3, 0], ["aNormal", 3, 3], ["aEdge", 3, 6], ["aFinish", 1, 9]]) {
+        const attribute = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(attribute);
+        gl.vertexAttribPointer(attribute, size, gl.FLOAT, false, 40, offset * 4);
+      }
+      const names = ["Angles", "Aspect", "Tone", "Light", "Metal", "Roughness", "Temperature", "Wire"];
+      const uniforms = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, "u" + name)]));
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+      return { program, buffer, uniforms, count: geometry.length / 10 };
+    } catch {
+      if (buffer) gl.deleteBuffer(buffer);
+      if (program) gl.deleteProgram(program);
+      return null;
+    } finally {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+    }
+  }
+
+  function releaseScene() {
+    if (!scene) return;
+    gl.deleteBuffer(scene.buffer);
+    gl.deleteProgram(scene.program);
+    scene = null;
+  }
+
+  function stopFrame() {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    lastFrame = 0;
+  }
+
+  function requestFrame() {
+    if (!rafId && !document.hidden && scene && !canvas.hidden) rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function paint() {
+    paintRequested = true;
+    requestFrame();
+  }
+
+  function renderFrame(now) {
+    rafId = 0;
+    if (!scene || document.hidden || canvas.hidden || !canvas.isConnected || gl.isContextLost()) {
+      lastFrame = 0;
+      return;
+    }
+    const bounds = canvas.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) {
+      lastFrame = 0;
+      return;
+    }
+    const onScreen = bounds.bottom > 0 && bounds.top < innerHeight;
+    const still = isStill();
+    if (!paintRequested && (still || !onScreen)) {
+      lastFrame = 0;
+      return;
+    }
+    if (!still && onScreen) {
+      const elapsed = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : 0;
+      spin = (spin + parameters.speed.valueAsNumber * radians * elapsed) % (2 * Math.PI);
+      parallaxX += (aimX - parallaxX) * .17;
+      parallaxY += (aimY - parallaxY) * .17;
+      lastFrame = now;
+    }
+    const pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
+    const width = Math.max(1, Math.round(bounds.width * pixelRatio));
+    const height = Math.max(1, Math.round(bounds.height * pixelRatio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const u = scene.uniforms;
+    const scrollOrbit = still ? 0 : clamp((progress - .2) / .4, 0, 1) * 1.2;
+    const lightAngle = parameters["light-angle"].valueAsNumber * radians;
+    const ground = Math.cos(lightAngle);
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniform2f(u.Angles, spin + orbit + scrollOrbit + (still ? 0 : parallaxX), elevation + (still ? 0 : parallaxY));
+    gl.uniform1f(u.Aspect, width / height);
+    gl.uniform3fv(u.Tone, selectedFinish.tone);
+    gl.uniform3f(u.Light, .68 * ground, Math.sin(lightAngle), .7332 * ground);
+    gl.uniform1f(u.Metal, parameters.metal.valueAsNumber / 100);
+    gl.uniform1f(u.Roughness, Math.max(.045, parameters.roughness.valueAsNumber / 100));
+    gl.uniform1f(u.Temperature, (parameters.temperature.valueAsNumber - 2400) / 6100);
+    gl.uniform1f(u.Wire, Number(selectedFinish.wire));
+    gl.drawArrays(gl.TRIANGLES, 0, scene.count);
+    paintRequested = false;
+    if (!still && onScreen && (parameters.speed.valueAsNumber > 0 ||
+      Math.abs(aimX - parallaxX) + Math.abs(aimY - parallaxY) > .0005)) requestFrame();
+  }
+
+  function reflectStage() {
+    const live = gl && !contextLost && !gl.isContextLost();
+    const vector = isLowGpu() || simulatedLoss || !live || !scene;
+    root.dataset.webglActiveContexts = !vector && live ? "1" : "0";
+    stage.dataset.renderer = vector ? "vector" : "webgl";
+    canvas.hidden = vector;
+    fallback.toggleAttribute("hidden", !vector);
+    gpuToggle.textContent = simulatedLoss ? "恢复 GPU" : "模拟 GPU 失联";
+    gpuToggle.setAttribute("aria-pressed", String(simulatedLoss));
+    gpuToggle.disabled = pendingLoss || !gl || (!simulatedLoss && !live);
+    node("gpu-version").textContent = vector ? "SVG" : renderer;
+    node("scene-mode").textContent = vector ? "矢量展陈" : isStill() ? "静帧展陈" : "实时渲染";
+    node("stage-gesture").textContent = vector ? "冷银外壳 · 暖光内核" : isStill() ? "使用方向键切换视角" : "拖动或使用方向键旋转";
+    if (vector) stopFrame();
+    else paint();
+  }
+
+  function startScene() {
+    if (!gl && !isLowGpu()) {
+      const attributes = { alpha: true, antialias: true, preserveDrawingBuffer: true };
+      gl = canvas.getContext("webgl2", attributes);
+      renderer = gl ? "WebGL 2" : "WebGL 1";
+      gl ||= canvas.getContext("webgl", attributes);
+      if (gl) {
+        extension = gl.getExtension("WEBGL_lose_context");
+        scene = createScene();
+      }
+    }
+    reflectStage();
+  }
+
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    contextLost = true;
+    pendingLoss = false;
+    reflectStage();
+    releaseScene();
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    contextLost = false;
+    pendingLoss = false;
+    extension = gl.getExtension("WEBGL_lose_context");
+    scene = createScene();
+    reflectStage();
+  });
+  gpuToggle.addEventListener("click", () => {
+    if (!gl) return;
+    simulatedLoss = !simulatedLoss;
+    if (extension && simulatedLoss && !gl.isContextLost()) {
+      pendingLoss = true;
+      extension.loseContext();
+    } else if (extension && !simulatedLoss && gl.isContextLost()) {
+      pendingLoss = true;
+      extension.restoreContext();
+    }
+    reflectStage();
+  });
+  function displayParameter(id) {
+    const value = tuning[id](parameters[id].valueAsNumber);
+    readouts[id].textContent = value;
+    parameters[id].setAttribute("aria-valuetext", value);
+  }
+  for (const [id, input] of Object.entries(parameters)) {
+    displayParameter(id);
+    input.addEventListener("input", () => {
+      displayParameter(id);
+      paint();
+    });
+  }
+  for (const button of materialButtons) {
+    button.addEventListener("click", () => {
+      selectedFinish = finishes[button.dataset.material];
+      for (const id of ["metal", "roughness", "light-angle", "temperature"]) {
+        parameters[id].value = selectedFinish[id];
+        displayParameter(id);
+      }
+      for (const preset of materialButtons) preset.setAttribute("aria-pressed", String(preset === button));
+      paint();
+    });
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || isStill()) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (isStill()) return;
+    if (drag?.id === event.pointerId) {
+      orbit = (orbit + (event.clientX - drag.x) * .011) % (2 * Math.PI);
+      elevation = clamp(elevation + (event.clientY - drag.y) * .008, -1.15, 1.15);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+    } else if (event.pointerType !== "touch") {
+      const bounds = canvas.getBoundingClientRect();
+      aimX = ((event.clientX - bounds.left) / bounds.width - .5) * .36;
+      aimY = ((event.clientY - bounds.top) / bounds.height - .5) * .24;
+    }
+    paint();
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+  canvas.addEventListener("pointerleave", () => {
+    aimX = 0;
+    aimY = 0;
+    if (!isStill()) requestFrame();
+  });
+  canvas.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") orbit += event.key === "ArrowLeft" ? -.17 : .17;
+    else elevation = clamp(elevation + (event.key === "ArrowUp" ? -.14 : .14), -1.15, 1.15);
+    paint();
+  });
+
+  function motionChanged() {
+    stopFrame();
+    if (!isStill()) updateProxyRects();
+    reflectStage();
+  }
+  motion.addEventListener("change", motionChanged);
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  window.addEventListener("resize", updateScroll, { passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? stopFrame() : paint());
+  new ResizeObserver(() => {
+    if (!isStill()) {
+      updateScroll();
+      paint();
+    }
+  }).observe(stage.querySelector(".stage-view"));
+  new MutationObserver((changes) => {
+    if (changes.some(({ attributeName }) => attributeName === "data-reduced-motion")) motionChanged();
+    if (changes.some(({ attributeName }) => attributeName === "data-low-gpu")) startScene();
+  }).observe(root, { attributes: true, attributeFilter: ["data-reduced-motion", "data-low-gpu"] });
+
+  const projectNotes = {
+    westlake: {
+      description: "通高玻璃将西湖邻里的街景引入大厅。钢结构夹层悬挑 12 米，边缘收薄到约 10 厘米，调谐质量阻尼器控制夹层振动。",
+      credit: "Foster + Partners《Structural Engineering Models》· Apple Westlake",
+    },
+    marina: {
+      description: "玻璃球冠立于滨水平台，沿湾展开 360° 视野。自承重穹顶由 114 片玻璃组成，结构连接采用 10 根细竖梃。",
+      credit: "Foster + Partners《Structural Engineering Models》与 Apple 新闻稿",
+    },
+    serpentine: {
+      description: "中空的玻璃纤维框像砌块一样堆叠。平直墙体在地面向两侧拉开，形成可穿行的展亭，缝隙随日光在内部投下网格。",
+      credit: "Bjarke Ingels Group · Serpentine Pavilion",
+    },
+    seed: {
+      description: "上海世博会英国馆把种子封存在向外放射的透明杆件末端。杆件延伸到室内，把室外光线引向种子与参观路径。",
+      credit: "Heatherwick Studio · UK Pavilion",
+      areaLabel: "展馆场地面积",
+    },
+    borderless: {
+      description: "台场原馆将投影、声音与感应融入连续的展览动线。作品穿过展室边界相互影响，观众的停留改变局部画面。",
+      credit: "Mori Building 与 teamLab · 2018 年台场馆开馆资料",
+      areaLabel: "原馆楼面面积",
+    },
+    future: {
+      description: "ArtScience Museum 与 teamLab 共同策划常设展，首展布置 15 组互动装置。作品通过感应回应参观者的移动与参与。",
+      credit: "ArtScience Museum · 2016 年 Future World 开幕新闻稿",
+      areaLabel: "展览面积",
+    },
+  };
+  const caseCards = [...document.querySelectorAll(".case-card")];
+  const cases = caseCards.map((card) => {
+    const id = card.dataset.case;
+    const stats = Object.fromEntries([...card.querySelectorAll("[data-stat]")].map((stat) => [stat.dataset.stat, stat.textContent]));
+    return {
+      card, id, ...stats, ...projectNotes[id],
+      title: card.querySelector(".case-title").textContent,
+      type: card.querySelector(".case-tag").textContent,
+      art: card.querySelector("svg"),
+    };
+  });
+  const keywordMatch = (terms, query) => query.trim().toLowerCase().split(/\s+/).every((part) => terms.toLowerCase().includes(part));
+  const galleryInput = node("gallery-search");
+  const filters = [...document.querySelectorAll(".criterion")];
+  let category = "all";
+  function filterGallery() {
+    let count = 0;
+    for (const item of cases) {
+      const matches = (category === "all" || item.card.dataset.category === category) &&
+        keywordMatch([item.title, item.type, item.location, item.year, item.credit].join(" "), galleryInput.value);
+      item.card.hidden = !matches;
+      count += Number(matches);
+    }
+    node("gallery-count").textContent = count + " 个项目";
+    node("case-empty").hidden = count > 0;
+    node("projects").dataset.state = category === "all" && !galleryInput.value.trim() ? "all" : "filtered";
+    for (const button of filters) button.setAttribute("aria-pressed", String(button.dataset.category === category));
+    if (!isStill()) updateScroll();
+  }
+  galleryInput.addEventListener("input", filterGallery);
+  for (const button of filters) button.addEventListener("click", () => {
+    category = button.dataset.category;
+    filterGallery();
+  });
+  node("clear-gallery").addEventListener("click", () => {
+    galleryInput.value = "";
+    category = "all";
+    filterGallery();
+    galleryInput.focus();
+  });
+
+  const commandTrigger = node("command-trigger");
+  const commandDialog = node("command-dialog");
+  const commandQuery = node("command-query");
+  const commandList = node("command-list");
+  const caseDialog = node("case-dialog");
+  const returnFocus = new WeakMap();
+  const tabbable = (dialog) => [...dialog.querySelectorAll("button, a[href], input")]
+    .filter((element) => element.getClientRects().length > 0 && !element.disabled);
+
+  function openDialog(dialog, opener, focus) {
+    if (dialog.open) return;
+    returnFocus.set(dialog, opener);
+    dialog.hidden = false;
+    dialog.showModal();
+    dialog.dataset.state = "open";
+    if (dialog === commandDialog) commandTrigger.setAttribute("aria-expanded", "true");
+    focus.focus({ preventScroll: true });
+  }
+  function closeDialog(dialog, restore = true) {
+    if (!dialog.open) return;
+    dialog.close();
+    dialog.hidden = true;
+    dialog.dataset.state = "closed";
+    if (dialog === commandDialog) commandTrigger.setAttribute("aria-expanded", "false");
+    if (restore) returnFocus.get(dialog)?.focus({ preventScroll: true });
+    returnFocus.delete(dialog);
+  }
+  for (const dialog of [commandDialog, caseDialog]) {
+    dialog.querySelector("[data-close-dialog]").addEventListener("click", () => closeDialog(dialog));
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeDialog(dialog);
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(dialog);
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const controls = tabbable(dialog);
+      const edge = event.shiftKey ? controls[0] : controls.at(-1);
+      if (document.activeElement !== edge) return;
+      event.preventDefault();
+      (event.shiftKey ? controls.at(-1) : controls[0]).focus();
+    });
+  }
+
+  function showCase(item, opener) {
+    node("case-dialog-title").textContent = item.title;
+    node("case-dialog-category").textContent = item.type;
+    node("case-location").textContent = item.location;
+    node("case-year").textContent = item.year;
+    node("case-area").textContent = item.area;
+    node("case-area-label").textContent = item.areaLabel || "项目面积";
+    node("case-description").textContent = item.description;
+    node("case-credit").textContent = "项目资料 · " + item.credit;
+    const art = node("case-dialog-art");
+    art.setAttribute("class", item.art.getAttribute("class"));
+    art.querySelector("use").setAttribute("href", item.art.querySelector("use").getAttribute("href"));
+    openDialog(caseDialog, opener, caseDialog.querySelector("button"));
+  }
+  for (const item of cases) {
+    const button = item.card.querySelector("button");
+    button.addEventListener("click", () => showCase(item, button));
+  }
+
+  function renderCommands() {
+    commandList.replaceChildren();
+    const query = commandQuery.value;
+    function addCommand(label, kind, control) {
+      const row = document.createElement("li");
+      const category = document.createElement("span");
+      category.textContent = kind;
+      control.append(label, category);
+      row.append(control);
+      commandList.append(row);
+    }
+    chapterLinks.forEach((link, index) => {
+      if (!keywordMatch(link.textContent + " " + chapterAnchors[index].querySelector("h1, h2, h3").textContent, query)) return;
+      const jump = document.createElement("a");
+      jump.href = link.hash;
+      jump.addEventListener("click", () => {
+        closeDialog(commandDialog, false);
+        chapterAnchors[index].focus({ preventScroll: true });
+      });
+      addCommand(link.textContent, "章节", jump);
+    });
+    for (const item of cases) {
+      if (!keywordMatch([item.title, item.location, item.type].join(" "), query)) continue;
+      const entry = document.createElement("button");
+      entry.type = "button";
+      entry.addEventListener("click", () => {
+        closeDialog(commandDialog, false);
+        showCase(item, commandTrigger);
+      });
+      addCommand(item.title, item.type, entry);
+    }
+    if (!commandList.children.length) {
+      const empty = document.createElement("li");
+      empty.textContent = "没有匹配的章节或作品。";
+      commandList.append(empty);
+    }
+  }
+  function showCommand() {
+    if (caseDialog.open) closeDialog(caseDialog, false);
+    commandQuery.value = "";
+    renderCommands();
+    openDialog(commandDialog, commandTrigger, commandQuery);
+  }
+  commandTrigger.addEventListener("click", showCommand);
+  commandQuery.addEventListener("input", renderCommands);
+  commandQuery.addEventListener("keydown", (event) => {
+    if (!["ArrowDown", "Enter"].includes(event.key)) return;
+    const first = commandList.querySelector("a, button");
+    if (!first) return;
+    event.preventDefault();
+    if (event.key === "Enter") first.click();
+    else first.focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((!event.metaKey && !event.ctrlKey) || event.shiftKey || event.key.toLowerCase() !== "k" || event.repeat) return;
+    event.preventDefault();
+    if (commandDialog.open) closeDialog(commandDialog);
+    else showCommand();
+  });
+
+  const briefForm = node("brief-form");
+  const download = node("brief-download");
+  const briefStatus = node("brief-status");
+  const submitBrief = briefForm.querySelector('[type="submit"]');
+  let downloadUrl = "";
+  let draftRevision = 0;
+  function clearBrief() {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = "";
+    download.hidden = true;
+    download.removeAttribute("href");
+    briefForm.dataset.state = "idle";
+    briefStatus.textContent = "";
+  }
+  for (const input of briefForm.querySelectorAll("[name]")) {
+    input.addEventListener("input", () => {
+      draftRevision++;
+      input.setCustomValidity("");
+      if (briefForm.dataset.state === "submitted") clearBrief();
+    });
+  }
+  briefForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (briefForm.dataset.state === "submitting") return;
+    const fields = new FormData(briefForm);
+    const values = Object.fromEntries([...fields].map(([name, value]) => [name, value.trim()]));
+    for (const [name, value] of Object.entries(values)) {
+      if (!value) briefForm.elements.namedItem(name).setCustomValidity("请输入有效内容。");
+    }
+    if (!briefForm.reportValidity()) return;
+    clearBrief();
+    const revision = draftRevision;
+    briefForm.dataset.state = "submitting";
+    briefForm.setAttribute("aria-busy", "true");
+    submitBrief.disabled = true;
+    try {
+      const date = new Date().toISOString().slice(0, 10);
+      const brief = [
+        "AETHER SPATIAL STUDIO · 空间设计委托书", "日期　" + date, "",
+        "项目类型　" + values.type, "项目城市　" + values.city,
+        "联系人　" + values.name, "电子邮箱　" + values.email, "",
+        "项目目标与要求", values.scope, "",
+      ].join("\n");
+      const file = new Blob([brief], { type: "text/plain;charset=utf-8" });
+      const encoded = await file.arrayBuffer();
+      if (revision !== draftRevision) {
+        clearBrief();
+        return;
+      }
+      downloadUrl = URL.createObjectURL(new Blob([encoded], { type: file.type }));
+      download.href = downloadUrl;
+      download.download = "aether-project-brief-" + date + ".txt";
+      download.hidden = false;
+      briefForm.dataset.state = "submitted";
+      briefStatus.textContent = "委托书已生成 · " + values.type + " · " + values.city;
+    } catch {
+      clearBrief();
+      briefStatus.textContent = "生成失败，请重试。";
+    } finally {
+      submitBrief.disabled = false;
+      briefForm.removeAttribute("aria-busy");
+    }
+  });
+
+  startScene();
+  updateProxyRects();
+  updateScroll();
+})();
+</script>
+<!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

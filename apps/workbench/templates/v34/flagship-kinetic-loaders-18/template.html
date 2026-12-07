@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KINETIC / 18</title>
+  <!-- KAIWU_V35_FONTS -->
+  <style>
+    :root {
+      --kl-bg: #EAEAE5;
+      --kl-card: #F6F6F2;
+      --kl-card-hover: #FFFFFF;
+      --kl-ink: #141414;
+      --kl-muted: #7A7A73;
+      --kl-track: #D8D8D1;
+      --kl-border: #DFDFD8;
+      --kl-dot: #FF4F17;
+      --kl-font-sans: "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --kl-font-display: "Space Grotesk", "Inter", "Noto Sans SC", system-ui, sans-serif;
+      --kl-font-mono: "JetBrains Mono", "Noto Sans SC", ui-monospace, monospace;
+      --kl-radius-card: 22px;
+      --kl-speed-scale: 1;
+      --kl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --kl-bg: #111214;
+      --kl-card: #1A1B1E;
+      --kl-card-hover: #222428;
+      --kl-ink: #F4F4EF;
+      --kl-muted: #9A9A92;
+      --kl-track: #2E3036;
+      --kl-border: #292B30;
+      --kl-dot: #FF5E2B;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      background-color: var(--kl-bg);
+      color: var(--kl-ink);
+      font-family: var(--kl-font-sans);
+    }
+
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible, [data-kw-highlighted="true"] {
+      outline: 2px solid var(--kl-dot);
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - clamp(32px, 8vw, 112px)));
+      margin-inline: auto;
+    }
+
+    .masthead {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand filters transport";
+      align-items: center;
+      gap: 14px 24px;
+      min-height: 86px;
+      padding-block: 16px;
+      border-bottom: 1px solid;
+      border-bottom-color: var(--kl-border);
+    }
+
+    .brand {
+      grid-area: brand;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      white-space: nowrap;
+      font-family: var(--kl-font-display);
+      font-size: clamp(19px, 2vw, 27px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.065em;
+    }
+
+    .brand svg { width: 23px; height: 23px; flex: none; }
+    .brand-slash { color: var(--kl-muted); }
+
+    .filters { grid-area: filters; justify-self: center; }
+    .transport { grid-area: transport; justify-self: end; }
+    .filters, .transport, .speeds {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .speeds {
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--kl-border);
+      border-radius: 30px;
+      background-color: var(--kl-card);
+    }
+
+    .pill, .speed, .icon-button, .copy-button {
+      border: 1px solid transparent;
+      background-color: transparent;
+      border-radius: 30px;
+      transition-property: background-color, border-color;
+      transition-duration: calc(180ms / var(--kl-speed-scale));
+      transition-timing-function: var(--kl-ease);
+    }
+
+    .pill {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-color: var(--kl-border);
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 550;
+    }
+
+    .pill-range {
+      margin-inline-start: 3px;
+      color: var(--kl-muted);
+      font: 400 9px/1 var(--kl-font-mono);
+    }
+
+    .speed {
+      min-width: 39px;
+      min-height: 29px;
+      padding: 3px 5px;
+      font: 500 11px/1 var(--kl-font-mono);
+    }
+
+    .pill:hover, .speed:hover, .icon-button:hover, .copy-button:hover {
+      background-color: var(--kl-card-hover);
+      border-color: var(--kl-border);
+    }
+
+    .pill[aria-pressed="true"], .speed[aria-pressed="true"] {
+      background-color: var(--kl-ink);
+      border-color: var(--kl-ink);
+      color: var(--kl-card);
+    }
+
+    .pill[aria-pressed="true"] .pill-range { color: inherit; opacity: .72; }
+
+    .icon-button {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      padding: 0;
+      place-items: center;
+      flex: none;
+      border-color: var(--kl-border);
+      background-color: var(--kl-card);
+    }
+
+    .icon-button svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sun, :root[data-theme="dark"] .moon { display: none; }
+    :root[data-theme="dark"] .sun { display: block; }
+
+    .catalog {
+      display: grid;
+      gap: clamp(38px, 5vw, 72px);
+      padding-block: clamp(22px, 3vw, 38px) clamp(28px, 6vw, 88px);
+    }
+
+    .chapter-heading {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(12px, 2vw, 28px);
+      margin-block-end: clamp(12px, 1.7vw, 20px);
+    }
+
+    .chapter-heading h2 {
+      margin: 0;
+      font-family: var(--kl-font-display);
+      font-size: clamp(22px, 2.6vw, 36px);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -.058em;
+    }
+
+    .chapter-meter {
+      height: 1px;
+      background-color: var(--kl-track);
+    }
+
+    .chapter-meter i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: var(--kl-dot);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2.7vw, 32px);
+    }
+
+    .tile {
+      display: block;
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 1px solid var(--kl-border);
+      border-start-start-radius: var(--kl-radius-card);
+      border-start-end-radius: var(--kl-radius-card);
+      border-end-start-radius: var(--kl-radius-card);
+      border-end-end-radius: var(--kl-radius-card);
+      background-color: var(--kl-card);
+      text-align: left;
+      transition-property: background-color, border-color;
+      transition-duration: calc(200ms / var(--kl-speed-scale));
+      transition-timing-function: var(--kl-ease);
+    }
+
+    .tile:hover { background-color: var(--kl-card-hover); }
+    .tile:focus-visible { border-color: var(--kl-dot); }
+
+    .tile > .geometry {
+      position: absolute;
+      width: 60%;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .tile-label {
+      position: absolute;
+      inset: auto 8.5% 8.5%;
+      display: flex;
+      align-items: baseline;
+      gap: .9em;
+      color: color-mix(in srgb, var(--kl-ink) 79%, var(--kl-card));
+      font: 500 clamp(9px, .83vw, 12px)/1.25 var(--kl-font-mono);
+      letter-spacing: .15em;
+    }
+
+    .tile-index { color: var(--kl-muted); }
+
+    .geometry { display: block; height: auto; }
+    .geometry :is(.trace, .track), .brand :is(.trace, .track) {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .trace { stroke: var(--kl-ink); }
+    .track { stroke: var(--kl-track); }
+    .geometry .ticks { stroke-width: 1.12; }
+    .dot { fill: var(--kl-dot); }
+    .grid-point { fill: var(--kl-track); }
+    .reading, .reading-unit {
+      font-family: var(--kl-font-mono);
+      text-anchor: middle;
+    }
+
+    .reading { fill: var(--kl-ink); font-size: 7.1px; font-weight: 650; }
+    .reading-unit { fill: var(--kl-muted); font-size: 3.65px; letter-spacing: .17em; }
+
+    .inspector {
+      width: min(982px, calc(100% - 28px));
+      max-width: none;
+      max-height: calc(100dvh - 28px);
+      margin: auto;
+      padding: clamp(15px, 3vw, 30px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 1px solid var(--kl-border);
+      border-radius: var(--kl-radius-card);
+      background-color: var(--kl-card);
+      color: var(--kl-ink);
+      box-shadow: 0 24px 90px color-mix(in srgb, var(--kl-ink) 12%, transparent);
+    }
+
+    .inspector::backdrop { background: rgb(12 12 12 / 56%); }
+
+    .inspector-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block-end: 15px;
+    }
+
+    .inspector-heading h2 {
+      margin: 0;
+      font-family: var(--kl-font-display);
+      font-size: clamp(22px, 3.5vw, 34px);
+      font-weight: 650;
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .inspector-index {
+      margin-inline-end: .65em;
+      color: var(--kl-muted);
+      font: 500 .49em/1 var(--kl-font-mono);
+      letter-spacing: .06em;
+      vertical-align: .24em;
+    }
+
+    .inspector-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(15px, 2.5vw, 26px);
+    }
+
+    .preview {
+      display: grid;
+      min-width: 0;
+      place-items: center;
+      border: 1px solid var(--kl-border);
+      border-radius: calc(var(--kl-radius-card) - 6px);
+      background-color: var(--kl-bg);
+    }
+
+    .preview svg { max-width: 100%; }
+
+    .parameter-list { margin: 0 0 16px; }
+    .parameter-list > div {
+      display: grid;
+      grid-template-columns: minmax(84px, .62fr) minmax(0, 1fr);
+      gap: 10px;
+      padding-block: 10px;
+      border-top: 1px solid var(--kl-border);
+    }
+
+    .parameter-list dt { color: var(--kl-muted); font-size: 12px; line-height: 1.45; }
+    .parameter-list dd { margin: 0; font: 500 11px/1.5 var(--kl-font-mono); }
+
+    .code-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: 10px;
+      margin-bottom: 7px;
+      font: 500 11px/1.3 var(--kl-font-mono);
+    }
+
+    .copy-button {
+      min-height: 32px;
+      padding-inline: 12px;
+      border-color: var(--kl-border);
+    }
+
+    .snippet {
+      display: block;
+      width: 100%;
+      height: 7em;
+      padding: 10px;
+      border: 1px solid var(--kl-border);
+      border-radius: 10px;
+      background-color: var(--kl-bg);
+      font: 400 11px/1.5 var(--kl-font-mono);
+      resize: none;
+    }
+
+    .copy-status {
+      margin: 6px 0 0;
+      min-height: 1.4em;
+      color: var(--kl-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 980px) {
+      .masthead {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "brand transport" "filters filters";
+      }
+      .filters { justify-self: start; }
+      .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inspector { width: min(630px, calc(100% - 24px)); }
+      .inspector-body { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .masthead { gap: 10px 8px; }
+      .brand { gap: 5px; }
+      .brand svg { width: 18px; height: 18px; }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-self: stretch;
+      }
+      .speed { min-width: 32px; }
+      .chapter {
+        /* Reserve room for a drawing enlarged from 60% of the tile to 2.2 times that size. */
+        width: min(100%, calc((100vw - 76px) / 1.32));
+        margin-inline: auto;
+      }
+      .tile-grid { grid-template-columns: minmax(0, 1fr); }
+      .tile-label { font-size: 11px; }
+    }
+
+    :root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before,
+    :root[data-reduced-motion="true"] *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body data-eu-id="eu_L0_kl_matrix">
+  <header class="shell masthead" data-eu-id="eu_L1_kl_header">
+    <h1 class="brand" data-eu-id="eu_L2_kl_brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle class="track" cx="12" cy="12" r="8.5"/>
+        <path class="trace" d="M4 14.9A8.5 8.5 0 0 1 12 3.5"/>
+        <circle class="dot" cx="12" cy="3.5" r="2.1"/>
+      </svg>
+      <span>KINETIC <span class="brand-slash">/</span> 18</span>
+    </h1>
+
+    <nav class="filters" data-eu-id="eu_L2_kl_category_filter" data-state="all" aria-label="Loader categories">
+      <button class="pill" type="button" data-category="mechanics" aria-pressed="false">Mechanics <span class="pill-range">01–06</span></button>
+      <button class="pill" type="button" data-category="dynamics" aria-pressed="false">Dynamics <span class="pill-range">07–12</span></button>
+      <button class="pill" type="button" data-category="signals" aria-pressed="false">Signals <span class="pill-range">13–18</span></button>
+      <button class="pill" type="button" data-category="all" aria-pressed="true">All 18</button>
+    </nav>
+
+    <div class="transport">
+      <div class="speeds" data-eu-id="eu_L2_kl_speed_control" data-state="speed-1.0" role="group" aria-label="Playback speed">
+        <button class="speed" type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+        <button class="speed" type="button" data-speed="1.0" aria-pressed="true">1.0×</button>
+        <button class="speed" type="button" data-speed="1.5" aria-pressed="false">1.5×</button>
+      </div>
+      <button class="icon-button" type="button" data-eu-id="eu_L2_kl_theme_btn" aria-label="Dark theme" aria-pressed="false" title="Toggle light and dark theme">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M20.9 13.8A8.9 8.9 0 0 1 10.2 3.1 9.1 9.1 0 1 0 20.9 13.8Z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell catalog" data-eu-id="eu_L1_kl_catalog" data-state="speed-1.0" data-category="all" aria-label="Kinetic loader matrix">
+    <section class="chapter" data-eu-id="eu_L2_kl_group_mechanics" data-group="mechanics" data-scroll-chapter="ch-group-mechanics" data-scroll-progress="0" aria-labelledby="mechanics-title">
+      <div class="chapter-heading">
+        <h2 id="mechanics-title">Mechanics</h2>
+        <span class="chapter-meter" aria-hidden="true"><i></i></span>
+      </div>
+      <div class="tile-grid">
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_01" data-loader="01" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">01</span><span class="tile-name">SYNCING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_02" data-loader="02" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">02</span><span class="tile-name">PROCESSING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_03" data-loader="03" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">03</span><span class="tile-name">BUFFERING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_04" data-loader="04" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">04</span><span class="tile-name">CONNECTING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_05" data-loader="05" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">05</span><span class="tile-name">UNPACKING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_06" data-loader="06" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">06</span><span class="tile-name">SCANNING</span></span>
+        </button>
+      </div>
+    </section>
+    <section class="chapter" data-eu-id="eu_L2_kl_group_dynamics" data-group="dynamics" data-scroll-chapter="ch-group-dynamics" data-scroll-progress="0" aria-labelledby="dynamics-title">
+      <div class="chapter-heading">
+        <h2 id="dynamics-title">Dynamics</h2>
+        <span class="chapter-meter" aria-hidden="true"><i></i></span>
+      </div>
+      <div class="tile-grid">
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_07" data-loader="07" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">07</span><span class="tile-name">RETRYING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_08" data-loader="08" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">08</span><span class="tile-name">UPLOADING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_09" data-loader="09" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">09</span><span class="tile-name">RENDERING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_10" data-loader="10" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">10</span><span class="tile-name">CALIBRATING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_11" data-loader="11" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">11</span><span class="tile-name">INSTALLING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_12" data-loader="12" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">12</span><span class="tile-name">COMPRESSING</span></span>
+        </button>
+      </div>
+    </section>
+    <section class="chapter" data-eu-id="eu_L2_kl_group_signals" data-group="signals" data-scroll-chapter="ch-group-signals" data-scroll-progress="0" aria-labelledby="signals-title">
+      <div class="chapter-heading">
+        <h2 id="signals-title">Signals</h2>
+        <span class="chapter-meter" aria-hidden="true"><i></i></span>
+      </div>
+      <div class="tile-grid">
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_13" data-loader="13" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">13</span><span class="tile-name">PAIRING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_14" data-loader="14" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">14</span><span class="tile-name">SEARCHING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_15" data-loader="15" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">15</span><span class="tile-name">BALANCING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_16" data-loader="16" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">16</span><span class="tile-name">BUILDING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_17" data-loader="17" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">17</span><span class="tile-name">DECODING</span></span>
+        </button>
+        <button class="tile" type="button" data-eu-id="eu_L3_kl_18" data-loader="18" aria-haspopup="dialog" aria-expanded="false">
+          <span class="tile-label"><span class="tile-index">18</span><span class="tile-name">DOWNLOADING</span></span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="inspector" data-eu-id="eu_L1_kl_inspector" data-state="closed" aria-labelledby="inspector-title">
+    <div class="inspector-heading">
+      <h2 id="inspector-title"><span class="inspector-index"></span><span class="inspector-name"></span></h2>
+      <button class="icon-button inspector-close" type="button" aria-label="Close loader inspector" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="inspector-body">
+      <div class="preview"></div>
+      <div>
+        <dl class="parameter-list">
+          <div><dt>Cycle</dt><dd data-parameter="cycle"></dd></div>
+          <div><dt>Motion curve</dt><dd data-parameter="curve"></dd></div>
+          <div><dt>Degrees of freedom</dt><dd data-parameter="degrees"></dd></div>
+        </dl>
+        <div class="code-heading">
+          <label for="loader-snippet">SVG + CSS</label>
+          <button class="copy-button" type="button" aria-label="Copy SVG and CSS">Copy</button>
+        </div>
+        <textarea class="snippet" id="loader-snippet" readonly wrap="off" spellcheck="false"></textarea>
+        <p class="copy-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const tau = 2 * Math.PI;
+      const markerRadius = 3.45;
+      const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+      const wrap = (value, period = 1) => ((value % period) + period) % period;
+      const mix = (a, b, t) => a + (b - a) * t;
+      const smooth = (t) => t * t * (3 - 2 * t);
+      const fmt = (number) => Number(number.toFixed(2));
+
+      const polar = (x, y, radius, angle) => [
+        x + Math.cos(angle) * radius, y + Math.sin(angle) * radius,
+      ];
+      const mixPoint = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+      const xy = ([x, y]) => `${fmt(x)} ${fmt(y)}`;
+      const path = (points, closed = false) => `M${points.map(xy).join("L")}${closed ? "Z" : ""}`;
+      const sample = (point, start, end, count) => Array.from(
+        { length: count + 1 }, (_, index) => point(mix(start, end, index / count))
+      );
+      const arc = (x, y, radius, start, end) =>
+        `M${xy(polar(x, y, radius, start))}A${radius} ${radius} 0 ${end - start > Math.PI ? 1 : 0} 1 ${xy(polar(x, y, radius, end))}`;
+      const dot = ([x, y], radius = markerRadius) => ({ cx: fmt(x), cy: fmt(y), r: fmt(radius) });
+      const movingTrace = '<path class="trace" data-part="trace"/>';
+      const movingDot = '<circle class="dot" data-part="dot"/>';
+
+      function loop(period, still, curve, degrees, markup, frame) {
+        return { period, still, curve, degrees, markup, frame };
+      }
+
+      function alongRoute(route, progress) {
+        const segment = Math.floor(progress);
+        return mixPoint(route[wrap(segment, route.length)], route[wrap(segment + 1, route.length)], progress - segment);
+      }
+
+      function routeTrace(route, progress, trail) {
+        const start = progress - trail;
+        const points = [alongRoute(route, start)];
+        for (let index = Math.floor(progress) - Math.ceil(trail) + 1; index <= Math.floor(progress); index++) {
+          points.push(alongRoute(route, Math.max(start, index)));
+        }
+        points.push(alongRoute(route, progress));
+        return path(points);
+      }
+
+      const infinity = (t) => {
+        const angle = t * tau;
+        return [48 + 31.5 * Math.sin(angle), 36 + 18.7 * Math.sin(angle) * Math.cos(angle)];
+      };
+
+      const radarTargets = [
+        { phase: .15, distance: 14 },
+        { phase: .43, distance: 16 },
+        { phase: .78, distance: 13 },
+      ].map(({ phase, distance }) => {
+        const [x, y] = polar(48, 36, distance, phase * tau - tau / 4);
+        return { phase, x, y };
+      });
+
+      const stair = Array.from({ length: 5 }, (_, index) => ({ x: 10 + index * 14, y: 63 - index * 10 }));
+      const steps = path(stair.flatMap(({ x, y }) => [[x, y], [x + 14, y]]));
+      const stairLength = stair.length * 14 + (stair.length - 1) * 10;
+
+      function roundedPolygonRadius(angle, sides, rotation) {
+        const sector = tau / sides;
+        const half = sector / 2;
+        const margin = half - Math.abs(wrap(angle - rotation + half, sector) - half);
+        const rounding = .23;
+        const distance = margin < rounding ? (rounding ** 2 + margin ** 2) / (2 * rounding) : margin;
+        return 26 * Math.cos(half) / Math.cos(half - distance);
+      }
+
+      const spiral = (t) => polar(48, 38, 1.6 + 27.4 * t, -tau / 4 + (t - 1) * 2.25 * tau);
+      const grid = [24, 40, 56, 72].flatMap((x) => [12, 28, 44, 60].map((y) => [x, y]));
+      const searchRoute = [
+        [72, 12], [72, 28], [72, 44], [72, 60], [56, 60], [40, 60], [24, 60], [24, 44],
+        [40, 44], [56, 44], [56, 28], [40, 28], [24, 28], [24, 12], [40, 12], [56, 12],
+      ];
+
+      const cube = [
+        [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0],
+        [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1],
+      ].map(([x, y, z]) => [48 + 22.5 * (x - y), 37 + 13 * (x + y - 2 * z)]);
+      const cubeRoute = [0, 1, 2, 3, 0, 4, 5, 6, 7, 4, 5, 1, 2, 6, 7, 3].map((index) => cube[index]);
+
+      const dialStart = 144 * Math.PI / 180;
+      const dialEnd = 396 * Math.PI / 180;
+      const dial = arc(48, 39, 26.5, dialStart, dialEnd);
+      const dialTicks = Array.from({ length: 11 }, (_, index) => {
+        const angle = mix(dialStart, dialEnd, index / 10);
+        return path([polar(48, 39, 21, angle), polar(48, 39, 23, angle)]);
+      }).join("");
+
+      const models = [
+        // 01 · A variable arc follows its leading bead around the ring.
+        loop(1.18, .87, "Linear rotation · sinusoidal arc", "2 · angle and arc length",
+          `<circle class="track" cx="48" cy="36" r="23.5"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const end = t * tau - tau / 4;
+            const span = tau * (.29 + .14 * Math.sin(tau * t));
+            return { trace: { d: arc(48, 36, 23.5, end - span, end) }, dot: dot(polar(48, 36, 23.5, end)) };
+          }
+        ),
+        // 02 · Gerono lemniscate, with one contiguous illuminated segment.
+        loop(1.92, .73, "Periodic parametric curve", "1 · position along the lemniscate",
+          `<path class="track" d="${path(sample(infinity, 0, 1, 80), true)}"/>${movingTrace}${movingDot}`,
+          (t) => ({ trace: { d: path(sample(infinity, t - .20, t, 24)) }, dot: dot(infinity(t)) })
+        ),
+        // 03 · A falling bead compresses the spring against its fixed lower end.
+        loop(1.58, .4, "Parabolic flight · spring rebound", "1 · axial displacement",
+          `${movingTrace}${movingDot}`,
+          (t) => {
+            const contact = .34;
+            const release = .65;
+            const impact = clamp((t - contact) / (release - contact));
+            const compression = 20 * Math.sin(Math.PI * impact) ** 1.15;
+            const top = 17.5 + compression;
+            const coils = [48, 60.5, 35.5, 60.5, 35.5, 60.5, 35.5, 48].map(
+              (x, index, vertices) => [x, mix(top, 62, index / (vertices.length - 1))]
+            );
+            const flight = clamp(wrap(t - release) / (1 - release + contact));
+            const lift = 4 * 9.5 * flight * (1 - flight);
+            const cap = path([[34, top], [62, top]]);
+            return {
+              trace: { d: cap + path(coils) },
+              dot: dot([48, top - markerRadius - lift]),
+            };
+          }
+        ),
+        // 04 · The probe traverses a P–QRS–T complex that drifts on its baseline.
+        loop(1.36, .82, "Linear sweep · periodic pulse", "2 · scan position and pulse offset",
+          `<path class="track" d="M6 42H90"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const peak = 49 + 9 * Math.sin(tau * t);
+            const points = [
+              [9, 42], [peak - 15, 42], [peak - 10, 42], [peak - 7, 38], [peak - 4, 42],
+              [peak - 2, 46], [peak, 19], [peak + 3, 53], [peak + 6, 42], [peak + 9, 42],
+              [peak + 15, 36.5], [peak + 20, 42], [90, 42],
+            ];
+            const x = mix(9, 90, t);
+            const right = points.findIndex(([px], index) => index > 0 && px >= x);
+            const a = points[right - 1], b = points[right];
+            const y = mix(a[1], b[1], (x - a[0]) / (b[0] - a[0]));
+            return { trace: { d: path(points) }, dot: dot([x, y], markerRadius * (.65 + .35 * Math.sin(Math.PI * t))) };
+          }
+        ),
+        // 05 · Four equal links unfold from a straight bar into a closed diamond.
+        loop(2.66, .43, "Smoothstep around alternating hinges", "3 · relative hinge angles",
+          `${movingTrace}${movingDot}`,
+          (t) => {
+            const fold = smooth(clamp((.5 - Math.abs(t - .5)) / .42));
+            const points = [[0, 0]];
+            const link = 17.5;
+            for (const angle of [-tau / 8, tau / 8, 3 * tau / 8, 5 * tau / 8]) {
+              const [x, y] = points.at(-1);
+              points.push(polar(x, y, link, angle * fold));
+            }
+            const xs = points.map(([x]) => x);
+            const ys = points.map(([, y]) => y);
+            const dx = 48 - (Math.min(...xs) + Math.max(...xs)) / 2;
+            const dy = 40 - (Math.min(...ys) + Math.max(...ys)) / 2;
+            const centered = points.map(([x, y]) => [x + dx, y + dy]);
+            return { trace: { d: path(centered) }, dot: dot(centered.at(-1)) };
+          }
+        ),
+        // 06 · The most recently swept target glows, then loses intensity.
+        loop(1.8, .42, "Linear sweep · exponential decay", "1 · scan angle",
+          `<circle class="track" cx="48" cy="36" r="25"/>
+           <path class="track ticks" d="M48 16V21M48 51V56M28 36H33M63 36H68"/>
+           ${radarTargets.map(({ x, y }) => `<circle class="grid-point" cx="${fmt(x)}" cy="${fmt(y)}" r="1.4"/>`).join("")}
+           ${movingTrace}${movingDot}`,
+          (t) => {
+            const target = radarTargets.findLast(({ phase }) => t >= phase) ?? radarTargets.at(-1);
+            const age = wrap(t - target.phase);
+            const tip = polar(48, 36, 21.6, t * tau - tau / 4);
+            return {
+              trace: { d: path([[48, 36], tip]) },
+              dot: { ...dot([target.x, target.y], 2.9 + .55 * Math.exp(-12 * age)), opacity: fmt(.45 + .55 * Math.exp(-8 * age)) },
+            };
+          }
+        ),
+        // 07 · Parabolic flight joins a half-sine contact deflection.
+        loop(1.78, .78, "Parabolic flight · elastic contact", "1 · vertical displacement",
+          `<path class="trace" d="M18 64V56M78 56V64"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const contact = .69;
+            const airborne = clamp(t / contact);
+            const push = 10 * Math.sin(Math.PI * clamp((t - contact) / (1 - contact)));
+            const apex = 4 * 43 * airborne * (1 - airborne);
+            return {
+              trace: { d: `M18 56Q48 ${fmt(56 + 2 * push)} 78 56` },
+              dot: dot([48, 56 + push - apex - markerRadius]),
+            };
+          }
+        ),
+        // 08 · Each landing exposes the next tread of the five-step track.
+        loop(2.85, .58, "Parabolic hops · stepped contact", "2 · horizontal and vertical position",
+          `<path class="track" d="${steps}"/><path class="trace" data-part="trace" d="${steps}"/>${movingDot}`,
+          (t) => {
+            const jump = Math.min(4, t / .196);
+            const landed = Math.floor(jump);
+            const next = Math.min(landed + 1, stair.length - 1);
+            const u = jump - landed;
+            const lift = 4 * 11 * u * (1 - u);
+            const x = mix(stair[landed].x, stair[next].x, u) + 7;
+            const y = mix(stair[landed].y, stair[next].y, u) - lift - markerRadius;
+            const fade = t > .88 ? 1 - smooth((t - .88) / .12) : smooth(clamp(t / .065));
+            const lit = 14 + landed * 24;
+            return { trace: { "stroke-dasharray": `${lit} ${stairLength}` }, dot: { ...dot([x, y]), opacity: fmt(fade) } };
+          }
+        ),
+        // 09 · Radial interpolation keeps both the corners and the orbit continuous.
+        loop(3.45, .35, "Smoothstep radial interpolation", "2 · contour shape and position",
+          `${movingTrace}${movingDot}`,
+          (t) => {
+            const shape = t * 3;
+            const contour = (angle) => {
+              const radii = [24, roundedPolygonRadius(angle, 3, .23), roundedPolygonRadius(angle, 4, 0), 24];
+              const from = Math.floor(shape);
+              const radius = mix(radii[from], radii[from + 1], smooth(shape - from));
+              return polar(48, 36, radius, angle);
+            };
+            return {
+              trace: { d: path(sample(contour, 0, tau, 72), true) },
+              dot: dot(contour(tau * t - tau / 4)),
+            };
+          }
+        ),
+        // 10 · The midpoint bends as the bead crosses it in either direction.
+        loop(2.26, .09, "Harmonic shuttle · elastic midpoint", "2 · bead travel and beam deflection",
+          `<path class="trace" d="M11 33V45M85 33V45"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const position = Math.cos(tau * t);
+            const x = 48 - 31.5 * position;
+            const impact = Math.exp(-18 * position ** 2);
+            const bend = 8.5 * impact - 2.6 * (1 - impact) * Math.sin(2 * tau * t);
+            const u = (x - 11) / 74;
+            const y = 39 + 4 * bend * u * (1 - u) - 25 * Math.abs(position) ** .85 - markerRadius;
+            return { trace: { d: `M11 39Q48 ${fmt(39 + 2 * bend)} 85 39` }, dot: dot([x, y]) };
+          }
+        ),
+        // 11 · Adjacent pivots are delayed by one domino contact.
+        loop(2.78, .41, "Staggered falls · synchronized reset", "6 · independent pivot angles",
+          `<path class="track" d="M6 51H91V28"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const dominos = Array.from({ length: 6 }, (_, index) => {
+              const base = [19.5 + 10.8 * index, 50];
+              const fall = clamp((t - .23 - .067 * index) / .18);
+              const reset = 1 - smooth(clamp((t - .77) / .18));
+              const lean = (index === 5 ? .68 : 1.11) * fall ** 1.75 * reset;
+              return path([base, polar(...base, 26.5, lean - tau / 4)]);
+            }).join("");
+            const roll = smooth(clamp(t / .23));
+            const reset = smooth(clamp((t - .68) / .26));
+            const x = 7.5 + 8.4 * roll * (1 - reset);
+            const rebound = t > .23 && t < .41 ? 2.4 * Math.sin(Math.PI * (t - .23) / .18) : 0;
+            return { trace: { d: dominos }, dot: dot([x, 50 - markerRadius - rebound]) };
+          }
+        ),
+        // 12 · The coil sheds its dark trail as it compresses into the center.
+        loop(2.15, .57, "Inward acceleration · outward release", "1 · spiral radius and coupled angle",
+          `<path class="track" d="${path(sample(spiral, 0, 1, 108))}"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const impact = .73;
+            const inward = t < impact;
+            const progress = inward ? t / impact : (t - impact) / (1 - impact);
+            const position = inward ? 1 - .98 * progress ** 1.58 : 1 - .98 * (1 - progress) ** 2;
+            const trail = inward ? .47 * (1 - smooth(clamp((progress - .68) / .32))) : -.36 * Math.sin(Math.PI * progress);
+            return {
+              trace: { d: path(sample(spiral, clamp(position + trail), position, 44)) },
+              dot: dot(spiral(position), 2.65 + .8 * position),
+            };
+          }
+        ),
+        // 13 · Offset radial phases articulate all three concentric rings.
+        loop(2.1, .33, "Phase-offset sinusoidal breathing", "3 · concentric radii",
+          `<circle class="track" data-part="outer" cx="48" cy="36"/>
+           <circle class="trace" data-part="middle" cx="48" cy="36"/>
+           <circle class="trace" data-part="inner" cx="48" cy="36"/>${movingDot}`,
+          (t) => {
+            const phase = tau * t;
+            return {
+              outer: { r: fmt(29 + 2.5 * Math.sin(phase - 1.6)) },
+              middle: { r: fmt(23 + 2.5 * Math.sin(phase - .8)), opacity: fmt(.46 + .27 * Math.cos(phase - .8)) },
+              inner: { r: fmt(15 + 2.3 * Math.sin(phase)), opacity: fmt(.8 + .2 * Math.cos(phase)) },
+              dot: dot([48, 36], 3.7 + .65 * Math.sin(phase + .4)),
+            };
+          }
+        ),
+        // 14 · Dwell at each waypoint before starting the next axis-aligned move.
+        loop(3.24, .31, "Smoothstep hops · waypoint dwell", "2 · grid coordinates",
+          `${grid.map(([x, y]) => `<circle class="grid-point" cx="${x}" cy="${y}" r="1.06"/>`).join("")}
+           ${movingTrace}${movingDot}`,
+          (t) => {
+            const step = t * searchRoute.length;
+            const waypoint = Math.floor(step);
+            const position = waypoint + smooth(clamp((step - waypoint) * 1.48));
+            return { trace: { d: routeTrace(searchRoute, position, 3.5) }, dot: dot(alongRoute(searchRoute, position)) };
+          }
+        ),
+        // 15 · A small phase lag keeps the lever following the bead's torque.
+        loop(2.63, .37, "Harmonic travel · damped phase lag", "2 · bead position and beam angle",
+          `<path class="trace" d="M48 39L39 55H57Z"/>${movingTrace}${movingDot}`,
+          (t) => {
+            const phase = tau * t;
+            const angle = .205 * Math.sin(phase - .24);
+            const travel = 28 * Math.sin(phase);
+            const [x, y] = polar(48, 39, travel, angle);
+            return {
+              trace: { d: path([polar(48, 39, -37, angle), polar(48, 39, 37, angle)]) },
+              dot: dot(polar(x, y, markerRadius + 1.1, angle - tau / 4)),
+            };
+          }
+        ),
+        // 16 · A continuous walk covers all twelve projected cube edges.
+        loop(3.85, .39, "Linear traversal along projected edges", "1 · position on the edge circuit",
+          `<path class="track" d="${path([cube[1], cube[0], cube[3]])}${path([cube[0], cube[4]])}"/>
+           <path class="trace" opacity=".78" d="${path(cube.slice(4), true)}${path([cube[5], cube[1], cube[2], cube[3], cube[7]])}${path([cube[2], cube[6]])}"/>
+           ${movingTrace}${movingDot}`,
+          (t) => {
+            const position = t * cubeRoute.length;
+            return { trace: { d: routeTrace(cubeRoute, position, 1.65) }, dot: dot(alongRoute(cubeRoute, position)) };
+          }
+        ),
+        // 17 · The decoder changes strand at the crossings of the travelling waves.
+        loop(2.2, .51, "Travelling sines · crossing handoff", "2 · wave phase and scan position",
+          `<path class="trace" data-part="forward"/><path class="trace" opacity=".54" data-part="reverse"/>${movingDot}`,
+          (t) => {
+            const offset = (x) => 12.4 * Math.sin((x - 10) * tau / 51 - tau * t);
+            const strand = (sign) => path(sample((x) => [x, 36 + sign * offset(x)], 10, 86, 54));
+            const step = t * 3;
+            const segment = Math.floor(step);
+            const x = 10 + (segment + smooth(step - segment)) * (76 / 3);
+            return {
+              forward: { d: strand(1) }, reverse: { d: strand(-1) },
+              dot: { ...dot([x, 36 - Math.abs(offset(x))]), opacity: fmt(.58 + .42 * Math.sin(Math.PI * t)) },
+            };
+          }
+        ),
+        // 18 · One rate sample drives the filled arc, marker, needle and readout.
+        loop(3.6, .34, "Harmonic sweep · modulated rate", "1 · coupled speed reading and angle",
+          `<path class="track" d="${dial}"/><path class="track ticks" d="${dialTicks}"/>
+           <path class="trace" data-part="fill" pathLength="100" d="${dial}"/>${movingTrace}${movingDot}
+           <text class="reading" x="48" y="55.5" data-part="readout"></text>
+           <text class="reading-unit" x="48" y="63.4">MB/S</text>`,
+          (t) => {
+            const phase = tau * t;
+            const rate = .11 + .835 * (.5 - .5 * Math.cos(phase)) + .045 * Math.sin(phase * 2 - .6) * Math.sin(phase);
+            const angle = mix(dialStart, dialEnd, rate);
+            return {
+              fill: { "stroke-dasharray": `${fmt(rate * 100)} 100` },
+              trace: { d: path([[48, 39], polar(48, 39, 22.1, angle)]) },
+              dot: dot(polar(48, 39, 26.5, angle)),
+              readout: { text: (rate * 100).toFixed(1) },
+            };
+          }
+        ),
+      ];
+
+      function element(name, attributes = {}) {
+        const node = document.createElementNS(svgNamespace, name);
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+        return node;
+      }
+
+      function buildGeometry(model) {
+        const svg = element("svg", { class: "geometry", viewBox: "0 0 96 72", "aria-hidden": "true", focusable: "false" });
+        svg.innerHTML = model.markup;
+        const parts = Object.fromEntries(Array.from(svg.querySelectorAll("[data-part]"), (part) => [part.dataset.part, part]));
+        return { svg, parts };
+      }
+
+      function paint(parts, values) {
+        for (const [part, attributes] of Object.entries(values)) {
+          const node = parts[part];
+          for (const [name, value] of Object.entries(attributes)) {
+            if (name === "text") {
+              if (node.textContent !== value) node.textContent = value;
+            } else {
+              node.setAttribute(name, value);
+            }
+          }
+        }
+      }
+
+      const root = document.documentElement;
+      const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+      const catalog = document.querySelector(".catalog");
+      const filters = document.querySelector(".filters");
+      const filterButtons = Array.from(filters.querySelectorAll("button"));
+      const speedControl = document.querySelector(".speeds");
+      const speedButtons = Array.from(speedControl.querySelectorAll("button"));
+      const themeButton = document.querySelector("[data-eu-id='eu_L2_kl_theme_btn']");
+      const inspector = document.querySelector(".inspector");
+      const closeButton = inspector.querySelector(".inspector-close");
+      const copyButton = inspector.querySelector(".copy-button");
+      const copyStatus = inspector.querySelector(".copy-status");
+      const snippet = inspector.querySelector(".snippet");
+      const preview = inspector.querySelector(".preview");
+      const parameters = Object.fromEntries(Array.from(
+        inspector.querySelectorAll("[data-parameter]"), (node) => [node.dataset.parameter, node]
+      ));
+      const chapters = Array.from(catalog.querySelectorAll(".chapter"), (section) => ({
+        section, meter: section.querySelector(".chapter-meter i"),
+      }));
+      const tiles = Array.from(catalog.querySelectorAll(".tile"), (button) => {
+        const index = button.dataset.loader;
+        const model = models[Number(index) - 1];
+        const geometry = buildGeometry(model);
+        button.dataset.state = "closed";
+        button.prepend(geometry.svg);
+        return {
+          index, button, model, ...geometry, section: button.closest(".chapter"),
+          name: button.querySelector(".tile-name").textContent,
+        };
+      });
+
+      let multiplier = 1;
+      let time = 0;
+      let lastStamp = null;
+      let frameId = null;
+      let reducedMotion = undefined;
+      let active = null;
+
+      function frameFor(model) {
+        return model.frame(reducedMotion ? model.still : wrap(model.still + time / model.period));
+      }
+
+      function render() {
+        for (const tile of tiles) {
+          if (tile.section.hidden) continue;
+          const values = frameFor(tile.model);
+          paint(tile.parts, values);
+          if (active?.tile === tile) paint(active.parts, values);
+        }
+      }
+
+      function requestFrame() {
+        if (frameId === null && !reducedMotion && !document.hidden) frameId = requestAnimationFrame(tick);
+      }
+
+      function tick(stamp) {
+        frameId = null;
+        if (lastStamp !== null) time += (stamp - lastStamp) * multiplier / 1000;
+        lastStamp = stamp;
+        render();
+        requestFrame();
+      }
+
+      function syncClock() {
+        const next = motionPreference.matches || root.dataset.reducedMotion === "true";
+        if (reducedMotion !== next) {
+          reducedMotion = next;
+          render();
+        }
+        if (reducedMotion || document.hidden) {
+          if (frameId !== null) cancelAnimationFrame(frameId);
+          frameId = null;
+          lastStamp = null;
+        } else {
+          requestFrame();
+        }
+      }
+
+      function updateScrollProgress() {
+        const scroller = document.scrollingElement;
+        const extent = scroller.scrollHeight - scroller.clientHeight;
+        const y = clamp(window.scrollY, 0, extent);
+        const atEnd = extent - y < 1;
+        for (const { section, meter } of chapters) {
+          let progress = 1;
+          if (!atEnd) {
+            if (section.hidden) {
+              progress = y / extent;
+            } else {
+              const bounds = section.getBoundingClientRect();
+              const start = clamp(bounds.top + y - innerHeight * .62, 0, extent);
+              const end = clamp(bounds.bottom + y - innerHeight * .34, 0, extent);
+              progress = clamp((y - start) / Math.max(1, end - start));
+            }
+          }
+          const value = progress.toFixed(4);
+          if (section.dataset.scrollProgress === value) continue;
+          section.dataset.scrollProgress = value;
+          meter.style.transform = `scaleX(${value})`;
+        }
+      }
+
+      function chooseCategory(category) {
+        catalog.dataset.category = category;
+        filters.dataset.state = category;
+        for (const button of filterButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.category === category));
+        }
+        for (const { section } of chapters) {
+          section.hidden = category !== "all" && section.dataset.group !== category;
+        }
+        render();
+        updateScrollProgress();
+      }
+
+      function chooseSpeed(speed) {
+        multiplier = Number(speed);
+        root.style.setProperty("--kl-speed-scale", speed);
+        speedControl.dataset.state = catalog.dataset.state = `speed-${speed}`;
+        for (const button of speedButtons) button.setAttribute("aria-pressed", String(button.dataset.speed === speed));
+      }
+
+      // The exported SVG replays samples of the same equations without a script.
+      const exportSteps = 64;
+      const exportCssValue = (key, value) => {
+        if (key === "d") return `path("${value}")`;
+        if (["cx", "cy", "r"].includes(key)) return `${value}px`;
+        return value;
+      };
+
+      function exportReadout(svg, node, samples, name, duration) {
+        const y = Number(node.getAttribute("y"));
+        const pitch = 10;
+        const clipId = `${name}-clip`;
+        const clip = element("clipPath", { id: clipId });
+        clip.append(element("rect", { x: 24, y: y - 8, width: 48, height: pitch }));
+        svg.prepend(clip);
+
+        const group = element("g", { "clip-path": `url(#${clipId})` });
+        node.replaceWith(group);
+        group.append(node);
+        node.replaceChildren(...samples.map(({ text }, index) => {
+          const line = element("tspan", { x: 48, y: y + pitch * index });
+          line.textContent = text;
+          return line;
+        }));
+        return [
+          `@keyframes ${name} { to { transform: translateY(-${pitch * exportSteps}px); } }`,
+          `[data-part="readout"] { animation: ${name} ${duration} steps(${exportSteps}, end) infinite; }`,
+        ];
+      }
+
+      function buildSnippet(tile) {
+        const { model, index, name } = tile;
+        const { svg, parts } = buildGeometry(model);
+        paint(parts, model.frame(model.still));
+        svg.removeAttribute("aria-hidden");
+        const scope = `kinetic-loader-${index}`;
+        svg.setAttribute("class", scope);
+        svg.setAttribute("xmlns", svgNamespace);
+        svg.setAttribute("role", "img");
+        const label = element("title");
+        label.textContent = `${index} ${name}`;
+
+        const computed = getComputedStyle(root);
+        const token = (name) => computed.getPropertyValue(name).trim();
+        const prefix = `.${scope}`;
+        const ink = token("--kl-ink");
+        const track = token("--kl-track");
+        const mono = token("--kl-font-mono");
+        const css = [
+          `${prefix} .trace, ${prefix} .track { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }`,
+          `${prefix} .trace { stroke: ${ink}; }`,
+          `${prefix} .track { stroke: ${track}; }`,
+          `${prefix} .ticks { stroke-width: 1.12; }`,
+          `${prefix} .dot { fill: ${token("--kl-dot")}; }`,
+          `${prefix} .grid-point { fill: ${track}; }`,
+          `${prefix} .reading, ${prefix} .reading-unit { text-anchor: middle; font-family: ${mono}; }`,
+          `${prefix} .reading { fill: ${ink}; font-size: 7.1px; font-weight: 650; }`,
+          `${prefix} .reading-unit { fill: ${token("--kl-muted")}; font-size: 3.65px; letter-spacing: .17em; }`,
+        ];
+        const duration = `${(model.period / multiplier).toFixed(3)}s`;
+        const frames = Array.from({ length: exportSteps + 1 }, (_, step) =>
+          model.frame(wrap(model.still + step / exportSteps))
+        );
+        for (const [part, node] of Object.entries(parts)) {
+          const animationName = `${scope}-${part}`;
+          const samples = frames.map((frame) => frame[part]);
+          if (Object.hasOwn(samples[0], "text")) {
+            const [keyframes, rule] = exportReadout(svg, node, samples, animationName, duration);
+            css.push(keyframes, `${prefix} ${rule}`);
+            continue;
+          }
+          const properties = Object.keys(samples[0]).filter((property) =>
+            samples.some((sample) => sample[property] !== samples[0][property])
+          );
+          if (properties.length === 0) continue;
+          const keyframes = samples.map((sample, index) => {
+            const declarations = properties.map((key) => `${key}: ${exportCssValue(key, sample[key])};`).join(" ");
+            return `  ${(index * 100 / exportSteps).toFixed(4)}% { ${declarations} }`;
+          });
+          css.push(`@keyframes ${animationName} {\n${keyframes.join("\n")}\n}`);
+          css.push(`${prefix} [data-part="${part}"] { animation: ${animationName} ${duration} linear infinite; }`);
+        }
+        css.push(`@media (prefers-reduced-motion: reduce) { ${prefix} [data-part] { animation: none; } }`);
+        const style = element("style");
+        style.textContent = `\n${css.join("\n")}\n`;
+        svg.prepend(label, style);
+        return svg.outerHTML.replace(/>(?=<)/g, ">\n");
+      }
+
+      function sizePreview() {
+        if (active) active.svg.style.width = `${active.tile.svg.getBoundingClientRect().width * 2.2}px`;
+      }
+
+      function openInspector(tile) {
+        if (inspector.open) return;
+        active = { tile, ...buildGeometry(tile.model) };
+        paint(active.parts, frameFor(tile.model));
+        preview.replaceChildren(active.svg);
+        sizePreview();
+        inspector.querySelector(".inspector-index").textContent = tile.index;
+        inspector.querySelector(".inspector-name").textContent = tile.name;
+        parameters.cycle.textContent = `${(tile.model.period / multiplier).toFixed(2)} s`;
+        parameters.curve.textContent = tile.model.curve;
+        parameters.degrees.textContent = tile.model.degrees;
+        snippet.value = buildSnippet(tile);
+        snippet.setSelectionRange(0, 0);
+        copyStatus.textContent = "";
+        tile.button.setAttribute("aria-expanded", "true");
+        tile.button.dataset.state = "open";
+        inspector.dataset.state = "open";
+        inspector.showModal();
+        closeButton.focus({ preventScroll: true });
+      }
+
+      function closeInspector() {
+        if (!active) return;
+        const trigger = active.tile.button;
+        active = null;
+        inspector.close();
+        preview.replaceChildren();
+        inspector.dataset.state = "closed";
+        trigger.dataset.state = "closed";
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus({ preventScroll: true });
+      }
+
+      async function copySnippet() {
+        const current = active;
+        const text = snippet.value;
+        snippet.focus({ preventScroll: true });
+        snippet.select();
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          // The asynchronous clipboard is also available in top-level secure contexts.
+        }
+        if (!copied && navigator.clipboard) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            // Keep the snippet selected for the native copy shortcut.
+          }
+        }
+        if (active !== current) return;
+        if (copied) {
+          copyStatus.textContent = "Copied";
+          snippet.setSelectionRange(0, 0);
+          copyButton.focus({ preventScroll: true });
+        } else {
+          copyStatus.textContent = "Press Ctrl+C or ⌘C to copy";
+        }
+      }
+
+      for (const button of filterButtons) button.addEventListener("click", () => chooseCategory(button.dataset.category));
+      for (const button of speedButtons) button.addEventListener("click", () => chooseSpeed(button.dataset.speed));
+      for (const tile of tiles) tile.button.addEventListener("click", () => openInspector(tile));
+      themeButton.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      });
+      closeButton.addEventListener("click", closeInspector);
+      copyButton.addEventListener("click", copySnippet);
+      inspector.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeInspector();
+      });
+      inspector.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab") return;
+        const first = closeButton;
+        const last = snippet;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      });
+
+      motionPreference.addEventListener("change", syncClock);
+      document.addEventListener("visibilitychange", syncClock);
+      new MutationObserver(() => {
+        themeButton.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+        syncClock();
+      }).observe(root, { attributeFilter: ["data-theme", "data-reduced-motion"] });
+
+      new MutationObserver((changes) => {
+        for (const { target } of changes) {
+          if (target.dataset.kwHighlighted !== "true" || inspector.open) continue;
+          const group = target.closest(".chapter[hidden]");
+          if (!group) continue;
+          chooseCategory(group.dataset.group);
+          target.scrollIntoView({ block: "center" });
+        }
+      }).observe(catalog, { subtree: true, attributeFilter: ["data-kw-highlighted"] });
+
+      window.addEventListener("scroll", updateScrollProgress, { passive: true });
+      window.addEventListener("resize", () => {
+        sizePreview();
+        updateScrollProgress();
+      });
+      updateScrollProgress();
+      syncClock();
+    })();
+  </script>
+  <!-- KAIWU_V35_BRIDGE_SCRIPT -->
+</body>
+</html>

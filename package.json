@@ -1,0 +1,41 @@
+{
+  "name": "kaiwu-v36-monorepo",
+  "version": "3.6.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r --if-present build",
+    "build:rust": "node scripts/build-rust-bin.mjs",
+    "test:rust": "cargo test --manifest-path rust/Cargo.toml --workspace",
+    "workbench": "node scripts/run-rust-workbench.mjs",
+    "workbench:ts": "pnpm --filter @kaiwu/workbench start",
+    "export:rust-assets": "tsx scripts/export-rust-catalog.ts && tsx scripts/export-rust-probe.ts",
+    "verify:gate:w12": "tsx tests/verify_v36_wave12_gate.ts",
+    "verify:gate:w34": "tsx tests/verify_v36_wave34_gate.ts",
+    "verify:gate:p2": "tsx tests/verify_v36_phase2_gate.ts",
+    "verify:gate:mcp": "tsx tests/verify_v36_mcp_gate.ts",
+    "verify:gate": "tsx tests/verify_v36_rebirth_gate.ts",
+    "audit:semantics": "tsx scripts/audit-flagship-semantics.ts",
+    "bump:version": "tsx scripts/bump-version.ts",
+    "sync:integrations": "tsx scripts/sync-host-integrations.ts",
+    "bench:dual": "tsx scripts/benchmark-dual-export.ts",
+    "sign:manifest": "tsx scripts/sign-manifest-witnesses.ts",
+    "verify:template": "tsx scripts/verify-flagship-template.ts",
+    "verify:witness": "tsx scripts/verify-witness.ts",
+    "check:arch": "tsx scripts/check-architecture.ts"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.8.0",
+    "@types/node": "^22.13.0",
+    "playwright-core": "^1.51.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

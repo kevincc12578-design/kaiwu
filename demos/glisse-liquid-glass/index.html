@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-material="regular">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>Glisse · Liquid Glass for React</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --unit: min(.925926vw, .635svh, 5.1px);
+      --darkness: 0%;
+      --ink: color-mix(in srgb, #16152f, #fff var(--darkness));
+      --active: color-mix(in srgb, #006dce, #49bbff var(--darkness));
+      --dock-ink: color-mix(in srgb, #17142e, #fff var(--darkness));
+      --dock-fill: color-mix(in srgb, #fff9, #0c1026b8 var(--darkness));
+      --glass-edge: color-mix(in srgb, #ffffffe6, #bacdff69 var(--darkness));
+      --fallback-pane: #fffb;
+      --fallback-chip: #fffa;
+      --fallback-blur: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      color: var(--ink);
+      background: linear-gradient(150deg, #ff705f, #ffbc53 25%, #26d4c6 45%, #a259ff 76%, #5c7cfa);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { border: 0; padding: 0; background: none; cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid #0084ff;
+      outline-offset: 3px;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #optics { opacity: 0; transition: opacity 160ms ease; }
+    [data-renderer="webgl2"] #optics { opacity: 1; }
+    .lens {
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      border-radius: 50%;
+      cursor: grab;
+      touch-action: none;
+      background: radial-gradient(ellipse at 35% 15%, #fff5, transparent 44%),
+        radial-gradient(ellipse at 78% 87%, #47e4ff4a, transparent 47%);
+      backdrop-filter: saturate(1.22) blur(.65px);
+      box-shadow: inset 1px 1px 3px #fffe, inset -1px -3px 12px #bfe7ff9c,
+        0 9px 22px #160c4929;
+    }
+    [data-renderer="webgl2"] .lens { background: none; backdrop-filter: none; box-shadow: none; }
+    .lens:active { cursor: grabbing; }
+    .stage {
+      position: fixed;
+      z-index: 2;
+      left: 50%;
+      top: 46.5%;
+      width: calc(108 * var(--unit));
+      height: calc(192 * var(--unit));
+      transform: translate(-50%, -44.7%);
+      pointer-events: none;
+    }
+    @media (max-aspect-ratio: 4/5) {
+      .stage { top: 45.8%; }
+    }
+    .stage button, .stage input { pointer-events: auto; }
+    .badge {
+      position: absolute;
+      top: calc(24.6 * var(--unit));
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: calc(45.1 * var(--unit));
+      padding: calc(2.25 * var(--unit)) calc(3.6 * var(--unit));
+      background: #0b0e1e;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+      border-radius: 22px;
+      box-shadow: 0 9px 25px #150e3822;
+    }
+    .badge h1 {
+      margin: 0;
+      font-size: calc(5.65 * var(--unit));
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -.045em;
+    }
+    .badge p {
+      margin: calc(.65 * var(--unit)) 0 0;
+      color: #e0e1ec;
+      font-size: calc(3.5 * var(--unit));
+      line-height: 1.18;
+      font-weight: 650;
+    }
+    .badge #status { color: #68c5ff; font-weight: 750; }
+    .glass {
+      background: var(--fallback-chip);
+      backdrop-filter: blur(var(--fallback-blur)) saturate(1.12);
+      box-shadow: inset 0 0 0 1px var(--glass-edge), 0 4px 11px #17103b29;
+    }
+    .settings {
+      position: absolute;
+      top: calc(82.65 * var(--unit));
+      left: calc(7.4 * var(--unit));
+      width: calc(93.2 * var(--unit));
+      height: calc(28.8 * var(--unit));
+      padding: calc(.8 * var(--unit)) calc(4.9 * var(--unit));
+      border-radius: 28px;
+      display: grid;
+      grid-template-rows: repeat(2, 1fr);
+      background: var(--fallback-pane);
+    }
+    [data-renderer="webgl2"] .glass { background: none; backdrop-filter: none; box-shadow: none; }
+    .setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(3.65 * var(--unit));
+      min-width: 0;
+    }
+    .setting-name {
+      font-size: calc(4.6 * var(--unit));
+      line-height: 1.1;
+      letter-spacing: -.028em;
+      font-weight: 700;
+    }
+    .switch {
+      display: grid;
+      align-content: center;
+      width: calc(16.6 * var(--unit));
+      height: 100%;
+      border-radius: 999px;
+      touch-action: manipulation;
+    }
+    .switch-track {
+      --knob-width: calc(9.9 * var(--unit));
+      --rim: max(1px, calc(.35 * var(--unit)));
+      position: relative;
+      height: calc(7 * var(--unit));
+      display: block;
+      border-radius: inherit;
+      background: color-mix(in srgb, #25213e35, #c0ceff48 var(--darkness));
+      box-shadow: inset 0 1px 2px #12132911;
+      transition: background-color 220ms ease;
+    }
+    .switch[aria-checked="true"] .switch-track { background: #2cc86b; }
+    .switch-thumb {
+      position: absolute;
+      top: var(--rim);
+      left: var(--rim);
+      bottom: var(--rim);
+      width: var(--knob-width);
+      border-radius: inherit;
+      background: #fff;
+      box-shadow: 0 1px 4px #1a223e33, inset 0 1px #fff;
+      transition: left 300ms cubic-bezier(.22, 1.42, .44, 1), scale 220ms ease, opacity 220ms ease;
+    }
+    .switch[aria-checked="true"] .switch-thumb { left: calc(100% - var(--rim) - var(--knob-width)); }
+    .switch:active .switch-thumb { scale: 1.13 .91; opacity: .84; }
+    .volume {
+      --thumb-width: calc(9.65 * var(--unit));
+      --thumb-height: calc(6.45 * var(--unit));
+      --thumb-x: calc(var(--thumb-width) / 2 + (100% - var(--thumb-width)) * .41);
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: grid;
+      align-content: center;
+    }
+    .volume-track, .volume-fill {
+      display: block;
+      height: max(4px, calc(1.62 * var(--unit)));
+      border-radius: 999px;
+      background: color-mix(in srgb, #22244529, #bfebff31 var(--darkness));
+    }
+    .volume-fill { width: var(--thumb-x); background: #0088ff; }
+    .volume-thumb {
+      position: absolute;
+      top: 50%;
+      left: var(--thumb-x);
+      width: var(--thumb-width);
+      height: var(--thumb-height);
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 5px 15px #33184624, inset 0 1px #fff;
+      transition: scale 220ms cubic-bezier(.23, 1.5, .5, 1), background-color 200ms ease;
+    }
+    .volume[data-dragging="true"] .volume-thumb { scale: 1.16 1.08; background-color: #fffd; }
+    .volume input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      appearance: none;
+      background: transparent;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .volume input::-webkit-slider-runnable-track { background: transparent; border: 0; }
+    .volume input::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--thumb-width);
+      height: var(--thumb-height);
+      background: transparent;
+      border: 0;
+    }
+    .volume input::-moz-range-track { background: transparent; border: 0; }
+    .volume input::-moz-range-thumb {
+      width: var(--thumb-width);
+      height: var(--thumb-height);
+      background: transparent;
+      border: 0;
+    }
+    .actions {
+      position: absolute;
+      left: calc(6.55 * var(--unit));
+      top: calc(115.2 * var(--unit));
+      display: grid;
+      grid-template-columns: calc(67.4 * var(--unit)) calc(24.3 * var(--unit));
+      align-items: center;
+      gap: calc(3.05 * var(--unit));
+    }
+    .picker {
+      --pad: calc(.65 * var(--unit));
+      position: relative;
+      display: grid;
+      padding: var(--pad);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-radius: 999px;
+      isolation: isolate;
+    }
+    .picker button {
+      z-index: 1;
+      min-width: 0;
+      border-radius: 999px;
+      touch-action: manipulation;
+    }
+    .marker {
+      position: absolute;
+      left: var(--pad);
+      inset-block: var(--pad);
+      width: calc((100% - 2 * var(--pad)) / 3);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .period { height: calc(8.65 * var(--unit)); }
+    .period .marker {
+      transform: translateX(100%);
+      background: color-mix(in srgb, #fff, #fff5 var(--darkness));
+      box-shadow: inset 0 1px #fff9, 0 2px 7px #2d285d13;
+    }
+    .period button {
+      display: grid;
+      place-items: center;
+      font-size: max(10px, calc(3.6 * var(--unit)));
+      font-weight: 500;
+    }
+    .period button[aria-checked="true"] { font-weight: 700; }
+    .continue {
+      height: calc(10.6 * var(--unit));
+      border-radius: 999px;
+      font-size: max(10px, calc(3.75 * var(--unit)));
+      font-weight: 600;
+      color: white;
+      background: #0084ff;
+      box-shadow: inset 0 1px 2px #ffffffb3, inset 0 -1px 3px #0055ad55, 0 2px 7px #133c8940;
+      touch-action: manipulation;
+      transition: scale 280ms cubic-bezier(.24, 1.52, .48, 1), background-color 140ms ease;
+    }
+    .continue:hover { background: #0079ed; }
+    .continue:active { scale: .95; }
+    .tabs {
+      --pad: calc(1.1 * var(--unit));
+      position: absolute;
+      left: calc(24 * var(--unit));
+      top: calc(131.2 * var(--unit));
+      width: calc(60 * var(--unit));
+      height: calc(16 * var(--unit));
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .tabs .marker {
+      background: color-mix(in srgb, #30275120, #10152e77 var(--darkness));
+      box-shadow: inset 0 1px #fff4, inset 0 -1px #fff4;
+    }
+    .tabs[data-dragging="true"] .marker {
+      background: color-mix(in srgb, #fff9, #c0dcff66 var(--darkness));
+      box-shadow: inset 0 1px #fffd, 0 3px 12px #170f3a2a;
+    }
+    .tabs button {
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: calc(.95 * var(--unit));
+      font-size: max(10px, calc(2.85 * var(--unit)));
+      line-height: 1.08;
+      font-weight: 600;
+      touch-action: none;
+    }
+    .tabs button[aria-pressed="true"] { color: var(--active); }
+    .tabs svg {
+      display: block;
+      width: calc(6 * var(--unit));
+      height: calc(6 * var(--unit));
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.05;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .controls {
+      position: fixed;
+      z-index: 3;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(15px, env(safe-area-inset-bottom));
+      width: max-content;
+      max-width: calc(100% - 22px);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--dock-fill);
+      color: var(--dock-ink);
+      border: 1px solid color-mix(in srgb, #fff8, #a6beff48 var(--darkness));
+      border-radius: 24px;
+      backdrop-filter: blur(12px) saturate(1.2);
+      box-shadow: 0 4px 17px #16112b27;
+      font-size: 11px;
+      font-weight: 620;
+    }
+    .materials { display: flex; padding-inline: 3px; gap: 1px; }
+    .controls button {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      justify-content: center;
+      gap: 5px;
+      line-height: 1;
+      padding: 0 8px;
+      height: 28px;
+      border-radius: 999px;
+      touch-action: manipulation;
+    }
+    .controls button:hover:not(:disabled) { background: #fff4; }
+    .controls button[aria-checked="true"]:not(#auto) {
+      background: color-mix(in srgb, #ffffffe6, #a4bdff53 var(--darkness));
+      box-shadow: 0 1px 3px #150e3829;
+    }
+    .controls button:disabled { opacity: .48; cursor: default; }
+    #theme, #auto { background: color-mix(in srgb, #2d245811, #c5d8ff24 var(--darkness)); }
+    .theme-icon {
+      width: 8px;
+      height: 8px;
+      border: 1.2px solid currentColor;
+      border-radius: 100%;
+    }
+    [data-theme="dark"] .theme-icon {
+      border: 0;
+      box-shadow: inset -2.6px -1px currentColor;
+    }
+    .auto-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 100%;
+      background: currentColor;
+      opacity: .35;
+    }
+    #auto[aria-checked="true"] .auto-indicator { background: #2cc86b; opacity: 1; }
+    .toast {
+      position: fixed;
+      z-index: 3;
+      left: 50%;
+      bottom: max(66px, calc(env(safe-area-inset-bottom) + 50px));
+      transform: translate(-50%, 7px) scale(.96);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 18px;
+      background: var(--dock-fill);
+      color: var(--dock-ink);
+      box-shadow: inset 0 0 0 1px var(--glass-edge), 0 5px 16px #22204b2e;
+      backdrop-filter: blur(15px);
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 650;
+      transition: opacity 210ms ease, transform 350ms cubic-bezier(.19, 1.38, .49, 1);
+    }
+    .toast[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 610px) {
+      .controls { right: 50%; transform: translateX(50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="paint" aria-hidden="true"></canvas>
+  <canvas id="optics" aria-hidden="true"></canvas>
+  <button class="lens" id="lens" type="button" aria-label="Lens orb. Drag or use the arrow keys to move it."></button>
+
+  <main class="stage" aria-label="Glisse interaction playground">
+    <header class="badge">
+      <h1>Glisse</h1>
+      <p>Liquid Glass for React</p>
+      <p id="status" role="status" aria-live="off">Tab bar · light</p>
+    </header>
+
+    <section class="settings glass" aria-label="Settings">
+      <div class="setting">
+        <span class="setting-name" id="wifi-label">Wi-Fi</span>
+        <button class="switch" id="wifi" type="button" role="switch" aria-checked="true" aria-labelledby="wifi-label">
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+      <div class="setting">
+        <label class="setting-name" for="volume">Volume</label>
+        <div class="volume">
+          <span class="volume-track" aria-hidden="true"><span class="volume-fill"></span></span>
+          <span class="volume-thumb" id="volume-thumb" aria-hidden="true"></span>
+          <input id="volume" type="range" min="0" max="100" value="41">
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <div class="period picker glass" role="radiogroup" aria-label="Time range">
+        <span class="marker" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1">Day</button>
+        <button type="button" role="radio" aria-checked="true">Week</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1">Month</button>
+      </div>
+      <button type="button" class="continue">Continue</button>
+    </div>
+
+    <nav class="tabs picker glass" aria-label="Tab bar">
+      <span class="marker" aria-hidden="true"></span>
+      <button type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 10.5 12 3l8.8 7.5v10.2a.9.9 0 0 1-.9.9h-4.7v-7.2H8.8v7.2H4.1a.9.9 0 0 1-.9-.9z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" aria-pressed="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.3a7.8 7.8 0 1 1-15.6 0 7.8 7.8 0 0 1 15.6 0zM16 16l5.5 5.5"/></svg>
+        <span>Search</span>
+      </button>
+      <button type="button" aria-pressed="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.3 7.4 9.7-5.2 9.7 5.2-9.7 5.2zM2.3 12.5l9.7 5.2 9.7-5.2M2.3 17.5l9.7 5.2 9.7-5.2"/></svg>
+        <span>Library</span>
+      </button>
+    </nav>
+  </main>
+
+  <div class="controls" role="group" aria-label="Scene controls">
+    <button id="theme" type="button" aria-label="Dark theme" aria-pressed="false">
+      <span class="theme-icon" aria-hidden="true"></span><span id="theme-name">Light</span>
+    </button>
+    <div class="materials" role="radiogroup" aria-label="Glass style">
+      <button type="button" role="radio" aria-checked="true">Regular</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">Clear</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">Tinted</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">Frosted</button>
+    </div>
+    <button id="auto" type="button" role="switch" aria-checked="true">
+      <span class="auto-indicator" aria-hidden="true"></span>Auto
+    </button>
+  </div>
+  <div class="toast" id="toast" role="status" data-visible="false"></div>
+
+  <script id="fullscreen-vertex" type="x-shader/x-vertex">#version 300 es
+    out vec2 vUv;
+    void main() {
+      vec2 corner = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+      vUv = vec2(corner.x, 1.0 - corner.y);
+      gl_Position = vec4(corner * 2.0 - 1.0, 0.0, 1.0);
+    }
+  </script>
+  <script id="world-fragment" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    out vec4 fragColor;
+    uniform vec2 uViewport;
+    uniform float uRasterPixel;
+    uniform float uThemeMix;
+    uniform vec3 uBase[4];
+    uniform vec4 uBlooms[6];
+    uniform vec4 uLightBlooms[6];
+    uniform vec4 uDarkBlooms[6];
+    uniform vec4 uLines[4];
+    uniform vec4 uWave; // amplitude, frequency, phase, stroke radius in CSS pixels
+    uniform float uWaveY[12];
+    uniform vec3 uDots[3];
+    uniform vec3 uDotColors[3];
+
+    void main() {
+      vec2 p = vUv * uViewport;
+      float fade = smoothstep(.11, .99, vUv.y);
+      vec3 color = mix(mix(uBase[0], uBase[1], fade), mix(uBase[2], uBase[3], fade), uThemeMix);
+      for (int i = 0; i < 6; i++) {
+        vec4 bloom = uBlooms[i];
+        float falloff = 1.0 - smoothstep(.27, 1.0, length((vUv - bloom.xy) / bloom.zw));
+        vec4 glow = mix(uLightBlooms[i], uDarkBlooms[i], uThemeMix);
+        color = mix(color, glow.rgb, falloff * glow.a);
+      }
+
+      float aa = .62 * uRasterPixel;
+      for (int i = 0; i < 12; i++) {
+        float delta = p.y - uWaveY[i];
+        if (abs(delta) <= uWave.x + uWave.w + 2.0) {
+          float angle = p.x * uWave.y + uWave.z + float(i) * .76;
+          float slope = uWave.x * uWave.y * cos(angle);
+          float distanceToLine = abs(delta - uWave.x * sin(angle)) * inversesqrt(1.0 + slope * slope);
+          float coverage = 1.0 - smoothstep(uWave.w - aa, uWave.w + aa, distanceToLine);
+          int stripe = i % 2;
+          vec4 ink = mix(uLines[stripe], uLines[stripe + 2], uThemeMix);
+          color = mix(color, ink.rgb, coverage * ink.a);
+        }
+      }
+      // Dither the gradient, leaving the three optical targets at their solid colors.
+      color += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;
+      for (int i = 0; i < 3; i++) {
+        vec3 dotShape = uDots[i];
+        float edge = length(p - dotShape.xy) - dotShape.z;
+        color = mix(color, uDotColors[i], 1.0 - smoothstep(-aa, aa, edge));
+      }
+      fragColor = vec4(color, 1.0);
+    }
+  </script>
+  <script id="glass-fragment" type="x-shader/x-fragment">#version 300 es
+    precision highp float;
+    in vec2 vUv;
+    out vec4 fragColor;
+    uniform sampler2D uBgTex;
+    uniform sampler2D uInkTex;
+    uniform vec2 uViewport;
+    uniform float uRasterPixel;
+    uniform float uThemeMix;
+    uniform vec4 uGlass[3]; // center.xy and half extents.zw
+    uniform vec3 uRadii;
+    uniform vec4 uMaterial; // bend distance, blur radius, tint amount, dispersion
+    uniform vec3 uTint;
+    uniform vec2 uOrbPos;
+    uniform float uOrbRadius;
+    uniform vec4 uInkRect;
+    uniform bool uHasInk;
+
+    vec3 background(vec2 p) {
+      return texture(uBgTex, vec2(p.x, uViewport.y - p.y) / uViewport).rgb;
+    }
+
+    float roundedBox(vec2 p, vec4 box, float radius) {
+      vec2 q = abs(p - box.xy) - box.zw + radius;
+      return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+    }
+
+    vec2 edgeNormal(vec2 local, vec2 halfSize, float radius) {
+      vec2 q = abs(local) - halfSize + radius;
+      vec2 corner = max(q, 0.0);
+      float extent = length(corner);
+      vec2 normal = extent > .001 ? corner / extent : vec2(q.x > q.y ? 1.0 : 0.0, q.x > q.y ? 0.0 : 1.0);
+      return normal * sign(local + .0001);
+    }
+
+    vec3 samplePair(vec2 p, vec2 offset) {
+      return background(p + offset) + background(p - offset);
+    }
+
+    vec3 gaussian13(vec2 p, float radius) {
+      // Stagger the two rings so horizontal crests do not resolve into copies.
+      vec3 inner = samplePair(p, radius * vec2(.666, .179))
+                 + samplePair(p, radius * vec2(.179, .666))
+                 + samplePair(p, radius * vec2(-.487, .487));
+      vec3 outer = samplePair(p, radius * vec2(1.36, 0.0))
+                 + samplePair(p, radius * vec2(.68, 1.18))
+                 + samplePair(p, radius * vec2(-.68, 1.18));
+      return background(p) * .22 + inner * (.62 / 6.0) + outer * (.16 / 6.0);
+    }
+
+    float tintAmount(int pane) {
+      return min(.79, uMaterial.z * (pane == 0 ? mix(1.20, 1.33, uThemeMix) : .62));
+    }
+
+    vec3 refractPane(vec2 p, vec4 box, float radius, float depth, int pane) {
+      vec2 local = p - box.xy;
+      vec2 outward = edgeNormal(local, box.zw, radius);
+      float wall = min(28.0, box.w * .82);
+      float slope = .96 * pow(1.0 - clamp(depth / wall, 0.0, 1.0), 1.55);
+      vec3 normal = vec3(outward * slope, sqrt(1.0 - slope * slope));
+      vec3 ray = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / 1.48);
+      vec2 target = box.xy + local * .979 + uMaterial.x * ray.xy / -ray.z;
+      float blur = uMaterial.y * (pane == 0 ? 1.10 : .56);
+      vec3 glass = gaussian13(target, blur);
+      vec2 fringe = outward * uMaterial.w * slope;
+      glass.r = mix(glass.r, background(target + fringe).r, .26 * slope);
+      glass.b = mix(glass.b, background(target - fringe).b, .26 * slope);
+      glass = mix(glass, uTint, tintAmount(pane));
+
+      float towardsLight = dot(outward, vec2(-.50, -.86)) * .5 + .5;
+      float seam = exp(-pow((depth - .88) / max(.86, uRasterPixel), 2.0));
+      float fresnel = slope * slope * slope;
+      glass *= 1.0 - seam * (1.0 - towardsLight) * mix(.23, .37, uThemeMix);
+      glass = mix(glass, vec3(.90, .96, 1.0), seam * (.08 + .25 * towardsLight) + fresnel * .048);
+      return glass;
+    }
+
+    vec3 orbBackdrop(vec2 p) {
+      vec3 color = background(p);
+      if (uHasInk) {
+        // The foreground atlas is sampled only by rays inside the orb. The live
+        // controls still own input and draw the sharp text everywhere else.
+        for (int i = 0; i < 3; i++) {
+          float depth = -roundedBox(p, uGlass[i], uRadii[i]);
+          color = mix(color, uTint, smoothstep(-.5, .5, depth) * tintAmount(i));
+        }
+        vec2 inkUv = (p - uInkRect.xy) / uInkRect.zw;
+        if (all(greaterThanEqual(inkUv, vec2(0.0))) && all(lessThanEqual(inkUv, vec2(1.0)))) {
+          vec4 ink = texture(uInkTex, inkUv);
+          color = color * (1.0 - ink.a) + ink.rgb;
+        }
+      }
+      return color;
+    }
+
+    vec2 lensRay(vec2 surface, float z, float indexOfRefraction) {
+      vec3 normal = vec3(surface, z);
+      vec3 ray = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / indexOfRefraction);
+      // Project the transmitted ray onto the scene plane behind the front hemisphere.
+      float travel = .92 + .28 * z;
+      return uOrbPos + uOrbRadius * (surface + travel * ray.xy / -ray.z);
+    }
+
+    vec3 refractOrb(vec2 offset, float radial) {
+      vec2 surface = offset / uOrbRadius;
+      float z = sqrt(max(.0002, 1.0 - dot(surface, surface)));
+      float dispersion = .022 + .004 * uMaterial.w;
+      vec3 red = orbBackdrop(lensRay(surface, z, 1.49 - dispersion));
+      vec3 green = orbBackdrop(lensRay(surface, z, 1.49));
+      vec3 blue = orbBackdrop(lensRay(surface, z, 1.49 + dispersion));
+      vec3 color = vec3(red.r, green.g, blue.b);
+      float luminance = dot(color, vec3(.21, .72, .07));
+      color = clamp(mix(vec3(luminance), color, 1.085), 0.0, 1.0);
+      float diagonal = dot(surface, vec2(-.6, -.8)) * .5 + .5;
+      float fresnel = pow(1.0 - z, 3.2);
+      color = mix(color, vec3(.73, .92, 1.0), fresnel * (.06 + .15 * diagonal));
+      float rim = exp(-pow((1.0 - radial) * uOrbRadius / 1.20, 2.0));
+      return mix(color, vec3(.88, .97, 1.0), rim * (.075 + .24 * diagonal * diagonal));
+    }
+
+    void main() {
+      vec2 p = vUv * uViewport;
+      float aa = .62 * uRasterPixel;
+      vec3 color = background(p);
+      for (int i = 0; i < 3; i++) {
+        vec4 box = uGlass[i];
+        if (all(lessThan(abs(p - box.xy), box.zw + 22.0))) {
+          float d = roundedBox(p, box, uRadii[i]);
+          float shadow = roundedBox(p - vec2(0.0, 3.5), box, uRadii[i]);
+          color *= 1.0 - .105 * exp(-max(0.0, shadow) * .21) * (1.0 - smoothstep(8.0, 17.0, shadow));
+          if (d < aa) {
+            vec3 glass = refractPane(p, box, uRadii[i], max(-d, 0.0), i);
+            color = mix(color, glass, 1.0 - smoothstep(-aa, aa, d));
+          }
+        }
+      }
+      vec2 offset = p - uOrbPos;
+      if (all(lessThan(abs(offset), vec2(uOrbRadius + 19.0)))) {
+        float radius = length(offset);
+        float d = radius - uOrbRadius;
+        float shadow = length(offset - vec2(0.0, 4.0)) - uOrbRadius;
+        color *= 1.0 - .10 * exp(-max(shadow, 0.0) * .22) * (1.0 - smoothstep(8.0, 15.0, shadow));
+        if (d < aa) {
+          vec2 hit = offset * min(1.0, (uOrbRadius - .005) / max(radius, .01));
+          color = mix(color, refractOrb(hit, radius / uOrbRadius), 1.0 - smoothstep(-aa, aa, d));
+        }
+      }
+      fragColor = vec4(color, 1.0);
+    }
+  </script>
+  <script>
+    'use strict';
+
+    const $ = selector => document.querySelector(selector);
+    const root = document.documentElement;
+    const stage = $('.stage');
+    const badge = $('.badge');
+    const panes = ['.settings', '.period', '.tabs'].map($);
+    const [settings, period, tabBar] = panes;
+    const continueButton = $('.continue');
+    const lens = $('#lens');
+    const paint = $('#paint');
+    const optics = $('#optics');
+    const context2d = paint.getContext('2d', { alpha: false });
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const status = $('#status');
+    const wifi = $('#wifi');
+    const volume = $('#volume');
+    const volumeBox = $('.volume');
+    const themeButton = $('#theme');
+    const autoButton = $('#auto');
+    const toast = $('#toast');
+    const badgeText = [...badge.children];
+    const settingLabels = [...document.querySelectorAll('.setting-name')];
+    const switchTrack = $('.switch-track');
+    const switchThumb = $('.switch-thumb');
+    const volumeTrack = $('.volume-track');
+    const volumeFill = $('.volume-fill');
+    const volumeThumb = $('#volume-thumb');
+    const periodButtons = [...period.querySelectorAll('button')];
+    const tabButtons = [...tabBar.querySelectorAll('button')];
+    const materialButtons = [...document.querySelectorAll('.materials button')];
+    const tabArt = tabButtons.map(button => ({
+      icon: button.querySelector('svg'),
+      path: new Path2D(button.querySelector('path').getAttribute('d')),
+      label: button.querySelector('span')
+    }));
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const lerp = (from, to, mix) => from + (to - from) * mix;
+    const smooth = (start, end, value) => {
+      const t = clamp((value - start) / (end - start), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    const rgb = hex => [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
+    const rgba = (hex, alpha) => [...rgb(hex), alpha];
+    const blend = (from, to, mix) => from.map((component, i) => lerp(component, to[i], mix));
+    const colorText = ([r, g, b], alpha = 1) =>
+      'rgba(' + [r, g, b].map(channel => Math.round(channel * 255)).join(',') + ',' + alpha + ')';
+
+    const backgroundBase = ['#ff765b', '#6355f7', '#21104e', '#07213d'].map(rgb);
+    // Both renderers use the same bloom centers, falloff, color and animation.
+    const blooms = [
+      { bounds: [.10, .79, .73, .43], light: rgba('#b648ae', .96), dark: rgba('#311559', .76) },
+      { bounds: [1.00, .16, .87, .54], light: rgba('#ff477b', .91), dark: rgba('#351257', .72) },
+      { bounds: [.16, .29, .48, .29], light: rgba('#ffc642', 1), dark: rgba('#f42b7c', 1) },
+      { bounds: [.86, .395, .51, .255], light: rgba('#26d4c6', 1), dark: rgba('#19b5e8', 1) },
+      { bounds: [.255, .61, .55, .265], light: rgba('#fff4fb', .98), dark: rgba('#744ff4', 1) },
+      { bounds: [.83, .745, .49, .255], light: rgba('#ffc642', 1), dark: rgba('#f5a623', 1) }
+    ];
+    const waveInks = [
+      rgba('#4e465c', .82), rgba('#ffffff', .86), rgba('#2de1f0', .81), rgba('#f4f7ff', .84)
+    ];
+    const dotColors = ['#0d1137', '#ffffff', '#ffca28'].map(rgb);
+    const materials = [
+      { optics: [37, 5.25, .44, 1.75], light: rgb('#fcf3ff'), dark: rgb('#16152f') },
+      { optics: [45, .60, .14, 2.45], light: rgb('#f9fcff'), dark: rgb('#171b40') },
+      { optics: [32, 3.75, .54, 2.10], light: rgb('#c4dcff'), dark: rgb('#312066') },
+      { optics: [26, 10.7, .62, 1.10], light: rgb('#f6f8ff'), dark: rgb('#2b2c48') }
+    ];
+
+    const orb = { x: NaN, y: NaN, radius: 1, phase: 1.31, rejoin: null };
+    const state = { theme: 0, material: 0, period: 1, tab: 0, wifi: true, volume: 41, auto: false };
+    const springs = [
+      { marker: period.querySelector('.marker'), position: 1, velocity: 0 },
+      { marker: tabBar.querySelector('.marker'), position: 0, velocity: 0 }
+    ];
+    const visual = {
+      theme: 0, material: materials[0].optics.slice(), tint: materials[0].light.slice(), volume: 41
+    };
+    const inkCanvas = document.createElement('canvas');
+    const ink2d = inkCanvas.getContext('2d');
+    let geometry;
+    let renderer;
+    let frameId = 0;
+    let lastFrame;
+    let flowTime = 0;
+    let demoTime = 0;
+    let demoStep = 0;
+    let moduleName = 'Tab bar';
+    let lensDrag;
+    let tabDrag;
+    let ignoreTabClick = false;
+    let volumePointer;
+    let wifiPulse;
+    let toastTimer;
+
+    function queueFrame() {
+      if (!frameId) frameId = requestAnimationFrame(drawFrame);
+    }
+
+    function syncStatus() {
+      const text = moduleName + (state.theme ? ' · dark' : ' · light');
+      if (status.textContent !== text) status.textContent = text;
+    }
+
+    function announce(name) {
+      moduleName = name;
+      syncStatus();
+      queueFrame();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      root.dataset.theme = theme ? 'dark' : 'light';
+      themeButton.setAttribute('aria-pressed', String(Boolean(theme)));
+      $('#theme-name').textContent = theme ? 'Dark' : 'Light';
+      syncStatus();
+      queueFrame();
+    }
+
+    function syncChoice(buttons, selected, attr) {
+      buttons.forEach((button, index) => {
+        button.setAttribute(attr, String(index === selected));
+        button.tabIndex = index === selected ? 0 : -1;
+      });
+    }
+
+    function setMaterial(index) {
+      state.material = index;
+      root.dataset.material = materialButtons[index].textContent.toLowerCase();
+      syncChoice(materialButtons, index, 'aria-checked');
+      announce('Glass style');
+    }
+
+    function setPeriod(index, speak = true) {
+      state.period = index;
+      syncChoice(periodButtons, index, 'aria-checked');
+      if (speak) announce('Segmented control');
+    }
+
+    function setTab(index, speak = true) {
+      state.tab = index;
+      syncChoice(tabButtons, index, 'aria-pressed');
+      if (speak) announce('Tab bar');
+    }
+
+    function setWifi(on, speak = true) {
+      const changed = state.wifi !== on;
+      state.wifi = on;
+      wifi.setAttribute('aria-checked', String(on));
+      if (changed && !reducedMotion.matches && switchThumb.animate) {
+        wifiPulse?.cancel();
+        wifiPulse = switchThumb.animate([
+          { scale: '1', opacity: 1 },
+          { scale: '1.15 .92', opacity: .78, offset: .38 },
+          { scale: '1', opacity: 1 }
+        ], { duration: 290, easing: 'ease-out' });
+      }
+      if (speak) announce('Switch + Slider');
+    }
+
+    function setVolume(value, immediate = false) {
+      state.volume = value;
+      volume.value = value;
+      if (immediate) visual.volume = value;
+      volume.setAttribute('aria-valuetext', value + '%');
+    }
+
+    const demo = [
+      [0, () => startAct(0)],
+      [1.55, () => setTab(2)],
+      [3.50, () => showSettings(false, 32)],
+      [4.65, () => showSettings(true, 64)],
+      [6.50, () => setPeriod(0)],
+      [8.12, () => setPeriod(2)],
+      [9.75, () => startAct(1)],
+      [11.3, () => setTab(0)],
+      [12.55, () => showSettings(false, 54)],
+      [13.90, () => showSettings(true, 78)],
+      [15.50, () => setPeriod(0)],
+      [17.16, () => setPeriod(2)]
+    ];
+
+    function startAct(theme) {
+      setTheme(theme);
+      setPeriod(1, false);
+      setVolume(41);
+      setWifi(true, false);
+      setTab(theme ? 2 : 0);
+    }
+
+    function showSettings(on, value) {
+      setTab(0, false);
+      setWifi(on);
+      setVolume(value);
+    }
+
+    function setAuto(on) {
+      state.auto = on && !reducedMotion.matches;
+      autoButton.setAttribute('aria-checked', String(state.auto));
+      autoButton.disabled = reducedMotion.matches;
+      status.setAttribute('aria-live', state.auto ? 'off' : 'polite');
+      if (state.auto) {
+        demoStep = state.theme ? 7 : 1;
+        demoTime = demo[demoStep - 1][0];
+        if (Number.isFinite(orb.x)) orb.rejoin = { x: orb.x, y: orb.y, time: 0 };
+      } else {
+        orb.rejoin = null;
+      }
+      queueFrame();
+    }
+
+    function manual() {
+      if (state.auto) setAuto(false);
+      queueFrame();
+    }
+
+    function advanceDemo(dt) {
+      demoTime += dt;
+      if (demoTime >= 19.5) {
+        demoTime -= 19.5;
+        demoStep = 0;
+      }
+      while (demoStep < demo.length && demoTime >= demo[demoStep][0]) {
+        demo[demoStep][1]();
+        demoStep++;
+      }
+    }
+
+    function wireChoices(buttons, choose, selected) {
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          manual();
+          choose(index);
+        });
+        button.addEventListener('keydown', event => {
+          const current = selected();
+          const keys = {
+            ArrowLeft: (current + buttons.length - 1) % buttons.length,
+            ArrowUp: (current + buttons.length - 1) % buttons.length,
+            ArrowRight: (current + 1) % buttons.length,
+            ArrowDown: (current + 1) % buttons.length,
+            Home: 0,
+            End: buttons.length - 1
+          };
+          if (!Object.hasOwn(keys, event.key)) return;
+          event.preventDefault();
+          manual();
+          choose(keys[event.key]);
+          buttons[keys[event.key]].focus();
+        });
+      });
+    }
+
+    wireChoices(periodButtons, setPeriod, () => state.period);
+    wireChoices(tabButtons, setTab, () => state.tab);
+    wireChoices(materialButtons, setMaterial, () => state.material);
+    wifi.addEventListener('pointerdown', manual);
+    wifi.addEventListener('click', () => {
+      manual();
+      setWifi(!state.wifi);
+    });
+    volume.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      manual();
+      volumePointer = event.pointerId;
+      volumeBox.dataset.dragging = 'true';
+    });
+    volume.addEventListener('input', () => {
+      manual();
+      setVolume(+volume.value, true);
+      announce('Switch + Slider');
+    });
+    function endVolume(event) {
+      if (volumePointer !== event.pointerId) return;
+      volumePointer = undefined;
+      volumeBox.dataset.dragging = 'false';
+      queueFrame();
+    }
+    window.addEventListener('pointerup', endVolume);
+    window.addEventListener('pointercancel', endVolume);
+
+    themeButton.addEventListener('click', () => {
+      manual();
+      setTheme(1 - state.theme);
+    });
+    autoButton.addEventListener('click', () => setAuto(!state.auto));
+    continueButton.addEventListener('click', () => {
+      manual();
+      announce('Continue');
+      toast.textContent = 'Glisse settings applied' + (state.theme ? ' · dark' : ' · light');
+      toast.dataset.visible = 'true';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.dataset.visible = 'false';
+        toast.textContent = '';
+      }, 2800);
+    });
+
+    tabBar.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      manual();
+      ignoreTabClick = false;
+      tabDrag = { id: event.pointerId, start: event.clientX, target: state.tab, active: false };
+    });
+    window.addEventListener('pointermove', event => {
+      if (tabDrag?.id !== event.pointerId) return;
+      if (!tabDrag.active && Math.abs(event.clientX - tabDrag.start) >= 6) {
+        tabDrag.active = true;
+        tabBar.dataset.dragging = 'true';
+        tabBar.setPointerCapture(event.pointerId);
+      }
+      if (tabDrag.active) {
+        const slot = tabButtons[0].getBoundingClientRect();
+        tabDrag.target = clamp((event.clientX - slot.left) / slot.width - .5, 0, 2);
+        queueFrame();
+      }
+    });
+    function endTabDrag(event) {
+      if (tabDrag?.id !== event.pointerId) return;
+      if (tabDrag.active) {
+        ignoreTabClick = true;
+        tabBar.dataset.dragging = 'false';
+        if (event.type === 'pointerup') setTab(Math.round(tabDrag.target));
+      }
+      tabDrag = null;
+      queueFrame();
+    }
+    window.addEventListener('pointerup', endTabDrag);
+    window.addEventListener('pointercancel', endTabDrag);
+    tabBar.addEventListener('lostpointercapture', event => {
+      if (event.target === tabBar) endTabDrag(event);
+    });
+    tabBar.addEventListener('click', event => {
+      if (ignoreTabClick && event.detail) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        ignoreTabClick = false;
+      }
+    }, true);
+
+    lens.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      const dx = orb.x - event.clientX;
+      const dy = orb.y - event.clientY;
+      if (Math.hypot(dx, dy) > orb.radius + 1) return;
+      manual();
+      announce('Lens orb');
+      lensDrag = { id: event.pointerId, dx, dy };
+      lens.setPointerCapture(event.pointerId);
+    });
+    lens.addEventListener('pointermove', event => {
+      if (lensDrag?.id !== event.pointerId) return;
+      placeOrb(event.clientX + lensDrag.dx, event.clientY + lensDrag.dy);
+    });
+    function endLensDrag(event) {
+      if (lensDrag?.id === event.pointerId) lensDrag = null;
+    }
+    lens.addEventListener('pointerup', endLensDrag);
+    lens.addEventListener('pointercancel', endLensDrag);
+    lens.addEventListener('lostpointercapture', endLensDrag);
+    lens.addEventListener('keydown', event => {
+      const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!Object.hasOwn(directions, event.key)) return;
+      event.preventDefault();
+      manual();
+      const [dx, dy] = directions[event.key];
+      const step = event.shiftKey ? 32 : 8;
+      placeOrb(orb.x + dx * step, orb.y + dy * step);
+      announce('Lens orb');
+    });
+
+    function placeOrb(x, y) {
+      orb.x = clamp(x, 0, innerWidth);
+      orb.y = clamp(y, 0, innerHeight);
+      queueFrame();
+    }
+
+    function measure() {
+      const art = stage.getBoundingClientRect();
+      const boxes = panes.map(pane => pane.getBoundingClientRect());
+      const width = innerWidth;
+      const height = innerHeight;
+      const u = art.width / 108;
+      const x = art.left + art.width * .5;
+      const settingTop = boxes[0].top;
+      const lensLane = settingTop - u * 21.5;
+      const step = Math.min(u * 9.1, height * .064);
+      const waveStart = lensLane - step * 1.65;
+      const waveEnd = waveStart + step * 5;
+      const waveRows = [
+        waveStart * .28, waveStart * .64,
+        ...Array.from({ length: 6 }, (_, i) => waveStart + i * step),
+        ...[.15, .34, .59, .95].map(value => lerp(waveEnd, height, value))
+      ];
+      const ratio = Math.min(devicePixelRatio || 1, 3, Math.sqrt(3900000 / (width * height)));
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      const portrait = 1 - smooth(.55, .95, width / height);
+      return {
+        art, boxes, width, height, pixelWidth, pixelHeight, pixel: width / pixelWidth, u, x, lensLane, waveRows,
+        dots: [
+          [x - u * 32.4, settingTop - u * 10.65, u * 5.9],
+          [x, settingTop - u * 13.55, u * 8.0],
+          [x + u * 32.4, settingTop - u * 9.7, u * 5.35]
+        ],
+        radii: panes.map((pane, i) => Math.min(
+          parseFloat(getComputedStyle(pane).borderTopLeftRadius), boxes[i].height / 2, boxes[i].width / 2
+        )),
+        wave: [
+          Math.min(31, width * .0325, height * .036),
+          2 * Math.PI / clamp(width * .593, 165, 605),
+          flowTime * .082,
+          2.5
+        ],
+        blooms: blooms.map(({ bounds }, i) => {
+          const [bx, by, rx, ry] = bounds;
+          const centerY = lerp(by, (art.top + by * art.height) / height, portrait);
+          const extentY = lerp(ry, ry * art.height / height, portrait);
+          return [bx + .017 * Math.sin(flowTime * .16 + i * 1.5) - .017 * Math.sin(i * 1.5),
+            centerY + .014 * Math.sin(flowTime * .21 + i) - .014 * Math.sin(i), rx, extentY];
+        })
+      };
+    }
+
+    function moveOrb(dt, previous) {
+      const { x, u, lensLane, width, height } = geometry;
+      orb.radius = u * 16.5;
+      if (state.auto) orb.phase += dt * .93;
+      const orbitX = x + Math.sin(orb.phase) * u * 32.8;
+      const orbitY = lensLane + (2.2 + Math.sin(orb.phase * 2 - .21) * 2.55) * u;
+      if (state.auto || !Number.isFinite(orb.x)) {
+        const join = orb.rejoin;
+        if (join) {
+          join.time += dt;
+          const progress = smooth(0, .95, join.time);
+          orb.x = lerp(join.x, orbitX, progress);
+          orb.y = lerp(join.y, orbitY, progress);
+          if (progress >= 1) orb.rejoin = null;
+        } else {
+          orb.x = orbitX;
+          orb.y = orbitY;
+        }
+      } else if (previous && !lensDrag) {
+        orb.x *= width / previous.width;
+        orb.y *= height / previous.height;
+      }
+      const diameter = 2 * orb.radius + 'px';
+      if (lens.style.width !== diameter) {
+        lens.style.width = diameter;
+        lens.style.height = diameter;
+      }
+      lens.style.transform = 'translate(' + (orb.x - orb.radius) + 'px,' + (orb.y - orb.radius) + 'px)';
+    }
+
+    function moveMarker(spring, target, dt, instant) {
+      if (instant) {
+        spring.position = target;
+        spring.velocity = 0;
+      } else {
+        // Substeps keep the spring stable when the render loop misses a frame.
+        const steps = Math.max(1, Math.ceil(dt / .012));
+        const step = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          spring.velocity += ((target - spring.position) * 318 - spring.velocity * 25) * step;
+          spring.position += spring.velocity * step;
+        }
+      }
+      const stretch = 1 + Math.min(.22, Math.abs(spring.velocity) * .031);
+      spring.marker.style.transform = 'translateX(' + spring.position * 100 + '%) scaleX(' + stretch + ')';
+    }
+
+    function updateVisuals(dt, still) {
+      const progress = still ? 1 : 1 - Math.exp(-dt * 9);
+      const previousTheme = visual.theme;
+      visual.theme = lerp(visual.theme, state.theme, progress);
+      if (Math.abs(visual.theme - state.theme) < .0005) visual.theme = state.theme;
+      if (previousTheme !== visual.theme || !root.style.getPropertyValue('--darkness')) {
+        root.style.setProperty('--darkness', visual.theme * 100 + '%');
+      }
+      const material = materials[state.material];
+      visual.material = blend(visual.material, material.optics, progress);
+      visual.tint = blend(visual.tint, blend(material.light, material.dark, visual.theme), progress);
+      const alpha = visual.material[2];
+      const strength = lerp(1.20, 1.33, visual.theme);
+      root.style.setProperty('--fallback-pane', colorText(visual.tint, Math.min(.79, alpha * strength)));
+      root.style.setProperty('--fallback-chip', colorText(visual.tint, alpha * .7));
+      root.style.setProperty('--fallback-blur', (.8 + visual.material[1] * 1.42) + 'px');
+      visual.volume = lerp(visual.volume, state.volume, still ? 1 : 1 - Math.exp(-dt * 13));
+      volumeBox.style.setProperty('--thumb-x', 'calc(var(--thumb-width) / 2 + (100% - var(--thumb-width)) * '
+        + visual.volume / 100 + ')');
+      moveMarker(springs[0], state.period, dt, still);
+      moveMarker(springs[1], tabDrag?.active ? tabDrag.target : state.tab, dt, still);
+    }
+
+    function drawBackground2D() {
+      if (!context2d) return;
+      const { width, height, pixelWidth, pixelHeight, waveRows, wave, dots } = geometry;
+      const ctx = context2d;
+      if (paint.width !== pixelWidth || paint.height !== pixelHeight) {
+        paint.width = pixelWidth;
+        paint.height = pixelHeight;
+      }
+      ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+      const top = blend(backgroundBase[0], backgroundBase[2], visual.theme);
+      const bottom = blend(backgroundBase[1], backgroundBase[3], visual.theme);
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      for (let i = 0; i <= 12; i++) {
+        const t = i / 12;
+        sky.addColorStop(t, colorText(blend(top, bottom, smooth(.11, .99, t))));
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
+      geometry.blooms.forEach(([bx, by, rx, ry], index) => {
+        const glow = blend(blooms[index].light, blooms[index].dark, visual.theme);
+        ctx.save();
+        ctx.translate(bx * width, by * height);
+        ctx.scale(rx * width, ry * height);
+        const radial = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        for (let i = 0; i <= 8; i++) {
+          const t = i / 8;
+          radial.addColorStop(t, colorText(glow, glow[3] * (1 - smooth(.27, 1, t))));
+        }
+        ctx.fillStyle = radial;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+      });
+      const [amplitude, frequency, phase, stroke] = wave;
+      ctx.lineWidth = stroke * 2;
+      waveRows.forEach((y, index) => {
+        const ink = blend(waveInks[index % 2], waveInks[index % 2 + 2], visual.theme);
+        ctx.strokeStyle = colorText(ink, ink[3]);
+        ctx.beginPath();
+        for (let axis = -4; axis <= width + 4; axis += 4) {
+          const point = y + amplitude * Math.sin(axis * frequency + phase + index * .76);
+          if (axis === -4) ctx.moveTo(axis, point);
+          else ctx.lineTo(axis, point);
+        }
+        ctx.stroke();
+      });
+      dots.forEach(([x, y, radius], index) => {
+        ctx.fillStyle = colorText(dotColors[index]);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fill();
+      });
+    }
+
+    function compile(gl, shaderType, id) {
+      const shader = gl.createShader(shaderType);
+      gl.shaderSource(shader, document.getElementById(id).textContent.trim());
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const message = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error(message || 'Shader compilation failed');
+      }
+      return shader;
+    }
+
+    function program(gl, fragmentId, names) {
+      const vertex = compile(gl, gl.VERTEX_SHADER, 'fullscreen-vertex');
+      const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentId);
+      const handle = gl.createProgram();
+      gl.attachShader(handle, vertex);
+      gl.attachShader(handle, fragment);
+      gl.linkProgram(handle);
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+      if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) {
+        const message = gl.getProgramInfoLog(handle);
+        gl.deleteProgram(handle);
+        throw new Error(message || 'Shader linking failed');
+      }
+      const uniforms = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(handle, name)]));
+      return { handle, uniforms };
+    }
+
+    function makeTexture(gl) {
+      const texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return texture;
+    }
+
+    function initRenderer() {
+      try {
+        const gl = optics.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
+        if (!gl) return null;
+        const world = program(gl, 'world-fragment', [
+          'uViewport', 'uRasterPixel', 'uThemeMix', 'uBase[0]', 'uBlooms[0]', 'uLightBlooms[0]',
+          'uDarkBlooms[0]', 'uLines[0]', 'uWave', 'uWaveY[0]', 'uDots[0]', 'uDotColors[0]'
+        ]);
+        const composite = program(gl, 'glass-fragment', [
+          'uBgTex', 'uInkTex', 'uViewport', 'uRasterPixel', 'uThemeMix', 'uGlass[0]', 'uRadii',
+          'uMaterial', 'uTint', 'uOrbPos', 'uOrbRadius', 'uInkRect', 'uHasInk'
+        ]);
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        const texture = makeTexture(gl);
+        const framebuffer = gl.createFramebuffer();
+        gl.activeTexture(gl.TEXTURE1);
+        const ink = makeTexture(gl);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.useProgram(world.handle);
+        const u = world.uniforms;
+        gl.uniform3fv(u['uBase[0]'], backgroundBase.flat());
+        gl.uniform4fv(u['uLightBlooms[0]'], blooms.flatMap(bloom => bloom.light));
+        gl.uniform4fv(u['uDarkBlooms[0]'], blooms.flatMap(bloom => bloom.dark));
+        gl.uniform4fv(u['uLines[0]'], waveInks.flat());
+        gl.uniform3fv(u['uDotColors[0]'], dotColors.flat());
+        gl.useProgram(composite.handle);
+        gl.uniform1i(composite.uniforms.uBgTex, 0);
+        gl.uniform1i(composite.uniforms.uInkTex, 1);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        return { gl, world, composite, texture, ink, framebuffer, width: 0, height: 0 };
+      } catch (error) {
+        console.warn('Liquid glass renderer could not start.', error);
+        return null;
+      }
+    }
+
+    function allocateTarget(gpu) {
+      const { gl, framebuffer, texture } = gpu;
+      const { pixelWidth, pixelHeight } = geometry;
+      if (gpu.width === pixelWidth && gpu.height === pixelHeight) return true;
+      optics.width = pixelWidth;
+      optics.height = pixelHeight;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pixelWidth, pixelHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+      const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gpu.width = pixelWidth;
+      gpu.height = pixelHeight;
+      return ready;
+    }
+
+    function touchesOrb(rect) {
+      const x = clamp(orb.x, rect.left, rect.right);
+      const y = clamp(orb.y, rect.top, rect.bottom);
+      return Math.hypot(orb.x - x, orb.y - y) <= orb.radius + 1;
+    }
+
+    function inkPill(element) {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const radius = Math.min(parseFloat(style.borderTopLeftRadius), rect.width / 2, rect.height / 2);
+      ink2d.fillStyle = style.backgroundColor;
+      ink2d.beginPath();
+      ink2d.roundRect(rect.left, rect.top, rect.width, rect.height, radius);
+      ink2d.fill();
+    }
+
+    function inkText(element, rawText = element.textContent.trim()) {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      ink2d.fillStyle = style.color;
+      ink2d.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      ink2d.textBaseline = 'middle';
+      ink2d.textAlign = 'center';
+      if ('letterSpacing' in ink2d) ink2d.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+      ink2d.fillText(rawText, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function foregroundAtlas(gpu) {
+      const badgeRect = badge.getBoundingClientRect();
+      const buttonRect = continueButton.getBoundingClientRect();
+      const active = ink2d && [badgeRect, ...geometry.boxes, buttonRect].some(touchesOrb);
+      if (!active) {
+        stage.style.maskImage = '';
+        return null;
+      }
+      const { art, boxes, pixel } = geometry;
+      const bounds = [art.left, badgeRect.top, art.width, boxes[2].bottom - badgeRect.top];
+      const scale = Math.min(1.6, 1 / pixel);
+      const width = Math.ceil(bounds[2] * scale);
+      const height = Math.ceil(bounds[3] * scale);
+      if (inkCanvas.width !== width || inkCanvas.height !== height) {
+        inkCanvas.width = width;
+        inkCanvas.height = height;
+      }
+      ink2d.setTransform(1, 0, 0, 1, 0, 0);
+      ink2d.clearRect(0, 0, width, height);
+      ink2d.setTransform(width / bounds[2], 0, 0, height / bounds[3],
+        -bounds[0] * width / bounds[2], -bounds[1] * height / bounds[3]);
+      inkPill(badge);
+      badgeText.forEach(element => inkText(element));
+      settingLabels.forEach(element => inkText(element));
+      [switchTrack, switchThumb, volumeTrack, volumeFill, volumeThumb,
+        springs[0].marker, springs[1].marker, continueButton].forEach(inkPill);
+      periodButtons.forEach(element => inkText(element));
+      inkText(continueButton);
+      tabArt.forEach(({ icon, path, label }) => {
+        const rect = icon.getBoundingClientRect();
+        const style = getComputedStyle(icon);
+        ink2d.save();
+        ink2d.translate(rect.left, rect.top);
+        ink2d.scale(rect.width / 24, rect.height / 24);
+        ink2d.strokeStyle = style.color;
+        ink2d.lineWidth = 2.05;
+        ink2d.lineCap = 'round';
+        ink2d.lineJoin = 'round';
+        ink2d.stroke(path);
+        ink2d.restore();
+        inkText(label);
+      });
+      const { gl } = gpu;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, gpu.ink);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, inkCanvas);
+      stage.style.maskImage = 'radial-gradient(circle at ' + (orb.x - art.left) + 'px ' + (orb.y - art.top)
+        + 'px, transparent ' + (orb.radius - .4) + 'px, #000 ' + (orb.radius + .4) + 'px)';
+      return bounds;
+    }
+
+    function drawWebGL(gpu) {
+      const { gl, world, composite, framebuffer, texture } = gpu;
+      if (gl.isContextLost() || !allocateTarget(gpu)) return false;
+      const { width, height, pixel, wave, waveRows, boxes, radii, dots } = geometry;
+      const source = world.uniforms;
+      gl.viewport(0, 0, gpu.width, gpu.height);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.useProgram(world.handle);
+      gl.uniform2f(source.uViewport, width, height);
+      gl.uniform1f(source.uRasterPixel, pixel);
+      gl.uniform1f(source.uThemeMix, visual.theme);
+      gl.uniform4fv(source['uBlooms[0]'], geometry.blooms.flat());
+      gl.uniform4fv(source.uWave, wave);
+      gl.uniform1fv(source['uWaveY[0]'], waveRows);
+      gl.uniform3fv(source['uDots[0]'], dots.flat());
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const ink = foregroundAtlas(gpu);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.useProgram(composite.handle);
+      const mix = composite.uniforms;
+      gl.uniform2f(mix.uViewport, width, height);
+      gl.uniform1f(mix.uRasterPixel, pixel);
+      gl.uniform1f(mix.uThemeMix, visual.theme);
+      gl.uniform4fv(mix['uGlass[0]'], boxes.flatMap(box =>
+        [box.left + box.width / 2, box.top + box.height / 2, box.width / 2, box.height / 2]));
+      gl.uniform3fv(mix.uRadii, radii);
+      gl.uniform4fv(mix.uMaterial, visual.material);
+      gl.uniform3fv(mix.uTint, visual.tint);
+      gl.uniform2f(mix.uOrbPos, orb.x, orb.y);
+      gl.uniform1f(mix.uOrbRadius, orb.radius);
+      gl.uniform1i(mix.uHasInk, ink ? 1 : 0);
+      if (ink) gl.uniform4fv(mix.uInkRect, ink);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      return true;
+    }
+
+    function drawFrame(now) {
+      frameId = 0;
+      const still = reducedMotion.matches;
+      const dt = still ? 0 : clamp((now - (lastFrame ?? now - 16)) / 1000, 0, .10);
+      lastFrame = now;
+      if (!still) flowTime += dt;
+      if (state.auto) advanceDemo(dt);
+      updateVisuals(dt, still);
+      const previous = geometry;
+      geometry = measure();
+      moveOrb(dt, previous);
+      if (renderer && drawWebGL(renderer)) {
+        if (!previous) drawBackground2D();
+        root.dataset.renderer = 'webgl2';
+      } else {
+        useCanvas2D();
+      }
+      if (!still) queueFrame();
+    }
+
+    function useCanvas2D() {
+      renderer = null;
+      stage.style.maskImage = '';
+      if (geometry) drawBackground2D();
+      root.dataset.renderer = 'canvas2d';
+    }
+
+    optics.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      useCanvas2D();
+      queueFrame();
+    });
+    optics.addEventListener('webglcontextrestored', () => {
+      renderer = initRenderer();
+      queueFrame();
+    });
+    reducedMotion.addEventListener('change', () => setAuto(false));
+    const resize = new ResizeObserver(queueFrame);
+    [stage, ...panes].forEach(pane => resize.observe(pane));
+    window.addEventListener('resize', queueFrame);
+    renderer = initRenderer();
+    setVolume(41, true);
+    setAuto(true);
+  </script>
+</body>
+</html>

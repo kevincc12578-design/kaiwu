@@ -1,0 +1,3281 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "flagship-talmo-studio",
+    "revision": "v36-0001",
+    "title": "旗舰 · Talmo 建筑工作室排程台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "tactile-editorial",
+    "rootId": "eu_L0_tm_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_tm_workspace",
+        "name": "Talmo 建筑工作室排程台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_tm_header",
+          "eu_L1_tm_stage",
+          "eu_L1_tm_toast",
+          "eu_L1_tm_book_dialog"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "tm.bg",
+          "tm.ink",
+          "tm.font-sans",
+          "tm.ease",
+          "ev-master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L0_tm_workspace"
+            ],
+            "parentRefs": [],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04",
+              "V-01",
+              "V-02",
+              "V-03"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/talmo-studio-workspace",
+          "versionRange": "^3.6.0",
+          "variant": "studio",
+          "paramOverrides": {
+            "theme": "light",
+            "palette": "studio-sage",
+            "view": "studio",
+            "boardMode": "timeline"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Self-contained architectural studio scheduling workspace integrating @kaiwu/theme-engine, @kaiwu/layout-engine FLIP transitions, and @kaiwu/dependency-gantt-board.",
+          "domainEntities": [
+            "StudioWorkspace",
+            "ResourceSchedule",
+            "StudioPalette"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.workspace.root",
+          "upgradeNotes": "Upgraded to v3.6 deep semantics with explicit slotComposition binding to @kaiwu/dependency-gantt-board and contract-driven studio narrative metadata."
+        }
+      },
+      {
+        "id": "eu_L1_tm_header",
+        "name": "工作室导航与全局操作",
+        "level": "L1",
+        "parentId": "eu_L0_tm_workspace",
+        "childrenIds": [
+          "eu_L2_tm_brand",
+          "eu_L2_tm_view_tabs",
+          "eu_L2_tm_search",
+          "eu_L2_tm_theme_toggle",
+          "eu_L2_tm_book_trigger"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.muted",
+          "tm.border",
+          "tm.accent",
+          "tm.font-sans"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L1_tm_header"
+            ],
+            "parentRefs": [
+              "eu_L0_tm_workspace"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Single-row studio navigation masthead uniting brand wordmark, view switcher, instant search, dark/light toggle, and Book Session CTA.",
+          "domainEntities": [
+            "StudioMasthead",
+            "GlobalControls"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.header"
+        }
+      },
+      {
+        "id": "eu_L2_tm_brand",
+        "name": "Talmo 工作室标识",
+        "level": "L2",
+        "parentId": "eu_L1_tm_header",
+        "childrenIds": [],
+        "nodeKind": "chrome.brand",
+        "role": "brand",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.font-display",
+          "tm.radius-pill",
+          "tm.narrative.studio_name",
+          "tm.narrative.studio_caption"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_brand"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_header"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Contract-driven studio name and practice discipline caption anchored in the top-left header.",
+          "domainEntities": [
+            "StudioBrandIdentity"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.narrative.brand"
+        }
+      },
+      {
+        "id": "eu_L2_tm_view_tabs",
+        "name": "总览、排程与报表视图导航",
+        "level": "L2",
+        "parentId": "eu_L1_tm_header",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.surface-subtle",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_view_tabs"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_header"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Segmented FLIP navigation toggling Studio floor overview, 5-day Planner board, and 6/12-week Studio Reports.",
+          "domainEntities": [
+            "StudioViewTabs"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.view"
+        }
+      },
+      {
+        "id": "eu_L2_tm_search",
+        "name": "排程搜索",
+        "level": "L2",
+        "parentId": "eu_L1_tm_header",
+        "childrenIds": [],
+        "nodeKind": "chrome.search",
+        "role": "search",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.muted",
+          "tm.border",
+          "tm.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_search"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_header"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "fsm": {
+          "initial": "all",
+          "states": [
+            "all",
+            "filtered"
+          ],
+          "transitions": [
+            {
+              "on": "input",
+              "guard": "搜索词非空",
+              "target": "filtered",
+              "causalEdge": "FILTERS_VIEW",
+              "targetEuId": "eu_L2_tm_planner_board"
+            },
+            {
+              "on": "input",
+              "guard": "搜索词为空",
+              "target": "all",
+              "causalEdge": "FILTERS_VIEW",
+              "targetEuId": "eu_L2_tm_planner_board"
+            }
+          ]
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Keyboard-accessible (\"/\" / Cmd+K) session search filtering topics, projects, owners, and statuses in real time.",
+          "domainEntities": [
+            "SessionSearchQuery"
+          ],
+          "density": "dense_data",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.search.query"
+        }
+      },
+      {
+        "id": "eu_L2_tm_theme_toggle",
+        "name": "深浅主题切换",
+        "level": "L2",
+        "parentId": "eu_L1_tm_header",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.border",
+          "tm.radius-pill",
+          "tm.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_theme_toggle"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_header"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "fsm": {
+          "initial": "light",
+          "states": [
+            "light",
+            "dark"
+          ],
+          "transitions": [
+            {
+              "on": "click",
+              "guard": "当前为浅色",
+              "target": "dark",
+              "causalEdge": "TRIGGERS_STATE",
+              "targetEuId": "eu_L1_tm_stage"
+            },
+            {
+              "on": "click",
+              "guard": "当前为深色",
+              "target": "light",
+              "causalEdge": "TRIGGERS_STATE",
+              "targetEuId": "eu_L1_tm_stage"
+            }
+          ]
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Light/dark architectural drafting paper surface switcher updating html[data-theme] smoothly across all palettes.",
+          "domainEntities": [
+            "ThemeModeSwitch"
+          ],
+          "density": "editorial",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.theme"
+        }
+      },
+      {
+        "id": "eu_L2_tm_book_trigger",
+        "name": "新建排程入口",
+        "level": "L2",
+        "parentId": "eu_L1_tm_header",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_book_trigger"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_header"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "fsm": {
+          "initial": "closed",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "transitions": [
+            {
+              "on": "click",
+              "target": "open",
+              "causalEdge": "TRIGGERS_STATE",
+              "targetEuId": "eu_L1_tm_book_dialog"
+            }
+          ]
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Primary high-contrast CTA launching the focus-trapped Book Session modal dialog.",
+          "domainEntities": [
+            "BookSessionTrigger"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.book.trigger"
+        }
+      },
+      {
+        "id": "eu_L1_tm_stage",
+        "name": "工作室主工作区",
+        "level": "L1",
+        "parentId": "eu_L0_tm_workspace",
+        "childrenIds": [
+          "eu_L2_tm_kpi_strip",
+          "eu_L2_tm_planner_board",
+          "eu_L2_tm_next_up",
+          "eu_L2_tm_reports_panel"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface-subtle",
+          "tm.muted",
+          "tm.border",
+          "tm.accent",
+          "tm.font-sans",
+          "tm.font-display",
+          "tm.font-mono",
+          "tm.ease",
+          "tm.narrative.planner_tagline"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L1_tm_stage"
+            ],
+            "parentRefs": [
+              "eu_L0_tm_workspace"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Main FLIP-coordinated studio stage uniting KPI metrics, Gantt/Agenda schedule board, Next Up panel, and financial delivery reports.",
+          "domainEntities": [
+            "StudioMainStage"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.stage"
+        }
+      },
+      {
+        "id": "eu_L2_tm_kpi_strip",
+        "name": "工作室指标摘要",
+        "level": "L2",
+        "parentId": "eu_L1_tm_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.kpi_strip",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "tm.surface",
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.accent",
+          "tm.font-display",
+          "tm.radius-card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_kpi_strip"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_stage"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Four-card studio health strip displaying booked weekly hours with inverse capacity meter, open review tasks, uploaded files, and 3-week studio fees.",
+          "domainEntities": [
+            "WeeklyCapacity",
+            "OpenTasks",
+            "StudioFees"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.kpi.strip",
+          "lockRationale": "Locked studio KPI strip provides the invariant weekly capacity and invoicing anchor above the timeline floor."
+        }
+      },
+      {
+        "id": "eu_L2_tm_planner_board",
+        "name": "成员排程、筛选与任务依赖",
+        "level": "L2",
+        "parentId": "eu_L1_tm_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.timeline_board",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.surface-subtle",
+          "tm.ink",
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.accent",
+          "tm.font-mono",
+          "tm.radius-card",
+          "tm.radius-pill",
+          "tm.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_planner_board"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_stage"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Interactive @kaiwu/dependency-gantt-board supporting drag-to-shift cascading dependency updates, discipline filtering, and Timeline/Agenda mode FLIP.",
+          "domainEntities": [
+            "DependencyGanttBoard",
+            "StudioSession",
+            "DependencyEdge"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.planner.board"
+        }
+      },
+      {
+        "id": "eu_L2_tm_next_up",
+        "name": "近期议程与成员时段摘要",
+        "level": "L2",
+        "parentId": "eu_L1_tm_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "complementary",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "tm.surface",
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.font-display",
+          "tm.font-mono",
+          "tm.radius-card",
+          "tm.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_next_up"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_stage"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Inverse-contrast personal agenda panel spotlighting upcoming reviews, cascading +15m delay action, and open team capacity windows.",
+          "domainEntities": [
+            "UpcomingAgenda",
+            "TeamAvailability"
+          ],
+          "density": "dense_data",
+          "visualPriority": "focal",
+          "dataBindingKey": "talmo.nextUp.panel",
+          "lockRationale": "Locked Next Up inverse card anchors the right-column visual balance and keeps imminent architectural critiques actionable at a glance."
+        }
+      },
+      {
+        "id": "eu_L2_tm_reports_panel",
+        "name": "工时、交付与费用报表",
+        "level": "L2",
+        "parentId": "eu_L1_tm_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.report_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.surface-subtle",
+          "tm.ink",
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.accent",
+          "tm.font-display",
+          "tm.font-mono",
+          "tm.radius-card",
+          "tm.radius-pill",
+          "tm.ease",
+          "tm.narrative.reports_tagline"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L2_tm_reports_panel"
+            ],
+            "parentRefs": [
+              "eu_L1_tm_stage"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Interactive 6-week and 12-week studio delivery & fee charts comparing billable utilization, on-time milestones, and invoiced revenue.",
+          "domainEntities": [
+            "DeliveryReport",
+            "FeeSeries"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "talmo.reports.panel"
+        }
+      },
+      {
+        "id": "eu_L1_tm_toast",
+        "name": "排程变更与撤销状态",
+        "level": "L1",
+        "parentId": "eu_L0_tm_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.font-mono",
+          "tm.radius-pill",
+          "tm.ease"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L1_tm_toast"
+            ],
+            "parentRefs": [
+              "eu_L0_tm_workspace"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Floating action toast summarizing cascading session shifts and new bookings with one-click Undo history restoration.",
+          "domainEntities": [
+            "ScheduleUndoToast"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "talmo.feedback.toast"
+        }
+      },
+      {
+        "id": "eu_L1_tm_book_dialog",
+        "name": "新建排程弹窗",
+        "level": "L1",
+        "parentId": "eu_L0_tm_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "tm.surface",
+          "tm.surface-subtle",
+          "tm.muted",
+          "tm.border",
+          "tm.invert-bg",
+          "tm.invert-ink",
+          "tm.accent",
+          "tm.font-sans",
+          "tm.font-display",
+          "tm.radius-card",
+          "tm.radius-pill"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_AGENT_01_flagship-talmo-studio.md",
+              "template.html#eu_L1_tm_book_dialog"
+            ],
+            "parentRefs": [
+              "eu_L0_tm_workspace"
+            ],
+            "operatorRef": "kaiwu-v35.x-flagships-pack",
+            "ruleRevRefs": [
+              "GN-01",
+              "GN-02",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v35-0001"
+          }
+        },
+        "fsm": {
+          "initial": "closed",
+          "states": [
+            "closed",
+            "open"
+          ],
+          "transitions": [
+            {
+              "on": "Escape",
+              "target": "closed",
+              "causalEdge": "RESTORES_FOCUS",
+              "targetEuId": "eu_L2_tm_book_trigger"
+            }
+          ]
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "Native modal dialog for booking new studio sessions across days, staff, and disciplines with validation and Escape focus restoration.",
+          "domainEntities": [
+            "BookSessionDialog"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "talmo.book.dialog"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-tm-switch-view",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_tm_theme_toggle",
+        "targetEuId": "eu_L1_tm_stage",
+        "label": "切换深浅色并更新主工作区的主题状态",
+        "evidenceRef": "ev-master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L2_tm_theme_toggle\"]",
+              "action": "click",
+              "expectAttr": "data-fsm-state",
+              "expectAttrValue": "dark"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-tm-filter-board",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L2_tm_search",
+        "targetEuId": "eu_L2_tm_planner_board",
+        "label": "搜索按议题、项目与成员实时筛选排程，更新可见场次",
+        "evidenceRef": "ev-master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L2_tm_search\"] input",
+              "action": "input",
+              "inputValue": "Saltmarsh",
+              "expectAttr": "data-state",
+              "expectAttrValue": "filtered",
+              "expectTextDelta": true
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-tm-dialog-open",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L2_tm_book_trigger",
+        "targetEuId": "eu_L1_tm_book_dialog",
+        "label": "打开新建排程弹窗并聚焦议题输入框",
+        "evidenceRef": "ev-master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L2_tm_book_trigger\"]",
+              "action": "click",
+              "expectAttr": "data-open",
+              "expectAttrValue": "true"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-tm-dialog-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_tm_book_dialog",
+        "targetEuId": "eu_L2_tm_book_trigger",
+        "label": "正反向 Tab 焦点留在弹窗内，Escape 关闭并还原入口焦点",
+        "evidenceRef": "ev-master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-eu-id=\"eu_L2_tm_book_trigger\"]",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "[data-eu-id=\"eu_L1_tm_book_dialog\"] input[name=\"topic\"]",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "tm.bg": {
+          "atomId": "tm.bg",
+          "name": "工作区底色",
+          "cssVar": "--tm-bg",
+          "value": {
+            "light": "#F4F3EF",
+            "dark": "#0E0F11"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_tm_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-bg",
+                "template.html#html[data-theme=dark]/--tm-bg"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.surface": {
+          "atomId": "tm.surface",
+          "name": "卡片底色",
+          "cssVar": "--tm-surface",
+          "value": {
+            "light": "#FFFFFF",
+            "dark": "#16181C"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-surface",
+                "template.html#html[data-theme=dark]/--tm-surface"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.surface-subtle": {
+          "atomId": "tm.surface-subtle",
+          "name": "控件与栅格衬底",
+          "cssVar": "--tm-surface-subtle",
+          "value": {
+            "light": "#ECEBE6",
+            "dark": "#1F2228"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_stage",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-surface-subtle",
+                "template.html#html[data-theme=dark]/--tm-surface-subtle"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.ink": {
+          "atomId": "tm.ink",
+          "name": "主文字与图表墨色",
+          "cssVar": "--tm-ink",
+          "value": {
+            "light": "#121212",
+            "dark": "#F4F4EF"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_tm_workspace",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_reports_panel"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-ink",
+                "template.html#html[data-theme=dark]/--tm-ink"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.muted": {
+          "atomId": "tm.muted",
+          "name": "次文字与时间标尺",
+          "cssVar": "--tm-muted",
+          "value": {
+            "light": "#52565E",
+            "dark": "#9EA4B0"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_header",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_search",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-muted",
+                "template.html#html[data-theme=dark]/--tm-muted"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.border": {
+          "atomId": "tm.border",
+          "name": "边框与时间栅格线",
+          "cssVar": "--tm-border",
+          "value": {
+            "light": "#DDDAD2",
+            "dark": "#272A31"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_header",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-border",
+                "template.html#html[data-theme=dark]/--tm-border"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.invert-bg": {
+          "atomId": "tm.invert-bg",
+          "name": "反色底面",
+          "cssVar": "--tm-invert-bg",
+          "value": {
+            "light": "#131416",
+            "dark": "#F2F1EC"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_book_trigger",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-invert-bg",
+                "template.html#html[data-theme=dark]/--tm-invert-bg"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.invert-ink": {
+          "atomId": "tm.invert-ink",
+          "name": "反色文字",
+          "cssVar": "--tm-invert-ink",
+          "value": {
+            "light": "#FFFFFF",
+            "dark": "#111214"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_book_trigger",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-invert-ink",
+                "template.html#html[data-theme=dark]/--tm-invert-ink"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.accent": {
+          "atomId": "tm.accent",
+          "name": "状态、专注与依赖高亮",
+          "cssVar": "--tm-accent",
+          "value": {
+            "light": "#18704A",
+            "dark": "#34D399"
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_header",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-accent",
+                "template.html#html[data-theme=dark]/--tm-accent"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "tm.font-sans": {
+          "atomId": "tm.font-sans",
+          "name": "界面正文字体",
+          "cssVar": "--tm-font-sans",
+          "value": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_tm_workspace",
+            "eu_L1_tm_header",
+            "eu_L1_tm_stage",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-font-sans"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.font-display": {
+          "atomId": "tm.font-display",
+          "name": "标题与指标字体",
+          "cssVar": "--tm-font-display",
+          "value": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-font-display"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.font-mono": {
+          "atomId": "tm.font-mono",
+          "name": "时刻与图表标尺字体",
+          "cssVar": "--tm-font-mono",
+          "value": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_stage",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-font-mono"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "tm.radius-card": {
+          "atomId": "tm.radius-card",
+          "name": "卡面圆角",
+          "cssVar": "--tm-radius-card",
+          "value": "20px",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-radius-card"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        },
+        "tm.radius-pill": {
+          "atomId": "tm.radius-pill",
+          "name": "控件胶囊圆角",
+          "cssVar": "--tm-radius-pill",
+          "value": "999px",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_book_trigger",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-radius-pill"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "tm.ease": {
+          "atomId": "tm.ease",
+          "name": "主题揭幕与微交互缓动",
+          "cssVar": "--tm-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_tm_workspace",
+            "eu_L2_tm_theme_toggle",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "template.html#:root/--tm-ease"
+              ],
+              "parentRefs": [],
+              "operatorRef": "kaiwu-v35.x-flagships-pack",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v35-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "tm.narrative.studio_name": {
+          "atomId": "tm.narrative.studio_name",
+          "name": "建筑工作室名称",
+          "cssVar": null,
+          "value": "Talmo",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.studio_caption": {
+          "atomId": "tm.narrative.studio_caption",
+          "name": "工作室专业领域副标",
+          "cssVar": null,
+          "value": "Architecture Studio",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_brand"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.planner_tagline": {
+          "atomId": "tm.narrative.planner_tagline",
+          "name": "排程周标语",
+          "cssVar": null,
+          "value": "Week of 16 November · Linked sessions move together",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_tm_stage"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "tm.narrative.reports_tagline": {
+          "atomId": "tm.narrative.reports_tagline",
+          "name": "报表视图导语",
+          "cssVar": null,
+          "value": "Hours, delivery and fees across the studio",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_tm_reports_panel"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "docs/specs/changes/v36-flagship-semantics-rebirth/SPEC_AGENT_02_edith_kinetic.md"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-flagship-semantics-rebirth",
+              "ruleRevRefs": [
+                "GN-03"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "ev-master-spec": {
+          "atomId": "ev-master-spec",
+          "sourceRef": "docs/specs/changes/kaiwu-v35-x-flagships-pack/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:59af0395955efa70d386257c07ab9015df5303cbc5ccd652503731bda6d08de0",
+          "usedBy": [
+            "eu_L0_tm_workspace"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "Architecture Studio Capacity Planning & Cascading Dependency Scheduling",
+      "audience": "Architecture principals, studio producers, and interdisciplinary design leads",
+      "narrativeArc": [
+        "Warm drafting-paper topbar pairs studio wordmark, Studio/Planner/Reports FLIP tabs, live session search, dual theme toggle, and Book Session launcher",
+        "Locked studio KPI strip anchors weekly booked hours, capacity utilization bar, open review tasks, file drops, and 3-week invoiced fees",
+        "Interactive Dependency Gantt Board supports cascading drag shifts with cubic-bezier dependency connectors across 57 studio sessions",
+        "Locked Next Up focus panel highlights Maren upcoming reviews with one-click cascading delay and team availability gaps",
+        "Reports view and focus-trapped Book Session modal complete closed-loop studio resource planning with undoable history"
+      ],
+      "artDirectionThesis": "Tactile Nordic architectural drafting aesthetic: four studio paper-and-ink palettes (Studio Sage, Blueprint Cobalt, Terracotta Clay, Graphite Mono) across light/dark dual mode, crisp hairline time grids, inverse focus cards, and WAAPI FLIP view choreography.",
+      "contentQualityBar": {
+        "minInteractiveFlows": 4,
+        "minDistinctStates": 4,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_tm_planner_board",
+          "primitiveId": "@kaiwu/dependency-gantt-board",
+          "role": "cascading_dependency_schedule_board"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:d9e8974d15a53eff6bc781442f74a9eee8c33ceda6e27416f735fee1af2e89aa",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "flagship-talmo-studio/9ab3f7ee-50ab-4d65-9daa-e178196db9d0@sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+    "observedAt": "2026-12-07T05:07:04.709Z",
+    "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+    "artifactHash": "sha256:d9e8974d15a53eff6bc781442f74a9eee8c33ceda6e27416f735fee1af2e89aa",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_tm_book_dialog",
+        "eu_L1_tm_header",
+        "eu_L1_tm_stage",
+        "eu_L1_tm_toast",
+        "eu_L2_tm_book_trigger",
+        "eu_L2_tm_brand",
+        "eu_L2_tm_kpi_strip",
+        "eu_L2_tm_next_up",
+        "eu_L2_tm_reports_panel",
+        "eu_L2_tm_search",
+        "eu_L2_tm_theme_toggle",
+        "eu_L2_tm_view_tabs"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_tm_workspace",
+          "eu_L1_tm_header",
+          "eu_L2_tm_brand",
+          "eu_L2_tm_view_tabs",
+          "eu_L2_tm_search",
+          "eu_L2_tm_theme_toggle",
+          "eu_L2_tm_book_trigger",
+          "eu_L1_tm_stage",
+          "eu_L2_tm_kpi_strip",
+          "eu_L2_tm_planner_board",
+          "eu_L2_tm_next_up",
+          "eu_L2_tm_reports_panel",
+          "eu_L1_tm_toast",
+          "eu_L1_tm_book_dialog"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 102,
+        "interactiveControlCount": 34,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--tm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(244, 243, 239)"
+          },
+          "--tm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-surface-subtle": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(236, 235, 230)"
+          },
+          "--tm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(18, 18, 18)"
+          },
+          "--tm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(82, 86, 94)"
+          },
+          "--tm-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(221, 218, 210)"
+          },
+          "--tm-invert-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(19, 20, 22)"
+          },
+          "--tm-invert-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(24, 112, 74)"
+          },
+          "--tm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+          },
+          "--tm-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--tm-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--tm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_tm_workspace",
+          "eu_L1_tm_header",
+          "eu_L2_tm_brand",
+          "eu_L2_tm_view_tabs",
+          "eu_L2_tm_search",
+          "eu_L2_tm_theme_toggle",
+          "eu_L2_tm_book_trigger",
+          "eu_L1_tm_stage",
+          "eu_L2_tm_kpi_strip",
+          "eu_L2_tm_planner_board",
+          "eu_L2_tm_next_up",
+          "eu_L2_tm_reports_panel",
+          "eu_L1_tm_toast",
+          "eu_L1_tm_book_dialog"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 101,
+        "interactiveControlCount": 34,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--tm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(244, 243, 239)"
+          },
+          "--tm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-surface-subtle": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(236, 235, 230)"
+          },
+          "--tm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(18, 18, 18)"
+          },
+          "--tm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(82, 86, 94)"
+          },
+          "--tm-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(221, 218, 210)"
+          },
+          "--tm-invert-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(19, 20, 22)"
+          },
+          "--tm-invert-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(24, 112, 74)"
+          },
+          "--tm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+          },
+          "--tm-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--tm-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--tm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_tm_workspace",
+          "eu_L1_tm_header",
+          "eu_L2_tm_brand",
+          "eu_L2_tm_view_tabs",
+          "eu_L2_tm_search",
+          "eu_L2_tm_theme_toggle",
+          "eu_L2_tm_book_trigger",
+          "eu_L1_tm_stage",
+          "eu_L2_tm_kpi_strip",
+          "eu_L2_tm_planner_board",
+          "eu_L2_tm_next_up",
+          "eu_L2_tm_reports_panel",
+          "eu_L1_tm_toast",
+          "eu_L1_tm_book_dialog"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 101,
+        "interactiveControlCount": 34,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--tm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(244, 243, 239)"
+          },
+          "--tm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-surface-subtle": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(236, 235, 230)"
+          },
+          "--tm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(18, 18, 18)"
+          },
+          "--tm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(82, 86, 94)"
+          },
+          "--tm-border": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(221, 218, 210)"
+          },
+          "--tm-invert-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(19, 20, 22)"
+          },
+          "--tm-invert-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(255, 255, 255)"
+          },
+          "--tm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "rgb(24, 112, 74)"
+          },
+          "--tm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-display": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+          },
+          "--tm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+          },
+          "--tm-radius-card": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "20px"
+          },
+          "--tm-radius-pill": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "999px"
+          },
+          "--tm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-tm-switch-view",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-tm-filter-board",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-tm-dialog-open",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-tm-dialog-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 2,
+          "stepsPassed": 2
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_tm_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_tm_workspace",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 0,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.700000000000045
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 900,
+        "headerHeight": 63.15625,
+        "headerRatio": 0.07017361111111112,
+        "firstFoldDocRatio": 1,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1361,
+        "headerHeight": 113.15625,
+        "headerRatio": 0.110504150390625,
+        "firstFoldDocRatio": 1.3291015625,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1454,
+        "headerHeight": 148.09375,
+        "headerRatio": 0.17546652843601895,
+        "firstFoldDocRatio": 1.7227488151658767,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 89,
+      "minObservedRatio": 6.169544718332193,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 900,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_tm_kpi_strip",
+            "rect": {
+              "x": 28,
+              "y": 164.69,
+              "width": 1384,
+              "height": 106.02
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L2_tm_next_up",
+            "rect": {
+              "x": 977.08,
+              "y": 284.7,
+              "width": 434.92,
+              "height": 373.06
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:e9f3ac6efca518019f9f332cc88a2a15e3c5e0f18321f85a8e0faafc40e20f39"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1361,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_tm_kpi_strip",
+            "rect": {
+              "x": 18,
+              "y": 245.02,
+              "width": 732,
+              "height": 205
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L2_tm_next_up",
+            "rect": {
+              "x": 18,
+              "y": 944.66,
+              "width": 732,
+              "height": 364.67
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:25e6e33654c06d06fd08bc3f5bbf55d207e1fccae32af10b6b8c7ebe2a7da1b9"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1454,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_tm_kpi_strip",
+            "rect": {
+              "x": 12,
+              "y": 312.25,
+              "width": 366,
+              "height": 197
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L2_tm_next_up",
+            "rect": {
+              "x": 12,
+              "y": 1043.89,
+              "width": 366,
+              "height": 358.67
+            },
+            "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:12d45c9d5bc3f4603075552c116a07f2471e8a0d9581101c48eaa807118b9d44"
+      }
+    ],
+    "observationHash": "sha256:55dc735d9eef5d7b490df81f7d94528cf0bba0ade56cfdbf5f68036482682b0b",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:e319571a5e658ef7a131bda8c86b11ff5fabc8d5b875db32b8d1f7e6789d3920",
+      "signature": "kMLvnA1z6lb2Yj0WV2CDtXpQo8MDi7wusZBJCxQ_ChDTagq_7-_j4AISdHJ3gA5wSTi9SDUG0Jbf-6FlyghtDw",
+      "signedAt": "2026-12-07T05:07:04.709Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-07T05:07:04.709Z",
+    "projectId": "flagship-talmo-studio",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+    "artifactHash": "sha256:d9e8974d15a53eff6bc781442f74a9eee8c33ceda6e27416f735fee1af2e89aa",
+    "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=5/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=1",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:591f628dd46aa32f053e6eedb59ce71fac9fe4cb08310d4e0711522d1962acc4",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=45/45",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=4/4",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.07017361111111112/0.1, doc_ratio=1/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 89 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:55dc735d9eef5d7b490df81f7d94528cf0bba0ade56cfdbf5f68036482682b0b",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:e319571a5e658ef7a131bda8c86b11ff5fabc8d5b875db32b8d1f7e6789d3920",
+      "signature": "kMLvnA1z6lb2Yj0WV2CDtXpQo8MDi7wusZBJCxQ_ChDTagq_7-_j4AISdHJ3gA5wSTi9SDUG0Jbf-6FlyghtDw",
+      "signedAt": "2026-12-07T05:07:04.709Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:f8b03e9636fed90fcbefdbdfa0b8a2a878606658c718e9cadca72aad7cf209dc",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:f8b03e9636fed90fcbefdbdfa0b8a2a878606658c718e9cadca72aad7cf209dc",
+      "signature": "UmuBy4QLiL_h9bk8JWWTmgVK_jcyDLwYfZMLjxtf_fgr1DpIn1GVX87L31whLT2uCbIbNM69KbrJ4gc8CtGOBg",
+      "signedAt": "2026-12-07T05:07:08.277Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "flagship-talmo-studio/e46bf095-4d8d-41e5-b374-e221255584c0@sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+      "observedAt": "2026-12-07T05:07:10.400Z",
+      "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+      "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_tm_book_dialog",
+          "eu_L1_tm_header",
+          "eu_L1_tm_stage",
+          "eu_L1_tm_toast",
+          "eu_L2_tm_book_trigger",
+          "eu_L2_tm_brand",
+          "eu_L2_tm_kpi_strip",
+          "eu_L2_tm_next_up",
+          "eu_L2_tm_reports_panel",
+          "eu_L2_tm_search",
+          "eu_L2_tm_theme_toggle",
+          "eu_L2_tm_view_tabs"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_tm_workspace",
+            "eu_L1_tm_header",
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_book_trigger",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 102,
+          "interactiveControlCount": 34,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--tm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(244, 243, 239)"
+            },
+            "--tm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-surface-subtle": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(236, 235, 230)"
+            },
+            "--tm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(18, 18, 18)"
+            },
+            "--tm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(82, 86, 94)"
+            },
+            "--tm-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(221, 218, 210)"
+            },
+            "--tm-invert-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(19, 20, 22)"
+            },
+            "--tm-invert-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(24, 112, 74)"
+            },
+            "--tm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            },
+            "--tm-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--tm-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--tm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_tm_workspace",
+            "eu_L1_tm_header",
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_book_trigger",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 101,
+          "interactiveControlCount": 34,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--tm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(244, 243, 239)"
+            },
+            "--tm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-surface-subtle": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(236, 235, 230)"
+            },
+            "--tm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(18, 18, 18)"
+            },
+            "--tm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(82, 86, 94)"
+            },
+            "--tm-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(221, 218, 210)"
+            },
+            "--tm-invert-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(19, 20, 22)"
+            },
+            "--tm-invert-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(24, 112, 74)"
+            },
+            "--tm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            },
+            "--tm-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--tm-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--tm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_tm_workspace",
+            "eu_L1_tm_header",
+            "eu_L2_tm_brand",
+            "eu_L2_tm_view_tabs",
+            "eu_L2_tm_search",
+            "eu_L2_tm_theme_toggle",
+            "eu_L2_tm_book_trigger",
+            "eu_L1_tm_stage",
+            "eu_L2_tm_kpi_strip",
+            "eu_L2_tm_planner_board",
+            "eu_L2_tm_next_up",
+            "eu_L2_tm_reports_panel",
+            "eu_L1_tm_toast",
+            "eu_L1_tm_book_dialog"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 101,
+          "interactiveControlCount": 34,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--tm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(244, 243, 239)"
+            },
+            "--tm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-surface-subtle": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(236, 235, 230)"
+            },
+            "--tm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(18, 18, 18)"
+            },
+            "--tm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(82, 86, 94)"
+            },
+            "--tm-border": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(221, 218, 210)"
+            },
+            "--tm-invert-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(19, 20, 22)"
+            },
+            "--tm-invert-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(255, 255, 255)"
+            },
+            "--tm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "rgb(24, 112, 74)"
+            },
+            "--tm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-display": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"Space Grotesk\", \"Inter\", \"Noto Sans SC\", system-ui, sans-serif"
+            },
+            "--tm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "\"JetBrains Mono\", \"Noto Sans SC\", ui-monospace, monospace"
+            },
+            "--tm-radius-card": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "20px"
+            },
+            "--tm-radius-pill": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "999px"
+            },
+            "--tm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-tm-switch-view",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-tm-filter-board",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-tm-dialog-open",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-tm-dialog-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 2,
+            "stepsPassed": 2
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_tm_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_tm_workspace",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 0,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.80000000000001
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 900,
+          "headerHeight": 63.15625,
+          "headerRatio": 0.07017361111111112,
+          "firstFoldDocRatio": 1,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1361,
+          "headerHeight": 113.15625,
+          "headerRatio": 0.110504150390625,
+          "firstFoldDocRatio": 1.3291015625,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1454,
+          "headerHeight": 148.09375,
+          "headerRatio": 0.17546652843601895,
+          "firstFoldDocRatio": 1.7227488151658767,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 89,
+        "minObservedRatio": 6.169544718332193,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 900,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_tm_kpi_strip",
+              "rect": {
+                "x": 28,
+                "y": 164.69,
+                "width": 1384,
+                "height": 106.02
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L2_tm_next_up",
+              "rect": {
+                "x": 977.08,
+                "y": 284.7,
+                "width": 434.92,
+                "height": 373.06
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:e9f3ac6efca518019f9f332cc88a2a15e3c5e0f18321f85a8e0faafc40e20f39"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1361,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_tm_kpi_strip",
+              "rect": {
+                "x": 18,
+                "y": 245.02,
+                "width": 732,
+                "height": 205
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L2_tm_next_up",
+              "rect": {
+                "x": 18,
+                "y": 944.66,
+                "width": 732,
+                "height": 364.67
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:25e6e33654c06d06fd08bc3f5bbf55d207e1fccae32af10b6b8c7ebe2a7da1b9"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1454,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_tm_kpi_strip",
+              "rect": {
+                "x": 12,
+                "y": 312.25,
+                "width": 366,
+                "height": 197
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L2_tm_next_up",
+              "rect": {
+                "x": 12,
+                "y": 1043.89,
+                "width": 366,
+                "height": 358.67
+              },
+              "styleSignature": "rgb(18, 18, 18)|rgba(0, 0, 0, 0)|13px|19.24px|400|grid|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:12d45c9d5bc3f4603075552c116a07f2471e8a0d9581101c48eaa807118b9d44"
+        }
+      ],
+      "observationHash": "sha256:7733ad56da70901c043f81324b6c947888f20034899f3369e222706c95558727",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:7a39918b1b7ff471306b2284c5ad7d2915c142a2030c7d3b2798245e3af97ffe",
+        "signature": "9yex2jok-SFCDRDbytgCPXl0UaYIG6he4gqO7zoHIyIHkWPGsxmEam2a1knLTH3RhN8r1UCEUYiu96X8ib1tBw",
+        "signedAt": "2026-12-07T05:07:10.400Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-07T05:07:10.400Z",
+      "projectId": "flagship-talmo-studio",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:b7f412a997aa230e85fe4034f2c71a8fa6b5451da52bf320571c4b5476d98ff5",
+      "artifactHash": "sha256:da9cc3bf7d7d66dc309da9554f8832a0703cd1b950eb5a46e13c31e4706b2f95",
+      "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=5/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=1",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:591f628dd46aa32f053e6eedb59ce71fac9fe4cb08310d4e0711522d1962acc4",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=45/45",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=4/4",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.07017361111111112/0.1, doc_ratio=1/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 89 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:679e04ada15382d633e0252707907b23c358f4fba0ab90005d347e8610614757",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:7733ad56da70901c043f81324b6c947888f20034899f3369e222706c95558727",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:7a39918b1b7ff471306b2284c5ad7d2915c142a2030c7d3b2798245e3af97ffe",
+        "signature": "9yex2jok-SFCDRDbytgCPXl0UaYIG6he4gqO7zoHIyIHkWPGsxmEam2a1knLTH3RhN8r1UCEUYiu96X8ib1tBw",
+        "signedAt": "2026-12-07T05:07:10.400Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:750f77bfd635fae9fc080427c01a9d1253589bf01a252909517a40d84db6c218",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:750f77bfd635fae9fc080427c01a9d1253589bf01a252909517a40d84db6c218",
+        "signature": "yEwr_Nncm4-dKAw3-sg46fViZ7_RhS2a_vptN5-cWQLfLHB1GVrjn42Wr24ioSXUvHbWvUrtpU8hyQW98zJkBg",
+        "signedAt": "2026-12-07T05:07:13.676Z"
+      }
+    }
+  }
+}

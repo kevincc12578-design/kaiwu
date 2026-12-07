@@ -1,0 +1,4073 @@
+{
+  "contract": {
+    "schemaVersion": "3.6.0",
+    "projectId": "v34-family-fluid",
+    "revision": "v36-0001",
+    "title": "Family 流体抽屉钱包台",
+    "activeDomains": [
+      "uiux",
+      "visual"
+    ],
+    "primaryBranch": "APP_WORKBENCH",
+    "recipeId": "pro-workbench",
+    "rootId": "eu_L0_fm_workspace",
+    "nodes": [
+      {
+        "id": "eu_L0_fm_workspace",
+        "name": "Family 流体抽屉钱包台",
+        "level": "L0",
+        "parentId": null,
+        "childrenIds": [
+          "eu_L1_fm_nav",
+          "eu_L1_fm_stage",
+          "eu_L1_fm_dialog",
+          "eu_L1_fm_toast"
+        ],
+        "nodeKind": "workspace.shell",
+        "role": "application",
+        "templateSlot": "slot-root",
+        "rendered": true,
+        "mutable": "SLOT_ONLY",
+        "atomRefs": [
+          "fm.bg",
+          "fm.ink",
+          "fm.font-sans",
+          "fm.evidence.master-spec",
+          "fm.evidence.legacy-template"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "componentRef": {
+          "registryId": "@kaiwu/family-wallet-workspace",
+          "versionRange": "^3.6.0",
+          "variant": "portfolio",
+          "paramOverrides": {
+            "theme": "light",
+            "palette": "sky-ceramic",
+            "layout": "portfolio"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "以资产曲线、资产配比和变形抽屉管理钱包操作和回执。",
+          "domainEntities": [
+            "自托管钱包与链上回执",
+            "资产操作"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.workspace"
+        }
+      },
+      {
+        "id": "eu_L1_fm_nav",
+        "name": "左侧磁吸导轨",
+        "level": "L1",
+        "parentId": "eu_L0_fm_workspace",
+        "childrenIds": [
+          "eu_L2_fm_route_dock"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "complementary",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.rail",
+          "fm.evidence.legacy-template",
+          "fm.surface",
+          "fm.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "承载钱包操作图标并响应指针的邻近放大。",
+          "domainEntities": [
+            "钱包操作",
+            "图标",
+            "指针位置"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.nav"
+        }
+      },
+      {
+        "id": "eu_L2_fm_route_dock",
+        "name": "钱包操作导航",
+        "level": "L2",
+        "parentId": "eu_L1_fm_nav",
+        "childrenIds": [
+          "eu_L3_fm_route_group"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "navigation",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "fm.raised",
+          "fm.line",
+          "fm.accent",
+          "fm.duration",
+          "fm.evidence.master-spec",
+          "fm.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "以四枚独立按钮定位资产操作，并标明当前选择。",
+          "domainEntities": [
+            "转账入口",
+            "兑换入口",
+            "交易加速",
+            "收益存入"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.dock",
+          "lockRationale": "保持四个图标的点击锚点与相邻感应距离，使路由与语义选区稳定对应。"
+        }
+      },
+      {
+        "id": "eu_L3_fm_route_group",
+        "name": "资产操作",
+        "level": "L3",
+        "parentId": "eu_L2_fm_route_dock",
+        "childrenIds": [
+          "eu_L4_fm_route_send",
+          "eu_L4_fm_route_swap",
+          "eu_L4_fm_route_speed",
+          "eu_L4_fm_route_yield"
+        ],
+        "nodeKind": "chrome.nav",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.ink"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组织转账入口、兑换入口、交易加速、收益存入四个入口。",
+          "domainEntities": [
+            "转账入口",
+            "兑换入口",
+            "交易加速",
+            "收益存入"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.group"
+        }
+      },
+      {
+        "id": "eu_L4_fm_route_send",
+        "name": "转账入口按钮",
+        "level": "L4",
+        "parentId": "eu_L3_fm_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.ink",
+          "fm.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在操作抽屉编辑转账对象与数量。",
+          "domainEntities": [
+            "转账入口按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.send"
+        }
+      },
+      {
+        "id": "eu_L4_fm_route_swap",
+        "name": "兑换入口按钮",
+        "level": "L4",
+        "parentId": "eu_L3_fm_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.ink",
+          "fm.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "打开兑换表单查看代币报价。",
+          "domainEntities": [
+            "兑换入口按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.swap"
+        }
+      },
+      {
+        "id": "eu_L4_fm_route_speed",
+        "name": "交易加速按钮",
+        "level": "L4",
+        "parentId": "eu_L3_fm_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.ink",
+          "fm.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "切换待确认交易的优先费用。",
+          "domainEntities": [
+            "交易加速按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.speed"
+        }
+      },
+      {
+        "id": "eu_L4_fm_route_yield",
+        "name": "收益存入按钮",
+        "level": "L4",
+        "parentId": "eu_L3_fm_route_group",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.ink",
+          "fm.accent"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在抽屉设置稳定币存入数量。",
+          "domainEntities": [
+            "收益存入按钮"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.route.yield"
+        }
+      },
+      {
+        "id": "eu_L1_fm_stage",
+        "name": "主工作舞台",
+        "level": "L1",
+        "parentId": "eu_L0_fm_workspace",
+        "childrenIds": [
+          "eu_L2_fm_topbar",
+          "eu_L2_fm_portfolio",
+          "eu_L2_fm_market",
+          "eu_L2_fm_actions",
+          "eu_L2_fm_receipts"
+        ],
+        "nodeKind": "workbench.stage",
+        "role": "main",
+        "templateSlot": "primary_surface",
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.gap",
+          "fm.ease",
+          "fm.evidence.master-spec"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "在三种布局间重排自托管钱包与链上回执的业务面板。",
+          "domainEntities": [
+            "转账入口",
+            "兑换入口",
+            "交易加速",
+            "收益存入"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.stage"
+        }
+      },
+      {
+        "id": "eu_L2_fm_topbar",
+        "name": "工作台标题栏",
+        "level": "L2",
+        "parentId": "eu_L1_fm_stage",
+        "childrenIds": [
+          "eu_L3_fm_dialog_trigger",
+          "eu_L3_fm_range_switch"
+        ],
+        "nodeKind": "chrome.topbar",
+        "role": "banner",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.surface",
+          "fm.raised",
+          "fm.muted",
+          "fm.narrative.account_handle"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "显示钱包账户名称并提供色板、模式与布局选择。",
+          "domainEntities": [
+            "钱包账户名称",
+            "界面外观",
+            "布局"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.topbar"
+        }
+      },
+      {
+        "id": "eu_L3_fm_dialog_trigger",
+        "name": "恢复保险库入口",
+        "level": "L3",
+        "parentId": "eu_L2_fm_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.action",
+        "role": "button",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.primary",
+          "fm.on-primary"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "检查双重守护人的验证记录和恢复门槛。",
+          "domainEntities": [
+            "Family Recovery Vault"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.dialog.trigger"
+        }
+      },
+      {
+        "id": "eu_L3_fm_range_switch",
+        "name": "资产走势周期",
+        "level": "L3",
+        "parentId": "eu_L2_fm_topbar",
+        "childrenIds": [],
+        "nodeKind": "chrome.nav",
+        "role": "tablist",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.accent",
+          "fm.inset"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "选择日、周、月、年四种走势观察窗口。",
+          "domainEntities": [
+            "资产走势周期"
+          ],
+          "density": "ambient",
+          "visualPriority": "chrome",
+          "dataBindingKey": "fm.range.switch"
+        }
+      },
+      {
+        "id": "eu_L2_fm_portfolio",
+        "name": "资产总览区",
+        "level": "L2",
+        "parentId": "eu_L1_fm_stage",
+        "childrenIds": [
+          "eu_L3_fm_balance_card"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.surface",
+          "fm.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "展示账户估值、区间涨幅与对应曲线。",
+          "domainEntities": [
+            "估值",
+            "区间收益"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.portfolio"
+        }
+      },
+      {
+        "id": "eu_L3_fm_balance_card",
+        "name": "钱包估值卡",
+        "level": "L3",
+        "parentId": "eu_L2_fm_portfolio",
+        "childrenIds": [
+          "eu_L4_fm_balance_reel",
+          "eu_L4_fm_area_chart"
+        ],
+        "nodeKind": "workbench.focal_metric",
+        "role": "group",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.narrative.portfolio_caption",
+          "fm.surface",
+          "fm.muted"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "组织总额滚轮、周期标签和估值曲线。",
+          "domainEntities": [
+            "美元资产总额",
+            "周期涨幅"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.balance.card"
+        }
+      },
+      {
+        "id": "eu_L4_fm_balance_reel",
+        "name": "总资产数字滚轮",
+        "level": "L4",
+        "parentId": "eu_L3_fm_balance_card",
+        "childrenIds": [],
+        "nodeKind": "workbench.focal_metric",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按货币格式展示账户总估值。",
+          "domainEntities": [
+            "美元",
+            "小数位"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.balance.reel"
+        }
+      },
+      {
+        "id": "eu_L4_fm_area_chart",
+        "name": "资产面积走势",
+        "level": "L4",
+        "parentId": "eu_L3_fm_balance_card",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "img",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.accent",
+          "fm.secondary",
+          "fm.font-mono"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "用当前周期的估值点绘制面积曲线和日期刻度。",
+          "domainEntities": [
+            "估值采样",
+            "日期刻度"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.area.chart"
+        }
+      },
+      {
+        "id": "eu_L2_fm_market",
+        "name": "配比与网络费用",
+        "level": "L2",
+        "parentId": "eu_L1_fm_stage",
+        "childrenIds": [
+          "eu_L3_fm_allocation",
+          "eu_L3_fm_gas"
+        ],
+        "nodeKind": "workbench.chart_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.gap",
+          "fm.surface"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "对照代币权重与基础网络费用的近期变化。",
+          "domainEntities": [
+            "代币占比",
+            "网络费用"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.market"
+        }
+      },
+      {
+        "id": "eu_L3_fm_allocation",
+        "name": "资产配比环",
+        "level": "L3",
+        "parentId": "eu_L2_fm_market",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "figure",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.accent",
+          "fm.positive",
+          "fm.secondary"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "展示以太币、美元稳定币和索拉纳的占比。",
+          "domainEntities": [
+            "ETH",
+            "USDC",
+            "SOL"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.allocation"
+        }
+      },
+      {
+        "id": "eu_L3_fm_gas",
+        "name": "网络费用趋势",
+        "level": "L3",
+        "parentId": "eu_L2_fm_market",
+        "childrenIds": [],
+        "nodeKind": "workbench.chart_panel",
+        "role": "figure",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.positive",
+          "fm.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "描绘基础网络最近三十分钟的燃料费用。",
+          "domainEntities": [
+            "Base",
+            "Gwei",
+            "三十分钟窗口"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.gas"
+        }
+      },
+      {
+        "id": "eu_L2_fm_actions",
+        "name": "钱包操作面板",
+        "level": "L2",
+        "parentId": "eu_L1_fm_stage",
+        "childrenIds": [
+          "eu_L3_fm_morph_tray"
+        ],
+        "nodeKind": "workbench.inspector_panel",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.surface",
+          "fm.radius"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "将四项钱包操作汇集于同一个抽屉。",
+          "domainEntities": [
+            "转账",
+            "兑换",
+            "加速",
+            "收益"
+          ],
+          "density": "editorial",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.actions"
+        }
+      },
+      {
+        "id": "eu_L3_fm_morph_tray",
+        "name": "上下文变形抽屉",
+        "level": "L3",
+        "parentId": "eu_L2_fm_actions",
+        "childrenIds": [],
+        "nodeKind": "overlay.drawer",
+        "role": "form",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "LOCKED",
+        "atomRefs": [
+          "fm.surface",
+          "fm.inset",
+          "fm.line",
+          "fm.radius",
+          "fm.ease",
+          "fm.duration",
+          "fm.evidence.legacy-template",
+          "fm.primary",
+          "fm.positive"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "根据路由切换字段，提交后在回执区域增加一条记录。",
+          "domainEntities": [
+            "收款人",
+            "代币数量",
+            "优先费",
+            "收益率"
+          ],
+          "density": "editorial",
+          "visualPriority": "focal",
+          "dataBindingKey": "fm.morph.tray",
+          "lockRationale": "保持四种交易表单的共同锚点，使导轨、操作字段与提交结果可追踪。"
+        }
+      },
+      {
+        "id": "eu_L2_fm_receipts",
+        "name": "链上回执卡阵",
+        "level": "L2",
+        "parentId": "eu_L1_fm_stage",
+        "childrenIds": [],
+        "nodeKind": "workbench.feed_list",
+        "role": "region",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.inset",
+          "fm.muted",
+          "fm.positive",
+          "fm.warning",
+          "fm.evidence.legacy-template",
+          "fm.accent",
+          "fm.surface"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "按操作类型过滤与导出账户回执。",
+          "domainEntities": [
+            "交易类别",
+            "对象",
+            "数量",
+            "时间"
+          ],
+          "density": "dense_data",
+          "visualPriority": "primary",
+          "dataBindingKey": "fm.receipts"
+        }
+      },
+      {
+        "id": "eu_L1_fm_dialog",
+        "name": "恢复保险库弹窗",
+        "level": "L1",
+        "parentId": "eu_L0_fm_workspace",
+        "childrenIds": [],
+        "nodeKind": "overlay.dialog",
+        "role": "dialog",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.surface",
+          "fm.ink",
+          "fm.radius",
+          "fm.evidence.master-spec",
+          "fm.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "检查双重守护人的验证记录和恢复门槛。",
+          "domainEntities": [
+            "Family Recovery Vault",
+            "返回焦点"
+          ],
+          "density": "editorial",
+          "visualPriority": "secondary",
+          "dataBindingKey": "fm.dialog"
+        }
+      },
+      {
+        "id": "eu_L1_fm_toast",
+        "name": "操作结果通知",
+        "level": "L1",
+        "parentId": "eu_L0_fm_workspace",
+        "childrenIds": [],
+        "nodeKind": "feedback.toast",
+        "role": "status",
+        "templateSlot": null,
+        "rendered": true,
+        "mutable": "OPEN",
+        "atomRefs": [
+          "fm.surface",
+          "fm.ink",
+          "fm.line"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+              "apps/workbench/templates/v34/v34-family-fluid/template.html"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-b",
+            "ruleRevRefs": [
+              "GN-01",
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        },
+        "assertions": [],
+        "contentBrief": {
+          "intent": "公布最近一次提交或文件导出的结果。",
+          "domainEntities": [
+            "提交状态",
+            "导出结果"
+          ],
+          "density": "dense_data",
+          "visualPriority": "secondary",
+          "dataBindingKey": "fm.toast"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge-fm-route-swap",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L4_fm_route_swap",
+        "targetEuId": "eu_L3_fm_morph_tray",
+        "label": "从导轨进入兑换表单并显示代币报价。",
+        "evidenceRef": "fm.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-route=\"swap\"].kw-rg-dock-route",
+              "action": "click",
+              "expectAttr": "data-action",
+              "expectAttrValue": "swap"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-fm-range-switch",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L3_fm_range_switch",
+        "targetEuId": "eu_L4_fm_area_chart",
+        "label": "切换周线并重新绘制资产走势。",
+        "evidenceRef": "fm.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-range-choice=\"1W\"]",
+              "action": "click",
+              "expectAttr": "data-range",
+              "expectAttrValue": "1W"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-fm-receipts",
+        "edgeType": "FILTERS_VIEW",
+        "sourceEuId": "eu_L2_fm_receipts",
+        "targetEuId": "eu_L2_fm_receipts",
+        "label": "按收益类型筛选回执卡片。",
+        "evidenceRef": "fm.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "[data-filter=\"yield\"]",
+              "action": "click",
+              "expectAttr": "data-filtered",
+              "expectAttrValue": "yield"
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-fm-open-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "sourceEuId": "eu_L3_fm_dialog_trigger",
+        "targetEuId": "eu_L1_fm_dialog",
+        "label": "从标题栏进入模态操作。",
+        "evidenceRef": "fm.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#fm-vault-trigger",
+              "action": "click",
+              "expectAttr": "open",
+              "expectAttrValue": ""
+            }
+          ]
+        }
+      },
+      {
+        "edgeId": "edge-fm-return-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "sourceEuId": "eu_L1_fm_dialog",
+        "targetEuId": "eu_L3_fm_dialog_trigger",
+        "label": "按 Escape 关闭弹窗，将键盘焦点归还给触发按钮。",
+        "evidenceRef": "fm.evidence.master-spec",
+        "replayPlan": {
+          "steps": [
+            {
+              "selector": "#fm-vault-trigger",
+              "action": "click",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "true"
+            },
+            {
+              "selector": "#fm-dialog-close",
+              "action": "keypress",
+              "key": "Escape",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            },
+            {
+              "selector": "#fm-vault-trigger:focus",
+              "action": "keypress",
+              "key": "Shift",
+              "expectAttr": "aria-expanded",
+              "expectAttrValue": "false"
+            }
+          ]
+        }
+      }
+    ],
+    "atoms": {
+      "surface": {
+        "fm.bg": {
+          "atomId": "fm.bg",
+          "name": "工作台背景",
+          "cssVar": "--fm-bg",
+          "value": {
+            "sky-ceramic": {
+              "light": "#f2f4f7",
+              "dark": "#101b27"
+            },
+            "mint-vault": {
+              "light": "#f1f7f3",
+              "dark": "#101d18"
+            },
+            "midnight-ledger": {
+              "light": "#f2f3f8",
+              "dark": "#151624"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_fm_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.surface": {
+          "atomId": "fm.surface",
+          "name": "面板表面",
+          "cssVar": "--fm-surface",
+          "value": {
+            "sky-ceramic": {
+              "light": "#ffffff",
+              "dark": "#172636"
+            },
+            "mint-vault": {
+              "light": "#ffffff",
+              "dark": "#192a21"
+            },
+            "midnight-ledger": {
+              "light": "#ffffff",
+              "dark": "#202135"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_topbar",
+            "eu_L3_fm_morph_tray",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_nav",
+            "eu_L2_fm_portfolio",
+            "eu_L3_fm_balance_card",
+            "eu_L2_fm_market",
+            "eu_L2_fm_actions",
+            "eu_L2_fm_receipts",
+            "eu_L1_fm_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.raised": {
+          "atomId": "fm.raised",
+          "name": "控件底色",
+          "cssVar": "--fm-raised",
+          "value": {
+            "sky-ceramic": {
+              "light": "#e0f2fe",
+              "dark": "#203448"
+            },
+            "mint-vault": {
+              "light": "#edf6f0",
+              "dark": "#23392c"
+            },
+            "midnight-ledger": {
+              "light": "#eceff8",
+              "dark": "#2b2c43"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_route_dock",
+            "eu_L2_fm_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.inset": {
+          "atomId": "fm.inset",
+          "name": "图表底板",
+          "cssVar": "--fm-inset",
+          "value": {
+            "sky-ceramic": {
+              "light": "#f2f4f7",
+              "dark": "#13212e"
+            },
+            "mint-vault": {
+              "light": "#f9fcfa",
+              "dark": "#15231b"
+            },
+            "midnight-ledger": {
+              "light": "#f7f8fd",
+              "dark": "#191b2c"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_receipts",
+            "eu_L3_fm_range_switch"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.line": {
+          "atomId": "fm.line",
+          "name": "分隔边线",
+          "cssVar": "--fm-line",
+          "value": {
+            "sky-ceramic": {
+              "light": "#e5e7eb",
+              "dark": "#3b5164"
+            },
+            "mint-vault": {
+              "light": "#cde0d4",
+              "dark": "#3c5647"
+            },
+            "midnight-ledger": {
+              "light": "#ced3e4",
+              "dark": "#414660"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_portfolio",
+            "eu_L3_fm_gas",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.ink": {
+          "atomId": "fm.ink",
+          "name": "正文墨色",
+          "cssVar": "--fm-ink",
+          "value": {
+            "sky-ceramic": {
+              "light": "#111827",
+              "dark": "#f2f9ff"
+            },
+            "mint-vault": {
+              "light": "#172b23",
+              "dark": "#f1f9ef"
+            },
+            "midnight-ledger": {
+              "light": "#24253a",
+              "dark": "#f5f3ff"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_nav",
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_route_group",
+            "eu_L4_fm_route_send",
+            "eu_L4_fm_route_swap",
+            "eu_L4_fm_route_speed",
+            "eu_L4_fm_route_yield",
+            "eu_L1_fm_toast"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.muted": {
+          "atomId": "fm.muted",
+          "name": "次要正文",
+          "cssVar": "--fm-muted",
+          "value": {
+            "sky-ceramic": {
+              "light": "#626977",
+              "dark": "#bdd1e0"
+            },
+            "mint-vault": {
+              "light": "#405747",
+              "dark": "#c2d8c7"
+            },
+            "midnight-ledger": {
+              "light": "#474e65",
+              "dark": "#c8c9e3"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_topbar",
+            "eu_L2_fm_receipts",
+            "eu_L3_fm_balance_card"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.primary": {
+          "atomId": "fm.primary",
+          "name": "主操作底色",
+          "cssVar": "--fm-primary",
+          "value": {
+            "sky-ceramic": {
+              "light": "#0ea5e9",
+              "dark": "#243e52"
+            },
+            "mint-vault": {
+              "light": "#e7f5ec",
+              "dark": "#254230"
+            },
+            "midnight-ledger": {
+              "light": "#e8edfa",
+              "dark": "#303451"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_fm_dialog_trigger",
+            "eu_L3_fm_morph_tray"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.on-primary": {
+          "atomId": "fm.on-primary",
+          "name": "主操作文字",
+          "cssVar": "--fm-on-primary",
+          "value": {
+            "sky-ceramic": {
+              "light": "#111827",
+              "dark": "#a9dcff"
+            },
+            "mint-vault": {
+              "light": "#195937",
+              "dark": "#a9e5b7"
+            },
+            "midnight-ledger": {
+              "light": "#374576",
+              "dark": "#c9caff"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L3_fm_dialog_trigger"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.accent": {
+          "atomId": "fm.accent",
+          "name": "强调文字与图线",
+          "cssVar": "--fm-accent",
+          "value": {
+            "sky-ceramic": {
+              "light": "#0369a1",
+              "dark": "#a9dcff"
+            },
+            "mint-vault": {
+              "light": "#235b42",
+              "dark": "#a9e5b7"
+            },
+            "midnight-ledger": {
+              "light": "#374576",
+              "dark": "#c9caff"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_route_dock",
+            "eu_L4_fm_area_chart",
+            "eu_L4_fm_route_send",
+            "eu_L4_fm_route_swap",
+            "eu_L4_fm_route_speed",
+            "eu_L4_fm_route_yield",
+            "eu_L3_fm_range_switch",
+            "eu_L3_fm_allocation",
+            "eu_L2_fm_receipts"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.positive": {
+          "atomId": "fm.positive",
+          "name": "完成状态色",
+          "cssVar": "--fm-positive",
+          "value": {
+            "sky-ceramic": {
+              "light": "#065f46",
+              "dark": "#8de1bd"
+            },
+            "mint-vault": {
+              "light": "#15573e",
+              "dark": "#a2dfcb"
+            },
+            "midnight-ledger": {
+              "light": "#225a4d",
+              "dark": "#9be0be"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_receipts",
+            "eu_L3_fm_allocation",
+            "eu_L3_fm_gas",
+            "eu_L3_fm_morph_tray"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.warning": {
+          "atomId": "fm.warning",
+          "name": "待办状态色",
+          "cssVar": "--fm-warning",
+          "value": {
+            "sky-ceramic": {
+              "light": "#7a4523",
+              "dark": "#f3c99b"
+            },
+            "mint-vault": {
+              "light": "#75441f",
+              "dark": "#f2cba2"
+            },
+            "midnight-ledger": {
+              "light": "#75451f",
+              "dark": "#f3cf95"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_receipts"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.secondary": {
+          "atomId": "fm.secondary",
+          "name": "对照序列色",
+          "cssVar": "--fm-secondary",
+          "value": {
+            "sky-ceramic": {
+              "light": "#604891",
+              "dark": "#d4bafa"
+            },
+            "mint-vault": {
+              "light": "#554b89",
+              "dark": "#d4bdf3"
+            },
+            "midnight-ledger": {
+              "light": "#654a88",
+              "dark": "#d8aff8"
+            }
+          },
+          "unit": null,
+          "usedBy": [
+            "eu_L4_fm_area_chart",
+            "eu_L3_fm_allocation"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "typography": {
+        "fm.font-sans": {
+          "atomId": "fm.font-sans",
+          "name": "界面字体",
+          "cssVar": "--fm-font-sans",
+          "value": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif",
+          "unit": null,
+          "usedBy": [
+            "eu_L0_fm_workspace"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.font-mono": {
+          "atomId": "fm.font-mono",
+          "name": "数值等宽字体",
+          "cssVar": "--fm-font-mono",
+          "value": "ui-monospace, Menlo, Consolas, monospace",
+          "unit": null,
+          "usedBy": [
+            "eu_L4_fm_balance_reel",
+            "eu_L4_fm_area_chart"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "layout": {
+        "fm.radius": {
+          "atomId": "fm.radius",
+          "name": "面板圆角",
+          "cssVar": "--fm-radius",
+          "value": "28px",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_fm_morph_tray",
+            "eu_L1_fm_dialog",
+            "eu_L2_fm_actions"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.gap": {
+          "atomId": "fm.gap",
+          "name": "面板间距",
+          "cssVar": "--fm-gap",
+          "value": "16px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_fm_stage",
+            "eu_L2_fm_market"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.rail": {
+          "atomId": "fm.rail",
+          "name": "侧栏宽度",
+          "cssVar": "--fm-rail",
+          "value": "76px",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_fm_nav"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "motion": {
+        "fm.ease": {
+          "atomId": "fm.ease",
+          "name": "动效曲线",
+          "cssVar": "--fm-ease",
+          "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "unit": null,
+          "usedBy": [
+            "eu_L1_fm_stage",
+            "eu_L3_fm_morph_tray"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.duration": {
+          "atomId": "fm.duration",
+          "name": "控件过渡时长",
+          "cssVar": "--fm-duration",
+          "value": "200ms",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_morph_tray"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-theme.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-02"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "spatial3d": {},
+      "narrative": {
+        "fm.narrative.account_handle": {
+          "atomId": "fm.narrative.account_handle",
+          "name": "钱包账户名称",
+          "cssVar": null,
+          "value": "benji.eth",
+          "unit": null,
+          "usedBy": [
+            "eu_L2_fm_topbar"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        },
+        "fm.narrative.portfolio_caption": {
+          "atomId": "fm.narrative.portfolio_caption",
+          "name": "资产估值标题",
+          "cssVar": null,
+          "value": "Total portfolio value",
+          "unit": null,
+          "usedBy": [
+            "eu_L3_fm_balance_card"
+          ],
+          "epistemic": {
+            "origin": "observed",
+            "validation": "pending",
+            "lineage": {
+              "sourceRefs": [
+                "packages/registry/src/components/family-wallet-workspace/family-data.ts"
+              ],
+              "parentRefs": [],
+              "operatorRef": "v36-all-phase-b",
+              "ruleRevRefs": [
+                "GN-03",
+                "UI-04"
+              ],
+              "baseSnapshotRev": "v36-0001"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "fm.evidence.master-spec": {
+          "atomId": "fm.evidence.master-spec",
+          "sourceRef": "docs/specs/changes/v36-all-phase-b/SPEC_00_MASTER_CONTRACT.md",
+          "kind": "manifest_anchor",
+          "digest": "sha256:205edb866f94a4553c4cc2570ea1e5fe37ad2ca28b1dee130c1db58fdaaa3999",
+          "usedBy": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_stage",
+            "eu_L2_fm_route_dock",
+            "eu_L1_fm_dialog"
+          ]
+        },
+        "fm.evidence.legacy-template": {
+          "atomId": "fm.evidence.legacy-template",
+          "sourceRef": "apps/workbench/templates/v34/v34-family-fluid/template.html",
+          "kind": "ast_static",
+          "digest": "sha256:6a52d58f5107981038a2d4e9b0e7a4285bea23f7af9250de15cc7653c8f9db2c",
+          "usedBy": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_nav",
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_receipts"
+          ]
+        }
+      }
+    },
+    "opaqueArtifactRefs": [],
+    "unresolvedRegions": [],
+    "assumptions": [],
+    "flagshipSemantics": {
+      "domain": "自托管钱包与链上回执",
+      "audience": "个人钱包持有人与资产组合管理者",
+      "narrativeArc": [
+        "从账户名和估值读取当前资产规模，切换周期核对走势。",
+        "对照资产配比与网络费用，选择钱包操作并填写交易。",
+        "在回执阵列中确认新记录，按类别导出或检查恢复守护人。"
+      ],
+      "artDirectionThesis": "柔和的陶瓷白面板、天蓝资产曲线和薄荷色回执把资产变化与操作结果连在同一视野。",
+      "contentQualityBar": {
+        "minInteractiveFlows": 5,
+        "minDistinctStates": 6,
+        "supportsMultiPalette": true,
+        "supportsDualTheme": true,
+        "supportsLayoutFlip": true
+      },
+      "slotComposition": [
+        {
+          "slotEuId": "eu_L2_fm_route_dock",
+          "primitiveId": "@kaiwu/refractive-glass-dock",
+          "role": "wallet_actions"
+        },
+        {
+          "slotEuId": "eu_L4_fm_balance_reel",
+          "primitiveId": "@kaiwu/exact-glyph-reel",
+          "role": "portfolio_valuation"
+        },
+        {
+          "slotEuId": "eu_L3_fm_allocation",
+          "primitiveId": "@kaiwu/segmented-arc-gauge",
+          "role": "asset_allocation"
+        }
+      ]
+    }
+  },
+  "artifactHash": "sha256:5f8c78800d965cb5a27a47538afd9fb4b779eeda9608a0ecf114ad8c3f11e18e",
+  "observation": {
+    "schemaVersion": "3.6.0",
+    "observationId": "v34-family-fluid/fa7aec6d-721a-4384-9f5d-6fbf7e427069@sha256:cca0be9c08e3c27dd1820176df322f212a362fc765e6a95f8f7b01b911662270",
+    "observedAt": "2026-12-07T05:10:31.534Z",
+    "contractHash": "sha256:7f8a3ccb3615540200ebb8d9fdab77b4e9bbfb436cc9e4f6c52dc80bc772012f",
+    "artifactHash": "sha256:5f8c78800d965cb5a27a47538afd9fb4b779eeda9608a0ecf114ad8c3f11e18e",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "executedProbes": [
+      "static-ast",
+      "viewport-layout",
+      "token-computed",
+      "visual-composition",
+      "locked-geometry",
+      "visual-contrast",
+      "webgl-budget",
+      "fsm-replay",
+      "keyboard-focus",
+      "scroll-monotonic",
+      "webgl-context-loss",
+      "reduced-motion"
+    ],
+    "missingProbes": [],
+    "consoleErrors": [],
+    "externalRequestsBlocked": [],
+    "astAudit": {
+      "passed": true,
+      "staticTraceIds": [
+        "eu_L1_fm_dialog",
+        "eu_L1_fm_stage",
+        "eu_L1_fm_toast",
+        "eu_L2_fm_actions",
+        "eu_L2_fm_market",
+        "eu_L2_fm_portfolio",
+        "eu_L2_fm_receipts",
+        "eu_L2_fm_topbar",
+        "eu_L3_fm_allocation",
+        "eu_L3_fm_balance_card",
+        "eu_L3_fm_dialog_trigger",
+        "eu_L3_fm_gas",
+        "eu_L3_fm_morph_tray",
+        "eu_L3_fm_range_switch",
+        "eu_L4_fm_area_chart"
+      ],
+      "forbiddenPatternsFound": [],
+      "hasReducedMotionQuery": true
+    },
+    "viewports": [
+      {
+        "viewport": "1440x900",
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_fm_workspace",
+          "eu_L1_fm_nav",
+          "eu_L2_fm_route_dock",
+          "eu_L3_fm_route_group",
+          "eu_L4_fm_route_send",
+          "eu_L4_fm_route_swap",
+          "eu_L4_fm_route_speed",
+          "eu_L4_fm_route_yield",
+          "eu_L1_fm_stage",
+          "eu_L2_fm_topbar",
+          "eu_L3_fm_range_switch",
+          "eu_L3_fm_dialog_trigger",
+          "eu_L2_fm_portfolio",
+          "eu_L3_fm_balance_card",
+          "eu_L4_fm_balance_reel",
+          "eu_L4_fm_area_chart",
+          "eu_L2_fm_market",
+          "eu_L3_fm_allocation",
+          "eu_L3_fm_gas",
+          "eu_L2_fm_actions",
+          "eu_L3_fm_morph_tray",
+          "eu_L2_fm_receipts",
+          "eu_L1_fm_dialog",
+          "eu_L1_fm_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 102,
+        "interactiveControlCount": 30,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--fm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--fm-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e0f2fe"
+          },
+          "--fm-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e5e7eb"
+          },
+          "--fm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#626977"
+          },
+          "--fm-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0ea5e9"
+          },
+          "--fm-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0369a1"
+          },
+          "--fm-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#065f46"
+          },
+          "--fm-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#7a4523"
+          },
+          "--fm-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#604891"
+          },
+          "--fm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+          },
+          "--fm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+          },
+          "--fm-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "28px"
+          },
+          "--fm-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--fm-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "76px"
+          },
+          "--fm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--fm-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "200ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "768x1024",
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_fm_workspace",
+          "eu_L1_fm_nav",
+          "eu_L2_fm_route_dock",
+          "eu_L3_fm_route_group",
+          "eu_L4_fm_route_send",
+          "eu_L4_fm_route_swap",
+          "eu_L4_fm_route_speed",
+          "eu_L4_fm_route_yield",
+          "eu_L1_fm_stage",
+          "eu_L2_fm_topbar",
+          "eu_L3_fm_range_switch",
+          "eu_L3_fm_dialog_trigger",
+          "eu_L2_fm_portfolio",
+          "eu_L3_fm_balance_card",
+          "eu_L4_fm_balance_reel",
+          "eu_L4_fm_area_chart",
+          "eu_L2_fm_market",
+          "eu_L3_fm_allocation",
+          "eu_L3_fm_gas",
+          "eu_L2_fm_actions",
+          "eu_L3_fm_morph_tray",
+          "eu_L2_fm_receipts",
+          "eu_L1_fm_dialog",
+          "eu_L1_fm_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 102,
+        "interactiveControlCount": 30,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--fm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--fm-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e0f2fe"
+          },
+          "--fm-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e5e7eb"
+          },
+          "--fm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#626977"
+          },
+          "--fm-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0ea5e9"
+          },
+          "--fm-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0369a1"
+          },
+          "--fm-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#065f46"
+          },
+          "--fm-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#7a4523"
+          },
+          "--fm-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#604891"
+          },
+          "--fm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+          },
+          "--fm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+          },
+          "--fm-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "28px"
+          },
+          "--fm-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--fm-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "76px"
+          },
+          "--fm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--fm-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "200ms"
+          }
+        },
+        "occludedTextEuIds": []
+      },
+      {
+        "viewport": "390x844",
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "horizontalOverflowPx": 0,
+        "boundEuIds": [
+          "eu_L0_fm_workspace",
+          "eu_L1_fm_nav",
+          "eu_L2_fm_route_dock",
+          "eu_L3_fm_route_group",
+          "eu_L4_fm_route_send",
+          "eu_L4_fm_route_swap",
+          "eu_L4_fm_route_speed",
+          "eu_L4_fm_route_yield",
+          "eu_L1_fm_stage",
+          "eu_L2_fm_topbar",
+          "eu_L3_fm_range_switch",
+          "eu_L3_fm_dialog_trigger",
+          "eu_L2_fm_portfolio",
+          "eu_L3_fm_balance_card",
+          "eu_L4_fm_balance_reel",
+          "eu_L4_fm_area_chart",
+          "eu_L2_fm_market",
+          "eu_L3_fm_allocation",
+          "eu_L3_fm_gas",
+          "eu_L2_fm_actions",
+          "eu_L3_fm_morph_tray",
+          "eu_L2_fm_receipts",
+          "eu_L1_fm_dialog",
+          "eu_L1_fm_toast"
+        ],
+        "duplicateEuIds": [],
+        "textNodeCount": 102,
+        "interactiveControlCount": 30,
+        "nonAllowedBitmapAreaRatio": 0,
+        "defensiveMicrocopyHits": [],
+        "computedTokens": {
+          "--fm-bg": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-surface": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#ffffff"
+          },
+          "--fm-raised": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e0f2fe"
+          },
+          "--fm-inset": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#f2f4f7"
+          },
+          "--fm-line": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#e5e7eb"
+          },
+          "--fm-ink": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-muted": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#626977"
+          },
+          "--fm-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0ea5e9"
+          },
+          "--fm-on-primary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#111827"
+          },
+          "--fm-accent": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#0369a1"
+          },
+          "--fm-positive": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#065f46"
+          },
+          "--fm-warning": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#7a4523"
+          },
+          "--fm-secondary": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "#604891"
+          },
+          "--fm-font-sans": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+          },
+          "--fm-font-mono": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+          },
+          "--fm-radius": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "28px"
+          },
+          "--fm-gap": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "16px"
+          },
+          "--fm-rail": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "76px"
+          },
+          "--fm-ease": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "cubic-bezier(0.22, 1, 0.36, 1)"
+          },
+          "--fm-duration": {
+            "declared": true,
+            "referenced": true,
+            "resolvedValue": "200ms"
+          }
+        },
+        "occludedTextEuIds": []
+      }
+    ],
+    "interactions": [
+      {
+        "edgeId": "edge-fm-route-swap",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-fm-range-switch",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-fm-receipts",
+        "edgeType": "FILTERS_VIEW",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-fm-open-dialog",
+        "edgeType": "TRIGGERS_STATE",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 1,
+          "stepsPassed": 1
+        }
+      },
+      {
+        "edgeId": "edge-fm-return-focus",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "All replay plan steps passed",
+        "metrics": {
+          "planSteps": 3,
+          "stepsPassed": 3
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L0_fm_workspace",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L0_fm_workspace",
+          "focusReached": true
+        }
+      },
+      {
+        "edgeId": "keyboard-focus:eu_L1_fm_stage",
+        "edgeType": "RESTORES_FOCUS",
+        "executed": true,
+        "passed": true,
+        "detail": "Native Tab traversal to the rendered EU",
+        "metrics": {
+          "euId": "eu_L1_fm_stage",
+          "focusReached": true
+        }
+      }
+    ],
+    "scroll": {
+      "samples": [
+        {
+          "scrollY": 0,
+          "chapters": {}
+        },
+        {
+          "scrollY": 12,
+          "chapters": {}
+        },
+        {
+          "scrollY": 23,
+          "chapters": {}
+        },
+        {
+          "scrollY": 35,
+          "chapters": {}
+        },
+        {
+          "scrollY": 46,
+          "chapters": {}
+        }
+      ],
+      "monotonic": true,
+      "reachedEnd": true,
+      "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+    },
+    "webgl": {
+      "activeContexts": 0,
+      "maxDrawCallsPerFrame": 0,
+      "maxTrianglesPerFrame": 0,
+      "undisposedResourcesDelta": 0,
+      "pausedWhenHidden": true,
+      "maxDomSyncDriftPx": 0,
+      "contextLostFallbackMs": null,
+      "contextLostFallbackVisible": false,
+      "reducedMotionZeroed": true,
+      "telemetryP95FrameMs": 16.80000000000001
+    },
+    "kitProbes": [],
+    "visualComposition": [
+      {
+        "viewport": "1440x900",
+        "viewportHeight": 900,
+        "docHeight": 946,
+        "headerHeight": 59,
+        "headerRatio": 0.06555555555555556,
+        "firstFoldDocRatio": 1.051111111111111,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "768x1024",
+        "viewportHeight": 1024,
+        "docHeight": 1356,
+        "headerHeight": 59,
+        "headerRatio": 0.0576171875,
+        "firstFoldDocRatio": 1.32421875,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      },
+      {
+        "viewport": "390x844",
+        "viewportHeight": 844,
+        "docHeight": 1585,
+        "headerHeight": 107.984375,
+        "headerRatio": 0.1279435722748815,
+        "firstFoldDocRatio": 1.877962085308057,
+        "clippedTextEuIds": [],
+        "zeroSizeInteractiveCount": 0
+      }
+    ],
+    "visualContrast": {
+      "checkedNodes": 98,
+      "minObservedRatio": 5.007112405043706,
+      "violations": []
+    },
+    "lockedGeometry": [
+      {
+        "viewport": "1440x900",
+        "docWidth": 1440,
+        "docHeight": 946,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_fm_route_dock",
+            "rect": {
+              "x": 28,
+              "y": 354.56,
+              "width": 48,
+              "height": 222
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_fm_morph_tray",
+            "rect": {
+              "x": 904.39,
+              "y": 89,
+              "width": 521.59,
+              "height": 623.66
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:77812493a8597409e5b20cfbc3b16d8a75f892771b67fc8a932e765ba51ee321"
+      },
+      {
+        "viewport": "768x1024",
+        "docWidth": 768,
+        "docHeight": 1356,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_fm_route_dock",
+            "rect": {
+              "x": 28,
+              "y": 416.56,
+              "width": 48,
+              "height": 222
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_fm_morph_tray",
+            "rect": {
+              "x": 106,
+              "y": 580.16,
+              "width": 648,
+              "height": 414.52
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+            "hitTestable": true
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:7ee3014e97dbad058534e235717b42cd7548d736260e776d2ac5e670ef046a7d"
+      },
+      {
+        "viewport": "390x844",
+        "docWidth": 390,
+        "docHeight": 1585,
+        "lockedNodes": [
+          {
+            "euId": "eu_L2_fm_route_dock",
+            "rect": {
+              "x": 102.47,
+              "y": 19,
+              "width": 171,
+              "height": 40
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+            "hitTestable": true
+          },
+          {
+            "euId": "eu_L3_fm_morph_tray",
+            "rect": {
+              "x": 10,
+              "y": 799.78,
+              "width": 370,
+              "height": 414.52
+            },
+            "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+            "hitTestable": false
+          }
+        ],
+        "scrollAnchors": [],
+        "proxies": [],
+        "sentinelDigest": "sha256:70979f637f068658e0270e0d25a1c452a330c93a2db9a31f144f400587295465"
+      }
+    ],
+    "observationHash": "sha256:7ccd7888d15c3affc37785f84e92164a900c8e7a9f5361f3a043570e83f9bb6f",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:a7e2c0460a4a6bb358a835f083f52571aa76387894cced9021525dfebf72c5e6",
+      "signature": "6DY6JxbBKmUwyvCu3kNewnYdDufRjCKYfin7OZgmGs1dafOv4JrChzWEjrt5Wxsuh3v_exNjBlL3pNqQkq-gDg",
+      "signedAt": "2026-12-07T05:10:31.534Z"
+    }
+  },
+  "witness": {
+    "schemaVersion": "3.6.0",
+    "issuedAt": "2026-12-07T05:10:31.534Z",
+    "projectId": "v34-family-fluid",
+    "snapshotRevision": "v36-0001",
+    "contractHash": "sha256:7f8a3ccb3615540200ebb8d9fdab77b4e9bbfb436cc9e4f6c52dc80bc772012f",
+    "artifactHash": "sha256:5f8c78800d965cb5a27a47538afd9fb4b779eeda9608a0ecf114ad8c3f11e18e",
+    "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+    "verifierRev": "kaiwu-verifier@3.6.0-p2",
+    "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "env": {
+      "chromiumVersion": "156.0.8078.4",
+      "platform": "win32",
+      "webglRenderer": "",
+      "headless": true
+    },
+    "coverage": {
+      "totalObligations": 0,
+      "measuredObligations": 0,
+      "uncoveredObligations": []
+    },
+    "summary": {
+      "totalActive": 12,
+      "passed": 12,
+      "failed": 0,
+      "unknown": 0,
+      "notApplicable": 0
+    },
+    "ruleResults": [
+      {
+        "ruleId": "GN-01",
+        "domain": "general",
+        "name": "EU tree integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "max_degree=5/7",
+        "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_degree"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-02",
+        "domain": "general",
+        "name": "Slot, branch, and probe integrity",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "slots=2",
+        "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-03",
+        "domain": "general",
+        "name": "Atom indexes and epistemic evidence",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "invalid_atoms=0",
+        "detail": "Atom indexes and epistemic evidence are consistent.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-04",
+        "domain": "general",
+        "name": "Protected regions",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "sha256:036281e1c05a3a9fecc037a2e9a8525f74c06c7571e59fc19ad3e6bc7da986f9",
+        "detail": "Protected regions satisfy the preservation gate.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "GN-05",
+        "domain": "general",
+        "name": "Security and integrity guard",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+        "detail": "The static audit and runtime security checks passed.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_forbidden_ast_patterns",
+          "max_external_requests_blocked",
+          "max_console_errors"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-01",
+        "domain": "uiux",
+        "name": "Responsive overflow",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "overflow_px=0/0",
+        "detail": "Horizontal overflow across all three breakpoints.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_overflow_px"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-02",
+        "domain": "uiux",
+        "name": "Computed tokens and reduced motion",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "token_coverage=60/60",
+        "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_token_coverage",
+          "require_reduced_motion"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-03",
+        "domain": "uiux",
+        "name": "FSM and keyboard replay",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "replays=5/5",
+        "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_causal_edges"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "UI-04",
+        "domain": "uiux",
+        "name": "Bitmap, EU bindings, and copy",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+        "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_non_allowed_bitmap_ratio",
+          "min_eu_binding_coverage",
+          "max_defensive_microcopy_hits"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-01",
+        "domain": "visual",
+        "name": "Desktop composition budget",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "header_ratio=0.06555555555555556/0.1, doc_ratio=1.051111111111111/1.45",
+        "detail": "Desktop header height and document height relative to the viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_header_ratio",
+          "max_first_fold_doc_ratio"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-02",
+        "domain": "visual",
+        "name": "Sampled text contrast",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "contrast_violations=0/0",
+        "detail": "Computed text-to-surface contrast sampled at 98 text nodes.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "min_normal_text_contrast",
+          "min_large_text_contrast",
+          "max_contrast_violations"
+        ],
+        "falsificationTarget": null
+      },
+      {
+        "ruleId": "V-03",
+        "domain": "visual",
+        "name": "Text clipping and control visibility",
+        "severity": "BLOCKER",
+        "verdict": "PASS",
+        "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+        "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+        "violatedNodeIds": [],
+        "thresholdsUsed": [
+          "max_clipped_text_elements",
+          "max_zero_size_interactive_controls"
+        ],
+        "falsificationTarget": null
+      }
+    ],
+    "policyId": "standard_v36",
+    "visualContractHash": "sha256:cca0be9c08e3c27dd1820176df322f212a362fc765e6a95f8f7b01b911662270",
+    "adjudicationTier": "tier2_full",
+    "baseObservationTier": "tier2_full",
+    "reusedObservationFromRev": null,
+    "reusedProbes": [],
+    "parentObservationHash": null,
+    "observationHash": "sha256:7ccd7888d15c3affc37785f84e92164a900c8e7a9f5361f3a043570e83f9bb6f",
+    "collectorAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:a7e2c0460a4a6bb358a835f083f52571aa76387894cced9021525dfebf72c5e6",
+      "signature": "6DY6JxbBKmUwyvCu3kNewnYdDufRjCKYfin7OZgmGs1dafOv4JrChzWEjrt5Wxsuh3v_exNjBlL3pNqQkq-gDg",
+      "signedAt": "2026-12-07T05:10:31.534Z"
+    },
+    "visualReview": null,
+    "engineering": "PASS",
+    "visual": "PENDING",
+    "permissions": {
+      "preview": true,
+      "stagingShare": true,
+      "productionExport": true
+    },
+    "admission": "RELEASE_READY",
+    "witnessId": "sha256:087ba9657012ebdc4553ce083becf4631a35b2d2963d7be2a998c63cc316857f",
+    "witnessAttestation": {
+      "keyId": "80da72038b31e779",
+      "algorithm": "Ed25519",
+      "payloadHash": "sha256:087ba9657012ebdc4553ce083becf4631a35b2d2963d7be2a998c63cc316857f",
+      "signature": "BEr50K7cZCoClz0FBYEIT062Vy7qgrJVllpXHaN3TNP5BkL6ywX8aggEtrrEhqrozzwHCAEkESs3IGgp9YhCAg",
+      "signedAt": "2026-12-07T05:10:35.154Z"
+    }
+  },
+  "react": {
+    "artifactHash": "sha256:3adf1e6a4ab0d2147e9c50bd325474eadfe2c285af348892e27b5738e2d3e257",
+    "observation": {
+      "schemaVersion": "3.6.0",
+      "observationId": "v34-family-fluid/d7eae63e-66a5-4294-9c00-24fbc7454950@sha256:cca0be9c08e3c27dd1820176df322f212a362fc765e6a95f8f7b01b911662270",
+      "observedAt": "2026-12-07T05:10:37.152Z",
+      "contractHash": "sha256:7f8a3ccb3615540200ebb8d9fdab77b4e9bbfb436cc9e4f6c52dc80bc772012f",
+      "artifactHash": "sha256:3adf1e6a4ab0d2147e9c50bd325474eadfe2c285af348892e27b5738e2d3e257",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "executedProbes": [
+        "static-ast",
+        "viewport-layout",
+        "token-computed",
+        "visual-composition",
+        "locked-geometry",
+        "visual-contrast",
+        "webgl-budget",
+        "fsm-replay",
+        "keyboard-focus",
+        "scroll-monotonic",
+        "webgl-context-loss",
+        "reduced-motion"
+      ],
+      "missingProbes": [],
+      "consoleErrors": [],
+      "externalRequestsBlocked": [],
+      "astAudit": {
+        "passed": true,
+        "staticTraceIds": [
+          "eu_L1_fm_dialog",
+          "eu_L1_fm_stage",
+          "eu_L1_fm_toast",
+          "eu_L2_fm_actions",
+          "eu_L2_fm_market",
+          "eu_L2_fm_portfolio",
+          "eu_L2_fm_receipts",
+          "eu_L2_fm_topbar",
+          "eu_L3_fm_allocation",
+          "eu_L3_fm_balance_card",
+          "eu_L3_fm_dialog_trigger",
+          "eu_L3_fm_gas",
+          "eu_L3_fm_morph_tray",
+          "eu_L3_fm_range_switch",
+          "eu_L4_fm_area_chart"
+        ],
+        "forbiddenPatternsFound": [],
+        "hasReducedMotionQuery": true
+      },
+      "viewports": [
+        {
+          "viewport": "1440x900",
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_nav",
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_route_group",
+            "eu_L4_fm_route_send",
+            "eu_L4_fm_route_swap",
+            "eu_L4_fm_route_speed",
+            "eu_L4_fm_route_yield",
+            "eu_L1_fm_stage",
+            "eu_L2_fm_topbar",
+            "eu_L3_fm_range_switch",
+            "eu_L3_fm_dialog_trigger",
+            "eu_L2_fm_portfolio",
+            "eu_L3_fm_balance_card",
+            "eu_L4_fm_balance_reel",
+            "eu_L4_fm_area_chart",
+            "eu_L2_fm_market",
+            "eu_L3_fm_allocation",
+            "eu_L3_fm_gas",
+            "eu_L2_fm_actions",
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_receipts",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 102,
+          "interactiveControlCount": 30,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--fm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--fm-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e0f2fe"
+            },
+            "--fm-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e5e7eb"
+            },
+            "--fm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#626977"
+            },
+            "--fm-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0ea5e9"
+            },
+            "--fm-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0369a1"
+            },
+            "--fm-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#065f46"
+            },
+            "--fm-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#7a4523"
+            },
+            "--fm-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#604891"
+            },
+            "--fm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+            },
+            "--fm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+            },
+            "--fm-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "28px"
+            },
+            "--fm-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--fm-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "76px"
+            },
+            "--fm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--fm-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".2s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "768x1024",
+          "clientWidth": 768,
+          "scrollWidth": 768,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_nav",
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_route_group",
+            "eu_L4_fm_route_send",
+            "eu_L4_fm_route_swap",
+            "eu_L4_fm_route_speed",
+            "eu_L4_fm_route_yield",
+            "eu_L1_fm_stage",
+            "eu_L2_fm_topbar",
+            "eu_L3_fm_range_switch",
+            "eu_L3_fm_dialog_trigger",
+            "eu_L2_fm_portfolio",
+            "eu_L3_fm_balance_card",
+            "eu_L4_fm_balance_reel",
+            "eu_L4_fm_area_chart",
+            "eu_L2_fm_market",
+            "eu_L3_fm_allocation",
+            "eu_L3_fm_gas",
+            "eu_L2_fm_actions",
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_receipts",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 102,
+          "interactiveControlCount": 30,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--fm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--fm-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e0f2fe"
+            },
+            "--fm-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e5e7eb"
+            },
+            "--fm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#626977"
+            },
+            "--fm-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0ea5e9"
+            },
+            "--fm-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0369a1"
+            },
+            "--fm-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#065f46"
+            },
+            "--fm-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#7a4523"
+            },
+            "--fm-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#604891"
+            },
+            "--fm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+            },
+            "--fm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+            },
+            "--fm-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "28px"
+            },
+            "--fm-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--fm-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "76px"
+            },
+            "--fm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--fm-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".2s"
+            }
+          },
+          "occludedTextEuIds": []
+        },
+        {
+          "viewport": "390x844",
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "horizontalOverflowPx": 0,
+          "boundEuIds": [
+            "eu_L0_fm_workspace",
+            "eu_L1_fm_nav",
+            "eu_L2_fm_route_dock",
+            "eu_L3_fm_route_group",
+            "eu_L4_fm_route_send",
+            "eu_L4_fm_route_swap",
+            "eu_L4_fm_route_speed",
+            "eu_L4_fm_route_yield",
+            "eu_L1_fm_stage",
+            "eu_L2_fm_topbar",
+            "eu_L3_fm_range_switch",
+            "eu_L3_fm_dialog_trigger",
+            "eu_L2_fm_portfolio",
+            "eu_L3_fm_balance_card",
+            "eu_L4_fm_balance_reel",
+            "eu_L4_fm_area_chart",
+            "eu_L2_fm_market",
+            "eu_L3_fm_allocation",
+            "eu_L3_fm_gas",
+            "eu_L2_fm_actions",
+            "eu_L3_fm_morph_tray",
+            "eu_L2_fm_receipts",
+            "eu_L1_fm_dialog",
+            "eu_L1_fm_toast"
+          ],
+          "duplicateEuIds": [],
+          "textNodeCount": 102,
+          "interactiveControlCount": 30,
+          "nonAllowedBitmapAreaRatio": 0,
+          "defensiveMicrocopyHits": [],
+          "computedTokens": {
+            "--fm-bg": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-surface": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#ffffff"
+            },
+            "--fm-raised": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e0f2fe"
+            },
+            "--fm-inset": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#f2f4f7"
+            },
+            "--fm-line": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#e5e7eb"
+            },
+            "--fm-ink": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-muted": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#626977"
+            },
+            "--fm-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0ea5e9"
+            },
+            "--fm-on-primary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#111827"
+            },
+            "--fm-accent": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#0369a1"
+            },
+            "--fm-positive": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#065f46"
+            },
+            "--fm-warning": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#7a4523"
+            },
+            "--fm-secondary": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "#604891"
+            },
+            "--fm-font-sans": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "system-ui, -apple-system, \"SF Pro Rounded\", \"Segoe UI\", sans-serif"
+            },
+            "--fm-font-mono": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "ui-monospace, Menlo, Consolas, monospace"
+            },
+            "--fm-radius": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "28px"
+            },
+            "--fm-gap": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "16px"
+            },
+            "--fm-rail": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "76px"
+            },
+            "--fm-ease": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": "cubic-bezier(.22, 1, .36, 1)"
+            },
+            "--fm-duration": {
+              "declared": true,
+              "referenced": true,
+              "resolvedValue": ".2s"
+            }
+          },
+          "occludedTextEuIds": []
+        }
+      ],
+      "interactions": [
+        {
+          "edgeId": "edge-fm-route-swap",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-fm-range-switch",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-fm-receipts",
+          "edgeType": "FILTERS_VIEW",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-fm-open-dialog",
+          "edgeType": "TRIGGERS_STATE",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 1,
+            "stepsPassed": 1
+          }
+        },
+        {
+          "edgeId": "edge-fm-return-focus",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "All replay plan steps passed",
+          "metrics": {
+            "planSteps": 3,
+            "stepsPassed": 3
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L0_fm_workspace",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L0_fm_workspace",
+            "focusReached": true
+          }
+        },
+        {
+          "edgeId": "keyboard-focus:eu_L1_fm_stage",
+          "edgeType": "RESTORES_FOCUS",
+          "executed": true,
+          "passed": true,
+          "detail": "Native Tab traversal to the rendered EU",
+          "metrics": {
+            "euId": "eu_L1_fm_stage",
+            "focusReached": true
+          }
+        }
+      ],
+      "scroll": {
+        "samples": [
+          {
+            "scrollY": 0,
+            "chapters": {}
+          },
+          {
+            "scrollY": 12,
+            "chapters": {}
+          },
+          {
+            "scrollY": 23,
+            "chapters": {}
+          },
+          {
+            "scrollY": 35,
+            "chapters": {}
+          },
+          {
+            "scrollY": 46,
+            "chapters": {}
+          }
+        ],
+        "monotonic": true,
+        "reachedEnd": true,
+        "detail": "Document offsets and data-scroll-progress at 0/25/50/75/100%"
+      },
+      "webgl": {
+        "activeContexts": 0,
+        "maxDrawCallsPerFrame": 0,
+        "maxTrianglesPerFrame": 0,
+        "undisposedResourcesDelta": 0,
+        "pausedWhenHidden": true,
+        "maxDomSyncDriftPx": 0,
+        "contextLostFallbackMs": null,
+        "contextLostFallbackVisible": false,
+        "reducedMotionZeroed": true,
+        "telemetryP95FrameMs": 16.700000000000045
+      },
+      "kitProbes": [],
+      "visualComposition": [
+        {
+          "viewport": "1440x900",
+          "viewportHeight": 900,
+          "docHeight": 946,
+          "headerHeight": 59,
+          "headerRatio": 0.06555555555555556,
+          "firstFoldDocRatio": 1.051111111111111,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "768x1024",
+          "viewportHeight": 1024,
+          "docHeight": 1356,
+          "headerHeight": 59,
+          "headerRatio": 0.0576171875,
+          "firstFoldDocRatio": 1.32421875,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        },
+        {
+          "viewport": "390x844",
+          "viewportHeight": 844,
+          "docHeight": 1585,
+          "headerHeight": 107.984375,
+          "headerRatio": 0.1279435722748815,
+          "firstFoldDocRatio": 1.877962085308057,
+          "clippedTextEuIds": [],
+          "zeroSizeInteractiveCount": 0
+        }
+      ],
+      "visualContrast": {
+        "checkedNodes": 98,
+        "minObservedRatio": 5.007112405043706,
+        "violations": []
+      },
+      "lockedGeometry": [
+        {
+          "viewport": "1440x900",
+          "docWidth": 1440,
+          "docHeight": 946,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_fm_route_dock",
+              "rect": {
+                "x": 28,
+                "y": 354.56,
+                "width": 48,
+                "height": 222
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_fm_morph_tray",
+              "rect": {
+                "x": 904.39,
+                "y": 89,
+                "width": 521.59,
+                "height": 623.66
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:77812493a8597409e5b20cfbc3b16d8a75f892771b67fc8a932e765ba51ee321"
+        },
+        {
+          "viewport": "768x1024",
+          "docWidth": 768,
+          "docHeight": 1356,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_fm_route_dock",
+              "rect": {
+                "x": 28,
+                "y": 416.56,
+                "width": 48,
+                "height": 222
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|grid|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_fm_morph_tray",
+              "rect": {
+                "x": 106,
+                "y": 580.16,
+                "width": 648,
+                "height": 414.52
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+              "hitTestable": true
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:7ee3014e97dbad058534e235717b42cd7548d736260e776d2ac5e670ef046a7d"
+        },
+        {
+          "viewport": "390x844",
+          "docWidth": 390,
+          "docHeight": 1585,
+          "lockedNodes": [
+            {
+              "euId": "eu_L2_fm_route_dock",
+              "rect": {
+                "x": 102.47,
+                "y": 19,
+                "width": 171,
+                "height": 40
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgba(0, 0, 0, 0)|14px|18.9px|500|flex|visible|1|auto",
+              "hitTestable": true
+            },
+            {
+              "euId": "eu_L3_fm_morph_tray",
+              "rect": {
+                "x": 10,
+                "y": 799.78,
+                "width": 370,
+                "height": 414.52
+              },
+              "styleSignature": "rgb(17, 24, 39)|rgb(255, 255, 255)|14px|18.9px|400|flex|visible|1|auto",
+              "hitTestable": false
+            }
+          ],
+          "scrollAnchors": [],
+          "proxies": [],
+          "sentinelDigest": "sha256:70979f637f068658e0270e0d25a1c452a330c93a2db9a31f144f400587295465"
+        }
+      ],
+      "observationHash": "sha256:dbe9921833dd03ac55efe4e4cc365864b84ccdeab768e6af7243eef08db381eb",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:99ec385d6e9ea6b33dccc8efb20c7e1809b14445c2fe47d84792301d11f7e078",
+        "signature": "FtYP4AVi8gU9j9l5U7uOw03nee0GK8UFOKvCFkHBjPK2OneZhdcfp7_rgOUihmjQLpLJ53bYggZ1UWwPtXqtDQ",
+        "signedAt": "2026-12-07T05:10:37.152Z"
+      }
+    },
+    "witness": {
+      "schemaVersion": "3.6.0",
+      "issuedAt": "2026-12-07T05:10:37.152Z",
+      "projectId": "v34-family-fluid",
+      "snapshotRevision": "v36-0001",
+      "contractHash": "sha256:7f8a3ccb3615540200ebb8d9fdab77b4e9bbfb436cc9e4f6c52dc80bc772012f",
+      "artifactHash": "sha256:3adf1e6a4ab0d2147e9c50bd325474eadfe2c285af348892e27b5738e2d3e257",
+      "ruleSetRev": "sha256:3cf99f167257ad6c28d7aad3485a0dcf5a38d2be9be4b9b3a9b1b6c6d43f6ad6",
+      "verifierRev": "kaiwu-verifier@3.6.0-p2",
+      "assumptionRev": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "env": {
+        "chromiumVersion": "156.0.8078.4",
+        "platform": "win32",
+        "webglRenderer": "",
+        "headless": true
+      },
+      "coverage": {
+        "totalObligations": 0,
+        "measuredObligations": 0,
+        "uncoveredObligations": []
+      },
+      "summary": {
+        "totalActive": 12,
+        "passed": 12,
+        "failed": 0,
+        "unknown": 0,
+        "notApplicable": 0
+      },
+      "ruleResults": [
+        {
+          "ruleId": "GN-01",
+          "domain": "general",
+          "name": "EU tree integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "max_degree=5/7",
+          "detail": "Every EU belongs to one rooted tree with reciprocal links and valid branching degree.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_degree"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-02",
+          "domain": "general",
+          "name": "Slot, branch, and probe integrity",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "slots=2",
+          "detail": "Slot bindings, primary branch, and active probe execution are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-03",
+          "domain": "general",
+          "name": "Atom indexes and epistemic evidence",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "invalid_atoms=0",
+          "detail": "Atom indexes and epistemic evidence are consistent.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-04",
+          "domain": "general",
+          "name": "Protected regions",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "sha256:036281e1c05a3a9fecc037a2e9a8525f74c06c7571e59fc19ad3e6bc7da986f9",
+          "detail": "Protected regions satisfy the preservation gate.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "GN-05",
+          "domain": "general",
+          "name": "Security and integrity guard",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "forbidden_ast_patterns=0/0, external_requests_blocked=0/0, console_errors=0/0",
+          "detail": "The static audit and runtime security checks passed.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_forbidden_ast_patterns",
+            "max_external_requests_blocked",
+            "max_console_errors"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-01",
+          "domain": "uiux",
+          "name": "Responsive overflow",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "overflow_px=0/0",
+          "detail": "Horizontal overflow across all three breakpoints.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_overflow_px"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-02",
+          "domain": "uiux",
+          "name": "Computed tokens and reduced motion",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "token_coverage=60/60",
+          "detail": "Each required token must be declared, referenced, and resolved at every breakpoint.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_token_coverage",
+            "require_reduced_motion"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-03",
+          "domain": "uiux",
+          "name": "FSM and keyboard replay",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "replays=5/5",
+          "detail": "Executed replays must satisfy the declared interaction or focus contract.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_causal_edges"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "UI-04",
+          "domain": "uiux",
+          "name": "Bitmap, EU bindings, and copy",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "bitmap_ratio=0, eu_coverage=1, copy_hits=0",
+          "detail": "Verify approved bitmap use, unique bindings for rendered EUs, and visible copy.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_non_allowed_bitmap_ratio",
+            "min_eu_binding_coverage",
+            "max_defensive_microcopy_hits"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-01",
+          "domain": "visual",
+          "name": "Desktop composition budget",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "header_ratio=0.06555555555555556/0.1, doc_ratio=1.051111111111111/1.45",
+          "detail": "Desktop header height and document height relative to the viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_header_ratio",
+            "max_first_fold_doc_ratio"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-02",
+          "domain": "visual",
+          "name": "Sampled text contrast",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "contrast_violations=0/0",
+          "detail": "Computed text-to-surface contrast sampled at 98 text nodes.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "min_normal_text_contrast",
+            "min_large_text_contrast",
+            "max_contrast_violations"
+          ],
+          "falsificationTarget": null
+        },
+        {
+          "ruleId": "V-03",
+          "domain": "visual",
+          "name": "Text clipping and control visibility",
+          "severity": "BLOCKER",
+          "verdict": "PASS",
+          "metric": "1440x900 clipped=0/0, zero_size_controls=0/0 | 768x1024 clipped=0/0, zero_size_controls=0/0 | 390x844 clipped=0/0, zero_size_controls=0/0",
+          "detail": "Text clipping and zero-size interactive controls at each measured viewport.",
+          "violatedNodeIds": [],
+          "thresholdsUsed": [
+            "max_clipped_text_elements",
+            "max_zero_size_interactive_controls"
+          ],
+          "falsificationTarget": null
+        }
+      ],
+      "policyId": "standard_v36",
+      "visualContractHash": "sha256:cca0be9c08e3c27dd1820176df322f212a362fc765e6a95f8f7b01b911662270",
+      "adjudicationTier": "tier2_full",
+      "baseObservationTier": "tier2_full",
+      "reusedObservationFromRev": null,
+      "reusedProbes": [],
+      "parentObservationHash": null,
+      "observationHash": "sha256:dbe9921833dd03ac55efe4e4cc365864b84ccdeab768e6af7243eef08db381eb",
+      "collectorAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:99ec385d6e9ea6b33dccc8efb20c7e1809b14445c2fe47d84792301d11f7e078",
+        "signature": "FtYP4AVi8gU9j9l5U7uOw03nee0GK8UFOKvCFkHBjPK2OneZhdcfp7_rgOUihmjQLpLJ53bYggZ1UWwPtXqtDQ",
+        "signedAt": "2026-12-07T05:10:37.152Z"
+      },
+      "visualReview": null,
+      "engineering": "PASS",
+      "visual": "PENDING",
+      "permissions": {
+        "preview": true,
+        "stagingShare": true,
+        "productionExport": true
+      },
+      "admission": "RELEASE_READY",
+      "witnessId": "sha256:449cfd965eb3c27ff9a760ce643a24c54d04cf87b20dc0c00cf0a1f5dfa722ce",
+      "witnessAttestation": {
+        "keyId": "80da72038b31e779",
+        "algorithm": "Ed25519",
+        "payloadHash": "sha256:449cfd965eb3c27ff9a760ce643a24c54d04cf87b20dc0c00cf0a1f5dfa722ce",
+        "signature": "6cd7H7KXQn_Vy5VB1X0sL8wY1BeZG2Gmkfa0FeAvl8cYxmm7qHDVq0RKpVmUSmX76CI-EVTouqGsqnQyY-oeDA",
+        "signedAt": "2026-12-07T05:10:40.707Z"
+      }
+    }
+  }
+}

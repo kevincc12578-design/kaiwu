@@ -1,0 +1,2123 @@
+{
+  "schemaVersion": "3.6.0",
+  "projectId": "flagship-atelier-os",
+  "revision": "v36-0001",
+  "title": "霁云 Atelier OS 暖玉折光工作台",
+  "activeDomains": [
+    "uiux",
+    "visual"
+  ],
+  "primaryBranch": "APP_WORKBENCH",
+  "recipeId": "tactile-editorial",
+  "rootId": "eu_L0_at_workspace",
+  "flagshipSemantics": {
+    "domain": "东方设计事务所项目交付与经营核算",
+    "audience": "创意总监、主创设计师、项目制片与财务负责人",
+    "narrativeArc": [
+      "在朱漆侧栏选择业务册页，从案台读取季度交付摘要。",
+      "将加权工序完成率与每日审稿日程对照，推动当前委任。",
+      "从季度回款、评审及人力指标追踪收入成本和业务线占比。",
+      "通过命令盘新建委任，并在冲刺看板分派负责人、推进工序。"
+    ],
+    "artDirectionThesis": "以宣纸肌理承托经营数据，在朱漆冲刺卡上刻入古铜轨道和山纹，以青玉标示交付和成本。深焙暗夜模式保留纸墨层次与印章对比。",
+    "contentQualityBar": {
+      "minInteractiveFlows": 5,
+      "minDistinctStates": 8,
+      "supportsMultiPalette": true,
+      "supportsDualTheme": true,
+      "supportsLayoutFlip": true
+    },
+    "slotComposition": [
+      {
+        "slotEuId": "eu_L1_at_nav",
+        "primitiveId": "@kaiwu/refractive-glass-dock",
+        "role": "workspace_navigation"
+      },
+      {
+        "slotEuId": "eu_L2_at_metrics",
+        "primitiveId": "@kaiwu/exact-glyph-reel",
+        "role": "quarterly_operating_metrics"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "eu_L0_at_workspace",
+      "name": "霁云事务所经营工作台",
+      "level": "L0",
+      "parentId": null,
+      "childrenIds": [
+        "eu_L1_at_nav",
+        "eu_L1_at_stage",
+        "eu_L1_at_dialog",
+        "eu_L1_at_toast"
+      ],
+      "nodeKind": "workspace.shell",
+      "role": "application",
+      "templateSlot": "slot-root",
+      "rendered": true,
+      "mutable": "SLOT_ONLY",
+      "atomRefs": [
+        "at.canvas",
+        "at.paper",
+        "at.ink",
+        "at.font-body",
+        "at.gap",
+        "at.evidence.master-spec",
+        "at.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "汇集设计委任、交付工序、审稿计划与回款记录，让事务所按同一账本工作。",
+        "domainEntities": [
+          "霁云事务所",
+          "设计委任",
+          "季度结算"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.workspace"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": [],
+      "componentRef": {
+        "registryId": "@kaiwu/atelier-os-workspace",
+        "versionRange": "^3.6.0",
+        "variant": "studio",
+        "paramOverrides": {
+          "theme": "light",
+          "palette": "warm-jade",
+          "layout": "studio"
+        }
+      }
+    },
+    {
+      "id": "eu_L1_at_nav",
+      "name": "霁云朱漆折光侧栏",
+      "level": "L1",
+      "parentId": "eu_L0_at_workspace",
+      "childrenIds": [
+        "eu_L2_at_collapse",
+        "eu_L2_at_route_dock"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink",
+        "at.dock-width",
+        "at.panel-radius",
+        "at.ease",
+        "at.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "从品牌印记进入业务和人员资产两册，折合后以图标显示当前视图。",
+        "domainEntities": [
+          "霁云导航",
+          "工作区身份"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.nav"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L0_at_workspace"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_collapse",
+      "name": "侧栏收展按钮",
+      "level": "L2",
+      "parentId": "eu_L1_at_nav",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer-ink",
+        "at.ease"
+      ],
+      "contentBrief": {
+        "intent": "在完整导航文字与折叠图标之间切换，同时同步可访问展开状态。",
+        "domainEntities": [
+          "侧栏收展"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.collapse"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_nav"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_route_dock",
+      "name": "六路业务导航坞",
+      "level": "L2",
+      "parentId": "eu_L1_at_nav",
+      "childrenIds": [
+        "eu_L3_at_core_routes",
+        "eu_L3_at_team_routes"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "navigation",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink",
+        "at.gold",
+        "at.ease",
+        "at.evidence.master-spec"
+      ],
+      "contentBrief": {
+        "intent": "维持两个分组和六条可命中的工作流入口，指针接近时抬升邻近图标。",
+        "domainEntities": [
+          "业务分组",
+          "磁吸命中"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.route.dock",
+        "lockRationale": "六个路由的命中边界与指针磁吸中心必须对齐，保证画布点击选中对应的树节点。"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_nav"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "V-03"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_at_core_routes",
+      "name": "核心业务导航组",
+      "level": "L3",
+      "parentId": "eu_L2_at_route_dock",
+      "childrenIds": [
+        "eu_L4_at_route_overview",
+        "eu_L4_at_route_studio",
+        "eu_L4_at_route_finance"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "切换经营指标、委任工序和回款账簿。",
+        "domainEntities": [
+          "经营总览",
+          "项目冲刺",
+          "营收账务"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.core.routes"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_at_route_dock"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_overview",
+      "name": "经营总览路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_core_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "查看季度交付、审稿安排和已确认营收。",
+        "domainEntities": [
+          "经营总览"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.overview"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_core_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_studio",
+      "name": "项目冲刺路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_core_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "打开委任看板，按业务线筛选并推进工序。",
+        "domainEntities": [
+          "项目冲刺"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.studio"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_core_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_finance",
+      "name": "营收账务路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_core_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "按季度核对收入与成本，登记账单回款。",
+        "domainEntities": [
+          "营收账务"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.finance"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_core_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_at_team_routes",
+      "name": "团队与资产导航组",
+      "level": "L3",
+      "parentId": "eu_L2_at_route_dock",
+      "childrenIds": [
+        "eu_L4_at_route_team",
+        "eu_L4_at_route_archive",
+        "eu_L4_at_route_settings"
+      ],
+      "nodeKind": "chrome.nav",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "连接主创排班、交付档案和案台偏好。",
+        "domainEntities": [
+          "主创",
+          "资产",
+          "工作区设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.team.routes"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_at_route_dock"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_team",
+      "name": "主创团队路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_team_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "查看六位主创各自的排班负荷及所负责的委任。",
+        "domainEntities": [
+          "主创团队"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.team"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_team_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_archive",
+      "name": "交付资产路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_team_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "检索项目资产、核对交付版本与制作规格。",
+        "domainEntities": [
+          "交付资产"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.archive"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_team_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L4_at_route_settings",
+      "name": "工作区设置路由按钮",
+      "level": "L4",
+      "parentId": "eu_L3_at_team_routes",
+      "childrenIds": [],
+      "nodeKind": "chrome.action",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "管理界面偏好并导出事务所业务备份。",
+        "domainEntities": [
+          "工作区设置"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.route.settings"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L3_at_team_routes"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_at_stage",
+      "name": "事务所经营主舞台",
+      "level": "L1",
+      "parentId": "eu_L0_at_workspace",
+      "childrenIds": [
+        "eu_L2_at_command",
+        "eu_L2_at_daybook",
+        "eu_L2_at_metrics",
+        "eu_L2_at_analysis"
+      ],
+      "nodeKind": "workbench.stage",
+      "role": "main",
+      "templateSlot": "primary_surface",
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.ink",
+        "at.muted",
+        "at.font-display",
+        "at.gap",
+        "at.ease",
+        "at.narrative.workspace_title",
+        "at.narrative.sprint_summary",
+        "at.evidence.master-spec"
+      ],
+      "contentBrief": {
+        "intent": "读取案台标题与冲刺摘要，按经营、委任、财务、主创、档案和设置切换视图。",
+        "domainEntities": [
+          "经营总览",
+          "三态布局",
+          "冲刺摘要"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.stage"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L0_at_workspace"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_command",
+      "name": "全局命令盘入口",
+      "level": "L2",
+      "parentId": "eu_L1_at_stage",
+      "childrenIds": [],
+      "nodeKind": "chrome.search",
+      "role": "button",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.paper",
+        "at.ink",
+        "at.edge"
+      ],
+      "contentBrief": {
+        "intent": "通过顶栏或快捷键检索工作区命令，并进入新建委任表单。",
+        "domainEntities": [
+          "命令盘",
+          "新建委任"
+        ],
+        "density": "ambient",
+        "visualPriority": "chrome",
+        "dataBindingKey": "at.command"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_daybook",
+      "name": "季度交付与本周审稿",
+      "level": "L2",
+      "parentId": "eu_L1_at_stage",
+      "childrenIds": [
+        "eu_L3_at_sprint_card",
+        "eu_L3_at_calendar"
+      ],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.gap"
+      ],
+      "contentBrief": {
+        "intent": "并列季度加权工序和本周逐日审稿，连接里程碑与责任人。",
+        "domainEntities": [
+          "季度工序",
+          "审稿周历"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.daybook"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_at_sprint_card",
+      "name": "季度交付冲刺主卡",
+      "level": "L3",
+      "parentId": "eu_L2_at_daybook",
+      "childrenIds": [],
+      "nodeKind": "workbench.focal_metric",
+      "role": "group",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "LOCKED",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink",
+        "at.gold",
+        "at.panel-radius",
+        "at.font-display",
+        "at.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "按在办委任当前工序计算加权完成率，点入看板处理项目。",
+        "domainEntities": [
+          "概念构思",
+          "深化打样",
+          "终审交付"
+        ],
+        "density": "hero",
+        "visualPriority": "focal",
+        "dataBindingKey": "at.sprint.card",
+        "lockRationale": "冲刺文字、进度刻度和光学轨道同属主焦点，补丁须维持轨道及操作入口的可用面积。"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_at_daybook"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "V-03"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_at_calendar",
+      "name": "逐日审稿日历",
+      "level": "L3",
+      "parentId": "eu_L2_at_daybook",
+      "childrenIds": [],
+      "nodeKind": "workbench.timeline_board",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.paper",
+        "at.wash",
+        "at.muted",
+        "at.jade",
+        "at.panel-radius"
+      ],
+      "contentBrief": {
+        "intent": "按上海时区查看一周七天的评审，切换日期后展示时间、地点及审定事项。",
+        "domainEntities": [
+          "审稿人",
+          "评审时间",
+          "决策事项"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.calendar"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_at_daybook"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_metrics",
+      "name": "季度经营指标组",
+      "level": "L2",
+      "parentId": "eu_L1_at_stage",
+      "childrenIds": [],
+      "nodeKind": "workbench.kpi_strip",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.paper",
+        "at.ink",
+        "at.muted",
+        "at.cinnabar",
+        "at.jade",
+        "at.font-display",
+        "at.edge",
+        "at.evidence.legacy-template"
+      ],
+      "contentBrief": {
+        "intent": "用四组数字滚轮与走势呈现回款、在办委任、评审通过率和产能利用率。",
+        "domainEntities": [
+          "季度回款",
+          "在办委任",
+          "通过率",
+          "产能利用率"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.metrics"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L2_at_analysis",
+      "name": "营收成本与业务线分析",
+      "level": "L2",
+      "parentId": "eu_L1_at_stage",
+      "childrenIds": [
+        "eu_L3_at_revenue_plot"
+      ],
+      "nodeKind": "workbench.chart_panel",
+      "role": "region",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.paper",
+        "at.wash",
+        "at.ink",
+        "at.muted",
+        "at.cinnabar",
+        "at.jade",
+        "at.bronze",
+        "at.mist",
+        "at.rose",
+        "at.panel-radius"
+      ],
+      "contentBrief": {
+        "intent": "按所选周期导出双柱数值，并拆分当前季度各业务线的确认收入。",
+        "domainEntities": [
+          "营收与成本",
+          "业务线分布",
+          "财务导出"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.analysis"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L1_at_stage"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L3_at_revenue_plot",
+      "name": "分期营收成本双柱图",
+      "level": "L3",
+      "parentId": "eu_L2_at_analysis",
+      "childrenIds": [],
+      "nodeKind": "workbench.chart_panel",
+      "role": "figure",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.cinnabar",
+        "at.jade",
+        "at.edge",
+        "at.muted",
+        "at.ease"
+      ],
+      "contentBrief": {
+        "intent": "按半年、全年或季度聚合已确认营收与履约成本，支持逐期查账。",
+        "domainEntities": [
+          "结算周期",
+          "营收",
+          "成本"
+        ],
+        "density": "dense_data",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.revenue.plot"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L2_at_analysis"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_at_dialog",
+      "name": "全局命令与委任弹窗",
+      "level": "L1",
+      "parentId": "eu_L0_at_workspace",
+      "childrenIds": [],
+      "nodeKind": "overlay.dialog",
+      "role": "dialog",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.paper",
+        "at.ink",
+        "at.edge",
+        "at.wash",
+        "at.panel-radius",
+        "at.evidence.master-spec"
+      ],
+      "contentBrief": {
+        "intent": "支持搜索、创建委任与查阅详情，用键盘在弹窗内移动并返回触发位置。",
+        "domainEntities": [
+          "命令",
+          "委任表单",
+          "键盘焦点"
+        ],
+        "density": "editorial",
+        "visualPriority": "primary",
+        "dataBindingKey": "at.dialog"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L0_at_workspace"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    },
+    {
+      "id": "eu_L1_at_toast",
+      "name": "事务操作回执",
+      "level": "L1",
+      "parentId": "eu_L0_at_workspace",
+      "childrenIds": [],
+      "nodeKind": "feedback.toast",
+      "role": "status",
+      "templateSlot": null,
+      "rendered": true,
+      "mutable": "OPEN",
+      "atomRefs": [
+        "at.lacquer",
+        "at.lacquer-ink"
+      ],
+      "contentBrief": {
+        "intent": "播报回款登记、委任新增和文件导出的结果。",
+        "domainEntities": [
+          "操作回执"
+        ],
+        "density": "ambient",
+        "visualPriority": "secondary",
+        "dataBindingKey": "at.toast"
+      },
+      "epistemic": {
+        "origin": "observed",
+        "validation": "pending",
+        "lineage": {
+          "sourceRefs": [
+            "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+            "docs/specs/changes/v36-all-phase-a/SPEC_AGENT_03_atelier-dual.md"
+          ],
+          "parentRefs": [
+            "eu_L0_at_workspace"
+          ],
+          "operatorRef": "v36-all-phase-a",
+          "ruleRevRefs": [
+            "GN-01",
+            "UI-04"
+          ],
+          "baseSnapshotRev": "v36-0001"
+        }
+      },
+      "assertions": []
+    }
+  ],
+  "edges": [
+    {
+      "edgeId": "edge-at-fold-dock",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_at_collapse",
+      "targetEuId": "eu_L1_at_nav",
+      "label": "收起侧栏，保留两组路由及当前选中项。",
+      "evidenceRef": "at.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L2_at_collapse\"]",
+            "action": "click",
+            "expectAttr": "data-collapsed",
+            "expectAttrValue": "true"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-at-open-studio",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L4_at_route_studio",
+      "targetEuId": "eu_L1_at_stage",
+      "label": "打开项目冲刺看板并读取各阶段的委任。",
+      "evidenceRef": "at.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "[data-eu-id=\"eu_L4_at_route_studio\"]",
+            "action": "click",
+            "expectAttr": "data-route",
+            "expectAttrValue": "studio",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-at-revenue-period",
+      "edgeType": "FILTERS_VIEW",
+      "sourceEuId": "eu_L2_at_analysis",
+      "targetEuId": "eu_L3_at_revenue_plot",
+      "label": "由近六个月切换到近十二个月，重算并显示十二组营收与成本。",
+      "evidenceRef": "at.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#at-period button:nth-of-type(2)",
+            "action": "click",
+            "expectAttr": "data-range",
+            "expectAttrValue": "year",
+            "expectTextDelta": true
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-at-open-command",
+      "edgeType": "TRIGGERS_STATE",
+      "sourceEuId": "eu_L2_at_command",
+      "targetEuId": "eu_L1_at_dialog",
+      "label": "打开可检索的工作区命令盘。",
+      "evidenceRef": "at.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#at-cmd-trigger",
+            "action": "click",
+            "expectAttr": "data-state",
+            "expectAttrValue": "open"
+          }
+        ]
+      }
+    },
+    {
+      "edgeId": "edge-at-restore-focus",
+      "edgeType": "RESTORES_FOCUS",
+      "sourceEuId": "eu_L1_at_dialog",
+      "targetEuId": "eu_L2_at_command",
+      "label": "按 Escape 关闭命令盘，并在原按钮上确认键盘焦点。",
+      "evidenceRef": "at.evidence.master-spec",
+      "replayPlan": {
+        "steps": [
+          {
+            "selector": "#at-cmd-trigger",
+            "action": "click",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "true"
+          },
+          {
+            "selector": "#at-command-query",
+            "action": "keypress",
+            "key": "Escape",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          },
+          {
+            "selector": "#at-cmd-trigger:focus",
+            "action": "keypress",
+            "key": "Shift",
+            "expectAttr": "aria-expanded",
+            "expectAttrValue": "false"
+          }
+        ]
+      }
+    }
+  ],
+  "atoms": {
+    "surface": {
+      "at.canvas": {
+        "atomId": "at.canvas",
+        "name": "宣纸底色",
+        "cssVar": "--at-canvas",
+        "value": {
+          "warm-jade": {
+            "light": "#EACDB7",
+            "dark": "#201915"
+          },
+          "cinnabar-porcelain": {
+            "light": "#EBD9D3",
+            "dark": "#241619"
+          },
+          "celadon-ink": {
+            "light": "#DDE3D5",
+            "dark": "#141D1A"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_at_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.paper": {
+        "atomId": "at.paper",
+        "name": "案台纸面",
+        "cssVar": "--at-paper",
+        "value": {
+          "warm-jade": {
+            "light": "#FFF8EC",
+            "dark": "#30261F"
+          },
+          "cinnabar-porcelain": {
+            "light": "#FFFAF6",
+            "dark": "#342325"
+          },
+          "celadon-ink": {
+            "light": "#F7F9ED",
+            "dark": "#222E28"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_at_workspace",
+          "eu_L2_at_command",
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L1_at_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.wash": {
+        "atomId": "at.wash",
+        "name": "淡釉衬色",
+        "cssVar": "--at-wash",
+        "value": {
+          "warm-jade": {
+            "light": "#F2E4D6",
+            "dark": "#3A3027"
+          },
+          "cinnabar-porcelain": {
+            "light": "#F4E6DF",
+            "dark": "#412C2D"
+          },
+          "celadon-ink": {
+            "light": "#E8EDDE",
+            "dark": "#2D3A32"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_at_calendar",
+          "eu_L2_at_analysis",
+          "eu_L1_at_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.edge": {
+        "atomId": "at.edge",
+        "name": "压纹边线",
+        "cssVar": "--at-edge",
+        "value": {
+          "warm-jade": {
+            "light": "#E3C9B4",
+            "dark": "#695543"
+          },
+          "cinnabar-porcelain": {
+            "light": "#CDB3A7",
+            "dark": "#705155"
+          },
+          "celadon-ink": {
+            "light": "#BBC7B2",
+            "dark": "#526657"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_command",
+          "eu_L2_at_metrics",
+          "eu_L3_at_revenue_plot",
+          "eu_L1_at_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.ink": {
+        "atomId": "at.ink",
+        "name": "正文墨色",
+        "cssVar": "--at-ink",
+        "value": {
+          "warm-jade": {
+            "light": "#32211B",
+            "dark": "#FFF2DC"
+          },
+          "cinnabar-porcelain": {
+            "light": "#371E1B",
+            "dark": "#FFEBE6"
+          },
+          "celadon-ink": {
+            "light": "#23312B",
+            "dark": "#EFF6E8"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_stage",
+          "eu_L2_at_command",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L1_at_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.muted": {
+        "atomId": "at.muted",
+        "name": "注记墨色",
+        "cssVar": "--at-muted",
+        "value": {
+          "warm-jade": {
+            "light": "#674E42",
+            "dark": "#D5C3AB"
+          },
+          "cinnabar-porcelain": {
+            "light": "#69504A",
+            "dark": "#DEBFB8"
+          },
+          "celadon-ink": {
+            "light": "#485B4F",
+            "dark": "#BFD2C0"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_stage",
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.lacquer": {
+        "atomId": "at.lacquer",
+        "name": "深漆底色",
+        "cssVar": "--at-lacquer",
+        "value": {
+          "warm-jade": {
+            "light": "#512B2B",
+            "dark": "#412620"
+          },
+          "cinnabar-porcelain": {
+            "light": "#652A2B",
+            "dark": "#48252B"
+          },
+          "celadon-ink": {
+            "light": "#283F39",
+            "dark": "#1E3731"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_nav",
+          "eu_L2_at_route_dock",
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance",
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings",
+          "eu_L3_at_sprint_card",
+          "eu_L1_at_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.lacquer-ink": {
+        "atomId": "at.lacquer-ink",
+        "name": "深漆反白字色",
+        "cssVar": "--at-lacquer-ink",
+        "value": {
+          "warm-jade": {
+            "light": "#FFF2D9",
+            "dark": "#FFF0D5"
+          },
+          "cinnabar-porcelain": {
+            "light": "#FFF0DF",
+            "dark": "#FFF0E4"
+          },
+          "celadon-ink": {
+            "light": "#F3F6DD",
+            "dark": "#EDF6E3"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_nav",
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock",
+          "eu_L3_at_core_routes",
+          "eu_L4_at_route_overview",
+          "eu_L4_at_route_studio",
+          "eu_L4_at_route_finance",
+          "eu_L3_at_team_routes",
+          "eu_L4_at_route_team",
+          "eu_L4_at_route_archive",
+          "eu_L4_at_route_settings",
+          "eu_L3_at_sprint_card",
+          "eu_L1_at_toast"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.cinnabar": {
+        "atomId": "at.cinnabar",
+        "name": "朱砂财务色",
+        "cssVar": "--at-cinnabar",
+        "value": {
+          "warm-jade": {
+            "light": "#743326",
+            "dark": "#F4AB8C"
+          },
+          "cinnabar-porcelain": {
+            "light": "#933731",
+            "dark": "#FFADA1"
+          },
+          "celadon-ink": {
+            "light": "#794635",
+            "dark": "#E7B19A"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.jade": {
+        "atomId": "at.jade",
+        "name": "青玉工序色",
+        "cssVar": "--at-jade",
+        "value": {
+          "warm-jade": {
+            "light": "#335849",
+            "dark": "#A7CAAC"
+          },
+          "cinnabar-porcelain": {
+            "light": "#3C5B52",
+            "dark": "#A8D0BE"
+          },
+          "celadon-ink": {
+            "light": "#315747",
+            "dark": "#9DD5B4"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L3_at_calendar",
+          "eu_L2_at_metrics",
+          "eu_L2_at_analysis",
+          "eu_L3_at_revenue_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.bronze": {
+        "atomId": "at.bronze",
+        "name": "古铜标注色",
+        "cssVar": "--at-bronze",
+        "value": {
+          "warm-jade": {
+            "light": "#853D2C",
+            "dark": "#E9C49A"
+          },
+          "cinnabar-porcelain": {
+            "light": "#76503A",
+            "dark": "#E9BB9F"
+          },
+          "celadon-ink": {
+            "light": "#64583C",
+            "dark": "#DACC9F"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_analysis"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.gold": {
+        "atomId": "at.gold",
+        "name": "轨道金线",
+        "cssVar": "--at-gold",
+        "value": {
+          "warm-jade": {
+            "light": "#F0CE91",
+            "dark": "#F4D497"
+          },
+          "cinnabar-porcelain": {
+            "light": "#F3C8A8",
+            "dark": "#F7CCAB"
+          },
+          "celadon-ink": {
+            "light": "#E8D8A5",
+            "dark": "#E8D7A4"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_route_dock",
+          "eu_L3_at_sprint_card"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.mist": {
+        "atomId": "at.mist",
+        "name": "雾青图例色",
+        "cssVar": "--at-mist",
+        "value": {
+          "warm-jade": {
+            "light": "#9BA88B",
+            "dark": "#819D86"
+          },
+          "cinnabar-porcelain": {
+            "light": "#A2A492",
+            "dark": "#93A394"
+          },
+          "celadon-ink": {
+            "light": "#90A999",
+            "dark": "#87AA96"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_analysis"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.rose": {
+        "atomId": "at.rose",
+        "name": "藕荷图例色",
+        "cssVar": "--at-rose",
+        "value": {
+          "warm-jade": {
+            "light": "#BD8C7A",
+            "dark": "#CF9C8C"
+          },
+          "cinnabar-porcelain": {
+            "light": "#AA787B",
+            "dark": "#D59A9F"
+          },
+          "celadon-ink": {
+            "light": "#B89B86",
+            "dark": "#D1AB97"
+          }
+        },
+        "unit": null,
+        "usedBy": [
+          "eu_L2_at_analysis"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "typography": {
+      "at.font-body": {
+        "atomId": "at.font-body",
+        "name": "事务正文字族",
+        "cssVar": "--at-font-body",
+        "value": "\"Microsoft YaHei UI\", \"PingFang SC\", system-ui, sans-serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_at_workspace"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.font-display": {
+        "atomId": "at.font-display",
+        "name": "标题与数字字族",
+        "cssVar": "--at-font-display",
+        "value": "\"Songti SC\", \"Noto Serif CJK SC\", \"STSong\", \"SimSun\", Georgia, serif",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_stage",
+          "eu_L3_at_sprint_card",
+          "eu_L2_at_metrics"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "layout": {
+      "at.panel-radius": {
+        "atomId": "at.panel-radius",
+        "name": "面板圆角",
+        "cssVar": "--at-panel-radius",
+        "value": "22px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_nav",
+          "eu_L3_at_sprint_card",
+          "eu_L3_at_calendar",
+          "eu_L2_at_analysis",
+          "eu_L1_at_dialog"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.dock-width": {
+        "atomId": "at.dock-width",
+        "name": "侧栏展开宽度",
+        "cssVar": "--at-dock-width",
+        "value": "224px",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_nav"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.gap": {
+        "atomId": "at.gap",
+        "name": "案台网格间距",
+        "cssVar": "--at-gap",
+        "value": "16px",
+        "unit": null,
+        "usedBy": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_stage",
+          "eu_L2_at_daybook"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "motion": {
+      "at.ease": {
+        "atomId": "at.ease",
+        "name": "折光重排缓动",
+        "cssVar": "--at-ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_nav",
+          "eu_L2_at_collapse",
+          "eu_L2_at_route_dock",
+          "eu_L1_at_stage",
+          "eu_L3_at_revenue_plot"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-theme.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "GN-03",
+              "UI-02",
+              "V-02"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "spatial3d": {},
+    "narrative": {
+      "at.narrative.workspace_title": {
+        "atomId": "at.narrative.workspace_title",
+        "name": "事务所案台标题",
+        "cssVar": null,
+        "value": "上午好，沈砚",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      },
+      "at.narrative.sprint_summary": {
+        "atomId": "at.narrative.sprint_summary",
+        "name": "季度交付摘要",
+        "cssVar": null,
+        "value": "第四季度 · 交付冲刺与经营总览",
+        "unit": null,
+        "usedBy": [
+          "eu_L1_at_stage"
+        ],
+        "epistemic": {
+          "origin": "observed",
+          "validation": "pending",
+          "lineage": {
+            "sourceRefs": [
+              "packages/registry/src/components/atelier-os-workspace/atelier-data.ts"
+            ],
+            "parentRefs": [],
+            "operatorRef": "v36-all-phase-a",
+            "ruleRevRefs": [
+              "UI-04"
+            ],
+            "baseSnapshotRev": "v36-0001"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "at.evidence.master-spec": {
+        "atomId": "at.evidence.master-spec",
+        "sourceRef": "docs/specs/changes/v36-all-phase-a/SPEC_00_MASTER_CONTRACT.md",
+        "kind": "manifest_anchor",
+        "digest": "sha256:6bd793e4d5f11046ed0f17d4df438e3c318aa20b289017c4c3664835f64d4e5f",
+        "usedBy": [
+          "eu_L0_at_workspace",
+          "eu_L2_at_route_dock",
+          "eu_L1_at_stage",
+          "eu_L1_at_dialog"
+        ]
+      },
+      "at.evidence.legacy-template": {
+        "atomId": "at.evidence.legacy-template",
+        "sourceRef": "apps/workbench/templates/v34/flagship-atelier-os/template.html",
+        "kind": "ast_static",
+        "digest": "sha256:b2332577763078c5c903da90cb08ba4cd3148acc57ebd0aafcb34d090d1b4272",
+        "usedBy": [
+          "eu_L0_at_workspace",
+          "eu_L1_at_nav",
+          "eu_L3_at_sprint_card",
+          "eu_L2_at_metrics"
+        ]
+      }
+    }
+  },
+  "opaqueArtifactRefs": [],
+  "unresolvedRegions": [],
+  "assumptions": []
+}
