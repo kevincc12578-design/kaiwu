@@ -67,7 +67,7 @@ kaiwu/
 │   └── mcp-server/         # 10 项 Stdio 工具的 TypeScript 实现，用于兼容性门禁与历史对照
 ├── skills/
 │   └── kaiwu-workbench/    # 单源内置 Agent 技能规范与空间旗舰重构 SOP
-├── demos/                  # 8 套 100% 离线单文件 WebGL2 / 光学折射 / 空间动效演示页
+├── demos/                  # 9 套 100% 离线演示页与设计资产库（含 WebGL2 光学折射与国越 Apple Pro 全套 14 界面设计）
 ├── scripts/                # 架构守卫、语义审计、Witness 签发、双轨基准、版本与宿主集成同步
 ├── tests/                  # Wave 1-2 / Wave 3-4 / Phase 2 / MCP / Rebirth 全套端到端门禁
 └── docs/                   # 架构规格与演进记录
@@ -141,10 +141,11 @@ kaiwu/
 | `kaiwu_assumptions_manage` | 签认、全签或重置显式假设，并基于既有实证执行 Tier 0 重裁 |
 | `kaiwu_visual_review_signoff` | 提交审图人、结论与已查截图记录，绑定最新已验 Witness 完成视觉签收 |
 
-### 4. 独立离线单文件 Demos（`demos/` · 8 套）
+### 4. 独立离线 Demos 与设计资产（`demos/` · 9 套）
 
 | 演示文件 | 核心技术亮点 |
 | --- | --- |
+| [`demos/guoyue-apple-pro-v120/index.html`](demos/guoyue-apple-pro-v120/index.html) | **国越技术部系统 v1.2.0 Apple Pro 全套 14 界面设计库**（含 Liquid Glass 双态 8 类卡片体系、5 类折叠与手风琴组件交互演练、`tokens.css` 与 14 张高清原图归档，详见 [`README.md`](demos/guoyue-apple-pro-v120/README.md)） |
 | [`demos/liquid-glass-optics/index.html`](demos/liquid-glass-optics/index.html) | 6 格共用一个 WebGL2 上下文，呈现 6 波段光谱折射液态玻璃微交互矩阵（Dock / 命令流光 / 对焦尺 / 1.52 IOR 透镜 / 充水 Deploy / 3D 原子轨道） |
 | [`demos/glass-hours-ripple/index.html`](demos/glass-hours-ripple/index.html) | Glass Hours 液态折射水波音乐播放器，包含 3D 银蓝折扇雕塑、实时 2D 阻尼水波折射、5 柱均衡器与离线 Web Audio 合成 |
 | [`demos/fogbow-ai-dashboard/index.html`](demos/fogbow-ai-dashboard/index.html) | Fogbow AI 客服总览工作台，包含雾虹深海玻璃、流动铂金水银按钮、4 层发光同心弧轨、等待队列时间轴与 `⌘K` 命令盘 |

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   国越技术部系统 v1.2.0 · Apple Pro Liquid Glass Design Tokens
+   Archived in Kaiwu (demos/guoyue-apple-pro-v120/tokens.css)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --gy-bg-canvas: #f5f5f7;
+  --gy-bg-elevated: rgba(255, 255, 255, 0.84);
+  --gy-bg-glass: rgba(255, 255, 255, 0.72);
+  --gy-bg-subtle: rgba(29, 29, 31, 0.045);
+  --gy-bg-hero-dark: #141519;
+
+  --gy-border-glass: rgba(0, 0, 0, 0.075);
+  --gy-border-highlight: rgba(255, 255, 255, 0.75);
+
+  --gy-text-primary: #1d1d1f;
+  --gy-text-secondary: #6e6e73;
+  --gy-text-tertiary: #86868b;
+  --gy-text-on-dark: #f5f5f7;
+
+  --gy-accent: #0071e3;
+  --gy-accent-hover: #0077ed;
+  --gy-success: #28cd41;
+  --gy-warning: #ff9500;
+  --gy-danger: #ff3b30;
+
+  --gy-radius-window: 22px;
+  --gy-radius-card: 18px;
+  --gy-radius-control: 12px;
+  --gy-radius-pill: 999px;
+
+  --gy-shadow-card: 0 8px 28px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --gy-shadow-float: 0 22px 54px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --gy-blur-glass: blur(26px) saturate(180%);
+
+  --gy-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --gy-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --gy-ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --gy-bg-canvas: #0b0c10;
+  --gy-bg-elevated: rgba(24, 27, 34, 0.78);
+  --gy-bg-glass: rgba(24, 27, 34, 0.68);
+  --gy-bg-subtle: rgba(255, 255, 255, 0.06);
+  --gy-bg-hero-dark: #191c24;
+
+  --gy-border-glass: rgba(255, 255, 255, 0.12);
+  --gy-border-highlight: rgba(255, 255, 255, 0.18);
+
+  --gy-text-primary: #f5f5f7;
+  --gy-text-secondary: #a1a1a6;
+  --gy-text-tertiary: #8e8e93;
+  --gy-text-on-dark: #f5f5f7;
+
+  --gy-accent: #0a84ff;
+  --gy-accent-hover: #3198ff;
+  --gy-success: #30d158;
+  --gy-warning: #ff9f0a;
+  --gy-danger: #ff453a;
+
+  --gy-shadow-card: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 0.5px 0 var(--gy-border-highlight);
+  --gy-shadow-float: 0 28px 68px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 var(--gy-border-highlight);
+}
+
+/* Liquid Glass Card Surface */
+.gy-glass-card {
+  background: var(--gy-bg-elevated);
+  backdrop-filter: var(--gy-blur-glass);
+  -webkit-backdrop-filter: var(--gy-blur-glass);
+  border: 1px solid var(--gy-border-glass);
+  border-radius: var(--gy-radius-card);
+  box-shadow: var(--gy-shadow-card);
+  transition: transform 0.28s var(--gy-ease-apple), box-shadow 0.28s var(--gy-ease-apple), border-color 0.2s ease;
+}
+
+/* Apple Pro Collapsible / Accordion Primitive */
+.gy-accordion-item {
+  border-radius: var(--gy-radius-card);
+  background: var(--gy-bg-elevated);
+  border: 1px solid var(--gy-border-glass);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.25s var(--gy-ease-apple);
+}
+
+.gy-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: transparent;
+  border: 0;
+  color: var(--gy-text-primary);
+  font: 600 14px/1.4 var(--gy-font-sans);
+  cursor: pointer;
+  text-align: left;
+}
+
+.gy-accordion-chevron {
+  display: inline-block;
+  transition: transform 0.26s var(--gy-ease-apple);
+  color: var(--gy-text-tertiary);
+}
+
+.gy-accordion-item[data-open="true"] .gy-accordion-chevron {
+  transform: rotate(90deg);
+}
+
+.gy-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--gy-ease-apple);
+}
+
+.gy-accordion-item[data-open="true"] .gy-accordion-body {
+  grid-template-rows: 1fr;
+}
+
+.gy-accordion-inner {
+  overflow: hidden;
+}

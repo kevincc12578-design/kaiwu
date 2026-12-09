@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>国越技术部系统 v1.2.0 · Apple Pro 全套设计资产库（14 界面 / 卡片 / 折叠组件）</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--gy-bg-canvas);
+      color: var(--gy-text-primary);
+      font-family: var(--gy-font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s var(--gy-ease-apple), color 0.3s ease;
+    }
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      max-width: 1320px;
+      margin: 14px auto 0;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-radius: var(--gy-radius-pill);
+      background: var(--gy-bg-glass);
+      backdrop-filter: var(--gy-blur-glass);
+      -webkit-backdrop-filter: var(--gy-blur-glass);
+      border: 1px solid var(--gy-border-glass);
+      box-shadow: var(--gy-shadow-card);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--gy-accent);
+      box-shadow: 0 0 12px var(--gy-accent);
+    }
+    .pill-tag {
+      padding: 3px 9px;
+      border-radius: var(--gy-radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--gy-bg-subtle);
+      color: var(--gy-text-secondary);
+      font-family: var(--gy-font-mono);
+    }
+    .segmented {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--gy-radius-pill);
+      background: var(--gy-bg-subtle);
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--gy-text-secondary);
+      padding: 6px 14px;
+      border-radius: var(--gy-radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s var(--gy-ease-apple);
+    }
+    .seg-btn.active {
+      background: var(--gy-text-primary);
+      color: var(--gy-bg-canvas);
+      font-weight: 600;
+    }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--gy-border-glass);
+      background: var(--gy-bg-elevated);
+      color: var(--gy-text-primary);
+      padding: 7px 14px;
+      border-radius: var(--gy-radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s var(--gy-ease-apple);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--gy-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { background: var(--gy-accent-hover); }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 3.6vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--gy-text-secondary);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 22px;
+    }
+    .screen-card {
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .screen-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--gy-shadow-float);
+    }
+    .thumb-wrap {
+      aspect-ratio: 16 / 9;
+      background: #12141a;
+      overflow: hidden;
+      position: relative;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s var(--gy-ease-apple);
+    }
+    .screen-card:hover .thumb-wrap img {
+      transform: scale(1.025);
+    }
+    .index-chip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: var(--gy-radius-pill);
+      background: rgba(14, 16, 22, 0.72);
+      color: #f5f5f7;
+      backdrop-filter: blur(12px);
+      font: 600 12px/1 var(--gy-font-mono);
+    }
+    .mode-chip {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: var(--gy-radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+      color: #1d1d1f;
+      font: 600 11px/1 var(--gy-font-sans);
+    }
+    .card-meta {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--gy-text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Interactive Apple Pro Collapsible & Card Playground */
+    .section-head {
+      margin: 56px 0 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .section-head span {
+      color: var(--gy-text-secondary);
+      font-size: 13px;
+    }
+    .playground {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 920px) {
+      .playground { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .topbar { border-radius: 20px; flex-wrap: wrap; }
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .acc-content {
+      padding: 0 18px 16px;
+      color: var(--gy-text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--gy-border-glass);
+      font-size: 13px;
+    }
+    .kv-row:last-child { border-bottom: 0; }
+    .mono { font-family: var(--gy-font-mono); color: var(--gy-text-primary); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--gy-radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(48, 209, 88, 0.14); color: var(--gy-success); }
+    .badge-warn { background: rgba(255, 159, 10, 0.16); color: var(--gy-warning); }
+    .badge-err { background: rgba(255, 69, 58, 0.14); color: var(--gy-danger); }
+    .badge-blue { background: rgba(0, 113, 227, 0.14); color: var(--gy-accent); }
+
+    .inspector-demo {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      padding: 18px;
+    }
+    .inspector-stage {
+      flex: 1;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #10131a, #191f2b);
+      color: #f5f5f7;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 240px;
+    }
+    .inspector-rail {
+      width: 240px;
+      transition: width 0.3s var(--gy-ease-apple);
+      border-radius: 14px;
+      background: var(--gy-bg-subtle);
+      border: 1px solid var(--gy-border-glass);
+      padding: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .inspector-rail.collapsed { width: 52px; align-items: center; }
+    .inspector-rail.collapsed .rail-text { display: none; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 10, 14, 0.84);
+      backdrop-filter: blur(18px);
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 1280px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lightbox-img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 18px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.6);
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f5f5f7;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>国越技术部系统</span>
+      <span class="pill-tag">v1.2.0 · Apple Pro</span>
+    </div>
+    <nav class="segmented" id="filters">
+      <button class="seg-btn active" data-cat="all">全部 14 套</button>
+      <button class="seg-btn" data-cat="core">核心工作台</button>
+      <button class="seg-btn" data-cat="components">卡片与折叠</button>
+      <button class="seg-btn" data-cat="devices">桌面与移动</button>
+      <button class="seg-btn" data-cat="states">浮层与红线态</button>
+    </nav>
+    <div class="actions">
+      <button class="btn" id="copyTokensBtn">复制 CSS Tokens</button>
+      <button class="btn btn-primary" id="themeToggle">切换深空钛金</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Apple Pro 苹果质感全套界面设计库</h1>
+      <p>
+        归档于开物库 <code>demos/guoyue-apple-pro-v120/</code>。覆盖国越技术部系统 v1.2.0 全部核心工作流、双态业务卡片、5 类折叠与手风琴组件、双端原生桌面程序、车间扫码移动端及诚实红线边界态。点击任意设计稿可全屏灯箱检视。
+      </p>
+    </section>
+
+    <section class="grid" id="gallery"></section>
+
+    <div class="section-head">
+      <div>
+        <h2>可交互 Apple Pro 折叠组件与卡片演练</h2>
+        <span>直接点击下方手风琴、部装树与右侧属性栏，实测苹果级阻尼折叠手感</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="expandAllBtn">全部展开</button>
+        <button class="btn" id="collapseAllBtn">全部收起</button>
+      </div>
+    </div>
+
+    <section class="playground">
+      <div class="stack" id="accordionGroup">
+        <div class="gy-accordion-item" data-open="true">
+          <button class="gy-accordion-trigger" type="button">
+            <span><span class="gy-accordion-chevron">▸</span> &nbsp;1. 折弯仿真高级参数（CalculiX 2.24）</span>
+            <span class="badge badge-ok">● CalculiX 2.24 真求解</span>
+          </button>
+          <div class="gy-accordion-body">
+            <div class="gy-accordion-inner">
+              <div class="acc-content">
+                <div class="kv-row"><span>板材牌号与厚度</span><span class="mono">Q235B · 4.00 mm</span></div>
+                <div class="kv-row"><span>折弯内圆角 / 角度</span><span class="mono">R3.0 mm · 90.0°</span></div>
+                <div class="kv-row"><span>实算最大位移 / 校准 K 因子</span><span class="mono">0.3061 mm · K=0.3855</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gy-accordion-item" data-open="false">
+          <button class="gy-accordion-trigger" type="button">
+            <span><span class="gy-accordion-chevron">▸</span> &nbsp;2. 通用采购 / ERP 增量字段映射预设</span>
+            <span class="badge badge-blue">通用标准 · 兼容金蝶</span>
+          </button>
+          <div class="gy-accordion-body">
+            <div class="gy-accordion-inner">
+              <div class="acc-content">
+                <div class="kv-row"><span>默认导出格式</span><span class="mono">通用采购/多 ERP 标准 .xlsx + UTF-8-BOM .csv</span></div>
+                <div class="kv-row"><span>可选列映射预设</span><span class="mono">preset=generic（默认） | preset=kingdee</span></div>
+                <div class="kv-row"><span>增量明细内容</span><span class="mono">仅含 ADDED / REMOVED / MODIFIED + 单重净差 + DFM 追溯号</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gy-accordion-item" data-open="true">
+          <button class="gy-accordion-trigger" type="button">
+            <span><span class="gy-accordion-chevron">▸</span> &nbsp;3. 发布前硬门禁校验条（可折叠明细）</span>
+            <span class="badge badge-warn">2 通过 / 1 待补传</span>
+          </button>
+          <div class="gy-accordion-body">
+            <div class="gy-accordion-inner">
+              <div class="acc-content">
+                <div class="kv-row"><span>关联工程图脏图校验</span><span class="badge badge-ok">PASS · 0 脏图</span></div>
+                <div class="kv-row"><span>P0 级 3D 阻断批注闭环</span><span class="badge badge-ok">PASS · 0 未闭环</span></div>
+                <div class="kv-row"><span>真实 .techmesh 2 级 CAS 落盘</span><span class="badge badge-warn">待上传 20B TMESH001</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gy-glass-card inspector-demo">
+        <div class="inspector-stage">
+          <div>
+            <span class="badge badge-ok">● WebGL2 硬件加速</span>
+            <h3 style="margin:12px 0 6px;font-size:18px;">GY-BRK-001 · 龙门安装支架</h3>
+            <p style="margin:0;color:#9ba1ad;font-size:13px;line-height:1.6;">
+              A0 → A1 红绿差分就绪：新增筋板 + 孔心距 63.00 mm (ΔX +3.00 mm)，最大拟合误差 0.000002 mm。
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill-tag" style="background:rgba(255,255,255,.1);color:#f5f5f7;">XYZ 剖切 Y=18.8mm</span>
+            <span class="pill-tag" style="background:rgba(48,209,88,.18);color:#30d158;">CAS SHA-256 已校验</span>
+          </div>
+        </div>
+
+        <aside class="inspector-rail" id="inspectorRail">
+          <button class="btn" id="toggleRailBtn" type="button" title="折叠或展开右侧属性栏" style="padding:5px 10px;font-size:12px;">
+            ⇄ <span class="rail-text">收起属性栏</span>
+          </button>
+          <div class="rail-text">
+            <div style="font-weight:700;font-size:13px;margin-bottom:8px;">零件规格属性</div>
+            <div class="kv-row"><span>图号</span><span class="mono">GY-BRK-001</span></div>
+            <div class="kv-row"><span>材料</span><span class="mono">Q235B</span></div>
+            <div class="kv-row"><span>单重</span><span class="mono">4.86 kg</span></div>
+            <div class="kv-row"><span>版本</span><span class="mono">REV A1</span></div>
+            <div style="margin-top:10px;font-size:12px;color:var(--gy-text-secondary);">点击上方按钮体验 48px 图标轨 ↔ 240px 展开态丝滑切换。</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lbImg" alt="" />
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lbTitle"></strong>
+          <div id="lbDesc" style="font-size:13px;color:#b8bec9;margin-top:2px;"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="lbPrev">← 上一张</button>
+          <button class="btn" id="lbNext">下一张 →</button>
+          <button class="btn btn-primary" id="lbClose">关闭 (Esc)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCREENS = [
+      { id: '01', cat: 'core', mode: '瓷白 + 玻璃', title: '安全登录与 Apple Pro 视觉规范', file: 'assets/01_login_and_design_tokens.jpg', desc: 'CNC 航空铝硬件柔光底图 + macOS Liquid Glass JWT 登录浮岛 + 5 色材质 Token 规范。' },
+      { id: '02', cat: 'core', mode: '深空钛金 Pro', title: '核心三栏工作台 · 真 3D 差分与剖切', file: 'assets/02_files_3d_diff_pro_studio.jpg', desc: 'A0→A1 翡翠绿/宝石红磨砂差分、WebGL2 硬件加速徽标、XYZ 实时剖切 Dock 与孔心距 63.00mm 标尺。' },
+      { id: '03', cat: 'core', mode: '瓷白 Studio', title: '多级 BOM（通用 ERP）× ECO 审批', file: 'assets/03_bom_eco_generic_erp.jpg', desc: '去金蝶强绑定通用采购/ERP 增量 .xlsx（兼容金蝶预设）、无竖线 BOM 树、ECO 两级电子签名与车间发布码。' },
+      { id: '04', cat: 'core', mode: '瓷白双窗', title: '内部 DFM 受理 × 外协动态水印门户', file: 'assets/04_delivery_dfm_supplier_portal.jpg', desc: '内部备注严禁外泄与对外公开回复物理隔离；免登录外协门户展示斜向防泄漏真水印 PDF 与处理进度回显。' },
+      { id: '05', cat: 'core', mode: '深空钛金 Pro', title: 'CalculiX 2.24 仿真 × 知识库 × 看板', file: 'assets/05_sim_kb_kanban_pro.jpg', desc: '真实 CalculiX 2.24 折弯 FEA 位移云图、512 维离线混合知识避坑检索、4 列任务看板与 3D 批注防越权闭环锁。' },
+      { id: '06', cat: 'core', mode: '瓷白双窗', title: 'SolidWorks 插件 × 合规审计总览', file: 'assets/06_sw_addin_and_executive.jpg', desc: 'SolidWorks 嵌入式毛玻璃窄栏 TaskPane（L1 <500ms 快检、标准库只读锁）× 项目总览、哈希链与 48h 应急旁路。' },
+      { id: '07', cat: 'components', mode: '双态全集', title: 'Apple Pro 8 类核心业务卡片体系', file: 'assets/07_apple_card_system_showcase.jpg', desc: '上排瓷白 4 卡（反差主角 KPI、零件 CAS、DFM 隔离、车间 QR）× 下排深空钛金玻璃 4 卡（3D 批注、CalculiX、512D、48h 旁路）。' },
+      { id: '08', cat: 'components', mode: '双态全集', title: 'Apple Pro 5 类折叠与手风琴组件体系', file: 'assets/08_collapsible_accordion_components.jpg', desc: '手风琴参数组、多级部装树折叠器、可折叠红线门禁校验条、48px↔280px 侧边属性栏、折叠版本与审计时间线。' },
+      { id: '09', cat: 'core', mode: '瓷白 Bento', title: '登录后默认首屏 · Bento 总控工作台', file: 'assets/09_bento_overview_home_dashboard.jpg', desc: '顶部悬浮大胶囊导航 + 4 张 Bento 指标卡 + 2:1 可折叠部装进度轨道与深空钛金「下一步焦点」主角卡。' },
+      { id: '10', cat: 'devices', mode: '瓷白 + 钛黑', title: '原生双端桌面程序 · 服务端 × 客户端', file: 'assets/10_desktop_server_client_apps.jpg', desc: '国越技术部-服务端.exe（局域网 IP 主角卡 + 健康监控 + 可折叠黑框实时日志）与国越技术部-客户端.exe 登录浮岛。' },
+      { id: '11', cat: 'states', mode: '暗色液态玻璃', title: '全局命令盘 ⌘K × 签入抽屉 × 高危弹窗', file: 'assets/11_command_palette_and_drawers.jpg', desc: 'Spotlight 级全局命令盘、右侧滑出真实文件 CAS 签入上传抽屉（带折叠高级属性）与吊销令牌高危确认弹窗。' },
+      { id: '12', cat: 'components', mode: '瓷白 Studio', title: '不可变版本回滚 × 双向引用关系图谱', file: 'assets/12_version_history_and_where_used.jpg', desc: '不可变版本折叠时间轴（无损回滚并自动标脏 DRW）× Where-Used / Contains 可折叠层级引用拓扑与 3D 定位高亮。' },
+      { id: '13', cat: 'states', mode: '2×2 双态', title: '诚实空态 × 红线阻断 × 权限拦截集', file: 'assets/13_honest_empty_error_and_redline_states.jpg', desc: '诚实 3D 无网格空态、409 红线门禁折叠阻断清单、403 防越权拦截提示、无 ccx 诚实解析降级提示（绝不静默降级）。' },
+      { id: '14', cat: 'devices', mode: 'iPad / iPhone', title: '车间扫码追溯端 · 平板与手机自适应', file: 'assets/14_mobile_workshop_qr_scanner.jpg', desc: 'iPad Pro 触控 3D 与可折叠工艺/公差/首件实测手风琴卡；iPhone 16 Pro 现行有效绿盾与旧版 A0 红屏防误加工拦截。' }
+    ];
+
+    let activeCat = 'all';
+    let visibleList = [...SCREENS];
+    let currentIdx = 0;
+
+    const gallery = document.getElementById('gallery');
+    function renderGallery() {
+      visibleList = activeCat === 'all' ? SCREENS : SCREENS.filter(s => s.cat === activeCat);
+      gallery.innerHTML = visibleList.map((s, idx) => `
+        <article class="gy-glass-card screen-card" data-idx="${idx}">
+          <div class="thumb-wrap">
+            <img src="${s.file}" alt="${s.title}" loading="lazy" />
+            <span class="index-chip">${s.id}</span>
+            <span class="mode-chip">${s.mode}</span>
+          </div>
+          <div class="card-meta">
+            <div class="card-title">${s.title}</div>
+            <div class="card-desc">${s.desc}</div>
+          </div>
+        </article>
+      `).join('');
+      gallery.querySelectorAll('.screen-card').forEach(el => {
+        el.addEventListener('click', () => openLightbox(Number(el.dataset.idx)));
+      });
+    }
+
+    document.getElementById('filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      document.querySelectorAll('#filters .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      renderGallery();
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeToggle.textContent = isDark ? '切换深空钛金' : '切换苹果瓷白';
+    });
+
+    document.getElementById('accordionGroup').addEventListener('click', (e) => {
+      const trigger = e.target.closest('.gy-accordion-trigger');
+      if (!trigger) return;
+      const item = trigger.closest('.gy-accordion-item');
+      item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
+    });
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.gy-accordion-item').forEach(i => i.setAttribute('data-open', 'true'));
+    });
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      document.querySelectorAll('.gy-accordion-item').forEach(i => i.setAttribute('data-open', 'false'));
+    });
+
+    const rail = document.getElementById('inspectorRail');
+    document.getElementById('toggleRailBtn').addEventListener('click', () => {
+      rail.classList.toggle('collapsed');
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbDesc = document.getElementById('lbDesc');
+    function openLightbox(idx) {
+      currentIdx = (idx + visibleList.length) % visibleList.length;
+      const s = visibleList[currentIdx];
+      lbImg.src = s.file;
+      lbTitle.textContent = `${s.id} · ${s.title}（${s.mode}）`;
+      lbDesc.textContent = s.desc;
+      lb.classList.add('open');
+    }
+    document.getElementById('lbClose').addEventListener('click', () => lb.classList.remove('open'));
+    document.getElementById('lbPrev').addEventListener('click', () => openLightbox(currentIdx - 1));
+    document.getElementById('lbNext').addEventListener('click', () => openLightbox(currentIdx + 1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('open'); });
+    window.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') lb.classList.remove('open');
+      if (e.key === 'ArrowLeft') openLightbox(currentIdx - 1);
+      if (e.key === 'ArrowRight') openLightbox(currentIdx + 1);
+    });
+
+    document.getElementById('copyTokensBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('copyTokensBtn');
+      try {
+        const res = await fetch('./tokens.css');
+        const txt = await res.text();
+        await navigator.clipboard.writeText(txt);
+        btn.textContent = '已复制 tokens.css ✓';
+      } catch {
+        btn.textContent = '请查看同目录 tokens.css';
+      }
+      setTimeout(() => { btn.textContent = '复制 CSS Tokens'; }, 2000);
+    });
+
+    renderGallery();
+  </script>
+</body>
+</html>
