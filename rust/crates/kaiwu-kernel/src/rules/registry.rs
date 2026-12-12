@@ -3,7 +3,8 @@ use std::sync::LazyLock;
 use kaiwu_contracts::{DomainId, EUContractGraph, RuleDomain, RuleSeverity};
 
 use super::{
-    Evaluation, RuleContext, Threshold, Thresholds, general, kit, spatial3d, uiux, visual, web,
+    Evaluation, RuleContext, Threshold, Thresholds, general, kit, motion, spatial3d, uiux, visual,
+    web,
 };
 
 pub use kaiwu_contracts::compute_rule_set_rev;
@@ -56,6 +57,7 @@ pub fn all_rules() -> &'static [RegisteredRule] {
             .chain(spatial3d::RULES)
             .chain(kit::RULES)
             .chain(visual::RULES)
+            .chain(motion::RULES)
             .collect()
     });
     &RULES
@@ -68,6 +70,7 @@ pub fn active_rule_ids(contract: &EUContractGraph) -> Vec<String> {
         DomainId::ThreeD => RuleDomain::ThreeD,
         DomainId::Kit => RuleDomain::Kit,
         DomainId::Visual => RuleDomain::Visual,
+        DomainId::Motion => RuleDomain::Motion,
     };
     crate::model::unique(
         std::iter::once(RuleDomain::General)

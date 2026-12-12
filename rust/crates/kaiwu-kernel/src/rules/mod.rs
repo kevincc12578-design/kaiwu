@@ -1,5 +1,6 @@
 mod general;
 mod kit;
+mod motion;
 pub mod registry;
 mod spatial3d;
 #[cfg(test)]

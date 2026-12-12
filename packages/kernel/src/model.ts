@@ -23,13 +23,14 @@ export const DOMAIN_RULE_IDS: Readonly<Record<DomainId, readonly string[]>> = {
   '3d': ['S3D-01', 'S3D-02', 'S3D-03', 'S3D-04'],
   kit: ['KT-01', 'KT-02'],
   visual: ['V-01', 'V-02', 'V-03'],
+  motion: ['M-01', 'M-02', 'M-03', 'M-04'],
 };
 
 export const TIER1_FRESH_PROBES = [
   'static-ast', 'viewport-layout', 'token-computed', 'visual-composition', 'visual-contrast', 'locked-geometry',
 ] as const satisfies readonly ProbeCapability[];
 export const TIER1_REUSABLE_PROBES = [
-  'fsm-replay', 'keyboard-focus', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
+  'fsm-replay', 'keyboard-focus', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion', 'motion-craft',
 ] as const satisfies readonly ProbeCapability[];
 const reusableProbes = new Set<string>(TIER1_REUSABLE_PROBES);
 

@@ -455,16 +455,18 @@ async function main() {
       assert.equal(initial.snapshot.v35.status, '?? docs/KAIWU_V36_KICKOFF.md\0');
       assert.equal(initial.snapshot.scrolltide, '18dbcd1f3cdd02649ab7cc9efc2b989e1a8d91eec951aa1b8a21cda6df1e43d4');
       assert.deepEqual(await legacyState(), initial.snapshot);
-      assert.equal(kernel.assertIntegrity().totalRules, 20);
+      assert.equal(kernel.assertIntegrity().totalRules, 24);
       const visual = kernel.getRegisteredDomains().find(({ id }) => id === 'visual');
       assert.deepEqual(visual?.rules.map(({ ruleId }) => ruleId).sort(), [...visualIds]);
+      const motion = kernel.getRegisteredDomains().find(({ id }) => id === 'motion');
+      assert.deepEqual(motion?.rules.map(({ ruleId }) => ruleId).sort(), ['M-01', 'M-02', 'M-03', 'M-04']);
       assert.equal(manifest.length, 31);
       const dual = manifest.filter(({ format }) => format === 'v36-dual');
       const legacy = manifest.filter(({ format }) => format === 'legacy-html');
       assert.ok(dual.length >= 1);
       assert.equal(dual.length + legacy.length, 31);
       assert.ok(legacy.every(({ format, witnessFile }) => format === 'legacy-html' && witnessFile === null));
-      return `All three legacy baselines intact. Twenty rules registered, including V-01/02/03, and ${legacy.length} legacy manifests`;
+      return `All three legacy baselines intact. Twenty-four rules registered, including V-01/02/03 and M-01..04, and ${legacy.length} legacy manifests`;
     });
   } finally {
     await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });

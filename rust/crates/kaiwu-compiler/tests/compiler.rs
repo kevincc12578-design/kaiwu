@@ -26,7 +26,7 @@ fn template_digest(bytes: &[u8]) -> String {
 fn searches_the_frozen_catalog_with_wire_filters() {
     let catalog = CatalogLoader::from_repo_root(repo_root()).unwrap();
     let all = catalog.search_registry(None, None, None);
-    assert_eq!(all.components.len(), 50);
+    assert_eq!(all.components.len(), 68);
     assert_eq!(all.recipes.len(), 2);
     assert_eq!(all.recipes[0].id, RecipeId::ProWorkbench);
     assert_eq!(all.recipes[1].id, RecipeId::TactileEditorial);

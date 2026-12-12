@@ -53,6 +53,7 @@ pub enum DomainId {
     ThreeD,
     Kit,
     Visual,
+    Motion,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

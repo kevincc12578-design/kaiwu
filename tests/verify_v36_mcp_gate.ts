@@ -76,7 +76,7 @@ async function checkTools(client: Client) {
 
 async function checkCatalogs(client: Client) {
   const registry = RegistrySearchResultSchema.parse(await callTool(client, 'kaiwu_registry_search', {}));
-  assert.equal(registry.components.length, 50);
+  assert.equal(registry.components.length, 68);
   assert.equal(new Set(registry.components.map(({ id }) => id)).size, registry.components.length);
   assert.deepEqual(registry.recipes.map(({ id }) => id).sort(), ['pro-workbench', 'tactile-editorial']);
   const manifest = JSON.parse(await readFile(path.join(templatesRoot, 'manifest.json'), 'utf8'));

@@ -236,6 +236,7 @@ fn new_observation(
         kit_probes: Vec::new(),
         visual_composition: None,
         visual_contrast: None,
+        motion_craft: None,
         locked_geometry: None,
         reused_probes: None,
         reused_from_observation_hash: None,

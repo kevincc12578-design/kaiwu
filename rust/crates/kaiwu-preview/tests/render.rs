@@ -61,7 +61,7 @@ fn bridge_has_both_handshakes_and_escapes_inline_script_literals() {
 }
 
 #[test]
-fn catalog_renders_all_50_component_previews() {
+fn catalog_renders_all_68_component_previews() {
     let catalog = catalog();
     let components = catalog["components"].as_array().unwrap();
     let recipes = catalog["recipes"].as_object().unwrap();
@@ -69,12 +69,12 @@ fn catalog_renders_all_50_component_previews() {
     let ids = catalog["selfContainedShellIds"].as_array().unwrap();
     assert_eq!(catalog["schemaVersion"], "3.6.0");
     assert_eq!(catalog["kaiwuVersion"], env!("CARGO_PKG_VERSION"));
-    assert_eq!(catalog["componentCount"], 50);
+    assert_eq!(catalog["componentCount"], 68);
     assert_eq!(catalog["recipeCount"], 2);
     assert_eq!(catalog["shellStyleCount"], 31);
     assert_eq!(
         (components.len(), recipes.len(), styles.len(), ids.len()),
-        (50, 2, 31, 31)
+        (68, 2, 31, 31)
     );
     for shell_id in ids {
         assert!(

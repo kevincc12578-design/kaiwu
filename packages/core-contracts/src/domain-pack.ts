@@ -15,7 +15,8 @@ export type ProbeCapability =
   | 'kit-extremes'
   | 'visual-composition'
   | 'visual-contrast'
-  | 'locked-geometry';
+  | 'locked-geometry'
+  | 'motion-craft';
 
 export interface RuleEvaluationContext {
   contract: EUContractGraph;

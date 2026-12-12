@@ -18,12 +18,13 @@ use crate::{
     templates::TemplateLibrary,
 };
 
-pub const DOMAINS: [DomainId; 5] = [
+pub const DOMAINS: [DomainId; 6] = [
     DomainId::Uiux,
     DomainId::Web,
     DomainId::ThreeD,
     DomainId::Kit,
     DomainId::Visual,
+    DomainId::Motion,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]

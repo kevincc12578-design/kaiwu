@@ -71,7 +71,7 @@ fn manifest() -> Value {
 #[test]
 fn registry_command_lists_all_components_and_recipes() {
     let result = json_command(command().args(["registry", "list"]));
-    assert_eq!(result["components"].as_array().unwrap().len(), 50);
+    assert_eq!(result["components"].as_array().unwrap().len(), 68);
     assert_eq!(result["recipes"].as_array().unwrap().len(), 2);
 }
 
@@ -547,7 +547,7 @@ fn mcp_uses_isolated_data_locally_and_recovers_a_stale_daemon_when_requested() {
     let live: Value = serde_json::from_slice(&fs::read(&descriptor).unwrap()).unwrap();
     proxy.close();
     wait_for(|| (!descriptor.exists()).then_some(()));
-    assert_eq!(registry["components"].as_array().unwrap().len(), 50);
+    assert_eq!(registry["components"].as_array().unwrap().len(), 68);
     assert_eq!(live["version"], VERSION);
 }
 
@@ -617,7 +617,7 @@ fn eight_stdio_proxies_share_one_daemon_and_shutdown_cleans_the_descriptor() {
             scope.spawn(|| {
                 proxy.initialize();
                 let registry = proxy.call("kaiwu_registry_search", json!({}));
-                assert_eq!(registry["components"].as_array().unwrap().len(), 50);
+                assert_eq!(registry["components"].as_array().unwrap().len(), 68);
             });
         }
     });
@@ -660,8 +660,8 @@ fn workbench_serves_health_projects_preview_and_protects_production_exports() {
     let (status, health) = http(control, "GET", "/api/v1/health", &[], "");
     assert_eq!(status, 200);
     let data: Value = serde_json::from_str(&health).unwrap();
-    assert_eq!(data["data"]["registryCount"], 50);
-    assert_eq!(data["data"]["registeredRules"], 20);
+    assert_eq!(data["data"]["registryCount"], 68);
+    assert_eq!(data["data"]["registeredRules"], 24);
     assert_eq!(
         data["data"]["previewOrigin"],
         format!("http://127.0.0.1:{preview}")

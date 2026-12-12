@@ -174,6 +174,42 @@ import { DATA_CHARTS_STYLES_CSS } from './components/data-charts-gallery/styles.
 import { LIVE_ACTIVITIES_TOKENS_REQUIRED, liveActivitiesWallManifest } from './components/live-activities-wall/manifest.js';
 import { LiveActivitiesWall } from './components/live-activities-wall/index.js';
 import { LIVE_ACTIVITIES_STYLES_CSS } from './components/live-activities-wall/styles.js';
+import { morphActionButtonManifest } from './components/morph-action-button/manifest.js';
+import { MorphActionButton } from './components/morph-action-button/index.js';
+import { blurTextMorphManifest } from './components/blur-text-morph/manifest.js';
+import { BlurTextMorph } from './components/blur-text-morph/index.js';
+import { onboardingChecklistManifest } from './components/onboarding-checklist/manifest.js';
+import { OnboardingChecklist } from './components/onboarding-checklist/index.js';
+import { otpMorphInputManifest } from './components/otp-morph-input/manifest.js';
+import { OtpMorphInput } from './components/otp-morph-input/index.js';
+import { sdkCodeSwitcherManifest } from './components/sdk-code-switcher/manifest.js';
+import { SdkCodeSwitcher } from './components/sdk-code-switcher/index.js';
+import { inlineStackConfirmManifest } from './components/inline-stack-confirm/manifest.js';
+import { InlineStackConfirm } from './components/inline-stack-confirm/index.js';
+import { commuteRouteSwitcherManifest } from './components/commute-route-switcher/manifest.js';
+import { CommuteRouteSwitcher } from './components/commute-route-switcher/index.js';
+import { holographicCheckoutCardManifest } from './components/holographic-checkout-card/manifest.js';
+import { HolographicCheckoutCard } from './components/holographic-checkout-card/index.js';
+import { coverDropImporterManifest } from './components/cover-drop-importer/manifest.js';
+import { CoverDropImporter } from './components/cover-drop-importer/index.js';
+import { weatherCurveScrubberManifest } from './components/weather-curve-scrubber/manifest.js';
+import { WeatherCurveScrubber } from './components/weather-curve-scrubber/index.js';
+import { fluidAccordionManifest } from './components/fluid-accordion/manifest.js';
+import { FluidAccordion } from './components/fluid-accordion/index.js';
+import { subscriptionPausePickerManifest } from './components/subscription-pause-picker/manifest.js';
+import { SubscriptionPausePicker } from './components/subscription-pause-picker/index.js';
+import { tabGroupBarManifest } from './components/tab-group-bar/manifest.js';
+import { TabGroupBar } from './components/tab-group-bar/index.js';
+import { breadcrumbFileExplorerManifest } from './components/breadcrumb-file-explorer/manifest.js';
+import { BreadcrumbFileExplorer } from './components/breadcrumb-file-explorer/index.js';
+import { aiStreamCitationsManifest } from './components/ai-stream-citations/manifest.js';
+import { AiStreamCitations } from './components/ai-stream-citations/index.js';
+import { secretKeyMaskRowManifest } from './components/secret-key-mask-row/manifest.js';
+import { SecretKeyMaskRow } from './components/secret-key-mask-row/index.js';
+import { frostedFolderArchiveManifest } from './components/frosted-folder-archive/manifest.js';
+import { FrostedFolderArchive } from './components/frosted-folder-archive/index.js';
+import { inlineRewriteDraftManifest } from './components/inline-rewrite-draft/manifest.js';
+import { InlineRewriteDraft } from './components/inline-rewrite-draft/index.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -441,6 +477,24 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   fluxbeamKinetixWorkspaceManifest,
   dataChartsGalleryManifest,
   liveActivitiesWallManifest,
+  morphActionButtonManifest,
+  blurTextMorphManifest,
+  onboardingChecklistManifest,
+  otpMorphInputManifest,
+  sdkCodeSwitcherManifest,
+  inlineStackConfirmManifest,
+  commuteRouteSwitcherManifest,
+  holographicCheckoutCardManifest,
+  coverDropImporterManifest,
+  weatherCurveScrubberManifest,
+  fluidAccordionManifest,
+  subscriptionPausePickerManifest,
+  tabGroupBarManifest,
+  breadcrumbFileExplorerManifest,
+  aiStreamCitationsManifest,
+  secretKeyMaskRowManifest,
+  frostedFolderArchiveManifest,
+  inlineRewriteDraftManifest,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -494,6 +548,24 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/fluxbeam-kinetix-workspace': FluxbeamKinetixWorkspace,
   '@kaiwu/data-charts-gallery': DataChartsGallery,
   '@kaiwu/live-activities-wall': LiveActivitiesWall,
+  '@kaiwu/morph-action-button': MorphActionButton,
+  '@kaiwu/blur-text-morph': BlurTextMorph,
+  '@kaiwu/onboarding-checklist': OnboardingChecklist,
+  '@kaiwu/otp-morph-input': OtpMorphInput,
+  '@kaiwu/sdk-code-switcher': SdkCodeSwitcher,
+  '@kaiwu/inline-stack-confirm': InlineStackConfirm,
+  '@kaiwu/commute-route-switcher': CommuteRouteSwitcher,
+  '@kaiwu/holographic-checkout-card': HolographicCheckoutCard,
+  '@kaiwu/cover-drop-importer': CoverDropImporter,
+  '@kaiwu/weather-curve-scrubber': WeatherCurveScrubber,
+  '@kaiwu/fluid-accordion': FluidAccordion,
+  '@kaiwu/subscription-pause-picker': SubscriptionPausePicker,
+  '@kaiwu/tab-group-bar': TabGroupBar,
+  '@kaiwu/breadcrumb-file-explorer': BreadcrumbFileExplorer,
+  '@kaiwu/ai-stream-citations': AiStreamCitations,
+  '@kaiwu/secret-key-mask-row': SecretKeyMaskRow,
+  '@kaiwu/frosted-folder-archive': FrostedFolderArchive,
+  '@kaiwu/inline-rewrite-draft': InlineRewriteDraft,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -631,4 +703,22 @@ export {
   FluxbeamKinetixWorkspace,
   DataChartsGallery,
   LiveActivitiesWall,
+  MorphActionButton,
+  BlurTextMorph,
+  OnboardingChecklist,
+  OtpMorphInput,
+  SdkCodeSwitcher,
+  InlineStackConfirm,
+  CommuteRouteSwitcher,
+  HolographicCheckoutCard,
+  CoverDropImporter,
+  WeatherCurveScrubber,
+  FluidAccordion,
+  SubscriptionPausePicker,
+  TabGroupBar,
+  BreadcrumbFileExplorer,
+  AiStreamCitations,
+  SecretKeyMaskRow,
+  FrostedFolderArchive,
+  InlineRewriteDraft,
 };

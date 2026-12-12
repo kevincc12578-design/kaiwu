@@ -229,6 +229,28 @@ pub struct VisualContrastProbe {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MotionCraftProbe {
+    pub layout_thrash_properties: Vec<String>,
+    pub transition_all_count: u64,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub interaction_p95_frame_ms: Option<f64>,
+    pub max_neighbor_jitter_px: f64,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub first_response_ms: Option<f64>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub max_settle_ms: Option<f64>,
+    pub interruptible_passed: bool,
+    pub stuck_animations_count: u64,
+    pub reduced_motion_settled: bool,
+    pub sampled_controls: u64,
+    #[serde(default)]
+    pub violated_eu_ids: Vec<String>,
+    #[serde(flatten)]
+    pub extensions: Extensions,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ElementRect {
     pub x: f64,
     pub y: f64,
@@ -357,6 +379,12 @@ pub struct RuntimeObservation {
         deserialize_with = "present_nullable"
     )]
     pub visual_contrast: Option<Option<VisualContrastProbe>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_nullable"
+    )]
+    pub motion_craft: Option<Option<MotionCraftProbe>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub locked_geometry: Option<Vec<LockedGeometrySnapshot>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -394,6 +422,7 @@ pub enum RuleDomain {
     ThreeD,
     Kit,
     Visual,
+    Motion,
     General,
 }
 

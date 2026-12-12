@@ -1,14 +1,25 @@
 import {
+  SPRING_PRESETS,
   cancelFlipAnimations,
   captureChildRects,
+  createSpringDriver,
+  estimateSpringDurationMs,
+  generateSpringLinearEasing,
   isLayoutPresetId,
   observeContainerBreakpoint,
   playFlipFromRects as playGenericFlipFromRects,
+  playInterruptibleFlipFromRects,
   resolveContainerBreakpoint,
+  stepSpring,
   type BreakpointThresholds,
   type ContainerBreakpoint,
   type FlipPlaybackOptions,
   type LayoutPresetOption,
+  type SpringConfig,
+  type SpringDriver,
+  type SpringLinearCurve,
+  type SpringPresetName,
+  type SpringState,
 } from '@kaiwu/layout-engine';
 
 export type VeltrixLayoutId = 'classic' | 'spotlight' | 'analyst';
@@ -20,13 +31,24 @@ export type {
   ContainerBreakpoint,
   FlipPlaybackOptions,
   LayoutPresetOption,
+  SpringConfig,
+  SpringDriver,
+  SpringLinearCurve,
+  SpringPresetName,
+  SpringState,
 };
 
 export {
+  SPRING_PRESETS,
   cancelFlipAnimations,
   captureChildRects,
+  createSpringDriver,
+  estimateSpringDurationMs,
+  generateSpringLinearEasing,
   observeContainerBreakpoint,
+  playInterruptibleFlipFromRects,
   resolveContainerBreakpoint,
+  stepSpring,
 };
 
 export const VELTRIX_LAYOUT_OPTIONS: readonly VeltrixLayoutOption[] = [

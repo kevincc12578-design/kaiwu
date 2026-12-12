@@ -15,7 +15,7 @@ export type SpatialTier = z.infer<typeof SpatialTierSchema>;
 export const RenderBudgetTierSchema = z.enum(['shader_single_pass', 'instanced_mesh']);
 export type RenderBudgetTier = z.infer<typeof RenderBudgetTierSchema>;
 
-export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit', 'visual']);
+export const DomainIdSchema = z.enum(['uiux', 'web', '3d', 'kit', 'visual', 'motion']);
 export type DomainId = z.infer<typeof DomainIdSchema>;
 
 export const BranchIdSchema = z.enum([

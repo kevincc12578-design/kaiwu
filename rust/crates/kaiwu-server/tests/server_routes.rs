@@ -73,8 +73,8 @@ impl WorkbenchBackend for TestBackend {
     ) -> BoxFuture<'a, Result<Value, ServerApiError>> {
         Box::pin(ready(Ok(json!({
             "version": kaiwu_contracts::KAIWU_VERSION, "controlPort": control_port, "previewOrigin": preview_origin,
-            "activeDomains": ["uiux", "web", "3d", "kit", "visual"], "registeredRules": 20,
-            "registryCount": 50, "policyIds": ["standard_v36", "flagship_strict_v36"],
+            "activeDomains": ["uiux", "web", "3d", "kit", "visual", "motion"], "registeredRules": 24,
+            "registryCount": 68, "policyIds": ["standard_v36", "flagship_strict_v36"],
             "trustRootKeyId": "test-key",
         }))))
     }

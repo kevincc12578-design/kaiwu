@@ -87,7 +87,7 @@ function slotAndProbeIntegrity({ contract, observation, packs, applicableProbes,
     const pack = packs?.get(id);
     return pack ? [pack] : [];
   });
-  const branchPacks = activePacks.filter((pack) => pack.id !== 'visual');
+  const branchPacks = activePacks.filter((pack) => pack.id !== 'visual' && pack.id !== 'motion');
   const slots = new Map<string, EUContractNode>();
   const invalidSlots = new Set<string>();
   for (const node of contract.nodes) {

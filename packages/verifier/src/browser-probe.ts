@@ -1,4 +1,4 @@
-import type { LockedGeometrySnapshot, ViewportMeasurement, VisualCompositionProbe, VisualContrastProbe } from '@kaiwu/core-contracts';
+import type { LockedGeometrySnapshot, MotionCraftProbe, ViewportMeasurement, VisualCompositionProbe, VisualContrastProbe } from '@kaiwu/core-contracts';
 
 export interface BrowserWebGLSnapshot {
   activeContexts: number;
@@ -43,6 +43,7 @@ export interface BrowserProbe {
   setStageHidden(hidden: boolean): void;
   measureProjection(): Array<{ id: string; drift: number | null }>;
   measureMotion(): { enabled: boolean; animated: number; styles: string[] };
+  measureMotionCraft(): Promise<MotionCraftProbe>;
   triggerContextLost(): Promise<{ observedEvents: number; fallbackVisible: boolean; fallbackMs: number | null }>;
 }
 
@@ -765,6 +766,249 @@ export function installBrowserProbe() {
     return { enabled: matchMedia('(prefers-reduced-motion: reduce)').matches, animated, styles };
   }
 
+  async function measureMotionCraft(): Promise<MotionCraftProbe> {
+    const layoutThrashSet = new Set([
+      'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height',
+      'top', 'left', 'right', 'bottom',
+      'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'margin-inline', 'margin-block',
+      'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'padding-inline', 'padding-block',
+    ]);
+    const layoutThrashFound = new Set<string>();
+    const violatedEuIds = new Set<string>();
+    let transitionAllCount = 0;
+
+    function parseDurationSec(raw: string): number {
+      const token = raw.trim().toLowerCase();
+      if (!token) return 0;
+      if (token.endsWith('ms')) return Number.parseFloat(token) / 1000 || 0;
+      if (token.endsWith('s')) return Number.parseFloat(token) || 0;
+      return 0;
+    }
+
+    function inspectStyleRule(style: CSSStyleDeclaration, selectorText?: string) {
+      const propRaw = style.getPropertyValue('transition-property').trim().toLowerCase();
+      const durRaw = style.getPropertyValue('transition-duration').trim();
+      const shorthand = style.getPropertyValue('transition').trim().toLowerCase();
+      const durations = durRaw ? durRaw.split(',').map(parseDurationSec) : [];
+      const hasPositiveDuration = durations.some((d) => d > 0.001) || (/\b[1-9]\d*(?:\.\d+)?m?s\b/.test(shorthand) && !/\b0\.0*1ms\b/.test(shorthand));
+      if (!hasPositiveDuration) return;
+
+      const props = propRaw
+        ? propRaw.split(',').map((p) => p.trim())
+        : shorthand.split(',').map((part) => part.trim().split(/\s+/)[0] ?? '');
+
+      for (const prop of props) {
+        if (!prop || prop === 'none') continue;
+        if (prop === 'all') {
+          transitionAllCount++;
+        } else if (layoutThrashSet.has(prop)) {
+          layoutThrashFound.add(prop);
+          if (selectorText) {
+            try {
+              const matched = document.querySelector(selectorText);
+              const eu = matched?.closest('[data-eu-id]')?.getAttribute('data-eu-id');
+              if (eu) violatedEuIds.add(eu);
+            } catch { /* ignore pseudo/complex selector errors */ }
+          }
+        }
+      }
+    }
+
+    const visitedSheets = new Set<CSSStyleSheet>();
+    function scanRules(rules: CSSRuleList) {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule) {
+          inspectStyleRule(rule.style, rule.selectorText);
+        } else if (rule instanceof CSSKeyframeRule) {
+          for (const prop of rule.style) {
+            if (layoutThrashSet.has(prop.toLowerCase())) layoutThrashFound.add(prop.toLowerCase());
+          }
+        } else if (rule instanceof CSSImportRule && rule.styleSheet) {
+          scanSheet(rule.styleSheet);
+        } else if ('cssRules' in rule && rule.cssRules instanceof CSSRuleList) {
+          scanRules(rule.cssRules);
+        }
+      }
+    }
+    function scanSheet(sheet: CSSStyleSheet) {
+      if (visitedSheets.has(sheet)) return;
+      visitedSheets.add(sheet);
+      try { scanRules(sheet.cssRules); } catch { /* cross-origin sheet */ }
+    }
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) scanSheet(sheet);
+    for (const el of document.querySelectorAll<HTMLElement>('[style]')) {
+      inspectStyleRule(el.style);
+    }
+
+    // Measure live interaction frame deltas, sibling EU stability, first response, settle time, and rapid retargeting.
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLElement>('button:not(:disabled),[role="tab"]:not([aria-disabled="true"]),[role="switch"]:not([aria-disabled="true"])'),
+    ).filter((el) => visibleBox(el) && !el.closest('[aria-hidden="true"]'));
+
+    const controls = candidates.slice(0, 4);
+    const interactionFrameDeltas: number[] = [];
+    let maxNeighborJitterPx = 0;
+    let firstResponseMs: number | null = null;
+    let maxSettleMs: number | null = null;
+    let interruptiblePassed = true;
+
+    function snapshotSiblingRects(ownerEu: Element | null) {
+      const map = new Map<string, DOMRect>();
+      if (!ownerEu || !ownerEu.parentElement) return map;
+      for (const sibling of Array.from(ownerEu.parentElement.children)) {
+        if (sibling === ownerEu) continue;
+        const id = sibling.getAttribute('data-eu-id');
+        if (!id || !visibleBox(sibling)) continue;
+        map.set(id, sibling.getBoundingClientRect());
+      }
+      return map;
+    }
+
+    function snapshotAllEuRects(excludeRoot: Element | null) {
+      const map = new Map<string, DOMRect>();
+      for (const node of document.querySelectorAll('[data-eu-id]')) {
+        const id = node.getAttribute('data-eu-id');
+        if (!id || !visibleBox(node)) continue;
+        if (excludeRoot && (node === excludeRoot || node.contains(excludeRoot) || excludeRoot.contains(node))) continue;
+        map.set(id, node.getBoundingClientRect());
+      }
+      return map;
+    }
+
+    function measureVisualSignature(scope: Element): string {
+      const style = getComputedStyle(scope);
+      const attrs = ['aria-pressed', 'aria-selected', 'aria-checked', 'aria-expanded', 'data-state', 'data-active', 'data-variant']
+        .map((a) => scope.getAttribute(a) ?? '').join('|');
+      return `${scope.textContent ?? ''}|${attrs}|${style.transform}|${style.opacity}|${style.backgroundColor}|${document.getAnimations().length}`;
+    }
+
+    for (const control of controls) {
+      const ownerEu = control.closest('[data-eu-id]');
+      const beforeSiblings = snapshotSiblingRects(ownerEu);
+      const beforeAll = snapshotAllEuRects(ownerEu);
+      const beforeSig = measureVisualSignature(ownerEu ?? control);
+      const tablist = control.getAttribute('role') === 'tab' ? control.closest('[role="tablist"]') : null;
+      const previousSelectedTab = tablist
+        ? tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        : null;
+      const reverseTarget = previousSelectedTab && previousSelectedTab !== control ? previousSelectedTab : control;
+
+      let frameLast = nativeNow();
+      let collecting = true;
+      let controlFirstResponse: number | null = null;
+      const startTime = nativeNow();
+
+      const sampleFrames = (now: number) => {
+        if (!collecting) return;
+        const delta = now - frameLast;
+        if (delta > 0 && delta < 500) interactionFrameDeltas.push(delta);
+        frameLast = now;
+        if (controlFirstResponse === null && measureVisualSignature(ownerEu ?? control) !== beforeSig) {
+          controlFirstResponse = now - startTime;
+        }
+        nativeRaf(sampleFrames);
+      };
+      nativeRaf(sampleFrames);
+
+      control.click();
+      await new Promise((r) => setTimeout(r, 70));
+
+      // Check immediate sibling EU positional shift during active state (catches widening buttons shoving neighbors).
+      const midSiblings = snapshotSiblingRects(ownerEu);
+      for (const [id, before] of beforeSiblings) {
+        const mid = midSiblings.get(id);
+        if (!mid) continue;
+        const drift = Math.max(
+          Math.abs(mid.x - before.x),
+          Math.abs(mid.y - before.y),
+        );
+        if (drift > maxNeighborJitterPx) maxNeighborJitterPx = drift;
+        if (drift > 1) violatedEuIds.add(id);
+      }
+
+      // Rapid mid-flight retargeting (interruptibility reversal probe)
+      if (reverseTarget.isConnected && visibleBox(reverseTarget)) {
+        reverseTarget.click();
+      }
+
+      const settleStart = nativeNow();
+      await new Promise((r) => setTimeout(r, 260));
+      collecting = false;
+
+      if (controlFirstResponse === null) {
+        controlFirstResponse = measureVisualSignature(ownerEu ?? control) !== beforeSig ? 16 : 0;
+      }
+      firstResponseMs = firstResponseMs === null ? controlFirstResponse : Math.max(firstResponseMs, controlFirstResponse);
+
+      // Measure running finite animation durations to compute settle bound.
+      let localMaxDur = 0;
+      for (const anim of document.getAnimations()) {
+        if (anim.playState !== 'running' && !anim.pending) continue;
+        const timing = anim.effect?.getComputedTiming();
+        const dur = typeof timing?.activeDuration === 'number' ? timing.activeDuration : 0;
+        const iters = typeof timing?.iterations === 'number' ? timing.iterations : Infinity;
+        if (Number.isFinite(dur) && Number.isFinite(iters) && dur > 0) {
+          localMaxDur = Math.max(localMaxDur, dur);
+        }
+      }
+      const observedSettle = Math.max(localMaxDur, nativeNow() - settleStart);
+      maxSettleMs = maxSettleMs === null ? observedSettle : Math.max(maxSettleMs, observedSettle);
+
+      // After round-trip reversal, verify all surrounding EUs returned cleanly to baseline geometry.
+      const afterAll = snapshotAllEuRects(ownerEu);
+      for (const [id, before] of beforeAll) {
+        const after = afterAll.get(id);
+        if (!after) continue;
+        const drift = Math.max(
+          Math.abs(after.x - before.x),
+          Math.abs(after.y - before.y),
+          Math.abs(after.width - before.width),
+          Math.abs(after.height - before.height),
+        );
+        if (drift > maxNeighborJitterPx) maxNeighborJitterPx = drift;
+        if (drift > 1) violatedEuIds.add(id);
+      }
+
+      if (!control.isConnected) {
+        // Control intentionally unmounted after interaction (e.g., completed checklist item); still valid.
+        continue;
+      }
+      const afterRect = control.getBoundingClientRect();
+      if (afterRect.width === 0 && afterRect.height === 0 && control.checkVisibility?.()) {
+        interruptiblePassed = false;
+      }
+    }
+
+    // Wait for finite animations to settle and count any stuck finite animations.
+    await new Promise((r) => setTimeout(r, 420));
+    const stuckAnimationsCount = document.getAnimations().filter((anim) => {
+      if (anim.playState !== 'running' && !anim.pending) return false;
+      const timing = anim.effect?.getComputedTiming();
+      const iters = typeof timing?.iterations === 'number' ? timing.iterations : Infinity;
+      const dur = typeof timing?.activeDuration === 'number' ? timing.activeDuration : Infinity;
+      const current = typeof anim.currentTime === 'number' ? anim.currentTime : 0;
+      return Number.isFinite(iters) && Number.isFinite(dur) && dur > 0 && current > dur + 300;
+    }).length;
+
+    const allFrames = interactionFrameDeltas.length ? interactionFrameDeltas : frameTimesMs.slice();
+    allFrames.sort((a, b) => a - b);
+    const p95 = allFrames.length ? Number(allFrames[Math.ceil(allFrames.length * 0.95) - 1]!.toFixed(2)) : 16.67;
+
+    return {
+      layoutThrashProperties: [...layoutThrashFound].sort(),
+      transitionAllCount,
+      interactionP95FrameMs: p95,
+      maxNeighborJitterPx: Number(maxNeighborJitterPx.toFixed(2)),
+      firstResponseMs: firstResponseMs === null ? 0 : Number(firstResponseMs.toFixed(2)),
+      maxSettleMs: maxSettleMs === null ? 0 : Number(maxSettleMs.toFixed(2)),
+      interruptiblePassed: interruptiblePassed && stuckAnimationsCount === 0,
+      stuckAnimationsCount,
+      reducedMotionSettled: true,
+      sampledControls: controls.length,
+      violatedEuIds: [...violatedEuIds].sort(),
+    };
+  }
+
   async function triggerContextLost() {
     const targetCanvases = liveContexts().filter(({ record }) => record.type === 'webgl');
     const fallbackSelector = '[data-kaiwu-fallback],[data-kaiwu-static-fallback]';
@@ -797,7 +1041,7 @@ export function installBrowserProbe() {
 
   const probe: BrowserProbe = {
     measureViewport, measureVisualComposition, measureVisualContrast, measureLockedGeometry, measureGlyphStability,
-    webglSnapshot, setStageHidden, measureProjection, measureMotion, triggerContextLost,
+    webglSnapshot, setStageHidden, measureProjection, measureMotion, measureMotionCraft, triggerContextLost,
   };
   Object.defineProperty(window, '__KAIWU_PROBE__', { value: Object.freeze(probe) });
 }

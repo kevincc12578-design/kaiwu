@@ -142,6 +142,21 @@ export const VisualContrastProbeSchema = z.object({
 });
 export type VisualContrastProbe = z.infer<typeof VisualContrastProbeSchema>;
 
+export const MotionCraftProbeSchema = z.object({
+  layoutThrashProperties: z.array(z.string()),
+  transitionAllCount: z.number().int().nonnegative(),
+  interactionP95FrameMs: z.number().nonnegative().nullable(),
+  maxNeighborJitterPx: z.number().nonnegative(),
+  firstResponseMs: z.number().nonnegative().nullable(),
+  maxSettleMs: z.number().nonnegative().nullable(),
+  interruptiblePassed: z.boolean(),
+  stuckAnimationsCount: z.number().int().nonnegative(),
+  reducedMotionSettled: z.boolean(),
+  sampledControls: z.number().int().nonnegative(),
+  violatedEuIds: z.array(z.string()).default([]),
+});
+export type MotionCraftProbe = z.infer<typeof MotionCraftProbeSchema>;
+
 export const ElementRectSchema = z.object({
   x: z.number(),
   y: z.number(),
@@ -199,6 +214,7 @@ export const RuntimeObservationSchema = z.object({
   kitProbes: z.array(KitSliderProbeResultSchema),
   visualComposition: z.array(VisualCompositionProbeSchema).optional(),
   visualContrast: VisualContrastProbeSchema.nullable().optional(),
+  motionCraft: MotionCraftProbeSchema.nullable().optional(),
   lockedGeometry: z.array(LockedGeometrySnapshotSchema).optional(),
   reusedProbes: z.array(z.string()).optional(),
   reusedFromObservationHash: z.string().nullable().optional(),

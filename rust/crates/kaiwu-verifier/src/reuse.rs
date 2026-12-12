@@ -7,11 +7,12 @@ use serde_json::to_value;
 use crate::{VERIFIER_REV, VerifyRunOptions, cdp::VIEWPORTS, mark_executed};
 
 const INTERACTIONS: [&str; 2] = ["fsm-replay", "keyboard-focus"];
-const SCENE: [&str; 4] = [
+const SCENE: [&str; 5] = [
     "scroll-monotonic",
     "webgl-budget",
     "webgl-context-loss",
     "reduced-motion",
+    "motion-craft",
 ];
 const AVAILABLE: [&str; 7] = [
     "static-ast",
@@ -170,6 +171,9 @@ pub(crate) fn apply(
     }
     result.scroll.clone_from(&base.scroll);
     result.webgl.clone_from(&base.webgl);
+    if base.motion_craft.is_some() {
+        result.motion_craft.clone_from(&base.motion_craft);
+    }
     result
         .env
         .webgl_renderer

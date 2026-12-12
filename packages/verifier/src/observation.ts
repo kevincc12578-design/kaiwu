@@ -39,6 +39,13 @@ export function runtimeCapabilities(options: VerifyRunOptions): ProbeCapability[
     'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
     'visual-composition', 'visual-contrast', 'locked-geometry',
   ];
+  if (
+    options.contract.activeDomains.includes('motion') ||
+    options.contract.nodes.some((n) => n.assertions.some((a) => a.ruleId.startsWith('M-'))) ||
+    options.selectedProbes?.includes('motion-craft')
+  ) {
+    probes.push('motion-craft');
+  }
   if (options.includeKitSliderExtremes) probes.push('kit-extremes');
   return probes;
 }

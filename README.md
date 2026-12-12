@@ -9,7 +9,7 @@
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22.0.0-16a34a?style=flat-square" />
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-12.23.0-f59e0b?style=flat-square" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8-2563eb?style=flat-square" />
-  <img alt="Rules" src="https://img.shields.io/badge/Verification_Gates-5_Domains_/_20_Rules-7c3aed?style=flat-square" />
+  <img alt="Rules" src="https://img.shields.io/badge/Verification_Gates-6_Domains_/_24_Rules-7c3aed?style=flat-square" />
   <img alt="MCP" src="https://img.shields.io/badge/kaiwu--mcp-10_Stdio_Tools-0891b2?style=flat-square" />
 </p>
 
@@ -34,7 +34,7 @@
      - **`single-file-html`**：零外链、内联自托管 WOFF2 字体与内联样式的离线单文件 HTML。
    - **锁区保护与熔断机制**：固定五层 `@layer reset, tokens, base-layout, patch-eu, locked-eu-guard` + AST 审计生成的 `@scope ([data-eu-id="…"]) to ([data-eu-mutable="LOCKED"])`；以 `1440 / 768 / 390` 三断点真机比对锁区几何，漂移即拒收；3 轮失败或连续 2 轮同签名自动熔断回滚至最后通过修订。
 3. **隔离真机证伪 + 写域外 Ed25519 签发**
-   - **5 域 20 条可机判规则**（`uiux` / `web` / `3d` / `kit` / `visual`），由原生证伪器通过 Chrome DevTools Protocol（CDP）驱动隔离 Chromium，采集真实 DOM、几何、布局、交互、WebGL2 VAO/FBO/RBO 资源与五态实拍截图。
+   - **6 域 24 条可机判规则**（`uiux` / `web` / `3d` / `kit` / `visual` / `motion`），由原生证伪器通过 Chrome DevTools Protocol（CDP）驱动隔离 Chromium，采集真实 DOM、几何、布局、交互、WebGL2 VAO/FBO/RBO 资源、Motion Craft 手感指标（合成层洁净度、邻居零抖动、快速连点可中断性、响应时延）与五态实拍截图。
    - 验真观测与契约哈希、产物哈希绑定为 **`ScopedProofWitness`**，由写域外 Ed25519 私钥签发并支持全离线验签（Tier 0 / Tier 1 / Tier 2 分级重裁）。
 4. **独立零特判引擎 + 高级动效与空间图形原语**
    - `scripts/check-architecture.ts` 执行 20 项架构检查，覆盖 Rust Workspace 与静态资产、编译器和主题布局引擎零模板特判，以及 31 套模板 EU 展示名中 `eu_L*_` 裸 ID 为 0。
@@ -57,17 +57,17 @@ kaiwu/
 ├── packages/
 │   ├── core-contracts/     # EUContractGraph、28 语义 nodeKind、ContentBrief、EU 层级与展示名校验
 │   ├── kernel/             # 契约提升（Lift）、补丁账本、锁区防护、熔断器、Tier 0/1/2 裁决内核
-│   ├── domains/            # 5 域（uiux / web / 3d / kit / visual）共 20 条确定性规则定义与求值器
+│   ├── domains/            # 6 域（uiux / web / 3d / kit / visual / motion）共 24 条确定性规则定义与求值器
 │   ├── theme-engine/       # 零特判主题引擎、语义令牌映射与作用域 CSS 合成
-│   ├── layout-engine/      # 零特判布局引擎、容器断点与 FLIP 过渡测量
+│   ├── layout-engine/      # 零特判布局引擎、闭式阻尼物理弹簧求解器、容器断点与可中断反缩放 FLIP
 │   ├── fonts/              # 离线 WOFF2 字体内联管线（零外网 CDN 依赖）
-│   ├── registry/           # 50 枚活体组件（含 31 枚自包含壳层）与艺术指导 Recipes
+│   ├── registry/           # 68 枚活体组件（含 31 枚自包含壳层与 18 枚 Motion Craft 微交互原语）与艺术指导 Recipes
 │   ├── compiler/           # 双轨编译器（react-source + single-file-html）与 AST 样式审计
 │   ├── verifier/           # 隔离 Chromium 真机探针、五态实拍、Ed25519 Witness 签发与离线验签
 │   └── mcp-server/         # 10 项 Stdio 工具的 TypeScript 实现，用于兼容性门禁与历史对照
 ├── skills/
 │   └── kaiwu-workbench/    # 单源内置 Agent 技能规范与空间旗舰重构 SOP
-├── demos/                  # 9 套 100% 离线演示页与设计资产库（含 WebGL2 光学折射与国越 Apple Pro 全套 14 界面设计）
+├── demos/                  # 10 套离线演示与设计资产（含 Motion Craft、WebGL2 光学折射与国越 Apple Pro 全套 14 界面设计）
 ├── scripts/                # 架构守卫、语义审计、Witness 签发、双轨基准、版本与宿主集成同步
 ├── tests/                  # Wave 1-2 / Wave 3-4 / Phase 2 / MCP / Rebirth 全套端到端门禁
 └── docs/                   # 架构规格与演进记录
@@ -115,11 +115,12 @@ kaiwu/
 | `v34-live-activities` | Live Activities 灵动微件墙 | `@kaiwu/live-activities-wall` | `NARRATIVE_SITE` | `14 / 14` | `18 / 20` | 15 枚 OLED 微件、景深聚焦与规格检查 |
 | `fluxbeam-kinetix` | FluxBeam 暗金光路 | `@kaiwu/fluxbeam-kinetix-workspace` | `APP_WORKBENCH` | `12 / 12` | `20 / 20` | 中文设备会话、消息与文件切换、会话链接书架 |
 
-### 2. 50 枚活体组件（`@kaiwu/registry`）
+### 2. 68 枚活体组件（`@kaiwu/registry`）
 
 | 分类 | 组件 ID |
 | --- | --- |
 | **基础与微动效原语（`primitives`）** | `@kaiwu/command-palette`、`@kaiwu/data-metric-card`、`@kaiwu/filter-table-panel`、`@kaiwu/kinetic-micro-pack`、`@kaiwu/exact-glyph-reel`、`@kaiwu/segmented-arc-gauge`、`@kaiwu/rounded-stacked-bars`、`@kaiwu/industrial-kinetic-loaders`、`@kaiwu/refractive-glass-dock` |
+| **Motion Craft 复合微交互原语（`primitives` · 18 枚）** | `@kaiwu/morph-action-button`、`@kaiwu/blur-text-morph`、`@kaiwu/onboarding-checklist`、`@kaiwu/otp-morph-input`、`@kaiwu/sdk-code-switcher`、`@kaiwu/inline-stack-confirm`、`@kaiwu/commute-route-switcher`、`@kaiwu/holographic-checkout-card`、`@kaiwu/cover-drop-importer`、`@kaiwu/weather-curve-scrubber`、`@kaiwu/fluid-accordion`、`@kaiwu/subscription-pause-picker`、`@kaiwu/tab-group-bar`、`@kaiwu/breadcrumb-file-explorer`、`@kaiwu/ai-stream-citations`、`@kaiwu/secret-key-mask-row`、`@kaiwu/frosted-folder-archive`、`@kaiwu/inline-rewrite-draft` |
 | **触感 3D 与空间舞台（`tactile-3d`）** | `@kaiwu/halo-gain-dial`、`@kaiwu/magnetic-folder-card`、`@kaiwu/lifting-bookmark-deck`、`@kaiwu/cylinder-3d-carousel`、`@kaiwu/synced-prism-stage`、`@kaiwu/single-pass-webgl2-stage`、`@kaiwu/quadrupole-field-stage`、`@kaiwu/defined-aurora-stage`、`@kaiwu/aether-spatial-editorial` |
 | **叙事区块（`narrative-blocks`）** | `@kaiwu/scroll-story-hero`、`@kaiwu/bento-reveal-grid` |
 | **完整工作台与画廊壳层（`shell-patterns`）** | `@kaiwu/adaptive-workbench-shell`、`@kaiwu/veltrix-revenue-dashboard`、`@kaiwu/dependency-gantt-board`、`@kaiwu/talmo-studio-workspace`、`@kaiwu/edith-swarm-monitor`、`@kaiwu/kinetic-loaders-gallery`、`@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace`、`@kaiwu/atelier-os-workspace`、`@kaiwu/kinetix-compute-studio`、`@kaiwu/scrolltide-tactile-studio`、`@kaiwu/ui-moments-matrix` |
@@ -141,11 +142,12 @@ kaiwu/
 | `kaiwu_assumptions_manage` | 签认、全签或重置显式假设，并基于既有实证执行 Tier 0 重裁 |
 | `kaiwu_visual_review_signoff` | 提交审图人、结论与已查截图记录，绑定最新已验 Witness 完成视觉签收 |
 
-### 4. 独立离线 Demos 与设计资产（`demos/` · 9 套）
+### 4. 独立离线 Demos 与设计资产（`demos/` · 10 套）
 
 | 演示文件 | 核心技术亮点 |
 | --- | --- |
 | [`demos/guoyue-apple-pro-v120/index.html`](demos/guoyue-apple-pro-v120/index.html) | **国越技术部系统 v1.2.0 Apple Pro 全套 14 界面设计库**（含 Liquid Glass 双态 8 类卡片体系、5 类折叠与手风琴组件交互演练、`tokens.css` 与 14 张高清原图归档，详见 [`README.md`](demos/guoyue-apple-pro-v120/README.md)） |
+| [`demos/motion-craft-studio/index.html`](demos/motion-craft-studio/index.html) | 18 枚 Motion Craft 活体微交互原语一屏演练场（Onboarding 进度环 / OTP 药丸形变 / SDK 滑块 / 多选叠牌删除 / 通勤滚轮 / 全息信用卡 / 封面拖拽导入 / 天气折线 Scrubbing / 丝滑手风琴 / 订阅暂停联动 / 浏览器标签归组 / 面包屑目录穿透 / AI 流式引用 / API Key 自动脱敏 / 磨砂文件夹归档 / AI 文档改写 / Morph 按钮 / Blur 文本），全真物理弹簧驱动并过 `M-01..M-04` 门禁 |
 | [`demos/liquid-glass-optics/index.html`](demos/liquid-glass-optics/index.html) | 6 格共用一个 WebGL2 上下文，呈现 6 波段光谱折射液态玻璃微交互矩阵（Dock / 命令流光 / 对焦尺 / 1.52 IOR 透镜 / 充水 Deploy / 3D 原子轨道） |
 | [`demos/glass-hours-ripple/index.html`](demos/glass-hours-ripple/index.html) | Glass Hours 液态折射水波音乐播放器，包含 3D 银蓝折扇雕塑、实时 2D 阻尼水波折射、5 柱均衡器与离线 Web Audio 合成 |
 | [`demos/fogbow-ai-dashboard/index.html`](demos/fogbow-ai-dashboard/index.html) | Fogbow AI 客服总览工作台，包含雾虹深海玻璃、流动铂金水银按钮、4 层发光同心弧轨、等待队列时间轴与 `⌘K` 命令盘 |

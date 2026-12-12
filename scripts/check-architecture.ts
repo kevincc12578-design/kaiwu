@@ -192,12 +192,12 @@ async function checkRustWorkspaceAndAssets() {
   }
 
   const catalog = JSON.parse(await readFile(path.join(rustRoot, 'assets', 'registry-catalog.json'), 'utf8'));
-  for (const [field, expected] of Object.entries({ componentCount: 50, recipeCount: 2, shellStyleCount: 31 })) {
+  for (const [field, expected] of Object.entries({ componentCount: 68, recipeCount: 2, shellStyleCount: 31 })) {
     assert.equal(catalog[field], expected, `Rust registry catalog ${field} differs`);
   }
   const probe = await readFile(path.join(rustRoot, 'assets', 'browser-probe.js'), 'utf8');
   assert.ok(probe.trim(), 'rust/assets/browser-probe.js is empty');
-  console.log('[PASS] Rust 8-crate workspace and static assets (50 components, 31 shells, probe) verified');
+  console.log('[PASS] Rust 8-crate workspace and static assets (68 components, 31 shells, probe) verified');
 }
 
 for (const check of [

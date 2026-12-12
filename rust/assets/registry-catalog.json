@@ -1,5 +1,5 @@
 {
-  "componentCount": 50,
+  "componentCount": 68,
   "components": [
     {
       "assertions": [
@@ -5308,6 +5308,1414 @@
         "--kw-ink-muted",
         "--kw-accent",
         "--kw-accent-ink",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "idle",
+          "key": "phase",
+          "label": "交互状态",
+          "options": [
+            "idle",
+            "loading",
+            "success",
+            "error"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": "snappy",
+          "key": "springPreset",
+          "label": "弹簧阻尼",
+          "options": [
+            "snappy",
+            "tactile",
+            "smooth",
+            "bouncy"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": false,
+          "key": "pill",
+          "label": "药丸造型",
+          "type": "boolean"
+        }
+      ],
+      "defaultEuRole": "morph_action_button",
+      "degradation": {
+        "lowGpu": "关闭 blur 滤镜，仅保留 opacity 交叉切换与纯 2D transform 反馈。",
+        "reducedMotion": "关闭加载旋转、错误横抖与模糊消融，0ms 瞬时切换目标状态与清晰文案。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "原地多态形变按钮（Idle / Loading / Success / Error）：采用零布局抖动固定锚槽、blur-dissolve 文本消融与物理弹簧反馈，严格遵守 Motion Craft Gate 合成层规范。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/morph-action-button",
+      "name": "Morph Action Button",
+      "physicsPresets": {
+        "heavy-glass": {
+          "phase": "loading",
+          "pill": true,
+          "springPreset": "smooth"
+        },
+        "silk": {
+          "phase": "success",
+          "pill": true,
+          "springPreset": "tactile"
+        },
+        "snappy": {
+          "phase": "idle",
+          "pill": false,
+          "springPreset": "snappy"
+        }
+      },
+      "registryDependencies": [],
+      "slug": "morph-action-button",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 0,
+          "key": "activeIndex",
+          "label": "文案节点",
+          "max": 3,
+          "min": 0,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": 5,
+          "key": "blurPx",
+          "label": "消融模糊",
+          "max": 10,
+          "min": 0,
+          "step": 1,
+          "type": "range",
+          "unit": "px"
+        },
+        {
+          "defaultValue": 6,
+          "key": "travelPx",
+          "label": "纵向位移",
+          "max": 14,
+          "min": 0,
+          "step": 1,
+          "type": "range",
+          "unit": "px"
+        }
+      ],
+      "defaultEuRole": "blur_text_morph",
+      "degradation": {
+        "lowGpu": "关闭 blur 滤镜，仅执行 opacity 与 2D translateY 切换。",
+        "reducedMotion": "关闭位移与模糊滤镜，0ms 即时呈现最新文案。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "零跳行模糊消融文本变形器：通过同槽双层交叉淡入淡出与轻度高斯模糊过渡替代生硬文本闪烁，支持快速打断、方向感知与 reduced-motion 收敛。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/blur-text-morph",
+      "name": "Blur Text Morph",
+      "physicsPresets": {
+        "heavy-glass": {
+          "activeIndex": 1,
+          "blurPx": 8,
+          "travelPx": 8
+        },
+        "silk": {
+          "activeIndex": 2,
+          "blurPx": 6,
+          "travelPx": 6
+        },
+        "snappy": {
+          "activeIndex": 0,
+          "blurPx": 4,
+          "travelPx": 5
+        }
+      },
+      "registryDependencies": [],
+      "slug": "blur-text-morph",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 3,
+          "key": "initialCompletedCount",
+          "label": "初始已完成项",
+          "max": 5,
+          "min": 0,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": true,
+          "key": "showCompletedByDefault",
+          "label": "展开已完成列表",
+          "type": "boolean"
+        }
+      ],
+      "defaultEuRole": "onboarding_checklist",
+      "degradation": {
+        "lowGpu": "纯 SVG stroke-dashoffset 与 2D transform，零滤镜开销。",
+        "reducedMotion": "关闭弧环进度过渡、按钮发布动画与折叠区位移，0ms 同步列表与进度状态。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "分段弧形进度环启动清单：右上角 5 段 SVG 弧环随完成项动态充能，点击 Start 原地切换 Publishing 状态并可中断地收纳至 Completed 折叠区，支持一键 Reset。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/onboarding-checklist",
+      "name": "Onboarding Checklist",
+      "physicsPresets": {
+        "heavy-glass": {
+          "initialCompletedCount": 2,
+          "showCompletedByDefault": true
+        },
+        "silk": {
+          "initialCompletedCount": 4,
+          "showCompletedByDefault": true
+        },
+        "snappy": {
+          "initialCompletedCount": 3,
+          "showCompletedByDefault": true
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "onboarding-checklist",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "entering",
+          "key": "presetState",
+          "label": "状态预设",
+          "options": [
+            "entering",
+            "error",
+            "verified"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": "204816",
+          "key": "validCode",
+          "label": "目标核验码",
+          "options": [
+            "204816",
+            "318904"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "otp_verification_card",
+      "degradation": {
+        "lowGpu": "关闭 blur 滤镜，仅使用 opacity 与 2D transform 完成药丸收拢。",
+        "reducedMotion": "关闭错误横抖、模糊消融与药丸缩放形变，0ms 切换核验结果与焦点。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "6 位验证码原地形变输入器：支持键盘逐格输入、粘贴与快捷验错/验对；输错时 6 格红框+弹簧横抖并提示剩余次数，验证通过时 6 格平滑收拢形变为绿色 Verified 药丸。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/otp-morph-input",
+      "name": "OTP Morph Input",
+      "physicsPresets": {
+        "heavy-glass": {
+          "presetState": "error",
+          "validCode": "204816"
+        },
+        "silk": {
+          "presetState": "verified",
+          "validCode": "204816"
+        },
+        "snappy": {
+          "presetState": "entering",
+          "validCode": "204816"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "otp-morph-input",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "node",
+          "key": "language",
+          "label": "SDK 语言",
+          "options": [
+            "node",
+            "python",
+            "go",
+            "curl"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": "POST /v1/track",
+          "key": "endpoint",
+          "label": "接口路径",
+          "options": [
+            "POST /v1/track",
+            "POST /v1/events"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "sdk_code_switcher",
+      "degradation": {
+        "lowGpu": "关闭滤镜，仅使用 transform 与 opacity 完成标签指示与复制反馈。",
+        "reducedMotion": "关闭弹簧滑块位移与代码模糊过渡，0ms 切换对应 SDK 片段与复制状态。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "多语言 SDK 代码切换卡片（Node.js / Python / Go / cURL）：物理弹簧滑动胶囊指示器实时跟随选中标签，代码区柔和交叉消融切换，右上角 Copy 按钮原地变形为 Copied 状态。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/sdk-code-switcher",
+      "name": "SDK Code Switcher",
+      "physicsPresets": {
+        "heavy-glass": {
+          "endpoint": "POST /v1/track",
+          "language": "python"
+        },
+        "silk": {
+          "endpoint": "POST /v1/events",
+          "language": "go"
+        },
+        "snappy": {
+          "endpoint": "POST /v1/track",
+          "language": "node"
+        }
+      },
+      "registryDependencies": [],
+      "slug": "sdk-code-switcher",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 3,
+          "key": "initialSelectedCount",
+          "label": "默认勾选数",
+          "max": 4,
+          "min": 0,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": false,
+          "key": "confirmOpen",
+          "label": "叠牌确认态",
+          "type": "boolean"
+        }
+      ],
+      "defaultEuRole": "inline_stack_confirm",
+      "degradation": {
+        "lowGpu": "关闭阴影叠层深度，保持清晰高对比度原位确认卡片。",
+        "reducedMotion": "关闭叠牌缩放与位移过渡，0ms 切换待删确认栏与撤销恢复态。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "文件多选与原地叠牌批量删除确认器：选中文件后点击 Delete 不弹 Modal，而是将待删条目原地叠拢压缩为一张深色确认卡，未选中条目稳留下方，确认后支持一键 Undo 恢复。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/inline-stack-confirm",
+      "name": "Inline Stack Confirm",
+      "physicsPresets": {
+        "heavy-glass": {
+          "confirmOpen": true,
+          "initialSelectedCount": 3
+        },
+        "silk": {
+          "confirmOpen": false,
+          "initialSelectedCount": 1
+        },
+        "snappy": {
+          "confirmOpen": false,
+          "initialSelectedCount": 3
+        }
+      },
+      "registryDependencies": [],
+      "slug": "inline-stack-confirm",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "drive",
+          "key": "mode",
+          "label": "出行方式",
+          "options": [
+            "drive",
+            "transit",
+            "walk",
+            "bike"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": "Work · 535 Mission St",
+          "key": "destination",
+          "label": "目的地",
+          "options": [
+            "Work · 535 Mission St",
+            "Studio · 240 Brannan St"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "commute_route_switcher",
+      "degradation": {
+        "lowGpu": "纯 2D transform 与 SVG 矢量路线条，零滤镜负担。",
+        "reducedMotion": "关闭药丸滑块与数字过渡动画，0ms 同步通勤耗时、到达时间与路线条。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "通勤路线方式联动卡片（Drive / Transit / Walk / Bike）：弹簧滑动药丸分段器实时联动大字号耗时数字滚轮、路线彩条样式、到达时间与路况说明。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/commute-route-switcher",
+      "name": "Commute Route Switcher",
+      "physicsPresets": {
+        "heavy-glass": {
+          "destination": "Work · 535 Mission St",
+          "mode": "walk"
+        },
+        "silk": {
+          "destination": "Studio · 240 Brannan St",
+          "mode": "bike"
+        },
+        "snappy": {
+          "destination": "Work · 535 Mission St",
+          "mode": "drive"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "commute-route-switcher",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "yearly",
+          "key": "billingCycle",
+          "label": "计费周期",
+          "options": [
+            "yearly",
+            "monthly"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": "visa-4242",
+          "key": "selectedCard",
+          "label": "支付卡片",
+          "options": [
+            "visa-4242",
+            "mc-8819"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "holographic_checkout_card",
+      "degradation": {
+        "lowGpu": "关闭全息渐变高光叠加，使用纯色高对比卡片表面。",
+        "reducedMotion": "冻结卡片倾斜与拒付横抖，保留清晰卡面切换与支付结果提示。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "全息镭射结账卡片：支持月付/年付切换、指针驱动虹彩光谱光泽、卡面切换翻转微交互，以及 4242 拒付弹簧震颤与 8819 成功订阅状态流转。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/holographic-checkout-card",
+      "name": "Holographic Checkout Card",
+      "physicsPresets": {
+        "heavy-glass": {
+          "billingCycle": "yearly",
+          "selectedCard": "mc-8819"
+        },
+        "silk": {
+          "billingCycle": "monthly",
+          "selectedCard": "mc-8819"
+        },
+        "snappy": {
+          "billingCycle": "yearly",
+          "selectedCard": "visa-4242"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "holographic-checkout-card",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "coast-street",
+          "key": "activePhotoId",
+          "label": "封面胶片",
+          "options": [
+            "coast-street",
+            "kyoto-alley",
+            "shibuya-dusk",
+            "kamakura-rail"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": 100,
+          "key": "simulateProgress",
+          "label": "导入进度",
+          "max": 100,
+          "min": 0,
+          "step": 5,
+          "type": "range",
+          "unit": "%"
+        }
+      ],
+      "defaultEuRole": "cover_drop_importer",
+      "degradation": {
+        "lowGpu": "纯离线 SVG 胶片场景与 2D transform，零外部图片与滤镜负载。",
+        "reducedMotion": "关闭画布缩放展开与进度条缓动，0ms 替换目标封面并落定进度。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "项目封面拖拽导入器：左侧 4 张纯矢量胶片摄影缩略图支持拖拽或点选导入右侧画布，平滑展开封面并驱动底部进度条从 Importing 收敛至 Saved 状态。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/cover-drop-importer",
+      "name": "Cover Drop Importer",
+      "physicsPresets": {
+        "heavy-glass": {
+          "activePhotoId": "kyoto-alley",
+          "simulateProgress": 45
+        },
+        "silk": {
+          "activePhotoId": "shibuya-dusk",
+          "simulateProgress": 100
+        },
+        "snappy": {
+          "activePhotoId": "coast-street",
+          "simulateProgress": 100
+        }
+      },
+      "registryDependencies": [],
+      "slug": "cover-drop-importer",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 2,
+          "key": "hourIndex",
+          "label": "时刻采样点",
+          "max": 8,
+          "min": 0,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": "Seoul",
+          "key": "city",
+          "label": "城市",
+          "options": [
+            "Seoul",
+            "Tokyo",
+            "Zurich"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "weather_curve_scrubber",
+      "degradation": {
+        "lowGpu": "纯 SVG 贝塞尔折线与单层 CSS 线性背景渐变，零滤镜开销。",
+        "reducedMotion": "关闭温度滚转、浮标缓动与背景渐变插值，0ms 切换到选定时刻气候。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "24 小时天气温度折线交互卡片：沿温度曲线拖动或键盘微调时刻，物理弹簧同步驱动大字号温度、天空多色天光渐变、天气描述与时间浮标位置。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/weather-curve-scrubber",
+      "name": "Weather Curve Scrubber",
+      "physicsPresets": {
+        "heavy-glass": {
+          "city": "Seoul",
+          "hourIndex": 5
+        },
+        "silk": {
+          "city": "Tokyo",
+          "hourIndex": 6
+        },
+        "snappy": {
+          "city": "Seoul",
+          "hourIndex": 2
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "weather-curve-scrubber",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 1,
+          "key": "defaultOpenIndex",
+          "label": "默认展开项",
+          "max": 4,
+          "min": 0,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": false,
+          "key": "allowMultiple",
+          "label": "允许同时多开",
+          "type": "boolean"
+        }
+      ],
+      "defaultEuRole": "fluid_accordion",
+      "degradation": {
+        "lowGpu": "纯 CSS Grid 轨道与 transform 旋转，零滤镜消耗。",
+        "reducedMotion": "关闭箭头旋转与内容位移过渡，0ms 展开/收起答案区域。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "丝滑计费 FAQ 手风琴：采用 CSS Grid 行轨道 + 物理弹簧箭头旋转与内容微位移淡入，全程零 height 属性重排动画，支持单开/多开模式与键盘导航。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/fluid-accordion",
+      "name": "Fluid Accordion",
+      "physicsPresets": {
+        "heavy-glass": {
+          "allowMultiple": true,
+          "defaultOpenIndex": 2
+        },
+        "silk": {
+          "allowMultiple": false,
+          "defaultOpenIndex": 0
+        },
+        "snappy": {
+          "allowMultiple": false,
+          "defaultOpenIndex": 1
+        }
+      },
+      "registryDependencies": [],
+      "slug": "fluid-accordion",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "1",
+          "key": "pauseMonths",
+          "label": "暂停月数",
+          "options": [
+            "1",
+            "2",
+            "3"
+          ],
+          "type": "select"
+        },
+        {
+          "defaultValue": 12,
+          "key": "monthlyPrice",
+          "label": "月费金额",
+          "max": 49,
+          "min": 8,
+          "step": 1,
+          "type": "range",
+          "unit": "$"
+        }
+      ],
+      "defaultEuRole": "subscription_pause_picker",
+      "degradation": {
+        "lowGpu": "纯 2D transform 平移与高对比色块，零滤镜消耗。",
+        "reducedMotion": "关闭高亮日历框平移、滑块与日期模糊切换，0ms 同步下次扣款月与节省总额。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "订阅暂停时长联动卡片（1 / 2 / 3 months）：弹簧分段滑块同步驱动顶部扣款日期消融切换、6 个月日历网格绿色高亮框平滑平移、跳过月删除线、节省金额与主按钮文案变形。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/subscription-pause-picker",
+      "name": "Subscription Pause Picker",
+      "physicsPresets": {
+        "heavy-glass": {
+          "monthlyPrice": 12,
+          "pauseMonths": "2"
+        },
+        "silk": {
+          "monthlyPrice": 19,
+          "pauseMonths": "3"
+        },
+        "snappy": {
+          "monthlyPrice": 12,
+          "pauseMonths": "1"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "subscription-pause-picker",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": false,
+          "key": "defaultGrouped",
+          "label": "默认折叠分组",
+          "type": "boolean"
+        },
+        {
+          "defaultValue": "cobalt",
+          "key": "groupTone",
+          "label": "分组胶囊色",
+          "options": [
+            "cobalt",
+            "emerald",
+            "amber"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "tab_group_bar",
+      "degradation": {
+        "lowGpu": "纯 2D transform 与高对比胶囊色，零模糊滤镜。",
+        "reducedMotion": "关闭标签收拢位移与胶囊缩放过渡，0ms 展开/折叠标签组。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "浏览器多标签归组交互条：支持多选标签页并按 Group（⌘G）一键将选中标签平滑收拢折叠进彩色胶囊分组，支持点击胶囊再次展开或取消分组。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/tab-group-bar",
+      "name": "Tab Group Bar",
+      "physicsPresets": {
+        "heavy-glass": {
+          "defaultGrouped": true,
+          "groupTone": "cobalt"
+        },
+        "silk": {
+          "defaultGrouped": false,
+          "groupTone": "emerald"
+        },
+        "snappy": {
+          "defaultGrouped": false,
+          "groupTone": "cobalt"
+        }
+      },
+      "registryDependencies": [],
+      "slug": "tab-group-bar",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "final-selects",
+          "key": "initialPath",
+          "label": "初始目录",
+          "options": [
+            "root",
+            "clients",
+            "final-selects"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "breadcrumb_file_explorer",
+      "degradation": {
+        "lowGpu": "纯 2D transform 位移与零滤镜图标，极速渲染。",
+        "reducedMotion": "关闭层级横向滑入过渡，0ms 切换目录列表与底部汇总。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "面包屑文件目录穿透浏览器：支持点击文件夹逐层深入与点击面包屑任意层级丝滑返回，带方向感知横向推入过渡与底部文件计数/体积联动。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/breadcrumb-file-explorer",
+      "name": "Breadcrumb File Explorer",
+      "physicsPresets": {
+        "heavy-glass": {
+          "initialPath": "clients"
+        },
+        "silk": {
+          "initialPath": "root"
+        },
+        "snappy": {
+          "initialPath": "final-selects"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "breadcrumb-file-explorer",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": 4,
+          "key": "revealedSegments",
+          "label": "已显隐句段",
+          "max": 4,
+          "min": 1,
+          "step": 1,
+          "type": "range"
+        },
+        {
+          "defaultValue": "none",
+          "key": "activeSource",
+          "label": "展开引用源",
+          "options": [
+            "none",
+            "japan-guide",
+            "inside-kyoto"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "ai_stream_citations",
+      "degradation": {
+        "lowGpu": "关闭文字高斯模糊过渡，保留纯 opacity 柔和渐显。",
+        "reducedMotion": "关闭逐段 blur-dissolve 流式显隐定时器，0ms 完整呈现回答与可交互来源胶囊。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "AI 流式模糊消融引用回答卡：模拟多源网页检索（Kept 6 of 9 pages）与逐段 blur-dissolve 柔和流式显隐，内嵌可点击行内来源胶囊展开摘要，支持随时中断/重播。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/ai-stream-citations",
+      "name": "AI Stream Citations",
+      "physicsPresets": {
+        "heavy-glass": {
+          "activeSource": "japan-guide",
+          "revealedSegments": 3
+        },
+        "silk": {
+          "activeSource": "inside-kyoto",
+          "revealedSegments": 4
+        },
+        "snappy": {
+          "activeSource": "none",
+          "revealedSegments": 4
+        }
+      },
+      "registryDependencies": [],
+      "slug": "ai-stream-citations",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": false,
+          "key": "initiallyMasked",
+          "label": "默认脱敏态",
+          "type": "boolean"
+        }
+      ],
+      "defaultEuRole": "secret_key_mask_row",
+      "degradation": {
+        "lowGpu": "关闭 blur 滤镜，仅使用 opacity 切换明文与脱敏掩码。",
+        "reducedMotion": "关闭密钥字符模糊收缩过渡与按钮态滑移，0ms 完成脱敏显示。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "API Key 复制与自动脱敏行：点击 Copy 原地变形为深色 ✓ Copied，同时将明文密钥中间字符原地模糊收缩隐藏为圆点掩码（demo_kaiwu •••• 00001），支持新建与吊销密钥。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/secret-key-mask-row",
+      "name": "Secret Key Mask Row",
+      "physicsPresets": {
+        "heavy-glass": {
+          "initiallyMasked": true
+        },
+        "silk": {
+          "initiallyMasked": false
+        },
+        "snappy": {
+          "initiallyMasked": false
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "secret-key-mask-row",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "clients",
+          "key": "activeFolder",
+          "label": "高亮目标夹",
+          "options": [
+            "brand",
+            "clients",
+            "archive"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "frosted_folder_archive",
+      "degradation": {
+        "lowGpu": "关闭 backdrop-filter 磨砂模糊，保留高对比柔和彩色夹面。",
+        "reducedMotion": "关闭夹盖张合倾斜与纸张抬升动画，0ms 完成文档归档计数与 Undo 撤销。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "拟物磨砂彩色文件夹归档台：顶部多选文档支持拖拽或点击归入底部三色半透明磨砂夹（Brand / Clients / Archive），夹口弹簧微张、计数递增并附顶部 Undo 撤销条。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/frosted-folder-archive",
+      "name": "Frosted Folder Archive",
+      "physicsPresets": {
+        "heavy-glass": {
+          "activeFolder": "brand"
+        },
+        "silk": {
+          "activeFolder": "archive"
+        },
+        "snappy": {
+          "activeFolder": "clients"
+        }
+      },
+      "registryDependencies": [],
+      "slug": "frosted-folder-archive",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
+        "--kw-font-sans",
+        "--kw-font-mono"
+      ],
+      "version": "3.6.0"
+    },
+    {
+      "assertions": [
+        "UI-01",
+        "UI-02",
+        "UI-03",
+        "KT-01",
+        "KT-02",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "category": "primitives",
+      "controls": [
+        {
+          "defaultValue": "concise",
+          "key": "tone",
+          "label": "改写风格",
+          "options": [
+            "original",
+            "concise",
+            "executive",
+            "metrics"
+          ],
+          "type": "select"
+        }
+      ],
+      "defaultEuRole": "inline_rewrite_draft",
+      "degradation": {
+        "lowGpu": "关闭 blur 滤镜，仅执行 opacity 交叉替换。",
+        "reducedMotion": "关闭段落高斯模糊过渡与字数滚转，0ms 替换目标版本与词数。"
+      },
+      "dependencies": [
+        "react"
+      ],
+      "description": "AI 文档行内改写建议卡片：在原始草稿与 3 档 AI 润色建议间切换或一键采纳，采用 blur-dissolve 文本消融变形替代生硬重排，底部字数统计物理弹簧同步滚动。",
+      "entryFile": "index.tsx",
+      "id": "@kaiwu/inline-rewrite-draft",
+      "name": "Inline Rewrite Draft",
+      "physicsPresets": {
+        "heavy-glass": {
+          "tone": "executive"
+        },
+        "silk": {
+          "tone": "metrics"
+        },
+        "snappy": {
+          "tone": "concise"
+        }
+      },
+      "registryDependencies": [
+        "@kaiwu/blur-text-morph"
+      ],
+      "slug": "inline-rewrite-draft",
+      "spatialTier": "2D",
+      "tokensRequired": [
+        "--kw-surface",
+        "--kw-surface-elevated",
+        "--kw-border",
+        "--kw-ink",
+        "--kw-ink-muted",
+        "--kw-accent",
+        "--kw-accent-ink",
+        "--kw-radius-sm",
+        "--kw-radius-md",
+        "--kw-radius-lg",
         "--kw-font-sans",
         "--kw-font-mono"
       ],

@@ -30,7 +30,7 @@ impl CatalogLoader {
             .map(|entry| &entry.slug)
             .collect();
         if snapshot.schema_version != SchemaVersion::V36
-            || snapshot.component_count != 50
+            || snapshot.component_count != 68
             || snapshot.recipe_count != 2
             || snapshot.shell_style_count != 31
             || snapshot.components.len() != snapshot.component_count
@@ -40,7 +40,7 @@ impl CatalogLoader {
             || snapshot.shell_style_bundles.len() != snapshot.shell_style_count
         {
             return Err(CompilerError::Catalog(
-                "expected schema 3.6.0 with 50 unique components, 2 recipes, and 31 shell styles"
+                "expected schema 3.6.0 with 68 unique components, 2 recipes, and 31 shell styles"
                     .into(),
             ));
         }

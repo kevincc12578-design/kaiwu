@@ -1,7 +1,7 @@
 use kaiwu_contracts::{
     BranchId, ContrastViolation, DomainId, EULevel, EpistemicValidation, KitSliderMeasurement,
-    KitSliderProbeResult, PolicyId, RenderBudgetTier, SliderExtremum, SpatialTier,
-    UnresolvedRegion, WitnessBundle, load_kaiwu_policy, parse_canonical_json,
+    KitSliderProbeResult, MotionCraftProbe, PolicyId, RenderBudgetTier, SliderExtremum,
+    SpatialTier, UnresolvedRegion, WitnessBundle, load_kaiwu_policy, parse_canonical_json,
 };
 
 use super::*;
@@ -17,7 +17,23 @@ fn fixture() -> (EUContractGraph, RuntimeObservation) {
     let mut graph = bundle.contract;
     let mut observation = bundle.observation.unwrap().unwrap();
     graph.active_domains.push(DomainId::Kit);
+    graph.active_domains.push(DomainId::Motion);
     observation.executed_probes.push("kit-extremes".into());
+    observation.executed_probes.push("motion-craft".into());
+    observation.motion_craft = Some(Some(MotionCraftProbe {
+        layout_thrash_properties: Vec::new(),
+        transition_all_count: 0,
+        interaction_p95_frame_ms: Some(16.6),
+        max_neighbor_jitter_px: 0.2,
+        first_response_ms: Some(24.0),
+        max_settle_ms: Some(360.0),
+        interruptible_passed: true,
+        stuck_animations_count: 0,
+        reduced_motion_settled: true,
+        sampled_controls: 4,
+        violated_eu_ids: Vec::new(),
+        extensions: Default::default(),
+    }));
     let mut components = unique(graph.nodes.iter().filter_map(|node| {
         node.rendered
             .then_some(node.component_ref.as_ref())
@@ -73,42 +89,46 @@ fn judge(
 
 #[test]
 fn activates_the_exact_general_and_domain_rule_ids() {
-    use DomainId::{Kit, ThreeD, Uiux, Visual, Web};
+    use DomainId::{Kit, Motion, ThreeD, Uiux, Visual, Web};
     let (mut graph, _) = fixture();
     let expected = [
         "GN-01", "GN-02", "GN-03", "GN-04", "GN-05", "UI-01", "UI-02", "UI-03", "UI-04", "WB-01",
         "WB-02", "S3D-01", "S3D-02", "S3D-03", "S3D-04", "KT-01", "KT-02", "V-01", "V-02", "V-03",
+        "M-01", "M-02", "M-03", "M-04",
     ];
     assert_eq!(
         all_rules().iter().map(|rule| rule.id).collect::<Vec<_>>(),
         expected
     );
-    for (domains, start) in [
-        (vec![Uiux, Visual], 9),
-        (vec![Uiux, Web, Visual], 11),
-        (vec![Uiux, Web, ThreeD, Visual], 15),
-        (vec![Uiux, Web, ThreeD, Kit, Visual], 17),
+    for (domains, start, include_motion) in [
+        (vec![Uiux, Visual], 9, false),
+        (vec![Uiux, Web, Visual], 11, false),
+        (vec![Uiux, Web, ThreeD, Visual], 15, false),
+        (vec![Uiux, Web, ThreeD, Kit, Visual], 17, false),
+        (vec![Uiux, Web, ThreeD, Kit, Visual, Motion], 17, true),
     ] {
         graph.active_domains = domains;
         let active = active_rule_ids(&graph);
-        assert_eq!(
-            active,
-            [expected[..start].to_vec(), expected[17..].to_vec()].concat()
-        );
+        let tail = if include_motion {
+            expected[17..].to_vec()
+        } else {
+            expected[17..20].to_vec()
+        };
+        assert_eq!(active, [expected[..start].to_vec(), tail].concat());
     }
 }
 
 #[test]
-fn all_twenty_rules_pass_valid_inputs_and_reject_their_own_counterevidence() {
+fn all_twenty_four_rules_pass_valid_inputs_and_reject_their_own_counterevidence() {
     let (graph, observation) = fixture();
     let policy = PolicyId::FlagshipStrictV36;
     let positive = judge(&graph, &observation, policy);
-    assert_eq!(positive.len(), 20);
+    assert_eq!(positive.len(), 24);
     for rule in &positive {
         assert_eq!(rule.verdict, Pass, "{rule:?}");
     }
     type Falsifier = fn(&mut EUContractGraph, &mut RuntimeObservation);
-    let cases: [(&str, Falsifier); 20] = [
+    let cases: [(&str, Falsifier); 24] = [
         ("GN-01", |graph, _| graph.nodes[1].level = EULevel::L5),
         ("GN-02", |graph, _| {
             graph.nodes[1].template_slot = Some("duplicate".into());
@@ -191,6 +211,24 @@ fn all_twenty_rules_pass_valid_inputs_and_reject_their_own_counterevidence() {
         }),
         ("V-03", |_, obs| {
             obs.visual_composition.as_mut().unwrap()[2].zero_size_interactive_count = 1
+        }),
+        ("M-01", |_, obs| {
+            let m = obs.motion_craft.as_mut().unwrap().as_mut().unwrap();
+            m.layout_thrash_properties.push("width".into());
+            m.transition_all_count = 1;
+        }),
+        ("M-02", |_, obs| {
+            let m = obs.motion_craft.as_mut().unwrap().as_mut().unwrap();
+            m.max_neighbor_jitter_px = 5.5;
+        }),
+        ("M-03", |_, obs| {
+            let m = obs.motion_craft.as_mut().unwrap().as_mut().unwrap();
+            m.interruptible_passed = false;
+            m.stuck_animations_count = 1;
+        }),
+        ("M-04", |_, obs| {
+            let m = obs.motion_craft.as_mut().unwrap().as_mut().unwrap();
+            m.first_response_ms = Some(180.0);
         }),
     ];
     for (id, falsify) in cases {

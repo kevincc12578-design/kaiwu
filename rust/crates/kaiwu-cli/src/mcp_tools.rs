@@ -62,7 +62,7 @@ pub fn definitions() -> &'static [ToolDefinition] {
         let graph = open_object(
             json!({
                 "schemaVersion": names(&["3.5.0", "3.6.0"]), "projectId": project_id(), "revision": text(), "title": text(),
-                "activeDomains": array(names(&["uiux", "web", "3d", "kit", "visual"])), "primaryBranch": branch,
+                "activeDomains": array(names(&["uiux", "web", "3d", "kit", "visual", "motion"])), "primaryBranch": branch,
                 "recipeId": names(&["pro-workbench", "tactile-editorial"]), "rootId": text(),
                 "nodes": array(json!({"type": "object"})), "edges": array(json!({"type": "object"})), "atoms": {"type": "object"},
                 "opaqueArtifactRefs": array(text()), "unresolvedRegions": array(json!({"type": "object"})),

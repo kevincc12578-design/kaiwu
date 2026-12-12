@@ -7,7 +7,7 @@ import type { VerifyRunOptions } from './index.js';
 import { markExecuted, runtimeCapabilities, VERIFIER_REV } from './observation.js';
 
 const interactionProbes = ['fsm-replay', 'keyboard-focus'] as const;
-const sceneProbes = ['scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion'] as const;
+const sceneProbes = ['scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion', 'motion-craft'] as const;
 const reusable: ProbeCapability[] = [...interactionProbes, ...sceneProbes];
 
 export function planProbeReuse(options: VerifyRunOptions, publicKeyPem: string) {
@@ -66,6 +66,7 @@ export function applyProbeReuse(result: RuntimeObservation, plan: ReusePlan, req
   if (!plan.replayInteractions) result.interactions = base.interactions;
   result.scroll = base.scroll;
   result.webgl = base.webgl;
+  if (base.motionCraft !== undefined) result.motionCraft = base.motionCraft;
   result.env.webglRenderer = base.env.webglRenderer;
   result.consoleErrors.push(...base.consoleErrors);
   result.externalRequestsBlocked.push(...base.externalRequestsBlocked);

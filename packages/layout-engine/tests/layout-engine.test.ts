@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  cancelFlipAnimations, captureChildRects, isLayoutPresetId, observeContainerBreakpoint,
-  playFlipFromRects, resolveContainerBreakpoint,
+  SPRING_PRESETS, cancelFlipAnimations, captureChildRects, createSpringDriver,
+  estimateSpringDurationMs, generateSpringLinearEasing, isLayoutPresetId,
+  observeContainerBreakpoint, playFlipFromRects, playInterruptibleFlipFromRects,
+  resolveContainerBreakpoint, stepSpring,
 } from '../src/index.js';
 
 function rect(left: number, top = 0, width = 100, height = 100): DOMRect {
@@ -184,5 +186,81 @@ describe('FLIP playback', () => {
   it('keeps the portable source free of template namespaces', () => {
     const source = readFileSync(new URL('../src/index.ts', import.meta.url), 'utf8');
     expect(source).not.toMatch(/veltrix|talmo|--vx-|--tm-/i);
+  });
+
+  it('supports spring-driven easing, child counter-scaling, and interruptible mid-flight retargeting', () => {
+    const innerAnimate = vi.fn<HTMLElement['animate']>().mockReturnValue({ cancel: vi.fn() } as unknown as Animation);
+    const inner = { animate: innerAnimate } as unknown as HTMLElement;
+    const item = childFixture(rect(0, 0, 200, 100));
+    (item.child as unknown as { querySelectorAll: (sel: string) => HTMLElement[] }).querySelectorAll = () => [inner];
+    const { container } = containerFixture([item.child]);
+
+    const first = captureChildRects(container);
+    item.move(rect(40, 0, 100, 100));
+    const count = playFlipFromRects(container, first, {
+      reducedMotion: false,
+      spring: 'snappy',
+      counterScaleSelector: '[data-flip-counter-scale]',
+    });
+    expect(count).toBe(2);
+    expect(item.animate.mock.calls[0]?.[1]).toMatchObject({
+      fill: 'none',
+      easing: expect.stringMatching(/^linear\(0, .*, 1\)$/),
+    });
+    expect(innerAnimate).toHaveBeenCalledExactlyOnceWith([
+      { transformOrigin: 'top left', transform: 'scale(0.5, 1)' },
+      { transformOrigin: 'top left', transform: 'none' },
+    ], expect.objectContaining({ fill: 'none' }));
+
+    // Interruptible FLIP captures current live bounds before canceling prior animation.
+    const live = rect(18, 0, 140, 100);
+    item.move(live);
+    let calls = 0;
+    item.child.getBoundingClientRect = () => (++calls === 1 ? live : rect(0, 0, 200, 100));
+    const retargeted = playInterruptibleFlipFromRects(container, first, { reducedMotion: false, spring: 'tactile' });
+    expect(retargeted).toBe(1);
+    expect(item.animate.mock.calls[1]?.[0]).toEqual([
+      { transformOrigin: 'top left', transform: 'translate(18px, 0px) scale(0.7, 1)' },
+      { transformOrigin: 'top left', transform: 'none' },
+    ]);
+  });
+});
+
+describe('spring physics solver', () => {
+  it('converges accurately across underdamped, critically damped, and overdamped regimes', () => {
+    for (const config of [
+      SPRING_PRESETS.bouncy,
+      { stiffness: 400, damping: 40, mass: 1 }, // critically damped (zeta = 1)
+      { stiffness: 200, damping: 50, mass: 1 }, // overdamped (zeta > 1)
+    ]) {
+      let state = { position: 0, velocity: 0, atRest: false };
+      for (let i = 0; i < 300 && !state.atRest; i += 1) {
+        state = stepSpring(state, 1, 1 / 60, config);
+      }
+      expect(state.atRest).toBe(true);
+      expect(state.position).toBe(1);
+    }
+  });
+
+  it('preserves instantaneous velocity on mid-flight retargeting', () => {
+    const mid = stepSpring({ position: 0, velocity: 0 }, 100, 0.05, 'snappy');
+    expect(mid.velocity).toBeGreaterThan(200);
+    const reversed = stepSpring(mid, 0, 0.016, 'snappy');
+    expect(reversed.position).toBeGreaterThan(mid.position); // inertia carries forward before turning back
+  });
+
+  it('generates valid CSS linear() curves and realistic settling durations', () => {
+    const snappy = generateSpringLinearEasing('snappy', 24);
+    const gentle = generateSpringLinearEasing('gentle', 24);
+    expect(snappy.durationMs).toBeLessThan(gentle.durationMs);
+    expect(snappy.easing).toMatch(/^linear\(0, .*, 1\)$/);
+    expect(estimateSpringDurationMs('bouncy')).toBeGreaterThanOrEqual(200);
+
+    const updates: number[] = [];
+    vi.stubGlobal('requestAnimationFrame', undefined);
+    const driver = createSpringDriver(0, 'tactile', (v) => updates.push(v));
+    driver.setTarget(10);
+    expect(updates).toEqual([10]);
+    expect(driver.getState()).toEqual({ position: 10, velocity: 0, atRest: true });
   });
 });

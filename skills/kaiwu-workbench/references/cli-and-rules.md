@@ -2,9 +2,9 @@
 
 现行真源为 `D:\orca库\开物v3.6`，版本为 `3.6.0`。工作台控制域 `4360`，预览沙箱 `4361`。
 
-## 1. 五域 20 条规则
+## 1. 六域 24 条规则
 
-总规则 `GN-01..05` 加五域的 15 条规则。项目由主分支、激活域和生效 policy 决定适用规则与实际阈值。
+总规则 `GN-01..05` 加六域的 19 条规则。项目由主分支、激活域和生效 policy 决定适用规则与实际阈值。
 
 | 规则 | 核查依据 |
 | --- | --- |
@@ -28,12 +28,16 @@
 | `V-01` | `visual`，按主分支核验桌面首折与页头构图预算。 |
 | `V-02` | `visual`，对真实采样文本核验对比度。 |
 | `V-03` | `visual`，文本无剪切，交互控件可见且有尺寸。 |
+| `M-01` | `motion`，合成层洁净度审计：0 条 `transition: all` 且 0 条布局重排几何属性动画。 |
+| `M-02` | `motion`，交互期帧预算（`p95 <= 34ms`）与非目标相邻 EU 零抖动（`<= 1px`）。 |
+| `M-03` | `motion`，快速连点可中断性（mid-flight retarget），零悬空卡死动画。 |
+| `M-04` | `motion`，交互首帧响应时延（`<= 100ms`）、微交互收敛时长（`<= 850ms`）与 `reduced-motion` 静默收敛。 |
 
 ## 2. `kaiwu-mcp` 十工具契约
 
 | 工具 | 请求 | 结果与证据 |
 | --- | --- | --- |
-| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 50）、`recipes`（全量 2）。 |
+| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 68）、`recipes`（全量 2）。 |
 | `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。按格式筛选内置清单时，`v36-dual` 有 31 套，`legacy-html` 有 0 套。 |
 | `kaiwu_project_inspect` | `projectId` | `version`、`source`（`stored` / `template`）、`projectId`、`revision`、`format`、`title`、`primaryBranch`、`activeDomains`、`lockedEuIds`、`euCount`、`openAssumptionsCount`、`contentDigest?`、`latestWitness`、`witnessVerifiedOffline`、`permissions`、`capabilities`。 |
 | `kaiwu_contract_lift` | `manifest`、`draftContract` | `contract`、`coverage`、`activatedRuleIds`、`obligationsMissing`。 |
@@ -44,7 +48,7 @@
 | `kaiwu_assumptions_manage` | `projectId`、`expectedRevision`、`action`（`confirm` / `confirm_all` / `reset`）、`assumptionId?` | `assumptions`、`admission`、`witness`。已验观测仍适用时支持 Tier 0 重裁。 |
 | `kaiwu_visual_review_signoff` | `projectId`、`reviewer`、`decision`（`approved` / `rejected`）、`notes?`、`shotsChecked` | `visualReview`、`admission`、`witness`、`witnessVerifiedOffline`、`permissions`。核对最新 `artifactHash` 和 `visualContractHash`。 |
 
-## 3. 50 枚活体组件与 31 套双轨旗舰
+## 3. 68 枚活体组件与 31 套双轨旗舰
 
 | 组件 | 组件 |
 | --- | --- |
@@ -73,6 +77,15 @@
 | `@kaiwu/daylight-eink-workspace` | `@kaiwu/knob-hardware-showcase` |
 | `@kaiwu/nogood-brutal-site` | `@kaiwu/fluxbeam-kinetix-workspace` |
 | `@kaiwu/data-charts-gallery` | `@kaiwu/live-activities-wall` |
+| `@kaiwu/morph-action-button` | `@kaiwu/blur-text-morph` |
+| `@kaiwu/onboarding-checklist` | `@kaiwu/otp-morph-input` |
+| `@kaiwu/sdk-code-switcher` | `@kaiwu/inline-stack-confirm` |
+| `@kaiwu/commute-route-switcher` | `@kaiwu/holographic-checkout-card` |
+| `@kaiwu/cover-drop-importer` | `@kaiwu/weather-curve-scrubber` |
+| `@kaiwu/fluid-accordion` | `@kaiwu/subscription-pause-picker` |
+| `@kaiwu/tab-group-bar` | `@kaiwu/breadcrumb-file-explorer` |
+| `@kaiwu/ai-stream-citations` | `@kaiwu/secret-key-mask-row` |
+| `@kaiwu/frosted-folder-archive` | `@kaiwu/inline-rewrite-draft` |
 
 Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空间级别从组件 manifest 或 `kaiwu_registry_search` 读取。
 

@@ -28,7 +28,7 @@ export async function checkHttpIsolation(running: RunningWorkbench) {
   assert.equal(health.headers.get('access-control-allow-origin'), null);
   const { data } = await health.json();
   assert.deepEqual(data.policyIds, ['standard_v36', 'flagship_strict_v36']);
-  assert.equal(data.registeredRules, 20);
+  assert.equal(data.registeredRules, 24);
   assert.ok(data.activeDomains.includes('visual'));
   assert.ok(data.trustRootKeyId);
   assert.equal(data.controlPort, controlPort);

@@ -94,7 +94,7 @@ async function main() {
     }
 
     await runGate('VG-36-02', async () => {
-      assert.equal(kernel.assertIntegrity().totalRules, 20);
+      assert.equal(kernel.assertIntegrity().totalRules, 24);
       const contract = fixtureContract('wave12-no-observation');
       const witness = authority.admit({ contract, observation: null, artifactHash: hashCanonical(contract) });
       requireBlocked(witness);
@@ -105,7 +105,7 @@ async function main() {
       const measured = await measure(unknown, fixtureHtml());
       assert.equal(measured.witness.engineering, 'UNKNOWN');
       requireBlocked(measured.witness);
-      return '20 rules including GN-05 and V-01/02/03. Missing observations and unknown rules both block production';
+      return '24 rules including GN-05, V-01/02/03, and M-01..04. Missing observations and unknown rules both block production';
     });
 
     await runGate('VG-36-03', () => {

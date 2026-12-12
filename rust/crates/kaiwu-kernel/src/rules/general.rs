@@ -198,7 +198,7 @@ fn slot_and_probe_integrity(context: &RuleContext<'_>, _: &mut Thresholds<'_>) -
             DomainId::Web => (BranchId::NarrativeSite, "scroll_narrative"),
             DomainId::ThreeD => (BranchId::Spatial3d, "spatial_stage"),
             DomainId::Kit => (BranchId::WidgetAsset, "widget_root"),
-            DomainId::Visual => continue,
+            DomainId::Visual | DomainId::Motion => continue,
         };
         branches.push(branch);
         let candidates: Vec<&EUContractNode> = slots.get(slot).map_or_else(

@@ -80,7 +80,7 @@ export async function checkSharedEngines(environment: GateEnvironment, browser: 
     assert.equal(response.status, 200);
     const { data: health } = await response.json();
     assert.equal(health.version, KAIWU_VERSION);
-    assert.equal(health.registeredRules, 20);
+    assert.equal(health.registeredRules, 24);
     assert.ok(Number.isInteger(health.registryCount) && health.registryCount >= 20);
     const projectsResponse = await callControl(running, '/projects');
     assert.equal(projectsResponse.status, 200);

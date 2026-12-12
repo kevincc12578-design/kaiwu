@@ -205,7 +205,7 @@ describe('verification tier planning', () => {
     expect(planVerificationTier(surfaceInput())).toMatchObject({
       tier: 'tier1_partial',
       probesToRun: ['static-ast', 'viewport-layout', 'token-computed', 'visual-composition', 'visual-contrast', 'locked-geometry'],
-      probesEligibleForReuse: ['fsm-replay', 'keyboard-focus', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion'],
+      probesEligibleForReuse: ['fsm-replay', 'keyboard-focus', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion', 'motion-craft'],
     });
   });
 

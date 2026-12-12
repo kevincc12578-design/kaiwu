@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { clamp, useReducedMotion } from '../../shared/hooks.js';
+import { clamp, stepHookSpring, useReducedMotion } from '../../shared/hooks.js';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -23,32 +23,80 @@ export interface ExactGlyphReelProps {
   showStatusBadge?: boolean;
   reducedMotion?: boolean;
   lowGpu?: boolean;
+  springPhysics?: boolean;
 }
 
 const PRESET_VALUES = ['$148,400', '99.4%', '2,048', '48,920'] as const;
 
+interface ReelTrackJob {
+  wheel: HTMLElement;
+  travel: number;
+  delay: number;
+  position: number;
+  velocity: number;
+  settled: boolean;
+}
+
 interface SharedReelJob {
   startedAt: number;
+  lastTickAt: number;
   durationMs: number;
-  tracks: Array<{ wheel: HTMLElement; travel: number; delay: number }>;
+  springPhysics: boolean;
+  tracks: ReelTrackJob[];
   onSettle: () => void;
 }
 
 const activeReelJobs = new Map<string, SharedReelJob>();
+const lastCarryVelocity = new Map<string, number>();
 let sharedRafId: number | null = null;
 
 function tickSharedReels(now: number): void {
   sharedRafId = null;
   for (const [jobId, job] of Array.from(activeReelJobs.entries())) {
+    const dt = clamp((now - job.lastTickAt) / 1000, 0.001, 0.05);
+    job.lastTickAt = now;
     let allSettled = true;
+    let peakVelocity = 0;
+
     for (const track of job.tracks) {
-      const progress = clamp((now - job.startedAt - track.delay) / Math.max(1, job.durationMs), 0, 1);
-      if (progress < 1) allSettled = false;
-      const eased = 1 - (1 - progress) ** 3;
-      track.wheel.style.transform = `translateY(${(-track.travel * eased).toFixed(4)}px)`;
+      const elapsed = now - job.startedAt - track.delay;
+      if (elapsed <= 0) {
+        allSettled = false;
+        track.wheel.style.transform = `translateY(${(-track.travel * track.position).toFixed(4)}px)`;
+        continue;
+      }
+
+      if (job.springPhysics) {
+        const stiffness = clamp(Math.round((620 / Math.max(180, job.durationMs)) * 220), 120, 420);
+        const damping = Math.round(2 * Math.sqrt(stiffness) * 0.94);
+        const next = stepHookSpring(
+          { position: track.position, velocity: track.velocity },
+          1,
+          dt,
+          { stiffness, damping, mass: 1, precision: 0.0015 },
+        );
+        track.position = next.position;
+        track.velocity = next.velocity;
+        track.settled = next.atRest || elapsed >= job.durationMs * 1.45;
+        if (!track.settled) allSettled = false;
+        const clampedPos = track.settled ? 1 : track.position;
+        peakVelocity = Math.max(peakVelocity, Math.abs(track.velocity));
+        track.wheel.style.transform = `translateY(${(-track.travel * clampedPos).toFixed(4)}px)`;
+      } else {
+        const progress = clamp(elapsed / Math.max(1, job.durationMs), 0, 1);
+        if (progress < 1) allSettled = false;
+        const eased = 1 - (1 - progress) ** 3;
+        track.position = eased;
+        track.velocity = 3 * (1 - progress) ** 2 / Math.max(0.18, job.durationMs / 1000);
+        peakVelocity = Math.max(peakVelocity, track.velocity);
+        track.wheel.style.transform = `translateY(${(-track.travel * eased).toFixed(4)}px)`;
+      }
     }
+
+    lastCarryVelocity.set(jobId, peakVelocity);
     if (allSettled) {
       activeReelJobs.delete(jobId);
+      lastCarryVelocity.delete(jobId);
       job.onSettle();
     }
   }
@@ -136,6 +184,7 @@ export function ExactGlyphReel({
   showStatusBadge = false,
   reducedMotion: reducedMotionProp,
   lowGpu = false,
+  springPhysics = true,
 }: ExactGlyphReelProps): React.ReactElement {
   const reducedMotion = useReducedMotion(reducedMotionProp);
   const jobId = useId();
@@ -274,7 +323,8 @@ export function ExactGlyphReel({
         return;
       }
 
-      const tracks = metrics.map((item) => {
+      const carriedVel = clamp((lastCarryVelocity.get(jobId) ?? 0) * 0.35, 0, 2.2);
+      const tracks: ReelTrackJob[] = metrics.map((item) => {
         const turns = 12 + item.order * 2;
         const first = (item.digit + 20 - turns) % 10;
 
@@ -300,13 +350,19 @@ export function ExactGlyphReel({
           wheel,
           travel: turns * item.relHeight,
           delay: item.order * 24,
+          position: 0,
+          velocity: carriedVel,
+          settled: false,
         };
       });
 
+      const now = performance.now();
       setSettled(false);
       scheduleSharedReel(jobId, {
-        startedAt: performance.now(),
+        startedAt: now,
+        lastTickAt: now,
         durationMs: safeDuration,
+        springPhysics,
         tracks,
         onSettle: () => {
           clearOverlayAndRestoreColor();
@@ -314,7 +370,7 @@ export function ExactGlyphReel({
         },
       });
     },
-    [clearOverlayAndRestoreColor, jobId, measureSlotBaselines, reducedMotion, safeDuration],
+    [clearOverlayAndRestoreColor, jobId, measureSlotBaselines, reducedMotion, safeDuration, springPhysics],
   );
 
   useIsomorphicLayoutEffect(() => {

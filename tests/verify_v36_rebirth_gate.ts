@@ -216,9 +216,9 @@ async function checkMcp(environment: GateEnvironment) {
     await client.connect(transport, { timeout: 30_000 });
     assert.equal(client.getServerVersion()?.version, KAIWU_VERSION);
     const registry = RegistrySearchResultSchema.parse(await call('kaiwu_registry_search', {}));
-    assert.equal(registry.components.length, 50);
+    assert.equal(registry.components.length, 68);
     const componentsById = new Map(registry.components.map((component) => [component.id, component]));
-    assert.equal(componentsById.size, 50);
+    assert.equal(componentsById.size, 68);
     const dual = TemplatesListResultSchema.parse(await call('kaiwu_templates_list', { format: 'v36-dual' }));
     assert.equal(dual.totalCount, 31);
     assert.equal(dual.templates.length, 31);
@@ -245,7 +245,7 @@ async function checkMcp(environment: GateEnvironment) {
     await client.close();
   }
   assert.equal(transport.pid, null, 'Stdio child leaked');
-  return 'Live MCP Stdio returned 50 components, zero legacy templates and 31 dual projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
+  return 'Live MCP Stdio returned 68 components, zero legacy templates and 31 dual projects at 100/100 with Tier 2 Ed25519 proofs verified using the public key';
 }
 
 type InteractionCheck = (browser: Browser, artifact: ArtifactInput, contract: EUContractGraph, proof: ArtifactProof) => Promise<string>;

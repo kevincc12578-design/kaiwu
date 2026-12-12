@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, DEFAULT_FORBIDDEN_PHRASES,
-  hashCanonical, KitSliderProbeResultSchema, LockedGeometrySnapshotSchema, ScrollProbeResultSchema, ViewportMeasurementSchema,
-  VisualCompositionProbeSchema, VisualContrastProbeSchema, WebGLProbeResultSchema,
+  hashCanonical, KitSliderProbeResultSchema, LockedGeometrySnapshotSchema, MotionCraftProbeSchema, ScrollProbeResultSchema,
+  ViewportMeasurementSchema, VisualCompositionProbeSchema, VisualContrastProbeSchema, WebGLProbeResultSchema,
   type CausalEdge, type ProbeCapability, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
 import { readTrustRootPublicKey, signCanonicalPayload } from '@kaiwu/core-contracts/node-signing';
@@ -251,6 +251,19 @@ async function exerciseBrowser(
       return evidence;
     });
     const reducedMotionZeroed = await probe(['reduced-motion'], () => measureReducedMotion(page, reload));
+    const needsMotionCraft = contract.activeDomains.includes('motion') ||
+      contract.nodes.some((n) => n.assertions.some((a) => a.ruleId.startsWith('M-'))) ||
+      options.selectedProbes?.includes('motion-craft');
+    if (needsMotionCraft) {
+      result.motionCraft = await probe(['motion-craft'], async () => {
+        await reload();
+        const sample = await page.evaluate(() => window.__KAIWU_PROBE__.measureMotionCraft());
+        return MotionCraftProbeSchema.parse({
+          ...sample,
+          reducedMotionSettled: Boolean(reducedMotionZeroed),
+        });
+      }) ?? null;
+    }
 
     const missingProjection = [...requiredProxies].filter((id) => !sampledProxies.has(id));
     if (missingProjection.length) projectionError ??= new Error('No measured projection for ' + missingProjection.join(', '));

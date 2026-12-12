@@ -18,6 +18,7 @@ pub const TIER1_REUSABLE_PROBES: &[&str] = &[
     "webgl-budget",
     "webgl-context-loss",
     "reduced-motion",
+    "motion-craft",
 ];
 
 pub(crate) fn unique<T: Eq + std::hash::Hash + Clone>(

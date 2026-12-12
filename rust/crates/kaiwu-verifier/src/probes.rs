@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use kaiwu_contracts::{
-    CausalEdgeType, EUContractGraph, FORBIDDEN_DEFENSIVE_MICROCOPY, KitSliderMeasurement,
-    KitSliderProbeResult, LockedGeometrySnapshot, Mutability, RuntimeObservation,
+    CausalEdgeType, DomainId, EUContractGraph, FORBIDDEN_DEFENSIVE_MICROCOPY, KitSliderMeasurement,
+    KitSliderProbeResult, LockedGeometrySnapshot, MotionCraftProbe, Mutability, RuntimeObservation,
     ScrollProbeResult, ScrollSample, SliderExtremum, SpatialTier, Viewport, ViewportMeasurement,
     WebGLProbeResult, hash_canonical_value,
 };
@@ -438,6 +438,21 @@ async fn collect_scene(
         "reduced-motion",
         measure_reduced_motion(page).await,
     );
+    let needs_motion_craft = contract.active_domains.contains(&DomainId::Motion)
+        || contract
+            .nodes
+            .iter()
+            .any(|node| node.assertions.iter().any(|a| a.rule_id.starts_with("M-")));
+    if needs_motion_craft {
+        let motion_res = async {
+            page.reload().await?;
+            let mut sample: MotionCraftProbe = page.probe("measureMotionCraft", json!([])).await?;
+            sample.reduced_motion_settled = reduced.unwrap_or(false);
+            Ok(sample)
+        }
+        .await;
+        observation.motion_craft = Some(record(observation, "motion-craft", motion_res));
+    }
     scene.validate(contract, observation);
     if let (Some(baseline), Some(after_scroll), Some(before_loss)) =
         (baseline, after_scroll, before_loss)

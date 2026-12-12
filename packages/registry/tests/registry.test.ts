@@ -163,6 +163,24 @@ const EXPECTED_IDS = [
   '@kaiwu/fluxbeam-kinetix-workspace',
   '@kaiwu/data-charts-gallery',
   '@kaiwu/live-activities-wall',
+  '@kaiwu/morph-action-button',
+  '@kaiwu/blur-text-morph',
+  '@kaiwu/onboarding-checklist',
+  '@kaiwu/otp-morph-input',
+  '@kaiwu/sdk-code-switcher',
+  '@kaiwu/inline-stack-confirm',
+  '@kaiwu/commute-route-switcher',
+  '@kaiwu/holographic-checkout-card',
+  '@kaiwu/cover-drop-importer',
+  '@kaiwu/weather-curve-scrubber',
+  '@kaiwu/fluid-accordion',
+  '@kaiwu/subscription-pause-picker',
+  '@kaiwu/tab-group-bar',
+  '@kaiwu/breadcrumb-file-explorer',
+  '@kaiwu/ai-stream-citations',
+  '@kaiwu/secret-key-mask-row',
+  '@kaiwu/frosted-folder-archive',
+  '@kaiwu/inline-rewrite-draft',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -286,10 +304,10 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 50 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(50);
+  it('registers all 68 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(68);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(50);
+    expect(new Set(ids).size).toBe(68);
     expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
@@ -332,7 +350,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 50 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 68 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {

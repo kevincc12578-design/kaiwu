@@ -6,6 +6,7 @@ import {
 import { ensureTrustRoot, readTrustRootPublicKey, resolveTrustRootDir } from '@kaiwu/core-contracts/node-signing';
 import { create3dDomainPack } from '@kaiwu/domain-3d';
 import { createKitDomainPack } from '@kaiwu/domain-kit';
+import { createMotionDomainPack } from '@kaiwu/domain-motion';
 import { createUiuxDomainPack } from '@kaiwu/domain-uiux';
 import { createVisualDomainPack } from '@kaiwu/domain-visual';
 import { createWebDomainPack } from '@kaiwu/domain-web';
@@ -37,7 +38,8 @@ export async function readWitnessBundleFile(bundlePath: string) {
 
 export function createWitnessKernel() {
   return createKernel([
-    createUiuxDomainPack(), createWebDomainPack(), create3dDomainPack(), createKitDomainPack(), createVisualDomainPack(),
+    createUiuxDomainPack(), createWebDomainPack(), create3dDomainPack(), createKitDomainPack(),
+    createVisualDomainPack(), createMotionDomainPack(),
   ]);
 }
 
