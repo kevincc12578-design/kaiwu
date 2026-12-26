@@ -17,7 +17,6 @@ const styleSourceRef = 'workbench:scoped-css';
 export function renderDualStandaloneForMcp(
   contract: EUContractGraph, scopedPatchCss?: string, options?: Pick<BuildSingleFileOptions, 'fontMode' | 'renderMode'>,
 ) {
-  // The visual graph binds the standalone bytes across Tier 0 review and assumption updates.
   const artifactContract = { ...contract, revision: computeVisualContractHash(contract), assumptions: [] };
   return buildSingleFileHtml({
     contract: artifactContract, fontMode: 'inline', renderMode: 'csr', ...options, includeBridge: false, scopedPatchCss,
@@ -51,23 +50,30 @@ export function createMcpScopedStyleStore(dataDir: string) {
       const digest = hashCanonical(css);
       const nextContract: EUContractGraph = {
         ...contract,
-        atoms: { ...contract.atoms, evidence: {
-          ...contract.atoms.evidence,
-          [styleEvidenceId]: { atomId: styleEvidenceId, sourceRef: styleSourceRef, kind: 'ast_static', digest, usedBy: [] },
-        } },
+        atoms: {
+          ...contract.atoms,
+          evidence: {
+            ...contract.atoms.evidence,
+            [styleEvidenceId]: { atomId: styleEvidenceId, sourceRef: styleSourceRef, kind: 'ast_static', digest, usedBy: [] },
+          },
+        },
       };
-      return { css, digest, contract: nextContract, async persist() {
-        // Publish immutable CSS before the contract revision that refers to it.
-        await mkdir(directory, { recursive: true });
-        const destination = filename(digest);
-        const temporary = `${destination}.${randomUUID()}.tmp`;
-        try {
-          await writeFile(temporary, css, { encoding: 'utf8', flag: 'wx' });
-          await rename(temporary, destination);
-        } finally {
-          await rm(temporary, { force: true });
-        }
-      } };
+      return {
+        css,
+        digest,
+        contract: nextContract,
+        async persist() {
+          await mkdir(directory, { recursive: true });
+          const destination = filename(digest);
+          const temporary = `${destination}.${randomUUID()}.tmp`;
+          try {
+            await writeFile(temporary, css, { encoding: 'utf8', flag: 'wx' });
+            await rename(temporary, destination);
+          } finally {
+            await rm(temporary, { force: true });
+          }
+        },
+      };
     },
   };
 }
@@ -77,10 +83,14 @@ export function lockedGeometry(
 ): LockedGeometrySnapshot[] | undefined {
   const expected = LockedGeometrySnapshotSchema.shape.viewport.options;
   const snapshots = observation?.lockedGeometry;
-  if (!observation?.collectorAttestation || !observation.executedProbes.includes('locked-geometry') ||
-      observation.missingProbes.includes('locked-geometry') || snapshots?.length !== expected.length ||
-      !expected.every((viewport) => snapshots.some((snapshot) => snapshot.viewport === viewport)) ||
-      !snapshots.every((snapshot) => lockedIds.every((id) => snapshot.lockedNodes.some(({ euId }) => euId === id)))) {
+  if (
+    !observation?.collectorAttestation ||
+    !observation.executedProbes.includes('locked-geometry') ||
+    observation.missingProbes.includes('locked-geometry') ||
+    snapshots?.length !== expected.length ||
+    !expected.every((vp) => snapshots.some((s) => s.viewport === vp)) ||
+    !snapshots.every((s) => lockedIds.every((id) => s.lockedNodes.some(({ euId }) => euId === id)))
+  ) {
     return undefined;
   }
   return snapshots;
@@ -107,28 +117,22 @@ export function compareLockedGeometry(
 
 export function createMcpPatchCircuit() {
   const histories = new Map<string, { revision: string; state: CircuitBreakerState }>();
-  function stateFor(base: EUContractGraph) {
-    const history = histories.get(base.projectId);
-    return history?.revision === base.revision ? history.state
-      : createPatchCircuitBreaker({ projectId: base.projectId, lastPassedContract: base,
-        maxRounds: 3, maxRepeatedSignature: 2 });
-  }
-  function check(base: EUContractGraph) {
-    const history = histories.get(base.projectId);
-    const haltReason = history?.revision === base.revision ? history.state.haltReason : null;
-    if (haltReason) {
-      throw new KaiwuRuntimeError(haltReason, 'The patch circuit halted. Run kaiwu_verify_run to reverify this revision.');
-    }
-  }
+  const currentOf = (base: EUContractGraph) => {
+    const entry = histories.get(base.projectId);
+    return entry?.revision === base.revision ? entry.state : undefined;
+  };
+  const check = (base: EUContractGraph) => {
+    const haltReason = currentOf(base)?.haltReason;
+    if (haltReason) throw new KaiwuRuntimeError(haltReason, 'The patch circuit halted. Run kaiwu_verify_run to reverify this revision.');
+  };
   return {
     check,
-    fail(
-      base: EUContractGraph,
-      input: Parameters<typeof recordPatchVerificationAttempt>[1],
-      error: KaiwuRuntimeError,
-    ): never {
+    fail(base: EUContractGraph, input: Parameters<typeof recordPatchVerificationAttempt>[1], error: KaiwuRuntimeError): never {
       check(base);
-      const { nextState } = recordPatchVerificationAttempt(stateFor(base), input);
+      const state = currentOf(base) ?? createPatchCircuitBreaker({
+        projectId: base.projectId, lastPassedContract: base, maxRounds: 3, maxRepeatedSignature: 2,
+      });
+      const { nextState } = recordPatchVerificationAttempt(state, input);
       histories.set(base.projectId, { revision: base.revision, state: nextState });
       if (nextState.haltReason) {
         throw new KaiwuRuntimeError(nextState.haltReason, 'The patch circuit halted and retained the current revision.', {

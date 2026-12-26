@@ -1,0 +1,79 @@
+--- a/rust/crates/kaiwu-project/src/snapshot.rs
++++ b/rust/crates/kaiwu-project/src/snapshot.rs
+@@ -4,6 +4,7 @@
+ mod authoring;
+ mod knowledge;
+ mod scene;
++mod standard;
+ use kaiwu_contracts::{
+     sha256_hex,
+     v37::media_brief::{BriefCatalog, BriefRequest},
+@@ -204,7 +205,9 @@
+                 return Err("DANGLING_REF");
+             }
+         }
+-        if authoring::manual(self) {
++        if standard::matches(self) {
++            standard::verify(self, &scope)?;
++        } else if authoring::manual(self) {
+             authoring::verify(self, &scope)?;
+         } else {
+             // The original B04 bytes are invariant. Only rebase the request
+@@ -354,6 +357,9 @@
+             return upgrade.result(cmd);
+         }
+         if upgrade.controlled {
++            if standard::matches(snap) {
++                return standard::evaluate(self, state, access, cmd, now);
++            }
+             return authoring::evaluate(self, state, access, cmd, now);
+         }
+         let expected = self
+--- a/rust/crates/kaiwu-cli/src/main.rs
++++ b/rust/crates/kaiwu-cli/src/main.rs
+@@ -32,6 +32,7 @@
+ mod project;
+ mod proof;
+ mod studio_local;
++mod studio_standard;
+ mod templates;
+ mod workbench;
+
+--- a/rust/crates/kaiwu-cli/src/project.rs
++++ b/rust/crates/kaiwu-cli/src/project.rs
+@@ -54,6 +54,10 @@
+                 Surface::Workbench => Actor::Workbench,
+                 Surface::Mcp => Actor::Mcp,
+             };
++            if let Some(request) = body.as_ref().filter(|b| b.get("standard").is_some()) {
++                return crate::studio_standard::handle(&service, actor, &id, request)
++                    .map_err(studio_error);
++            }
+             if let Some(request) = body.as_ref().filter(|b| b.get("authoring").is_some()) {
+                 return crate::studio_local::handle(&service, actor, &id, request)
+                     .map_err(studio_error);
+--- a/apps/workbench/src/v37/studio/StudioOpen.tsx
++++ b/apps/workbench/src/v37/studio/StudioOpen.tsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useRef, useState } from 'react';
+ import type { WorkbenchApiClient } from '../../lib/api-client.js';
++import { StandardStudio } from './standard/index.js';
+ import { Approval, Intake } from './authoring/Forms.js';
+ import { Editor } from './authoring/Editor.js';
+ import { PosterDelivery } from './authoring/PosterDelivery.js';
+@@ -9,6 +10,7 @@
+ type Props = { api: WorkbenchApiClient; initialId: string; close(): void };
+
+ export function StudioOpen({api, initialId, close}: Props) {
++  const [standard,setStandard]=useState(false);
+   const modal=useRef<HTMLDialogElement>(null);
+   const [id,setId]=useState(initialId);
+   const [current,setCurrent]=useState<Awaited<ReturnType<typeof load>>>();
+@@ -112,5 +114,7 @@
+             {layer.locked&&' · 已锁定'}{!layer.visible&&' · 隐藏'}</li>)}</ul>
+       </details>)}
+     </article>}
++    {!view&&!creating&&!doc&&<button className="kw-btn" disabled={busy} onClick={()=>setStandard(true)}>标准图形工程</button>}
++    {standard&&<StandardStudio api={api} close={()=>setStandard(false)}/>}
+   </dialog>;
+ }

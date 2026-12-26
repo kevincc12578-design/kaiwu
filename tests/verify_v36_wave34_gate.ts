@@ -318,11 +318,11 @@ async function checkNativeWorkbench(environment: GateEnvironment, executable: st
 }
 
 async function main() {
-  const runtime = process.env.KAIWU_WORKBENCH_RUNTIME ?? 'rust';
-  assert.ok(runtime === 'rust' || runtime === 'ts', 'KAIWU_WORKBENCH_RUNTIME must be rust or ts');
-  const rustBinPath = path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
-  if (runtime === 'rust' && !statSync(rustBinPath, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`[kaiwu] Native Rust binary not found at ${rustBinPath}. Run "pnpm build:rust" first.`);
+  const runtime = process.env.KAIWU_WORKBENCH_RUNTIME ?? 'cpp';
+  assert.ok(runtime === 'cpp' || runtime === 'native' || runtime === 'ts', 'KAIWU_WORKBENCH_RUNTIME must be cpp, native or ts');
+  const nativeBinPath = path.join(repoRoot, 'cpp', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
+  if (runtime !== 'ts' && !statSync(nativeBinPath, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`[kaiwu] Native C++20 binary not found at ${nativeBinPath}. Run "pnpm build:cpp" first.`);
   }
   const initial = await legacyState().then((snapshot) => ({ snapshot }), (error: unknown) => ({ error }));
   const results = new Map<string, boolean>();
@@ -446,7 +446,7 @@ async function main() {
     await gate(12, async () => {
       const historical = await checkDualWorkbenchUi(environment);
       if (runtime === 'ts') return historical;
-      return `${historical}. ${await checkNativeWorkbench(environment, rustBinPath)}`;
+      return `${historical}. ${await checkNativeWorkbench(environment, nativeBinPath)}`;
     });
     await gate(1, async () => {
       if ('error' in initial) throw initial.error;

@@ -1,0 +1,720 @@
+{
+  "schemaVersion": "3.0.0-eu-assembly",
+  "assemblyId": "customer-success-hub",
+  "title": "政企客户续约驾驶舱",
+  "subtitle": "分段页签联动、年度 ARR 实时核算与框架合同 ⊥_A 锁区保护",
+  "revision": "r1",
+  "skin": "daylight-ink",
+  "theme": "light",
+  "domainTag": "enterprise.renewal",
+  "units": [
+    {
+      "eid": "eu:work:customer-success",
+      "archetypeId": "eu.work.app",
+      "label": "政企客户续约驾驶舱",
+      "level": "L0",
+      "parentEid": null,
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "domainSummary": "政企大客户年度续约分层、风险预警与框架合同归档管理",
+        "defaultRoute": "renewals"
+      }
+    },
+    {
+      "eid": "eu:surface:cs-shell",
+      "archetypeId": "eu.surface.shell",
+      "label": "续约驾驶舱锁死应用骨架",
+      "level": "L1",
+      "parentEid": "eu:work:customer-success",
+      "mutability": "LOCKED",
+      "lockRationale": "L1 应用骨架与日间墨韵视觉令牌严格锁死，禁止业务页私改框架布局。",
+      "config": {
+        "brandTitle": "政企客户续约舱",
+        "brandSubtitle": "EU 3.0 · Tabs+Table",
+        "navCollapsible": true,
+        "showEuInspectorTrigger": true
+      }
+    },
+    {
+      "eid": "eu:region:cs-header",
+      "archetypeId": "eu.region.header",
+      "label": "续约总览业务页头",
+      "level": "L2",
+      "parentEid": "eu:surface:cs-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "header",
+      "config": {
+        "showBreadcrumbs": true,
+        "showStatusBadge": true,
+        "showPrimaryAction": true,
+        "primaryActionVariant": "primary"
+      }
+    },
+    {
+      "eid": "eu:region:cs-kpi-section",
+      "archetypeId": "eu.region.section",
+      "label": "客户续约指标承载区",
+      "level": "L2",
+      "parentEid": "eu:surface:cs-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "政企续约四维核算指标",
+        "density": "compact"
+      }
+    },
+    {
+      "eid": "eu:subject:cs-metrics",
+      "archetypeId": "eu.subject.metrics",
+      "label": "续约 ARR 与预警指标带",
+      "level": "L3",
+      "parentEid": "eu:region:cs-kpi-section",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "metrics",
+      "config": {
+        "columns": 4
+      }
+    },
+    {
+      "eid": "eu:region:cs-filter",
+      "archetypeId": "eu.region.filter",
+      "label": "客户检索与健康度筛选栏",
+      "level": "L2",
+      "parentEid": "eu:surface:cs-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "filters",
+      "config": {
+        "countUnit": "家政企客户",
+        "showReset": true
+      }
+    },
+    {
+      "eid": "eu:region:cs-table-section",
+      "archetypeId": "eu.region.section",
+      "label": "政企续约台账主区块",
+      "level": "L2",
+      "parentEid": "eu:surface:cs-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "政企客户年度续约明细",
+        "subtitle": "通过右上角分段页签切换重点续约与风险预警；已归档框架合同受 ⊥_A 锁区保护",
+        "density": "comfortable"
+      }
+    },
+    {
+      "eid": "eu:subject:cs-table",
+      "archetypeId": "eu.subject.table",
+      "label": "政企续约客户数据表",
+      "level": "L3",
+      "parentEid": "eu:region:cs-table-section",
+      "mutability": "OPEN",
+      "supportKey": "table",
+      "config": {
+        "density": "comfortable",
+        "caption": "政企客户续约跟踪与框架合同表",
+        "selectable": true
+      }
+    },
+    {
+      "eid": "eu:content:cs-tabs",
+      "archetypeId": "eu.content.tabs",
+      "label": "客户续约分层页签切换器",
+      "level": "L4",
+      "parentEid": "eu:subject:cs-table",
+      "mutability": "OPEN",
+      "supportKey": "tabs",
+      "config": {
+        "size": "sm",
+        "ariaLabel": "按客户续约分层分段过滤"
+      }
+    },
+    {
+      "eid": "eu:content:cs-form",
+      "archetypeId": "eu.content.form",
+      "label": "录入续约客户结构化表单",
+      "level": "L4",
+      "parentEid": "eu:subject:cs-table",
+      "mutability": "OPEN",
+      "supportKey": "createModal",
+      "config": {
+        "validateOnSubmit": true
+      }
+    },
+    {
+      "eid": "eu:decorator:cs-modal",
+      "archetypeId": "eu.decorator.modal",
+      "label": "录入客户续约确认弹窗",
+      "level": "L5",
+      "parentEid": "eu:content:cs-form",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "createModal",
+      "config": {
+        "confirmVariant": "primary",
+        "cancelLabel": "取消"
+      }
+    },
+    {
+      "eid": "eu:decorator:cs-badge",
+      "archetypeId": "eu.decorator.badge",
+      "label": "续约五态与框架合同锁徽章",
+      "level": "L5",
+      "parentEid": "eu:content:cs-tabs",
+      "mutability": "LOCKED",
+      "lockRationale": "客户续约风险五态桶与框架合同锁区标记由冻结基线统一渲染，禁止私改色值。",
+      "config": {
+        "size": "sm",
+        "dot": true
+      }
+    },
+    {
+      "eid": "eu:decorator:cs-empty",
+      "archetypeId": "eu.decorator.empty",
+      "label": "零命中续约客户空态",
+      "level": "L5",
+      "parentEid": "eu:content:cs-tabs",
+      "mutability": "OPEN",
+      "supportKey": "emptyState",
+      "config": {
+        "showResetAction": true
+      }
+    },
+    {
+      "eid": "eu:decorator:cs-toast",
+      "archetypeId": "eu.decorator.toast",
+      "label": "续约流转轻反馈提示条",
+      "level": "L5",
+      "parentEid": "eu:content:cs-form",
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "maxVisible": 3,
+        "autoHideMs": 4000
+      }
+    },
+    {
+      "eid": "eu:region:cs-detail",
+      "archetypeId": "eu.region.detail",
+      "label": "框架合同详情与推进抽屉",
+      "level": "L2",
+      "parentEid": "eu:surface:cs-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "detail",
+      "config": {
+        "width": "standard",
+        "showLockBanner": true,
+        "allowStatusTransition": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:cs:compose:root-shell",
+      "kind": "compose",
+      "fromEid": "eu:work:customer-success",
+      "toEid": "eu:surface:cs-shell",
+      "label": "作品根组合政企续约应用骨架"
+    },
+    {
+      "id": "edge:cs:compose:section-table",
+      "kind": "compose",
+      "fromEid": "eu:region:cs-table-section",
+      "toEid": "eu:subject:cs-table",
+      "label": "台账主区承载政企客户续约表"
+    },
+    {
+      "id": "edge:cs:joint:root-shell",
+      "kind": "joint_verify",
+      "fromEid": "eu:work:customer-success",
+      "toEid": "eu:surface:cs-shell",
+      "label": "作品根 ↔ 骨架六元槽联合验收"
+    },
+    {
+      "id": "edge:cs:constrain:contract-lock",
+      "kind": "constrain",
+      "fromEid": "eu:decorator:cs-badge",
+      "toEid": "eu:subject:cs-table",
+      "label": "已签年度框架合同受 ⊥_A 锁区防覆写保护",
+      "binding": {
+        "type": "lock_protects_record",
+        "field": "locked"
+      }
+    },
+    {
+      "id": "edge:cs:ref:tabs-table",
+      "kind": "reference",
+      "fromEid": "eu:content:cs-tabs",
+      "toEid": "eu:subject:cs-table",
+      "label": "续约分层页签实时分段过滤客户表",
+      "binding": {
+        "type": "tab_filter",
+        "field": "renewalTier"
+      }
+    },
+    {
+      "id": "edge:cs:ref:filter-table",
+      "kind": "reference",
+      "fromEid": "eu:region:cs-filter",
+      "toEid": "eu:subject:cs-table",
+      "label": "检索筛选栏按关键词与续约健康度过滤客户表",
+      "binding": {
+        "type": "filter_target",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:cs:ref:table-detail",
+      "kind": "reference",
+      "fromEid": "eu:subject:cs-table",
+      "toEid": "eu:region:cs-detail",
+      "label": "点选客户行滑出框架合同与续约推进抽屉",
+      "binding": {
+        "type": "row_opens_drawer"
+      }
+    },
+    {
+      "id": "edge:cs:ref:header-modal",
+      "kind": "reference",
+      "fromEid": "eu:region:cs-header",
+      "toEid": "eu:decorator:cs-modal",
+      "label": "页头主按钮唤起录入续约客户弹窗",
+      "binding": {
+        "type": "header_opens_modal"
+      }
+    },
+    {
+      "id": "edge:cs:ref:modal-table",
+      "kind": "reference",
+      "fromEid": "eu:decorator:cs-modal",
+      "toEid": "eu:subject:cs-table",
+      "label": "录入续约提交后实时写入台账并刷新页签计数",
+      "binding": {
+        "type": "modal_appends_record"
+      }
+    },
+    {
+      "id": "edge:cs:account:customer-count",
+      "kind": "account",
+      "fromEid": "eu:subject:cs-table",
+      "toEid": "eu:subject:cs-metrics",
+      "label": "在管政企客户总数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "cs-m-total",
+        "formula": "count"
+      }
+    },
+    {
+      "id": "edge:cs:account:arr-sum",
+      "kind": "account",
+      "fromEid": "eu:subject:cs-table",
+      "toEid": "eu:subject:cs-metrics",
+      "label": "年度续约 ARR 总额实时求和",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "cs-m-arr",
+        "formula": "sum",
+        "field": "arrWan"
+      }
+    },
+    {
+      "id": "edge:cs:account:signed-ratio",
+      "kind": "account",
+      "fromEid": "eu:subject:cs-table",
+      "toEid": "eu:subject:cs-metrics",
+      "label": "已签续约达成占比实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "cs-m-signed-ratio",
+        "formula": "verified_ratio",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:cs:account:risk-blocked",
+      "kind": "account",
+      "fromEid": "eu:subject:cs-table",
+      "toEid": "eu:subject:cs-metrics",
+      "label": "高危流失预警客户数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "cs-m-risk",
+        "formula": "blocked_count",
+        "field": "tone"
+      }
+    }
+  ],
+  "support": {
+    "header": {
+      "title": "政企客户续约驾驶舱",
+      "subtitle": "Tab 分段切换 × 表格联合投影 · 年度框架合同锁区保护与 ARR 实时核算",
+      "breadcrumbs": [
+        { "id": "eu-first", "label": "EU-First 装配" },
+        { "id": "customer-success", "label": "政企续约台" }
+      ],
+      "status": {
+        "label": "Tab+表格联合验收通过",
+        "tone": "verified"
+      },
+      "primaryActionLabel": "录入续约",
+      "secondaryActionLabel": "重置视图"
+    },
+    "metrics": [
+      {
+        "id": "cs-m-total",
+        "label": "在管政企客户",
+        "value": 8,
+        "unit": "家",
+        "tone": "verified",
+        "caption": "account(count) 全量统计"
+      },
+      {
+        "id": "cs-m-arr",
+        "label": "续约 ARR 池总额",
+        "value": 2480,
+        "unit": "万元",
+        "trend": "up",
+        "delta": "涵盖三年期框架",
+        "tone": "verified",
+        "caption": "account(sum · arrWan)"
+      },
+      {
+        "id": "cs-m-signed-ratio",
+        "label": "已签续约占比",
+        "value": 38,
+        "unit": "%",
+        "progress": 38,
+        "tone": "verified",
+        "caption": "account(verified_ratio)"
+      },
+      {
+        "id": "cs-m-risk",
+        "label": "高危预警客户",
+        "value": 2,
+        "unit": "家",
+        "tone": "blocked",
+        "caption": "account(blocked_count)"
+      }
+    ],
+    "tabs": {
+      "field": "renewalTier",
+      "defaultValue": "all",
+      "allValue": "all",
+      "options": [
+        { "value": "all", "label": "全部客户" },
+        { "value": "重点续约", "label": "重点续约" },
+        { "value": "风险预警", "label": "风险预警" },
+        { "value": "已签续约", "label": "已签续约" }
+      ]
+    },
+    "filters": {
+      "searchPlaceholder": "检索客户编码、政企名称、行业或客户成功经理…",
+      "defaultFilter": "all",
+      "allFilterValue": "all",
+      "countUnit": "家客户",
+      "filterOptions": [
+        { "value": "all", "label": "全部状态" },
+        { "value": "verified", "label": "已签归档", "tone": "verified" },
+        { "value": "pending", "label": "商务推进中", "tone": "pending" },
+        { "value": "stale", "label": "临期复审", "tone": "stale" },
+        { "value": "blocked", "label": "流失高危", "tone": "blocked" }
+      ],
+      "sortOptions": [
+        { "value": "arrWan:desc", "label": "年约额从高到低" },
+        { "value": "arrWan:asc", "label": "年约额从低到高" },
+        { "value": "renewalDate:asc", "label": "到期日期临近优先" }
+      ],
+      "defaultSort": "arrWan:desc"
+    },
+    "table": {
+      "rowKeyField": "accountCode",
+      "searchFields": ["accountCode", "customerName", "industry", "csm", "renewalTier"],
+      "filterField": "tone",
+      "statusField": "statusLabel",
+      "toneField": "tone",
+      "lockedField": "locked",
+      "density": "comfortable",
+      "caption": "政企客户年度续约与框架合同清单",
+      "columns": [
+        {
+          "key": "accountCode",
+          "header": "客户编码",
+          "width": "compact",
+          "mono": true,
+          "sortable": true,
+          "format": "mono"
+        },
+        {
+          "key": "customerName",
+          "header": "政企客户全称",
+          "width": "wide",
+          "sortable": true,
+          "format": "text"
+        },
+        {
+          "key": "renewalTier",
+          "header": "续约分层",
+          "width": "compact",
+          "sortable": true,
+          "format": "text"
+        },
+        {
+          "key": "arrWan",
+          "header": "年度合同额",
+          "align": "right",
+          "width": "numeric",
+          "sortable": true,
+          "format": "currency",
+          "unit": "万"
+        },
+        {
+          "key": "statusLabel",
+          "header": "续约核验态",
+          "width": "compact",
+          "format": "badge",
+          "toneField": "tone",
+          "lockedField": "locked"
+        }
+      ],
+      "rows": [
+        {
+          "accountCode": "CS-2026-01",
+          "customerName": "国网华东数字能源研究院",
+          "industry": "电力与能源",
+          "renewalTier": "已签续约",
+          "arrWan": 560,
+          "healthScore": 96,
+          "renewalDate": "2027-06-30",
+          "csm": "林知夏",
+          "tone": "verified",
+          "statusLabel": "框架合同已锁",
+          "locked": true,
+          "lockRationale": "三年期战略框架续约合同已完成法务用印与财政备案，受 ⊥_A 锁区保护禁止直接改写。",
+          "summary": "增购 120 席研发协同许可，已完成首期 60% 进度款核销。"
+        },
+        {
+          "accountCode": "CS-2026-02",
+          "customerName": "中车株洲智能装备工程中心",
+          "industry": "轨道交通制造",
+          "renewalTier": "已签续约",
+          "arrWan": 480,
+          "healthScore": 94,
+          "renewalDate": "2027-05-15",
+          "csm": "沈砚",
+          "tone": "verified",
+          "statusLabel": "框架合同已锁",
+          "locked": true,
+          "lockRationale": "年度私有化运维框架合同已归档入账，任何条款调整须发起补充协议审批单。",
+          "summary": "产线数字孪生模块稳定运行 18 个月，SLA 达标率 99.95%。"
+        },
+        {
+          "accountCode": "CS-2026-03",
+          "customerName": "华润微电子工艺数据中心",
+          "industry": "半导体制造",
+          "renewalTier": "重点续约",
+          "arrWan": 390,
+          "healthScore": 84,
+          "renewalDate": "2026-08-31",
+          "csm": "林知夏",
+          "tone": "pending",
+          "statusLabel": "商务评审中",
+          "locked": false,
+          "summary": "已完成年度价值复盘，正在确认二期增购席位阶梯报价。"
+        },
+        {
+          "accountCode": "CS-2026-04",
+          "customerName": "南方航空工程技术保障部",
+          "industry": "航空运载",
+          "renewalTier": "重点续约",
+          "arrWan": 310,
+          "healthScore": 88,
+          "renewalDate": "2026-09-20",
+          "csm": "周牧野",
+          "tone": "pending",
+          "statusLabel": "法务终稿确认",
+          "locked": false,
+          "summary": "业务部门已通过续签立项，预计下周进入电子招采签章环节。"
+        },
+        {
+          "accountCode": "CS-2026-05",
+          "customerName": "江浙港务集团智慧调度公司",
+          "industry": "港口物流",
+          "renewalTier": "风险预警",
+          "arrWan": 240,
+          "healthScore": 58,
+          "renewalDate": "2026-07-15",
+          "csm": "顾承影",
+          "tone": "blocked",
+          "statusLabel": "预算压降高危",
+          "locked": false,
+          "summary": "客户年度信息化预算缩减 25%，需联合架构师出具分模块轻量化续约方案。"
+        },
+        {
+          "accountCode": "CS-2026-06",
+          "customerName": "北方重工装备数字化事业部",
+          "industry": "重型机械",
+          "renewalTier": "风险预警",
+          "arrWan": 190,
+          "healthScore": 62,
+          "renewalDate": "2026-07-28",
+          "csm": "许明澜",
+          "tone": "blocked",
+          "statusLabel": "活跃度下滑预警",
+          "locked": false,
+          "summary": "近 30 天关键岗位周活低于 45%，已安排驻场交付团队开展专项赋能。"
+        },
+        {
+          "accountCode": "CS-2026-07",
+          "customerName": "岭南城建勘察设计总院",
+          "industry": "工程勘察",
+          "renewalTier": "重点续约",
+          "arrWan": 165,
+          "healthScore": 76,
+          "renewalDate": "2026-07-10",
+          "csm": "沈砚",
+          "tone": "stale",
+          "statusLabel": "到期临近复审",
+          "locked": false,
+          "summary": "距离当前合同到期不足 25 天，需加快采购会签节奏防止服务中断。"
+        },
+        {
+          "accountCode": "CS-2026-08",
+          "customerName": "中海油服海洋工程研究院",
+          "industry": "海洋工程",
+          "renewalTier": "已签续约",
+          "arrWan": 145,
+          "healthScore": 91,
+          "renewalDate": "2027-04-01",
+          "csm": "周牧野",
+          "tone": "verified",
+          "statusLabel": "已签待归档",
+          "locked": false,
+          "summary": "已完成双方电子签章，等待财务收到首付款水单后转入锁区归档。"
+        }
+      ]
+    },
+    "detail": {
+      "titleField": "customerName",
+      "subtitleField": "accountCode",
+      "statusField": "statusLabel",
+      "toneField": "tone",
+      "width": "standard",
+      "lockNotice": {
+        "title": "年度框架合同 · ⊥_A 法务锁区保护",
+        "rationale": "已用印归档的政企框架合同受 ⊥_A 锁区保护，严禁直接修改续约状态或覆写合同额。",
+        "recordLockedField": "locked"
+      },
+      "metadataFields": [
+        { "key": "accountCode", "label": "客户编码", "mono": true, "format": "mono" },
+        { "key": "industry", "label": "所属行业" },
+        { "key": "renewalTier", "label": "续约分层" },
+        { "key": "arrWan", "label": "年度合同额", "format": "currency", "unit": "万" },
+        { "key": "healthScore", "label": "客户健康分", "format": "number", "unit": "分" },
+        { "key": "renewalDate", "label": "合同到期日", "mono": true, "format": "mono" },
+        { "key": "csm", "label": "客户成功经理" },
+        { "key": "summary", "label": "续约跟进纪要" }
+      ],
+      "statusActions": [
+        {
+          "id": "cs-mark-signed",
+          "label": "确认已签续约",
+          "targetStatus": "已签待归档",
+          "targetTone": "verified",
+          "variant": "primary",
+          "blockedWhenLocked": true
+        },
+        {
+          "id": "cs-mark-pending",
+          "label": "转商务推进",
+          "targetStatus": "商务评审中",
+          "targetTone": "pending",
+          "variant": "secondary",
+          "blockedWhenLocked": true
+        },
+        {
+          "id": "cs-mark-risk",
+          "label": "升级流失预警",
+          "targetStatus": "预算压降高危",
+          "targetTone": "blocked",
+          "variant": "danger",
+          "blockedWhenLocked": true
+        }
+      ]
+    },
+    "createModal": {
+      "title": "录入政企续约客户",
+      "description": "提交后实时写入续约台账顶部，并同步刷新分段页签计数与 ARR 四维指标。",
+      "triggerLabel": "录入续约",
+      "confirmLabel": "确认入账",
+      "cancelLabel": "取消",
+      "confirmVariant": "primary",
+      "idPrefix": "CS-2026",
+      "defaultRecordValues": {
+        "tone": "pending",
+        "statusLabel": "商务评审中",
+        "healthScore": 82,
+        "locked": false
+      },
+      "fields": [
+        {
+          "key": "customerName",
+          "label": "政企客户全称",
+          "kind": "text",
+          "required": true,
+          "placeholder": "例如：三峡集团流域数智运营中心"
+        },
+        {
+          "key": "industry",
+          "label": "所属行业",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "清洁能源"
+        },
+        {
+          "key": "renewalTier",
+          "label": "续约分层",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "重点续约",
+          "options": [
+            { "value": "重点续约", "label": "重点续约" },
+            { "value": "风险预警", "label": "风险预警" },
+            { "value": "已签续约", "label": "已签续约" }
+          ]
+        },
+        {
+          "key": "arrWan",
+          "label": "年度合同额（万元）",
+          "kind": "number",
+          "required": true,
+          "defaultValue": "220",
+          "mono": true
+        },
+        {
+          "key": "renewalDate",
+          "label": "合同到期日",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "2026-10-31",
+          "mono": true
+        },
+        {
+          "key": "csm",
+          "label": "客户成功经理",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "林知夏"
+        },
+        {
+          "key": "summary",
+          "label": "续约跟进纪要",
+          "kind": "textarea",
+          "rows": 2,
+          "placeholder": "记录采购节奏、扩容需求或潜在风险点…"
+        }
+      ]
+    },
+    "emptyState": {
+      "title": "当前分段与筛选条件下暂无政企客户",
+      "description": "请尝试切换至「全部客户」页签或清空检索关键词，也可直接录入新客户。",
+      "actionLabel": "重置筛选"
+    }
+  }
+}

@@ -1,11 +1,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ART_DIRECTION_RECIPES, generateRecipeCss } from '../packages/registry/src/recipes.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const outHtml = fileURLToPath(new URL('../demos/motion-craft-studio/index.html', import.meta.url));
+const studio37 = process.argv.includes('--v37');
+const outHtml = studio37
+  ? join(process.env.KAIWU_DEMO_DIR ?? join(root,'demos'), 'motion-craft-studio-v37', 'index.html')
+  : fileURLToPath(new URL('../demos/motion-craft-studio/index.html', import.meta.url));
 const require = createRequire(new URL('../packages/compiler/package.json', import.meta.url));
 const { buildSync } = require('esbuild');
 
@@ -291,6 +294,9 @@ html, body {
 </html>
 `;
 
+const output = studio37
+  ? (await import('../packages/compiler/src/v37-motion/studio.js')).compileMotionStudio37(html)
+  : html;
 mkdirSync(dirname(outHtml), { recursive: true });
-writeFileSync(outHtml, html, 'utf8');
-console.log(`Built ${outHtml} (${(Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)} KB)`);
+writeFileSync(outHtml, output, 'utf8');
+console.log(`Built ${outHtml} (${(Buffer.byteLength(output, 'utf8') / 1024).toFixed(1)} KB)`);

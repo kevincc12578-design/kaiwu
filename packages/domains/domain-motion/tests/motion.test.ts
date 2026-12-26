@@ -1,3 +1,4 @@
+import vectors from '../../../../tests/v37/MX01/vectors.json';
 import { describe, expect, it } from 'vitest';
 import type { EUContractGraph, MotionCraftProbe, RuntimeObservation } from '@kaiwu/core-contracts';
 import { createMotionDomainPack } from '../src/index.js';
@@ -141,4 +142,17 @@ describe('@kaiwu/domain-motion', () => {
       expect(out.verdict, r.ruleId).toBe('UNKNOWN');
     }
   });
+});
+describe('MX01 shared vectors', () => {
+  for (const row of vectors.cases) {
+    const [name, patch, expected, missing] = row as [string, Partial<MotionCraftProbe>, string, string?];
+    it(name, () => {
+      const observation = observationWith({ ...vectors.base, ...patch });
+      if (missing) observation.missingProbes.push(missing);
+      const verdicts = createMotionDomainPack().rules.map(rule => rule.evaluate({
+        contract: mockContract, observation, thresholds: rule.thresholds, recordThresholdRead() {},
+      }).verdict);
+      expect(verdicts).toEqual([...expected].map(v => ({ P: 'PASS', F: 'FAIL', U: 'UNKNOWN' })[v]));
+    });
+  }
 });

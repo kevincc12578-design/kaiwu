@@ -49,6 +49,9 @@ function interactionFrameAndStability(context: RuleEvaluationContext): RuleEvalO
   if (!motion || !hasMotionProbe(context)) {
     return result('UNKNOWN', 'motion-craft', 'Interaction frame budget and neighbor stability evidence is missing.');
   }
+  if (!(motion.sampledControls > 0)) {
+    return result('UNKNOWN', 'motion-craft', 'No controls were sampled.');
+  }
   const p95 = motion.interactionP95FrameMs;
   if (p95 === null) {
     return result('UNKNOWN', 'motion-craft', 'Interaction frame time samples were not captured.');
@@ -70,6 +73,9 @@ function interruptibleRetarget(context: RuleEvaluationContext): RuleEvalOutput {
   if (!motion || !hasMotionProbe(context)) {
     return result('UNKNOWN', 'motion-craft', 'Interruptible retargeting evidence is missing.');
   }
+  if (!(motion.sampledControls > 0)) {
+    return result('UNKNOWN', 'motion-craft', 'No controls were sampled.');
+  }
   const passed = (!requireInterruptible || motion.interruptiblePassed)
     && motion.stuckAnimationsCount <= maxStuck;
   return result(
@@ -87,6 +93,9 @@ function responseSnappiness(context: RuleEvaluationContext): RuleEvalOutput {
   const motion = context.observation?.motionCraft;
   if (!motion || !hasMotionProbe(context)) {
     return result('UNKNOWN', 'motion-craft', 'Response snappiness evidence is missing.');
+  }
+  if (!(motion.sampledControls > 0)) {
+    return result('UNKNOWN', 'motion-craft', 'No controls were sampled.');
   }
   if (requireReduced) {
     const reducedExecuted = context.observation?.executedProbes.includes('reduced-motion') === true

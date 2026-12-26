@@ -13,6 +13,10 @@ import {
   type DomainId,
   type EUContractGraph,
   type EngineeringVerdict,
+  type Eu3Projection,
+  type EuAssemblyDocument,
+  type EuAssemblyVerificationReport,
+  type KaiwuFrozenSkinId,
   type KaiwuPermissions,
   type ParamValue,
   type PolicyId,
@@ -21,6 +25,7 @@ import {
   type SparseDeltaLedger,
   type VisualReviewStatus,
 } from '@kaiwu/core-contracts';
+import type { Eu3BaselineComponentManifest } from '@kaiwu/registry/eu3-baseline';
 import { cloneSeedProjects } from '../src/fixtures/seed-projects.js';
 import {
   SEED_COMPONENTS,
@@ -46,6 +51,9 @@ export interface VisualReviewRequest {
   notes: string;
 }
 
+export type ProjectFormat = TemplateManifestEntry['format'] | 'eu3-assembly';
+export type ProjectTier = TemplateManifestEntry['tier'] | 'eu3_assembly';
+
 export interface ProjectListItem {
   projectId: string;
   title: string;
@@ -56,9 +64,9 @@ export interface ProjectListItem {
   openAssumptions: number;
   updatedAt: string;
   group: string;
-  tier: TemplateManifestEntry['tier'];
+  tier: ProjectTier;
   sortOrder: number;
-  format: TemplateManifestEntry['format'];
+  format: ProjectFormat;
   contentDigest?: string;
   policyId: PolicyId;
   engineering: EngineeringVerdict;
@@ -67,17 +75,20 @@ export interface ProjectListItem {
   witnessVerifiedOffline: boolean;
 }
 
+export interface WorkbenchProjectDetail {
+  contract: EUContractGraph;
+  latestWitness: ScopedProofWitness | null;
+  witnessVerifiedOffline?: boolean;
+  format?: ProjectFormat;
+  policyId?: PolicyId;
+  eu3Projection?: Eu3Projection | null;
+  eu3Report?: EuAssemblyVerificationReport | null;
+  assemblyDocument?: EuAssemblyDocument | null;
+}
+
 export interface WorkbenchBackendDeps {
   listProjects(): Promise<ProjectListItem[]>;
-  getProject(
-    projectId: string,
-  ): Promise<{
-    contract: EUContractGraph;
-    latestWitness: ScopedProofWitness | null;
-    witnessVerifiedOffline?: boolean;
-    format?: TemplateManifestEntry['format'];
-    policyId?: PolicyId;
-  } | null>;
+  getProject(projectId: string): Promise<WorkbenchProjectDetail | null>;
   patchProject(
     projectId: string,
     change: ChangeInputEU,
@@ -113,6 +124,7 @@ export interface WorkbenchBackendDeps {
   }): Promise<{
     components: ComponentManifest[];
     recipes: ArtDirectionRecipe[];
+    eu3Baseline?: readonly Eu3BaselineComponentManifest[];
   }>;
   exportArtifact(input: {
     projectId?: string;
@@ -126,7 +138,7 @@ export interface WorkbenchBackendDeps {
   }>;
   renderPreviewHtml(
     projectId: string,
-    context?: { controlOrigin?: string; mode?: 'light' | 'dark' },
+    context?: { controlOrigin?: string; mode?: 'light' | 'dark'; skin?: KaiwuFrozenSkinId },
   ): Promise<{ html: string; artifactHash: string; revision: string } | null>;
   getHealthMeta?: () => Promise<{
     activeDomains: DomainId[];

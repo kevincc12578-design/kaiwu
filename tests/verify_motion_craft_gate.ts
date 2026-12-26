@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { plan, runMatrix } from './v37/MX01/matrix.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashCanonical, type EUContractGraph } from '../packages/core-contracts/src/index.js';
+import type { EUContractGraph } from '../packages/core-contracts/src/index.js';
 import { createVerifierRunner } from '../packages/verifier/src/index.js';
 import { createWitnessAuthority, createWitnessKernel } from '../packages/mcp-server/src/witness-runtime.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
-const demoDir = path.join(repoRoot, 'demos', 'motion-craft-studio');
-const shotsDir = 'D:\\Temp\\opencode\\motion_craft_shots';
+const originalDir = path.join(repoRoot, 'demos', 'motion-craft-studio');
 
 function makeContract(projectId: string, rootEuId: string, childEuIds: string[]): EUContractGraph {
   const lineage = {
@@ -87,10 +89,31 @@ function makeContract(projectId: string, rootEuId: string, childEuIds: string[])
 }
 
 async function main() {
-  await mkdir(shotsDir, { recursive: true });
+  const run = await mkdtemp(path.join(tmpdir(), 'kaiwu-mx01-'));
+  console.log('MX01 run', run);
+  await writeFile(path.join(run, 'planned.json'), JSON.stringify(plan));
+  const shotsDir = path.join(run, 'studio-shots');
+  const trustRootDir = path.join(run, 'trust');
+  try {
+    await check(run, shotsDir, trustRootDir);
+  } finally {
+    await rm(trustRootDir, { recursive: true, force: true });
+  }
+}
+
+async function check(run: string, shotsDir: string, trustRootDir: string) {
+  let demoDir = originalDir;
+  if (process.argv.includes('--mx05')) {
+    const { compileMotionStudio37 } = await import('../packages/compiler/src/v37-motion/studio.js');
+    demoDir = path.join(run, 'studio37');
+    await mkdir(demoDir);
+    const source = await readFile(path.join(originalDir, 'index.html'), 'utf8');
+    await writeFile(path.join(demoDir, 'index.html'), compileMotionStudio37(source));
+  }
+  await mkdir(shotsDir);
   const verifier = createVerifierRunner();
   const kernel = createWitnessKernel();
-  const authority = createWitnessAuthority(kernel);
+  const authority = createWitnessAuthority(kernel, trustRootDir);
 
   // 1. Positive proof: our 18 live Motion Craft components in demos/motion-craft-studio
   const studioContract = makeContract(
@@ -101,9 +124,11 @@ async function main() {
   const studioObs = await verifier.runIsolated({
     contract: studioContract,
     artifactDir: demoDir,
-    artifactHash: hashCanonical({ demo: 'motion-craft-studio' }),
+    artifactHash: createHash('sha256').update(await readFile(path.join(demoDir, 'index.html'))).digest('hex'),
+    trustRootDir,
     shotsDir,
   });
+  await writeFile(path.join(run, 'studio.json'), JSON.stringify(studioObs));
   const studioWitness = authority.admit({
     contract: studioContract,
     observation: studioObs,
@@ -113,11 +138,10 @@ async function main() {
   console.log('[POSITIVE] Motion Craft Studio observation:', JSON.stringify(studioObs.motionCraft, null, 2));
   for (const r of studioMotionRules) {
     console.log(`  ${r.ruleId} -> ${r.verdict} (${r.metric})`);
-    assert.equal(r.verdict, 'PASS', `Expected ${r.ruleId} PASS on Motion Craft Studio, got ${r.verdict}: ${r.detail}`);
   }
 
   // 2. Negative falsifier: sloppy AI page with transition: all + width animation + sibling EU jitter
-  const tempDir = await mkdtemp(path.join('D:\\Temp\\opencode', 'motion-falsifier-'));
+  const tempDir = await mkdtemp(path.join(run, 'motion-falsifier-'));
   try {
     const sloppyHtml = `<!doctype html>
 <html lang="en">
@@ -169,8 +193,10 @@ body { margin: 0; background: var(--kw-bg); font-family: system-ui, sans-serif; 
     const badObs = await verifier.runIsolated({
       contract: badContract,
       artifactDir: tempDir,
-      artifactHash: hashCanonical({ demo: 'motion-bad-fixture' }),
+      artifactHash: createHash('sha256').update(sloppyHtml).digest('hex'),
+      trustRootDir, shotsDir: path.join(run, 'negative-shots'),
     });
+    await writeFile(path.join(run, 'negative.json'), JSON.stringify(badObs));
     const badWitness = authority.admit({
       contract: badContract,
       observation: badObs,
@@ -183,6 +209,10 @@ body { margin: 0; background: var(--kw-bg); font-family: system-ui, sans-serif; 
     }
     const m01 = badMotionRules.find((r) => r.ruleId === 'M-01');
     const m02 = badMotionRules.find((r) => r.ruleId === 'M-02');
+    const matrixPassed = await runMatrix(run, demoDir, studioContract, studioObs);
+    assert.deepEqual(studioMotionRules.map(r => r.ruleId).sort(), ['M-01', 'M-02', 'M-03', 'M-04']);
+    for (const r of studioMotionRules) assert.equal(r.verdict, 'PASS', r.ruleId + ' ' + r.detail);
+    assert.equal(matrixPassed, true, 'MX01 matrix incomplete or failed. See run directory.');
     assert.equal(m01?.verdict, 'FAIL', 'Expected M-01 to catch transition: all & width animation');
     assert.equal(m02?.verdict, 'FAIL', 'Expected M-02 to catch sibling EU jitter > 1px');
     console.log('[PASS] Motion Craft Gate (M-01..M-04) passed on clean studio and falsified sloppy transitions + jitter!');

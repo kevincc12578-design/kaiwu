@@ -10,9 +10,9 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   return false;
 }
 
-export function triggerFileDownload(filename: string, content: string, mimeType = 'text/plain;charset=utf-8'): void {
+export function triggerFileDownload(filename: string, content: string | Blob, mimeType = 'text/plain;charset=utf-8'): void {
   if (typeof document === 'undefined' || typeof URL === 'undefined') return;
-  const blob = new Blob([content], { type: mimeType });
+  const blob = typeof content === 'string' ? new Blob([content], { type: mimeType }) : content;
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = objectUrl;

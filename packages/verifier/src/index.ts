@@ -3,14 +3,14 @@ import { constants } from 'node:fs';
 import { access, mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative, sep } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, EUContractGraphSchema,
   RuntimeObservationSchema, type EUContractGraph, type ProbeCapability, type RuntimeObservation,
 } from '@kaiwu/core-contracts';
 import { ensureTrustRoot, readTrustRootPublicKey, resolveTrustRootDir, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
-import { localPath, resolveLocalChromiumPath } from './chromium.js';
+import { isPathInside, localPath, resolveLocalChromiumPath } from './chromium.js';
 import { createObservation, DEFAULT_TIMEOUT_MS, markMissing, runtimeCapabilities, VERIFIER_REV } from './observation.js';
 import { auditSourceTree } from './static-ast.js';
 
@@ -37,29 +37,26 @@ export interface VerifierRunner {
   runStaticAstAudit(sourceDir: string, contract: EUContractGraph): Promise<RuntimeObservation['astAudit']>;
 }
 
+const INHERITED_ENV_KEYS = ['SystemRoot', 'SystemDrive', 'WINDIR', 'Path', 'PATH', 'ComSpec', 'PATHEXT', 'LANG', 'LC_ALL'] as const;
+
 function workerEnvironment(scratch: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     TEMP: scratch, TMP: scratch, TMPDIR: scratch, TSX_DISABLE_CACHE: '1',
     XDG_CONFIG_HOME: scratch, XDG_CACHE_HOME: scratch,
   };
-  for (const name of ['SystemRoot', 'SystemDrive', 'WINDIR', 'Path', 'PATH', 'ComSpec', 'PATHEXT', 'LANG', 'LC_ALL']) {
+  for (const name of INHERITED_ENV_KEYS) {
     if (process.env[name] !== undefined) env[name] = process.env[name];
   }
   return env;
 }
 
-function containsPath(directory: string, path: string) {
-  const fromDirectory = relative(directory, path);
-  return fromDirectory !== '..' && !fromDirectory.startsWith('..' + sep) && !isAbsolute(fromDirectory);
-}
-
-async function writableShotsDir(path: string | undefined, trustRootDir: string) {
-  if (path === undefined) return undefined;
+async function writableShotsDir(rawPath: string | undefined, trustRootDir: string) {
+  if (rawPath === undefined) return undefined;
   try {
     const trustRoot = await realpath(trustRootDir);
-    const directory = localPath(path);
-    const safe = (candidate: string) => !candidate.includes('*') &&
-      !containsPath(candidate, trustRoot) && !containsPath(trustRoot, candidate);
+    const safe = (candidate: string) =>
+      !candidate.includes('*') && !isPathInside(candidate, trustRoot) && !isPathInside(trustRoot, candidate);
+    const directory = localPath(rawPath);
     if (!safe(directory)) return undefined;
     await mkdir(directory, { recursive: true });
     const canonical = await realpath(directory);
@@ -67,7 +64,6 @@ async function writableShotsDir(path: string | undefined, trustRootDir: string) 
     await access(canonical, constants.W_OK);
     return canonical;
   } catch {
-    // An unavailable review destination does not prevent engineering collection.
     return undefined;
   }
 }
@@ -75,20 +71,56 @@ async function writableShotsDir(path: string | undefined, trustRootDir: string) 
 async function terminateWorker(child: ChildProcess, browserPid: number | undefined) {
   if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
   if (process.platform === 'win32') {
-    // Playwright launches Chromium as a descendant. Kill that tree before discarding the worker.
-    const pid = String(child.pid);
     const taskkill = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
-    await new Promise<void>((resolve) => execFile(taskkill, ['/pid', pid, '/T', '/F'], { timeout: 2_000, windowsHide: true },
-      () => resolve()));
+    await new Promise<void>((done) =>
+      execFile(taskkill, ['/pid', String(child.pid), '/T', '/F'], { timeout: 2_000, windowsHide: true }, () => done()),
+    );
   } else if (browserPid !== undefined) {
-    // Playwright launches Chromium in a separate POSIX process group.
-    try { process.kill(-browserPid, 'SIGKILL'); } catch { /* Chromium already exited. */ }
+    try { process.kill(-browserPid, 'SIGKILL'); } catch { /* Chromium already exited */ }
   }
   if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
 }
 
+function validateWorkerObservation(
+  raw: unknown,
+  fallback: RuntimeObservation,
+  options: VerifyRunOptions,
+  visualContractHash: string,
+  trustRoot: ReturnType<typeof readTrustRootPublicKey>,
+): RuntimeObservation {
+  const parsed = RuntimeObservationSchema.safeParse(raw);
+  if (!parsed.success) throw new Error(`Invalid worker observation: ${parsed.error.message}`);
+  const obs = parsed.data;
+  if (
+    obs.schemaVersion !== fallback.schemaVersion || obs.contractHash !== fallback.contractHash ||
+    obs.artifactHash !== fallback.artifactHash || obs.verifierRev !== VERIFIER_REV
+  ) {
+    throw new Error('Worker observation does not match this verification run');
+  }
+  if (obs.reusedFromObservationHash != null || obs.reusedProbes?.length) {
+    const selected = new Set<string>(options.selectedProbes);
+    if (
+      !selected.size || !obs.reusedProbes?.length || !obs.reusedFromObservationHash ||
+      obs.reusedFromObservationHash !== options.baseObservation?.observationHash ||
+      obs.reusedProbes.some((probe) => selected.has(probe))
+    ) {
+      throw new Error('Worker probe reuse does not match the requested parent observation and probe selection');
+    }
+  }
+  const att = obs.collectorAttestation;
+  if (!att || att.keyId !== trustRoot.keyId || att.signedAt !== obs.observedAt || obs.observationHash !== computeObservationCoreHash(obs)) {
+    throw new Error('Invalid worker collector attestation or observation hash');
+  }
+  const sig = verifyCanonicalSignature(collectorAttestationPayload(obs, visualContractHash), att, trustRoot.publicKeyPem);
+  if (!sig.ok) throw new Error(`Worker collector attestation verification failed: ${sig.reason}`);
+  return obs;
+}
+
 function observeChild(
-  child: ChildProcess, options: VerifyRunOptions, timeoutMs: number, trustRoot: ReturnType<typeof readTrustRootPublicKey>,
+  child: ChildProcess,
+  options: VerifyRunOptions,
+  timeoutMs: number,
+  trustRoot: ReturnType<typeof readTrustRootPublicKey>,
 ): Promise<RuntimeObservation> {
   return new Promise((resolve) => {
     const fallback = createObservation(options);
@@ -98,56 +130,34 @@ function observeChild(
     let failure: unknown;
     let stderr = '';
     let termination: Promise<void> | undefined;
+
     child.stderr?.setEncoding('utf8').on('data', (chunk: string) => { stderr = (stderr + chunk).slice(-6_000); });
     child.stdout?.resume();
-    child.on('message', (message: unknown) => {
-      if (!message || typeof message !== 'object') return;
-      if ('browserPid' in message && typeof message.browserPid === 'number' &&
-          Number.isSafeInteger(message.browserPid) && message.browserPid > 0) browserPid = message.browserPid;
-      if ('observation' in message) {
+    child.on('message', (msg: unknown) => {
+      if (!msg || typeof msg !== 'object') return;
+      if ('browserPid' in msg && typeof msg.browserPid === 'number' && Number.isSafeInteger(msg.browserPid) && msg.browserPid > 0) {
+        browserPid = msg.browserPid;
+      }
+      if ('observation' in msg) {
         try {
-          const parsed = RuntimeObservationSchema.safeParse(message.observation);
-          if (!parsed.success) throw new Error('Invalid worker observation: ' + parsed.error.message);
-          const observation = parsed.data;
-          if (observation.schemaVersion !== fallback.schemaVersion || observation.contractHash !== fallback.contractHash ||
-              observation.artifactHash !== fallback.artifactHash || observation.verifierRev !== VERIFIER_REV) {
-            throw new Error('Worker observation does not match this verification run');
-          }
-          if (observation.reusedFromObservationHash != null || observation.reusedProbes?.length) {
-            const selected = new Set<string>(options.selectedProbes);
-            if (!selected.size || !observation.reusedProbes?.length || !observation.reusedFromObservationHash ||
-                observation.reusedFromObservationHash !== options.baseObservation?.observationHash ||
-                observation.reusedProbes.some((probe) => selected.has(probe))) {
-              throw new Error('Worker probe reuse does not match the requested parent observation and probe selection');
-            }
-          }
-          const attestation = observation.collectorAttestation;
-          if (!attestation || attestation.keyId !== trustRoot.keyId || attestation.signedAt !== observation.observedAt ||
-              observation.observationHash !== computeObservationCoreHash(observation)) {
-            throw new Error('Invalid worker collector attestation or observation hash');
-          }
-          const verification = verifyCanonicalSignature(collectorAttestationPayload(observation, visualContractHash),
-            attestation, trustRoot.publicKeyPem);
-          if (!verification.ok) throw new Error('Worker collector attestation verification failed: ' + verification.reason);
-          result = observation;
+          result = validateWorkerObservation(msg.observation, fallback, options, visualContractHash, trustRoot);
         } catch (error) {
           failure = error;
         }
       }
     });
-    const timeout = setTimeout(() => {
-      failure = new Error('Verifier exceeded its ' + timeoutMs + ' ms deadline');
+
+    const timer = setTimeout(() => {
+      failure = new Error(`Verifier exceeded its ${timeoutMs} ms deadline`);
       termination = terminateWorker(child, browserPid);
     }, timeoutMs);
+
     child.once('error', (error) => { failure ??= error; });
     child.once('close', (code, signal) => {
-      clearTimeout(timeout);
+      clearTimeout(timer);
       void (termination ?? Promise.resolve()).then(() => {
-        if (code === 0 && result && !failure) {
-          resolve(result);
-          return;
-        }
-        const reason = failure ?? new Error('Verifier worker exited with ' + (signal ?? code) + ' before returning an observation');
+        if (code === 0 && result && !failure) return resolve(result);
+        const reason = failure ?? new Error(`Verifier worker exited with ${signal ?? code} before returning an observation`);
         markMissing(fallback, reason, 'static-ast', ...runtimeCapabilities(options));
         if (stderr && !termination) fallback.consoleErrors.push(stderr.trim());
         resolve(fallback);
@@ -175,7 +185,8 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
     const shotsDir = await writableShotsDir(input.shotsDir, trustRootDir);
     const options: VerifyRunOptions = {
       ...input,
-      trustRootDir, shotsDir,
+      trustRootDir,
+      shotsDir,
       artifactDir: localPath(input.artifactDir),
       sourceDir: input.sourceDir === undefined ? undefined : localPath(input.sourceDir),
       executablePath: input.executablePath === undefined ? resolveLocalChromiumPath() : localPath(input.executablePath),
@@ -186,9 +197,11 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
     const child = fork(workerEntry, [], {
       cwd: scratch,
       env: workerEnvironment(scratch),
-      execArgv: ['--permission', '--allow-fs-read=*', '--allow-fs-write=' + scratch,
-        ...(shotsDir === undefined ? [] : ['--allow-fs-write=' + shotsDir]),
-        '--allow-child-process', '--allow-worker', '--import', loader],
+      execArgv: [
+        '--permission', '--allow-fs-read=*', `--allow-fs-write=${scratch}`,
+        ...(shotsDir === undefined ? [] : [`--allow-fs-write=${shotsDir}`]),
+        '--allow-child-process', '--allow-worker', '--import', loader,
+      ],
       silent: true,
       windowsHide: true,
     });
@@ -205,7 +218,6 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
 export function createVerifierRunner(): VerifierRunner {
   return {
     runIsolated,
-    // Source traces can be dynamic. Completeness of rendered EU IDs is measured in Chromium.
     runStaticAstAudit: (sourceDir, _contract) => auditSourceTree(localPath(sourceDir)),
   };
 }

@@ -1,18 +1,23 @@
 import { readdirSync, statSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { chromium } from 'playwright-core';
 
-export function localPath(path: string): string {
-  if (process.platform === 'win32' && (path.startsWith('\\\\') || path.startsWith('//'))) {
-    throw new Error('Expected a local filesystem path: ' + path);
+export function localPath(target: string): string {
+  if (process.platform === 'win32' && (target.startsWith('\\\\') || target.startsWith('//'))) {
+    throw new Error(`Expected a local filesystem path: ${target}`);
   }
-  return resolve(path);
+  return resolve(target);
 }
 
-function existingFile(path: string | undefined): string | undefined {
-  if (!path) return undefined;
+export function isPathInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+}
+
+function existingFile(candidate: string | undefined): string | undefined {
+  if (!candidate) return undefined;
   try {
-    const resolved = localPath(path);
+    const resolved = localPath(candidate);
     return isAbsolute(resolved) && statSync(resolved, { throwIfNoEntry: false })?.isFile() ? resolved : undefined;
   } catch {
     return undefined;
@@ -31,18 +36,16 @@ export function resolveLocalChromiumPath(): string | undefined {
         .map(({ name }) => Number(name.slice('chromium-'.length)))
         .sort((a, b) => b - a);
       for (const version of versions) {
-        // The cached headless shell avoids the full desktop browser's profile services.
-        const headless = existingFile(join(cache, 'chromium_headless_shell-' + version,
-          'chrome-headless-shell-win64', 'chrome-headless-shell.exe'));
-        if (headless) return headless;
-        for (const directory of ['chrome-win64', 'chrome-win', 'chrome-win32']) {
-          const candidate = existingFile(join(cache, 'chromium-' + version, directory, 'chrome.exe'));
-          if (candidate) return candidate;
+        const candidates = [
+          join(cache, `chromium_headless_shell-${version}`, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe'),
+          ...['chrome-win64', 'chrome-win', 'chrome-win32'].map((dir) => join(cache, `chromium-${version}`, dir, 'chrome.exe')),
+        ];
+        for (const candidate of candidates) {
+          const hit = existingFile(candidate);
+          if (hit) return hit;
         }
       }
-    } catch {
-      // A missing or unreadable standard cache still permits Playwright's configured cache.
-    }
+    } catch { /* fall through to Playwright's default executable lookup */ }
   }
   return existingFile(chromium.executablePath());
 }

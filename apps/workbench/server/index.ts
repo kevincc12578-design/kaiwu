@@ -14,6 +14,7 @@ import {
 } from '@kaiwu/core-contracts';
 import { resolveFontAsset } from '@kaiwu/fonts';
 import { z } from 'zod';
+import { buildEu3BaselineApiPayload, formatProjectDetailResponse, parsePreviewQueryContext } from './eu-assembly-routes.js';
 import { BLOCKED_PERMISSIONS, createStubWorkbenchBackend, type WorkbenchBackendDeps } from './runtime-bridge.js';
 import {
   WorkbenchHttpError,
@@ -242,6 +243,10 @@ export async function startWorkbenchServers(
           sendJson(res, 200, { ok: true, data: result });
           return;
         }
+        if (pathname === '/api/v1/eu3-baseline' && method === 'GET') {
+          sendJson(res, 200, { ok: true, data: buildEu3BaselineApiPayload() });
+          return;
+        }
 
         // POST /api/v1/registry/export
         if (pathname === '/api/v1/registry/export' && method === 'POST') {
@@ -272,17 +277,7 @@ export async function startWorkbenchServers(
               sendApiError(res, 404, 'PROJECT_NOT_FOUND', `Project "${projectId}" was not found.`);
               return;
             }
-            sendJson(res, 200, {
-              ok: true,
-              data: {
-                contract: detail.contract,
-                latestWitness: detail.latestWitness,
-                previewUrl: `${previewOrigin}/preview/${projectId}`,
-                witnessVerifiedOffline: detail.witnessVerifiedOffline ?? false,
-                format: detail.format ?? 'v36-dual',
-                policyId: detail.policyId ?? 'standard_v36',
-              },
-            });
+            sendJson(res, 200, { ok: true, data: formatProjectDetailResponse(detail, previewOrigin) });
             return;
           }
 
@@ -480,11 +475,7 @@ export async function startWorkbenchServers(
         return;
       }
 
-      const mode = parsedUrl.searchParams.get('mode');
-      const rendered = await deps.renderPreviewHtml(projectId, {
-        controlOrigin: controlUrl,
-        mode: mode === 'light' || mode === 'dark' ? mode : undefined,
-      });
+      const rendered = await deps.renderPreviewHtml(projectId, parsePreviewQueryContext(parsedUrl, controlUrl));
       if (!rendered) {
         res.statusCode = 404;
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');

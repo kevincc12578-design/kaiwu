@@ -1,0 +1,17 @@
+718d26a8bf979998859727d13bb20f56aae9be47
+python -B -X utf8 tests/v37/D01/run.py --baseline
+exit 101 (excerpt)
+error[E0583]: file not found for module `gflow_layers`
+   --> crates\kaiwu-cli\src\main.rs:347:1
+    |
+347 | mod gflow_layers;
+    | ^^^^^^^^^^^^^^^^^
+error: could not compile `kaiwu-cli` (bin "kaiwu" test) due to 1 previous error
+
+First cold build (~89s, scratch log timestamps) initially lacked the B06 asset_tray.rs in the copy.
+After including that existing file the baseline reached E0583 above.
+gflow --version
+gflow, version 0.114.0
+gflow image --help
+Commands: batch, gen, generate, i2i, t2i, upload, upscale
+No layers invocation.

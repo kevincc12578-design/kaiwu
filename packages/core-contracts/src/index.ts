@@ -10,5 +10,8 @@ export * from './registry.js';
 export * from './protocol.js';
 export * from './policy.js';
 export * from './signing.js';
+export * as v37 from './v37/index.js';
+export * from './media-brief.js';
 export * from './signature-verification.js';
 export * from './witness-core.js';
+export * from './eu3/index.js';

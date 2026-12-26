@@ -1,0 +1,8 @@
+﻿use super::*;
+
+#[test]
+fn local_only() {
+    let temp = tempfile::tempdir().unwrap();
+    let ledger = Ledger::open(temp.path()).unwrap();
+    assert!(ledger.outbound_history("p").is_empty());
+}

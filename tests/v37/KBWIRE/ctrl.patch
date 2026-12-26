@@ -1,0 +1,23 @@
+--- a/rust/crates/kaiwu-cli/src/main.rs
++++ b/rust/crates/kaiwu-cli/src/main.rs
+@@ -31,6 +31,7 @@
+ mod prerender;
+ mod project;
+ mod proof;
++mod studio_knowledge;
+ mod studio_local;
+ mod templates;
+ mod workbench;
+--- a/rust/crates/kaiwu-cli/src/project.rs
++++ b/rust/crates/kaiwu-cli/src/project.rs
+@@ -54,6 +54,10 @@
+                 Surface::Workbench => Actor::Workbench,
+                 Surface::Mcp => Actor::Mcp,
+             };
++            if let Some(request) = body.as_ref().filter(|b| b.get("knowledge").is_some()) {
++                return crate::studio_knowledge::handle(&service, actor, &id, request)
++                    .map_err(studio_error);
++            }
+             if let Some(request) = body.as_ref().filter(|b| b.get("authoring").is_some()) {
+                 return crate::studio_local::handle(&service, actor, &id, request)
+                     .map_err(studio_error);

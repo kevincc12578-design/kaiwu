@@ -1,0 +1,1376 @@
+{
+  "version": "3.7.0",
+  "model": "gpt-6.3-astra",
+  "options": [
+    {
+      "id": "serviceTier",
+      "value": "default"
+    }
+  ],
+  "fastMode": false,
+  "tasks": [
+    {
+      "id": "A01",
+      "title": "导入审计基线",
+      "stage": "P0",
+      "direction": "00",
+      "effort": "high",
+      "depends": [],
+      "checks": [
+        "V09"
+      ],
+      "card": "BASELINE.json"
+    },
+    {
+      "id": "A02",
+      "title": "恢复独立检查环境",
+      "stage": "P0",
+      "direction": "05",
+      "effort": "medium",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "A03",
+      "title": "修复按键回放",
+      "stage": "P0",
+      "direction": "02",
+      "effort": "high",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_02_input.md"
+    },
+    {
+      "id": "A04",
+      "title": "同步签名与导出",
+      "stage": "P0",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "A05",
+      "title": "修复源码交接",
+      "stage": "P0",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "A06",
+      "title": "标注视听验收集",
+      "stage": "P0",
+      "direction": "08",
+      "effort": "medium",
+      "depends": [],
+      "checks": [
+        "V02"
+      ],
+      "card": "SPEC_AGENT_08_media.md"
+    },
+    {
+      "id": "A07",
+      "title": "探测账号与工具",
+      "stage": "P0",
+      "direction": "09",
+      "effort": "medium",
+      "depends": [],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_09_provider.md"
+    },
+    {
+      "id": "A08",
+      "title": "建立双轨回归基准",
+      "stage": "P0",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "A02",
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "L01",
+      "title": "界定 Live2D 使用范围",
+      "stage": "P0",
+      "direction": "10",
+      "effort": "high",
+      "depends": [],
+      "checks": [
+        "L2D01",
+        "L2D06"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R01",
+      "title": "冻结分层契约",
+      "stage": "P0",
+      "direction": "01",
+      "effort": "high",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "AR01"
+      ],
+      "card": "SPEC_AGENT_01_contract.md"
+    },
+    {
+      "id": "K01",
+      "title": "建错题账与首批复现",
+      "stage": "P0",
+      "direction": "03",
+      "effort": "medium",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "KB01"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX01",
+      "title": "复测动效基线",
+      "stage": "P0",
+      "direction": "04",
+      "effort": "medium",
+      "depends": [
+        "A01"
+      ],
+      "checks": [
+        "MXT01"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "B01",
+      "title": "作业和素材台账",
+      "stage": "P1",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "A01",
+        "A07"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "B02",
+      "title": "本机视频读取",
+      "stage": "P1",
+      "direction": "08",
+      "effort": "high",
+      "depends": [
+        "B01",
+        "A06"
+      ],
+      "checks": [
+        "V01"
+      ],
+      "card": "SPEC_AGENT_08_media.md"
+    },
+    {
+      "id": "B03",
+      "title": "独立音频读取",
+      "stage": "P1",
+      "direction": "08",
+      "effort": "medium",
+      "depends": [
+        "B01",
+        "A06"
+      ],
+      "checks": [
+        "V01"
+      ],
+      "card": "SPEC_AGENT_08_media.md"
+    },
+    {
+      "id": "B05",
+      "title": "实现 gflow 适配",
+      "stage": "P1",
+      "direction": "09",
+      "effort": "high",
+      "depends": [
+        "B01"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_09_provider.md"
+    },
+    {
+      "id": "B06",
+      "title": "建立素材入库流程",
+      "stage": "P1",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "B05"
+      ],
+      "checks": [
+        "GD04"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "B07",
+      "title": "外发范围与预算",
+      "stage": "P1",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "B01"
+      ],
+      "checks": [
+        "V04"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "L02",
+      "title": "预检模型包",
+      "stage": "P1",
+      "direction": "10",
+      "effort": "medium",
+      "depends": [
+        "A01",
+        "L01"
+      ],
+      "checks": [
+        "L2D01"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R02",
+      "title": "建立唯一写入口",
+      "stage": "P1",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "R01",
+        "B01"
+      ],
+      "checks": [
+        "AR01",
+        "AR03"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "K02",
+      "title": "定义知识条目与权限",
+      "stage": "P1",
+      "direction": "01",
+      "effort": "high",
+      "depends": [
+        "R01",
+        "K01"
+      ],
+      "checks": [
+        "KB02"
+      ],
+      "card": "SPEC_AGENT_01_contract.md"
+    },
+    {
+      "id": "B04",
+      "title": "构建设计要求",
+      "stage": "P1",
+      "direction": "01",
+      "effort": "high",
+      "depends": [
+        "B02",
+        "B03",
+        "K02"
+      ],
+      "checks": [
+        "V03",
+        "GD05"
+      ],
+      "card": "SPEC_AGENT_01_contract.md"
+    },
+    {
+      "id": "B08",
+      "title": "连跑真实模型链路",
+      "stage": "P1",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "B04",
+        "B06",
+        "B07"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "L03",
+      "title": "角色设定与分件表",
+      "stage": "P1",
+      "direction": "10",
+      "effort": "medium",
+      "depends": [
+        "L01",
+        "B04"
+      ],
+      "checks": [
+        "L2D02"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "K03",
+      "title": "按根因处理错题",
+      "stage": "P1",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K01",
+        "R02"
+      ],
+      "checks": [
+        "KB01",
+        "KB02"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX02",
+      "title": "建立统一时钟和轨道",
+      "stage": "P1",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "R01",
+        "MX01"
+      ],
+      "checks": [
+        "MXT02",
+        "MXT04"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "C01",
+      "title": "新增平面工程契约",
+      "stage": "P2",
+      "direction": "01",
+      "effort": "high",
+      "depends": [
+        "A01",
+        "B04",
+        "R02"
+      ],
+      "checks": [
+        "V06"
+      ],
+      "card": "SPEC_AGENT_01_contract.md"
+    },
+    {
+      "id": "C02",
+      "title": "实现画布和图层",
+      "stage": "P2",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C01"
+      ],
+      "checks": [
+        "V08"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "C03",
+      "title": "实现中文文字工具",
+      "stage": "P2",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C01"
+      ],
+      "checks": [
+        "GD02"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "C04",
+      "title": "建立受控修改机制",
+      "stage": "P2",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "C01",
+        "B04"
+      ],
+      "checks": [
+        "V06",
+        "GD03"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "C05",
+      "title": "编辑图片与矢量",
+      "stage": "P2",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C02",
+        "B06"
+      ],
+      "checks": [
+        "GD04"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "C06",
+      "title": "制作证据侧栏",
+      "stage": "P2",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C02",
+        "C04"
+      ],
+      "checks": [
+        "V03"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "C07",
+      "title": "保存工程与导出图片",
+      "stage": "P2",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C03",
+        "C05"
+      ],
+      "checks": [
+        "GD06",
+        "GD08"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "L04",
+      "title": "已有模型网页预览",
+      "stage": "P2",
+      "direction": "10",
+      "effort": "medium",
+      "depends": [
+        "L02",
+        "B06"
+      ],
+      "checks": [
+        "L2D01",
+        "L2D05"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "L05",
+      "title": "原创角色拆件与补画",
+      "stage": "P2",
+      "direction": "10",
+      "effort": "medium",
+      "depends": [
+        "L03",
+        "C01"
+      ],
+      "checks": [
+        "L2D02"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R03",
+      "title": "固定工程知识快照",
+      "stage": "P2",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "R02",
+        "K02",
+        "C01"
+      ],
+      "checks": [
+        "AR02"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "K04",
+      "title": "实现按范围取用知识",
+      "stage": "P2",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "R03",
+        "K02"
+      ],
+      "checks": [
+        "KB03"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "K05",
+      "title": "接入工作台错题本",
+      "stage": "P2",
+      "direction": "03",
+      "effort": "medium",
+      "depends": [
+        "C06",
+        "K03",
+        "K04"
+      ],
+      "checks": [
+        "KB02",
+        "KB03",
+        "KB08"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX03",
+      "title": "编辑多轨动画",
+      "stage": "P2",
+      "direction": "04",
+      "effort": "medium",
+      "depends": [
+        "C02",
+        "MX02"
+      ],
+      "checks": [
+        "MXT02"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "MX04",
+      "title": "制作首支动态海报",
+      "stage": "P2",
+      "direction": "04",
+      "effort": "medium",
+      "depends": [
+        "MX03",
+        "B03",
+        "C03"
+      ],
+      "checks": [
+        "MXT03",
+        "MXT04"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "C08",
+      "title": "交付第一个试用样例",
+      "stage": "P2",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "A08",
+        "B08",
+        "C04",
+        "C06",
+        "C07",
+        "R03",
+        "K05",
+        "MX04"
+      ],
+      "checks": [
+        "V06",
+        "V10"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "D01",
+      "title": "导入拆分图层",
+      "stage": "P3",
+      "direction": "09",
+      "effort": "medium",
+      "depends": [
+        "B08",
+        "C01"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_09_provider.md"
+    },
+    {
+      "id": "D02",
+      "title": "分层 SVG 导入",
+      "stage": "P3",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C05",
+        "B08"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "D03",
+      "title": "限定区域重绘",
+      "stage": "P3",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C04",
+        "C05",
+        "B05"
+      ],
+      "checks": [
+        "V05"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "D04",
+      "title": "编辑曲线和蒙版",
+      "stage": "P3",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C05"
+      ],
+      "checks": [
+        "GD01"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "D05",
+      "title": "高级文字与效果",
+      "stage": "P3",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C03",
+        "C05"
+      ],
+      "checks": [
+        "GD02"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "D06",
+      "title": "艺术指导与参考重构",
+      "stage": "P3",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C06",
+        "D01",
+        "D02"
+      ],
+      "checks": [
+        "V02"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "D07",
+      "title": "打通 MCP 和界面",
+      "stage": "P3",
+      "direction": "06",
+      "effort": "medium",
+      "depends": [
+        "B07",
+        "C04"
+      ],
+      "checks": [
+        "V06"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "L06",
+      "title": "制作网格与关键形",
+      "stage": "P3",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L05"
+      ],
+      "checks": [
+        "L2D02",
+        "L2D03"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "L07",
+      "title": "联动编辑器参数",
+      "stage": "P3",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L02",
+        "L05"
+      ],
+      "checks": [
+        "L2D03"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "L08",
+      "title": "完成动作与物理",
+      "stage": "P3",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L06",
+        "L07"
+      ],
+      "checks": [
+        "L2D02",
+        "L2D03"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R04",
+      "title": "隔离执行与验收",
+      "stage": "P3",
+      "direction": "02",
+      "effort": "high",
+      "depends": [
+        "R03",
+        "D07"
+      ],
+      "checks": [
+        "AR01"
+      ],
+      "card": "SPEC_AGENT_02_input.md"
+    },
+    {
+      "id": "K06",
+      "title": "提取脱敏最小复现",
+      "stage": "P3",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K03",
+        "K05",
+        "B07"
+      ],
+      "checks": [
+        "KB04"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "K07",
+      "title": "建立可撤销知识候选",
+      "stage": "P3",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K04",
+        "K06"
+      ],
+      "checks": [
+        "KB05"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "K08",
+      "title": "实现复测与复发处理",
+      "stage": "P3",
+      "direction": "03",
+      "effort": "medium",
+      "depends": [
+        "K05",
+        "K06"
+      ],
+      "checks": [
+        "KB01",
+        "KB04",
+        "KB08"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX05",
+      "title": "升级交互动效",
+      "stage": "P3",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "MX02",
+        "MX03"
+      ],
+      "checks": [
+        "MXT01",
+        "MXT05"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "D08",
+      "title": "重构及盲测验收",
+      "stage": "P3",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "C08",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "R04",
+        "K08",
+        "MX05"
+      ],
+      "checks": [
+        "V02"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "MX06",
+      "title": "支持空间镜头与遮罩",
+      "stage": "P3",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "MX03",
+        "D04"
+      ],
+      "checks": [
+        "MXT03",
+        "MXT05"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "E01",
+      "title": "企业品牌资产库",
+      "stage": "P4",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C01",
+        "B06"
+      ],
+      "checks": [
+        "GD03"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "E02",
+      "title": "品牌版本迁移",
+      "stage": "P4",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "E01",
+        "C04"
+      ],
+      "checks": [
+        "GD03"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "E03",
+      "title": "多尺寸约束布局",
+      "stage": "P4",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "C03",
+        "D05"
+      ],
+      "checks": [
+        "GD01",
+        "GD07"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "E04",
+      "title": "实现联动画板",
+      "stage": "P4",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "C02",
+        "E01"
+      ],
+      "checks": [
+        "GD01"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "E05",
+      "title": "批次导入与恢复",
+      "stage": "P4",
+      "direction": "06",
+      "effort": "medium",
+      "depends": [
+        "E01",
+        "B01"
+      ],
+      "checks": [
+        "GD05",
+        "V07"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "E06",
+      "title": "八条平面规则",
+      "stage": "P4",
+      "direction": "02",
+      "effort": "high",
+      "depends": [
+        "C04",
+        "C07",
+        "E01"
+      ],
+      "checks": [
+        "GD01"
+      ],
+      "card": "SPEC_AGENT_02_input.md"
+    },
+    {
+      "id": "E07",
+      "title": "渠道与模板试做",
+      "stage": "P4",
+      "direction": "07",
+      "effort": "medium",
+      "depends": [
+        "E03",
+        "E04"
+      ],
+      "checks": [
+        "GD01"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "L09",
+      "title": "语音与口型同步",
+      "stage": "P4",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L04",
+        "L08",
+        "B03"
+      ],
+      "checks": [
+        "L2D04",
+        "L2D05"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "L10",
+      "title": "讲解与互动舞台",
+      "stage": "P4",
+      "direction": "10",
+      "effort": "medium",
+      "depends": [
+        "L04",
+        "L08",
+        "B04"
+      ],
+      "checks": [
+        "L2D04",
+        "L2D05"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R05",
+      "title": "增量计算与依赖失效",
+      "stage": "P4",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "R04",
+        "K07",
+        "E02"
+      ],
+      "checks": [
+        "AR02",
+        "KB06"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "K09",
+      "title": "做独立留出集评估",
+      "stage": "P4",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K07",
+        "K08"
+      ],
+      "checks": [
+        "KB05",
+        "KB07"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "K10",
+      "title": "建立知识签收与撤回",
+      "stage": "P4",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K09",
+        "R05"
+      ],
+      "checks": [
+        "KB05",
+        "KB06"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX07",
+      "title": "协调多端声画与角色",
+      "stage": "P4",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "MX04",
+        "L09",
+        "L10",
+        "MX05"
+      ],
+      "checks": [
+        "MXT04",
+        "MXT05"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "MX08",
+      "title": "重排多尺寸动效",
+      "stage": "P4",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "MX04",
+        "MX06",
+        "E04"
+      ],
+      "checks": [
+        "MXT03"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "E08",
+      "title": "批量与性能验收",
+      "stage": "P4",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "D08",
+        "E02",
+        "E05",
+        "E06",
+        "E07",
+        "K10",
+        "MX08"
+      ],
+      "checks": [
+        "V07",
+        "V08"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "F01",
+      "title": "印前与 PDF 输出",
+      "stage": "P5",
+      "direction": "07",
+      "effort": "high",
+      "depends": [
+        "E03",
+        "E06"
+      ],
+      "checks": [
+        "GD06",
+        "GD07"
+      ],
+      "card": "SPEC_AGENT_07_studio.md"
+    },
+    {
+      "id": "F02",
+      "title": "动效与网页映射",
+      "stage": "P5",
+      "direction": "04",
+      "effort": "medium",
+      "depends": [
+        "E07",
+        "MX07",
+        "MX08"
+      ],
+      "checks": [
+        "GD08",
+        "MXT06"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "F03",
+      "title": "生产权限与验签",
+      "stage": "P5",
+      "direction": "02",
+      "effort": "high",
+      "depends": [
+        "E06",
+        "A04"
+      ],
+      "checks": [
+        "GD08"
+      ],
+      "card": "SPEC_AGENT_02_input.md"
+    },
+    {
+      "id": "F04",
+      "title": "预算与服务故障",
+      "stage": "P5",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "B08",
+        "D07"
+      ],
+      "checks": [
+        "V04"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "F05",
+      "title": "全量回归与迁移",
+      "stage": "P5",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "E08",
+        "F01",
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "F06",
+      "title": "业务试用和培训",
+      "stage": "P5",
+      "direction": "05",
+      "effort": "medium",
+      "depends": [
+        "E08",
+        "F01",
+        "F02"
+      ],
+      "checks": [
+        "V10"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    },
+    {
+      "id": "F07",
+      "title": "灰度及回退演练",
+      "stage": "P5",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "E08",
+        "F03",
+        "F04"
+      ],
+      "checks": [
+        "V09"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "L11",
+      "title": "打包及低配回退",
+      "stage": "P5",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L09",
+        "L10",
+        "E07"
+      ],
+      "checks": [
+        "L2D05",
+        "L2D06"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "L12",
+      "title": "Live2D 实机签收",
+      "stage": "P5",
+      "direction": "10",
+      "effort": "high",
+      "depends": [
+        "L11",
+        "F03",
+        "L01"
+      ],
+      "checks": [
+        "L2D06"
+      ],
+      "card": "SPEC_AGENT_10_character.md"
+    },
+    {
+      "id": "R06",
+      "title": "迁移与灾后回放",
+      "stage": "P5",
+      "direction": "06",
+      "effort": "high",
+      "depends": [
+        "R05",
+        "F07"
+      ],
+      "checks": [
+        "AR03"
+      ],
+      "card": "SPEC_AGENT_06_project.md"
+    },
+    {
+      "id": "K11",
+      "title": "灰度验证知识效果",
+      "stage": "P5",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K10",
+        "R06"
+      ],
+      "checks": [
+        "KB06",
+        "KB07"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "K12",
+      "title": "知识与错题独立签收",
+      "stage": "P5",
+      "direction": "03",
+      "effort": "high",
+      "depends": [
+        "K11",
+        "K08",
+        "F05"
+      ],
+      "checks": [
+        "KB07",
+        "KB08"
+      ],
+      "card": "SPEC_AGENT_03_knowledge.md"
+    },
+    {
+      "id": "MX09",
+      "title": "导出成片并逐帧读回",
+      "stage": "P5",
+      "direction": "04",
+      "effort": "high",
+      "depends": [
+        "MX07",
+        "MX08",
+        "F02",
+        "L11"
+      ],
+      "checks": [
+        "MXT06"
+      ],
+      "card": "SPEC_AGENT_04_motion.md"
+    },
+    {
+      "id": "F08",
+      "title": "召开发布评审",
+      "stage": "P5",
+      "direction": "05",
+      "effort": "high",
+      "depends": [
+        "F05",
+        "F06",
+        "F07",
+        "L12",
+        "R06",
+        "K12",
+        "MX09"
+      ],
+      "checks": [
+        "V10"
+      ],
+      "card": "SPEC_AGENT_05_qa.md"
+    }
+  ]
+}

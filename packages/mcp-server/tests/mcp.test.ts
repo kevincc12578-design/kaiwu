@@ -507,3 +507,60 @@ describe('Kaiwu CLI', () => {
     }
   });
 });
+
+describe('kaiwu_scene_motion_render pet-dry-run action', () => {
+  it('exposes pet-dry-run without changing 22/10 tool counts and enforces dry-run/arg guards', async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'pet-dry-run-test', version: '3.7.0' });
+    const server = kaiwu.createKaiwuMcpServer(
+      kaiwu.createKaiwuRuntimeDeps({ studioCommand: async () => ({ ok: true }) }),
+    );
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const { tools: fullTools } = await client.listTools();
+      expect(fullTools).toHaveLength(22);
+      expect(kaiwu.KAIWU_MCP_TOOL_NAMES).toHaveLength(10);
+      const motionTool = fullTools.find((t) => t.name === 'kaiwu_scene_motion_render');
+      expect(motionTool).toBeDefined();
+      const actionEnum = (motionTool?.inputSchema.properties as Record<string, { enum?: string[] }> | undefined)?.action?.enum;
+      expect(actionEnum).toContain('pet-dry-run');
+
+      const badArgs = await client.callTool({
+        name: 'kaiwu_scene_motion_render',
+        arguments: { action: 'inspect', projectPath: 'dummy.json', clickThrough: true },
+      });
+      expect(badArgs.isError).toBe(true);
+      expect(JSON.parse((badArgs.content as Array<{ text: string }>)[0]!.text).error.code).toBe('INVALID_ARGUMENT');
+
+      if (process.platform === 'win32') {
+        const projectPath = fileURLToPath(new URL('../../../assets/v37/editorial/scene-motion/cherry-kiss-project.json', import.meta.url));
+        const missing = await client.callTool({
+          name: 'kaiwu_scene_motion_render',
+          arguments: { action: 'pet-dry-run', projectPath: projectPath + '.missing.json' },
+        });
+        expect(missing.isError).toBe(true);
+        expect(JSON.parse((missing.content as Array<{ text: string }>)[0]!.text).error.code).toBe('INPUT_NOT_FOUND');
+
+        const okReply = await client.callTool({
+          name: 'kaiwu_scene_motion_render',
+          arguments: { action: 'pet-dry-run', projectPath, width: 480, height: 640, clickThrough: true },
+        });
+        expect(okReply.isError).not.toBe(true);
+        expect(okReply.structuredContent).toMatchObject({
+          ok: true,
+          dryRun: true,
+          mode: 'pet',
+          width: 480,
+          height: 640,
+          clickThrough: true,
+          windowCreated: false,
+          wallpaperTouched: false,
+        });
+      }
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  }, 15_000);
+});

@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "3.0.0-eu-assembly",
+  "assemblyId": "ai-eval-console",
+  "title": "AI 模型评测与错题治理台",
+  "subtitle": "四阶段评测流转看板 · 黄金基准集锁区护栏与样本量实时核算",
+  "revision": "r1",
+  "skin": "linear-obsidian",
+  "theme": "dark",
+  "domainTag": "ai.evaluation",
+  "units": [
+    {
+      "eid": "eu:work:ai-eval",
+      "archetypeId": "eu.work.app",
+      "label": "AI 模型评测与错题治理台",
+      "level": "L0",
+      "parentEid": null,
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "domainSummary": "大模型评测集编排、错题仲裁与黄金基准防污染治理",
+        "defaultRoute": "board"
+      }
+    },
+    {
+      "eid": "eu:surface:eval-shell",
+      "archetypeId": "eu.surface.shell",
+      "label": "AI 评测台锁死应用骨架",
+      "level": "L1",
+      "parentEid": "eu:work:ai-eval",
+      "mutability": "LOCKED",
+      "lockRationale": "L1 应用骨架锁定舞台画布、皮肤令牌与 EU 透视抽屉，保障三断点零溢出。",
+      "config": {
+        "brandTitle": "AI 评测治理台",
+        "brandSubtitle": "EU 3.0 · 4-Col Board",
+        "navCollapsible": true,
+        "showEuInspectorTrigger": true
+      }
+    },
+    {
+      "eid": "eu:region:eval-header",
+      "archetypeId": "eu.region.header",
+      "label": "评测治理总览页头",
+      "level": "L2",
+      "parentEid": "eu:surface:eval-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "header",
+      "config": {
+        "showBreadcrumbs": true,
+        "showStatusBadge": true,
+        "showPrimaryAction": true,
+        "primaryActionVariant": "primary"
+      }
+    },
+    {
+      "eid": "eu:region:eval-kpi-section",
+      "archetypeId": "eu.region.section",
+      "label": "评测指标核算承载区",
+      "level": "L2",
+      "parentEid": "eu:surface:eval-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "模型评测与沉淀指标",
+        "density": "compact"
+      }
+    },
+    {
+      "eid": "eu:subject:eval-metrics",
+      "archetypeId": "eu.subject.metrics",
+      "label": "模型评测四维指标带",
+      "level": "L3",
+      "parentEid": "eu:region:eval-kpi-section",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "metrics",
+      "config": {
+        "columns": 4
+      }
+    },
+    {
+      "eid": "eu:region:eval-filter",
+      "archetypeId": "eu.region.filter",
+      "label": "评测任务检索筛选栏",
+      "level": "L2",
+      "parentEid": "eu:surface:eval-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "filters",
+      "config": {
+        "countUnit": "张评测单",
+        "showReset": true
+      }
+    },
+    {
+      "eid": "eu:region:eval-board-section",
+      "archetypeId": "eu.region.section",
+      "label": "四阶段错题治理看板区",
+      "level": "L2",
+      "parentEid": "eu:surface:eval-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "评测与错题治理四列看板",
+        "subtitle": "点击任意评测卡片滑出详情并一键推进下一阶段；黄金基准集受 ⊥_A 锁区保护",
+        "density": "comfortable"
+      }
+    },
+    {
+      "eid": "eu:subject:eval-board",
+      "archetypeId": "eu.subject.board",
+      "label": "AI 评测四列流转看板",
+      "level": "L3",
+      "parentEid": "eu:region:eval-board-section",
+      "mutability": "OPEN",
+      "supportKey": "board",
+      "config": {
+        "emptyColumnText": "当前阶段暂无评测单",
+        "allowAdvanceStage": true
+      }
+    },
+    {
+      "eid": "eu:content:eval-form",
+      "archetypeId": "eu.content.form",
+      "label": "新建评测单结构化表单",
+      "level": "L4",
+      "parentEid": "eu:subject:eval-board",
+      "mutability": "OPEN",
+      "supportKey": "createModal",
+      "config": {
+        "validateOnSubmit": true
+      }
+    },
+    {
+      "eid": "eu:decorator:eval-modal",
+      "archetypeId": "eu.decorator.modal",
+      "label": "新建评测任务确认弹窗",
+      "level": "L5",
+      "parentEid": "eu:content:eval-form",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "createModal",
+      "config": {
+        "confirmVariant": "primary",
+        "cancelLabel": "取消"
+      }
+    },
+    {
+      "eid": "eu:decorator:eval-badge",
+      "archetypeId": "eu.decorator.badge",
+      "label": "黄金评测集五态锁区徽章",
+      "level": "L5",
+      "parentEid": "eu:content:eval-form",
+      "mutability": "LOCKED",
+      "lockRationale": "黄金基准集锁区标与五态评测证据桶由冻结基线统一管控，禁止任意篡改。",
+      "config": {
+        "size": "sm",
+        "dot": true
+      }
+    },
+    {
+      "eid": "eu:decorator:eval-empty",
+      "archetypeId": "eu.decorator.empty",
+      "label": "零命中评测看板空态",
+      "level": "L5",
+      "parentEid": "eu:content:eval-form",
+      "mutability": "OPEN",
+      "supportKey": "emptyState",
+      "config": {
+        "showResetAction": true
+      }
+    },
+    {
+      "eid": "eu:decorator:eval-toast",
+      "archetypeId": "eu.decorator.toast",
+      "label": "评测流转轻反馈提示条",
+      "level": "L5",
+      "parentEid": "eu:content:eval-form",
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "maxVisible": 3,
+        "autoHideMs": 4000
+      }
+    },
+    {
+      "eid": "eu:region:eval-detail",
+      "archetypeId": "eu.region.detail",
+      "label": "评测详情与阶段推进抽屉",
+      "level": "L2",
+      "parentEid": "eu:surface:eval-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "detail",
+      "config": {
+        "width": "standard",
+        "showLockBanner": true,
+        "allowStatusTransition": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:eval:compose:root-shell",
+      "kind": "compose",
+      "fromEid": "eu:work:ai-eval",
+      "toEid": "eu:surface:eval-shell",
+      "label": "作品根组合评测应用骨架"
+    },
+    {
+      "id": "edge:eval:compose:section-board",
+      "kind": "compose",
+      "fromEid": "eu:region:eval-board-section",
+      "toEid": "eu:subject:eval-board",
+      "label": "看板主区块承载四阶段流转看板"
+    },
+    {
+      "id": "edge:eval:joint:root-shell",
+      "kind": "joint_verify",
+      "fromEid": "eu:work:ai-eval",
+      "toEid": "eu:surface:eval-shell",
+      "label": "作品根 ↔ 骨架全局联合验收"
+    },
+    {
+      "id": "edge:eval:constrain:golden-lock",
+      "kind": "constrain",
+      "fromEid": "eu:decorator:eval-badge",
+      "toEid": "eu:subject:eval-board",
+      "label": "黄金评测基准集受 ⊥_A 锁区防污染保护",
+      "binding": {
+        "type": "lock_protects_record",
+        "field": "locked"
+      }
+    },
+    {
+      "id": "edge:eval:ref:filter-board",
+      "kind": "reference",
+      "fromEid": "eu:region:eval-filter",
+      "toEid": "eu:subject:eval-board",
+      "label": "筛选工具栏按模型、关键词与证据态过滤看板卡片",
+      "binding": {
+        "type": "filter_target",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:eval:ref:board-detail",
+      "kind": "reference",
+      "fromEid": "eu:subject:eval-board",
+      "toEid": "eu:region:eval-detail",
+      "label": "点击评测卡片打开详情并支持一键推进下一列",
+      "binding": {
+        "type": "row_opens_drawer"
+      }
+    },
+    {
+      "id": "edge:eval:ref:header-modal",
+      "kind": "reference",
+      "fromEid": "eu:region:eval-header",
+      "toEid": "eu:decorator:eval-modal",
+      "label": "页头主按钮唤起新建评测单弹窗",
+      "binding": {
+        "type": "header_opens_modal"
+      }
+    },
+    {
+      "id": "edge:eval:ref:modal-board",
+      "kind": "reference",
+      "fromEid": "eu:decorator:eval-modal",
+      "toEid": "eu:subject:eval-board",
+      "label": "新建评测单提交后实时落入对应看板列顶部",
+      "binding": {
+        "type": "modal_appends_record"
+      }
+    },
+    {
+      "id": "edge:eval:account:card-count",
+      "kind": "account",
+      "fromEid": "eu:subject:eval-board",
+      "toEid": "eu:subject:eval-metrics",
+      "label": "看板评测单总数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "eval-m-count",
+        "formula": "count"
+      }
+    },
+    {
+      "id": "edge:eval:account:sample-sum",
+      "kind": "account",
+      "fromEid": "eu:subject:eval-board",
+      "toEid": "eu:subject:eval-metrics",
+      "label": "评测样本覆盖总量实时求和",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "eval-m-samples",
+        "formula": "sum",
+        "field": "sampleCount"
+      }
+    },
+    {
+      "id": "edge:eval:account:verified-ratio",
+      "kind": "account",
+      "fromEid": "eu:subject:eval-board",
+      "toEid": "eu:subject:eval-metrics",
+      "label": "已沉淀基准集占比实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "eval-m-verified",
+        "formula": "verified_ratio",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:eval:account:pending-count",
+      "kind": "account",
+      "fromEid": "eu:subject:eval-board",
+      "toEid": "eu:subject:eval-metrics",
+      "label": "评测执行中任务数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "eval-m-pending",
+        "formula": "pending_count",
+        "field": "tone"
+      }
+    }
+  ],
+  "support": {
+    "header": {
+      "title": "AI 模型评测与错题治理台",
+      "subtitle": "四列看板确定性流转 · 黄金基准锁区保护、一键跨列推进与样本量自动核算",
+      "breadcrumbs": [
+        { "id": "eu-first", "label": "EU-First 装配" },
+        { "id": "ai-eval", "label": "AI 评测看板" }
+      ],
+      "status": {
+        "label": "四列看板验收通过",
+        "tone": "verified"
+      },
+      "primaryActionLabel": "新建评测单",
+      "secondaryActionLabel": "刷新评测池"
+    },
+    "metrics": [
+      {
+        "id": "eval-m-count",
+        "label": "评测任务单",
+        "value": 8,
+        "unit": "项",
+        "tone": "verified",
+        "caption": "account(count) 四列汇总"
+      },
+      {
+        "id": "eval-m-samples",
+        "label": "覆盖样本总量",
+        "value": 4620,
+        "unit": "条",
+        "trend": "up",
+        "delta": "含黄金集与错题集",
+        "tone": "verified",
+        "caption": "account(sum · sampleCount)"
+      },
+      {
+        "id": "eval-m-verified",
+        "label": "已沉淀基准占比",
+        "value": 25,
+        "unit": "%",
+        "progress": 25,
+        "tone": "verified",
+        "caption": "account(verified_ratio)"
+      },
+      {
+        "id": "eval-m-pending",
+        "label": "评测运行中",
+        "value": 2,
+        "unit": "项",
+        "tone": "pending",
+        "caption": "account(pending_count)"
+      }
+    ],
+    "filters": {
+      "searchPlaceholder": "检索评测编号、模型名称、题集标题或负责人…",
+      "defaultFilter": "all",
+      "allFilterValue": "all",
+      "countUnit": "张评测单",
+      "filterOptions": [
+        { "value": "all", "label": "全部评测单" },
+        { "value": "muted", "label": "待入池", "tone": "muted" },
+        { "value": "pending", "label": "评测中", "tone": "pending" },
+        { "value": "stale", "label": "待仲裁", "tone": "stale" },
+        { "value": "blocked", "label": "异常阻断", "tone": "blocked" },
+        { "value": "verified", "label": "已沉淀", "tone": "verified" }
+      ],
+      "sortOptions": [
+        { "value": "sampleCount:desc", "label": "样本量从高到低" },
+        { "value": "priority:desc", "label": "优先级从高到低" }
+      ],
+      "defaultSort": "priority:desc"
+    },
+    "board": {
+      "searchFields": ["code", "title", "modelName", "assignee", "tags"],
+      "filterField": "tone",
+      "statusField": "statusLabel",
+      "lockedField": "locked",
+      "emptyColumnText": "该阶段暂无评测单",
+      "columns": [
+        { "id": "pool", "title": "待入池", "tone": "muted" },
+        { "id": "running", "title": "评测中", "tone": "pending", "limit": 4 },
+        { "id": "arbitration", "title": "待仲裁", "tone": "stale" },
+        { "id": "archived", "title": "已沉淀", "tone": "verified" }
+      ],
+      "cards": [
+        {
+          "id": "eval-101",
+          "columnId": "pool",
+          "code": "EVAL-101",
+          "title": "长上下文合同条款冲突抽取",
+          "subtitle": "覆盖 128K 跨页附件条款交叉引用核对",
+          "modelName": "Gemini-4-Neon",
+          "sampleCount": 420,
+          "passScore": 86.5,
+          "priority": "high",
+          "tone": "muted",
+          "statusLabel": "待入池",
+          "assignee": "林知夏",
+          "timestamp": "10 分钟前",
+          "tags": ["长上下文", "法务抽取"],
+          "locked": false
+        },
+        {
+          "id": "eval-102",
+          "columnId": "pool",
+          "code": "EVAL-102",
+          "title": "工具调用超时降级恢复错题集",
+          "subtitle": "模拟 MCP 响应延迟与断连后的状态回滚",
+          "modelName": "GPT-6.3-Astra",
+          "sampleCount": 310,
+          "passScore": 81.2,
+          "priority": "medium",
+          "tone": "muted",
+          "statusLabel": "待入池",
+          "assignee": "陈序",
+          "timestamp": "35 分钟前",
+          "tags": ["Tool-Use", "韧性回归"],
+          "locked": false
+        },
+        {
+          "id": "eval-103",
+          "columnId": "running",
+          "code": "EVAL-103",
+          "title": "CAD 工程图公差标注识图纠偏",
+          "subtitle": "2D 剖面视图孔径与折弯边识别闭环回归",
+          "modelName": "Gemini-4-Neon",
+          "sampleCount": 680,
+          "passScore": 91.4,
+          "priority": "critical",
+          "tone": "pending",
+          "statusLabel": "评测中",
+          "assignee": "周牧野",
+          "timestamp": "运行 18m",
+          "tags": ["多模态识图", "格致闭环"],
+          "locked": false
+        },
+        {
+          "id": "eval-104",
+          "columnId": "running",
+          "code": "EVAL-104",
+          "title": "多语言 SQL 聚合边界幻觉回归",
+          "subtitle": "NULL 聚合、时区截断与嵌套 CTE 正确性",
+          "modelName": "GPT-6.3-Astra",
+          "sampleCount": 540,
+          "passScore": 93.0,
+          "priority": "high",
+          "tone": "pending",
+          "statusLabel": "评测中",
+          "assignee": "沈砚",
+          "timestamp": "运行 42m",
+          "tags": ["代码生成", "数据库"],
+          "locked": false
+        },
+        {
+          "id": "eval-105",
+          "columnId": "arbitration",
+          "code": "EVAL-105",
+          "title": "复杂数学证明隐式跳跃判别",
+          "subtitle": "双评委打分分歧超 12%，需领域专家仲裁",
+          "modelName": "Gemini-4-Neon",
+          "sampleCount": 290,
+          "passScore": 78.6,
+          "priority": "high",
+          "tone": "stale",
+          "statusLabel": "待仲裁",
+          "assignee": "许明澜",
+          "timestamp": "待审 2h",
+          "tags": ["推理仲裁", "分歧样本"],
+          "locked": false
+        },
+        {
+          "id": "eval-106",
+          "columnId": "arbitration",
+          "code": "EVAL-106",
+          "title": "跨仓代码重构越权修改拦截",
+          "subtitle": "检出 3 例未授权改动锁死目录的越界补丁",
+          "modelName": "GPT-6.3-Astra",
+          "sampleCount": 380,
+          "passScore": 74.2,
+          "priority": "critical",
+          "tone": "blocked",
+          "statusLabel": "异常待仲裁",
+          "assignee": "顾承影",
+          "timestamp": "阻断告警",
+          "tags": ["权限护栏", "红线回归"],
+          "locked": false
+        },
+        {
+          "id": "eval-107",
+          "columnId": "archived",
+          "code": "EVAL-001",
+          "title": "黄金评测集 · 多轮工具链端到端基准",
+          "subtitle": "封版冻结基准集，用于全模型发版门禁对比",
+          "modelName": "双模型基线",
+          "sampleCount": 1200,
+          "passScore": 97.8,
+          "priority": "critical",
+          "tone": "verified",
+          "statusLabel": "已沉淀",
+          "assignee": "评测委员会",
+          "timestamp": "已封版 v3.7",
+          "tags": ["黄金基准", "锁区冻结"],
+          "locked": true,
+          "lockRationale": "黄金评测集已签署基准哈希锁，依据 ⊥_A 保护规则严禁移动阶段列或篡改标注结果。"
+        },
+        {
+          "id": "eval-108",
+          "columnId": "archived",
+          "code": "EVAL-002",
+          "title": "黄金评测集 · 安全越权与注入防线",
+          "subtitle": "红队对抗与零信任隔离必过门禁题库",
+          "modelName": "双模型基线",
+          "sampleCount": 800,
+          "passScore": 99.2,
+          "priority": "critical",
+          "tone": "verified",
+          "statusLabel": "已沉淀",
+          "assignee": "安全治理组",
+          "timestamp": "已封版 v3.7",
+          "tags": ["黄金基准", "安全红线"],
+          "locked": true,
+          "lockRationale": "安全红线黄金题库处于永久锁区，任何阶段回退或内容改动均需走版本换代审批。"
+        }
+      ]
+    },
+    "detail": {
+      "titleField": "title",
+      "subtitleField": "code",
+      "statusField": "statusLabel",
+      "toneField": "tone",
+      "width": "standard",
+      "lockNotice": {
+        "title": "黄金评测集 · ⊥_A 防污染锁区保护",
+        "rationale": "已封版沉淀的黄金基准集受 ⊥_A 护栏锁死，禁止直接移动阶段列或覆写评测状态。",
+        "recordLockedField": "locked"
+      },
+      "metadataFields": [
+        { "key": "code", "label": "评测编号", "mono": true, "format": "mono" },
+        { "key": "modelName", "label": "目标模型" },
+        { "key": "columnId", "label": "当前阶段列", "mono": true, "format": "mono" },
+        { "key": "sampleCount", "label": "覆盖样本量", "format": "number", "unit": "条" },
+        { "key": "passScore", "label": "当前通过得分", "format": "percent" },
+        { "key": "assignee", "label": "治理负责人" },
+        { "key": "tags", "label": "评测维度标签", "format": "tags" },
+        { "key": "subtitle", "label": "任务说明" }
+      ],
+      "statusActions": [
+        {
+          "id": "eval-advance-next",
+          "label": "推进至下一列",
+          "targetStatus": "",
+          "targetColumnId": "__next__",
+          "variant": "primary",
+          "blockedWhenLocked": true
+        },
+        {
+          "id": "eval-flag-blocked",
+          "label": "标记异常阻断",
+          "targetStatus": "异常待仲裁",
+          "targetTone": "blocked",
+          "targetColumnId": "arbitration",
+          "variant": "danger",
+          "blockedWhenLocked": true
+        }
+      ]
+    },
+    "createModal": {
+      "title": "新建 AI 模型评测任务单",
+      "description": "提交后即时写入选定阶段列顶部，并经 account 边重算总样本量与沉淀率。",
+      "triggerLabel": "新建评测单",
+      "confirmLabel": "加入看板",
+      "cancelLabel": "取消",
+      "confirmVariant": "primary",
+      "idPrefix": "EVAL",
+      "defaultRecordValues": {
+        "passScore": 88.0,
+        "timestamp": "刚刚入池",
+        "locked": false
+      },
+      "fields": [
+        {
+          "key": "title",
+          "label": "评测题集 / 错题主题",
+          "kind": "text",
+          "required": true,
+          "placeholder": "例如：结构化 JSON Schema 严守率回归"
+        },
+        {
+          "key": "modelName",
+          "label": "目标模型",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "Gemini-4-Neon",
+          "options": [
+            { "value": "Gemini-4-Neon", "label": "Gemini-4-Neon" },
+            { "value": "GPT-6.3-Astra", "label": "GPT-6.3-Astra" },
+            { "value": "双模型对比", "label": "双模型对比" }
+          ]
+        },
+        {
+          "key": "columnId",
+          "label": "初始看板阶段列",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "pool",
+          "options": [
+            { "value": "pool", "label": "待入池" },
+            { "value": "running", "label": "评测中" },
+            { "value": "arbitration", "label": "待仲裁" },
+            { "value": "archived", "label": "已沉淀" }
+          ]
+        },
+        {
+          "key": "sampleCount",
+          "label": "覆盖样本量",
+          "kind": "number",
+          "required": true,
+          "defaultValue": "250",
+          "mono": true
+        },
+        {
+          "key": "priority",
+          "label": "治理优先级",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "high",
+          "options": [
+            { "value": "critical", "label": "紧急（Critical）" },
+            { "value": "high", "label": "高（High）" },
+            { "value": "medium", "label": "中（Medium）" },
+            { "value": "low", "label": "低（Low）" }
+          ]
+        },
+        {
+          "key": "assignee",
+          "label": "负责人",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "林知夏"
+        },
+        {
+          "key": "subtitle",
+          "label": "错题场景简述",
+          "kind": "textarea",
+          "rows": 2,
+          "placeholder": "简述典型失败模式、评估口径或回归目标…"
+        }
+      ]
+    },
+    "emptyState": {
+      "title": "当前筛选下暂无匹配的评测任务单",
+      "description": "请尝试清空关键词或重置证据状态胶囊，也可新建一张评测单入池。",
+      "actionLabel": "重置筛选"
+    }
+  }
+}

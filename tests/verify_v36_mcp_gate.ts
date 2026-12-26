@@ -325,11 +325,12 @@ async function seedTrustRoot(trustRootDir: string) {
 }
 
 async function main() {
-  const runtime = process.env.KAIWU_MCP_RUNTIME ?? 'rust';
-  assert.ok(runtime === 'rust' || runtime === 'ts', 'KAIWU_MCP_RUNTIME must be rust or ts');
-  const rustBinPath = path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
-  if (runtime === 'rust' && !statSync(rustBinPath, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`[kaiwu] Native Rust binary not found at ${rustBinPath}. Run "pnpm build:rust" first.`);
+  const runtime = process.env.KAIWU_MCP_RUNTIME ?? 'cpp';
+  assert.ok(runtime === 'cpp' || runtime === 'native' || runtime === 'ts', 'KAIWU_MCP_RUNTIME must be cpp, native or ts');
+  const nativeBinPath = path.join(repoRoot, 'cpp', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
+  const useNative = runtime !== 'ts';
+  if (useNative && !statSync(nativeBinPath, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error(`[kaiwu] Native C++20 binary not found at ${nativeBinPath}. Run "pnpm build:cpp" first.`);
   }
   const initial = await readBaselines();
   const scratch = await mkdtemp(path.join(tmpdir(), 'kaiwu-mcp-gate-'));
@@ -372,14 +373,14 @@ async function main() {
     await gate(1, async () => {
       assert.ok(chromePath, 'Local Chromium executable is required');
       await seedTrustRoot(trustRootDir);
-      const launch = runtime === 'rust'
-        ? { command: rustBinPath, args: ['mcp', '--standalone'] }
+      const launch = useNative
+        ? { command: nativeBinPath, args: ['mcp', '--standalone'] }
         : { command: process.execPath, args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp'] };
       transport = new StdioClientTransport({
         ...launch, cwd,
         env: {
           ...profile, TEMP: temp, TMP: temp, TMPDIR: temp,
-          ...(runtime === 'rust' ? { KAIWU_DATA_DIR: dataDir } : { TSX_DISABLE_CACHE: '1' }),
+          ...(useNative ? { KAIWU_DATA_DIR: dataDir } : { TSX_DISABLE_CACHE: '1' }),
           KAIWU_REPO_ROOT: repoRoot, KAIWU_TEMPLATES_ROOT: templatesRoot,
           KAIWU_TRUST_ROOT_DIR: trustRootDir, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chromePath,
         }, stderr: 'inherit',

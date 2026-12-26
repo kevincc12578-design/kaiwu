@@ -1,4 +1,20 @@
 import type { EUContractGraph } from '@kaiwu/core-contracts';
+import type { EuAssemblyDocument } from '@kaiwu/core-contracts/eu3';
+import {
+  assertNoWorkspaceImports,
+  buildEuAssemblySingleFileHtml,
+  compileEuAssemblyProject,
+  EuAssemblyCompileError,
+  isEuAssemblyCompileError,
+  type CompileEuAssemblyProjectOptions,
+  type EuAssemblyBuildSingleFileOptions,
+  type EuAssemblyCompileResult,
+  type EuAssemblyCompileTarget,
+  type EuAssemblyFontMode,
+  type EuAssemblyReactSourceOutput,
+  type EuAssemblyRenderMode,
+  type EuAssemblySingleFileOutput,
+} from './eu-assembly.js';
 import {
   installComponents,
   type InstallComponentsInput,
@@ -24,6 +40,14 @@ export type {
   BuildSingleFileOptions,
   BuildSingleFileHtmlInput,
   BuildSingleFileHtmlOutput,
+  EuAssemblyCompileTarget,
+  EuAssemblyFontMode,
+  EuAssemblyRenderMode,
+  EuAssemblyBuildSingleFileOptions,
+  CompileEuAssemblyProjectOptions,
+  EuAssemblyReactSourceOutput,
+  EuAssemblySingleFileOutput,
+  EuAssemblyCompileResult,
 };
 
 export interface CompilerService {
@@ -35,6 +59,16 @@ export interface CompilerService {
   ): Promise<ExportResult>;
 
   buildSingleFileHtml(input: BuildSingleFileOptions): Promise<BuildSingleFileHtmlOutput>;
+
+  compileEuAssemblyProject(
+    doc: EuAssemblyDocument,
+    options?: CompileEuAssemblyProjectOptions,
+  ): Promise<EuAssemblyCompileResult>;
+
+  buildEuAssemblySingleFileHtml(
+    doc: EuAssemblyDocument,
+    options?: EuAssemblyBuildSingleFileOptions,
+  ): Promise<EuAssemblySingleFileOutput>;
 }
 
 export function createCompilerService(): CompilerService {
@@ -42,7 +76,18 @@ export function createCompilerService(): CompilerService {
     installComponents,
     compileProjectScaffold,
     buildSingleFileHtml,
+    compileEuAssemblyProject,
+    buildEuAssemblySingleFileHtml,
   };
 }
 
-export { installComponents, compileProjectScaffold, buildSingleFileHtml };
+export {
+  installComponents,
+  compileProjectScaffold,
+  buildSingleFileHtml,
+  compileEuAssemblyProject,
+  buildEuAssemblySingleFileHtml,
+  assertNoWorkspaceImports,
+  EuAssemblyCompileError,
+  isEuAssemblyCompileError,
+};

@@ -1,0 +1,365 @@
+{
+  "schema": "kaiwu.v37.scene_motion_error_ledger.v1",
+  "updatedAt": "2026-12-15T01:58:00+08:00",
+  "branch": "kevincc/ctrl-kw37",
+  "headBaseline": "b05bd94",
+  "note": "开物 v3.7 动态插画/壁纸与 HeadRig 颅面 2.5D（Phase 1–5A）实证错题本台账。不修改仓根哈希锁定的《开物v3.7_知识与错题本_种子库.json》基线，独立沉淀全部真机复现、根因与双端防退化硬门禁。",
+  "rules": [
+    {
+      "id": "SM-RULE-01",
+      "title": "满画幅统一光场范式，禁止粗抠贴图加扁平 SVG",
+      "domain": "视觉与资产",
+      "severity": "BLOCKER",
+      "rule": "动态插画与壁纸工坊优先以满画幅完稿 + 对齐灰度深度图（如 Banana Pro）+ 4 通道 RGBA 遮罩画笔 + 操控点 + 统一景深粒子构成，禁止退回抠图贴纯色渐变与扁平装饰字。",
+      "refIssues": ["SM-ERR-01"]
+    },
+    {
+      "id": "SM-RULE-02",
+      "title": "人脸五官绝对净区红线（0/255 惯性差与零粒子污染）",
+      "domain": "面部与遮罩",
+      "severity": "BLOCKER",
+      "rule": "人脸五官区域的风/折射/呼吸遮罩必须为 0.00，深度抚平为顺滑曲面穹顶，空气粒子在眉心焦区施加 faceClear 避让；二阶惯性在五官保护区及画布四边 4px 的最大像素差必须严格为 0/255。",
+      "refIssues": ["SM-ERR-02", "SM-ERR-05"]
+    },
+    {
+      "id": "SM-RULE-03",
+      "title": "4 层 Eye Kit 裁切追随，严禁纵向压扁眼球",
+      "domain": "眼部与微表情",
+      "severity": "BLOCKER",
+      "rule": "严禁通过纵向缩放压扁眼睛模拟眨眼。必须使用 sclera（GPU Clipping Mask）+ 补全顶部完整 iris + upperLash + lowerLash，拆层后执行原画可见像素无损回填（restore-part-pixels.py），并强制断言左/中/右三态眼眶内互异、眼眶外漏出 0/255。",
+      "refIssues": ["SM-ERR-03"]
+    },
+    {
+      "id": "SM-RULE-04",
+      "title": "深度陡崖二分精化视差与低频柔波边界保护",
+      "domain": "着色器与深度",
+      "severity": "BLOCKER",
+      "rule": "深度视差必须采用 8+4 步 Steep Parallax 二分精化与轮廓平滑混合防止悬崖拉丝；玻璃/液面折射保持低频柔和（~0.0012）并随 fwidth(depth/mask) 在轮廓边柔化消锯齿。",
+      "refIssues": ["SM-ERR-04"]
+    },
+    {
+      "id": "SM-RULE-05",
+      "title": "双通道错相解析半步弹簧 + tanh 软限幅（双端零误差）",
+      "domain": "物理与手感",
+      "severity": "BLOCKER",
+      "rule": "二阶物理惯性必须分离轻质发丝（先回）与较重挂件（延后回摆），使用解析半步对称注入 + tanh 软限幅避免硬撞顶，保证四档呈现 0/1/2/4 拍清晰梯度，C++20 与 WebGL2 跨帧率（30–144Hz）最大状态差趋近 0，离屏无缝导出保持 0.000/255。",
+      "refIssues": ["SM-ERR-05"]
+    },
+    {
+      "id": "SM-RULE-06",
+      "title": "发根附着头皮随头走，严禁头顶反向滑动断层",
+      "domain": "发丝与顶边",
+      "severity": "BLOCKER",
+      "rule": "头顶发根区域的网格形变、自然风与二阶惯性必须共用平滑的发根附着曲线（根部稳固跟头、发中过渡、发梢与两侧卷发自由回摆），同时低通平滑顶部深度并限制弱 G 通道外溢，实测快甩反向滑动帧必须为 0、顶边跨 8 行高光峰值错位 <= 0.5 px。",
+      "refIssues": ["SM-ERR-06"]
+    },
+    {
+      "id": "SM-RULE-07",
+      "title": "动效优化必须走 60fps 实录视频对比 + 12 格 audit-sheet 闭环",
+      "domain": "验证与反假绿",
+      "severity": "BLOCKER",
+      "rule": "禁止仅凭单帧截图或单测签收动效手感。每次动效/物理迭代必须产出 12 格 1600×900 audit-sheet（C++ 与 Web 双端）及 60fps 同轨迹 Before vs After 实录对比视频、光流回摆曲线与热力差图，外加坏图/坏深度/拒权/降级负测，禁止静默降级掩盖缺陷。",
+      "refIssues": ["SM-ERR-07"]
+    },
+    {
+      "id": "SM-RULE-08",
+      "title": "严禁缩略图与未入闸指标签收，必出 2× 脸部与底边特写质检表",
+      "domain": "验证与反假绿",
+      "severity": "BLOCKER",
+      "rule": "凡 HeadRig / Live2D 验收，严禁仅看整张拼图缩略图或只算不拦的 JSON 指标就签收。rig-qa-matrix.mjs 必须同步生成 2× 高倍放大特写图 qa-closeup-2x.png（覆盖正脸/极侧转/仰头/低头/Wink/歪头底边），且 pitchChinStretchRatio、upChinRatio、bodyRollBottomGapPx、bangsOverlapBrowRatio 必须全部接入硬阻断 gates。",
+      "refIssues": ["SM-ERR-08"]
+    },
+    {
+      "id": "SM-RULE-09",
+      "title": "仰头下颌协同抬升防锥子脸，歪头身体死锁底边，永久禁粉红月牙外边",
+      "domain": "颅面几何与锚定",
+      "severity": "BLOCKER",
+      "rule": "HeadRig 仰头时下颌底缘与五官必须按 3D 球面协同上抬，严禁五官猛升而下颌钉死（强制 0.72 <= pitchChinStretchRatio <= 1.18 且 upChinRatio <= 1.06）；body 锚定在世界坐标系肩颈与画布底缘，绝不随头做整块 roll 刚性旋转（歪头 ±22° 底边露黑角 === 0 px，neckSeamCrackPx === 0）；永久废除向脸轮廓外突出的腮红粉 headBackRim 月牙边。",
+      "refIssues": ["SM-ERR-09"]
+    },
+    {
+      "id": "SM-RULE-10",
+      "title": "废除阶梯锯齿程序刘海，严禁拿旧粗拆 6 片充当真 16 层 NB3 验收",
+      "domain": "视觉与拆层质感",
+      "severity": "BLOCKER",
+      "rule": "程序化刘海必须使用统一光滑发冠弧线与自然曲线发片，刘海尖须真实垂落覆盖眉线以令透眉 68%/透睫 28%/额头投影真正叠加在刘海上，严禁 abs(i)*13 阶梯错落锯齿带；真实厚涂立绘验收严禁偷用旧 6 片缺分层素材硬叠塑料矢量黑线冒充 NB3 16 层全流程效果。",
+      "refIssues": ["SM-ERR-10"]
+    },
+    {
+      "id": "SM-RULE-11",
+      "title": "NB3 拆件与 MCP 必须串行防锁、断点持久化、弹性层数归类并直出可渲染工程",
+      "domain": "NB3 拆件与 MCP 流程",
+      "severity": "BLOCKER",
+      "rule": "调用本机 gflow image layers 时严禁并发抢占同一 Playwright Profile（默认串行 concurrency=1）；必须支持 --project/--profile 复用与 <out-dir>/.nb3-cache 逐轮断点落盘及 --resume/--stage 分步续跑（失败绝不销毁已完成轮次）；必须支持弹性层数与视觉语义归类（兼容模型省略空 headwear 或增减碎层），拆完自动封装可直接渲染的 headrig-project.json 并全参打通双端 MCP（严守 19/10/10）。",
+      "refIssues": ["SM-ERR-11"]
+    },
+    {
+      "id": "SM-RULE-12",
+      "title": "动静分层、发环透空和遮挡区补底先于独立网格绑定",
+      "domain": "动态壁纸与部件隔离",
+      "severity": "BLOCKER",
+      "rule": "禁止从单张合成原画局部扭曲取色。先拆出静体、背景和独立动件，配准并核验发环透明内洞，仅在遮挡邻域补底。残影分数超过 0.18 或仍缺底时标记 NEEDS_INPAINT，摆幅上限 0.25。动件使用独立贴图、独立网格和单向父子锚点。隔离扫描扣除真实遮挡后，脸颊和孔洞背景变化必须为零。",
+      "refIssues": ["SM-ERR-12"]
+    }
+  ],
+  "issues": [
+    {
+      "id": "SM-ERR-01",
+      "title": "抠图贴渐变加扁平 SVG 导致动态立绘质感廉价且割裂",
+      "state": "RESOLVED",
+      "causeClass": "ARCHITECTURE_PARADIGM",
+      "domain": "视觉与资产",
+      "scope": "V5 早期 Live2D 舞台原型",
+      "symptom": "将角色粗抠贴在纯色渐变背景上，再叠加扁平矢量心与系统字体，缺乏统一光场与层次感，与成熟动态壁纸审美差距明显。",
+      "rootCause": "误将 2D 拆件等同于简单贴纸拼装，未从满画幅统一光场与深度视差理念出发。",
+      "reproSteps": [
+        "对比 V5 初版多层贴图与满画幅电影级完稿 + 深度图视差实拍。"
+      ],
+      "fixCommit": "46f629c",
+      "fixSummary": "重构为满画幅完稿 + Banana Pro 对齐深度图（Sobel 对齐度 0.9884）+ 4 通道 RGBA 遮罩 + 操控点 + 景深空气粒子双端同源架构，同时兼容多层 PSD 导入。",
+      "invariant": "满画幅统一光场与独立可复用 C++20/WebGL2 协议统一。",
+      "promotedRuleId": "SM-RULE-01",
+      "evidence": [
+        "assets/v37/editorial/scene-motion/manifest.json",
+        "native/kaiwu-motion-engine/"
+      ]
+    },
+    {
+      "id": "SM-ERR-02",
+      "title": "面部特写出现白点、嘴唇拉糊与脸颊凹坑等脏动作",
+      "state": "RESOLVED",
+      "causeClass": "MASK_AND_SHADER",
+      "domain": "面部与遮罩",
+      "scope": "Phase 1 初版 C++ 引擎面部放大实拍",
+      "symptom": "面部特写可见眉心白痘、嘴唇被长时间揉捏拉糊、脸颊腮红处深度凹陷及眼周泛灰。",
+      "rootCause": "空气粒子在眉心做 Additive 叠加；呼吸 B 通道遮罩渗入嘴唇达 163/255 且 closeLips() 持续形变；深度图将腮红误判为低谷。",
+      "reproSteps": [
+        "导出 12 帧面部 400% 局部放大接触表，逐帧对比睁眼、呼吸与眨眼过渡。"
+      ],
+      "fixCommit": "d5ee82e",
+      "fixSummary": "人脸五官区 Wind/Ripple/Breath 遮罩严格清零 0.00；脸部深度抚平为顺滑穹顶；删除 closeLips() 改仅在快眨瞬间同步微笑补丁；VS_Particle 加入眉心 faceClear 避让。",
+      "invariant": "面部特写 12 格接触表零白痘、零糊嘴、零深度凹坑。",
+      "promotedRuleId": "SM-RULE-02",
+      "evidence": [
+        "native/kaiwu-motion-engine/src/shaders_hlsl.hpp",
+        "assets/v37/editorial/scene-motion/cherry-kiss-masks.png"
+      ]
+    },
+    {
+      "id": "SM-ERR-03",
+      "title": "旧多层模式纵向压扁眼球成扁眼，且无法真实眼神追随",
+      "state": "RESOLVED",
+      "causeClass": "SHADER_DEFORMATION",
+      "domain": "眼部与微表情",
+      "scope": "旧多层 Live2D 兼容页与 Phase 2 眼部动画",
+      "symptom": "眨眼过渡将发光心瞳纵向压扁成翻白眼并拉脏下巴，轨道在 0.74–2.35s 停在半闭态；动态壁纸眼珠无法随鼠标/镜头转动。",
+      "rootCause": "webgl-mesh-stage.ts 用 warped 纵向缩放挤压整片眼区；单贴片无法实现眼眶裁切下的独立虹膜平移。",
+      "reproSteps": [
+        "在旧多层模式定格半闭帧查看眼球形状；在壁纸工坊左右移动鼠标观察眼神是否追随且眼眶外是否漏色。"
+      ],
+      "fixCommit": "47aa798 / 23cbd46 / 750f813",
+      "fixSummary": "彻底删除 warped 纵向压扁逻辑；落地 NB3 4 层 Eye Kit（eye-sclera Clipping Mask + 补全顶部 eye-iris + 纯净 eye-upper-lash / eye-lower-lash）与原画无损回填脚本 restore-part-pixels.py，实测左/中/右眼眶内互异、眼眶外漏出严格 0/255。",
+      "invariant": "gazeOutsideMax8 == 0/255，三态眼眶内像素哈希两两互异，虹膜零压扁。",
+      "promotedRuleId": "SM-RULE-03",
+      "evidence": [
+        "scripts/v37/assets/restore-part-pixels.py",
+        "build/Kaiwu-v3.7-Motion-P3/p3_gaze_left.png",
+        "build/Kaiwu-v3.7-Motion-P3/p3_gaze_right.png"
+      ]
+    },
+    {
+      "id": "SM-ERR-04",
+      "title": "折射振幅过大扯出玻璃心锯齿，深度陡崖视差出现台阶拉丝",
+      "state": "RESOLVED",
+      "causeClass": "SHADER_PARAMETER",
+      "domain": "着色器与深度",
+      "scope": "Phase 1 初版 C++ 引擎（5bc7778）与冷帧耗时",
+      "symptom": "rippleAmplitude=0.0055 将玻璃果冻心扯出锯齿边；前景大心深度悬崖处视差台阶拉丝；独立 inspect 冷帧 17.6ms 超 8ms 预算。",
+      "rootCause": "高频强折射未做边缘 fwidth 衰减；视差步进精度不足；LoadProject 缺少首次无回读 GPU 预热。",
+      "reproSteps": [
+        "对前景玻璃心边缘 2× 放大检查锯齿，并连续 10 次冷进程运行 kaiwu_motion.exe inspect。"
+      ],
+      "fixCommit": "fb4cbee",
+      "fixSummary": "将 rippleAmplitude 降至 0.0012 并加 fwidth(depth/mask) 边缘柔化；升级 8+4 步二分精化 Steep Parallax + 轮廓深度平滑；LoadProject 末尾加 1 帧无回读预热 Flush（10 次冷进程降至 0.93–2.14ms，热帧 < 1.0ms）。",
+      "invariant": "热帧 <= 2.0ms，前景轮廓零锯齿拉丝，循环差 0.000/255。",
+      "promotedRuleId": "SM-RULE-04",
+      "evidence": [
+        "build/Kaiwu-Motion-Engine-P1/verify-report.json"
+      ]
+    },
+    {
+      "id": "SM-ERR-05",
+      "title": "初版二阶物理惯性回摆过弱撞硬顶，且暗中拉扯五官与边缘",
+      "state": "RESOLVED",
+      "causeClass": "PHYSICS_AND_SHADER",
+      "domain": "物理与手感",
+      "scope": "Phase 3 初版（750f813 / dae595f）",
+      "symptom": "350ms 快甩急停后左上玻璃心首回摆仅 1.70 px（肉眼几乎察觉不到），且有 27 帧死撞 0.028 硬上限；同帧热力差图暴露旧版暗中拉动眼角嘴角高达 235/255、画布边缘达 39/255。",
+      "rootCause": "单通道小增益直接裁剪脉冲 + 4 枚摆动钉共用单分量且未在五官保护区与四边做零惯性隔离。",
+      "reproSteps": [
+        "运行 scripts/v37/motion/capture-spring.mjs 录制 6.0s 60fps 三次急停轨迹，对比同姿态零惯性帧并跑 OpenCV LK 光流与热力差图。"
+      ],
+      "fixCommit": "f939a41",
+      "fixSummary": "经 4 轮 60fps 实录迭代重构为双通道（发丝先回 + 挂件延后错相）解析半步对称注入 + tanh 软限幅 + 合并五官与 4px 边带零惯性保护。首回摆 1.70→8.98 px，四档 0/1/2/4 拍，双端 34,560 组误差 0，五官与四边惯性差 235/39→0/255。",
+      "invariant": "maxFaceDelta8 == 0/255，maxBorderDelta8 == 0/255，双端求解器最大误差 == 0，四档回摆拍数 0/1/2/4。",
+      "promotedRuleId": "SM-RULE-05",
+      "evidence": [
+        "build/Kaiwu-v3.7-Motion-P3/physics-video-compare/before_vs_after_60fps.mp4",
+        "build/Kaiwu-v3.7-Motion-P3/physics-video-compare/four_presets_2x2_60fps.mp4",
+        "build/Kaiwu-v3.7-Motion-P3/physics-video-compare/physics_optimization_report.json"
+      ]
+    },
+    {
+      "id": "SM-ERR-06",
+      "title": "快甩时头顶发根相对头部反向滑动，导致顶部高光带锯齿断层",
+      "state": "RESOLVED",
+      "causeClass": "SHADER_BOUNDARY_AND_ROOT_PINNING",
+      "domain": "发丝与顶边",
+      "scope": "Phase 3 物理优化后（f939a41）头顶发根区 y=0..170px",
+      "symptom": "用户实测指出头顶头发区运动异常。3× 放大 60fps 录屏发现向右快甩（t=3.18s）时发根以 +0.53 px/帧 反向滑动，而下方刘海以 -0.53 px/帧 随头移动，跨 8 行高光带被切出 8.44–8.69 px 断层。",
+      "rootCause": "头顶发根区惯性位移超过头部深度视差，且画布顶边过渡带过窄、顶部深度未做低通平滑及弱 G 通道存在外溢。",
+      "reproSteps": [
+        "以 scripts/v37/motion/capture-spring.mjs 与 measure-crown.py 录制头顶 3× 放大 60fps（覆盖自然风、横甩急停与上下轻晃），统计发根与刘海下沿反向帧数及顶边 60 行内跨 8 行峰值错位。"
+      ],
+      "fixCommit": "c911d73",
+      "fixSummary": "双端（shaders_hlsl.hpp & scene-motion-shaders.ts）对网格、自然风与二阶惯性共用平滑的头顶发根附着曲线，并对顶部深度做低通平滑、限制弱 G 通道外溢（未改任何原图与求解器）。标准/Q 弹横甩反向帧 22→0 / 23→0，上下轻晃 3→0，峰值错位 8.44/8.69→0.25 px。",
+      "invariant": "横甩与上下轻晃反向帧 == 0，顶边跨 8 行峰值错位 <= 0.5 px，发根与五官惯性差 0/255。",
+      "promotedRuleId": "SM-RULE-06",
+      "evidence": [
+        "build/Kaiwu-v3.7-Motion-P3/physics-video-compare/hair_crown_before_vs_after_60fps.mp4",
+        "build/Kaiwu-v3.7-Motion-P3/physics-video-compare/physics_curves_and_filmstrip.png",
+        "scripts/v37/motion/measure-crown.py"
+      ]
+    },
+    {
+      "id": "SM-ERR-07",
+      "title": "仅看静态截图与单测容易遗漏动态时序缺陷及 CLI 测试名偏差",
+      "state": "RESOLVED",
+      "causeClass": "VERIFICATION_GAP",
+      "domain": "验证与反假绿",
+      "scope": "Phase 2/3 验收与 Rust D07 门禁",
+      "symptom": "静态帧和传统单测全绿时，仍会漏掉急停回摆过弱、发根反向滑动、旧二进制残留或 --test D07 名称不存在等实机问题。",
+      "rootCause": "缺少时间维度 60fps 实录对比与局部 3× 放大光流门禁；未以当前构建二进制加隔离环境变量校验交付入口。",
+      "reproSteps": [
+        "对比纯静态单帧截图 vs 60fps 固定轨迹视频 + 3× 放大接触表发现缺陷的能力差异。"
+      ],
+      "fixCommit": "750f813 / f939a41 / c911d73",
+      "fixSummary": "固化 kaiwu_motion.exe audit-sheet（300ms 出 12 格表）、MCP action=audit-sheet、scripts/v37/motion/{capture-spring.mjs,measure-crown.py} 60fps 视频对比闭环，并补齐 rust/crates/kaiwu-cli/tests/d07_cases.rs 独立交付测试。",
+      "invariant": "动效改动必过 12 格 audit-sheet + 60fps 视频光流对比 + 双端一致 + 全负测反假绿。",
+      "promotedRuleId": "SM-RULE-07",
+      "evidence": [
+        "native/kaiwu-motion-engine/src/audit_sheet.hpp",
+        "scripts/v37/motion/capture-spring.mjs",
+        "rust/crates/kaiwu-cli/tests/d07_cases.rs"
+      ]
+    },
+    {
+      "id": "SM-ERR-08",
+      "title": "Phase 5A 仅看缩略图与未入闸指标草率签收，漏掉仰头拉长、锯齿刘海与底边黑角",
+      "state": "RESOLVED",
+      "causeClass": "VERIFICATION_AND_CONFIRMATION_BIAS",
+      "domain": "验证与反假绿",
+      "scope": "Phase 5A 终审（7efa96a）与 rig-qa-metrics.mjs",
+      "symptom": "qa-metrics.json 实测 pitchChinStretchRatio=1.638 却未放进 gates 导致 passed=true 假绿；Master 仅看整页缩略图便夸赞通过，被用户一眼指出三张主审图均不合格。",
+      "rootCause": "rig-qa-metrics.mjs 计算了 pitchChinStretchRatio 却遗漏硬阈值阻断，且缺少歪头底边露黑角与刘海覆盖度检测；审片流程未强制生成并目审 2× 脸部高倍特写图。",
+      "reproSteps": [
+        "读取 build/Kaiwu-v3.7-SkullNB3-P5A/rig-qa-silver/qa-metrics.json 第 5 行并 2× 放大审看 qa-matrix-5x5.png 与 p5a_layered_skull_audit.png。"
+      ],
+      "fixCommit": "b05bd94",
+      "fixSummary": "将 pitchChinStretchRatio、upChinRatio、bodyRollBottomGapPx、bangsOverlapBrowRatio 全部纳入 rig-qa-metrics.mjs 硬阻断 gates，rig-qa-matrix.mjs 强制生成 2× 高倍特写质检表 qa-closeup-2x.png 供 Master 必审。",
+      "invariant": "0.72 <= pitchChinStretchRatio <= 1.18，upChinRatio <= 1.06，bodyRollBottomGapPx === 0，每次验收必审 qa-closeup-2x.png。",
+      "promotedRuleId": "SM-RULE-08",
+      "evidence": [
+        "scripts/v37/motion/rig-qa-metrics.mjs",
+        "scripts/v37/motion/rig-qa-matrix.mjs"
+      ]
+    },
+    {
+      "id": "SM-ERR-09",
+      "title": "仰头五官猛升下颌钉死拉出鞋拔子/锥子马脸，歪头连带身体旋转切出底边黑角",
+      "state": "RESOLVED",
+      "causeClass": "GEOMETRY_AND_COORDINATE_BUG",
+      "domain": "颅面几何与锚定",
+      "scope": "Phase 5A 双端 skull-surface.ts / headrig-deformer.ts / headrig_mesh.cpp",
+      "symptom": "仰头 +23°/+30° 时银发下巴拉成惨白鞋拔子、厚涂少女下巴拉成锥子马脸；歪头 22° 羽绒服与比心的手整块斜转导致底边切出斜三角黑边；侧转 ±30° 脸外露刺眼粉红月牙带。",
+      "rootCause": "仰头把眼嘴上移 -76px（贴图中脸拽 -67px），下颌仅移 -9.7px（贴图 v=1 钉死），嘴到下巴暴拉 1.64×；deformer 末尾对含 body 全图元再施加 roll=22° 刚性旋转；headBackRim 向脸外强推 28px 腮红粉边。",
+      "reproSteps": [
+        "在 HeadRig 分别设置 Pitch=+23°/+30°、Roll=22°、Yaw=±30° 并 2× 放大检查下庭长度、画布底边和侧脸轮廓。"
+      ],
+      "fixCommit": "b05bd94",
+      "fixSummary": "TS 与 C++ 双端同源重构仰俯球面投影使下颌与五官协同抬升；将 body 与头部 roll 矩阵彻底解耦并锚定画布底缘；删除外扩粉红 headBackRim 月牙边。",
+      "invariant": "pitchChinStretchRatio in [0.72, 1.18]，upChinRatio <= 1.06，bodyRollBottomGapPx === 0，无脸外粉红月牙带。",
+      "promotedRuleId": "SM-RULE-09",
+      "evidence": [
+        "packages/live2d-runtime/src/skull-surface.ts",
+        "packages/live2d-runtime/src/headrig-deformer.ts",
+        "native/kaiwu-motion-engine/src/headrig_mesh.cpp"
+      ]
+    },
+    {
+      "id": "SM-ERR-10",
+      "title": "程序刘海呈阶梯瓦片锯齿且未盖眉，厚涂展示图偷用旧 6 片裁片贴塑料线嘴",
+      "state": "RESOLVED",
+      "causeClass": "ART_MESH_AND_ASSET_SHORTCUT",
+      "domain": "视觉与拆层质感",
+      "scope": "Phase 5A 程序预设 silver-frost 与 render-editorial-gallery.mjs",
+      "symptom": "silver-frost 额头出现一排楼梯瓦片锯齿、两侧像直角纸板条且刘海短于眉毛导致透刘海落空；p5a_layered_skull_audit.png 拿旧 6 片粗拆素材拼凑，出现塑料 2px 直线嘴与糊眼单线闭眼。",
+      "rootCause": "lock 循环用 py=-256+abs(i)*13 错落矩形带拼刘海且垂长过短；gallery 绕过 nb3-gflow-split.py 复用无独立睫毛/嘴/侧发的旧裁片。",
+      "reproSteps": [
+        "2× 放大审看 rig-qa-silver/qa-matrix-5x5.png 额头刘海与 p5a_layered_skull_audit.png 嘴部与左 Wink 帧。"
+      ],
+      "fixCommit": "b05bd94",
+      "fixSummary": "重写程序刘海为光滑连续穹顶发冠 + 垂落覆眉的曲线发片与顺滑内扣侧发，使 68% 透眉/28% 透睫/额头投影真实叠加在刘海上；改善 layeredPack 贴图柔和闭眼与唇线融合，禁止用旧 6 片替代真 NB3 16 层验收。",
+      "invariant": "bangsOverlapBrowRatio > 0.15，额头无阶梯锯齿接缝，真立绘拆层闭眼保留原画睫毛质感。",
+      "promotedRuleId": "SM-RULE-10",
+      "evidence": [
+        "packages/live2d-runtime/src/headrig-deformer.ts",
+        "scripts/v37/render-editorial-gallery.mjs"
+      ]
+    },
+    {
+      "id": "SM-ERR-11",
+      "title": "NB3 拆件脚本与 MCP 仅测假色块 stub，暗藏 4 颗真机必炸地雷",
+      "state": "RESOLVED",
+      "causeClass": "STUB_MASKED_INTEGRATION_BUG",
+      "domain": "NB3 拆件与 MCP 流程",
+      "scope": "scripts/v37/motion/nb3-gflow-split.py & 双端 MCP（editorial_v2.rs / server.ts）",
+      "symptom": "仅用假 stub 和 dryRun 测绿，但对照 gflow 0.118.0 真实实现一查即暴露：固定层数死校验必炸、p2∥p3 并发抢同一个 Playwright Profile 锁、MCP 缺 --project 且无断点落盘超时全毁、拆完不出可直接渲染的 headrig-project.json。",
+      "rootCause": "未在设计拆件脚本前核对 gflow 持久浏览器 Profile 锁机制与视觉大模型拆层层数弹性；MCP 缺少断点续跑参数与工程自动封装。",
+      "reproSteps": [
+        "对照 gflow_cli/cli_image_layers.py 检查 nb3-gflow-split.py L109-112、L232、L249-253 及 editorial_v2.rs L20-30。"
+      ],
+      "fixCommit": "b05bd94",
+      "fixSummary": "nb3-gflow-split.py 改为默认串行 + 持久化 .nb3-cache 断点续跑（--resume/--stage）+ 弹性层数视觉语义归类 + 自动封装 headrig-project.json；双端 MCP 透传 project/profile/resume/stage 且严守 19/10/10。",
+      "invariant": "少层（如无头饰）/多碎层弹性通过；中途失败保留前序轮次缓存且 --resume 续跑成功；自动产出合法 headrig-project.json。",
+      "promotedRuleId": "SM-RULE-11",
+      "evidence": [
+        "scripts/v37/motion/nb3-gflow-split.py",
+        "rust/crates/kaiwu-cli/src/editorial_v2.rs",
+        "packages/mcp-server/src/server.ts"
+      ]
+    },
+    {
+      "id": "SM-ERR-12",
+      "title": "《月海鲸梦》单图 UV 摆动拉扯脸颊与发环背景",
+      "state": "OPEN",
+      "causeClass": "SHARED_COMPOSITE_UV",
+      "domain": "动态壁纸与部件隔离",
+      "scope": "SceneMotion 单图局部形变与 P7A 分层流水线",
+      "symptom": "历史实测中耳坠扫 61 角度牵动脸颊 2345/2500 像素，发环内海面和瀑布分别变化 77/77、342/342、480/480 像素。",
+      "rootCause": "11 组控制区仍从同一合成贴图取色。被遮挡的脸颊和景物没有独立底图，发环内的背景随发束一起采样。",
+      "reproSteps": [
+        "固定镜头和静体，仅摆耳坠扫 61 角度，再仅摆发束 360 帧。扣除基准帧与当前帧动件实际遮挡，逐像素比较脸颊与发环背景。"
+      ],
+      "fixCommit": null,
+      "fixSummary": "分离动件，保留透明发环，配准并局部补底，输出独立锚点与隔离采样点。P7A 新原画真机隔离验收待完成。",
+      "invariant": "隔离后可见静区变化为零且采样非空，缺底限幅至 0.25，单图 UV 反例必须检出变化。",
+      "promotedRuleId": "SM-RULE-12",
+      "evidence": [
+        "docs/specs/changes/kw37-gflow-layered-pipeline-p7a/SPEC_00_MASTER_CONTRACT.md",
+        "scripts/v37/motion/gflow-layered-pipeline.py",
+        "tests/v37/EDITORIAL/gflow-layered-pipeline.test.ts"
+      ]
+    }
+  ]
+}

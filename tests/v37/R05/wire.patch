@@ -1,0 +1,31 @@
+diff --git a/rust/crates/kaiwu-project/src/lib.rs b/rust/crates/kaiwu-project/src/lib.rs
+--- a/rust/crates/kaiwu-project/src/lib.rs
++++ b/rust/crates/kaiwu-project/src/lib.rs
+@@ -1,6 +1,7 @@
+ //! Single writer for studio projects. Provisioning, policy and staging are
+ //! private control-plane operations, never deserialized from a client command.
+ mod incidents;
++pub mod incremental;
+ mod snapshot;
+ mod store;
+ pub use snapshot::brand;
+diff --git a/rust/crates/kaiwu-project/src/snapshot.rs b/rust/crates/kaiwu-project/src/snapshot.rs
+--- a/rust/crates/kaiwu-project/src/snapshot.rs
++++ b/rust/crates/kaiwu-project/src/snapshot.rs
+@@ -3,6 +3,7 @@
+ use super::*;
+ mod authoring;
+ pub mod brand;
++pub(crate) mod incremental;
+ mod knowledge;
+ mod scene;
+ mod standard;
+diff --git a/rust/crates/kaiwu-project/tests/snapshots.rs b/rust/crates/kaiwu-project/tests/snapshots.rs
+--- a/rust/crates/kaiwu-project/tests/snapshots.rs
++++ b/rust/crates/kaiwu-project/tests/snapshots.rs
+@@ -535,2 +535,5 @@
+ #[path = "../../../../tests/v37/E02/cases.rs"]
+ mod e02;
++
++#[path = "../../../../tests/v37/R05/cases.rs"]
++mod r05;

@@ -9,9 +9,18 @@ import {
   type ComponentManifest,
   type DomainId,
   type EUContractGraph,
+  type Eu3Level,
+  type Eu3MetaSlot,
+  type Eu3Mutability,
+  type Eu3Projection,
+  type Eu3TraitKey,
+  type EuAssemblyDocument,
+  type EuAssemblyVerificationReport,
+  type KaiwuFrozenSkinId,
   type ParamValue,
   type ScopedProofWitness,
   type SparseDeltaLedger,
+  type v37,
 } from '@kaiwu/core-contracts';
 
 export type PolicyId = 'standard_v36' | 'flagship_strict_v36';
@@ -20,7 +29,35 @@ export type VisualReviewStatus = 'PENDING' | 'SIGNED_OFF' | 'REJECTED';
 export type VisualReviewDecision = Exclude<VisualReviewStatus, 'PENDING'>;
 export type AdjudicationTier = 'tier0_readjudicate' | 'tier1_partial' | 'tier2_full';
 export type TemplateTier = 'chief_flagship' | 'original_flagship' | 'classic_flagship' | 'sample';
+export type ProjectTier = TemplateTier | 'eu3_assembly';
 export type TemplateFormat = 'legacy-html' | 'v36-dual';
+export type ProjectFormat = TemplateFormat | 'eu3-assembly';
+
+export interface Eu3BaselineManifestDto {
+  readonly id: string;
+  readonly slug: string;
+  readonly exportName: string;
+  readonly aliasName: string;
+  readonly componentName: string;
+  readonly displayName: string;
+  readonly layer: 'L1' | 'L2' | 'L3' | 'L4';
+  readonly metaSlot: Eu3MetaSlot;
+  readonly defaultLevel: Eu3Level;
+  readonly defaultMutability: Eu3Mutability;
+  readonly archetypeId: string | null;
+  readonly mediaFamilies: readonly string[];
+  readonly traits: readonly Eu3TraitKey[];
+  readonly assertions: readonly string[];
+  readonly description: string;
+  readonly cssPrefix: 'kwb';
+  readonly tokensRequired: readonly string[];
+}
+
+export interface FrozenSkinOptionDto {
+  readonly id: KaiwuFrozenSkinId;
+  readonly name: string;
+  readonly tagline: string;
+}
 
 export interface KaiwuPermissions {
   preview: boolean;
@@ -79,9 +116,9 @@ export interface ProjectSummaryDto {
   openAssumptions: number;
   updatedAt: string;
   group?: string;
-  tier?: TemplateTier;
+  tier?: ProjectTier;
   sortOrder?: number;
-  format?: TemplateFormat;
+  format?: ProjectFormat;
   policyId?: PolicyId;
   engineering?: EngineeringVerdict;
   visual?: VisualReviewStatus;
@@ -105,8 +142,11 @@ export interface ProjectDetailDto {
   latestWitness: WitnessV36 | null;
   previewUrl: string;
   witnessVerifiedOffline?: boolean;
-  format?: TemplateFormat;
+  format?: ProjectFormat;
   policyId?: PolicyId;
+  eu3Projection?: Eu3Projection | null;
+  eu3Report?: EuAssemblyVerificationReport | null;
+  assemblyDocument?: EuAssemblyDocument | null;
 }
 
 export interface PatchProjectDto {
@@ -122,6 +162,10 @@ export interface VerifyProjectOptions {
 }
 
 export interface VerifyProjectDto {
+  reactVerification?:
+    | { witnessVerifiedOffline: true; sourceHash: string; distHash: string; witness: WitnessV36 }
+    | { witnessVerifiedOffline: false; error: { message: string; code: string } }
+    | null;
   witness: WitnessV36;
   witnessVerifiedOffline?: boolean;
   observationSummary: {
@@ -162,6 +206,8 @@ export interface VisualReviewDto {
 export interface RegistryListDto {
   components: ComponentManifest[];
   recipes: ArtDirectionRecipe[];
+  eu3Baseline?: Eu3BaselineManifestDto[];
+  frozenSkins?: FrozenSkinOptionDto[];
 }
 
 export interface ExportArtifactDto {
@@ -175,7 +221,7 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly aborted: boolean;
 
-  constructor(code: string, message: string, status: number, aborted = false) {
+  constructor(code: string, message: string, status: number, aborted = false, readonly details?: unknown) {
     super(message);
     this.name = 'ApiClientError';
     this.code = code;
@@ -204,7 +250,7 @@ export function readBootstrapMeta(): WorkbenchBootstrapMeta {
   return { sessionToken, previewOrigin };
 }
 
-type RequestLane = 'health' | 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'visualReview' | 'export';
+type RequestLane = 'health' | 'projects' | 'projectDetail' | 'registry' | 'patch' | 'verify' | 'assumptions' | 'visualReview' | 'export' | 'studioSnapshot' | 'studioCommand';
 
 export class WorkbenchApiClient {
   private readonly sessionToken: string;
@@ -281,7 +327,7 @@ export class WorkbenchApiClient {
       if (!response.ok || !payload.ok) {
         const errCode = !payload.ok ? payload.error.code : `HTTP_${response.status}`;
         const errMsg = !payload.ok ? payload.error.message : `Request failed with status ${response.status}`;
-        throw new ApiClientError(errCode, errMsg, response.status, false);
+        throw new ApiClientError(errCode, errMsg, response.status, false, payload.ok ? undefined : payload.error.details);
       }
 
       return { data: payload.data, stale };
@@ -307,6 +353,31 @@ export class WorkbenchApiClient {
       abortPrevious: false,
       requireSession: false,
     });
+  }
+
+  async studioCommand<T>(id: string, body: {projectId: string}): Promise<T> {
+    if (!this.hasSession() || id !== body.projectId) throw new ApiClientError('DENIED', '需要有效工作台会话。', 403);
+    if (!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(id)) throw new ApiClientError('INVALID_WIRE', '请检查工程编号。', 400);
+    const reply = await this.requestJson<T>('studioCommand', `/api/v1/studio/projects/${id}/commands`,
+      {method:'POST', body, abortPrevious:false});
+    if (reply.stale) throw new ApiClientError('REQUEST_ABORTED', '请重读当前修订。', 409, true);
+    return reply.data;
+  }
+
+  async studioSnapshot(id: string) {
+    if (!this.hasSession()) throw new ApiClientError('DENIED', '需要工作台会话。', 401);
+    if (!id.trim() || id === '.' || id === '..' || [...id].length > 128 || /[\\/\u0000-\u001f]/.test(id))
+      throw new ApiClientError('INVALID_WIRE', '请输入有效的工程编号。', 400);
+    const reply = await this.requestJson<v37.GraphicProject | v37.Project>(
+      'studioSnapshot', `/api/v1/studio/projects/${encodeURIComponent(id)}/snapshot`,
+    );
+    if (reply.stale) throw new ApiClientError('REQUEST_ABORTED', '工程已切换。', 0, true);
+    const doc = reply.data;
+    if (!doc || !('ruleDomain' in doc) || doc.ruleDomain !== 'graphic' ||
+        doc.project.identity.projectId !== id || doc.project.branch !== 'GRAPHIC_DESIGN') {
+      throw new ApiClientError('NEED_EVIDENCE', '当前记录没有平面工程快照。', 409);
+    }
+    return doc;
   }
 
   listProjects(): Promise<{ data: { projects: ProjectSummaryDto[] }; stale: boolean }> {

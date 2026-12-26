@@ -84,7 +84,7 @@ async function measure(browser: Browser, origin: string, projectId: string, vari
   }
 }
 
-async function benchmark(browser: Browser, entry: TemplateManifestEntry, benchmarkRunId: string) {
+async function benchmark(browser: Browser, entry: TemplateManifestEntry, benchmarkRunId: string, reportDir: string) {
   const id = entry.projectId;
   const probe = flagshipProbes[id];
   assert.ok(probe, `Missing benchmark probe configuration for ${id}`);
@@ -137,7 +137,7 @@ async function benchmark(browser: Browser, entry: TemplateManifestEntry, benchma
     console.table(measurements.map(({ samples, artifactHash, consoleErrors, externalRequests, ...metrics }) => ({
       ...metrics, consoleErrors: consoleErrors.length, externalRequests: externalRequests.length,
     })));
-    const report = path.join(repoRoot, '.kaiwu-data', 'benchmarks', probe.reportFile);
+    const report = path.join(reportDir, probe.reportFile);
     await mkdir(path.dirname(report), { recursive: true });
     await writeFile(report, JSON.stringify({
       projectId: id, contractRevision: contract.revision, benchmarkRunId, chromiumVersion: browser.version(), recordedAt: new Date().toISOString(),
@@ -163,7 +163,9 @@ async function benchmark(browser: Browser, entry: TemplateManifestEntry, benchma
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { project: { type: 'string' } } });
+  const { values } = parseArgs({ options: { project: { type: 'string' }, 'report-dir': { type: 'string' } } });
+  const reportDir = values['report-dir'] === undefined
+    ? path.join(repoRoot, '.kaiwu-data', 'benchmarks') : path.resolve(values['report-dir']);
   const entries = loadTemplateManifestEntries().filter((entry) => entry.format === 'v36-dual' &&
     (values.project === undefined || entry.projectId === values.project));
   assert.ok(entries.length, values.project === undefined ? 'No v36-dual templates' : `Not a v36-dual project: ${values.project}`);
@@ -178,7 +180,7 @@ async function main() {
     try {
       for (const entry of entries.slice(start, start + batchSize)) {
         try {
-          await benchmark(browser, entry, benchmarkRunId);
+          await benchmark(browser, entry, benchmarkRunId, reportDir);
         } catch (error) {
           errors.push(error);
         }

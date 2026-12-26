@@ -1,0 +1,13 @@
+﻿running 6 tests
+test jobs::b07_cases::b05_approval_runs_before_executable_or_debit ... gflow local only DENIED, unpriced BUDGET_REQUIRED, missing installation CAPABILITY_GAP, no SENT
+ok
+test jobs::b07_cases::budget_is_shared_after_restart_and_revocation ... unknown quote and 7>6 paused; timeout -> RECONCILE; failed+unknown -> RECONCILE; charged 6+6>10 -> BUDGET_REQUIRED
+ok
+test jobs::b07_cases::local_only ... loopback UDP localOnly=[] denied=[] allowed=[8 bytes sha256=2687f86ed6784b8a5fca36e6c468e12aa44dc3c7e8137e3160d1a95079bdcd02] replay=[] charge=Unknown state=Reconcile audit=[{"projectId":"p","approvalRef":"a","at":"2026-12-12T16:52:45.635916100+00:00","decision":{"GRANTED":[{"command":{"projectId":"p","baseRev":7,"requestId":"req-a","action":"MEDIA_ANALYZE","payloadRef":"0b7f2ee4bffb5e65f5113b08de2e8eac6540939179d6deb119da61ec4b304710","approvalRef":"a"},"provider":"offline","model":"fixture","accountRef":"account","scopeRef":"external","budgetRef":"batch","inputs":["movie"]},{"delivery":{"kind":"CLIP","sourceHash":"039d7dab75dd20f35349428d85433e1403376de2e823ff247a31cbf6c5d42cd0","spanUs":[100,200],"clipHash":"2687f86ed6784b8a5fca36e6c468e12aa44dc3c7e8137e3160d1a95079bdcd02","quantity":2,"parametersHash":"992a93455c71fedd36ac9bbc439952c041cf61445958472af479269b8d873513"},"retentionUntil":"2099-01-01T00:00:00Z","maxCost":6,"budgetLimit":10}]}},{"projectId":"p","approvalRef":"a","at":"2026-12-12T16:52:45.647587600+00:00","decision":"REVOKED"}]
+ok
+test jobs::b07_cases::no_expansion_or_substitution ... 10 substitutions, expired retention, empty span and revoked approval refused
+ok
+test jobs::b07_cases::original_must_not_be_approved_as_a_slice ... ok
+test jobs::b07_cases::recheck_live_scope_and_do_not_debit_a_refusal ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.13s

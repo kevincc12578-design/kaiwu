@@ -1,0 +1,92 @@
+running 1 test
+test b04::development_clips ... "V03" OK
+"schema" INVALID_WIRE
+"bad-clock" INVALID_WIRE
+"missing-evidence" NEED_EVIDENCE
+"duplicate-object-field" DUPLICATE_ID
+"swapped-context" NEED_EVIDENCE
+"mixed-media" NEED_EVIDENCE
+"authority-injection" INVALID_WIRE
+"no-revival" OK
+"consistent" OK
+"unknown" OK
+"negation" OK
+"only-unknown-correction" OK
+"GD05" INVALID_BUSINESS_VALUE
+"wrong-booth" INVALID_BUSINESS_VALUE
+"target" DANGLING_REF
+"foreign-field" NEED_EVIDENCE
+"unknown-source" DANGLING_REF
+"asset" DANGLING_REF
+"bad-id" INVALID_ID
+"fake-id" DANGLING_REF
+"duplicate" DUPLICATE_ID
+"empty-quote" INVALID_WIRE
+"empty-span" INVALID_SPAN
+"past-clip" INVALID_SPAN
+"exclusive-end" NEED_EVIDENCE
+"muted" NEED_EVIDENCE
+"cropped" INVALID_REGION
+"digest" NEED_EVIDENCE
+"wrong-audio-index" NEED_EVIDENCE
+"local-time" INVALID_SPAN
+"changed-tone" NEED_EVIDENCE
+"stale" STALE_BASE
+"cross-project" DENIED
+"foreign-pin" DENIED
+"root" RECHECK_REQUIRED
+"deny-Evidence" DENIED
+"deny-Permission" DENIED
+"deny-License" DENIED
+"deny-KnowledgeUse" DENIED
+"deny-KnowledgePin" DENIED
+"edited" RECHECK_REQUIRED
+"removed" RECHECK_REQUIRED
+"quote" RECHECK_REQUIRED
+"confirmed" NEED_EVIDENCE
+"approval" INVALID_WIRE
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.69s
+
+
+elapsed 7.55s
+
+running 5 tests
+test b08::interrupted_image_late_candidate ... simulated gflow reference state=Received calls=1 payload=6640a39bef6a1279ff4ab7deef77b12ad189f7440d834c330bcc35374fcdc451 reasons=[]
+simulated gflow reference state=Reconcile calls=1 payload=6640a39bef6a1279ff4ab7deef77b12ad189f7440d834c330bcc35374fcdc451 reasons=[Id("GFLOW_EXIT")]
+simulated late receipt, duplicate rejected, denied + stale, original version and PNG unchanged after reopen
+ok
+test b08::interrupted_sender ...
+running 1 test
+simulated unknown [Id("INTERRUPTED")], replay=RECONCILE changed=ID_REUSE next=RECONCILE
+ok
+test b08::invalid_reply_keeps_provider_id ... simulated unknown [Id("UNVERIFIED_OUTPUT")], replay=RECONCILE changed=ID_REUSE next=RECONCILE
+ok
+test b08::simulated_cannot_pass_live ... simulated video bytes=798176 clip=5b4dc2ff2bfea00f8e75010db7a589e2bd260ff234e3bd9b89e4b5dcd90b6fa7 payload=133be93155510483f8d797355fb6288c3efc2e96d61460b4550bdc52bc2a4abd output=1ea38ca3e04767a5f64dcb41395d2e7ab67e9525c54843a5e0889d2ac3e9b07e state=RECEIVED
+simulated voice bytes=161802 clip=d786a9136f9c6bc22c9b7d0b82affc6bc1f26bab0df3d3552b65cbc69f1c8fb4 payload=cfde7234cc7727c98103f98fa3b2bca952156a92540d8aca30ff7394f1059dfc output=f52b0b17c8d5eaf1b7ba263c873b7a9d95c6a1ece37112159a6b2e98a3e8d9dd state=RECEIVED
+simulated gflow reference state=Received calls=1 payload=6640a39bef6a1279ff4ab7deef77b12ad189f7440d834c330bcc35374fcdc451 reasons=[]
+simulated reopen B04 pending, reference preview only, missing usage and changed account rejected, live=SIMULATED pins=[Hash("b9f606c71d5724e9f3d5be1299ec04cb4c9627a45b880f62367f7a10a43db83f"), Hash("dc38f12e8c1d3bfcd26128f1bc75316502049e1668d230e40747d8d5a421805e"), Hash("e3ded02b61264b562ec1c2e8d2260a3089d5c10b51c0ebe38c18f5622c9dd060")]
+simulated candidate ledger sha256 0cf561cfd58041fc795b2a4fefe3627a3e0e439692aa14dc82250a488a357c56
+simulated separate approval twice => 1 adoption, candidate-only gate now refused
+ok
+test b08::timeout ... simulated unknown [Id("UNCONFIRMED")], replay=RECONCILE changed=ID_REUSE next=RECONCILE
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.74s
+
+
+simulated candidate Pillow PNG 160x90 sha256 0cf561cfd58041fc795b2a4fefe3627a3e0e439692aa14dc82250a488a357c56
+elapsed 9.51s
+
+running 1 test
+test gflow::b05_cases::installed_version_refused ... local --version: gflow.EXE, version 0.114.0
+CAPABILITY_GAP; no dispatch
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 1.86s
+
+
+elapsed 11.59s
+{"checks": {"catalog": {"advertised": {"generate.image": "partial", "idempotent_submit": "no", "reconcile": "partial"}, "argv": ["capabilities", "--json"], "elapsedMs": 843, "exitCode": 0, "status": "OK"}, "image": {"argv": ["image", "--help"], "commands": ["gen"], "elapsedMs": 1011, "exitCode": 0, "status": "OK"}, "nano3": {"argv": ["models", "show", "nano3", "--json"], "charged": "no", "elapsedMs": 770, "exitCode": 2, "status": "MODEL_UNKNOWN"}, "version": {"argv": ["--version"], "elapsedMs": 970, "exitCode": 0, "status": "OK", "version": "0.114.0"}}, "status": "VERSION_OLD"}
+V05 UNKNOWN: offline simulator + installed version and SKU refusal only

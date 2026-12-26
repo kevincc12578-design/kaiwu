@@ -26,6 +26,8 @@ export async function checkVersionSandbox(scratch: string) {
     ['packages/domains/new-domain/package.json', '{"version":"3.6.0-phase1"}\n'],
     ['packages/core-contracts/src/protocol.ts', "export const KAIWU_VERSION = '3.6.0-phase2';\n"],
     ['skills/kaiwu-workbench/SKILL.md', '---\nname: kaiwu-workbench\n---\n<!-- kaiwu-version: 3.6.0-phase2 -->\n# Skill\n'],
+    ['cpp/src/contracts/protocol.hpp', 'inline constexpr std::string_view KAIWU_VERSION = "3.6.0-phase2";\n'],
+    ['cpp/src/cli/config.hpp', 'inline constexpr const char* kKaiwuVersion = "3.6.0-phase2";\n'],
   ]);
   for (const [file, contents] of initial) {
     const destination = path.join(root, file);
@@ -109,7 +111,7 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
 
   const missingExecutable = path.join(sandbox, process.platform === 'win32' ? 'missing.exe' : 'missing');
   assert.throws(() => syncHostIntegrations({ ...options, kaiwuExecutable: missingExecutable, nodeExecutable: process.execPath }),
-    (error) => error instanceof Error && error.message.includes(missingExecutable) && error.message.includes('pnpm build:rust'));
+    (error) => error instanceof Error && error.message.includes(missingExecutable) && error.message.includes('pnpm build:cpp'));
   assert.equal(await readFile(antigravityMcpPath, 'utf8'), initialJson);
   assert.equal(await readFile(codexConfigPath, 'utf8'), initialToml);
   assert.equal(await readFile(path.join(skillsTargetDir, 'SKILL.md'), 'utf8'), 'stale skill');
@@ -127,7 +129,7 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   const { 'kaiwu-mcp': entry, ...remainingServers } = json.mcpServers;
   assert.deepEqual(remainingServers, otherServers);
   assert.deepEqual(json.preserved, { nested: true });
-  assert.equal(entry.command, path.join(repoRoot, 'rust', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu'));
+  assert.equal(entry.command, path.join(repoRoot, 'cpp', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu'));
   assert.deepEqual(entry.args, ['mcp']);
   assert.equal(entry.cwd, repoRoot);
   assert.equal(entry.env.KAIWU_REPO_ROOT, repoRoot);

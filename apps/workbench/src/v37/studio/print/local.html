@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob:">
+<title>开物 · 本机印前审阅</title>
+<style>
+body{background:#F5F4F0;color:#171513;font:16px/1.65 "Inter","Noto Sans SC",system-ui,sans-serif;margin:4vh auto;padding:0 16px;max-width:640px}
+form{background:#FFFFFF;border:1px solid #E2DFD7;padding:clamp(12px,4vw,32px);border-radius:14px}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:12px;margin:16px 0}
+input:not([type=checkbox]){box-sizing:border-box;width:100%;border:1px solid #CFCAC0;background:#FAF9F6;color:#171513;padding:8px;border-radius:6px;font:inherit}
+button,a{display:inline-block;background:#C84B31;color:#FFFFFF;padding:9px 16px;border:0;border-radius:6px;font:inherit;cursor:pointer;margin-top:16px}
+output{display:block;margin-top:8px}strong,output{color:#B42318}[hidden]{display:none}
+</style>
+<h1>印前审阅</h1>
+<p>选用已获许可、已含出血的静态 PNG。本机处理，透明区域转为白底。文字和图形保持像素形式，RGB 不嵌入色彩配置。请保留母稿。</p>
+<form><fieldset>
+<label>原图（最多 64 MiB）<input type="file" name="art" accept=".png" required></label>
+<div>
+<label>成品宽 mm<input name="width" type="number" required min="20" step="any" value="210"></label>
+<label>成品高 mm<input name="height" type="number" required min="20" step="any" value="297"></label>
+<label>分辨率 dpi<input name="dpi" type="number" required min="1" step="any" value="300"></label>
+</div>
+出血（mm）
+<div>
+<label>上<input name="top" type="number" required min="0" step="any" value="3"></label>
+<label>右<input name="right" type="number" required min="0" step="any" value="3"></label>
+<label>下<input name="bottom" type="number" required min="0" step="any" value="3"></label>
+<label>左<input name="left" type="number" required min="0" step="any" value="3"></label>
+</div>
+<label><input type="checkbox" name="license" required> 我有权在本机将此图片制成审阅件</label>
+</fieldset>
+<button>生成审阅 PDF</button> <a hidden download="review.pdf">保存审阅件</a>
+<output role="status"></output>
+</form>
+<p><strong>禁止生产</strong>　未经 PDF/X-4 认证、印厂配置复核和实体签样。裁切标记位于出血区外。</p>
+<script src="local.js"></script></html>

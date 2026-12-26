@@ -286,10 +286,10 @@ function skillPlan(source: string, target: string, skip: boolean | undefined) {
 export function syncHostIntegrations(options: SyncHostOptions = {}): SyncHostResult {
   const repoRoot = path.resolve(options.repoRoot ?? defaultRepoRoot);
   const binName = process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu';
-  const kaiwuExecutable = path.resolve(repoRoot, options.kaiwuExecutable ?? path.join('rust', 'bin', binName));
+  const kaiwuExecutable = path.resolve(repoRoot, options.kaiwuExecutable ?? path.join('cpp', 'bin', binName));
   const writing = !options.checkOnly && !options.dryRun;
   if (writing && !options.allowMissingBinary && !statSync(kaiwuExecutable, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`[kaiwu] Native Rust binary not found at ${kaiwuExecutable}. Run "pnpm build:rust" first.`);
+    throw new Error(`[kaiwu] Native C++20 binary not found at ${kaiwuExecutable}. Run "pnpm build:cpp" first.`);
   }
   const gemini = path.join(homedir(), '.gemini', 'config');
   const chrome = options.chromeExecutable === undefined ? resolveLocalChromiumPath() : options.chromeExecutable;

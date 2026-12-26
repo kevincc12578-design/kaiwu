@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,16 +7,25 @@ import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/work
 import { findRawEuDisplayNameViolations, type EUContractGraph, type EUContractNode } from '../packages/core-contracts/src/index.js';
 import { auditFlagshipSemantics } from './audit-flagship-semantics.js';
 import { checkVersionConsistency } from './bump-version.js';
+import { runAllUiuxGuards } from './check-uiux-guards.mjs';
 import { expectedMcpToolNames } from './mcp-tool-contract.js';
 import { assertTemplateAgnostic, compilerTemplateIdentifiers, engineTemplateIdentifiers } from './template-agnostic.js';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const serverDir = path.join(repoRoot, 'apps', 'workbench', 'server');
+const readRepoText = (...segments: string[]) => readFile(path.join(repoRoot, ...segments), 'utf8');
+const readTemplateContract = async (projectId: string) =>
+  JSON.parse(await readFile(path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'contract.json'), 'utf8')) as Pick<
+    EUContractGraph,
+    'rootId' | 'nodes'
+  >;
 
 async function checkManifest() {
   const entries = loadTemplateManifestEntries();
   const directories = (await readdir(DEFAULT_TEMPLATE_ROOT, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
   assert.deepEqual(entries.map((entry) => entry.projectId).sort(), directories, 'Template directories and manifest entries differ');
   assert.equal(entries.filter(({ tier }) => tier === 'chief_flagship').length, 1);
   assert.equal(entries[0]?.tier, 'chief_flagship');
@@ -34,9 +44,8 @@ async function checkTemplateEuLevels() {
   for (const { projectId } of entries) {
     const report = (id: string, detail: string) => violations.push(`${projectId}/${id}: ${detail}`);
     try {
-      const source = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'contract.json'), 'utf8');
       // Inspect the persisted tree independently of EUContractGraphSchema.
-      const graph = JSON.parse(source) as Pick<EUContractGraph, 'rootId' | 'nodes'>;
+      const graph = await readTemplateContract(projectId);
       const nodes = new Map<string, EUContractNode>();
       for (const node of graph.nodes) {
         if (nodes.has(node.id)) report(node.id, 'duplicate EU identifier');
@@ -77,12 +86,11 @@ async function checkTemplateEuLevels() {
 
 async function checkTemplateEuDisplayNames() {
   const entries = loadTemplateManifestEntries();
-  const perTemplate = await Promise.all(entries.map(async ({ projectId }) => {
-    const source = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, projectId, 'contract.json'), 'utf8');
-    const graph = JSON.parse(source) as Pick<EUContractGraph, 'nodes'>;
-    return findRawEuDisplayNameViolations(graph).map(({ message }) => `${projectId}: ${message}`);
-  }));
-  const violations = perTemplate.flat();
+  const violations = (
+    await Promise.all(entries.map(async ({ projectId }) =>
+      findRawEuDisplayNameViolations(await readTemplateContract(projectId)).map(({ message }) => `${projectId}: ${message}`),
+    ))
+  ).flat();
   assert.equal(violations.length, 0, `Template EU display name check failed:\n${violations.join('\n')}`);
   console.log(`[PASS] All ${entries.length} templates use human-readable EU display names (0 raw eu_L* identifiers)`);
 }
@@ -94,31 +102,27 @@ async function checkRegistryConsumers() {
     'apps/workbench/server/dual-project-runner.ts',
     'apps/workbench/src/components/TopBar.tsx',
   ];
-  const invalid = [];
-  for (const file of consumers) {
-    if (disallowed.test(await readFile(path.join(repoRoot, file), 'utf8'))) invalid.push(file);
-  }
-  assert.deepEqual(invalid, [], 'Registry consumers contain hard-coded flagship groups or ordering');
+  const checks = await Promise.all(consumers.map(async (file) => (disallowed.test(await readRepoText(file)) ? file : null)));
+  assert.deepEqual(checks.filter(Boolean), [], 'Registry consumers contain hard-coded flagship groups or ordering');
   console.log('[PASS] Backend and TopBar consume the single template registry');
 }
 
 async function checkModuleSizes() {
   const previewModules = (await readdir(path.join(serverDir, 'preview'))).filter((file) => file.endsWith('.ts'));
-  for (const module of ['token-css', 'shell-renderer', 'spatial-renderer', 'bridge-injector']) {
-    assert.ok(previewModules.includes(`${module}.ts`), `Preview module missing: ${module}`);
+  for (const mod of ['token-css', 'shell-renderer', 'spatial-renderer', 'bridge-injector']) {
+    assert.ok(previewModules.includes(`${mod}.ts`), `Preview module missing: ${mod}`);
   }
-  const modules = [
-    ...previewModules.map((file) => ({ file: `preview/${file}`, limit: 550 })),
-    { file: 'preview-renderer.ts', limit: 150 },
-    { file: 'index.ts', limit: 550 },
-    { file: 'real-backend.ts', limit: 550 },
-    { file: 'dual-project-runner.ts', limit: 550 },
-    { file: 'template-store.ts', limit: 550 },
-    { file: 'v34-templates.ts', limit: 550 },
+  const limits: ReadonlyArray<readonly [string, number]> = [
+    ...previewModules.map((file) => [`preview/${file}`, 550] as const),
+    ['preview-renderer.ts', 150],
+    ['index.ts', 550],
+    ['real-backend.ts', 550],
+    ['dual-project-runner.ts', 550],
+    ['template-store.ts', 550],
+    ['v34-templates.ts', 550],
   ];
-  for (const { file, limit } of modules) {
-    const source = await readFile(path.join(serverDir, file), 'utf8');
-    const lines = source.replace(/\r?\n$/, '').split(/\r?\n/).length;
+  for (const [file, limit] of limits) {
+    const lines = (await readFile(path.join(serverDir, file), 'utf8')).replace(/\r?\n$/, '').split(/\r?\n/).length;
     assert.ok(lines <= limit, `${file} has ${lines} lines (maximum ${limit})`);
     console.log(`[PASS] ${file} ${lines}/${limit} lines`);
   }
@@ -136,13 +140,9 @@ async function checkEnginesTemplateAgnostic() {
 
 async function checkVersionAndBuiltinSkill() {
   const version = checkVersionConsistency(repoRoot);
-  const files = [
-    'SKILL.md', 'references/spatial-flagship-sop.md', 'references/cli-and-rules.md',
-  ];
-  const contents = await Promise.all(files.map((file) => readFile(path.join(repoRoot, 'skills', 'kaiwu-workbench', file), 'utf8')));
-  for (const [index, file] of files.entries()) {
-    assert.ok(contents[index]?.trim(), `Built-in skill file is empty: ${file}`);
-  }
+  const files = ['SKILL.md', 'references/spatial-flagship-sop.md', 'references/cli-and-rules.md'];
+  const contents = await Promise.all(files.map((file) => readRepoText('skills', 'kaiwu-workbench', file)));
+  files.forEach((file, index) => assert.ok(contents[index]?.trim(), `Built-in skill file is empty: ${file}`));
   for (const marker of ['4360', '4361', 'kaiwu-mcp']) {
     assert.ok(contents[0]?.includes(marker), `SKILL.md is missing ${marker}`);
   }
@@ -163,47 +163,69 @@ function checkFlagshipSemantics() {
   const { strictCount, strictFailures, ok } = auditFlagshipSemantics();
   assert.ok(strictCount > 0, 'Expected v36-dual flagships to audit');
   const failures = strictFailures.map(({ projectId, error, health }) => {
-    const issues = health?.issues.map(({ code, path }) => `${code} (${path})`).join(', ');
+    const issues = health?.issues.map(({ code, path: p }) => `${code} (${p})`).join(', ');
     return `${projectId}: ${error ?? `${health?.score ?? 0}/100 · ${issues}`}`;
   });
   assert.ok(ok, `Flagship semantic health gate failed:\n${failures.join('\n')}`);
   console.log(`[PASS] All ${strictCount} v36-dual flagships scored 100/100 for semantic health`);
 }
 
-async function checkRustWorkspaceAndAssets() {
-  const rustRoot = path.join(repoRoot, 'rust');
-  const manifest = await readFile(path.join(rustRoot, 'Cargo.toml'), 'utf8');
-  const workspace = /^\uFEFF?[\t ]*\[[\t ]*workspace[\t ]*\][\t ]*\r?\n((?:(?!^[\t ]*\[)[\s\S])*)/m
-    .exec(manifest.replace(/#[^\r\n]*/g, ''))?.[1];
-  const members = /^[\t ]*members[\t ]*=[\t ]*\[([^\]]*)\]/m.exec(workspace ?? '')?.[1];
-  assert.ok(members, 'rust/Cargo.toml is missing [workspace] members');
-  const expectedMembers = [
-    'kaiwu-cli', 'kaiwu-compiler', 'kaiwu-contracts', 'kaiwu-fonts',
-    'kaiwu-kernel', 'kaiwu-preview', 'kaiwu-server', 'kaiwu-verifier',
-  ].map((crate) => `crates/${crate}`);
-  const declaredMembers = members.trim().replace(/,$/, '').split(',').map((entry) => {
-    const member = /^(['"])([^'"]+)\1$/.exec(entry.trim());
-    assert.ok(member, `Invalid Rust workspace member: ${entry.trim()}`);
-    return member[2];
-  });
-  assert.deepEqual(declaredMembers.sort(), expectedMembers, 'Rust workspace members differ');
-  for (const member of expectedMembers) {
-    assert.ok((await stat(path.join(rustRoot, member))).isDirectory(), `Rust crate directory missing: ${member}`);
+async function checkCppEngineAndAssets() {
+  assert.equal(existsSync(path.join(repoRoot, 'rust')), false, 'Legacy rust/ directory must be removed after C++20 cutover');
+
+  const cppRoot = path.join(repoRoot, 'cpp');
+  const buildScript = await readRepoText('cpp', 'scripts', 'build.ps1');
+  for (const target of ['all', 'base', 'contracts', 'kernel', 'v37', 'server', 'cli', 'tests']) {
+    assert.ok(buildScript.includes(`'${target}'`), `cpp/scripts/build.ps1 is missing target '${target}'`);
   }
 
-  const catalog = JSON.parse(await readFile(path.join(rustRoot, 'assets', 'registry-catalog.json'), 'utf8'));
-  for (const [field, expected] of Object.entries({ componentCount: 68, recipeCount: 2, shellStyleCount: 31 })) {
-    assert.equal(catalog[field], expected, `Rust registry catalog ${field} differs`);
+  const expectedModules = [
+    'base', 'cli', 'compiler', 'contracts', 'fonts', 'kernel',
+    'knowledge', 'media', 'motion', 'preview', 'project', 'server', 'verifier',
+  ];
+  const srcRoot = path.join(cppRoot, 'src');
+  const actualModules = (await readdir(srcRoot, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  assert.deepEqual(actualModules, expectedModules, 'C++20 engine src/ modules differ');
+  for (const mod of expectedModules) {
+    assert.ok((await readdir(path.join(srcRoot, mod))).length > 0, `C++20 module directory is empty: cpp/src/${mod}`);
   }
-  const probe = await readFile(path.join(rustRoot, 'assets', 'browser-probe.js'), 'utf8');
-  assert.ok(probe.trim(), 'rust/assets/browser-probe.js is empty');
-  console.log('[PASS] Rust 8-crate workspace and static assets (68 components, 31 shells, probe) verified');
+
+  for (const testFile of [
+    'test_base.cpp', 'test_contracts.cpp', 'test_kernel_compiler.cpp',
+    'test_v37_domain.cpp', 'test_verifier_server.cpp', 'test_cli.cpp',
+  ]) {
+    assert.ok((await stat(path.join(cppRoot, 'tests', testFile))).isFile(), `Missing C++20 native test suite: cpp/tests/${testFile}`);
+  }
+
+  const catalog = JSON.parse(await readRepoText('cpp', 'assets', 'registry-catalog.json'));
+  for (const [field, expected] of Object.entries({ componentCount: 68, recipeCount: 2, shellStyleCount: 31 })) {
+    assert.equal(catalog[field], expected, `C++20 registry catalog ${field} differs`);
+  }
+  assert.ok((await readRepoText('cpp', 'assets', 'browser-probe.js')).trim(), 'cpp/assets/browser-probe.js is empty');
+  console.log(
+    `[PASS] Pure C++20 ${expectedModules.length}-module engine, 6 native test suites, static assets (68/2/31 + probe), and 0 rust/ verified`,
+  );
+}
+
+async function checkUiuxAndEu3Guards() {
+  const result = await runAllUiuxGuards(repoRoot);
+  const failures = Object.entries(result.gates).flatMap(([gateName, gate]) =>
+    gate.ok ? [] : (gate.violations ?? []).map((v) => `[${gateName}/${v.rule}] ${v.file ?? ''}: ${v.message}`),
+  );
+  assert.equal(failures.length, 0, `UI/UX & EU 3.0 guards failed:\n${failures.join('\n')}`);
+  console.log(
+    `[PASS] UI/UX & EU 3.0 guards (G-CSS-01, G-SHELL-01, G-EU-01, G-EU-02: ${result.gates['G-EU-02'].filesScanned} assemblies verified)`,
+  );
 }
 
 for (const check of [
   checkManifest, checkTemplateEuLevels, checkTemplateEuDisplayNames, checkRegistryConsumers, checkModuleSizes,
   checkCompilerTemplateAgnostic, checkEnginesTemplateAgnostic,
-  checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics, checkRustWorkspaceAndAssets,
+  checkVersionAndBuiltinSkill, checkMcpToolRegistration, checkFlagshipSemantics, checkCppEngineAndAssets,
+  checkUiuxAndEu3Guards,
 ]) {
   try {
     await check();

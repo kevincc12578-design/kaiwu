@@ -17,7 +17,8 @@ import { resolveLocalChromiumPath } from '../packages/verifier/src/index.js';
 import { buildDualReact, buildDualStandalone, repoRoot, type ArtifactInput, type ArtifactProof } from '../scripts/dual-artifact-evidence.js';
 import { assertTemplateAgnostic, compilerTemplateIdentifiers } from '../scripts/template-agnostic.js';
 import type { GateEnvironment } from './v36-gate-entrypoints.js';
-import { legacyState } from './v36-legacy-evidence.js';
+import { legacyState, missingReports } from './v36-legacy-evidence.js';
+import { flagshipProbes } from '../scripts/dual-export-probes.js';
 import { withArtifactPage } from './v36-phase2-browser.js';
 import { checkBenchmark } from './v36-phase2-flagships.js';
 import {
@@ -65,20 +66,44 @@ const frozenTemplateSha256: Record<FlagshipId, string> = {
   'v34-live-activities': '85ef49fbe424cb556118de65db4b3eef8b4e48bf144fd5f30262b9f466c46bc7',
 };
 
-async function readBaselines() {
-  const [legacy, templates] = await Promise.all([
-    legacyState(true),
-    Promise.all(allFlagshipIds.map(async (id) => {
-      const bytes = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, id, 'template.html'));
-      assert.equal(sha256Hex(bytes.toString('utf8').replace(/\r\n/g, '\n')), frozenTemplateSha256[id], `${id} differs from the frozen baseline`);
-      return [id, sha256Hex(bytes)] as const;
-    })),
-  ]);
+async function readTemplates() {
+  return Promise.all(allFlagshipIds.map(async (id) => {
+    const bytes = await readFile(path.join(DEFAULT_TEMPLATE_ROOT, id, 'template.html'));
+    assert.equal(sha256Hex(bytes.toString('utf8').replace(/\r\n/g, '\n')), frozenTemplateSha256[id], `${id} differs from the frozen baseline`);
+    return [id, sha256Hex(bytes)] as const;
+  }));
+}
+
+async function readLegacy() {
+  const legacy = await legacyState(true);
   assert.equal(legacy.v33.head, '2557835e013e898bf61414165bb83e0811e214d7');
   assert.equal(legacy.v35.head, 'bfc3736d81f9789cb39a87677e463c75b5a38828');
   assert.equal(legacy.v35.status, '?? docs/KAIWU_V36_KICKOFF.md\0');
   assert.equal(legacy.scrolltide, '18dbcd1f3cdd02649ab7cc9efc2b989e1a8d91eec951aa1b8a21cda6df1e43d4');
+  return legacy;
+}
+
+async function readBaselines() {
+  const [legacy, templates] = await Promise.all([readLegacy(), readTemplates()]);
   return { legacy, templates };
+}
+
+async function requireReports() {
+  const files = allFlagshipIds.map(id => flagshipProbes[id]!.reportFile);
+  const absent = await missingReports(path.join(repoRoot, '.kaiwu-data', 'benchmarks'), files);
+  assert.ok(!absent.length, `Missing or empty benchmark reports (${absent.length}/${files.length}): ${absent.join(', ')}`);
+}
+
+async function preflight() {
+  for (const [name, check] of Object.entries({ history: readLegacy, templates: readTemplates, reportPresence: requireReports })) {
+    try {
+      await check();
+      console.log(`[preflight only] ${name} OK`);
+    } catch (error) {
+      console.error(`[preflight only] ${name} FAIL ${String(error)}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 function requireSchemaRejection(contract: EUContractGraph, edit: (draft: EUContractGraph) => void, issuePath: (string | number)[], message: RegExp) {
@@ -335,6 +360,7 @@ async function main() {
     }
     await gate(8, () => checkMcp(environment));
     await gate(9, async () => {
+      await requireReports();
       let version: string;
       try {
         version = (await getBrowser()).version();
@@ -382,7 +408,24 @@ async function main() {
   if (passed !== total) process.exitCode = 1;
 }
 
-void main().catch((error: unknown) => {
+async function run(args: string[]) {
+  if (!args.length) return main();
+  if (args.length === 1 && args[0] === '--mcp-only') {
+    const scratch = await mkdtemp(path.join(tmpdir(), 'kaiwu-rebirth-mcp-'));
+    try {
+      console.log('[MCP only]', await checkMcp({
+        repoRoot, scratch, chromePath: '', trustRootDir: path.join(scratch, 'proof-trust-root'),
+      }));
+    } finally {
+      await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
+    }
+    return;
+  }
+  assert.deepEqual(args, ['--preflight'], 'Expected no arguments, --mcp-only or --preflight');
+  return preflight();
+}
+
+void run(process.argv.slice(2)).catch((error: unknown) => {
   console.error(error);
   process.exitCode = 1;
 });

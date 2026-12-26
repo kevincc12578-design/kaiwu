@@ -39,6 +39,8 @@ import {
   renderV34TemplateVerifiedHtml,
   type TemplateManifestEntry,
 } from './v34-templates.js';
+import { buildEuAssemblyProjectListItem, createEuAssemblyStore, type StoredEuAssemblyRecord } from './eu-assembly-store.js';
+import { augmentRegistryResponse, exportEuAssemblyArtifact, renderEuAssemblyPreview, renderEuAssemblyVerifyArtifact } from './eu-assembly-routes.js';
 
 export interface RealWorkbenchBackendOptions {
   controlOrigin?: string;
@@ -68,14 +70,22 @@ export function createRealWorkbenchBackend(
   const includeFixtureSeeds = options.includeFixtureSeeds ?? false;
   const legacySyntheticIds = new Set(['kaiwu-pro-workbench', 'kaiwu-spatial-showcase']);
   const ensureSeeded = createTemplateSeeder(store, templatesRoot, includeFixtureSeeds ? cloneSeedProjects() : []);
+  const euAssemblyStore = createEuAssemblyStore(dataDir);
   const styles = createScopedStyleStore(dataDir);
   const patchCircuit = createDualPatchCircuit();
 
   async function requireProject(projectId: string) {
+    const euAssembly = await euAssemblyStore.getRecord(projectId);
+    if (euAssembly) {
+      await euAssemblyStore.syncToRevisionStore(store, euAssembly);
+      const current = await store.getLatest(projectId);
+      if (!current) throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
+      return { entry: undefined, current, euAssembly };
+    }
     const [entry] = await ensureSeeded(projectId);
     const current = await store.getLatest(projectId);
     if (!current) throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
-    return { entry, current };
+    return { entry, current, euAssembly: undefined };
   }
 
   async function renderAndHashProject(contract: EUContractGraph, entry?: TemplateManifestEntry, context?: {
@@ -99,7 +109,8 @@ export function createRealWorkbenchBackend(
     return template ?? renderContractPreviewHtml({ contract, controlOrigin: origin });
   }
 
-  async function renderVerifyArtifact(contract: EUContractGraph, entry?: TemplateManifestEntry) {
+  async function renderVerifyArtifact(contract: EUContractGraph, entry?: TemplateManifestEntry, euAssembly?: StoredEuAssemblyRecord) {
+    if (euAssembly) return renderEuAssemblyVerifyArtifact(euAssembly, controlOrigin);
     if (entry?.format === 'v36-dual') return renderDualStandalone(contract, await styles.read(contract));
     const template = await renderV34TemplateVerifiedHtml({
       projectId: contract.projectId,
@@ -134,11 +145,11 @@ export function createRealWorkbenchBackend(
 
   type CurrentProject = NonNullable<Awaited<ReturnType<typeof store.getLatest>>>;
 
-  async function readProjectWitness(current: CurrentProject, entry?: TemplateManifestEntry) {
+  async function readProjectWitness(current: CurrentProject, entry?: TemplateManifestEntry, euAssembly?: StoredEuAssemblyRecord) {
     const verified = await authority.readVerified(store, current);
-    if (verified && entry?.format === 'v36-dual') {
+    if (verified && (entry?.format === 'v36-dual' || euAssembly)) {
       try {
-        const rendered = await renderVerifyArtifact(current.contract, entry);
+        const rendered = await renderVerifyArtifact(current.contract, entry, euAssembly);
         if (verified.witness.artifactHash !== rendered.artifactHash) return null;
       } catch {
         return null;
@@ -178,9 +189,16 @@ export function createRealWorkbenchBackend(
 
   return {
     async listProjects(): Promise<ProjectListItem[]> {
-      const entries = new Map((await ensureSeeded()).map((entry) => [entry.projectId, entry]));
+      const [seededEntries, euRecords] = await Promise.all([ensureSeeded(), euAssemblyStore.listRecords()]);
+      const entries = new Map(seededEntries.map((entry) => [entry.projectId, entry]));
+      const euIds = new Set(euRecords.map((record) => record.projectId));
+      const euItems = await Promise.all(euRecords.map(async (record) => {
+        const current = await store.getLatest(record.projectId);
+        const verified = current ? await readProjectWitness(current, undefined, record) : null;
+        return buildEuAssemblyProjectListItem(record, verified);
+      }));
       const summaries = await store.listSummaries();
-      const visible = summaries.filter((item) => includeFixtureSeeds || !legacySyntheticIds.has(item.projectId));
+      const visible = summaries.filter((item) => !euIds.has(item.projectId) && (includeFixtureSeeds || !legacySyntheticIds.has(item.projectId)));
       const items = await Promise.all(visible.map(async (summary): Promise<ProjectListItem> => {
         const entry = entries.get(summary.projectId);
         const current = summary.revision === 'unavailable' ? null : await store.getLatest(summary.projectId);
@@ -199,10 +217,17 @@ export function createRealWorkbenchBackend(
           witnessVerifiedOffline: Boolean(verified),
         };
       }));
-      return items.sort((a, b) => a.sortOrder - b.sortOrder || a.projectId.localeCompare(b.projectId));
+      return [...euItems, ...items].sort((a, b) => a.sortOrder - b.sortOrder || a.projectId.localeCompare(b.projectId));
     },
 
     async getProject(projectId: string) {
+      const euAssembly = await euAssemblyStore.getRecord(projectId);
+      if (euAssembly) {
+        const synced = await euAssemblyStore.syncToRevisionStore(store, euAssembly);
+        const latest = await store.getLatest(projectId);
+        const verified = latest ? await readProjectWitness(latest, undefined, euAssembly) : null;
+        return euAssemblyStore.toProjectDetail(euAssembly, { contractOverride: latest?.contract ?? synced, verified });
+      }
       const [entry] = await ensureSeeded(projectId);
       const latest = await store.getLatest(projectId);
       if (!latest) return null;
@@ -280,9 +305,9 @@ export function createRealWorkbenchBackend(
     },
 
     async verifyProject(projectId, request) {
-      const { current, entry } = await requireProject(projectId);
+      const { current, entry, euAssembly } = await requireProject(projectId);
       const policyId = request?.policyId ?? 'standard_v36';
-      const prior = await readProjectWitness(current, entry);
+      const prior = await readProjectWitness(current, entry, euAssembly);
       if (!request?.forceRebuild && !options.shotsDir && prior?.observation &&
           prior.witness.policyId === policyId && prior.witness.adjudicationTier !== 'tier1_partial') {
         if (prior.witness.engineering === 'PASS') patchCircuit.clear(projectId, current.contract.revision);
@@ -292,7 +317,7 @@ export function createRealWorkbenchBackend(
         };
       }
       const started = performance.now();
-      const rendered = await renderVerifyArtifact(current.contract, entry);
+      const rendered = await renderVerifyArtifact(current.contract, entry, euAssembly);
       const observation = await observe(current.contract, rendered, options.shotsDir);
       const review = current.visualReview ?? prior?.witness.visualReview;
       const witness = adjudicate(current.contract, observation, rendered.artifactHash, policyId,
@@ -306,11 +331,11 @@ export function createRealWorkbenchBackend(
     },
 
     async submitVisualReview(projectId, { expectedRevision, status, reviewer, notes }) {
-      const { current, entry } = await requireProject(projectId);
+      const { current, entry, euAssembly } = await requireProject(projectId);
       if (current.contract.revision !== expectedRevision) {
         throw new WorkbenchHttpError(409, 'REVISION_CONFLICT', '视觉签收基线已过期，请重新加载。');
       }
-      const verified = await readProjectWitness(current, entry);
+      const verified = await readProjectWitness(current, entry, euAssembly);
       if (!verified?.observation || verified.witness.baseObservationTier !== 'tier2_full' ||
           verified.witness.adjudicationTier === 'tier1_partial') {
         throw new WorkbenchHttpError(422, 'VISUAL_REVIEW_REQUIRES_WITNESS', '请先取得当前产物的全量实机证据。');
@@ -337,10 +362,10 @@ export function createRealWorkbenchBackend(
     },
 
     async manageAssumptions(input) {
-      const { current, entry } = await requireProject(input.projectId);
+      const { current, entry, euAssembly } = await requireProject(input.projectId);
       try {
         const updated = await store.updateAssumptionsAtomic(input, authority.reAdjudicate(current.contract));
-        const checked = await readProjectWitness(updated, entry);
+        const checked = await readProjectWitness(updated, entry, euAssembly);
         return {
           contract: updated.contract,
           witness: checked?.witness ?? null,
@@ -364,10 +389,7 @@ export function createRealWorkbenchBackend(
         spatialTier: query.tier as SpatialTier | undefined,
         q: query.q,
       });
-      return {
-        components,
-        recipes: Object.values(ART_DIRECTION_RECIPES),
-      };
+      return augmentRegistryResponse({ components, recipes: Object.values(ART_DIRECTION_RECIPES) });
     },
 
     async exportArtifact(input) {
@@ -404,7 +426,8 @@ export function createRealWorkbenchBackend(
       if (!input.projectId) {
         throw new WorkbenchHttpError(400, 'INVALID_EXPORT_INPUT', '请提供 projectId 或 componentId。');
       }
-      const { current, entry } = await requireProject(input.projectId);
+      const { current, entry, euAssembly } = await requireProject(input.projectId);
+      if (euAssembly) return exportEuAssemblyArtifact(euAssembly, input.target, controlOrigin);
       if (entry?.format === 'v36-dual') {
         const scopedPatchCss = await styles.read(current.contract);
         const standalone = await renderDualStandalone(current.contract, scopedPatchCss);
@@ -466,6 +489,14 @@ export function createRealWorkbenchBackend(
           artifactHash: renderedComp.artifactHash,
           revision,
         };
+      }
+      const euAssembly = await euAssemblyStore.getRecord(projectId);
+      if (euAssembly) {
+        const latest = await store.getLatest(projectId);
+        return renderEuAssemblyPreview(euAssembly, {
+          controlOrigin: context?.controlOrigin ?? controlOrigin, mode: context?.mode, skin: context?.skin,
+          revision: latest?.contract.revision ?? euAssembly.contract.revision,
+        });
       }
       const [entry] = await ensureSeeded(projectId);
       const current = await store.getLatest(projectId);

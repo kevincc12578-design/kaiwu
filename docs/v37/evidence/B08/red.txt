@@ -1,0 +1,14 @@
+python -B -X utf8 tests/v37/B08/run.py
+Baseline, exit 1 (path shortened)
+can't open file '...\tests\v37\B08\run.py': [Errno 2] No such file or directory
+
+First temporary-package run, same command, exit 101 (diagnostic excerpts)
+error[E0433]: cannot find module or crate `hex` in this scope
+   --> ...\rust\crates\kaiwu-cli\src\asset_store.rs:172:31
+error[E0425]: cannot find function `verify_live` in this scope
+ --> ...\tests\v37\B08\cases.rs:2:43
+2 | fn simulated_cannot_pass_live() { assert!(verify_live().is_err()); }
+
+Final negative input: B07 simulation account sim-account + offline provider,
+development labels, synthetic reference PNG and simulated provider IDs.
+Run::verify_live must reject even a consistent reopened ledger with SIMULATED.

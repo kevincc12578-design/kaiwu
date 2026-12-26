@@ -1,0 +1,129 @@
+--- a/rust/crates/kaiwu-kernel/src/operators/mod.rs
++++ b/rust/crates/kaiwu-kernel/src/operators/mod.rs
+@@ -1,4 +1,5 @@
+ pub mod admit;
++pub mod brand_migrate;
+ pub mod assumptions;
+ pub mod circuit_breaker;
+ pub mod lift;
+--- a/rust/crates/kaiwu-project/Cargo.toml
++++ b/rust/crates/kaiwu-project/Cargo.toml
+@@ -6,6 +6,7 @@
+ license.workspace = true
+
+ [dependencies]
++kaiwu-kernel = { path = "../kaiwu-kernel" }
+ kaiwu-contracts = { path = "../kaiwu-contracts" }
+ kaiwu-knowledge = { path = "../kaiwu-knowledge" }
+ serde.workspace = true
+--- a/rust/Cargo.lock
++++ b/rust/Cargo.lock
+@@ -842,6 +842,7 @@
+ version = "3.7.0"
+ dependencies = [
+  "kaiwu-contracts",
++ "kaiwu-kernel",
+  "kaiwu-knowledge",
+  "serde",
+  "serde_json",
+--- a/rust/crates/kaiwu-project/src/snapshot.rs
++++ b/rust/crates/kaiwu-project/src/snapshot.rs
+@@ -2,6 +2,7 @@
+ //! project content. A saved grant never substitutes for a COMMIT approval.
+ use super::*;
+ mod authoring;
++pub mod brand;
+ mod knowledge;
+ mod scene;
+ use kaiwu_contracts::{
+@@ -51,6 +52,8 @@
+
+ #[derive(Serialize, Deserialize)]
+ pub(super) struct History {
++    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
++    brands: BTreeMap<String, brand::BrandRecord>,
+     grants: Vec<GraphicGrant>,
+     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+     fields: Vec<scene::FieldGrant>,
+@@ -253,11 +256,15 @@
+                 .pending
+                 .get(&event.command.payload_ref.0)
+                 .and_then(|item| item.scene.as_ref());
++            let key = match self.brands.get(&event.command.payload_ref.0) {
++                Some(brand) => brand.key(next, &state.eu)?,
++                None => scene::key(next, &state.eu, record)?,
++            };
+             if successor(previous, identity).is_err()
+                 || event.command.base_rev != previous.revision
+                 || event.reply.revision != identity.revision
+                 || event.snapshot != digest(&next.document)?
+-                || event.command.payload_ref != scene::key(next, &state.eu, record)?
++                || event.command.payload_ref != key
+             {
+                 return Err("CORRUPT_INDEX");
+             }
+@@ -387,6 +394,9 @@
+         cmd: &Command,
+         now: &Time,
+     ) -> Result {
++        if let Some(record) = self.brands.get(&cmd.payload_ref.0) {
++            return self.brand_retry(state, access, cmd, now, record);
++        }
+         let staged = self.pending.get(&cmd.payload_ref.0).ok_or("DENIED")?;
+         if let Some(record) = &staged.scene {
+             record.authorize(access)?;
+@@ -435,6 +445,7 @@
+     ) -> Result {
+         let mut state = State::initial(snapshot.document.project.clone(), eu, policy);
+         state.graphic = Some(History {
++            brands: BTreeMap::new(),
+             grants,
+             fields: vec![],
+             revisions: vec![snapshot],
+--- a/rust/crates/kaiwu-project/src/lib.rs
++++ b/rust/crates/kaiwu-project/src/lib.rs
+@@ -3,6 +3,7 @@
+ mod incidents;
+ mod snapshot;
+ mod store;
++pub use snapshot::brand;
+ pub use snapshot::{
+     GraphicGrant, GraphicSnapshot, GraphicView, SceneField, ScenePlan, SceneWrite, SnapshotDigests,
+     manifest_digest,
+@@ -410,13 +411,26 @@
+             code: code.into(),
+             refs,
+         };
++        state.publish_reply(tx, actor, cmd, reply)
++    }
++}
++
++impl State {
++    fn publish_reply(
++        mut self,
++        tx: Transaction,
++        actor: Actor,
++        cmd: Command,
++        reply: Reply,
++    ) -> Result<Reply> {
++        let state = &mut self;
+         state.events.push(Event {
+             actor,
+             command: cmd,
+             reply: reply.clone(),
+             epoch: state.policy.epoch,
+             snapshot: match &state.graphic {
+-                Some(history) => digest(&history.head(&state)?.document)?,
++                Some(history) => digest(&history.head(state)?.document)?,
+                 None => digest(&state.project)?,
+             },
+             files: state
+@@ -426,7 +440,7 @@
+                 .map(|l| l.payload_ref.clone())
+                 .collect(),
+         });
+-        tx.publish(&state)?;
++        tx.publish(state)?;
+         // The transaction is authoritative. Failed projection can be rebuilt
+         // from its immutable prefix, without replaying a client command.
+         if reply.status == Status::Ok

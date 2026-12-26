@@ -1,0 +1,74 @@
+diff --git a/apps/workbench/src/v37/studio/authoring/Editor.tsx b/apps/workbench/src/v37/studio/authoring/Editor.tsx
+index e0e1e80..01d2bb6 100644
+--- a/apps/workbench/src/v37/studio/authoring/Editor.tsx
++++ b/apps/workbench/src/v37/studio/authoring/Editor.tsx
+@@ -1 +1,2 @@
++import {VerificationPanel} from '../verification/index.js';
+ import { useMemo, useState } from 'react';
+@@ -64,2 +65,3 @@ export function Editor({api,poster:{doc,view},save,busy,dirty}:Props){
+   </fieldset>
++  {!busy && !changed && !view.pending.length && <VerificationPanel api={api} projectId={view.projectId} baseRev={baseRev}/>}
+   <PosterDelivery api={api} poster={{doc,view}} disabled={busy||changed||!!view.pending.length}/>
+diff --git a/apps/workbench/src/v37/studio/standard/index.tsx b/apps/workbench/src/v37/studio/standard/index.tsx
+index 2e77746..028cdad 100644
+--- a/apps/workbench/src/v37/studio/standard/index.tsx
++++ b/apps/workbench/src/v37/studio/standard/index.tsx
+@@ -1 +1,2 @@
++import {VerificationPanel} from '../verification/index.js';
+ import {useEffect,useRef,useState} from 'react';
+@@ -174,2 +175,3 @@ export function StandardStudio({api,close,initialId=''}:Props){
+     {current&&input&&<>
++      <VerificationPanel api={api} projectId={id} baseRev={base} boardId={board}/>
+       <DeliveryButtons key={base} current={{input,access:current.access,boardId:board,
+diff --git a/rust/Cargo.lock b/rust/Cargo.lock
+index 6fb2ba6..3ce082f 100644
+--- a/rust/Cargo.lock
++++ b/rust/Cargo.lock
+@@ -705,2 +705,3 @@ dependencies = [
+  "axum",
++ "base64",
+  "chrono",
+@@ -722,2 +723,3 @@ dependencies = [
+  "png",
++ "quick-xml",
+  "serde",
+@@ -1108,2 +1110,11 @@ dependencies = [
+
++[[package]]
++name = "quick-xml"
++version = "0.42.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
++dependencies = [
++ "memchr",
++]
++
+ [[package]]
+diff --git a/rust/crates/kaiwu-cli/Cargo.toml b/rust/crates/kaiwu-cli/Cargo.toml
+index aad5b31..346a29e 100644
+--- a/rust/crates/kaiwu-cli/Cargo.toml
++++ b/rust/crates/kaiwu-cli/Cargo.toml
+@@ -14,2 +14,4 @@ kaiwu-project = { path = "../kaiwu-project" }
+ anyhow.workspace = true
++base64.workspace = true
++quick-xml = "=0.42.0"
+ axum.workspace = true
+diff --git a/rust/crates/kaiwu-cli/src/main.rs b/rust/crates/kaiwu-cli/src/main.rs
+index 807325e..befe02a 100644
+--- a/rust/crates/kaiwu-cli/src/main.rs
++++ b/rust/crates/kaiwu-cli/src/main.rs
+@@ -38,2 +38,3 @@ mod studio_provider;
+ mod studio_standard;
++mod studio_verify;
+ mod templates;
+diff --git a/rust/crates/kaiwu-cli/src/project.rs b/rust/crates/kaiwu-cli/src/project.rs
+index 5dde969..966310b 100644
+--- a/rust/crates/kaiwu-cli/src/project.rs
++++ b/rust/crates/kaiwu-cli/src/project.rs
+@@ -56,2 +56,6 @@ impl KaiwuEngine {
+             };
++            if let Some(request) = body.as_ref().filter(|b| b.get("graphicVerify").is_some()) {
++                return crate::studio_verify::handle(&service, actor, &id, request)
++                    .map_err(studio_error);
++            }
+             if let Some(request) = body.as_ref().filter(|b| b.get("standard").is_some()) {

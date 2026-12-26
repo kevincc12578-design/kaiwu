@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "3.7.0",
+  "observedAt": "2026-12-12T15:41:40.365048+00:00",
+  "mode": "offline",
+  "pathTool": {
+    "checks": {
+      "version": {
+        "argv": [
+          "--version"
+        ],
+        "status": "OK",
+        "exitCode": 0,
+        "version": "0.114.0",
+        "elapsedMs": 1163
+      },
+      "image": {
+        "argv": [
+          "image",
+          "--help"
+        ],
+        "status": "OK",
+        "exitCode": 0,
+        "commands": [
+          "gen"
+        ],
+        "elapsedMs": 1411
+      },
+      "catalog": {
+        "argv": [
+          "capabilities",
+          "--json"
+        ],
+        "status": "OK",
+        "exitCode": 0,
+        "advertised": {
+          "generate.image": "partial",
+          "reconcile": "partial",
+          "idempotent_submit": "no"
+        },
+        "elapsedMs": 1751
+      },
+      "nano3": {
+        "argv": [
+          "models",
+          "show",
+          "nano3",
+          "--json"
+        ],
+        "status": "MODEL_UNKNOWN",
+        "exitCode": 2,
+        "charged": "no",
+        "elapsedMs": 1467
+      }
+    },
+    "status": "VERSION_OLD"
+  },
+  "trial": {
+    "pin": "0.117.0",
+    "setup": {
+      "argv": [
+        "--offline",
+        "--no-config",
+        "--no-cache",
+        "venv",
+        "--python",
+        "<current-python>",
+        "pin"
+      ],
+      "status": "OK",
+      "exitCode": 0,
+      "elapsedMs": 1472
+    },
+    "install": {
+      "argv": [
+        "--offline",
+        "--no-config",
+        "--no-cache",
+        "pip",
+        "install",
+        "--python",
+        "pin/Scripts/python.exe",
+        "--no-index",
+        "--only-binary",
+        ":all:",
+        "--find-links",
+        "<local-wheelhouse>",
+        "gflow-cli==0.117.0"
+      ],
+      "status": "PACKAGE_UNAVAILABLE",
+      "exitCode": 1,
+      "elapsedMs": 645
+    }
+  },
+  "capabilities": [
+    {
+      "id": "gpt-6.3-astra",
+      "toolSupport": "UNKNOWN",
+      "externalInputs": [
+        "input_video_reference",
+        "input_audio"
+      ],
+      "account": "UNVERIFIED",
+      "plan": "UNVERIFIED",
+      "execution": "NOT_RUN",
+      "sampleApproval": "MISSING",
+      "budgetApproval": "MISSING",
+      "billing": "NOT_SUBMITTED",
+      "reconciliation": "NOT_REQUIRED",
+      "release": "NEED_EVIDENCE",
+      "autoRetry": false
+    },
+    {
+      "id": "nano3",
+      "toolSupport": "MODEL_UNKNOWN",
+      "externalInputs": [
+        "prompt"
+      ],
+      "account": "UNVERIFIED",
+      "plan": "UNVERIFIED",
+      "execution": "NOT_RUN",
+      "sampleApproval": "MISSING",
+      "budgetApproval": "MISSING",
+      "billing": "NOT_SUBMITTED",
+      "reconciliation": "NOT_REQUIRED",
+      "release": "NEED_EVIDENCE",
+      "autoRetry": false
+    },
+    {
+      "id": "layers",
+      "toolSupport": "COMMAND_MISSING",
+      "externalInputs": [
+        "ref.png"
+      ],
+      "account": "UNVERIFIED",
+      "plan": "UNVERIFIED",
+      "execution": "NOT_RUN",
+      "sampleApproval": "MISSING",
+      "budgetApproval": "MISSING",
+      "billing": "NOT_SUBMITTED",
+      "reconciliation": "NOT_REQUIRED",
+      "release": "NEED_EVIDENCE",
+      "autoRetry": false
+    },
+    {
+      "id": "svg",
+      "toolSupport": "COMMAND_MISSING",
+      "externalInputs": [
+        "ref.png",
+        "prompt"
+      ],
+      "account": "UNVERIFIED",
+      "plan": "UNVERIFIED",
+      "execution": "NOT_RUN",
+      "sampleApproval": "MISSING",
+      "budgetApproval": "MISSING",
+      "billing": "NOT_SUBMITTED",
+      "reconciliation": "NOT_REQUIRED",
+      "release": "NEED_EVIDENCE",
+      "autoRetry": false
+    }
+  ],
+  "previewOnly": {
+    "nano3": [
+      "image",
+      "gen",
+      "\u65e0\u5b57\u7684\u6668\u5149\u548c\u6d45\u84dd\u5929\u7a7a\uff0c\u5de6\u4fa7\u7559\u767d",
+      "--model",
+      "nano3",
+      "--aspect",
+      "16:9",
+      "--count",
+      "1",
+      "--out",
+      "job01",
+      "--json"
+    ],
+    "layers": [
+      "image",
+      "layers",
+      "ref.png",
+      "--out-dir",
+      "job02",
+      "--json"
+    ],
+    "svg": [
+      "image",
+      "svg",
+      "\u4fdd\u7559\u6807\u9898\u6587\u5b57\u548c\u5206\u7ec4",
+      "--image",
+      "ref.png",
+      "--embed",
+      "--out-dir",
+      "job03",
+      "--json"
+    ]
+  },
+  "release": "NEED_EVIDENCE"
+}

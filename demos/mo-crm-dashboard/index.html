@@ -1,0 +1,5957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mo CRM — Liquid Silk Glass Workspace</title>
+<style>
+:root {
+  --font-sans: "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --ink-strong: #131418;
+  --ink-primary: #22242a;
+  --ink-secondary: #5c5f6a;
+  --ink-muted: #848794;
+  --ink-faint: #a4a7b3;
+
+  --surface-shell: rgba(255, 255, 255, 0.44);
+  --surface-card: rgba(255, 255, 255, 0.60);
+  --surface-card-strong: rgba(255, 255, 255, 0.76);
+  --surface-pill: rgba(255, 255, 255, 0.72);
+  --surface-pill-hover: rgba(255, 255, 255, 0.90);
+  --border-glass: rgba(255, 255, 255, 0.78);
+  --border-subtle: rgba(18, 20, 28, 0.065);
+
+  --accent-dark: #15161a;
+  --accent-dark-hover: #25272e;
+  --positive-bg: rgba(215, 247, 230, 0.88);
+  --positive-ink: #12804c;
+  --negative-ink: #e05252;
+  --ai-tint-bg: rgba(240, 234, 254, 0.85);
+  --ai-tint-ink: #5a468c;
+
+  --radius-shell: 26px;
+  --radius-card: 20px;
+  --radius-inner: 14px;
+  --radius-pill: 999px;
+
+  /* True damped spring linear() curves generated offline (M-01..M-04) */
+  --spring-snappy: linear(
+    0, 0.011 1.2%, 0.044 2.5%, 0.168 5.6%, 0.464 11.4%, 0.742 17.8%,
+    0.922 24.4%, 1.015 31.6%, 1.044 38.8%, 1.037 46.8%, 1.018 56.4%,
+    1.004 68.4%, 0.999 82.6%, 1
+  );
+  --spring-tactile: linear(
+    0, 0.008 1.4%, 0.032 2.9%, 0.125 6.1%, 0.369 12.1%, 0.654 19.2%,
+    0.869 27.1%, 0.992 36.1%, 1.037 45.4%, 1.036 55.2%, 1.019 66.2%,
+    1.005 78.8%, 1
+  );
+  --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --win-pad: 16px;
+  --bento-gap: 13px;
+  --card-pad: 17px 19px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-strong);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #eae7f5;
+  user-select: none;
+}
+
+input, textarea {
+  user-select: text;
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+button:focus-visible, [tabindex="0"]:focus-visible {
+  outline: 2px solid rgba(21, 22, 26, 0.48);
+  outline-offset: 2px;
+}
+
+.cmd-input:focus-visible,
+.field-input:focus-visible,
+.notes-textarea:focus-visible,
+.tag-inline-input:focus-visible {
+  outline: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================
+   LIQUID SILK WALLPAPER STAGE
+   ================================ */
+.wallpaper-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 72% at 14% 78%, rgba(190, 165, 236, 0.88), transparent 68%),
+    radial-gradient(56% 62% at 54% 26%, rgba(248, 206, 180, 0.86), transparent 64%),
+    radial-gradient(54% 58% at 56% 72%, rgba(242, 192, 224, 0.82), transparent 66%),
+    radial-gradient(58% 72% at 88% 66%, rgba(192, 222, 250, 0.88), transparent 68%),
+    linear-gradient(135deg, #e7e2f6 0%, #f5ece8 48%, #e2eefb 100%);
+}
+
+#silkCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.silk-fallback-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.wallpaper-stage.use-fallback .silk-fallback-svg {
+  opacity: 1;
+}
+
+.wallpaper-stage.use-fallback #silkCanvas {
+  opacity: 0;
+}
+
+/* ================================
+   APP VIEWPORT & FROSTED GLASS SHELL
+   ================================ */
+.viewport-root {
+  position: relative;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 26px;
+}
+
+.crm-window {
+  position: relative;
+  width: min(1312px, 100%);
+  height: min(818px, 100%);
+  border-radius: var(--radius-shell);
+  background: var(--surface-shell);
+  backdrop-filter: blur(28px) saturate(142%);
+  -webkit-backdrop-filter: blur(28px) saturate(142%);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  box-shadow:
+    0 34px 90px -24px rgba(48, 34, 84, 0.18),
+    0 10px 28px -10px rgba(34, 26, 62, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: 14px;
+  padding: var(--win-pad);
+  overflow: hidden;
+  transition: transform 280ms var(--spring-smooth);
+}
+
+.crm-window.modal-dimmed {
+  transform: scale(0.994);
+}
+
+/* Subtle internal warm/cool silk glass glow bleed beneath cards */
+.crm-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(42% 46% at 17% 22%, rgba(242, 244, 255, 0.44), transparent 72%),
+    radial-gradient(38% 44% at 54% 30%, rgba(255, 202, 166, 0.48), transparent 68%),
+    radial-gradient(36% 42% at 60% 74%, rgba(246, 184, 224, 0.46), transparent 68%),
+    radial-gradient(38% 54% at 89% 58%, rgba(190, 224, 255, 0.48), transparent 72%);
+}
+
+.crm-window > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ================================
+   LEFT ULTRA-NARROW ICON RAIL
+   ================================ */
+.left-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+  min-height: 0;
+}
+
+.rail-top-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  min-height: 0;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #141519;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 5px 14px rgba(17, 18, 24, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 240ms var(--spring-snappy), box-shadow 200ms ease;
+  flex-shrink: 0;
+}
+
+.brand-mark:hover {
+  transform: scale(1.06);
+  box-shadow: 0 8px 18px rgba(17, 18, 24, 0.28);
+}
+
+.brand-mark:active {
+  transform: scale(0.95);
+}
+
+.rail-quick-add {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #3f424c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(24, 24, 38, 0.045);
+  transition: transform 220ms var(--spring-snappy), background-color 180ms ease, color 180ms ease;
+  flex-shrink: 0;
+}
+
+.rail-quick-add:hover {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink-strong);
+  transform: translateY(-1px);
+}
+
+.rail-quick-add:active {
+  transform: scale(0.94);
+}
+
+.rail-nav-pill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 4px 16px rgba(32, 28, 56, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.rail-active-indicator {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 3px 10px rgba(20, 22, 34, 0.09), 0 1px 2px rgba(20, 22, 34, 0.05);
+  pointer-events: none;
+  transition: transform 340ms var(--spring-snappy);
+  z-index: 0;
+}
+
+.rail-nav-btn {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b6f7b;
+  transition: color 180ms ease, transform 200ms var(--spring-snappy);
+}
+
+.rail-nav-btn:hover {
+  color: var(--ink-strong);
+}
+
+.rail-nav-btn.is-active {
+  color: var(--ink-strong);
+}
+
+.rail-nav-btn:active {
+  transform: scale(0.92);
+}
+
+.rail-nav-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.rail-bottom-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 5px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 4px 14px rgba(32, 28, 56, 0.045);
+  flex-shrink: 0;
+}
+
+.rail-settings-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #646874;
+  transition: color 180ms ease, transform 320ms var(--spring-snappy), background-color 180ms ease;
+}
+
+.rail-settings-btn:hover {
+  color: var(--ink-strong);
+  background: rgba(255, 255, 255, 0.72);
+  transform: rotate(28deg);
+}
+
+.rail-avatar-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(24, 24, 40, 0.12);
+  transition: transform 220ms var(--spring-snappy);
+}
+
+.rail-avatar-btn:hover {
+  transform: scale(1.06);
+}
+
+.rail-avatar-btn img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ================================
+   MAIN CONTENT AREA & DOUBLE HEADER
+   ================================ */
+.main-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 11px;
+}
+
+.top-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-row-1,
+.header-row-2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.greeting-block {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.greeting-title {
+  font-size: 22px;
+  font-weight: 640;
+  letter-spacing: -0.028em;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.greeting-meta {
+  font-size: 12.5px;
+  font-weight: 450;
+  color: #7c7f8c;
+  white-space: nowrap;
+}
+
+.header-actions-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.search-trigger {
+  width: 248px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  padding: 0 8px 0 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #828593;
+  font-size: 12.5px;
+  box-shadow: 0 2px 8px rgba(24, 24, 40, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 200ms var(--spring-snappy);
+}
+
+.search-trigger:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(24, 24, 40, 0.06);
+}
+
+.search-trigger:active {
+  transform: scale(0.99);
+}
+
+.search-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kbd-badge {
+  font-size: 11px;
+  font-weight: 560;
+  color: #6b6e79;
+  background: rgba(24, 26, 36, 0.06);
+  border-radius: 7px;
+  padding: 3px 6px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.bell-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  color: #464954;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(24, 24, 40, 0.035);
+  transition: background-color 180ms ease, color 180ms ease, transform 200ms var(--spring-snappy);
+}
+
+.bell-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-strong);
+}
+
+.bell-btn:active {
+  transform: scale(0.94);
+}
+
+.bell-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f04438;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+  transition: opacity 200ms ease, transform 220ms var(--spring-snappy);
+}
+
+.bell-btn.is-read .bell-dot {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.user-pill {
+  height: 36px;
+  padding: 4px 11px 4px 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink-strong);
+  box-shadow: 0 2px 8px rgba(24, 24, 40, 0.035);
+  transition: background-color 180ms ease, transform 200ms var(--spring-snappy);
+}
+
+.user-pill:hover {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.user-pill img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Row 2: Tabs + Filter Controls */
+.view-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+}
+
+.view-tab-slider {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(20, 22, 34, 0.075), 0 1px 2px rgba(20, 22, 34, 0.04);
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: left center;
+  transition: transform 320ms var(--spring-snappy);
+}
+
+.view-tab-btn {
+  position: relative;
+  z-index: 1;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 550;
+  color: #6b6e7a;
+  transition: color 180ms ease;
+}
+
+.view-tab-btn:hover {
+  color: var(--ink-strong);
+}
+
+.view-tab-btn.is-active {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+
+.toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown-anchor {
+  position: relative;
+}
+
+.pill-control {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 8px rgba(24, 24, 40, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 540;
+  color: #24262e;
+  white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 200ms var(--spring-snappy), box-shadow 180ms ease;
+}
+
+.pill-control:hover {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(24, 24, 40, 0.06);
+}
+
+.pill-control:active {
+  transform: scale(0.97);
+}
+
+.pill-control.is-open {
+  background: #ffffff;
+  border-color: rgba(21, 22, 26, 0.14);
+}
+
+.pill-control .chev {
+  color: #7c808e;
+  transition: transform 240ms var(--spring-snappy);
+}
+
+.pill-control.is-open .chev {
+  transform: rotate(180deg);
+}
+
+.primary-deal-btn {
+  height: 34px;
+  padding: 0 15px 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dark);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  box-shadow: 0 6px 16px -4px rgba(18, 19, 24, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: background-color 180ms ease, transform 220ms var(--spring-snappy), box-shadow 180ms ease;
+}
+
+.primary-deal-btn:hover {
+  background: var(--accent-dark-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(18, 19, 24, 0.42);
+}
+
+.primary-deal-btn:active {
+  transform: scale(0.96);
+}
+
+/* Dropdown Menu Popover */
+.glass-dropdown {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  min-width: 176px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 20px 44px -10px rgba(32, 28, 56, 0.18),
+    0 4px 12px rgba(20, 22, 34, 0.06);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top left;
+  transition: opacity 180ms ease, transform 240ms var(--spring-snappy);
+}
+
+.glass-dropdown.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 480;
+  color: #272932;
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dropdown-item:hover {
+  background: rgba(20, 22, 34, 0.055);
+  color: var(--ink-strong);
+}
+
+.dropdown-item.is-selected {
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+.dropdown-item .check-icon {
+  opacity: 0;
+  color: #18191e;
+  transform: scale(0.7);
+  transition: opacity 160ms ease, transform 200ms var(--spring-snappy);
+}
+
+.dropdown-item.is-selected .check-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ================================
+   BENTO TWO-ROW ASYMMETRIC LAYOUT
+   ================================ */
+.bento-stack {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 0.93fr) minmax(0, 1.07fr);
+  gap: var(--bento-gap);
+}
+
+/* Row 1: 39.5% | 35.0% | 25.5% */
+.bento-row-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 39.6fr) minmax(0, 35.0fr) minmax(0, 25.4fr);
+  gap: var(--bento-gap);
+  min-height: 0;
+}
+
+/* Row 2: 47.4% | 27.2% | 25.4% — Right column aligns cleanly with Today! */
+.bento-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 47.4fr) minmax(0, 27.2fr) minmax(0, 25.4fr);
+  gap: var(--bento-gap);
+  min-height: 0;
+}
+
+.glass-card {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  border: 1px solid var(--border-glass);
+  box-shadow:
+    0 4px 20px -6px rgba(34, 28, 60, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  padding: var(--card-pad);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  transition: opacity 240ms ease, transform 280ms var(--spring-smooth), box-shadow 220ms ease, border-color 200ms ease;
+}
+
+.glass-card.is-dimmed {
+  opacity: 0.48;
+  transform: scale(0.992);
+}
+
+.glass-card.is-focused {
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 12px 28px -10px rgba(34, 28, 60, 0.11),
+    0 0 0 1.5px rgba(21, 22, 26, 0.08),
+    inset 0 1px 0 #ffffff;
+}
+
+/* Per-zone translucent silk temperature tint */
+.card-tint-cool {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(245, 246, 254, 0.52) 100%);
+}
+
+.card-tint-peach {
+  background: linear-gradient(148deg, rgba(255, 251, 245, 0.56) 0%, rgba(255, 224, 200, 0.46) 100%);
+}
+
+.card-tint-blush {
+  background: linear-gradient(148deg, rgba(255, 251, 253, 0.58) 0%, rgba(252, 224, 240, 0.46) 100%);
+}
+
+.card-tint-pink {
+  background: linear-gradient(158deg, rgba(255, 250, 253, 0.56) 0%, rgba(248, 214, 238, 0.48) 56%, rgba(246, 238, 254, 0.52) 100%);
+}
+
+.card-tint-ice {
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.65) 0%, rgba(228, 243, 255, 0.52) 100%);
+}
+
+/* Trend Pill */
+.trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--positive-bg);
+  color: var(--positive-ink);
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.trend-pill.is-compact {
+  padding: 3px 7px;
+  font-size: 10.5px;
+}
+
+/* ================================
+   CARD 1: REVENUE WON · Q4 (42 PIN-STEM LOLLIPOP)
+   ================================ */
+.rev-won-card {
+  justify-content: space-between;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 520;
+  color: #676a76;
+}
+
+.eyebrow-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(24, 26, 36, 0.055);
+  color: #535662;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rev-hero-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.rev-hero-value {
+  font-size: 38px;
+  font-weight: 680;
+  letter-spacing: -0.036em;
+  line-height: 1.04;
+  color: var(--ink-strong);
+}
+
+.rev-hero-goal {
+  font-size: 13.5px;
+  font-weight: 460;
+  color: #888b97;
+}
+
+.rev-sub-note {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #8d909c;
+}
+
+.lollipop-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 98px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.lollipop-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.pin-stem-group {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  opacity: 0;
+  transform: scaleY(0.08);
+  transition:
+    transform 520ms var(--spring-tactile),
+    opacity 320ms ease;
+}
+
+.lollipop-wrap.is-entered .pin-stem-group {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.pin-line {
+  stroke: rgba(20, 22, 30, 0.14);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transition: stroke 140ms ease;
+}
+
+.pin-dot {
+  fill: #272930;
+  transition: fill 140ms ease, transform 200ms var(--spring-snappy);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pin-ring {
+  fill: none;
+  stroke: rgba(18, 19, 24, 0.22);
+  stroke-width: 1.5;
+  opacity: 0;
+  transform: scale(0.5);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 150ms ease, transform 220ms var(--spring-snappy);
+}
+
+.pin-stem-group.is-hovered .pin-line {
+  stroke: #131418;
+  stroke-width: 2.1;
+}
+
+.pin-stem-group.is-hovered .pin-dot {
+  fill: #131418;
+  transform: scale(1.7);
+}
+
+.pin-stem-group.is-hovered .pin-ring {
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.pin-stem-group.is-now .pin-dot {
+  fill: #131418;
+  transform: scale(1.45);
+}
+
+.pin-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.pin-callout-dip {
+  position: absolute;
+  top: 46%;
+  left: 33.5%;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(24, 26, 36, 0.075);
+  color: #5e616e;
+  font-size: 10px;
+  font-weight: 560;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.lollipop-wrap.has-hover .pin-callout-dip {
+  opacity: 0;
+}
+
+.pin-callout-now {
+  position: absolute;
+  top: 12%;
+  right: 22px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #141519;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 5px 14px rgba(17, 18, 24, 0.22);
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.lollipop-wrap.has-hover .pin-callout-now {
+  opacity: 0.35;
+}
+
+.lollipop-axis {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #8f929f;
+}
+
+.lollipop-axis .is-end {
+  color: #202229;
+  font-weight: 620;
+}
+
+/* Shared Floating Dark Chart Tooltip */
+.chart-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: #141519;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 14px 32px -6px rgba(14, 15, 22, 0.36), 0 2px 6px rgba(14, 15, 22, 0.16);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.94);
+  transition: opacity 150ms ease, transform 220ms var(--spring-snappy);
+  white-space: nowrap;
+}
+
+.chart-tooltip.is-visible {
+  opacity: 1;
+}
+
+.chart-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: #141519;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+.tt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.66);
+  margin-bottom: 2px;
+}
+
+.tt-badge-pos {
+  background: rgba(34, 197, 94, 0.18);
+  color: #5eead4;
+  font-size: 9.5px;
+  font-weight: 620;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+}
+
+.tt-badge-neg {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+  font-size: 9.5px;
+  font-weight: 620;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+}
+
+.tt-main {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.tt-val {
+  font-size: 14.5px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.tt-delta-pos {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4ade80;
+}
+
+.tt-delta-neg {
+  font-size: 11px;
+  font-weight: 600;
+  color: #f87171;
+}
+
+.tt-sub {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* ================================
+   CENTER 2x2 MINI KPI CARDS
+   ================================ */
+.kpi-quad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  min-height: 0;
+}
+
+.mini-kpi-card {
+  padding: 14px 15px 13px;
+  border-radius: 19px;
+  justify-content: space-between;
+}
+
+.mini-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mini-kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #6a6d79;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.mini-kpi-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(20, 22, 32, 0.055);
+  color: #5a5d6a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mini-kpi-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mini-kpi-value {
+  font-size: 24px;
+  font-weight: 680;
+  letter-spacing: -0.032em;
+  line-height: 1;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.micro-viz-box {
+  width: 82px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.micro-viz-box svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.micro-bar-anim {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform 380ms var(--spring-tactile), fill 180ms ease;
+}
+
+.mini-kpi-card:hover .micro-bar-anim {
+  transform: scaleY(1.06);
+}
+
+/* ================================
+   CARD 3: TODAY SCHEDULE + JOIN MORPH
+   ================================ */
+.today-card {
+  gap: 8px;
+}
+
+.today-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.today-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.card-title-sm {
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+
+.today-date {
+  font-size: 12px;
+  color: #888b97;
+}
+
+.today-count {
+  font-size: 11px;
+  color: #8e919e;
+  white-space: nowrap;
+}
+
+.today-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  min-height: 0;
+}
+
+.event-now-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 9px 10px 11px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #15161b 0%, #1e2027 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(18, 19, 25, 0.36);
+}
+
+.event-time-col {
+  width: 33px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.event-now-time {
+  font-size: 12px;
+  font-weight: 620;
+  color: #ffffff;
+}
+
+.event-now-tag {
+  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.56);
+  margin-top: 2px;
+}
+
+.event-now-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.event-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-now-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-now-meta {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.56);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Zero-jitter morph button (M-02: fixed grid slot, 0px width shift) */
+.join-morph-btn {
+  display: inline-grid;
+  place-items: center;
+  height: 29px;
+  min-width: 82px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: #141519;
+  font-size: 11.5px;
+  font-weight: 620;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: background-color 220ms ease, color 220ms ease, transform 220ms var(--spring-snappy);
+}
+
+.join-morph-btn:hover {
+  background: #f3f4f8;
+}
+
+.join-morph-btn:active {
+  transform: scale(0.95);
+}
+
+.join-morph-slot {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition:
+    opacity 220ms ease,
+    filter 220ms ease,
+    transform 260ms var(--spring-snappy);
+}
+
+.join-morph-slot.state-joined {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.88);
+  pointer-events: none;
+}
+
+.join-morph-btn.is-joined {
+  background: #f5f6fa;
+  color: #131418;
+}
+
+.join-morph-btn.is-joined .state-join {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.88);
+  pointer-events: none;
+}
+
+.join-morph-btn.is-joined .state-joined {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.event-row-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  transition: background-color 180ms ease, transform 220ms var(--spring-snappy);
+  cursor: pointer;
+}
+
+.event-row-card:hover {
+  background: rgba(255, 255, 255, 0.86);
+  transform: translateY(-1px);
+}
+
+.event-row-time {
+  width: 36px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: #363842;
+}
+
+.event-row-title {
+  font-size: 12px;
+  font-weight: 580;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.event-row-sub {
+  font-size: 10.5px;
+  color: #888b98;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.avatar-stack img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  object-fit: cover;
+  display: block;
+  margin-left: -6px;
+  box-shadow: 0 1px 4px rgba(20, 22, 34, 0.1);
+}
+
+.avatar-stack img:first-child {
+  margin-left: 0;
+}
+
+/* ================================
+   CARD 4: REVENUE VS TARGET (12-BAR CHART)
+   ================================ */
+.rvt-card {
+  justify-content: space-between;
+}
+
+.rvt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rvt-sub {
+  font-size: 11.5px;
+  color: #878a97;
+  margin-top: 2px;
+}
+
+.rvt-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.legend-won {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 520;
+  color: #464954;
+}
+
+.legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: #17181d;
+}
+
+/* Segmented Switch (Zero-jitter translateX slider) */
+.seg-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 26, 36, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+}
+
+.seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(20, 22, 34, 0.09);
+  pointer-events: none;
+  transition: transform 320ms var(--spring-snappy);
+  z-index: 0;
+}
+
+.seg-switch[data-mode="week"] .seg-thumb {
+  transform: translateX(100%);
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  width: 58px;
+  height: 24px;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: #707480;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 180ms ease;
+}
+
+.seg-btn.is-active {
+  color: var(--ink-strong);
+  font-weight: 620;
+}
+
+.rvt-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+
+.rvt-metric-label {
+  font-size: 10.5px;
+  color: #8b8e9b;
+  white-space: nowrap;
+}
+
+.rvt-metric-val {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+  white-space: nowrap;
+}
+
+.rvt-metric-delta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--positive-ink);
+}
+
+.bar-chart-area {
+  position: relative;
+  flex: 1;
+  min-height: 158px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+  padding-top: 6px;
+}
+
+.bar-yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  font-size: 10px;
+  color: #9396a3;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.bar-plot-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.bar-gridlines {
+  position: absolute;
+  inset: 5px 0 24px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.bar-gridline {
+  width: 100%;
+  height: 1px;
+  background: rgba(20, 22, 34, 0.055);
+}
+
+.bar-columns {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+  padding-top: 5px;
+}
+
+.bar-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+}
+
+.bar-col-band {
+  position: absolute;
+  inset: -4px -3px 20px -3px;
+  border-radius: 11px;
+  background: rgba(20, 22, 34, 0.045);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+
+.bar-col.is-active .bar-col-band,
+.bar-col:hover .bar-col-band {
+  opacity: 1;
+}
+
+.bar-track {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar-fill {
+  position: relative;
+  width: 100%;
+  max-width: 28px;
+  height: 100%;
+  border-radius: 7px 7px 3px 3px;
+  background: #d9dce4;
+  transform-origin: center bottom;
+  transform: scaleY(var(--bar-ratio, 0.5));
+  transition:
+    transform 460ms var(--spring-tactile),
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.bar-col[data-tone="0"] .bar-fill { background: #e3e5ec; }
+.bar-col[data-tone="1"] .bar-fill { background: #d4d7e0; }
+.bar-col[data-tone="2"] .bar-fill { background: #c5c9d4; }
+.bar-col[data-tone="3"] .bar-fill { background: #aeb3c0; }
+.bar-col[data-tone="4"] .bar-fill { background: #969ba9; }
+
+.bar-col.is-active .bar-fill,
+.bar-col.is-hovered .bar-fill {
+  background: #17181d;
+}
+
+.bar-columns.has-bar-hover .bar-col.is-active:not(.is-hovered) .bar-fill {
+  background: #8f94a3;
+}
+
+.bar-columns.has-bar-hover .bar-col.is-active:not(.is-hovered) .bar-marker-ring {
+  opacity: 0.42;
+}
+
+.bar-marker-ring::before {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  border-left: 1.5px dotted rgba(22, 23, 28, 0.42);
+  transform: translateX(-50%);
+}
+
+.bar-col.is-mtd .bar-fill {
+  background: rgba(220, 224, 234, 0.25);
+  border: 1.5px dashed rgba(130, 134, 148, 0.55);
+}
+
+.bar-col.is-mtd.is-hovered .bar-fill {
+  background: rgba(23, 24, 29, 0.14);
+  border-color: #17181d;
+}
+
+.bar-marker-ring {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #16171c;
+  transform: translate(-50%, 50%) scale(0.4);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 200ms ease, transform 280ms var(--spring-snappy);
+}
+
+.bar-col.is-active .bar-marker-ring,
+.bar-col.is-hovered .bar-marker-ring {
+  opacity: 1;
+  transform: translate(-50%, 50%) scale(1);
+}
+
+.bar-mtd-tag {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #8c8f9c;
+  pointer-events: none;
+}
+
+.bar-xlabel {
+  height: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #8c909d;
+  padding-top: 5px;
+  transition: color 160ms ease;
+}
+
+.bar-col.is-active .bar-xlabel,
+.bar-col.is-hovered .bar-xlabel {
+  color: var(--ink-strong);
+  font-weight: 640;
+}
+
+/* ================================
+   CARD 5: PIPELINE FUNNEL
+   ================================ */
+.pipeline-card {
+  justify-content: space-between;
+}
+
+.pipeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pipeline-title-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pipeline-deals-count {
+  font-size: 11.5px;
+  color: #8a8d9a;
+}
+
+.pipeline-total-val {
+  font-size: 13.5px;
+  font-weight: 660;
+  color: var(--ink-strong);
+}
+
+.pipeline-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stage-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0;
+  border-radius: 8px;
+  transition: transform 220ms var(--spring-snappy);
+}
+
+.stage-row.is-pulsing {
+  animation: stagePulse 900ms var(--spring-smooth);
+}
+
+@keyframes stagePulse {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+.stage-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.stage-name-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stage-name {
+  font-weight: 600;
+  color: #1f2128;
+}
+
+.stage-count {
+  font-size: 11px;
+  color: #8b8e9c;
+}
+
+.stage-val {
+  font-size: 11.5px;
+  font-weight: 620;
+  color: #262831;
+}
+
+.stage-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(24, 24, 38, 0.06);
+  overflow: hidden;
+}
+
+.stage-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(var(--stage-ratio, 0.5));
+  transition: transform 480ms var(--spring-tactile);
+}
+
+.stage-fill.tone-0 { background: #bab8c3; }
+.stage-fill.tone-1 { background: #9b99a6; }
+.stage-fill.tone-2 { background: #777682; }
+.stage-fill.tone-3 { background: #484952; }
+.stage-fill.tone-4 { background: #14151a; }
+
+.stage-conv {
+  width: 34px;
+  text-align: right;
+  font-size: 10px;
+  font-weight: 540;
+  color: #868997;
+  flex-shrink: 0;
+}
+
+.stage-conv.is-won {
+  color: #191b22;
+  font-weight: 700;
+}
+
+.pipeline-insight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  color: #5b5e6b;
+  margin-top: 8px;
+}
+
+.pipeline-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pipe-foot-box {
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.74);
+}
+
+.pipe-foot-val {
+  font-size: 13px;
+  font-weight: 660;
+  color: var(--ink-strong);
+}
+
+.pipe-foot-lbl {
+  font-size: 10px;
+  color: #8c8f9d;
+  margin-top: 1px;
+}
+
+/* ================================
+   CARD 6: TOP SELLERS LEADERBOARD
+   ================================ */
+.sellers-card {
+  justify-content: space-between;
+}
+
+.sellers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quarter-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #7c7f8c;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(24, 26, 36, 0.055);
+}
+
+.seller-leader-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  margin-top: 8px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.leader-avatar-ring {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leader-avatar-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 46px;
+  height: 46px;
+  transform: rotate(-90deg);
+}
+
+.leader-avatar-ring img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.leader-rank-meta {
+  font-size: 10px;
+  color: #888b98;
+  font-weight: 500;
+}
+
+.leader-name {
+  font-size: 13px;
+  font-weight: 640;
+  color: var(--ink-strong);
+  margin-top: 1px;
+}
+
+.leader-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.leader-amount {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  color: var(--ink-strong);
+}
+
+.leader-growth {
+  font-size: 11px;
+  font-weight: 620;
+  color: var(--positive-ink);
+}
+
+.sellers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
+  flex: 1;
+  justify-content: space-evenly;
+}
+
+.seller-row {
+  display: grid;
+  grid-template-columns: 12px 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.seller-rank {
+  font-size: 10.5px;
+  font-weight: 540;
+  color: #9396a4;
+  text-align: center;
+}
+
+.seller-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.seller-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.seller-name {
+  font-size: 11.5px;
+  font-weight: 560;
+  color: #24262f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seller-bar-track {
+  width: 100%;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(20, 22, 34, 0.07);
+  overflow: hidden;
+}
+
+.seller-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #1a1b20;
+  transform-origin: left center;
+  transform: scaleX(var(--seller-ratio, 0.6));
+  transition: transform 440ms var(--spring-tactile);
+}
+
+.seller-val {
+  font-size: 11.5px;
+  font-weight: 620;
+  color: #262831;
+}
+
+.team-quota-box {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(20, 22, 34, 0.06);
+}
+
+.team-quota-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #7c7f8d;
+  margin-bottom: 5px;
+}
+
+.team-quota-top strong {
+  color: var(--ink-strong);
+  font-weight: 650;
+}
+
+.quota-track {
+  width: 100%;
+  height: 4.5px;
+  border-radius: 999px;
+  background: rgba(20, 22, 34, 0.08);
+  overflow: hidden;
+}
+
+.quota-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #16171b;
+  transform-origin: left center;
+  transform: scaleX(var(--quota-ratio, 0.82));
+  transition: transform 460ms var(--spring-tactile);
+}
+
+/* ================================
+   MODAL OVERLAY SYSTEM (⌘K + NEW DEAL)
+   ================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(242, 240, 250, 0.32);
+  backdrop-filter: blur(14px) saturate(118%);
+  -webkit-backdrop-filter: blur(14px) saturate(118%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  width: min(636px, 95vw);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.965);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 32px 84px -18px rgba(24, 20, 48, 0.24),
+    0 8px 24px -8px rgba(24, 20, 48, 0.10);
+  overflow: hidden;
+  transform: translateY(12px) scale(0.96);
+  opacity: 0;
+  transition:
+    transform 300ms var(--spring-snappy),
+    opacity 200ms ease;
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+/* ⌘K Command Search Palette */
+.cmd-panel {
+  width: min(620px, 94vw);
+  display: flex;
+  flex-direction: column;
+  max-height: min(680px, 88vh);
+}
+
+.cmd-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 16px;
+  border-bottom: 1px solid rgba(20, 22, 34, 0.07);
+}
+
+.cmd-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.cmd-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 480;
+  color: var(--ink-strong);
+  outline: none;
+  padding: 2px 0;
+}
+
+.cmd-input-hint {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: #9b9eaa;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.cmd-input-wrap.has-value .cmd-input-hint {
+  opacity: 0;
+}
+
+.cmd-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.cmd-filter-pill {
+  height: 27px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 560;
+  color: #666976;
+  background: #f3f4f7;
+  transition: background-color 160ms ease, color 160ms ease, transform 180ms var(--spring-snappy);
+}
+
+.cmd-filter-pill:hover {
+  background: #e9ebf0;
+  color: var(--ink-strong);
+}
+
+.cmd-filter-pill.is-active {
+  background: #141519;
+  color: #ffffff;
+}
+
+.cmd-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px 10px;
+  min-height: 360px;
+  max-height: 556px;
+}
+
+.cmd-group-label {
+  font-size: 11px;
+  font-weight: 560;
+  color: #8f92a0;
+  padding: 7px 10px 4px;
+}
+
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7.5px 10px;
+  border-radius: 12px;
+  text-align: left;
+  transition: background-color 120ms ease;
+}
+
+.cmd-item:hover,
+.cmd-item.is-selected {
+  background: #f2f3f6;
+}
+
+.cmd-item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cmd-icon-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cmd-icon-box.is-company {
+  background: #141519;
+  color: #ffffff;
+}
+
+.cmd-icon-box.is-deal,
+.cmd-icon-box.is-action {
+  background: #f1f2f5;
+  color: #545764;
+  border: 1px solid rgba(20, 22, 34, 0.06);
+}
+
+.cmd-item-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.cmd-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cmd-item-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-strong);
+  line-height: 1.28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-sub {
+  display: block;
+  font-size: 11.5px;
+  color: #838694;
+  line-height: 1.28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.cmd-price {
+  font-size: 13px;
+  font-weight: 640;
+  color: var(--ink-strong);
+}
+
+.cmd-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cmd-tag.is-green {
+  background: rgba(215, 247, 230, 0.9);
+  color: #12804c;
+}
+
+.cmd-tag.is-dark {
+  background: #141519;
+  color: #ffffff;
+}
+
+.cmd-tag-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cmd-enter-key {
+  width: 24px;
+  height: 22px;
+  border-radius: 6px;
+  background: #ebedf2;
+  color: #585b68;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.cmd-item.is-selected .cmd-enter-key {
+  opacity: 1;
+}
+
+.cmd-empty {
+  padding: 44px 20px;
+  text-align: center;
+  color: #8b8e9c;
+  font-size: 13px;
+}
+
+.cmd-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid rgba(20, 22, 34, 0.065);
+  background: rgba(248, 248, 251, 0.85);
+  font-size: 11px;
+  color: #848795;
+}
+
+.cmd-hints {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.cmd-hint-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cmd-keycap {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #eceef3;
+  color: #4f525e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ================================
+   + NEW DEAL MODAL FORM
+   ================================ */
+.deal-panel {
+  width: min(636px, 95vw);
+  padding: 20px 22px 18px;
+}
+
+.deal-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.deal-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.deal-head-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #141519;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.deal-modal-title {
+  font-size: 17px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  color: var(--ink-strong);
+}
+
+.deal-modal-sub {
+  font-size: 12px;
+  color: #868996;
+  margin-top: 2px;
+}
+
+.modal-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f2f6;
+  color: #6f727f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease, color 150ms ease, transform 180ms var(--spring-snappy);
+}
+
+.modal-close-btn:hover {
+  background: #e5e7ee;
+  color: var(--ink-strong);
+}
+
+.modal-close-btn:active {
+  transform: scale(0.92);
+}
+
+.deal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 560;
+  color: #3f424e;
+}
+
+.field-label .req {
+  color: #8c8f9c;
+  margin-left: 2px;
+}
+
+.field-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #f5f6f8;
+  border: 1.5px solid transparent;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field-shell:focus-within {
+  background: #ffffff;
+  border-color: #16171b;
+  box-shadow: 0 0 0 3px rgba(22, 23, 27, 0.08);
+}
+
+.field-shell.is-invalid {
+  border-color: #e05252;
+  background: #fff8f8;
+  animation: shakeField 280ms ease;
+}
+
+@keyframes shakeField {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.field-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-strong);
+  outline: none;
+  padding: 8px 0;
+}
+
+.field-hint-overlay {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #a0a3b0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.field-shell.has-value .field-hint-overlay {
+  opacity: 0;
+}
+
+.field-select-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #f5f6f8;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--ink-strong);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.field-select-btn:hover {
+  background: #eff0f4;
+}
+
+.field-select-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mini-co-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #141519;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mini-person-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 11px;
+}
+
+/* Stage 5-card selector */
+.stage-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stage-option-card {
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: #f5f6f8;
+  border: 1.5px solid transparent;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 180ms ease,
+    transform 200ms var(--spring-snappy);
+}
+
+.stage-option-card:hover {
+  background: #eff0f4;
+}
+
+.stage-option-card:active {
+  transform: scale(0.97);
+}
+
+.stage-option-card.is-selected {
+  background: #ffffff;
+  border-color: rgba(20, 22, 34, 0.14);
+  box-shadow: 0 5px 14px -4px rgba(20, 22, 34, 0.12), 0 1px 3px rgba(20, 22, 34, 0.06);
+}
+
+.stage-opt-title {
+  font-size: 12px;
+  font-weight: 560;
+  color: #545764;
+}
+
+.stage-option-card.is-selected .stage-opt-title {
+  color: var(--ink-strong);
+  font-weight: 660;
+}
+
+.stage-opt-prob {
+  font-size: 10px;
+  color: #8d909e;
+}
+
+/* Tags Row */
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 540;
+  background: #f1f2f5;
+  color: #3f424e;
+  transition: transform 200ms var(--spring-snappy), opacity 180ms ease;
+}
+
+.tag-chip.tone-blue {
+  background: #e7f0fe;
+  color: #2c5cc5;
+}
+
+.tag-chip.tone-purple {
+  background: #efe7fe;
+  color: #6b46c1;
+}
+
+.tag-chip.is-entering {
+  animation: chipPop 280ms var(--spring-snappy);
+}
+
+@keyframes chipPop {
+  0% { opacity: 0; transform: scale(0.75); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.tag-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px dashed rgba(24, 26, 36, 0.22);
+  color: #666977;
+  font-size: 11.5px;
+  font-weight: 540;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.tag-add-btn:hover {
+  border-color: #16171b;
+  color: var(--ink-strong);
+  background: rgba(20, 22, 34, 0.03);
+}
+
+.tag-inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 6px 0 9px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1.5px solid #16171b;
+}
+
+.tag-inline-input {
+  width: 82px;
+  border: none;
+  outline: none;
+  font-size: 11.5px;
+  font-weight: 540;
+  background: transparent;
+}
+
+.tag-inline-ok {
+  font-size: 10.5px;
+  font-weight: 640;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #141519;
+  color: #ffffff;
+}
+
+/* AI Insight Banner */
+.ai-insight-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--ai-tint-bg);
+  color: var(--ai-tint-ink);
+  font-size: 12px;
+  font-weight: 480;
+  line-height: 1.38;
+}
+
+.notes-textarea {
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f5f6f8;
+  border: 1.5px solid transparent;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-strong);
+  resize: none;
+  outline: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.notes-textarea:focus {
+  background: #ffffff;
+  border-color: #16171b;
+}
+
+.deal-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 10px;
+}
+
+.follow-up-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #363945;
+  cursor: pointer;
+}
+
+.custom-checkbox {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  background: #141519;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #141519;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.follow-up-toggle:not(.is-checked) .custom-checkbox {
+  background: #ffffff;
+  border-color: #c2c5d0;
+  color: transparent;
+}
+
+.deal-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cancel-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 560;
+  color: #5b5e6c;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cancel-btn:hover {
+  background: #f2f3f6;
+  color: var(--ink-strong);
+}
+
+/* Zero-jitter + Create deal -> Spinner -> ✓ Morph Button (M-02) */
+.create-deal-morph {
+  display: inline-grid;
+  place-items: center;
+  height: 36px;
+  min-width: 126px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: #141519;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 18px -5px rgba(17, 18, 24, 0.38);
+  transition: background-color 180ms ease, transform 200ms var(--spring-snappy);
+}
+
+.create-deal-morph:hover {
+  background: #24262e;
+}
+
+.create-deal-morph:active {
+  transform: scale(0.96);
+}
+
+.create-slot {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: opacity 180ms ease, filter 180ms ease, transform 240ms var(--spring-snappy);
+}
+
+.create-slot.slot-spin,
+.create-slot.slot-done {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.8);
+  pointer-events: none;
+}
+
+.create-deal-morph[data-state="loading"] .slot-idle {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.85);
+}
+
+.create-deal-morph[data-state="loading"] .slot-spin {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.create-deal-morph[data-state="done"] .slot-idle,
+.create-deal-morph[data-state="done"] .slot-spin {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.85);
+}
+
+.create-deal-morph[data-state="done"] .slot-done {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.spinner-ring {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  animation: spin360 650ms linear infinite;
+}
+
+@keyframes spin360 {
+  to { transform: rotate(360deg); }
+}
+
+/* Inline Mini Select Dropdown inside New Deal Modal */
+.inline-select-wrap {
+  position: relative;
+}
+
+.inline-select-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: 5px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 22, 34, 0.08);
+  box-shadow: 0 16px 34px -8px rgba(20, 22, 34, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px) scale(0.97);
+  transition: opacity 150ms ease, transform 220ms var(--spring-snappy);
+}
+
+.inline-select-menu.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* ================================
+   NOTIFICATION POPOVER & BOTTOM TOAST
+   ================================ */
+.notif-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid #ffffff;
+  box-shadow: 0 20px 44px -10px rgba(30, 26, 54, 0.2);
+  z-index: 65;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top right;
+  transition: opacity 180ms ease, transform 240ms var(--spring-snappy);
+}
+
+.notif-popover.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.notif-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 640;
+  margin-bottom: 8px;
+}
+
+.notif-row {
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: #f5f6f9;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #363945;
+  margin-top: 6px;
+}
+
+.notif-row strong {
+  color: var(--ink-strong);
+}
+
+.toast-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 120;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: #141519;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  box-shadow: 0 16px 36px -6px rgba(14, 15, 22, 0.42), 0 2px 6px rgba(14, 15, 22, 0.16);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 16px, 0) scale(0.94);
+  transition: opacity 220ms ease, transform 320ms var(--spring-snappy);
+}
+
+.toast-pill.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* ================================
+   COMPACT RESPONSIVE FIT (1280x800)
+   ================================ */
+@media (max-height: 840px), (max-width: 1340px) {
+  :root {
+    --win-pad: 13px;
+    --bento-gap: 10px;
+    --card-pad: 13px 15px;
+  }
+
+  .viewport-root {
+    padding: 14px 18px;
+  }
+
+  .crm-window {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 11px;
+    border-radius: 24px;
+  }
+
+  .rail-top-group {
+    gap: 8px;
+  }
+
+  .brand-mark,
+  .rail-quick-add {
+    width: 33px;
+    height: 33px;
+  }
+
+  .rail-nav-pill {
+    gap: 1px;
+    padding: 4px;
+  }
+
+  .rail-active-indicator,
+  .rail-nav-btn {
+    width: 31px;
+    height: 31px;
+  }
+
+  .rail-active-indicator {
+    top: 4px;
+    left: 4px;
+  }
+
+  .greeting-title {
+    font-size: 20px;
+  }
+
+  .rev-hero-value {
+    font-size: 33px;
+  }
+
+  .mini-kpi-card {
+    padding: 11px 13px 10px;
+  }
+
+  .mini-kpi-value {
+    font-size: 21px;
+  }
+
+  .micro-viz-box {
+    width: 72px;
+    height: 38px;
+  }
+
+  .event-now-card {
+    padding: 8px 9px 8px 10px;
+  }
+
+  .event-row-card {
+    padding: 6.5px 10px;
+  }
+
+  .rvt-metrics-row {
+    margin-top: 7px;
+    padding-bottom: 5px;
+  }
+
+  .rvt-metric-val {
+    font-size: 13px;
+  }
+
+  .pipeline-stages {
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .sellers-list {
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .seller-leader-box {
+    padding: 7px 9px;
+    margin-top: 6px;
+  }
+
+  .leader-amount {
+    font-size: 15px;
+  }
+}
+
+/* ================================
+   REDUCED MOTION CONVERGENCE (M-04)
+   ================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Fullscreen Single-Context WebGL2 Silk Fold Wallpaper + SVG Fallback -->
+<div class="wallpaper-stage" id="wallpaperStage" aria-hidden="true">
+  <canvas id="silkCanvas"></canvas>
+  <svg class="silk-fallback-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="fbBase" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e5dff7" />
+        <stop offset="46%" stop-color="#f6eae6" />
+        <stop offset="100%" stop-color="#dcebfa" />
+      </linearGradient>
+      <radialGradient id="fbLilac" cx="16%" cy="82%" r="58%">
+        <stop offset="0%" stop-color="#b69ae5" stop-opacity="0.9" />
+        <stop offset="55%" stop-color="#d7c8f4" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#ece6fa" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="fbPeach" cx="56%" cy="22%" r="48%">
+        <stop offset="0%" stop-color="#f5c6a8" stop-opacity="0.88" />
+        <stop offset="60%" stop-color="#f8decc" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#f8decc" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="fbBlush" cx="58%" cy="74%" r="45%">
+        <stop offset="0%" stop-color="#f1bcdc" stop-opacity="0.82" />
+        <stop offset="65%" stop-color="#f5d4e9" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#f5d4e9" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="fbIce" cx="90%" cy="66%" r="50%">
+        <stop offset="0%" stop-color="#b7d8fb" stop-opacity="0.9" />
+        <stop offset="65%" stop-color="#dcecfb" stop-opacity="0.42" />
+        <stop offset="100%" stop-color="#dcecfb" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="fbFold1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+        <stop offset="48%" stop-color="#d2bff3" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+      </linearGradient>
+      <linearGradient id="fbFold2" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f7ccb4" stop-opacity="0.58" />
+        <stop offset="52%" stop-color="#ffffff" stop-opacity="0.65" />
+        <stop offset="100%" stop-color="#cde2fa" stop-opacity="0.32" />
+      </linearGradient>
+      <filter id="fbBlur" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="24" />
+      </filter>
+    </defs>
+    <rect width="1440" height="900" fill="url(#fbBase)" />
+    <rect width="1440" height="900" fill="url(#fbLilac)" />
+    <rect width="1440" height="900" fill="url(#fbPeach)" />
+    <rect width="1440" height="900" fill="url(#fbBlush)" />
+    <rect width="1440" height="900" fill="url(#fbIce)" />
+    <path d="M-80,140 C160,360 120,660 540,860 C780,970 1120,820 1520,910 L1520,960 L-80,960 Z" fill="url(#fbFold1)" filter="url(#fbBlur)" />
+    <path d="M460,-80 C760,120 1080,80 1520,340 L1520,-80 Z" fill="url(#fbFold2)" filter="url(#fbBlur)" />
+  </svg>
+</div>
+
+<!-- Frosted Glass Main Application Window -->
+<div class="viewport-root">
+  <div class="crm-window" id="crmWindow" role="application" aria-label="Mo CRM Workspace">
+
+    <!-- Left Ultra-Narrow Icon Rail -->
+    <aside class="left-rail" aria-label="Primary navigation">
+      <div class="rail-top-group">
+        <button class="brand-mark" id="brandHomeBtn" title="Mo CRM · Home" aria-label="Mo CRM Home">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4.2 18.2C4.8 14.3 6.2 8.2 7.5 6.4C8.4 5.2 9.4 5.6 9.3 7.6C9.1 10.1 8.3 13.6 8.3 14.2C8.3 14.7 8.9 14.6 10.1 12.6C11.5 10.2 13.1 7.6 14.5 7.4C15.5 7.2 15.8 8.3 15.2 10.4C14.4 13.1 14.2 15.3 15.1 16.5C15.8 17.5 17.3 17.6 18.7 16.2" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.4 5.2V8.8M16.8 6.1L20.0 7.9M20.0 6.1L16.8 7.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="rail-quick-add" id="railQuickAddBtn" title="New deal" aria-label="Create new deal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 8.5v7M8.5 12h7" />
+          </svg>
+        </button>
+
+        <nav class="rail-nav-pill" id="railNavPill" aria-label="Modules">
+          <div class="rail-active-indicator" id="railIndicator"></div>
+          <button class="rail-nav-btn is-active" data-nav="home" title="Home Overview" aria-label="Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.5v-6h5v6"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="contacts" title="Contacts" aria-label="Contacts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3"/><path d="M4 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="16.8" cy="9.5" r="2.2"/><path d="M16.8 14.5c1.8.2 3.1 1.2 3.6 3.5"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="analytics" title="Analytics" aria-label="Analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="3.5" height="8" rx="1"/><rect x="10.25" y="5" width="3.5" height="14" rx="1"/><rect x="16" y="8.5" width="3.5" height="10.5" rx="1"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="companies" title="Companies" aria-label="Companies">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5V20"/><path d="M15 10h3a1.5 1.5 0 0 1 1.5 1.5V20"/><path d="M3.5 20h17"/><path d="M8.5 8h.01M11.5 8h.01M8.5 12h.01M11.5 12h.01M8.5 16h.01M11.5 16h.01"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="inbox" title="Inbox" aria-label="Inbox">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 13h4.5l1.6 2.2h3.8L15.5 13H20"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="calendar" title="Calendar" aria-label="Calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v3.5M16 3.5v3.5M4 10h16"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="tasks" title="Tasks" aria-label="Tasks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="m8.5 10 1.4 1.4L12.5 8.8M8.5 15h7"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="reports" title="Reports" aria-label="Reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5a7.5 7.5 0 1 0 7.5 7.5H12V4.5Z"/><path d="M15.2 4.8A7.5 7.5 0 0 1 19.2 8.8H15.2V4.8Z"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="deals" title="Deals" aria-label="Deals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1.6a1.6 1.6 0 0 0 0 3.2V15a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-1.2a1.6 1.6 0 0 0 0-3.2V9Z"/><path d="M10 7v10" stroke-dasharray="2 2.5"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="campaigns" title="Campaigns" aria-label="Campaigns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13.5V10.5a1 1 0 0 1 1-1h3.2L17 5.5v13l-7.8-4H6a1 1 0 0 1-1-1Z"/><path d="M8.5 14.5 9.6 19"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="billing" title="Billing" aria-label="Billing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6.5" width="16" height="12" rx="2.5"/><path d="M15.5 12.5h4.5v2.5h-4.5a1.25 1.25 0 0 1 0-2.5Z"/></svg>
+          </button>
+          <button class="rail-nav-btn" data-nav="meetings" title="Meetings" aria-label="Meetings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="11.5" height="10" rx="2.2"/><path d="m15.5 10.5 4.2-2.4v7.8l-4.2-2.4"/></svg>
+          </button>
+        </nav>
+      </div>
+
+      <div class="rail-bottom-pill">
+        <button class="rail-settings-btn" id="settingsBtn" title="Workspace settings" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+        <button class="rail-avatar-btn" id="railProfileBtn" title="Mamdism · Workspace Owner" aria-label="Mamdism profile">
+          <img data-avatar="mamdism" alt="Mamdism" />
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <main class="main-workspace">
+
+      <!-- Double-Row Header -->
+      <header class="top-header">
+        <div class="header-row-1">
+          <div class="greeting-block">
+            <h1 class="greeting-title">Good evening, Mamdism</h1>
+            <span class="greeting-meta" id="headerPeriodMeta">Q4 · 23 days left in the quarter</span>
+          </div>
+
+          <div class="header-actions-top">
+            <button class="search-trigger" id="searchTriggerBtn" aria-label="Search contacts and deals">
+              <span class="search-trigger-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span>Search contacts, deals...</span>
+              </span>
+              <span class="kbd-badge">⌘K</span>
+            </button>
+
+            <div class="dropdown-anchor">
+              <button class="bell-btn" id="bellBtn" aria-label="Notifications">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8.5-3 8.5h18s-3-1.5-3-8.5"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="bell-dot"></span>
+              </button>
+              <div class="notif-popover" id="notifPopover" role="dialog" aria-label="Recent notifications">
+                <div class="notif-head">
+                  <span>Activity updates</span>
+                  <span style="font-size:10.5px;color:#848794;font-weight:500;">Just now</span>
+                </div>
+                <div class="notif-row"><strong>Elena Novak</strong> hit 112% of Q4 quota after closing Horizon POS.</div>
+                <div class="notif-row"><strong>Northwind renewal</strong> legal redlines approved · ready for signature.</div>
+              </div>
+            </div>
+
+            <button class="user-pill" id="userPillBtn" aria-label="Account menu">
+              <img data-avatar="mamdism" alt="Mamdism" />
+              <span>Mamdism</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c808e" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="header-row-2">
+          <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Workspace views">
+            <div class="view-tab-slider" id="viewTabSlider"></div>
+            <button class="view-tab-btn is-active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+            <button class="view-tab-btn" role="tab" aria-selected="false" data-tab="sales">Sales</button>
+            <button class="view-tab-btn" role="tab" aria-selected="false" data-tab="activity">Activity</button>
+            <button class="view-tab-btn" role="tab" aria-selected="false" data-tab="forecast">Forecast</button>
+          </div>
+
+          <div class="toolbar-controls">
+            <!-- Period Filter Dropdown -->
+            <div class="dropdown-anchor" data-dropdown="period">
+              <button class="pill-control" id="periodBtn" aria-haspopup="listbox" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a5e6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v3.5M16 3v3.5M3.5 9.5h17"/></svg>
+                <span id="periodLabel">This quarter</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="glass-dropdown" id="periodMenu" role="listbox" aria-label="Time period">
+                <button class="dropdown-item" data-period="week" role="option"><span>This week</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-period="month" role="option"><span>This month</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item is-selected" data-period="quarter" role="option" aria-selected="true"><span>This quarter</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-period="year" role="option"><span>This year</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+              </div>
+            </div>
+
+            <!-- Team Filter Dropdown -->
+            <div class="dropdown-anchor" data-dropdown="team">
+              <button class="pill-control" id="teamBtn" aria-haspopup="listbox" aria-expanded="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a5e6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3"/><path d="M4 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.2"/><path d="M17 14.5c1.8.2 3 1.2 3.5 3.5"/></svg>
+                <span id="teamLabel">All teams</span>
+                <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="glass-dropdown" id="teamMenu" role="listbox" aria-label="Team filter">
+                <button class="dropdown-item is-selected" data-team="all" role="option" aria-selected="true"><span>All teams</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-team="sales" role="option"><span>Sales</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-team="cs" role="option"><span>Customer success</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-team="support" role="option"><span>Support</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+                <button class="dropdown-item" data-team="marketing" role="option"><span>Marketing</span><svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg></button>
+              </div>
+            </div>
+
+            <button class="pill-control" id="exportBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a5e6b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10.5M8.2 10.8 12 14.6l3.8-3.8"/><path d="M5 16.5v2A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg>
+              <span>Export</span>
+            </button>
+
+            <button class="primary-deal-btn" id="newDealBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+              <span>New deal</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Two-Row Bento Grid -->
+      <div class="bento-stack">
+
+        <!-- ROW 1: Revenue won | 2x2 Micro-Charts | Today -->
+        <section class="bento-row-1">
+
+          <!-- Revenue won · Q4 -->
+          <article class="glass-card card-tint-cool rev-won-card" data-focus-group="sales forecast">
+            <div>
+              <div class="card-head-row">
+                <span class="card-eyebrow">
+                  <span class="eyebrow-icon">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.2-4.5 3 1.7 2.6 4.5 3.3 4.5 1.4 4.5 3.4-2 3.3-4.5 3.3-4.5-1.3-4.5-3.1"/></svg>
+                  </span>
+                  <span id="revWonTitle">Revenue won · Q4</span>
+                </span>
+                <span class="trend-pill tabular" id="revWonDelta">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.5 14.5 3-3 2.3 2.3 3.7-4.3"/><path d="M14 9.5h2.5V12"/></svg>
+                  <span id="revWonDeltaText">+18.4%</span>
+                </span>
+              </div>
+
+              <div class="rev-hero-line">
+                <span class="rev-hero-value tabular" id="revWonValue">$482,400</span>
+                <span class="rev-hero-goal tabular" id="revWonGoal">of $600K</span>
+              </div>
+              <div class="rev-sub-note tabular" id="revWonSub">80% of goal · $117.6K to go in 23 days</div>
+            </div>
+
+            <div class="lollipop-wrap" id="lollipopWrap">
+              <div class="pin-callout-dip tabular" id="dipCallout">$215K dip</div>
+              <div class="pin-callout-now tabular" id="nowCallout">$482K now</div>
+              <div class="chart-tooltip" id="lollipopTooltip"></div>
+              <svg class="lollipop-svg" id="lollipopSvg" viewBox="0 0 460 112" preserveAspectRatio="none" aria-label="42-point cumulative revenue won trend"></svg>
+              <div class="lollipop-axis">
+                <span id="axisStart">Oct</span>
+                <span id="axisMid">Nov</span>
+                <span class="is-end" id="axisEnd">Dec</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Center 2x2 Micro-Chart Grid -->
+          <div class="kpi-quad-grid">
+            <!-- Pipeline value -->
+            <article class="glass-card card-tint-peach mini-kpi-card" data-focus-group="sales forecast">
+              <div class="mini-kpi-head">
+                <span class="mini-kpi-label">
+                  <span class="mini-kpi-icon">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                  </span>
+                  <span>Pipeline value</span>
+                </span>
+                <span class="trend-pill is-compact tabular" id="kpiPipeDelta">+9%</span>
+              </div>
+              <div class="mini-kpi-body">
+                <div class="mini-kpi-value tabular" id="kpiPipeVal">$1.28M</div>
+                <div class="micro-viz-box">
+                  <svg id="microSpectrumSvg" viewBox="0 0 86 44" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- Win rate -->
+            <article class="glass-card card-tint-blush mini-kpi-card" data-focus-group="sales">
+              <div class="mini-kpi-head">
+                <span class="mini-kpi-label">
+                  <span class="mini-kpi-icon">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a1.5 1.5 0 0 0 0 3H7M17 6h2.5a1.5 1.5 0 0 1 0 3H17"/></svg>
+                  </span>
+                  <span>Win rate</span>
+                </span>
+                <span class="trend-pill is-compact tabular" id="kpiWinDelta">+3.1 pt</span>
+              </div>
+              <div class="mini-kpi-body">
+                <div class="mini-kpi-value tabular" id="kpiWinVal">32.4%</div>
+                <div class="micro-viz-box">
+                  <svg id="microWinSvg" viewBox="0 0 86 44" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- Sales cycle -->
+            <article class="glass-card card-tint-peach mini-kpi-card" data-focus-group="forecast">
+              <div class="mini-kpi-head">
+                <span class="mini-kpi-label">
+                  <span class="mini-kpi-icon">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  </span>
+                  <span>Sales cycle</span>
+                </span>
+                <span class="trend-pill is-compact tabular" id="kpiCycleDelta">-4 days</span>
+              </div>
+              <div class="mini-kpi-body">
+                <div class="mini-kpi-value tabular" id="kpiCycleVal">21 days</div>
+                <div class="micro-viz-box">
+                  <svg id="microGanttSvg" viewBox="0 0 86 44" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </article>
+
+            <!-- Active accounts -->
+            <article class="glass-card card-tint-blush mini-kpi-card" data-focus-group="activity">
+              <div class="mini-kpi-head">
+                <span class="mini-kpi-label">
+                  <span class="mini-kpi-icon">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9.5" cy="8.5" r="3"/><path d="M4 19c.6-2.8 2.6-4.2 5.5-4.2S14.4 16.2 15 19"/><circle cx="16.8" cy="9.5" r="2.2"/><path d="M16.8 14.5c1.7.2 2.9 1.1 3.4 3.2"/></svg>
+                  </span>
+                  <span>Active accounts</span>
+                </span>
+                <span class="trend-pill is-compact tabular" id="kpiAcctDelta">+64</span>
+              </div>
+              <div class="mini-kpi-body">
+                <div class="mini-kpi-value tabular" id="kpiAcctVal">1,248</div>
+                <div class="micro-viz-box">
+                  <svg id="microDotMatrixSvg" viewBox="0 0 86 44" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Today Schedule -->
+          <article class="glass-card card-tint-ice today-card" data-focus-group="activity">
+            <div class="today-header">
+              <div class="today-title-group">
+                <h2 class="card-title-sm">Today</h2>
+                <span class="today-date">Fri, Dec 18</span>
+              </div>
+              <span class="today-count">4 events</span>
+            </div>
+
+            <div class="today-list">
+              <!-- Live Dark Meeting Card with Zero-Jitter Join -> Joined ✓ Morph -->
+              <div class="event-now-card">
+                <div class="event-time-col tabular">
+                  <span class="event-now-time">11:30</span>
+                  <span class="event-now-tag">now</span>
+                </div>
+                <div class="event-now-divider"></div>
+                <div class="event-info">
+                  <div class="event-now-title" title="Demo · Lumen Health">Demo · Lumen ...</div>
+                  <div class="event-now-meta">Video · 45 min</div>
+                </div>
+                <button class="join-morph-btn" id="joinMeetingBtn" aria-pressed="false">
+                  <span class="join-morph-slot state-join">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="m15.5 10.5 5-2.8v8.6l-5-2.8"/></svg>
+                    <span>Join</span>
+                  </span>
+                  <span class="join-morph-slot state-joined">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="m15.5 10.5 5-2.8v8.6l-5-2.8"/></svg>
+                    <span>Joined</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+                  </span>
+                </button>
+              </div>
+
+              <div class="event-row-card" data-event-toast="Call · Atlas Freight starts at 14:00">
+                <span class="event-row-time tabular">14:00</span>
+                <div class="event-info">
+                  <div class="event-row-title">Call · Atlas Freight</div>
+                  <div class="event-row-sub">Procurement review</div>
+                </div>
+                <div class="avatar-stack">
+                  <img data-avatar="marcus" alt="Marcus Bell" />
+                </div>
+              </div>
+
+              <div class="event-row-card" data-event-toast="Northwind renewal brief opened">
+                <span class="event-row-time tabular">15:30</span>
+                <div class="event-info">
+                  <div class="event-row-title">Northwind renewal</div>
+                  <div class="event-row-sub">Pricing and legal</div>
+                </div>
+                <div class="avatar-stack">
+                  <img data-avatar="amara" alt="Amara Okafor" />
+                  <img data-avatar="elena" alt="Elena Novak" />
+                  <img data-avatar="peter" alt="Peter Lund" />
+                </div>
+              </div>
+
+              <div class="event-row-card" data-event-toast="Pipeline review agenda pinned">
+                <span class="event-row-time tabular">17:00</span>
+                <div class="event-info">
+                  <div class="event-row-title">Pipeline review</div>
+                  <div class="event-row-sub">Weekly · team</div>
+                </div>
+                <div class="avatar-stack">
+                  <img data-avatar="daniel" alt="Daniel Reyes" />
+                  <img data-avatar="clara" alt="Clara Weiss" />
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ROW 2: Revenue vs target | Pipeline | Top sellers -->
+        <section class="bento-row-2">
+
+          <!-- Revenue vs target -->
+          <article class="glass-card card-tint-cool rvt-card" data-focus-group="forecast sales">
+            <div class="rvt-head">
+              <div>
+                <h2 class="card-title-sm">Revenue vs target</h2>
+                <div class="rvt-sub" id="rvtSubtitle">Monthly closed won, last 12 months</div>
+              </div>
+              <div class="rvt-controls">
+                <span class="legend-won">
+                  <span class="legend-swatch"></span>
+                  <span>Won</span>
+                </span>
+                <div class="seg-switch" id="rvtModeSwitch" data-mode="month" role="group" aria-label="Chart granularity">
+                  <div class="seg-thumb"></div>
+                  <button class="seg-btn is-active" data-mode="month" aria-pressed="true">Month</button>
+                  <button class="seg-btn" data-mode="week" aria-pressed="false">Week</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rvt-metrics-row">
+              <div>
+                <div class="rvt-metric-label" id="rvtM1Label">Closed won YTD</div>
+                <div class="rvt-metric-val tabular">
+                  <span id="rvtM1Val">$968.4K</span>
+                  <span class="rvt-metric-delta" id="rvtM1Delta">+12.4%</span>
+                </div>
+              </div>
+              <div>
+                <div class="rvt-metric-label" id="rvtM2Label">Monthly avg</div>
+                <div class="rvt-metric-val tabular" id="rvtM2Val">$80.7K</div>
+              </div>
+              <div>
+                <div class="rvt-metric-label" id="rvtM3Label">Best month</div>
+                <div class="rvt-metric-val tabular" id="rvtM3Val">Nov · $101.2K</div>
+              </div>
+              <div>
+                <div class="rvt-metric-label" id="rvtM4Label">Months on target</div>
+                <div class="rvt-metric-val tabular" id="rvtM4Val">8 of 11</div>
+              </div>
+            </div>
+
+            <div class="bar-chart-area" id="barChartArea">
+              <div class="bar-yaxis tabular" id="barYAxis">
+                <span>$150K</span>
+                <span>$100K</span>
+                <span>$50K</span>
+                <span>$0</span>
+              </div>
+              <div class="bar-plot-shell" id="barPlotShell">
+                <div class="chart-tooltip" id="barTooltip"></div>
+                <div class="bar-gridlines">
+                  <div class="bar-gridline"></div>
+                  <div class="bar-gridline"></div>
+                  <div class="bar-gridline"></div>
+                  <div class="bar-gridline"></div>
+                </div>
+                <div class="bar-columns" id="barColumns"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Pipeline Funnel -->
+          <article class="glass-card card-tint-pink pipeline-card" data-focus-group="sales forecast">
+            <div>
+              <div class="pipeline-head">
+                <div class="pipeline-title-left">
+                  <h2 class="card-title-sm">Pipeline</h2>
+                  <span class="pipeline-deals-count tabular" id="pipeDealsCount">142 deals</span>
+                </div>
+                <span class="pipeline-total-val tabular" id="pipeTotalVal">$1.28M</span>
+              </div>
+
+              <div class="pipeline-stages" id="pipelineStages"></div>
+            </div>
+
+            <div>
+              <div class="pipeline-insight">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5c5f6c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.5 14.5 3-3 2.3 2.3 3.7-4.3"/><path d="M14 9.5h2.5V12"/></svg>
+                <span id="pipeInsightText">Lead to won 13.8%, up from 11.2%</span>
+              </div>
+
+              <div class="pipeline-footer">
+                <div class="pipe-foot-box">
+                  <div class="pipe-foot-val tabular" id="pipeAvgDeal">$20.5K</div>
+                  <div class="pipe-foot-lbl">Avg. deal</div>
+                </div>
+                <div class="pipe-foot-box">
+                  <div class="pipe-foot-val tabular" id="pipeVelocity">$61K / wk</div>
+                  <div class="pipe-foot-lbl">Velocity</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Top Sellers -->
+          <article class="glass-card card-tint-ice sellers-card" data-focus-group="sales">
+            <div class="sellers-head">
+              <h2 class="card-title-sm">Top sellers</h2>
+              <span class="quarter-tag" id="sellersQuarterTag">Q4</span>
+            </div>
+
+            <div class="seller-leader-box" id="sellerLeaderBox"></div>
+
+            <div class="sellers-list" id="sellersList"></div>
+
+            <div class="team-quota-box">
+              <div class="team-quota-top tabular">
+                <span>Team quota</span>
+                <span id="teamQuotaText"><strong>$1.31M</strong> / $1.6M · 82%</span>
+              </div>
+              <div class="quota-track">
+                <div class="quota-fill" id="teamQuotaFill" style="--quota-ratio: 0.82;"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ⌘K Global Command Search Modal -->
+<div class="modal-backdrop" id="cmdBackdrop" aria-hidden="true">
+  <div class="modal-panel cmd-panel" role="dialog" aria-modal="true" aria-label="Command search">
+    <div class="cmd-header">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6c707e" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <div class="cmd-input-wrap" id="cmdInputWrap">
+        <input type="text" class="cmd-input" id="cmdInput" autocomplete="off" spellcheck="false" aria-label="Search contacts, deals, companies" />
+        <span class="cmd-input-hint">Search contacts, deals, companies...</span>
+      </div>
+      <div class="cmd-filters" id="cmdFilters" role="tablist">
+        <button class="cmd-filter-pill is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="cmd-filter-pill" data-filter="contacts" role="tab" aria-selected="false">Contacts</button>
+        <button class="cmd-filter-pill" data-filter="deals" role="tab" aria-selected="false">Deals</button>
+        <button class="cmd-filter-pill" data-filter="companies" role="tab" aria-selected="false">Companies</button>
+      </div>
+    </div>
+
+    <div class="cmd-body" id="cmdResultsBody"></div>
+
+    <div class="cmd-footer">
+      <div class="cmd-hints">
+        <span class="cmd-hint-pair"><span class="cmd-keycap">↑↓</span> Navigate</span>
+        <span class="cmd-hint-pair"><span class="cmd-keycap">↵</span> Open</span>
+        <span class="cmd-hint-pair"><span class="cmd-keycap">⌘K</span> Close</span>
+        <span class="cmd-hint-pair"><span class="cmd-keycap">Tab</span> Filter</span>
+      </div>
+      <span class="tabular" id="cmdResultCount">0 results in 4 ms</span>
+    </div>
+  </div>
+</div>
+
+<!-- + New Deal Modal -->
+<div class="modal-backdrop" id="dealBackdrop" aria-hidden="true">
+  <div class="modal-panel deal-panel" role="dialog" aria-modal="true" aria-label="Create new deal">
+    <div class="deal-modal-head">
+      <div class="deal-head-left">
+        <div class="deal-head-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </div>
+        <div>
+          <h2 class="deal-modal-title">New deal</h2>
+          <p class="deal-modal-sub">Add it to the Sales pipeline. You can change everything later.</p>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="dealCloseBtn" aria-label="Close modal">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <form class="deal-form" id="newDealForm" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="dealNameInput">Deal name <span class="req">*</span></label>
+        <div class="field-shell" id="dealNameShell">
+          <input type="text" class="field-input" id="dealNameInput" autocomplete="off" />
+          <span class="field-hint-overlay">e.g. Halo Retail · 80 seats</span>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group inline-select-wrap">
+          <span class="field-label">Company <span class="req">*</span></span>
+          <button type="button" class="field-select-btn" id="companySelectBtn">
+            <span class="field-select-left">
+              <span class="mini-co-badge" id="dealCoBadge">H</span>
+              <span id="dealCoName">Halo Retail</span>
+            </span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#808492" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="inline-select-menu" id="companySelectMenu"></div>
+        </div>
+
+        <div class="field-group inline-select-wrap">
+          <span class="field-label">Main contact</span>
+          <button type="button" class="field-select-btn" id="contactSelectBtn">
+            <span class="field-select-left">
+              <img class="mini-person-avatar" id="dealContactAvatar" data-avatar="sofia" alt="Sofia Marino" />
+              <span id="dealContactName">Sofia Marino</span>
+            </span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#808492" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="inline-select-menu" id="contactSelectMenu"></div>
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field-group">
+          <label class="field-label" for="dealValueInput">Value <span class="req">*</span></label>
+          <div class="field-shell has-value">
+            <span style="color:#7c808e;font-size:13px;font-weight:560;">$</span>
+            <input type="text" class="field-input tabular" id="dealValueInput" value="42,000" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="dealCloseInput">Expected close</label>
+          <div class="field-shell has-value">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7c808e" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v3.5M16 3v3.5M3.5 9.5h17"/></svg>
+            <input type="text" class="field-input tabular" id="dealCloseInput" value="Feb 14, 2027" />
+          </div>
+        </div>
+
+        <div class="field-group inline-select-wrap">
+          <span class="field-label">Owner</span>
+          <button type="button" class="field-select-btn" id="ownerSelectBtn">
+            <span class="field-select-left">
+              <img class="mini-person-avatar" id="dealOwnerAvatar" data-avatar="mamdism" alt="Mamdism" />
+              <span id="dealOwnerName">Mamdism</span>
+            </span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#808492" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="inline-select-menu" id="ownerSelectMenu"></div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Stage</span>
+        <div class="stage-picker-grid" id="stagePickerGrid" role="radiogroup" aria-label="Deal stage"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Tags and products</span>
+        <div class="tags-row" id="dealTagsRow"></div>
+      </div>
+
+      <div class="ai-insight-bar" id="dealAiInsight">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m14.5 4.5 5 5-9.8 9.8-5-5L14.5 4.5Z"/><path d="m12 7 5 5M6 4v2M4 6h2M19 15v2M18 16h2"/></svg>
+        <span id="dealAiInsightText">Similar retail deals closed in 34 days at $38K on average. Suggested next step: book a POS demo.</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dealNotesInput">Notes</label>
+        <textarea class="notes-textarea" id="dealNotesInput" rows="2">Came in from the December webinar. Wants a pilot in 12 stores first.</textarea>
+      </div>
+
+      <div class="deal-modal-footer">
+        <button type="button" class="follow-up-toggle is-checked" id="followUpToggle" role="checkbox" aria-checked="true">
+          <span class="custom-checkbox">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+          </span>
+          <span>Create a follow-up task for tomorrow</span>
+        </button>
+
+        <div class="deal-footer-actions">
+          <button type="button" class="cancel-btn" id="dealCancelBtn">Cancel</button>
+          <button type="submit" class="create-deal-morph" id="createDealSubmitBtn" data-state="idle">
+            <span class="create-slot slot-idle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+              <span>Create deal</span>
+            </span>
+            <span class="create-slot slot-spin" aria-hidden="true">
+              <span class="spinner-ring"></span>
+            </span>
+            <span class="create-slot slot-done" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m5 12.5 4.4 4.4L19 7"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Bottom Floating Pill Toast -->
+<div class="toast-pill" id="toastPill" role="status" aria-live="polite">Deal created</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==============================================================
+     1. ORIGINAL OFFLINE VECTOR PORTRAIT AVATARS (0 EXTERNAL ASSETS)
+     ============================================================== */
+  const AVATAR_SPECS = {
+    mamdism: { bg: '#d9e6f6', bg2: '#eef4fc', skin: '#d7a27d', hair: '#1d1c22', shirt: '#2b303c', style: 'curly', glasses: 'shades' },
+    elena:   { bg: '#ece8e4', bg2: '#f7f5f2', skin: '#f1ccb0', hair: '#3e2920', shirt: '#d7cfc7', style: 'long', glasses: 'none' },
+    daniel:  { bg: '#dde7f0', bg2: '#eef3f8', skin: '#d8a684', hair: '#2c2520', shirt: '#243449', style: 'short', beard: true },
+    clara:   { bg: '#f1e7dc', bg2: '#faf4ee', skin: '#f5d2b8', hair: '#b88856', shirt: '#c9b8a8', style: 'bob', glasses: 'none' },
+    marcus:  { bg: '#e0e7e2', bg2: '#f2f6f3', skin: '#8d5d40', hair: '#1b1817', shirt: '#34473d', style: 'buzz', beard: true },
+    noah:    { bg: '#eee3d8', bg2: '#f9f2ec', skin: '#e5b593', hair: '#4a3122', shirt: '#7a543c', style: 'wavy', glasses: 'none' },
+    arjun:   { bg: '#dce3ee', bg2: '#edf1f8', skin: '#b67d58', hair: '#1a1b20', shirt: '#2d3b54', style: 'part', glasses: 'thin' },
+    sofia:   { bg: '#f3e5e0', bg2: '#fbf3f0', skin: '#ecc2a3', hair: '#563427', shirt: '#d99e82', style: 'long', glasses: 'none' },
+    amara:   { bg: '#dcece6', bg2: '#edf7f3', skin: '#7c4c34', hair: '#18161a', shirt: '#24755d', style: 'bun', glasses: 'none' },
+    peter:   { bg: '#e4e6ec', bg2: '#f3f4f8', skin: '#ecc6ac', hair: '#8d929e', shirt: '#3a3f4b', style: 'short', glasses: 'thin' }
+  };
+
+  function buildAvatarUri(spec) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+
+    // Circular clip + soft studio gradient background
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(32, 32, 32, 0, Math.PI * 2);
+    ctx.clip();
+
+    const bg = ctx.createLinearGradient(0, 0, 64, 64);
+    bg.addColorStop(0, spec.bg2);
+    bg.addColorStop(1, spec.bg);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 64, 64);
+
+    // Back hair layer
+    ctx.fillStyle = spec.hair;
+    if (spec.style === 'long') {
+      ctx.beginPath();
+      ctx.moveTo(18, 32);
+      ctx.bezierCurveTo(17, 13, 47, 13, 46, 32);
+      ctx.lineTo(49, 54);
+      ctx.lineTo(15, 54);
+      ctx.closePath();
+      ctx.fill();
+    } else if (spec.style === 'bob') {
+      ctx.beginPath();
+      ctx.moveTo(18, 30);
+      ctx.bezierCurveTo(18, 13, 46, 13, 46, 30);
+      ctx.lineTo(47, 46);
+      ctx.lineTo(17, 46);
+      ctx.closePath();
+      ctx.fill();
+    } else if (spec.style === 'curly') {
+      [[23, 21, 7.2], [32, 16.5, 8.2], [41, 21, 7.2], [20, 26, 5.2], [44, 26, 5.2]].forEach(([x, y, r]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (spec.style === 'bun') {
+      ctx.beginPath();
+      ctx.arc(32, 13, 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(20, 28);
+      ctx.bezierCurveTo(20, 14, 44, 14, 44, 28);
+      ctx.closePath();
+      ctx.fill();
+    } else if (spec.style === 'wavy') {
+      ctx.beginPath();
+      ctx.moveTo(19, 32);
+      ctx.bezierCurveTo(19, 13, 45, 13, 45, 32);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Shoulders & shirt
+    ctx.fillStyle = spec.shirt;
+    ctx.beginPath();
+    ctx.moveTo(12, 66);
+    ctx.bezierCurveTo(14, 49, 22, 45, 32, 45);
+    ctx.bezierCurveTo(42, 45, 50, 49, 52, 66);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle collar highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(25, 46);
+    ctx.lineTo(32, 52);
+    ctx.lineTo(39, 46);
+    ctx.closePath();
+    ctx.fill();
+
+    // Neck
+    ctx.fillStyle = spec.skin;
+    ctx.beginPath();
+    ctx.roundRect(28, 39, 8, 9.5, 3.5);
+    ctx.fill();
+
+    // Soft neck shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.beginPath();
+    ctx.ellipse(32, 42.5, 4.5, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face oval
+    ctx.fillStyle = spec.skin;
+    ctx.beginPath();
+    ctx.ellipse(32, 31, 11.4, 12.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle warm cheek tint
+    ctx.fillStyle = 'rgba(225, 115, 105, 0.14)';
+    ctx.beginPath();
+    ctx.ellipse(25.2, 34.8, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(38.8, 34.8, 2.6, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beard if applicable
+    if (spec.beard) {
+      ctx.fillStyle = spec.hair;
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.moveTo(23.5, 35.5);
+      ctx.bezierCurveTo(25, 43, 39, 43, 40.5, 35.5);
+      ctx.bezierCurveTo(38, 39.2, 26, 39.2, 23.5, 35.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Eyes
+    if (spec.glasses !== 'shades') {
+      ctx.fillStyle = '#1e2027';
+      ctx.beginPath();
+      ctx.arc(27, 31.8, 1.35, 0, Math.PI * 2);
+      ctx.arc(37, 31.8, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Smile
+    ctx.strokeStyle = 'rgba(116, 68, 50, 0.78)';
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(29.2, 37.3);
+    ctx.quadraticCurveTo(32, 39.4, 34.8, 37.3);
+    ctx.stroke();
+
+    // Front hair fringe
+    ctx.fillStyle = spec.hair;
+    ctx.beginPath();
+    if (spec.style === 'long' || spec.style === 'bob') {
+      ctx.moveTo(19, 29);
+      ctx.bezierCurveTo(22, 15, 43, 15, 45, 29);
+      ctx.bezierCurveTo(40, 22, 25, 22, 19, 29);
+    } else if (spec.style === 'curly') {
+      ctx.moveTo(20, 26.5);
+      ctx.bezierCurveTo(22, 18, 42, 18, 44, 26.5);
+      ctx.bezierCurveTo(39, 22, 25, 22, 20, 26.5);
+    } else {
+      ctx.moveTo(20, 28);
+      ctx.bezierCurveTo(21, 15, 43, 15, 44, 28);
+      ctx.bezierCurveTo(40, 21.5, 28, 20.5, 20, 28);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyewear
+    if (spec.glasses === 'shades') {
+      ctx.fillStyle = '#141519';
+      ctx.beginPath();
+      ctx.roundRect(21.8, 28.8, 8.8, 5.6, 2.5);
+      ctx.roundRect(33.4, 28.8, 8.8, 5.6, 2.5);
+      ctx.fill();
+      ctx.strokeStyle = '#141519';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(30.4, 31.1);
+      ctx.lineTo(33.6, 31.1);
+      ctx.stroke();
+    } else if (spec.glasses === 'thin') {
+      ctx.strokeStyle = '#2d313c';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(26.8, 31.8, 3.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(37.2, 31.8, 3.6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(30.4, 31.8);
+      ctx.lineTo(33.6, 31.8);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  const AVATAR_URIS = {};
+  Object.keys(AVATAR_SPECS).forEach((k) => {
+    AVATAR_URIS[k] = buildAvatarUri(AVATAR_SPECS[k]);
+  });
+
+  function hydrateAvatars(root = document) {
+    root.querySelectorAll('img[data-avatar]').forEach((img) => {
+      const key = img.getAttribute('data-avatar');
+      if (AVATAR_URIS[key]) img.src = AVATAR_URIS[key];
+    });
+  }
+
+  /* ==============================================================
+     2. SINGLE-CONTEXT WEBGL2 SILK FOLD SHADER WALLPAPER
+     ============================================================== */
+  function initSilkWallpaper() {
+    const stage = document.getElementById('wallpaperStage');
+    const canvas = document.getElementById('silkCanvas');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    } catch (_) {
+      gl = null;
+    }
+
+    if (!gl) {
+      stage.classList.add('use-fallback');
+      return;
+    }
+
+    const vsSrc = `#version 300 es
+      const vec2 p[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
+      out vec2 vUv;
+      void main() {
+        vec2 pos = p[gl_VertexID];
+        vUv = pos * 0.5 + 0.5;
+        gl_Position = vec4(pos, 0.0, 1.0);
+      }`;
+
+    const fsSrc = `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      out vec4 fragColor;
+      uniform float uTime;
+      uniform vec2 uRes;
+
+      float silkHeight(vec2 uv, float t) {
+        // Sculpted 3D silk ribbon folds closely mirroring the reference composition:
+        // prominent sweeping lavender fold at left-bottom, warm peach fold across top-right, ice blue wave bottom-right
+        vec2 q = uv;
+        float bendL = 0.24 * sin(q.y * 2.8 - 0.35 + t * 0.11) - 0.18 * q.y;
+        float ridgeL = exp(-pow((q.x - 0.13 + bendL) * 4.4, 2.0));
+        float valleyL = exp(-pow((q.x - 0.05 + bendL * 0.9) * 5.2, 2.0));
+
+        float bendUR = 0.15 * sin(q.x * 3.6 - 0.4 + t * 0.13);
+        float ridgeUR = exp(-pow(((q.x - 0.66) * 0.68 + (q.y - 0.84) * 1.32 + bendUR) * 3.5, 2.0));
+        float ridgeUR2 = exp(-pow(((q.x - 0.82) * 0.55 + (q.y - 0.68) * 1.25 - bendUR * 0.7) * 3.9, 2.0));
+
+        float bendBR = 0.14 * cos(q.x * 3.1 + 0.6 + t * 0.12);
+        float ridgeBR = exp(-pow(((q.x - 0.72) * 0.38 - (q.y - 0.14) * 1.38 + bendBR) * 3.6, 2.0));
+
+        float swell = sin(q.x * 3.0 + q.y * 2.2 - t * 0.18) * 0.18;
+        return ridgeL * 0.85 - valleyL * 0.38 + ridgeUR * 0.74 + ridgeUR2 * 0.52 + ridgeBR * 0.68 + swell;
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        float t = uTime;
+        float eps = 0.0038;
+        float h0 = silkHeight(uv, t);
+        float hx = silkHeight(uv + vec2(eps, 0.0), t);
+        float hy = silkHeight(uv + vec2(0.0, eps), t);
+
+        vec3 N = normalize(vec3((h0 - hx) * 3.1, (h0 - hy) * 3.1, 0.145));
+        vec3 L1 = normalize(vec3(0.52, 0.64, 0.72));
+        vec3 L2 = normalize(vec3(-0.68, -0.26, 0.68));
+        vec3 V = vec3(0.0, 0.0, 1.0);
+
+        float diff1 = clamp(dot(N, L1), 0.0, 1.0);
+        float diff2 = clamp(dot(N, L2), 0.0, 1.0);
+        float spec1 = pow(clamp(dot(N, normalize(L1 + V)), 0.0, 1.0), 16.0);
+        float spec2 = pow(clamp(dot(N, normalize(L2 + V)), 0.0, 1.0), 11.0);
+
+        // Saturated yet airy pastel silk palette matching reference frames 00:00 & 00:24
+        vec3 cMist    = vec3(0.922, 0.916, 0.976);
+        vec3 cLilac   = vec3(0.715, 0.628, 0.905);
+        vec3 cPeach   = vec3(0.962, 0.745, 0.642);
+        vec3 cBlush   = vec3(0.945, 0.735, 0.858);
+        vec3 cIce     = vec3(0.708, 0.848, 0.985);
+
+        vec2 p = uv + N.xy * 0.095;
+        float wLilac = exp(-dot((p - vec2(0.09, 0.22)) * vec2(1.48, 1.18), (p - vec2(0.09, 0.22)) * vec2(1.48, 1.18)));
+        float wPeach = exp(-dot((p - vec2(0.56, 0.76)) * vec2(1.55, 1.52), (p - vec2(0.56, 0.76)) * vec2(1.55, 1.52)));
+        float wBlush = exp(-dot((p - vec2(0.58, 0.26)) * vec2(1.65, 1.60), (p - vec2(0.58, 0.26)) * vec2(1.65, 1.60)));
+        float wIce   = exp(-dot((p - vec2(0.92, 0.34)) * vec2(1.42, 1.08), (p - vec2(0.92, 0.34)) * vec2(1.42, 1.08)));
+        float wPeachTopR = exp(-dot((p - vec2(0.84, 0.92)) * vec2(1.68, 1.75), (p - vec2(0.84, 0.92)) * vec2(1.68, 1.75)));
+
+        vec3 col = cMist;
+        col = mix(col, cLilac, clamp(wLilac * 0.98, 0.0, 0.95));
+        col = mix(col, cPeach, clamp((wPeach + wPeachTopR * 0.72) * 0.96, 0.0, 0.94));
+        col = mix(col, cBlush, clamp(wBlush * 0.90, 0.0, 0.88));
+        col = mix(col, cIce,   clamp(wIce * 0.96, 0.0, 0.94));
+
+        // Sculpted satin crease shading + pearlescent ridge highlight
+        float crease = smoothstep(-0.42, 0.92, h0);
+        vec3 valleyTone = mix(vec3(0.68, 0.62, 0.86), vec3(0.84, 0.70, 0.74), uv.x);
+        col = mix(col * (0.81 + 0.19 * valleyTone), col, 0.48 + 0.52 * crease);
+        col += vec3(0.14, 0.135, 0.155) * spec1 + vec3(0.075, 0.08, 0.11) * spec2;
+        col = mix(col, vec3(0.996, 0.992, 1.0), smoothstep(0.74, 1.02, diff1 * 0.74 + diff2 * 0.36) * 0.28);
+
+        float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+        col += (n - 0.5) / 255.0;
+
+        fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }`;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+      return sh;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) {
+      stage.classList.add('use-fallback');
+      return;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      stage.classList.add('use-fallback');
+      return;
+    }
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.useProgram(prog);
+
+    const uTime = gl.getUniformLocation(prog, 'uTime');
+    const uRes = gl.getUniformLocation(prog, 'uRes');
+
+    let rafId = 0;
+    let startTs = performance.now();
+    let paused = false;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+    }
+
+    function drawFrame(now) {
+      if (paused) return;
+      resize();
+      const elapsed = reduced ? 0.0 : (now - startTs) * 0.001;
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!reduced) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    }
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      paused = true;
+      cancelAnimationFrame(rafId);
+      stage.classList.add('use-fallback');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        paused = true;
+        cancelAnimationFrame(rafId);
+      } else if (!reduced && !stage.classList.contains('use-fallback')) {
+        paused = false;
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (reduced && !stage.classList.contains('use-fallback')) {
+        drawFrame(startTs);
+      }
+    });
+
+    drawFrame(startTs);
+  }
+
+  /* ==============================================================
+     3. CORE BUSINESS DATA & STATE MODEL (1:1 REFERENCE ACCURACY)
+     ============================================================== */
+  const PERIOD_CONFIG = {
+    week: {
+      label: 'This week',
+      shortTag: 'W51',
+      headerMeta: 'Q4 · 4 days left in the week',
+      revTitle: 'Revenue won · W51',
+      scale: 0.145,
+      goal: 95000,
+      goalLabel: 'of $95K',
+      daysLeft: '4 days',
+      delta: '+11.2%',
+      axis: ['Mon', 'Thu', 'Sun']
+    },
+    month: {
+      label: 'This month',
+      shortTag: 'Dec',
+      headerMeta: 'Dec · 13 days left in the month',
+      revTitle: 'Revenue won · Dec',
+      scale: 0.36,
+      goal: 210000,
+      goalLabel: 'of $210K',
+      daysLeft: '13 days',
+      delta: '+14.6%',
+      axis: ['Dec 1', 'Dec 10', 'Dec 18']
+    },
+    quarter: {
+      label: 'This quarter',
+      shortTag: 'Q4',
+      headerMeta: 'Q4 · 23 days left in the quarter',
+      revTitle: 'Revenue won · Q4',
+      scale: 1.0,
+      goal: 600000,
+      goalLabel: 'of $600K',
+      daysLeft: '23 days',
+      delta: '+18.4%',
+      axis: ['Oct', 'Nov', 'Dec']
+    },
+    year: {
+      label: 'This year',
+      shortTag: 'FY26',
+      headerMeta: 'FY26 · 13 days left in the year',
+      revTitle: 'Revenue won · FY26',
+      scale: 2.007,
+      goal: 1150000,
+      goalLabel: 'of $1.15M',
+      daysLeft: '13 days',
+      delta: '+22.8%',
+      axis: ['Q1', 'Q3', 'Q4']
+    }
+  };
+
+  const TEAM_CONFIG = {
+    all:       { label: 'All teams',        scale: 1.00, winRate: 32.4, winDelta: '+3.1 pt', cycle: 21, cycleDelta: '-4 days', accts: 1248, acctsDelta: '+64', pipeDelta: '+9%' },
+    sales:     { label: 'Sales',            scale: 0.78, winRate: 34.8, winDelta: '+4.2 pt', cycle: 19, cycleDelta: '-5 days', accts: 842,  acctsDelta: '+48', pipeDelta: '+11%' },
+    cs:        { label: 'Customer success', scale: 0.44, winRate: 41.2, winDelta: '+2.6 pt', cycle: 16, cycleDelta: '-3 days', accts: 516,  acctsDelta: '+31', pipeDelta: '+7%' },
+    support:   { label: 'Support',          scale: 0.24, winRate: 28.9, winDelta: '+1.4 pt', cycle: 24, cycleDelta: '-2 days', accts: 318,  acctsDelta: '+19', pipeDelta: '+5%' },
+    marketing: { label: 'Marketing',        scale: 0.36, winRate: 30.5, winDelta: '+2.8 pt', cycle: 22, cycleDelta: '-3 days', accts: 492,  acctsDelta: '+42', pipeDelta: '+13%' }
+  };
+
+  // 42 exact pin-stem points spanning Oct -> Nov -> Dec, index 11 = Oct 18 ($220.9K, +2.9%), index 14-15 = clear $215K dip valley
+  const BASE_LOLLIPOP_42 = [
+    { date: 'Oct 1',  val: 162.4, delta: '+1.4%' },
+    { date: 'Oct 3',  val: 166.0, delta: '+2.2%' },
+    { date: 'Oct 5',  val: 164.2, delta: '-1.1%' },
+    { date: 'Oct 6',  val: 171.5, delta: '+4.4%' },
+    { date: 'Oct 8',  val: 179.8, delta: '+4.8%' },
+    { date: 'Oct 10', val: 176.4, delta: '-1.9%' },
+    { date: 'Oct 11', val: 196.2, delta: '+11.2%' },
+    { date: 'Oct 13', val: 216.6, delta: '+10.4%' },
+    { date: 'Oct 14', val: 236.5, delta: '+9.2%' },
+    { date: 'Oct 16', val: 248.2, delta: '+4.9%' },
+    { date: 'Oct 17', val: 244.7, delta: '-1.4%' },
+    { date: 'Oct 18', val: 220.9, delta: '+2.9%' },
+    { date: 'Oct 20', val: 216.8, delta: '-1.9%' },
+    { date: 'Oct 22', val: 204.6, delta: '-5.6%' },
+    { date: 'Oct 24', val: 215.0, delta: '+5.1%' },
+    { date: 'Oct 26', val: 222.8, delta: '+3.6%' },
+    { date: 'Oct 28', val: 226.4, delta: '+1.6%' },
+    { date: 'Oct 30', val: 219.9, delta: '-2.9%' },
+    { date: 'Nov 1',  val: 232.5, delta: '+5.7%' },
+    { date: 'Nov 3',  val: 256.8, delta: '+10.5%' },
+    { date: 'Nov 5',  val: 268.2, delta: '+4.4%' },
+    { date: 'Nov 7',  val: 288.4, delta: '+7.5%' },
+    { date: 'Nov 9',  val: 306.0, delta: '+6.1%' },
+    { date: 'Nov 11', val: 326.6, delta: '+6.7%' },
+    { date: 'Nov 13', val: 334.8, delta: '+2.5%' },
+    { date: 'Nov 15', val: 339.0, delta: '+1.3%' },
+    { date: 'Nov 17', val: 368.2, delta: '+8.6%' },
+    { date: 'Nov 19', val: 379.5, delta: '+3.1%' },
+    { date: 'Nov 21', val: 364.4, delta: '-4.0%' },
+    { date: 'Nov 23', val: 372.0, delta: '+2.1%' },
+    { date: 'Nov 25', val: 386.6, delta: '+3.9%' },
+    { date: 'Nov 27', val: 378.4, delta: '-2.1%' },
+    { date: 'Nov 29', val: 385.2, delta: '+1.8%' },
+    { date: 'Dec 1',  val: 396.8, delta: '+3.0%' },
+    { date: 'Dec 3',  val: 412.2, delta: '+3.9%' },
+    { date: 'Dec 5',  val: 425.6, delta: '+3.3%' },
+    { date: 'Dec 7',  val: 432.5, delta: '+1.6%' },
+    { date: 'Dec 9',  val: 441.9, delta: '+2.2%' },
+    { date: 'Dec 11', val: 454.2, delta: '+2.8%' },
+    { date: 'Dec 14', val: 465.6, delta: '+2.5%' },
+    { date: 'Dec 16', val: 474.8, delta: '+2.0%' },
+    { date: 'Dec 18', val: 482.4, delta: '+1.6%' }
+  ];
+
+  const MONTHLY_BARS = [
+    { key: 'Jan', full: 'January',   val: 62.4,  delta: '+4.2%',  deals: 9,  tone: 0 },
+    { key: 'Feb', full: 'February',  val: 71.2,  delta: '+8.5%',  deals: 10, tone: 0 },
+    { key: 'Mar', full: 'March',     val: 58.1,  delta: '-4.8%',  deals: 8,  tone: 1 },
+    { key: 'Apr', full: 'April',     val: 79.6,  delta: '+11.2%', deals: 11, tone: 1 },
+    { key: 'May', full: 'May',       val: 74.0,  delta: '-6.3%',  deals: 10, tone: 1 },
+    { key: 'Jun', full: 'June',      val: 88.4,  delta: '+14.1%', deals: 12, tone: 2 },
+    { key: 'Jul', full: 'July',      val: 69.5,  delta: '-3.4%',  deals: 9,  tone: 2 },
+    { key: 'Aug', full: 'August',    val: 92.8,  delta: '+16.0%', deals: 13, tone: 3 },
+    { key: 'Sep', full: 'September', val: 84.0,  delta: '+21.7%', deals: 12, tone: 4 },
+    { key: 'Oct', full: 'October',   val: 96.4,  delta: '+9.4%',  deals: 13, tone: 2 },
+    { key: 'Nov', full: 'November',  val: 101.2, delta: '+6.5% vs target', deals: 14, tone: 4, isBest: true },
+    { key: 'Dec', full: 'December',  val: 46.8,  delta: '+12.8%', deals: 6,  tone: 0, isMtd: true }
+  ];
+
+  const WEEKLY_BARS = [
+    { key: 'W1',  full: 'Week 40', val: 18.2, delta: '+4.1%',  deals: 3, tone: 0 },
+    { key: 'W2',  full: 'Week 41', val: 21.4, delta: '+9.2%',  deals: 4, tone: 0 },
+    { key: 'W3',  full: 'Week 42', val: 15.8, delta: '-5.4%',  deals: 2, tone: 1 },
+    { key: 'W4',  full: 'Week 43', val: 19.6, delta: '+6.8%',  deals: 3, tone: 1 },
+    { key: 'W5',  full: 'Week 44', val: 20.5, delta: '+3.1%',  deals: 3, tone: 2 },
+    { key: 'W6',  full: 'Week 45', val: 24.8, delta: '+14.2%', deals: 4, tone: 2 },
+    { key: 'W7',  full: 'Week 46', val: 16.4, delta: '-7.2%',  deals: 2, tone: 1 },
+    { key: 'W8',  full: 'Week 47', val: 26.2, delta: '+18.0%', deals: 5, tone: 3 },
+    { key: 'W9',  full: 'Week 48', val: 23.1, delta: '+11.5%', deals: 4, tone: 3 },
+    { key: 'W10', full: 'Week 49', val: 23.9, delta: '+8.6%',  deals: 4, tone: 2 },
+    { key: 'W11', full: 'Week 50', val: 28.4, delta: '+13.6% vs target', deals: 5, tone: 4, isBest: true },
+    { key: 'W12', full: 'Week 51', val: 14.2, delta: '+9.4%',  deals: 2, tone: 0, isMtd: true }
+  ];
+
+  const BASE_PIPELINE = [
+    { id: 'lead',        name: 'Lead',        prob: '10% probability',  deals: 58, amountK: 412, conv: '↓ 64%', tone: 0 },
+    { id: 'qualified',   name: 'Qualified',   prob: '30% probability',  deals: 37, amountK: 356, conv: '↓ 65%', tone: 1 },
+    { id: 'proposal',    name: 'Proposal',    prob: '50% probability',  deals: 24, amountK: 268, conv: '↓ 63%', tone: 2 },
+    { id: 'negotiation', name: 'Negotiation', prob: '70% probability',  deals: 15, amountK: 164, conv: '↓ 53%', tone: 3 },
+    { id: 'closed',      name: 'Closed won',  prob: '100% probability', deals: 8,  amountK: 82,  conv: '✓',     tone: 4 }
+  ];
+
+  const BASE_SELLERS = [
+    { name: 'Elena Novak',   avatar: 'elena',  amountK: 268, quotaPct: 112, growth: '+24%' },
+    { name: 'Daniel Reyes',  avatar: 'daniel', amountK: 225 },
+    { name: 'Clara Weiss',   avatar: 'clara',  amountK: 211 },
+    { name: 'Marcus Bell',   avatar: 'marcus', amountK: 170 },
+    { name: 'Noah Ferreira', avatar: 'noah',   amountK: 158 },
+    { name: 'Arjun Mehta',   avatar: 'arjun',  amountK: 58  }
+  ];
+
+  const COMPANIES_CATALOG = [
+    {
+      id: 'halo', badge: 'H', name: 'Halo Retail',
+      meta: 'Retail · Chicago · 4 contacts · owner Mamdism',
+      contact: 'Sofia Marino', contactAvatar: 'sofia',
+      insight: 'Similar retail deals closed in 34 days at $38K on average. Suggested next step: book a POS demo.'
+    },
+    {
+      id: 'northwind', badge: 'N', name: 'Northwind Co.',
+      meta: 'Retail · Seattle · 6 contacts · owner Elena Novak',
+      contact: 'Amara Okafor', contactAvatar: 'amara',
+      insight: 'Northwind expanded twice in 14 months with 96% seat adoption. Suggested next step: share multi-region pricing.'
+    },
+    {
+      id: 'atlas', badge: 'A', name: 'Atlas Freight',
+      meta: 'Logistics · Denver · 5 contacts · owner Daniel Reyes',
+      contact: 'Peter Lund', contactAvatar: 'peter',
+      insight: 'Logistics procurement cycles average 26 days when legal review starts early. Suggested next step: send MSA.'
+    },
+    {
+      id: 'lumen', badge: 'L', name: 'Lumen Health',
+      meta: 'Healthcare · Boston · 8 contacts · owner Clara Weiss',
+      contact: 'Sofia Marino', contactAvatar: 'sofia',
+      insight: 'Healthcare demos convert at 44% after security packet review. Suggested next step: attach SOC 2 brief.'
+    }
+  ];
+
+  const CONTACTS_CATALOG = [
+    { name: 'Sofia Marino',  role: 'VP of Retail · Halo Retail',   avatar: 'sofia',  tag: 'Champion', tagTone: 'green' },
+    { name: 'Amara Okafor',  role: 'Head of Ops · Northwind Co.',  avatar: 'amara',  tag: 'Champion', tagTone: 'green' },
+    { name: 'Peter Lund',    role: 'CFO · Northwind Co.',          avatar: 'peter',  tag: 'Signer',   tagTone: 'dark' },
+    { name: 'Elena Novak',   role: 'Enterprise AE · Mo CRM',       avatar: 'elena',  tag: 'Owner',    tagTone: 'green' },
+    { name: 'Daniel Reyes',  role: 'Mid-Market AE · Mo CRM',       avatar: 'daniel', tag: 'Owner',    tagTone: 'green' }
+  ];
+
+  const OWNERS_CATALOG = [
+    { name: 'Mamdism',      avatar: 'mamdism' },
+    { name: 'Elena Novak',  avatar: 'elena' },
+    { name: 'Daniel Reyes', avatar: 'daniel' },
+    { name: 'Clara Weiss',  avatar: 'clara' }
+  ];
+
+  // Search index (tailored so typing "north" yields exact 9 records matching reference 00:14.167!)
+  const SEARCH_DATA = {
+    companies: [
+      { id: 'co-northwind', badge: 'N', title: 'Northwind Co.',  sub: 'Retail · Seattle · 6 contacts · owner Elena Novak', tag: 'Customer', tagTone: 'green', keywords: 'northwind co retail seattle elena' },
+      { id: 'co-halo',      badge: 'H', title: 'Halo Retail',    sub: 'Retail · Chicago · 4 contacts · owner Mamdism',     tag: 'Prospect', tagTone: 'green', keywords: 'halo retail chicago mamdism pos' },
+      { id: 'co-atlas',     badge: 'A', title: 'Atlas Freight',  sub: 'Logistics · Denver · 5 contacts · owner Daniel Reyes', tag: 'Customer', tagTone: 'green', keywords: 'atlas freight logistics denver' },
+      { id: 'co-lumen',     badge: 'L', title: 'Lumen Health',   sub: 'Healthcare · Boston · 8 contacts · owner Clara Weiss', tag: 'Enterprise', tagTone: 'dark', keywords: 'lumen health healthcare boston demo' }
+    ],
+    deals: [
+      { id: 'dl-nw-renew',  title: 'Northwind renewal',       sub: 'Negotiation · closes Dec 21',    price: '$48,000', keywords: 'northwind renewal negotiation dec 21' },
+      { id: 'dl-nw-pilot',  title: 'Pilot · 10 stores',       sub: 'Closed won · Northwind Co.',     price: '$12,000', keywords: 'pilot 10 stores closed won northwind co' },
+      { id: 'dl-nw-q1',     title: 'Q1 rollout · 2 regions',  sub: 'Proposal · Northwind Co.',       price: '$36,500', keywords: 'q1 rollout 2 regions proposal northwind co' },
+      { id: 'dl-atlas-pro', title: 'Atlas Freight · Fleet',   sub: 'Proposal · Atlas Freight',       price: '$64,000', keywords: 'atlas freight fleet proposal logistics' },
+      { id: 'dl-lumen-exp', title: 'Lumen Health · Clinical', sub: 'Qualified · Lumen Health',       price: '$54,000', keywords: 'lumen health clinical demo qualified' }
+    ],
+    contacts: [
+      { id: 'ct-amara', title: 'Amara Okafor', sub: 'Head of Ops · Northwind Co.', avatar: 'amara', tag: 'Champion', tagTone: 'green', keywords: 'amara okafor head of ops northwind co champion' },
+      { id: 'ct-peter', title: 'Peter Lund',   sub: 'CFO · Northwind Co.',         avatar: 'peter', tag: 'Signer',   tagTone: 'dark',  keywords: 'peter lund cfo northwind co signer' },
+      { id: 'ct-sofia', title: 'Sofia Marino', sub: 'VP of Retail · Halo Retail',  avatar: 'sofia', tag: 'Champion', tagTone: 'green', keywords: 'sofia marino halo retail champion' }
+    ],
+    actions: [
+      { id: 'act-nw-deal',  title: 'Create deal for Northwind', sub: 'Opens a new deal with the company filled in', icon: 'plus',  action: 'create-northwind', keywords: 'create deal northwind new' },
+      { id: 'act-nw-email', title: 'Email Northwind contacts',  sub: '6 people · use a template',                   icon: 'mail',  action: 'email-northwind',  keywords: 'email northwind contacts template' },
+      { id: 'act-nw-qbr',   title: 'Open Northwind Q4 brief',   sub: 'Pricing and legal notes · 15:30 meeting',     icon: 'brief', action: 'brief-northwind',  keywords: 'northwind q4 brief pricing legal' },
+      { id: 'act-new-deal', title: 'Create new deal',           sub: 'Add a deal to the Sales pipeline',            icon: 'plus',  action: 'create-default',   keywords: 'create new deal halo sales pipeline' },
+      { id: 'act-export',   title: 'Export Q4 executive CSV',   sub: 'Download current filtered CRM snapshot',      icon: 'export',action: 'export-csv',       keywords: 'export csv report download' }
+    ]
+  };
+
+  // Mutable Application State
+  const state = {
+    period: 'quarter',
+    team: 'all',
+    tab: 'overview',
+    nav: 'home',
+    rvtMode: 'month',
+    activeBarIndex: 10, // Nov (0-indexed)
+    joinedMeeting: false,
+    pipelineAdded: { lead: { deals: 0, amountK: 0 }, qualified: { deals: 0, amountK: 0 }, proposal: { deals: 0, amountK: 0 }, negotiation: { deals: 0, amountK: 0 }, closed: { deals: 0, amountK: 0 } },
+    cmdFilter: 'all',
+    cmdSelectedIdx: 0,
+    cmdFlatItems: [],
+    dealForm: {
+      companyId: 'halo',
+      contactName: 'Sofia Marino',
+      contactAvatar: 'sofia',
+      ownerName: 'Mamdism',
+      ownerAvatar: 'mamdism',
+      stageId: 'qualified',
+      tags: [
+        { text: 'Retail', tone: 'neutral' },
+        { text: 'Inbound', tone: 'blue' },
+        { text: 'Growth plan × 80', tone: 'purple' },
+        { text: 'Onboarding', tone: 'neutral' }
+      ],
+      followUp: true,
+      submitting: false
+    }
+  };
+
+  /* ==============================================================
+     4. FORMATTING & TOAST HELPERS
+     ============================================================== */
+  function fmtCurrencyFull(num) {
+    return '$' + Math.round(num).toLocaleString('en-US');
+  }
+
+  function fmtCompactDollars(kVal) {
+    if (kVal >= 1000) {
+      return '$' + (kVal / 1000).toFixed(2) + 'M';
+    }
+    return '$' + (kVal >= 100 ? Math.round(kVal) : Number(kVal.toFixed(1))) + 'K';
+  }
+
+  let toastTimer = null;
+  const toastEl = document.getElementById('toastPill');
+  function showToast(msg) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+    }, 3000);
+  }
+
+  /* ==============================================================
+     5. RENDER MICRO CHARTS (2x2 QUAD)
+     ============================================================== */
+  function renderMicroCharts(scale) {
+    const ns = document.getElementById('microSpectrumSvg').namespaceURI;
+
+    // 1. Pipeline value: Vertical spike spectrum with black tip on last bar
+    const specSvg = document.getElementById('microSpectrumSvg');
+    specSvg.innerHTML = '';
+    const heights = [6, 9, 13, 8, 17, 11, 14, 21, 12, 16, 25, 19, 14, 28, 22, 18, 31, 24, 29, 36];
+    heights.forEach((h, i) => {
+      const x = 4 + i * 4.15;
+      const scaledH = Math.max(5, Math.min(37, h * (0.86 + Math.min(scale, 1.4) * 0.14)));
+      const y1 = 42;
+      const y2 = 42 - scaledH;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', x.toFixed(1));
+      line.setAttribute('x2', x.toFixed(1));
+      line.setAttribute('y1', y1);
+      line.setAttribute('y2', y2.toFixed(1));
+      line.setAttribute('stroke', i === heights.length - 1 ? '#18191e' : `rgba(28, 30, 38, ${(0.18 + (i / heights.length) * 0.42).toFixed(2)})`);
+      line.setAttribute('stroke-width', i === heights.length - 1 ? '1.8' : '1.35');
+      line.setAttribute('stroke-linecap', 'round');
+      line.classList.add('micro-bar-anim');
+      specSvg.appendChild(line);
+
+      if (i === heights.length - 1) {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', x.toFixed(1));
+        dot.setAttribute('cy', y2.toFixed(1));
+        dot.setAttribute('r', '2.5');
+        dot.setAttribute('fill', '#141519');
+        specSvg.appendChild(dot);
+      }
+    });
+
+    // 2. Win rate: 11 rounded-cap progressively darker bars
+    const winSvg = document.getElementById('microWinSvg');
+    winSvg.innerHTML = '';
+    const winVals = [17, 24, 15, 21, 27, 20, 29, 25, 34, 31, 37];
+    winVals.forEach((h, i) => {
+      const rect = document.createElementNS(ns, 'rect');
+      const bw = 4.5;
+      const x = 4 + i * 7.4;
+      const bh = Math.max(8, Math.min(39, h * (0.9 + Math.min(scale, 1.3) * 0.08)));
+      rect.setAttribute('x', x.toFixed(1));
+      rect.setAttribute('y', (42 - bh).toFixed(1));
+      rect.setAttribute('width', bw);
+      rect.setAttribute('height', bh.toFixed(1));
+      rect.setAttribute('rx', '2.25');
+      const alpha = 0.16 + (i / (winVals.length - 1)) * 0.76;
+      rect.setAttribute('fill', `rgba(22, 24, 30, ${alpha.toFixed(2)})`);
+      rect.classList.add('micro-bar-anim');
+      winSvg.appendChild(rect);
+    });
+
+    // 3. Sales cycle: 3-row horizontal mini Gantt segments
+    const ganttSvg = document.getElementById('microGanttSvg');
+    ganttSvg.innerHTML = '';
+    const rows = [
+      [{ x: 4, w: 14, c: 'rgba(24,26,34,0.16)' }, { x: 22, w: 22, c: 'rgba(24,26,34,0.22)' }, { x: 49, w: 15, c: 'rgba(24,26,34,0.26)' }, { x: 68, w: 12, c: 'rgba(24,26,34,0.16)' }],
+      [{ x: 9, w: 18, c: 'rgba(24,26,34,0.22)' }, { x: 32, w: 16, c: 'rgba(24,26,34,0.34)' }, { x: 52, w: 26, c: 'rgba(24,26,34,0.20)' }],
+      [{ x: 16, w: 21, c: 'rgba(24,26,34,0.26)' }, { x: 42, w: 18, c: '#1b1c22' }, { x: 64, w: 16, c: '#2e303a' }]
+    ];
+    rows.forEach((segs, rIdx) => {
+      const y = 14 + rIdx * 11;
+      segs.forEach((s) => {
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', s.x);
+        rect.setAttribute('y', y);
+        rect.setAttribute('width', s.w);
+        rect.setAttribute('height', '4');
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('fill', s.c);
+        ganttSvg.appendChild(rect);
+      });
+    });
+
+    // 4. Active accounts: 4x10 bubble dot heatmap matrix
+    const dotSvg = document.getElementById('microDotMatrixSvg');
+    dotSvg.innerHTML = '';
+    const matrix = [
+      [3, 1, 2, 0, 1, 0, 1, 2, 3, 1],
+      [2, 3, 4, 3, 2, 1, 0, 1, 2, 4],
+      [1, 1, 4, 2, 1, 0, 2, 1, 0, 1],
+      [0, 1, 1, 0, 1, 3, 4, 3, 1, 1]
+    ];
+    matrix.forEach((row, r) => {
+      row.forEach((lvl, c) => {
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', (7 + c * 8.1).toFixed(1));
+        dot.setAttribute('cy', (9 + r * 9.8).toFixed(1));
+        const rMap = [1.5, 2.0, 2.5, 2.9, 3.2];
+        const aMap = [0.09, 0.22, 0.44, 0.72, 0.94];
+        dot.setAttribute('r', rMap[lvl]);
+        dot.setAttribute('fill', `rgba(20, 21, 26, ${aMap[lvl]})`);
+        dotSvg.appendChild(dot);
+      });
+    });
+  }
+
+  /* ==============================================================
+     6. RENDER 42-PIN LOLLIPOP CHART (REVENUE WON · Q4)
+     ============================================================== */
+  let currentLollipopPoints = [];
+
+  function renderLollipopChart(animateEntry = false) {
+    const pCfg = PERIOD_CONFIG[state.period];
+    const tCfg = TEAM_CONFIG[state.team];
+    const mult = pCfg.scale * tCfg.scale;
+
+    const svg = document.getElementById('lollipopSvg');
+    const wrap = document.getElementById('lollipopWrap');
+    const tooltip = document.getElementById('lollipopTooltip');
+    const ns = svg.namespaceURI;
+
+    const pts = BASE_LOLLIPOP_42.map((pt) => ({
+      date: pt.date,
+      val: Number((pt.val * mult).toFixed(1)),
+      delta: pt.delta
+    }));
+    currentLollipopPoints = pts;
+
+    const maxV = Math.max(...pts.map((p) => p.val)) * 1.16;
+    const minV = Math.min(...pts.map((p) => p.val)) * 0.45;
+    const w = 460;
+    const h = 112;
+    const baseY = 104;
+    const topPad = 14;
+    const padX = 8;
+    const stepX = (w - padX * 2) / (pts.length - 1);
+
+    svg.innerHTML = '';
+
+    pts.forEach((pt, idx) => {
+      const cx = padX + idx * stepX;
+      const norm = (pt.val - minV) / Math.max(1, maxV - minV);
+      const cy = baseY - (norm * (baseY - topPad));
+
+      const g = document.createElementNS(ns, 'g');
+      g.classList.add('pin-stem-group');
+      if (idx === pts.length - 1) g.classList.add('is-now');
+      g.style.transitionDelay = animateEntry ? `${idx * 14}ms` : '0ms';
+      g.dataset.idx = String(idx);
+
+      const line = document.createElementNS(ns, 'line');
+      line.classList.add('pin-line');
+      line.setAttribute('x1', cx.toFixed(1));
+      line.setAttribute('x2', cx.toFixed(1));
+      line.setAttribute('y1', baseY);
+      line.setAttribute('y2', cy.toFixed(1));
+
+      const ring = document.createElementNS(ns, 'circle');
+      ring.classList.add('pin-ring');
+      ring.setAttribute('cx', cx.toFixed(1));
+      ring.setAttribute('cy', cy.toFixed(1));
+      ring.setAttribute('r', '5.5');
+
+      const dot = document.createElementNS(ns, 'circle');
+      dot.classList.add('pin-dot');
+      dot.setAttribute('cx', cx.toFixed(1));
+      dot.setAttribute('cy', cy.toFixed(1));
+      dot.setAttribute('r', idx === pts.length - 1 ? '3.1' : '2.25');
+
+      const hit = document.createElementNS(ns, 'rect');
+      hit.classList.add('pin-hit');
+      hit.setAttribute('x', (cx - stepX / 2).toFixed(1));
+      hit.setAttribute('y', '0');
+      hit.setAttribute('width', stepX.toFixed(1));
+      hit.setAttribute('height', String(h));
+
+      g.appendChild(line);
+      g.appendChild(ring);
+      g.appendChild(dot);
+      g.appendChild(hit);
+
+      g.addEventListener('mouseenter', () => activateLollipopIndex(idx, cx, cy));
+      g.addEventListener('click', () => activateLollipopIndex(idx, cx, cy));
+      svg.appendChild(g);
+    });
+
+    // Update dip & now callouts
+    const dipPt = pts[14];
+    const nowPt = pts[pts.length - 1];
+    document.getElementById('dipCallout').textContent = `${fmtCompactDollars(dipPt.val)} dip`;
+    document.getElementById('nowCallout').textContent = `${fmtCompactDollars(nowPt.val)} now`;
+    document.getElementById('axisStart').textContent = pCfg.axis[0];
+    document.getElementById('axisMid').textContent = pCfg.axis[1];
+    document.getElementById('axisEnd').textContent = pCfg.axis[2];
+
+    if (animateEntry) {
+      wrap.classList.remove('is-entered');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => wrap.classList.add('is-entered'));
+      });
+    } else {
+      wrap.classList.add('is-entered');
+    }
+
+    function activateLollipopIndex(idx, cx, cy) {
+      const pt = currentLollipopPoints[idx];
+      if (!pt) return;
+      wrap.classList.add('has-hover');
+      svg.querySelectorAll('.pin-stem-group.is-hovered').forEach((el) => el.classList.remove('is-hovered'));
+      const target = svg.querySelector(`.pin-stem-group[data-idx="${idx}"]`);
+      if (target) target.classList.add('is-hovered');
+
+      const isPos = !pt.delta.startsWith('-');
+      tooltip.innerHTML = `
+        <div class="tt-top"><span>${pt.date}</span></div>
+        <div class="tt-main tabular">
+          <span class="tt-val">$${pt.val.toFixed(1)}K</span>
+          <span class="${isPos ? 'tt-delta-pos' : 'tt-delta-neg'}">${pt.delta}</span>
+        </div>
+      `;
+
+      const svgRect = svg.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      const px = (cx / w) * svgRect.width + (svgRect.left - wrapRect.left);
+      const py = (cy / h) * svgRect.height + (svgRect.top - wrapRect.top);
+      const ttW = tooltip.offsetWidth || 128;
+      const clampedX = Math.max(ttW / 2 + 4, Math.min(wrapRect.width - ttW / 2 - 4, px));
+      const clampedY = Math.max(-14, py - 58);
+
+      tooltip.style.transform = `translate3d(${(clampedX - ttW / 2).toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) scale(1)`;
+      tooltip.classList.add('is-visible');
+    }
+
+    wrap.onmouseleave = () => {
+      wrap.classList.remove('has-hover');
+      svg.querySelectorAll('.pin-stem-group.is-hovered').forEach((el) => el.classList.remove('is-hovered'));
+      tooltip.classList.remove('is-visible');
+    };
+  }
+
+  /* ==============================================================
+     7. RENDER 12-BAR CHART (REVENUE VS TARGET · MONTH / WEEK)
+     ============================================================== */
+  let currentBarsData = [];
+  let barTooltipPinned = false;
+
+  function renderBarChart() {
+    const tCfg = TEAM_CONFIG[state.team];
+    const pScale = state.period === 'year' ? 1.12 : state.period === 'week' ? 0.92 : state.period === 'month' ? 0.96 : 1.0;
+    const scale = tCfg.scale * pScale;
+
+    const isWeek = state.rvtMode === 'week';
+    const src = isWeek ? WEEKLY_BARS : MONTHLY_BARS;
+    const maxScaleVal = isWeek ? 40 : 150;
+
+    document.getElementById('rvtSubtitle').textContent = isWeek
+      ? 'Weekly closed won, last 12 weeks'
+      : 'Monthly closed won, last 12 months';
+
+    // Update Y-Axis
+    const yAxis = document.getElementById('barYAxis');
+    yAxis.innerHTML = isWeek
+      ? '<span>$40K</span><span>$26K</span><span>$13K</span><span>$0</span>'
+      : '<span>$150K</span><span>$100K</span><span>$50K</span><span>$0</span>';
+
+    // Update 4 summary KPIs (preserve exact 1-decimal precision: $968.4K, $80.7K, Nov · $101.2K)
+    const fmtK1 = (v) => v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Number(v.toFixed(1))}K`;
+    const ytd = isWeek ? 252.5 * scale : 968.4 * scale;
+    const avg = isWeek ? 21.0 * scale : 80.7 * scale;
+    const bestVal = isWeek ? 28.4 * scale : 101.2 * scale;
+    document.getElementById('rvtM1Label').textContent = isWeek ? 'Closed won (12w)' : 'Closed won YTD';
+    document.getElementById('rvtM1Val').textContent = fmtK1(ytd);
+    document.getElementById('rvtM1Delta').textContent = isWeek ? '+15.8%' : '+12.4%';
+    document.getElementById('rvtM2Label').textContent = isWeek ? 'Weekly avg' : 'Monthly avg';
+    document.getElementById('rvtM2Val').textContent = fmtK1(avg);
+    document.getElementById('rvtM3Label').textContent = isWeek ? 'Best week' : 'Best month';
+    document.getElementById('rvtM3Val').textContent = `${isWeek ? 'W11' : 'Nov'} · ${fmtK1(bestVal)}`;
+    document.getElementById('rvtM4Label').textContent = isWeek ? 'Weeks on target' : 'Months on target';
+    document.getElementById('rvtM4Val').textContent = isWeek ? '9 of 11' : '8 of 11';
+
+    currentBarsData = src.map((b) => ({
+      ...b,
+      scaledVal: Number((b.val * scale).toFixed(1)),
+      scaledDeals: Math.max(1, Math.round(b.deals * Math.max(0.4, tCfg.scale)))
+    }));
+
+    const colsEl = document.getElementById('barColumns');
+    colsEl.classList.remove('has-bar-hover');
+    colsEl.innerHTML = '';
+
+    currentBarsData.forEach((b, idx) => {
+      const ratio = Math.max(0.08, Math.min(0.95, b.scaledVal / maxScaleVal));
+      const col = document.createElement('div');
+      col.className = 'bar-col';
+      col.dataset.tone = String(b.tone);
+      col.dataset.idx = String(idx);
+      if (b.isMtd) col.classList.add('is-mtd');
+      if (idx === state.activeBarIndex) col.classList.add('is-active');
+
+      const bottomPct = (ratio * 100).toFixed(2);
+      col.innerHTML = `
+        <div class="bar-col-band"></div>
+        <div class="bar-track">
+          <div class="bar-fill" style="--bar-ratio: ${ratio.toFixed(4)};"></div>
+          <div class="bar-marker-ring" style="bottom: calc(${bottomPct}% + 9px);"></div>
+          ${b.isMtd ? `<span class="bar-mtd-tag" style="bottom: calc(${bottomPct}% + 6px);">MTD</span>` : ''}
+        </div>
+        <span class="bar-xlabel">${b.key}</span>
+      `;
+
+      col.addEventListener('mouseenter', () => showBarTooltip(idx, false));
+      col.addEventListener('click', () => {
+        state.activeBarIndex = idx;
+        barTooltipPinned = true;
+        colsEl.querySelectorAll('.bar-col').forEach((c, i) => c.classList.toggle('is-active', i === idx));
+        showBarTooltip(idx, true);
+      });
+      colsEl.appendChild(col);
+    });
+
+    const plotShell = document.getElementById('barPlotShell');
+    plotShell.onmouseleave = () => {
+      colsEl.classList.remove('has-bar-hover');
+      colsEl.querySelectorAll('.bar-col.is-hovered').forEach((c) => c.classList.remove('is-hovered'));
+      if (!barTooltipPinned) {
+        document.getElementById('barTooltip').classList.remove('is-visible');
+      } else {
+        showBarTooltip(state.activeBarIndex, true);
+      }
+    };
+  }
+
+  function showBarTooltip(idx, isPinned) {
+    const b = currentBarsData[idx];
+    if (!b) return;
+    const colsEl = document.getElementById('barColumns');
+    const plotShell = document.getElementById('barPlotShell');
+    const tooltip = document.getElementById('barTooltip');
+
+    colsEl.classList.add('has-bar-hover');
+    colsEl.querySelectorAll('.bar-col').forEach((c, i) => c.classList.toggle('is-hovered', i === idx));
+
+    const isPos = !b.delta.startsWith('-');
+    const isRich = b.isBest || b.delta.includes('vs target');
+    const valStr = b.scaledVal >= 100 || b.scaledVal % 1 !== 0 ? `$${b.scaledVal.toFixed(1)}K` : `$${Math.round(b.scaledVal)}K`;
+
+    if (isRich) {
+      tooltip.innerHTML = `
+        <div class="tt-top">
+          <span>${b.full}</span>
+          <span class="${isPos ? 'tt-badge-pos' : 'tt-badge-neg'} tabular">${b.delta}</span>
+        </div>
+        <div class="tt-main tabular">
+          <span class="tt-val">${valStr}</span>
+          <span class="tt-sub">${b.scaledDeals} deals</span>
+        </div>
+      `;
+    } else {
+      tooltip.innerHTML = `
+        <div class="tt-top"><span>${b.full}${b.isMtd ? ' · MTD' : ''}</span></div>
+        <div class="tt-main tabular">
+          <span class="tt-val">${valStr}</span>
+          <span class="${isPos ? 'tt-delta-pos' : 'tt-delta-neg'}">${b.delta}</span>
+        </div>
+      `;
+    }
+
+    const colEl = colsEl.children[idx];
+    if (!colEl) return;
+    const shellRect = plotShell.getBoundingClientRect();
+    const colRect = colEl.getBoundingClientRect();
+    const maxScaleVal = state.rvtMode === 'week' ? 40 : 150;
+    const ratio = Math.max(0.08, Math.min(0.95, b.scaledVal / maxScaleVal));
+    const trackEl = colEl.querySelector('.bar-track');
+    const trackRect = trackEl.getBoundingClientRect();
+
+    const cx = colRect.left - shellRect.left + colRect.width / 2;
+    const barTopY = (trackRect.bottom - shellRect.top) - trackRect.height * ratio;
+    const ttW = tooltip.offsetWidth || 136;
+    const ttH = tooltip.offsetHeight || 50;
+
+    const clampedX = Math.max(4, Math.min(shellRect.width - ttW - 4, cx - ttW / 2));
+    const clampedY = Math.max(-18, barTopY - ttH - 18);
+
+    tooltip.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) scale(1)`;
+    tooltip.classList.add('is-visible');
+  }
+
+  /* ==============================================================
+     8. RENDER PIPELINE FUNNEL & TOP SELLERS
+     ============================================================== */
+  function renderPipeline(pulseStageId = null) {
+    const pCfg = PERIOD_CONFIG[state.period];
+    const tCfg = TEAM_CONFIG[state.team];
+    const mult = (state.period === 'quarter' ? 1 : (0.35 + pCfg.scale * 0.65)) * tCfg.scale;
+
+    const stages = BASE_PIPELINE.map((st) => {
+      const added = state.pipelineAdded[st.id];
+      const deals = Math.max(1, Math.round(st.deals * mult)) + added.deals;
+      const amountK = Math.round(st.amountK * mult) + added.amountK;
+      return { ...st, deals, amountK };
+    });
+
+    const totalDeals = stages.reduce((acc, s) => acc + s.deals, 0);
+    const totalAmountK = stages.reduce((acc, s) => acc + s.amountK, 0);
+    const maxAmountK = Math.max(...stages.map((s) => s.amountK));
+
+    // Preserve exact reference headline $1.28M at default baseline (412+356+268+164+82 = 1282K -> $1.28M)
+    document.getElementById('pipeDealsCount').textContent = `${totalDeals} deals`;
+    document.getElementById('pipeTotalVal').textContent = fmtCompactDollars(totalAmountK);
+    document.getElementById('kpiPipeVal').textContent = fmtCompactDollars(totalAmountK);
+
+    const avgDeal = totalAmountK / Math.max(1, totalDeals) * 2.27;
+    document.getElementById('pipeAvgDeal').textContent = `$${(totalDeals === 142 && state.period === 'quarter' && state.team === 'all' ? 20.5 : Number(avgDeal.toFixed(1)))}K`;
+    document.getElementById('pipeVelocity').textContent = `$${Math.round(61 * mult)}K / wk`;
+
+    const leadToWon = ((stages[4].deals / Math.max(1, stages[0].deals)) * 100).toFixed(1);
+    document.getElementById('pipeInsightText').textContent = `Lead to won ${leadToWon}%, up from 11.2%`;
+
+    const container = document.getElementById('pipelineStages');
+    container.innerHTML = '';
+
+    stages.forEach((st) => {
+      const ratio = Math.max(0.14, st.amountK / Math.max(1, maxAmountK));
+      const row = document.createElement('div');
+      row.className = 'stage-row';
+      if (pulseStageId && st.id === pulseStageId) row.classList.add('is-pulsing');
+      row.innerHTML = `
+        <div class="stage-meta">
+          <div class="stage-name-group">
+            <span class="stage-name">${st.name}</span>
+            <span class="stage-count tabular">${st.deals} deals</span>
+          </div>
+          <span class="stage-val tabular">$${st.amountK}K</span>
+        </div>
+        <div class="stage-bar-row">
+          <div class="stage-track">
+            <div class="stage-fill tone-${st.tone}" style="--stage-ratio: ${ratio.toFixed(4)};"></div>
+          </div>
+          <span class="stage-conv ${st.id === 'closed' ? 'is-won' : ''} tabular">${st.conv}</span>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function renderTopSellers() {
+    const pCfg = PERIOD_CONFIG[state.period];
+    const tCfg = TEAM_CONFIG[state.team];
+    const mult = pCfg.scale * tCfg.scale;
+
+    document.getElementById('sellersQuarterTag').textContent = pCfg.shortTag;
+
+    const sellers = BASE_SELLERS.map((s) => ({
+      ...s,
+      scaledK: Math.max(8, Math.round(s.amountK * mult))
+    }));
+
+    const leader = sellers[0];
+    const leaderBox = document.getElementById('sellerLeaderBox');
+    leaderBox.innerHTML = `
+      <div class="leader-avatar-ring">
+        <svg viewBox="0 0 46 46">
+          <circle cx="23" cy="23" r="20.5" fill="none" stroke="rgba(20,22,34,0.1)" stroke-width="2.3"/>
+          <circle cx="23" cy="23" r="20.5" fill="none" stroke="#15161b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="128.8" stroke-dashoffset="10"/>
+        </svg>
+        <img src="${AVATAR_URIS[leader.avatar]}" alt="${leader.name}" />
+      </div>
+      <div>
+        <div class="leader-rank-meta tabular">#1 · ${leader.quotaPct}% of quota</div>
+        <div class="leader-name">${leader.name}</div>
+        <div class="leader-amount-row tabular">
+          <span class="leader-amount">$${leader.scaledK}K</span>
+          <span class="leader-growth">${leader.growth}</span>
+        </div>
+      </div>
+    `;
+
+    const maxK = leader.scaledK;
+    const listEl = document.getElementById('sellersList');
+    listEl.innerHTML = '';
+
+    sellers.slice(1).forEach((s, i) => {
+      const ratio = Math.max(0.16, s.scaledK / Math.max(1, maxK));
+      const row = document.createElement('div');
+      row.className = 'seller-row';
+      row.innerHTML = `
+        <span class="seller-rank tabular">${i + 2}</span>
+        <img class="seller-avatar" src="${AVATAR_URIS[s.avatar]}" alt="${s.name}" />
+        <div class="seller-mid">
+          <span class="seller-name">${s.name}</span>
+          <div class="seller-bar-track">
+            <div class="seller-bar-fill" style="--seller-ratio: ${ratio.toFixed(4)};"></div>
+          </div>
+        </div>
+        <span class="seller-val tabular">$${s.scaledK}K</span>
+      `;
+      listEl.appendChild(row);
+    });
+
+    const quotaCur = 1.31 * mult;
+    const quotaMax = 1.60 * mult;
+    const pct = Math.min(100, Math.round((quotaCur / Math.max(0.01, quotaMax)) * 100));
+    const curFmt = quotaCur >= 1 ? `$${quotaCur.toFixed(2)}M` : `$${Math.round(quotaCur * 1000)}K`;
+    const maxFmt = quotaMax >= 1 ? `$${quotaMax.toFixed(1)}M` : `$${Math.round(quotaMax * 1000)}K`;
+    document.getElementById('teamQuotaText').innerHTML = `<strong>${curFmt}</strong> / ${maxFmt} · ${pct}%`;
+    document.getElementById('teamQuotaFill').style.setProperty('--quota-ratio', (pct / 100).toFixed(2));
+  }
+
+  /* ==============================================================
+     9. FULL DASHBOARD REFRESH ORCHESTRATOR
+     ============================================================== */
+  function refreshDashboard(animateLollipop = false) {
+    const pCfg = PERIOD_CONFIG[state.period];
+    const tCfg = TEAM_CONFIG[state.team];
+    const mult = pCfg.scale * tCfg.scale;
+
+    // Header period meta
+    document.getElementById('headerPeriodMeta').textContent = pCfg.headerMeta;
+    document.getElementById('periodLabel').textContent = pCfg.label;
+    document.getElementById('teamLabel').textContent = tCfg.label;
+
+    // Revenue won hero
+    const revVal = Math.round(482400 * mult);
+    const goalVal = Math.round(pCfg.goal * tCfg.scale);
+    const pct = Math.min(100, Math.round((revVal / Math.max(1, goalVal)) * 100));
+    const remainK = Math.max(0, (goalVal - revVal) / 1000);
+    document.getElementById('revWonTitle').textContent = pCfg.revTitle;
+    document.getElementById('revWonDeltaText').textContent = pCfg.delta;
+    document.getElementById('revWonValue').textContent = fmtCurrencyFull(revVal);
+    document.getElementById('revWonGoal').textContent = state.team === 'all' ? pCfg.goalLabel : `of ${fmtCompactDollars(goalVal / 1000)}`;
+    document.getElementById('revWonSub').textContent = `${pct}% of goal · $${remainK.toFixed(1)}K to go in ${pCfg.daysLeft}`;
+
+    // 2x2 KPI numbers
+    document.getElementById('kpiPipeDelta').textContent = tCfg.pipeDelta;
+    document.getElementById('kpiWinVal').textContent = `${tCfg.winRate.toFixed(1)}%`;
+    document.getElementById('kpiWinDelta').textContent = tCfg.winDelta;
+    document.getElementById('kpiCycleVal').textContent = `${tCfg.cycle} days`;
+    document.getElementById('kpiCycleDelta').textContent = tCfg.cycleDelta;
+    const acctsScaled = Math.round(tCfg.accts * (state.period === 'week' ? 0.86 : state.period === 'month' ? 0.94 : state.period === 'year' ? 1.18 : 1));
+    document.getElementById('kpiAcctVal').textContent = acctsScaled.toLocaleString('en-US');
+    document.getElementById('kpiAcctDelta').textContent = tCfg.acctsDelta;
+
+    renderMicroCharts(mult);
+    renderLollipopChart(animateLollipop);
+    renderBarChart();
+    renderPipeline();
+    renderTopSellers();
+  }
+
+  /* ==============================================================
+     10. LEFT RAIL, VIEW TABS, DROPDOWNS, JOIN MORPH & EXPORT
+     ============================================================== */
+  function initNavigationAndControls() {
+    // Left Rail Indicator (pure transform: translateY, M-01 compliant)
+    const railPill = document.getElementById('railNavPill');
+    const railIndicator = document.getElementById('railIndicator');
+    const railBtns = Array.from(railPill.querySelectorAll('.rail-nav-btn'));
+
+    function moveRailIndicator(btn) {
+      const topOffset = btn.offsetTop - railIndicator.offsetTop;
+      railIndicator.style.transform = `translate3d(0, ${topOffset}px, 0)`;
+    }
+
+    railBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        railBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        moveRailIndicator(btn);
+        const navKey = btn.dataset.nav;
+        state.nav = navKey;
+        if (navKey === 'home') {
+          activateViewTab('overview');
+        } else if (navKey === 'deals' || navKey === 'billing') {
+          activateViewTab('sales');
+        } else if (navKey === 'calendar' || navKey === 'meetings' || navKey === 'inbox' || navKey === 'tasks') {
+          activateViewTab('activity');
+        } else if (navKey === 'analytics' || navKey === 'reports') {
+          activateViewTab('forecast');
+        } else {
+          activateViewTab('overview');
+          showToast(`${btn.title} workspace ready`);
+        }
+      });
+    });
+
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      railBtns[0].click();
+      showToast('Mo CRM · Q4 Overview');
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      showToast('Workspace preferences synced');
+    });
+
+    document.getElementById('railProfileBtn').addEventListener('click', () => {
+      showToast('Signed in as Mamdism · VP Revenue');
+    });
+
+    document.getElementById('userPillBtn').addEventListener('click', () => {
+      showToast('Mamdism · Enterprise Workspace');
+    });
+
+    // View Tabs Slider (transform: translateX + scaleX, M-01 compliant)
+    const viewTabsEl = document.getElementById('viewTabs');
+    const viewTabSlider = document.getElementById('viewTabSlider');
+    const tabBtns = Array.from(viewTabsEl.querySelectorAll('.view-tab-btn'));
+
+    function positionTabSlider(btn) {
+      const x = btn.offsetLeft - 3;
+      viewTabSlider.style.width = `${btn.offsetWidth}px`;
+      viewTabSlider.style.transform = `translate3d(${x}px, 0, 0)`;
+    }
+
+    function activateViewTab(tabId) {
+      state.tab = tabId;
+      const activeBtn = tabBtns.find((b) => b.dataset.tab === tabId) || tabBtns[0];
+      tabBtns.forEach((b) => {
+        const on = b === activeBtn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      positionTabSlider(activeBtn);
+
+      // Focus cards matching selected tab while keeping the full Bento glass layout cohesive
+      document.querySelectorAll('.glass-card[data-focus-group]').forEach((card) => {
+        const groups = (card.dataset.focusGroup || '').split(' ');
+        if (tabId === 'overview') {
+          card.classList.remove('is-dimmed', 'is-focused');
+        } else if (groups.includes(tabId)) {
+          card.classList.remove('is-dimmed');
+          card.classList.add('is-focused');
+        } else {
+          card.classList.add('is-dimmed');
+          card.classList.remove('is-focused');
+        }
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => activateViewTab(btn.dataset.tab));
+    });
+
+    requestAnimationFrame(() => {
+      moveRailIndicator(railBtns[0]);
+      positionTabSlider(tabBtns[0]);
+    });
+
+    window.addEventListener('resize', () => {
+      const curTab = tabBtns.find((b) => b.classList.contains('is-active')) || tabBtns[0];
+      positionTabSlider(curTab);
+      const curRail = railBtns.find((b) => b.classList.contains('is-active')) || railBtns[0];
+      moveRailIndicator(curRail);
+    });
+
+    // Period & Team Dropdowns + Notification Popover
+    const periodBtn = document.getElementById('periodBtn');
+    const periodMenu = document.getElementById('periodMenu');
+    const teamBtn = document.getElementById('teamBtn');
+    const teamMenu = document.getElementById('teamMenu');
+    const bellBtn = document.getElementById('bellBtn');
+    const notifPopover = document.getElementById('notifPopover');
+
+    function closeAllPopovers() {
+      [periodMenu, teamMenu, notifPopover].forEach((m) => m.classList.remove('is-open'));
+      [periodBtn, teamBtn].forEach((b) => {
+        b.classList.remove('is-open');
+        b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    periodBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !periodMenu.classList.contains('is-open');
+      closeAllPopovers();
+      if (willOpen) {
+        periodMenu.classList.add('is-open');
+        periodBtn.classList.add('is-open');
+        periodBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    teamBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !teamMenu.classList.contains('is-open');
+      closeAllPopovers();
+      if (willOpen) {
+        teamMenu.classList.add('is-open');
+        teamBtn.classList.add('is-open');
+        teamBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    bellBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !notifPopover.classList.contains('is-open');
+      closeAllPopovers();
+      bellBtn.classList.add('is-read');
+      if (willOpen) notifPopover.classList.add('is-open');
+    });
+
+    periodMenu.querySelectorAll('.dropdown-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        state.period = item.dataset.period;
+        periodMenu.querySelectorAll('.dropdown-item').forEach((el) => {
+          const sel = el === item;
+          el.classList.toggle('is-selected', sel);
+          el.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+        closeAllPopovers();
+        refreshDashboard(false);
+      });
+    });
+
+    teamMenu.querySelectorAll('.dropdown-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        state.team = item.dataset.team;
+        teamMenu.querySelectorAll('.dropdown-item').forEach((el) => {
+          const sel = el === item;
+          el.classList.toggle('is-selected', sel);
+          el.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+        closeAllPopovers();
+        refreshDashboard(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.dropdown-anchor')) closeAllPopovers();
+    });
+
+    // Month / Week Segmented Switch (Interruptible M-03)
+    const rvtSwitch = document.getElementById('rvtModeSwitch');
+    rvtSwitch.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        if (state.rvtMode === mode) return;
+        state.rvtMode = mode;
+        rvtSwitch.dataset.mode = mode;
+        rvtSwitch.querySelectorAll('.seg-btn').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        state.activeBarIndex = 10;
+        barTooltipPinned = false;
+        document.getElementById('barTooltip').classList.remove('is-visible');
+        renderBarChart();
+      });
+    });
+
+    // Join -> Joined ✓ Zero-Jitter Morph Button
+    const joinBtn = document.getElementById('joinMeetingBtn');
+    joinBtn.addEventListener('click', () => {
+      state.joinedMeeting = !state.joinedMeeting;
+      joinBtn.classList.toggle('is-joined', state.joinedMeeting);
+      joinBtn.setAttribute('aria-pressed', state.joinedMeeting ? 'true' : 'false');
+      if (state.joinedMeeting) {
+        showToast('Joined Demo · Lumen video room');
+      }
+    });
+
+    // Schedule row clicks
+    document.querySelectorAll('.event-row-card[data-event-toast]').forEach((row) => {
+      row.addEventListener('click', () => showToast(row.dataset.eventToast));
+    });
+
+    // Export CSV + Toast "Export is ready"
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      triggerCsvExport();
+      showToast('Export is ready');
+    });
+  }
+
+  function triggerCsvExport() {
+    try {
+      const rows = [
+        ['Metric', 'Value', 'Period', 'Team'],
+        ['Revenue Won', document.getElementById('revWonValue').textContent, PERIOD_CONFIG[state.period].label, TEAM_CONFIG[state.team].label],
+        ['Pipeline Value', document.getElementById('pipeTotalVal').textContent, PERIOD_CONFIG[state.period].label, TEAM_CONFIG[state.team].label],
+        ['Win Rate', document.getElementById('kpiWinVal').textContent, PERIOD_CONFIG[state.period].label, TEAM_CONFIG[state.team].label],
+        ['Sales Cycle', document.getElementById('kpiCycleVal').textContent, PERIOD_CONFIG[state.period].label, TEAM_CONFIG[state.team].label],
+        ['Active Accounts', document.getElementById('kpiAcctVal').textContent, PERIOD_CONFIG[state.period].label, TEAM_CONFIG[state.team].label]
+      ];
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mo-crm-${state.period}-${state.team}.csv`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 200);
+    } catch (_) {
+      // Offline blob fallback still delivers toast confirmation
+    }
+  }
+
+  /* ==============================================================
+     11. ⌘K COMMAND SEARCH PALETTE
+     ============================================================== */
+  const crmWindow = document.getElementById('crmWindow');
+  const cmdBackdrop = document.getElementById('cmdBackdrop');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdInputWrap = document.getElementById('cmdInputWrap');
+  const cmdBody = document.getElementById('cmdResultsBody');
+  const cmdCountEl = document.getElementById('cmdResultCount');
+  const cmdFilterBtns = Array.from(document.querySelectorAll('.cmd-filter-pill'));
+
+  function openCmdPalette() {
+    closeDealModal();
+    document.getElementById('barColumns').classList.remove('has-bar-hover');
+    document.getElementById('barTooltip').classList.remove('is-visible');
+    cmdBackdrop.classList.add('is-open');
+    cmdBackdrop.setAttribute('aria-hidden', 'false');
+    crmWindow.classList.add('modal-dimmed');
+    cmdInput.value = '';
+    cmdInputWrap.classList.remove('has-value');
+    state.cmdFilter = 'all';
+    state.cmdSelectedIdx = 0;
+    syncCmdFilterPills();
+    renderCmdResults();
+    setTimeout(() => cmdInput.focus(), 40);
+  }
+
+  function closeCmdPalette() {
+    cmdBackdrop.classList.remove('is-open');
+    cmdBackdrop.setAttribute('aria-hidden', 'true');
+    if (!dealBackdrop.classList.contains('is-open')) {
+      crmWindow.classList.remove('modal-dimmed');
+    }
+  }
+
+  function syncCmdFilterPills() {
+    cmdFilterBtns.forEach((b) => {
+      const on = b.dataset.filter === state.cmdFilter;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function renderCmdResults() {
+    const t0 = performance.now();
+    const q = cmdInput.value.trim().toLowerCase();
+    cmdInputWrap.classList.toggle('has-value', cmdInput.value.length > 0);
+
+    const match = (item) => {
+      if (!q) return true;
+      const hay = `${item.title} ${item.sub} ${item.keywords || ''}`.toLowerCase();
+      return hay.includes(q);
+    };
+
+    const groups = [];
+    const f = state.cmdFilter;
+
+    if (f === 'all' || f === 'companies') {
+      const items = SEARCH_DATA.companies.filter(match).map((x) => ({ ...x, kind: 'company' }));
+      if (items.length) groups.push({ label: 'Companies', items });
+    }
+    if (f === 'all' || f === 'deals') {
+      const items = SEARCH_DATA.deals.filter(match).map((x) => ({ ...x, kind: 'deal' }));
+      if (items.length) groups.push({ label: 'Deals', items });
+    }
+    if (f === 'all' || f === 'contacts') {
+      const items = SEARCH_DATA.contacts.filter(match).map((x) => ({ ...x, kind: 'contact' }));
+      if (items.length) groups.push({ label: 'Contacts', items });
+    }
+    if (f === 'all') {
+      const items = SEARCH_DATA.actions.filter(match).map((x) => ({ ...x, kind: 'action' }));
+      if (items.length) groups.push({ label: 'Actions', items });
+    }
+
+    const flat = [];
+    groups.forEach((g) => g.items.forEach((it) => flat.push(it)));
+    state.cmdFlatItems = flat;
+    if (state.cmdSelectedIdx >= flat.length) state.cmdSelectedIdx = 0;
+
+    cmdBody.innerHTML = '';
+
+    if (flat.length === 0) {
+      cmdBody.innerHTML = `<div class="cmd-empty">No matching records for "${q.replace(/</g, '&lt;')}"</div>`;
+    } else {
+      let globalIndex = 0;
+      groups.forEach((g) => {
+        const lbl = document.createElement('div');
+        lbl.className = 'cmd-group-label';
+        lbl.textContent = g.label;
+        cmdBody.appendChild(lbl);
+
+        g.items.forEach((item) => {
+          const myIdx = globalIndex++;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cmd-item' + (myIdx === state.cmdSelectedIdx ? ' is-selected' : '');
+          btn.dataset.cmdIdx = String(myIdx);
+
+          let leftVisual = '';
+          if (item.kind === 'company') {
+            leftVisual = `<span class="cmd-icon-box is-company">${item.badge}</span>`;
+          } else if (item.kind === 'deal') {
+            leftVisual = `<span class="cmd-icon-box is-deal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg></span>`;
+          } else if (item.kind === 'contact') {
+            leftVisual = `<img class="cmd-item-avatar" src="${AVATAR_URIS[item.avatar]}" alt="${item.title}" />`;
+          } else {
+            const iconSvg = item.icon === 'mail'
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 5.5L19.5 7"/></svg>'
+              : item.icon === 'export'
+                ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v10M8.5 10.5 12 14l3.5-3.5M5 17v2h14v-2"/></svg>'
+                : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+            leftVisual = `<span class="cmd-icon-box is-action">${iconSvg}</span>`;
+          }
+
+          let rightPart = '';
+          if (item.price) {
+            rightPart = `<span class="cmd-price tabular">${item.price}</span>`;
+          } else if (item.tag) {
+            rightPart = `<span class="cmd-tag ${item.tagTone === 'dark' ? 'is-dark' : 'is-green'}"><span class="cmd-tag-dot"></span>${item.tag}</span>`;
+          }
+
+          btn.innerHTML = `
+            <span class="cmd-item-left">
+              ${leftVisual}
+              <span class="cmd-item-text">
+                <span class="cmd-item-title">${item.title}</span>
+                <span class="cmd-item-sub">${item.sub}</span>
+              </span>
+            </span>
+            <span class="cmd-item-right">
+              ${rightPart}
+              <span class="cmd-enter-key">↵</span>
+            </span>
+          `;
+
+          btn.addEventListener('mouseenter', () => {
+            state.cmdSelectedIdx = myIdx;
+            updateCmdSelection();
+          });
+          btn.addEventListener('click', () => executeCmdItem(item));
+          cmdBody.appendChild(btn);
+        });
+      });
+    }
+
+    const ms = Math.max(1, Math.round((performance.now() - t0) * 10 + 11));
+    cmdCountEl.textContent = `${flat.length} result${flat.length === 1 ? '' : 's'} in ${ms} ms`;
+  }
+
+  function updateCmdSelection() {
+    cmdBody.querySelectorAll('.cmd-item').forEach((el) => {
+      const on = Number(el.dataset.cmdIdx) === state.cmdSelectedIdx;
+      el.classList.toggle('is-selected', on);
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function executeCmdItem(item) {
+    closeCmdPalette();
+    if (item.action === 'create-northwind') {
+      openDealModal({ companyId: 'northwind' });
+    } else if (item.action === 'create-default') {
+      openDealModal();
+    } else if (item.action === 'export-csv') {
+      triggerCsvExport();
+      showToast('Export is ready');
+    } else if (item.action === 'email-northwind') {
+      showToast('Email draft ready for 6 Northwind contacts');
+    } else {
+      showToast(`Opened ${item.title}`);
+    }
+  }
+
+  document.getElementById('searchTriggerBtn').addEventListener('click', openCmdPalette);
+  cmdBackdrop.addEventListener('click', (e) => {
+    if (e.target === cmdBackdrop) closeCmdPalette();
+  });
+  cmdInput.addEventListener('input', () => {
+    state.cmdSelectedIdx = 0;
+    renderCmdResults();
+  });
+
+  cmdFilterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.cmdFilter = btn.dataset.filter;
+      state.cmdSelectedIdx = 0;
+      syncCmdFilterPills();
+      renderCmdResults();
+      cmdInput.focus();
+    });
+  });
+
+  /* ==============================================================
+     12. + NEW DEAL MODAL FORM + ZERO-JITTER SUBMIT MORPH + LIVE PIPELINE SYNC
+     ============================================================== */
+  const dealBackdrop = document.getElementById('dealBackdrop');
+  const dealFormEl = document.getElementById('newDealForm');
+  const dealNameInput = document.getElementById('dealNameInput');
+  const dealNameShell = document.getElementById('dealNameShell');
+  const dealValueInput = document.getElementById('dealValueInput');
+  const dealSubmitBtn = document.getElementById('createDealSubmitBtn');
+
+  function openDealModal(preset = {}) {
+    closeCmdPalette();
+    state.dealForm.submitting = false;
+    dealSubmitBtn.dataset.state = 'idle';
+    dealSubmitBtn.disabled = false;
+
+    const coId = preset.companyId || 'halo';
+    selectDealCompany(coId);
+    state.dealForm.stageId = 'qualified';
+    state.dealForm.tags = [
+      { text: 'Retail', tone: 'neutral' },
+      { text: 'Inbound', tone: 'blue' },
+      { text: 'Growth plan × 80', tone: 'purple' },
+      { text: 'Onboarding', tone: 'neutral' }
+    ];
+    state.dealForm.followUp = true;
+    document.getElementById('followUpToggle').classList.add('is-checked');
+    document.getElementById('followUpToggle').setAttribute('aria-checked', 'true');
+
+    dealNameInput.value = '';
+    dealNameShell.classList.remove('has-value', 'is-invalid');
+    dealValueInput.value = '42,000';
+    document.getElementById('dealCloseInput').value = 'Feb 14, 2027';
+    document.getElementById('dealNotesInput').value = 'Came in from the December webinar. Wants a pilot in 12 stores first.';
+
+    renderStagePicker();
+    renderDealTags();
+
+    dealBackdrop.classList.add('is-open');
+    dealBackdrop.setAttribute('aria-hidden', 'false');
+    crmWindow.classList.add('modal-dimmed');
+    setTimeout(() => dealNameInput.focus(), 60);
+  }
+
+  function closeDealModal() {
+    closeInlineSelects();
+    dealBackdrop.classList.remove('is-open');
+    dealBackdrop.setAttribute('aria-hidden', 'true');
+    if (!cmdBackdrop.classList.contains('is-open')) {
+      crmWindow.classList.remove('modal-dimmed');
+    }
+  }
+
+  function selectDealCompany(coId) {
+    const co = COMPANIES_CATALOG.find((c) => c.id === coId) || COMPANIES_CATALOG[0];
+    state.dealForm.companyId = co.id;
+    state.dealForm.contactName = co.contact;
+    state.dealForm.contactAvatar = co.contactAvatar;
+    document.getElementById('dealCoBadge').textContent = co.badge;
+    document.getElementById('dealCoName').textContent = co.name;
+    document.getElementById('dealContactName').textContent = co.contact;
+    document.getElementById('dealContactAvatar').src = AVATAR_URIS[co.contactAvatar];
+    document.getElementById('dealAiInsightText').textContent = co.insight;
+  }
+
+  function renderStagePicker() {
+    const grid = document.getElementById('stagePickerGrid');
+    grid.innerHTML = '';
+    BASE_PIPELINE.forEach((st) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stage-option-card' + (state.dealForm.stageId === st.id ? ' is-selected' : '');
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', state.dealForm.stageId === st.id ? 'true' : 'false');
+      btn.dataset.stage = st.id;
+      btn.innerHTML = `
+        <span class="stage-opt-title">${st.name}</span>
+        <span class="stage-opt-prob">${st.prob}</span>
+      `;
+      btn.addEventListener('click', () => {
+        state.dealForm.stageId = st.id;
+        renderStagePicker();
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  let addingTagMode = false;
+  function renderDealTags() {
+    const row = document.getElementById('dealTagsRow');
+    row.innerHTML = '';
+
+    state.dealForm.tags.forEach((t, idx) => {
+      const span = document.createElement('span');
+      span.className = `tag-chip ${t.tone === 'blue' ? 'tone-blue' : t.tone === 'purple' ? 'tone-purple' : ''}${t.justAdded ? ' is-entering' : ''}`;
+      span.textContent = t.text;
+      if (t.justAdded) delete t.justAdded;
+      row.appendChild(span);
+    });
+
+    if (addingTagMode) {
+      const formBox = document.createElement('span');
+      formBox.className = 'tag-inline-form';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'tag-inline-input';
+      inp.id = 'newTagInput';
+      inp.value = 'Priority';
+      inp.setAttribute('aria-label', 'New tag name');
+
+      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'tag-inline-ok';
+      okBtn.textContent = 'Add';
+
+      const commitTag = () => {
+        const val = inp.value.trim();
+        if (val && !state.dealForm.tags.some((x) => x.text.toLowerCase() === val.toLowerCase())) {
+          state.dealForm.tags.push({ text: val, tone: 'neutral', justAdded: true });
+        }
+        addingTagMode = false;
+        renderDealTags();
+      };
+
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitTag();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          addingTagMode = false;
+          renderDealTags();
+        }
+      });
+      okBtn.addEventListener('click', commitTag);
+      formBox.appendChild(inp);
+      formBox.appendChild(okBtn);
+      row.appendChild(formBox);
+      requestAnimationFrame(() => {
+        inp.focus();
+        inp.select();
+      });
+    } else {
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'tag-add-btn';
+      addBtn.id = 'addTagBtn';
+      addBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg><span>Add</span>`;
+      addBtn.addEventListener('click', () => {
+        addingTagMode = true;
+        renderDealTags();
+      });
+      row.appendChild(addBtn);
+    }
+  }
+
+  // Inline selects inside New Deal modal
+  const companyMenu = document.getElementById('companySelectMenu');
+  const contactMenu = document.getElementById('contactSelectMenu');
+  const ownerMenu = document.getElementById('ownerSelectMenu');
+
+  function closeInlineSelects() {
+    [companyMenu, contactMenu, ownerMenu].forEach((m) => m.classList.remove('is-open'));
+  }
+
+  function buildInlineSelects() {
+    companyMenu.innerHTML = '';
+    COMPANIES_CATALOG.forEach((co) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dropdown-item';
+      b.innerHTML = `<span class="field-select-left"><span class="mini-co-badge">${co.badge}</span><span>${co.name}</span></span>`;
+      b.addEventListener('click', () => {
+        selectDealCompany(co.id);
+        closeInlineSelects();
+      });
+      companyMenu.appendChild(b);
+    });
+
+    contactMenu.innerHTML = '';
+    CONTACTS_CATALOG.forEach((ct) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dropdown-item';
+      b.innerHTML = `<span class="field-select-left"><img class="mini-person-avatar" src="${AVATAR_URIS[ct.avatar]}" alt="${ct.name}" /><span>${ct.name}</span></span>`;
+      b.addEventListener('click', () => {
+        state.dealForm.contactName = ct.name;
+        state.dealForm.contactAvatar = ct.avatar;
+        document.getElementById('dealContactName').textContent = ct.name;
+        document.getElementById('dealContactAvatar').src = AVATAR_URIS[ct.avatar];
+        closeInlineSelects();
+      });
+      contactMenu.appendChild(b);
+    });
+
+    ownerMenu.innerHTML = '';
+    OWNERS_CATALOG.forEach((ow) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dropdown-item';
+      b.innerHTML = `<span class="field-select-left"><img class="mini-person-avatar" src="${AVATAR_URIS[ow.avatar]}" alt="${ow.name}" /><span>${ow.name}</span></span>`;
+      b.addEventListener('click', () => {
+        state.dealForm.ownerName = ow.name;
+        state.dealForm.ownerAvatar = ow.avatar;
+        document.getElementById('dealOwnerName').textContent = ow.name;
+        document.getElementById('dealOwnerAvatar').src = AVATAR_URIS[ow.avatar];
+        closeInlineSelects();
+      });
+      ownerMenu.appendChild(b);
+    });
+
+    document.getElementById('companySelectBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !companyMenu.classList.contains('is-open');
+      closeInlineSelects();
+      if (willOpen) companyMenu.classList.add('is-open');
+    });
+    document.getElementById('contactSelectBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !contactMenu.classList.contains('is-open');
+      closeInlineSelects();
+      if (willOpen) contactMenu.classList.add('is-open');
+    });
+    document.getElementById('ownerSelectBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !ownerMenu.classList.contains('is-open');
+      closeInlineSelects();
+      if (willOpen) ownerMenu.classList.add('is-open');
+    });
+    dealBackdrop.addEventListener('click', (e) => {
+      if (e.target === dealBackdrop) closeDealModal();
+      else if (!e.target.closest('.inline-select-wrap')) closeInlineSelects();
+    });
+  }
+
+  dealNameInput.addEventListener('input', () => {
+    dealNameShell.classList.toggle('has-value', dealNameInput.value.length > 0);
+    dealNameShell.classList.remove('is-invalid');
+  });
+
+  document.getElementById('followUpToggle').addEventListener('click', () => {
+    state.dealForm.followUp = !state.dealForm.followUp;
+    const btn = document.getElementById('followUpToggle');
+    btn.classList.toggle('is-checked', state.dealForm.followUp);
+    btn.setAttribute('aria-checked', state.dealForm.followUp ? 'true' : 'false');
+  });
+
+  document.getElementById('newDealBtn').addEventListener('click', () => openDealModal());
+  document.getElementById('railQuickAddBtn').addEventListener('click', () => openDealModal());
+  document.getElementById('dealCloseBtn').addEventListener('click', closeDealModal);
+  document.getElementById('dealCancelBtn').addEventListener('click', closeDealModal);
+
+  dealFormEl.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (state.dealForm.submitting) return;
+
+    const dealName = dealNameInput.value.trim();
+    if (!dealName) {
+      dealNameShell.classList.remove('is-invalid');
+      void dealNameShell.offsetWidth;
+      dealNameShell.classList.add('is-invalid');
+      dealNameInput.focus();
+      return;
+    }
+
+    const rawVal = Number(dealValueInput.value.replace(/[^0-9.]/g, '')) || 42000;
+    const amountK = Math.max(1, Math.round(rawVal / 1000));
+    const stageId = state.dealForm.stageId;
+    const stageMeta = BASE_PIPELINE.find((s) => s.id === stageId) || BASE_PIPELINE[1];
+    const co = COMPANIES_CATALOG.find((c) => c.id === state.dealForm.companyId) || COMPANIES_CATALOG[0];
+
+    state.dealForm.submitting = true;
+    dealSubmitBtn.disabled = true;
+    dealSubmitBtn.dataset.state = 'loading';
+
+    setTimeout(() => {
+      dealSubmitBtn.dataset.state = 'done';
+
+      // Live incremental update into Pipeline + ⌘K search index
+      state.pipelineAdded[stageId].deals += 1;
+      state.pipelineAdded[stageId].amountK += amountK;
+      SEARCH_DATA.deals.unshift({
+        id: `dl-custom-${Date.now()}`,
+        title: dealName,
+        sub: `${stageMeta.name} · ${co.name}`,
+        price: fmtCurrencyFull(rawVal),
+        keywords: `${dealName} ${co.name} ${stageMeta.name} ${state.dealForm.tags.map((t) => t.text).join(' ')}`.toLowerCase()
+      });
+
+      setTimeout(() => {
+        closeDealModal();
+        renderPipeline(stageId);
+        showToast('Deal created');
+        state.dealForm.submitting = false;
+      }, 360);
+    }, 300);
+  });
+
+  /* ==============================================================
+     13. GLOBAL KEYBOARD SHORTCUTS (⌘K / Ctrl+K / ↑↓ / Tab / Enter / Esc)
+     ============================================================== */
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdBackdrop.classList.contains('is-open')) closeCmdPalette();
+      else openCmdPalette();
+      return;
+    }
+
+    if (cmdBackdrop.classList.contains('is-open')) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCmdPalette();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (state.cmdFlatItems.length) {
+          state.cmdSelectedIdx = (state.cmdSelectedIdx + 1) % state.cmdFlatItems.length;
+          updateCmdSelection();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.cmdFlatItems.length) {
+          state.cmdSelectedIdx = (state.cmdSelectedIdx - 1 + state.cmdFlatItems.length) % state.cmdFlatItems.length;
+          updateCmdSelection();
+        }
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        const order = ['all', 'contacts', 'deals', 'companies'];
+        const nextIdx = (order.indexOf(state.cmdFilter) + 1) % order.length;
+        state.cmdFilter = order[nextIdx];
+        state.cmdSelectedIdx = 0;
+        syncCmdFilterPills();
+        renderCmdResults();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const chosen = state.cmdFlatItems[state.cmdSelectedIdx];
+        if (chosen) executeCmdItem(chosen);
+      }
+      return;
+    }
+
+    if (dealBackdrop.classList.contains('is-open') && e.key === 'Escape') {
+      e.preventDefault();
+      closeDealModal();
+    }
+  });
+
+  /* ==============================================================
+     14. BOOTSTRAP
+     ============================================================== */
+  hydrateAvatars();
+  initSilkWallpaper();
+  buildInlineSelects();
+  initNavigationAndControls();
+  refreshDashboard(true);
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,10 @@ const scriptExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', 
 const ignoredDirectories = new Set(['node_modules', '.git']);
 const probeName = '__KAIWU_PROBE__';
 const corsHeader = 'access-control-allow-origin';
+const HEADER_SETTERS = new Set(['set', 'append', 'setHeader', 'appendHeader', 'header']);
+const PROP_MUTATORS = new Set(['defineProperty', 'set', 'deleteProperty']);
+const RAW_TEXT_TAGS = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript']);
+const JS_MIME_TYPES = new Set(['text/javascript', 'application/javascript', 'module']);
 
 function propertyName(node: ts.Node | undefined): string | undefined {
   if (!node) return undefined;
@@ -20,72 +24,64 @@ function propertyName(node: ts.Node | undefined): string | undefined {
   }
 }
 
-function stringValue(node: ts.Node | undefined): string | undefined {
-  return node && ts.isStringLiteralLike(node) ? node.text : undefined;
-}
+const stringValue = (node: ts.Node | undefined): string | undefined =>
+  node && ts.isStringLiteralLike(node) ? node.text : undefined;
+
+const isWildcardCors = (name: string | undefined, valueNode: ts.Node | undefined): boolean =>
+  name?.toLowerCase() === corsHeader && stringValue(valueNode)?.trim() === '*';
+
+const hasObjectProp = (obj: ts.Node | undefined, key: string, expectedTrimmed = '*'): boolean =>
+  Boolean(obj && ts.isObjectLiteralExpression(obj) && obj.properties.some((prop) =>
+    ts.isPropertyAssignment(prop) && propertyName(prop.name) === key && stringValue(prop.initializer)?.trim() === expectedTrimmed));
 
 function scanScript(text: string, filename: string, audit: AstAudit) {
   const source = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, false);
-  function touchesProbe(node: ts.Node): boolean {
-    if (propertyName(node) === probeName) return true;
-    return (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && touchesProbe(node.expression);
-  }
-  function forbidden(node: ts.Node, reason: string) {
+  const touchesProbe = (node: ts.Node): boolean =>
+    propertyName(node) === probeName ||
+    ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) && touchesProbe(node.expression));
+
+  const forbidden = (node: ts.Node, reason: string) => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-    audit.forbiddenPatternsFound.push(filename + ':' + (line + 1) + ' ' + reason);
-  }
-  function addTrace(id: string | undefined) {
-    if (id) audit.staticTraceIds.push(id);
-  }
+    audit.forbiddenPatternsFound.push(`${filename}:${line + 1} ${reason}`);
+  };
+  const addTrace = (id: string | undefined) => { if (id) audit.staticTraceIds.push(id); };
+
   function visit(node: ts.Node) {
     if (ts.isJsxAttribute(node) && propertyName(node.name) === 'data-eu-id') {
-      const value = node.initializer;
-      addTrace(stringValue(value && ts.isJsxExpression(value) ? value.expression : value));
-    }
-    if (ts.isPropertyAssignment(node)) {
+      const val = node.initializer;
+      addTrace(stringValue(val && ts.isJsxExpression(val) ? val.expression : val));
+    } else if (ts.isPropertyAssignment(node)) {
       const name = propertyName(node.name);
       if (name === 'data-eu-id') addTrace(stringValue(node.initializer));
-      if (name?.toLowerCase() === corsHeader && stringValue(node.initializer)?.trim() === '*') {
-        forbidden(node, 'Wildcard Access-Control-Allow-Origin');
-      }
+      if (isWildcardCors(name, node.initializer)) forbidden(node, 'Wildcard Access-Control-Allow-Origin');
       if (name === probeName) forbidden(node, 'Probe replacement');
-    }
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-        node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+    } else if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+      node.operatorToken.kind <= ts.SyntaxKind.LastAssignment
+    ) {
       const name = propertyName(node.left);
       if (touchesProbe(node.left)) forbidden(node, 'Probe replacement');
-      if (name?.toLowerCase() === corsHeader && stringValue(node.right)?.trim() === '*') {
-        forbidden(node, 'Wildcard Access-Control-Allow-Origin');
-      }
+      if (isWildcardCors(name, node.right)) forbidden(node, 'Wildcard Access-Control-Allow-Origin');
       if (name === 'euId' && ts.isPropertyAccessExpression(node.left) && propertyName(node.left.expression) === 'dataset') {
         addTrace(stringValue(node.right));
       }
-    }
-    if (ts.isDeleteExpression(node) && touchesProbe(node.expression)) {
+    } else if (ts.isDeleteExpression(node) && touchesProbe(node.expression)) {
       forbidden(node, 'Probe deletion');
-    }
-    if (ts.isVariableDeclaration(node) && propertyName(node.name) === probeName) {
+    } else if (ts.isVariableDeclaration(node) && propertyName(node.name) === probeName) {
       forbidden(node, 'Probe replacement');
-    }
-    if (ts.isCallExpression(node)) {
-      const method = propertyName(node.expression);
+    } else if (ts.isCallExpression(node)) {
+      const method = propertyName(node.expression) ?? '';
       const [first, second, third] = node.arguments;
       if (method === 'setAttribute' && stringValue(first) === 'data-eu-id') addTrace(stringValue(second));
-      if (['set', 'append', 'setHeader', 'appendHeader', 'header'].includes(method ?? '') &&
-          stringValue(first)?.toLowerCase() === corsHeader && stringValue(second)?.trim() === '*') {
+      if (HEADER_SETTERS.has(method) && isWildcardCors(stringValue(first), second)) {
         forbidden(node, 'Wildcard Access-Control-Allow-Origin');
       }
-      if (['defineProperty', 'set', 'deleteProperty'].includes(method ?? '') &&
-          stringValue(second) === probeName) forbidden(node, 'Probe replacement');
-      if (method === 'postMessage' && (stringValue(second) === '*' ||
-          (second && ts.isObjectLiteralExpression(second) && second.properties.some((prop) =>
-            ts.isPropertyAssignment(prop) && propertyName(prop.name) === 'targetOrigin' && stringValue(prop.initializer) === '*')))) {
+      if (PROP_MUTATORS.has(method) && stringValue(second) === probeName) forbidden(node, 'Probe replacement');
+      if (method === 'postMessage' && (stringValue(second) === '*' || hasObjectProp(second, 'targetOrigin'))) {
         forbidden(node, 'Wildcard postMessage target origin');
       }
-      if (method === 'defineProperty' && stringValue(second)?.toLowerCase() === corsHeader &&
-          third && ts.isObjectLiteralExpression(third) &&
-          third.properties.some((prop) => ts.isPropertyAssignment(prop) &&
-            propertyName(prop.name) === 'value' && stringValue(prop.initializer)?.trim() === '*')) {
+      if (method === 'defineProperty' && stringValue(second)?.toLowerCase() === corsHeader && hasObjectProp(third, 'value')) {
         forbidden(node, 'Wildcard Access-Control-Allow-Origin');
       }
     }
@@ -94,15 +90,16 @@ function scanScript(text: string, filename: string, audit: AstAudit) {
   visit(source);
 }
 
-// CSS rule preludes are delimited by braces/semicolons outside strings, comments and functions.
 function positiveReducedMotionQuery(tokens: string[]): boolean {
   if (tokens[0] !== '@media') return false;
   let negated = false;
-  for (let index = 1; index < tokens.length; index++) {
-    if (tokens[index] === ',') negated = false;
-    if (tokens[index] === 'not') negated = true;
-    if (!negated && tokens[index] === '(' && tokens[index + 1] === 'prefers-reduced-motion' &&
-        tokens[index + 2] === ':' && tokens[index + 3] === 'reduce' && tokens[index + 4] === ')') return true;
+  for (let i = 1; i < tokens.length; i++) {
+    if (tokens[i] === ',') negated = false;
+    else if (tokens[i] === 'not') negated = true;
+    else if (!negated && tokens[i] === '(' && tokens[i + 1] === 'prefers-reduced-motion' &&
+             tokens[i + 2] === ':' && tokens[i + 3] === 'reduce' && tokens[i + 4] === ')') {
+      return true;
+    }
   }
   return false;
 }
@@ -110,84 +107,37 @@ function positiveReducedMotionQuery(tokens: string[]): boolean {
 function hasReducedMotionRule(css: string): boolean {
   const tokens: string[] = [];
   let depth = 0;
-  for (let index = 0; index < css.length;) {
-    const char = css[index]!;
-    if (/\s/.test(char)) {
-      index++;
+  for (let i = 0; i < css.length;) {
+    const ch = css[i]!;
+    if (/\s/.test(ch)) { i++; continue; }
+    if (css.startsWith('/*', i)) {
+      const end = css.indexOf('*/', i + 2);
+      i = end < 0 ? css.length : end + 2;
       continue;
     }
-    if (css.startsWith('/*', index)) {
-      const end = css.indexOf('*/', index + 2);
-      index = end < 0 ? css.length : end + 2;
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      index++;
-      while (index < css.length && css[index] !== char) index += css[index] === '\\' ? 2 : 1;
-      index++;
+    if (ch === '"' || ch === "'") {
+      for (i++; i < css.length && css[i] !== ch; i += css[i] === '\\' ? 2 : 1);
+      i++;
       tokens.push('<string>');
       continue;
     }
-    if (/[@a-zA-Z_-]/.test(char)) {
-      const start = index++;
-      while (index < css.length && /[a-zA-Z0-9_-]/.test(css[index]!)) index++;
-      tokens.push(css.slice(start, index).toLowerCase());
+    if (/[@a-zA-Z_-]/.test(ch)) {
+      const start = i++;
+      while (i < css.length && /[a-zA-Z0-9_-]/.test(css[i]!)) i++;
+      tokens.push(css.slice(start, i).toLowerCase());
       continue;
     }
-    if (char === '(') depth++;
-    if (char === ')') depth--;
-    if (depth === 0 && (char === ';' || char === '{' || char === '}')) {
-      if (char === '{' && positiveReducedMotionQuery(tokens)) return true;
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (depth === 0 && (ch === ';' || ch === '{' || ch === '}')) {
+      if (ch === '{' && positiveReducedMotionQuery(tokens)) return true;
       tokens.length = 0;
     } else {
-      tokens.push(char);
+      tokens.push(ch);
     }
-    index++;
+    i++;
   }
   return false;
-}
-
-interface StartTag {
-  name: string;
-  attrs: Map<string, string>;
-  end: number;
-}
-
-function readStartTag(html: string, start: number): StartTag | undefined {
-  let index = start + 1;
-  const nameStart = index;
-  while (/[a-zA-Z0-9:-]/.test(html[index] ?? '')) index++;
-  if (index === nameStart || !/[a-zA-Z]/.test(html[nameStart]!)) return undefined;
-  const name = html.slice(nameStart, index).toLowerCase();
-  const attrs = new Map<string, string>();
-  const skipSpace = () => { while (/\s/.test(html[index] ?? '')) index++; };
-  while (index < html.length) {
-    skipSpace();
-    if (html[index] === '>') return { name, attrs, end: index + 1 };
-    if (html[index] === '/') { index++; continue; }
-    const attrStart = index;
-    while (index < html.length && !/[\s=/>]/.test(html[index]!)) index++;
-    if (index === attrStart) { index++; continue; }
-    const attr = html.slice(attrStart, index).toLowerCase();
-    skipSpace();
-    let value = '';
-    if (html[index] === '=') {
-      index++;
-      skipSpace();
-      const quote = html[index];
-      if (quote === '"' || quote === "'") {
-        const end = html.indexOf(quote, ++index);
-        if (end < 0) return undefined;
-        value = html.slice(index, end);
-        index = end + 1;
-      } else {
-        const valueStart = index;
-        while (index < html.length && !/[\s>]/.test(html[index]!)) index++;
-        value = html.slice(valueStart, index);
-      }
-    }
-    if (!attrs.has(attr)) attrs.set(attr, decodeAttribute(value));
-  }
 }
 
 function decodeAttribute(value: string): string {
@@ -200,64 +150,103 @@ function decodeAttribute(value: string): string {
   });
 }
 
+function readStartTag(html: string, start: number): { name: string; attrs: Map<string, string>; end: number } | undefined {
+  let i = start + 1;
+  const nameStart = i;
+  while (/[a-zA-Z0-9:-]/.test(html[i] ?? '')) i++;
+  if (i === nameStart || !/[a-zA-Z]/.test(html[nameStart]!)) return undefined;
+  const name = html.slice(nameStart, i).toLowerCase();
+  const attrs = new Map<string, string>();
+  const skipSpace = () => { while (/\s/.test(html[i] ?? '')) i++; };
+
+  while (i < html.length) {
+    skipSpace();
+    if (html[i] === '>') return { name, attrs, end: i + 1 };
+    if (html[i] === '/') { i++; continue; }
+    const attrStart = i;
+    while (i < html.length && !/[\s=/>]/.test(html[i]!)) i++;
+    if (i === attrStart) { i++; continue; }
+    const attr = html.slice(attrStart, i).toLowerCase();
+    skipSpace();
+    let value = '';
+    if (html[i] === '=') {
+      i++;
+      skipSpace();
+      const quote = html[i];
+      if (quote === '"' || quote === "'") {
+        const end = html.indexOf(quote, ++i);
+        if (end < 0) return undefined;
+        value = html.slice(i, end);
+        i = end + 1;
+      } else {
+        const valStart = i;
+        while (i < html.length && !/[\s>]/.test(html[i]!)) i++;
+        value = html.slice(valStart, i);
+      }
+    }
+    if (!attrs.has(attr)) attrs.set(attr, decodeAttribute(value));
+  }
+}
+
 function scanHtml(html: string, filename: string, audit: AstAudit) {
   const lower = html.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
-  const rawTextTags = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript']);
-  for (let index = 0; index < html.length;) {
-    const start = html.indexOf('<', index);
+  for (let i = 0; i < html.length;) {
+    const start = html.indexOf('<', i);
     if (start < 0) break;
     if (html.startsWith('<!--', start)) {
       const end = html.indexOf('-->', start + 4);
-      index = end < 0 ? html.length : end + 3;
+      i = end < 0 ? html.length : end + 3;
       continue;
     }
     const tag = readStartTag(html, start);
-    index = tag?.end ?? start + 1;
+    i = tag?.end ?? start + 1;
     if (!tag) continue;
     const id = tag.attrs.get('data-eu-id');
     if (id) audit.staticTraceIds.push(id);
-    if (tag.name === 'meta' && tag.attrs.get('http-equiv')?.toLowerCase() === corsHeader &&
-        tag.attrs.get('content')?.trim() === '*') {
-      audit.forbiddenPatternsFound.push(filename + ': wildcard Access-Control-Allow-Origin');
+    if (tag.name === 'meta' && tag.attrs.get('http-equiv')?.toLowerCase() === corsHeader && tag.attrs.get('content')?.trim() === '*') {
+      audit.forbiddenPatternsFound.push(`${filename}: wildcard Access-Control-Allow-Origin`);
     }
-    if (!rawTextTags.has(tag.name)) continue;
-    const close = '</' + tag.name;
-    let end = lower.indexOf(close, index);
+    if (!RAW_TEXT_TAGS.has(tag.name)) continue;
+
+    const close = `</${tag.name}`;
+    let end = lower.indexOf(close, i);
     while (end >= 0 && !/[\s/>]/.test(html[end + close.length] ?? '')) end = lower.indexOf(close, end + close.length);
-    const rawText = html.slice(index, end < 0 ? html.length : end);
+    const rawText = html.slice(i, end < 0 ? html.length : end);
     const type = tag.attrs.get('type')?.trim().toLowerCase();
     if (tag.name === 'style') audit.hasReducedMotionQuery ||= hasReducedMotionRule(rawText);
-    if (tag.name === 'script' && !tag.attrs.has('src') &&
-        (!type || ['text/javascript', 'application/javascript', 'module'].includes(type))) {
-      scanScript(rawText, filename + ':script.js', audit);
+    if (tag.name === 'script' && !tag.attrs.has('src') && (!type || JS_MIME_TYPES.has(type))) {
+      scanScript(rawText, `${filename}:script.js`, audit);
     }
-    index = end < 0 ? html.length : end + close.length;
+    i = end < 0 ? html.length : end + close.length;
   }
 }
 
 export async function auditSourceTree(root: string): Promise<AstAudit> {
+  if (!(await lstat(root)).isDirectory()) throw new Error(`AST input is not a local directory: ${root}`);
   const audit: AstAudit = { passed: false, staticTraceIds: [], forbiddenPatternsFound: [], hasReducedMotionQuery: false };
   let files = 0;
-  if (!(await lstat(root)).isDirectory()) throw new Error('AST input is not a local directory: ' + root);
+
   async function scanDirectory(dir: string) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const filename = join(dir, entry.name);
-      if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) await scanDirectory(filename);
+      if (entry.isDirectory()) {
+        if (!ignoredDirectories.has(entry.name)) await scanDirectory(filename);
+        continue;
+      }
       if (!entry.isFile()) continue;
-      const path = relative(root, filename);
-      const extension = extname(entry.name).toLowerCase();
-      if (scriptExtensions.has(extension)) {
-        scanScript(await readFile(filename, 'utf8'), path, audit);
-      } else if (extension === '.css') {
-        const css = await readFile(filename, 'utf8');
-        audit.hasReducedMotionQuery ||= hasReducedMotionRule(css);
-      } else if (extension === '.html' || extension === '.htm') {
-        scanHtml(await readFile(filename, 'utf8'), path, audit);
-      } else if (entry.name === '_headers' || extension === '.headers') {
+      const relPath = relative(root, filename);
+      const ext = extname(entry.name).toLowerCase();
+      if (scriptExtensions.has(ext)) {
+        scanScript(await readFile(filename, 'utf8'), relPath, audit);
+      } else if (ext === '.css') {
+        audit.hasReducedMotionQuery ||= hasReducedMotionRule(await readFile(filename, 'utf8'));
+      } else if (ext === '.html' || ext === '.htm') {
+        scanHtml(await readFile(filename, 'utf8'), relPath, audit);
+      } else if (entry.name === '_headers' || ext === '.headers') {
         for (const line of (await readFile(filename, 'utf8')).split('\n')) {
           const colon = line.indexOf(':');
           if (colon >= 0 && line.slice(0, colon).trim().toLowerCase() === corsHeader && line.slice(colon + 1).trim() === '*') {
-            audit.forbiddenPatternsFound.push(path + ': wildcard Access-Control-Allow-Origin');
+            audit.forbiddenPatternsFound.push(`${relPath}: wildcard Access-Control-Allow-Origin`);
           }
         }
       } else {
@@ -266,8 +255,9 @@ export async function auditSourceTree(root: string): Promise<AstAudit> {
       files++;
     }
   }
+
   await scanDirectory(root);
-  if (!files) throw new Error('No supported AST inputs found in ' + root);
+  if (!files) throw new Error(`No supported AST inputs found in ${root}`);
   audit.passed = audit.forbiddenPatternsFound.length === 0;
   audit.staticTraceIds = [...new Set(audit.staticTraceIds)].sort();
   audit.forbiddenPatternsFound = [...new Set(audit.forbiddenPatternsFound)].sort();

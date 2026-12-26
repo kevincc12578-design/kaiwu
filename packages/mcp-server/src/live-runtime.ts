@@ -9,6 +9,7 @@ import {
 import { ART_DIRECTION_RECIPES, REGISTRY_MANIFESTS, getComponentManifest, searchRegistry } from '@kaiwu/registry';
 import { createVerifierRunner } from '@kaiwu/verifier';
 import { createMcpProjects } from './project-runtime.js';
+import { studioCommand } from './studio.js';
 import { createVerifyRun, KaiwuRuntimeError, WitnessVerifyInputSchema, type ArtifactExportInput, type KaiwuRuntimeDeps } from './runtime.js';
 import {
   compareLockedGeometry, createMcpPatchCircuit, createMcpScopedStyleStore, lockedGeometry, renderDualStandaloneForMcp,
@@ -17,9 +18,11 @@ import { listTemplates, renderLegacyTemplateStandalone, resolveTemplatesRoot } f
 import { createWitnessAuthority, createWitnessKernel, readWitnessBundleFile } from './witness-runtime.js';
 
 const blockedPermissions = { preview: false, stagingShare: false, productionExport: false } as const;
+const lockedNodeIds = (contract: EUContractGraph, renderedOnly = false) =>
+  contract.nodes.filter(({ mutable, rendered }) => mutable === 'LOCKED' && (!renderedOnly || rendered)).map(({ id }) => id);
 
 function componentContract(
-  manifest: ComponentManifest, recipeId: RecipeId, overrides: Record<string, ParamValue> | undefined,
+  manifest: ComponentManifest, recipeId: RecipeId, overrides?: Record<string, ParamValue>,
 ): EUContractGraph {
   const rootId = `eu-comp-${manifest.slug}`;
   const defaults = Object.fromEntries(manifest.controls.map(({ key, defaultValue }) => [key, defaultValue]));
@@ -34,28 +37,26 @@ function componentContract(
         registryId: manifest.id, versionRange: manifest.version, variant: 'default',
         paramOverrides: { ...defaults, ...overrides },
       },
-      epistemic: { origin: 'observed', validation: 'pending', lineage: {
-        sourceRefs: [manifest.id], parentRefs: [], operatorRef: 'kaiwu_artifact_export',
-        ruleRevRefs: [], baseSnapshotRev: manifest.version,
-      } },
+      epistemic: {
+        origin: 'observed', validation: 'pending',
+        lineage: { sourceRefs: [manifest.id], parentRefs: [], operatorRef: 'kaiwu_artifact_export', ruleRevRefs: [], baseSnapshotRev: manifest.version },
+      },
     }],
     edges: [], atoms: { surface: {}, typography: {}, layout: {}, motion: {}, spatial3d: {}, narrative: {}, evidence: {} },
     opaqueArtifactRefs: [], unresolvedRegions: [], assumptions: [],
   };
 }
 
-function standaloneExport(id: string, { html, artifactHash }: BuildSingleFileHtmlOutput) {
-  return {
-    target: 'single-file-html' as const,
-    files: [{ path: `${id}.standalone.html`, content: html }],
-    artifactHash,
-  };
-}
+const standaloneExport = (id: string, { html, artifactHash }: BuildSingleFileHtmlOutput) => ({
+  target: 'single-file-html' as const,
+  files: [{ path: `${id}.standalone.html`, content: html }],
+  artifactHash,
+});
 
 export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRootDir?: string; templatesRoot?: string } = {}): KaiwuRuntimeDeps {
   const kernel = createWitnessKernel();
   const { totalRules } = kernel.assertIntegrity();
-  const storeDir = options.dataDir ?? path.resolve(process.cwd(), '.kaiwu-data', 'mcp-store');
+  const storeDir = options.dataDir ?? process.env.KAIWU_DATA_DIR ?? path.resolve(process.cwd(), '.kaiwu-data', 'mcp-store');
   const templatesRoot = resolveTemplatesRoot(options.templatesRoot);
   const compiler = createCompilerService();
   const verifier = createVerifierRunner();
@@ -65,21 +66,16 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
   const scopedStyles = createMcpScopedStyleStore(storeDir);
   const circuit = createMcpPatchCircuit();
 
-  function renderProject(
+  const renderProject = (
     contract: EUContractGraph,
     scopedPatchCss?: string,
     renderOptions?: Pick<ArtifactExportInput, 'renderMode' | 'fontMode'>,
-  ) {
-    if (projects.usesLegacyMarkup(contract)) {
-      const lockedIds = contract.nodes.filter(({ mutable }) => mutable === 'LOCKED').map(({ id }) => id);
-      return renderLegacyTemplateStandalone(contract.projectId, computeVisualContractHash(contract), templatesRoot, scopedPatchCss, lockedIds);
-    }
-    return renderDualStandaloneForMcp(contract, scopedPatchCss, renderOptions);
-  }
+  ) =>
+    projects.usesLegacyMarkup(contract)
+      ? renderLegacyTemplateStandalone(contract.projectId, computeVisualContractHash(contract), templatesRoot, scopedPatchCss, lockedNodeIds(contract))
+      : renderDualStandaloneForMcp(contract, scopedPatchCss, renderOptions);
 
-  async function observeArtifact(
-    contract: EUContractGraph, { html, artifactHash }: BuildSingleFileHtmlOutput, shotsDir?: string,
-  ) {
+  async function observeArtifact(contract: EUContractGraph, { html, artifactHash }: BuildSingleFileHtmlOutput, shotsDir?: string) {
     const artifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-mcp-verify-${contract.projectId}-`));
     try {
       await writeFile(path.join(artifactDir, 'index.html'), html, 'utf8');
@@ -99,9 +95,7 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       witness, contract: input.contract, artifactHash: input.artifactHash,
       observation: witness.observationHash ? input.observation : null, expectedPolicyId: input.policyId,
     });
-    if (!checked.ok) {
-      throw new KaiwuRuntimeError('WITNESS_VERIFICATION_FAILED', 'Offline Witness verification failed.', checked.errors);
-    }
+    if (!checked.ok) throw new KaiwuRuntimeError('WITNESS_VERIFICATION_FAILED', 'Offline Witness verification failed.', checked.errors);
     return witness;
   }
 
@@ -109,9 +103,12 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
   const requireWitness = () => new KaiwuRuntimeError('WITNESS_REQUIRED', 'Run kaiwu_verify_run before visual review signoff.');
 
   return {
-    registrySearch({ category, spatialTier, query }) {
-      return { components: searchRegistry({ category, spatialTier, q: query }), recipes: Object.values(ART_DIRECTION_RECIPES) };
-    },
+    dataDir: storeDir,
+    trustRootDir: authority.trustRootDir,
+    registrySearch: ({ category, spatialTier, query }) => ({
+      components: searchRegistry({ category, spatialTier, q: query }),
+      recipes: Object.values(ART_DIRECTION_RECIPES),
+    }),
 
     templatesList({ format, tier, primaryBranch, query }) {
       const search = query?.trim().toLowerCase();
@@ -119,7 +116,7 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         (!format || entry.format === format) &&
         (!tier || entry.tier === tier) &&
         (!primaryBranch || entry.primaryBranch === primaryBranch) &&
-        (!search || [entry.projectId, entry.sourceCase, entry.title, entry.group].some((value) => value.toLowerCase().includes(search))),
+        (!search || [entry.projectId, entry.sourceCase, entry.title, entry.group].some((v) => v.toLowerCase().includes(search))),
       );
       return { version: KAIWU_VERSION, totalCount: templates.length, templates };
     },
@@ -127,19 +124,19 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
     async projectInspect({ projectId }) {
       const project = await resolveProject(projectId);
       const { contract } = project;
-      const format = project.source === 'template' ? project.entry.format
+      const format = project.source === 'template'
+        ? project.entry.format
         : projects.usesLegacyMarkup(contract) ? 'legacy-html' : 'v36-dual';
       const checked = project.source === 'stored'
         ? await authority.readVerified(store, project)
         : projects.readTemplateProof(project);
-      const openAssumptions = contract.assumptions.filter(({ status, confirmedAt, boundSnapshotRev }) =>
-        status !== 'confirmed' || !confirmedAt?.trim() || boundSnapshotRev !== contract.revision);
+      const openAssumptionsCount = contract.assumptions.filter(({ status, confirmedAt, boundSnapshotRev }) =>
+        status !== 'confirmed' || !confirmedAt?.trim() || boundSnapshotRev !== contract.revision).length;
+
       return {
-        version: KAIWU_VERSION, source: project.source, projectId, revision: contract.revision,
-        format,
+        version: KAIWU_VERSION, source: project.source, projectId, revision: contract.revision, format,
         title: contract.title, primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
-        lockedEuIds: contract.nodes.filter(({ mutable }) => mutable === 'LOCKED').map(({ id }) => id),
-        euCount: contract.nodes.length, openAssumptionsCount: openAssumptions.length,
+        lockedEuIds: lockedNodeIds(contract), euCount: contract.nodes.length, openAssumptionsCount,
         semanticHealth: auditContractSemantics(contract, { strict: format === 'v36-dual' }),
         contentDigest: await projects.contentDigest(project),
         latestWitness: checked?.witness ?? null, witnessVerifiedOffline: checked !== null,
@@ -150,20 +147,16 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       };
     },
 
-    contractLift(input) {
-      return kernel.lift(input);
-    },
+    contractLift: (input) => kernel.lift(input),
+    studioCommand: (command) => studioCommand(command, options.dataDir),
 
     contractPatch(input) {
       return withProjectWrite(input.projectId, async () => {
         const current = await ensureProjectLoaded(input.projectId);
         const base = current.contract;
         circuit.check(base);
-        // MCP callers are untrusted patch agents and may never escalate to gate_admin.
         const patched = kernel.patch({ baseContract: base, change: { ...input, actorRole: 'patch_agent' } });
-        if (!patched.ok) {
-          throw new KaiwuRuntimeError(patched.code, patched.message, { violatedIds: patched.violatedIds });
-        }
+        if (!patched.ok) throw new KaiwuRuntimeError(patched.code, patched.message, { violatedIds: patched.violatedIds });
         if (!patched.scopedPatchCss) {
           await store.saveContractAtomic(patched.nextContract, base.revision);
           if (patched.nextContract.revision !== base.revision) circuit.clear(base.projectId, base.revision);
@@ -172,7 +165,7 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
 
         const baselineCss = await scopedStyles.read(base);
         const staged = scopedStyles.stage(patched.nextContract, baselineCss, patched.scopedPatchCss);
-        const lockedIds = base.nodes.filter(({ mutable, rendered }) => mutable === 'LOCKED' && rendered).map(({ id }) => id);
+        const lockedIds = lockedNodeIds(base, true);
         if (lockedIds.length) {
           const baselineArtifact = await renderProject(base, baselineCss);
           const prior = await authority.readVerified(store, current, baselineArtifact.artifactHash);
@@ -196,7 +189,8 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         await store.saveContractAtomic(staged.contract, base.revision);
         circuit.clear(base.projectId, base.revision);
         return {
-          ...patched.deltaLedger, scopedPatchDigest: staged.digest,
+          ...patched.deltaLedger,
+          scopedPatchDigest: staged.digest,
           ...(lockedIds.length ? { lockedGeometryVerified: true } : {}),
         };
       });
@@ -212,17 +206,17 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
           const { files } = await compiler.installComponents({ componentIds: [manifest.id], recipeId });
           return { target, files, artifactHash: hashCanonical(files) };
         }
-        const contract = componentContract(manifest, recipeId, paramOverrides);
-        const artifact = await renderDualStandaloneForMcp(contract, undefined, { renderMode, fontMode });
-        return standaloneExport(manifest.slug, artifact);
+        return standaloneExport(
+          manifest.slug,
+          await renderDualStandaloneForMcp(componentContract(manifest, recipeId, paramOverrides), undefined, { renderMode, fontMode }),
+        );
       }
 
       if (!projectId) throw new KaiwuRuntimeError('INVALID_INPUT', 'Either projectId or componentId must be provided.');
       const { contract } = await resolveProject(projectId);
       const scopedPatchCss = await scopedStyles.read(contract);
       if (target === 'react-source') return compiler.compileProjectScaffold(contract, { scopedPatchCss });
-      const artifact = await renderProject(contract, scopedPatchCss, { renderMode, fontMode });
-      return standaloneExport(projectId, artifact);
+      return standaloneExport(projectId, await renderProject(contract, scopedPatchCss, { renderMode, fontMode }));
     },
 
     async verifyRun(input) {
@@ -288,39 +282,42 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         const checked = await authority.readVerified(store, current);
         if (!checked?.observation || checked.witness.baseObservationTier !== 'tier2_full' ||
             checked.witness.adjudicationTier === 'tier1_partial') throw requireWitness();
+
         const { artifactHash, visualContractHash } = checked.witness;
         const review = { reviewer, reviewedAt: new Date().toISOString(), decision, notes, shotsChecked, artifactHash, visualContractHash };
-        // The core record uses status and signs the review ID, which also binds the MCP shot checklist.
         const visualReview = VisualReviewRecordSchema.parse({
           ...review, reviewId: hashCanonical(review), status: decision === 'approved' ? 'SIGNED_OFF' : 'REJECTED',
         });
         const candidate = await authority.reAdjudicate(contract)(contract, checked.observation, checked.witness, visualReview);
         if (!candidate) throw requireWitness();
         const witness = ScopedProofWitnessSchema.parse(candidate);
+
         if (current.visualReview) {
-          // The store checks replacement reviews against the latest witness under its writer lock.
-          const updated = await store.updateVisualReviewAtomic({
-            projectId, expectedRevision: contract.revision, review: visualReview,
-          }, async (_contract, _observation, previous) => {
-            if (previous?.witnessId !== checked.witness.witnessId) {
-              throw new KaiwuRuntimeError('REVISION_CONFLICT', 'The project witness changed during visual review.');
-            }
-            return witness;
-          });
+          const updated = await store.updateVisualReviewAtomic(
+            { projectId, expectedRevision: contract.revision, review: visualReview },
+            async (_c, _o, previous) => {
+              if (previous?.witnessId !== checked.witness.witnessId) {
+                throw new KaiwuRuntimeError('REVISION_CONFLICT', 'The project witness changed during visual review.');
+              }
+              return witness;
+            },
+          );
           if (updated.witness?.witnessId !== witness.witnessId) throw requireWitness();
         } else {
           await store.saveWitnessAtomic(witness);
         }
+
         return {
-          visualReview: { ...visualReview, decision, shotsChecked }, admission: witness.admission,
-          witness, witnessVerifiedOffline: true, permissions: witness.permissions,
+          visualReview: { ...visualReview, decision, shotsChecked },
+          admission: witness.admission,
+          witness,
+          witnessVerifiedOffline: true,
+          permissions: witness.permissions,
         };
       });
     },
 
-    installComponents(input) {
-      return compiler.installComponents(input);
-    },
+    installComponents: (input) => compiler.installComponents(input),
   };
 }
 

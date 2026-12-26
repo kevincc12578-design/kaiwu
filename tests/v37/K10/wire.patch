@@ -1,0 +1,39 @@
+--- a/rust/crates/kaiwu-knowledge/src/lib.rs
++++ b/rust/crates/kaiwu-knowledge/src/lib.rs
+@@ -3,5 +3,6 @@
+ pub mod holdout;
+ pub mod query;
+ pub mod replay;
++pub mod releases;
+ pub mod repro;
+ pub mod triage;
+--- a/rust/crates/kaiwu-project/src/snapshot.rs
++++ b/rust/crates/kaiwu-project/src/snapshot.rs
+@@ -5,6 +5,7 @@
+ pub mod brand;
+ pub(crate) mod incremental;
+ mod knowledge;
++pub mod releases;
+ mod scene;
+ mod standard;
+ use kaiwu_contracts::{
+--- a/rust/crates/kaiwu-project/src/lib.rs
++++ b/rust/crates/kaiwu-project/src/lib.rs
+@@ -5,6 +5,7 @@
+ mod snapshot;
+ mod store;
+ pub use snapshot::brand;
++pub use snapshot::releases;
+ pub use snapshot::{
+     GraphicGrant, GraphicSnapshot, GraphicView, SceneField, ScenePlan, SceneWrite, SnapshotDigests,
+     manifest_digest,
+--- a/rust/crates/kaiwu-cli/src/main.rs
++++ b/rust/crates/kaiwu-cli/src/main.rs
+@@ -33,6 +33,7 @@
+ mod project;
+ mod proof;
+ mod studio_knowledge;
++mod studio_release;
+ mod studio_local;
+ mod studio_batch;
+ mod studio_provider;

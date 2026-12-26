@@ -420,7 +420,7 @@ export async function captureFlagshipShots(environment: GateEnvironment, browser
       const deadline = performance.now() + 950;
       const pending = document.getAnimations()
         .filter((animation) => {
-          if (animation.playState !== 'running' && animation.playState !== 'pending') return false;
+          if (animation.playState !== 'running' && !animation.pending) return false;
           const timing = animation.effect?.getComputedTiming();
           return timing !== undefined && Number.isFinite(timing.endTime ?? Infinity);
         })

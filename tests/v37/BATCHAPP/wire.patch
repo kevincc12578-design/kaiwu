@@ -1,0 +1,35 @@
+diff --git a/rust/crates/kaiwu-cli/src/main.rs b/rust/crates/kaiwu-cli/src/main.rs
+--- a/rust/crates/kaiwu-cli/src/main.rs
++++ b/rust/crates/kaiwu-cli/src/main.rs
+@@ -36,3 +36,4 @@
+ mod studio_local;
++mod studio_batch;
+ mod studio_provider;
+ mod studio_standard;
+diff --git a/rust/crates/kaiwu-cli/src/project.rs b/rust/crates/kaiwu-cli/src/project.rs
+--- a/rust/crates/kaiwu-cli/src/project.rs
++++ b/rust/crates/kaiwu-cli/src/project.rs
+@@ -102,3 +102,3 @@
+-            if let Some(request) = body.as_ref().filter(|b| b.get("provider").is_some()) {
++            if let Some(request) = body.as_ref().filter(|b| b.get("provider").is_some() || b.get("batch").is_some()) {
+                 if actor != Actor::Workbench {
+                     return Err(studio_error("DENIED"));
+@@ -107,3 +107,7 @@
+                 let ledger = owner.as_mut().ok_or_else(|| studio_error("LEDGER_UNAVAILABLE"))?;
++                if request.get("batch").is_some() {
++                    return crate::studio_batch::handle(&service, actor, &id, request, ledger)
++                        .map_err(studio_error);
++                }
+                 return crate::studio_provider::handle(&service, actor, &id, request, ledger)
+                     .map_err(studio_error);
+diff --git a/apps/workbench/src/v37/studio/StudioOpen.tsx b/apps/workbench/src/v37/studio/StudioOpen.tsx
+--- a/apps/workbench/src/v37/studio/StudioOpen.tsx
++++ b/apps/workbench/src/v37/studio/StudioOpen.tsx
+@@ -8,2 +8,3 @@
+ import { ProviderPanel } from '../providers/ProviderPanel.js';
++import { BatchWorkspace } from './batch/BatchWorkspace.js';
+ import './studio-open.css';
+@@ -108,2 +109,3 @@
+     {doc&&!busy&&<ProviderPanel api={api} projectId={doc.project.identity.projectId} baseRev={doc.project.identity.revision}/>}
++    {doc&&<BatchWorkspace api={api} projectId={doc.project.identity.projectId} baseRev={doc.project.identity.revision}/>}
+     {doc&&!view&&<article>

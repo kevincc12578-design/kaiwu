@@ -1,0 +1,38 @@
+﻿running 13 tests
+test b01_cases::key_and_scope ... issued c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc inputHash=f6e2916da1699db46893919722d7ea31ca4577630fab1616f065561bd87c3830
+reuse c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc [Draft, Authorized, Queued, Sent] charge=Unknown outputs=[]
+ok
+test b01_cases::restart ...
+running 1 test
+issued c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc inputHash=f6e2916da1699db46893919722d7ea31ca4577630fab1616f065561bd87c3830
+reuse c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc [Draft, Authorized, Queued, Sent, Reconcile] charge=Unknown outputs=[]
+reuse c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc [Draft, Authorized, Queued, Sent, Reconcile, Received] charge=Unknown outputs=[Hash("dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7")]
+reuse c1324224ba365ad38ed03e6baf3d21b1e95eff8c17ac0c708c69dd28cc128edc [Draft, Authorized, Queued, Sent, Reconcile, Received] charge=Charged outputs=[Hash("dda18a0e21ae47c53b4309434cbc02ae8bf764fa83a6defbb719431242722aa7")]
+ok
+test jobs::b07_cases::b05_approval_runs_before_executable_or_debit ... gflow local only DENIED, unpriced BUDGET_REQUIRED, missing installation CAPABILITY_GAP, no SENT
+ok
+test jobs::b07_cases::budget_is_shared_after_restart_and_revocation ... unknown quote and 7>6 paused; timeout -> RECONCILE; failed+unknown -> RECONCILE; charged 6+6>10 -> BUDGET_REQUIRED
+ok
+test jobs::b07_cases::f04::changing_budget_cannot_bypass_uncertain_account_in_studio ... ok
+test jobs::b07_cases::f04::exit_during_dispatch ... exit=74 loopback UDP initial=[8 bytes] replay=[] {"jobId":"29c9a57161774b48b00c7f426d3e450195dbb44e42fd0b3ff32b573d0692690e","outputHashes":[],"state":"RECONCILE","usage":null}
+adopted PNG reopened sha256=9936303a027bc2aaa8e2640983db0c90c2c04eb58b64b39cb527b97145ff57ef
+adopted PNG reopened sha256=9936303a027bc2aaa8e2640983db0c90c2c04eb58b64b39cb527b97145ff57ef
+ok
+test jobs::b07_cases::f04::expired_and_over_limit ... adopted PNG reopened sha256=9936303a027bc2aaa8e2640983db0c90c2c04eb58b64b39cb527b97145ff57ef
+controlled failure {"jobId":"29c9a57161774b48b00c7f426d3e450195dbb44e42fd0b3ff32b573d0692690e","outputHashes":[],"state":"FAILED","usage":{"charge":"CHARGED","imageCount":0,"inputUnits":2,"outputUnits":0,"reference":"896e1eb93b6d5f8a8b14c0f914462744124ee89563832df1779f9a684da5a862"}} reservation=6 next=6 limit=10
+adopted PNG reopened sha256=9936303a027bc2aaa8e2640983db0c90c2c04eb58b64b39cb527b97145ff57ef
+ok
+test jobs::b07_cases::f04::late_image_is_not_a_replacement_or_a_billing_receipt ... late {"jobId":"29c9a57161774b48b00c7f426d3e450195dbb44e42fd0b3ff32b573d0692690e","outputHashes":["7aa971179fbfa18fbdb05aa8617c9a87af68baa73c2debb5a299374d53104e11"],"state":"RECEIVED","usage":null} charge=UNKNOWN account+budget switch blocked
+adopted PNG reopened sha256=9936303a027bc2aaa8e2640983db0c90c2c04eb58b64b39cb527b97145ff57ef
+ok
+test jobs::b07_cases::local_only ... loopback UDP localOnly=[] denied=[] allowed=[8 bytes sha256=2687f86ed6784b8a5fca36e6c468e12aa44dc3c7e8137e3160d1a95079bdcd02] replay=[] charge=Unknown state=Reconcile
+ok
+test jobs::b07_cases::no_expansion_or_substitution ... 10 substitutions, expired retention, empty span and revoked approval refused
+ok
+test jobs::b07_cases::original_must_not_be_approved_as_a_slice ... ok
+test jobs::b07_cases::recheck_live_scope_and_do_not_debit_a_refusal ... ok
+test mcp_tools::d07_cases::job_transports ... [kaiwu-workbench] Control Server: http://127.0.0.1:64504
+[kaiwu-workbench] Preview Origin: http://127.0.0.1:64505
+D07 job={"code":"LOCAL_ONLY","refs":["fd73c2bae57eae920c9ae3bc813c9854f2898e9abe278d17331556ef10fb5866"],"requestId":"m7","revision":7,"status":"PENDING"} view={"data":{"jobId":"fd73c2bae57eae920c9ae3bc813c9854f2898e9abe278d17331556ef10fb5866","outputHashes":[],"state":"FAILED","usage":{"charge":"CHARGED","imageCount":0,"inputUnits":2,"outputUnits":0,"reference":"398daaad9704a3867c208a4da67177f51c8481c38b6bc3a94d96db54e6672b82"}},"ok":true} blocked=RECONCILE,BUDGET_REQUIRED,DENIED
+ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 21.35s

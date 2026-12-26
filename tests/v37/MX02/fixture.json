@@ -1,0 +1,186 @@
+{
+  "timeline": {
+    "id": "mx02",
+    "durationUs": 6000000,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "clock": "audio",
+    "markers": [
+      {
+        "id": "date",
+        "atUs": 1600000,
+        "source": "manual"
+      },
+      {
+        "id": "end",
+        "atUs": 6000000,
+        "source": "audio"
+      }
+    ],
+    "tracks": [
+      {
+        "id": "cue-01",
+        "target": "date",
+        "property": "opacity",
+        "keys": [
+          {
+            "t": 1600000,
+            "v": 0
+          },
+          {
+            "t": 1720000,
+            "v": 1
+          },
+          {
+            "t": 2180000,
+            "v": 0
+          }
+        ],
+        "channel": "accent",
+        "interpolation": "smoothstep",
+        "onReduce": "still",
+        "priority": 0
+      },
+      {
+        "id": "caption",
+        "target": "date",
+        "property": "textIndex",
+        "keys": [
+          {
+            "t": 0,
+            "v": 0
+          },
+          {
+            "t": 1600000,
+            "v": 1
+          },
+          {
+            "t": 2180000,
+            "v": 2
+          }
+        ],
+        "channel": "accent",
+        "interpolation": "step",
+        "onReduce": "still",
+        "priority": 0
+      },
+      {
+        "id": "bounce",
+        "target": "date",
+        "property": "x",
+        "keys": [
+          {
+            "t": 0,
+            "v": 0
+          },
+          {
+            "t": 100003,
+            "v": 100
+          },
+          {
+            "t": 1555555,
+            "v": -10
+          },
+          {
+            "t": 1750001,
+            "v": 45
+          },
+          {
+            "t": 5222333,
+            "v": 3
+          }
+        ],
+        "channel": "accent",
+        "interpolation": "spring",
+        "onReduce": "still",
+        "priority": 0
+      },
+      {
+        "id": "ramp",
+        "target": "date",
+        "property": "y",
+        "keys": [
+          {
+            "t": 0,
+            "v": -30
+          },
+          {
+            "t": 6000000,
+            "v": 30
+          }
+        ],
+        "channel": "accent",
+        "interpolation": "linear",
+        "onReduce": "still",
+        "priority": 0
+      },
+      {
+        "id": "curve",
+        "target": "date",
+        "property": "rotation",
+        "keys": [
+          {
+            "t": 0,
+            "v": 0,
+            "out": [
+              1000000,
+              10
+            ]
+          },
+          {
+            "t": 6000000,
+            "v": 60,
+            "in": [
+              -1000000,
+              -10
+            ]
+          }
+        ],
+        "channel": "accent",
+        "interpolation": "cubic",
+        "onReduce": "still",
+        "priority": 0
+      }
+    ]
+  },
+  "springs": {
+    "bounce": {
+      "mass": 1,
+      "stiffness": 180,
+      "damping": 18
+    }
+  },
+  "jumps": [
+    1599999,
+    1600000,
+    1600001,
+    255999,
+    256000,
+    256001,
+    1750002,
+    5999999,
+    0,
+    5222334
+  ],
+  "rejects": [
+    ["/timeline/fps/num", 0, "INVALID_FPS"],
+    ["/timeline/fps/den", 0, "INVALID_FPS"],
+    ["/timeline/tracks/0/keys/1/t", 1600000, "INVALID_TIME"],
+    ["/timeline/tracks/0/keys/1/t", 1599999, "INVALID_TIME"],
+    ["/timeline/durationUs", 9007199254740992, "INVALID_WIRE"],
+    ["/timeline/markers/0/atUs", 6000001, "INVALID_TIME"],
+    ["/timeline/tracks/0/keys/1/t", 1600000.5, "INVALID_WIRE"],
+    ["/timeline/tracks/2/id", "cue-01", "DUPLICATE_ID"],
+    ["/timeline/tracks/1/property", "opacity", "WRITER_CONFLICT"],
+    ["/timeline/tracks/0/keys", [], "EMPTY_TRACK"],
+    ["/timeline/tracks/4/keys/0/out/0", 5500000, "INVALID_HANDLE"],
+    ["/springs", {}, "MISSING_SPRING"],
+    ["/springs/bounce/mass", 0, "INVALID_SPRING"],
+    ["/springs/bounce/damping", -1, "INVALID_SPRING"],
+    ["/springs/bounce/stiffness", 1000000, "INVALID_SPRING"],
+    ["/timeline/tracks/2/interpolation", "step", "UNKNOWN_SPRING"],
+    ["/timeline/fps/num", 9007199254740991, "FRAME_COUNT_OVERFLOW"]
+  ]
+}

@@ -35,7 +35,6 @@ export const RegistrySearchInputSchema = z.object({
   query: nonempty.optional(),
 }).strict();
 export const RegistrySearchResultSchema = z.object({
-  // The SDK's Zod 3 startsWith converter escapes literal hyphens invalidly in Unicode regexes.
   components: z.array(ComponentManifestSchema.extend({ tokensRequired: z.array(z.string().regex(/^--kw-/)) })),
   recipes: z.array(ArtDirectionRecipeSchema),
 });
@@ -71,7 +70,7 @@ export const ArtifactExportResultSchema = z.object({
   artifactHash: nonempty,
 });
 
-const localVerify = {
+const LocalVerifyInputSchema = z.object({
   contract: EUContractGraphSchema,
   artifactDir: nonempty,
   artifactHash: nonempty.optional(),
@@ -80,17 +79,19 @@ const localVerify = {
   timeoutMs: z.number().int().positive().max(2_147_483_647).optional(),
   includeKitSliderExtremes: z.boolean().optional(),
   shotsDir: nonempty.optional(),
-};
-const projectVerify = {
-  projectId, forceRebuild: z.boolean().optional(), policyId: PolicyIdSchema.optional(), shotsDir: nonempty.optional(),
-};
-const LocalVerifyInputSchema = z.object(localVerify).strict();
-export const VerifyRunInputSchema = z.union([z.object(projectVerify).strict(), LocalVerifyInputSchema]);
-// The SDK publishes an object input schema. This preserves property discovery in tools/list
-// while VerifyRunInputSchema enforces the two mutually exclusive request forms on dispatch.
+}).strict();
+
+const ProjectVerifyInputSchema = z.object({
+  projectId,
+  forceRebuild: z.boolean().optional(),
+  policyId: PolicyIdSchema.optional(),
+  shotsDir: nonempty.optional(),
+}).strict();
+
+export const VerifyRunInputSchema = z.union([ProjectVerifyInputSchema, LocalVerifyInputSchema]);
 export const VerifyRunToolSchema = z.object({
-  projectId: projectVerify.projectId.optional(),
-  forceRebuild: projectVerify.forceRebuild,
+  projectId: projectId.optional(),
+  forceRebuild: z.boolean().optional(),
   ...LocalVerifyInputSchema.partial().shape,
 }).strict();
 
@@ -148,7 +149,6 @@ export const WitnessVerifyInputSchema = z.union([
   z.object({ bundlePath: nonempty }).strict(),
   WitnessBundleSchema.strict(),
 ]);
-// A single object publishes all fields to MCP clients. Dispatch validates the exclusive request forms.
 export const WitnessVerifyToolSchema = z.object({
   bundlePath: nonempty.optional(),
   ...WitnessBundleSchema.partial().shape,
@@ -201,6 +201,9 @@ export type InstallComponentsResult = { files: Array<{ path: string; content: st
 type MaybePromise<T> = T | Promise<T>;
 
 export interface KaiwuRuntimeDeps {
+  readonly dataDir?: string;
+  readonly trustRootDir?: string;
+  studioCommand?(command: Record<string, unknown>): Promise<Record<string, unknown>>;
   registrySearch(input: RegistrySearchInput): MaybePromise<RegistrySearchResult>;
   contractLift(input: ContractLiftInput): MaybePromise<ContractLiftResult>;
   contractPatch(input: z.infer<typeof ContractPatchInputSchema>): MaybePromise<z.infer<typeof ContractPatchResultSchema>>;
@@ -221,22 +224,28 @@ export class KaiwuRuntimeError extends Error {
   }
 }
 
+const RUNTIME_SERVICE_KEYS = [
+  'registrySearch', 'contractLift', 'contractPatch', 'artifactExport', 'verifyRun',
+  'assumptionsManage', 'templatesList', 'projectInspect', 'witnessVerify', 'visualReviewSignoff', 'installComponents',
+] as const;
+
 export function createKaiwuRuntimeDeps(deps: Partial<KaiwuRuntimeDeps> = {}): KaiwuRuntimeDeps {
-  function missing(name: keyof KaiwuRuntimeDeps): never {
-    throw new KaiwuRuntimeError('RUNTIME_UNCONFIGURED', 'Kaiwu runtime service is unavailable: ' + name);
-  }
+  const bound = Object.fromEntries(
+    RUNTIME_SERVICE_KEYS.map((key) => [
+      key,
+      (input: never) => {
+        const fn = deps[key];
+        if (!fn) throw new KaiwuRuntimeError('RUNTIME_UNCONFIGURED', `Kaiwu runtime service is unavailable: ${key}`);
+        return fn(input);
+      },
+    ]),
+  ) as Omit<KaiwuRuntimeDeps, 'dataDir' | 'trustRootDir' | 'studioCommand'>;
+
   return {
-    registrySearch: (input) => deps.registrySearch ? deps.registrySearch(input) : missing('registrySearch'),
-    contractLift: (input) => deps.contractLift ? deps.contractLift(input) : missing('contractLift'),
-    contractPatch: (input) => deps.contractPatch ? deps.contractPatch(input) : missing('contractPatch'),
-    artifactExport: (input) => deps.artifactExport ? deps.artifactExport(input) : missing('artifactExport'),
-    verifyRun: (input) => deps.verifyRun ? deps.verifyRun(input) : missing('verifyRun'),
-    assumptionsManage: (input) => deps.assumptionsManage ? deps.assumptionsManage(input) : missing('assumptionsManage'),
-    templatesList: (input) => deps.templatesList ? deps.templatesList(input) : missing('templatesList'),
-    projectInspect: (input) => deps.projectInspect ? deps.projectInspect(input) : missing('projectInspect'),
-    witnessVerify: (input) => deps.witnessVerify ? deps.witnessVerify(input) : missing('witnessVerify'),
-    visualReviewSignoff: (input) => deps.visualReviewSignoff ? deps.visualReviewSignoff(input) : missing('visualReviewSignoff'),
-    installComponents: (input) => deps.installComponents ? deps.installComponents(input) : missing('installComponents'),
+    ...(deps.dataDir ? { dataDir: deps.dataDir } : {}),
+    ...(deps.trustRootDir ? { trustRootDir: deps.trustRootDir } : {}),
+    ...(deps.studioCommand ? { studioCommand: deps.studioCommand } : {}),
+    ...bound,
   };
 }
 
@@ -248,10 +257,12 @@ type PreparedArtifact = LocalVerifyInput & {
 };
 
 export interface VerifyRunDeps {
-  verifier: { runIsolated(input: Omit<PreparedArtifact, 'coverage' | 'cleanup' | 'policyId'> & {
-    sourceDir: string;
-    trustRootDir?: string;
-  }): Promise<RuntimeObservation> };
+  verifier: {
+    runIsolated(input: Omit<PreparedArtifact, 'coverage' | 'cleanup' | 'policyId'> & {
+      sourceDir: string;
+      trustRootDir?: string;
+    }): Promise<RuntimeObservation>;
+  };
   resolveProject?: (input: Extract<VerifyRunInput, { projectId: string }>) => MaybePromise<PreparedArtifact>;
   trustRootDir?: string;
   admit(input: {
@@ -264,37 +275,40 @@ export interface VerifyRunDeps {
   }): MaybePromise<ScopedProofWitness>;
 }
 
-export async function hashArtifactDirectory(path: string) {
-  if (process.platform === 'win32' && (path.startsWith('\\\\') || path.startsWith('//'))) {
+export async function hashArtifactDirectory(dirPath: string) {
+  if (process.platform === 'win32' && (dirPath.startsWith('\\\\') || dirPath.startsWith('//'))) {
     throw new KaiwuRuntimeError('INVALID_ARTIFACT', 'Expected a local artifact directory');
   }
-  const root = resolve(path);
+  const root = resolve(dirPath);
   if (!(await lstat(root)).isDirectory()) throw new KaiwuRuntimeError('INVALID_ARTIFACT', 'Expected a local artifact directory');
   const files: Array<{ path: string; sha256: string }> = [];
-  async function readDirectory(directory: string) {
+
+  async function walk(directory: string) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const current = join(directory, entry.name);
-      if (entry.isDirectory()) await readDirectory(current);
-      if (!entry.isFile()) continue;
-      const hash = createHash('sha256');
-      for await (const chunk of createReadStream(current)) hash.update(chunk);
-      files.push({ path: relative(root, current).split(sep).join('/'), sha256: hash.digest('hex') });
+      if (entry.isDirectory()) await walk(current);
+      else if (entry.isFile()) {
+        const hash = createHash('sha256');
+        for await (const chunk of createReadStream(current)) hash.update(chunk);
+        files.push({ path: relative(root, current).split(sep).join('/'), sha256: hash.digest('hex') });
+      }
     }
   }
-  await readDirectory(root);
-  files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+  await walk(root);
+  files.sort((a, b) => (a.path < b.path ? -1 : Number(a.path > b.path)));
   return hashCanonical(files);
 }
 
 export function createVerifyRun(deps: VerifyRunDeps): KaiwuRuntimeDeps['verifyRun'] {
   return async (input) => {
-    let artifact: PreparedArtifact;
-    if ('projectId' in input) {
-      if (!deps.resolveProject) throw new KaiwuRuntimeError('RUNTIME_UNCONFIGURED', 'Kaiwu project artifact resolver is unavailable');
-      artifact = await deps.resolveProject(input);
-    } else {
-      artifact = { ...input, artifactHash: input.artifactHash ?? await hashArtifactDirectory(input.artifactDir) };
+    const isProject = 'projectId' in input;
+    if (isProject && !deps.resolveProject) {
+      throw new KaiwuRuntimeError('RUNTIME_UNCONFIGURED', 'Kaiwu project artifact resolver is unavailable');
     }
+    const artifact: PreparedArtifact = isProject
+      ? await deps.resolveProject!(input)
+      : { ...input, artifactHash: input.artifactHash ?? await hashArtifactDirectory(input.artifactDir) };
+
     const { coverage, cleanup, policyId, ...options } = artifact;
     try {
       const observation = await deps.verifier.runIsolated({
@@ -309,7 +323,7 @@ export function createVerifyRun(deps: VerifyRunDeps): KaiwuRuntimeDeps['verifyRu
         artifactHash: options.artifactHash,
         coverage,
         policyId: input.policyId ?? policyId,
-        storedProject: 'projectId' in input,
+        storedProject: isProject,
       }));
     } finally {
       await cleanup?.();

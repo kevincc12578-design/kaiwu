@@ -6,13 +6,12 @@ import { stageAtomicFile, writeAtomicFile } from './atomic-file.js';
 const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const protocolFile = 'packages/core-contracts/src/protocol.ts';
 const skillFile = 'skills/kaiwu-workbench/SKILL.md';
-const cargoWorkspaceFile = 'rust/Cargo.toml';
-const rustProtocolFile = 'rust/crates/kaiwu-contracts/src/protocol.rs';
+const cppProtocolFile = 'cpp/src/contracts/protocol.hpp';
+const cppCliConfigFile = 'cpp/src/cli/config.hpp';
 const protocolMarker = /^(export const KAIWU_VERSION = ')([^'\r\n]*)';[\t ]*\r?$/m;
 const skillMarker = /^(\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n<!-- kaiwu-version: )([^\s]*)(?: -->)(?=\r?\n|$)/;
-// Stop at the next TOML table so only the inherited workspace package version is changed.
-const cargoWorkspaceMarker = /^(\uFEFF?[\t ]*\[[\t ]*workspace\.package[\t ]*\][\t ]*(?:#[^\r\n]*)?\r?\n(?:(?!^[\t ]*\[)[^\r\n]*\r?\n)*?[\t ]*version[\t ]*=[\t ]*")([^"\r\n]*)"[\t ]*(?:#[^\r\n]*)?\r?$/m;
-const rustProtocolMarker = /^([\t ]*pub const KAIWU_VERSION: &str = ")([^"\r\n]*)";[\t ]*(?:\/\/[^\r\n]*)?\r?$/m;
+const cppProtocolMarker = /^([\t ]*inline constexpr std::string_view KAIWU_VERSION = ")([^"\r\n]*)";[\t ]*(?:\/\/[^\r\n]*)?\r?$/m;
+const cppCliConfigMarker = /^([\t ]*inline constexpr const char\* kKaiwuVersion = ")([^"\r\n]*)";[\t ]*(?:\/\/[^\r\n]*)?\r?$/m;
 
 interface VersionSpan {
   version: string;
@@ -31,9 +30,9 @@ function workspacePackageFiles(repoRoot: string) {
       if (statSync(path.join(repoRoot, manifest), { throwIfNoEntry: false })) files.push(manifest);
     }
   }
-  const rustFiles = [cargoWorkspaceFile, rustProtocolFile]
+  const cppFiles = [cppProtocolFile, cppCliConfigFile]
     .filter((file) => statSync(path.join(repoRoot, file), { throwIfNoEntry: false }));
-  return ['package.json', ...files.sort(), protocolFile, skillFile, ...rustFiles];
+  return ['package.json', ...files.sort(), protocolFile, skillFile, ...cppFiles];
 }
 
 function packageVersionSpan(source: string): VersionSpan | null {
@@ -67,8 +66,8 @@ function versionSpan(file: string, source: string): VersionSpan | null {
   const markers: Record<string, RegExp> = {
     [protocolFile]: protocolMarker,
     [skillFile]: skillMarker,
-    [cargoWorkspaceFile]: cargoWorkspaceMarker,
-    [rustProtocolFile]: rustProtocolMarker,
+    [cppProtocolFile]: cppProtocolMarker,
+    [cppCliConfigFile]: cppCliConfigMarker,
   };
   const match = markers[file]?.exec(source);
   if (!match) return null;

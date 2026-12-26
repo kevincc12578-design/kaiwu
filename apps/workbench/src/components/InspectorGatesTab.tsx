@@ -2,6 +2,8 @@ import type { FalsificationTarget, RuleVerdict } from '@kaiwu/core-contracts';
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   HelpCircle,
   KeyRound,
   ShieldAlert,
@@ -37,10 +39,7 @@ export interface InspectorGatesTabProps {
   };
 }
 
-const FALSIFICATION_META: Record<
-  FalsificationTarget,
-  { label: string; guidance: string }
-> = {
+const FALSIFICATION_META: Record<FalsificationTarget, { label: string; guidance: string }> = {
   implementation_conformance: {
     label: '产物实现偏离契约',
     guidance: '检查受影响 EU 节点的布局、样式 Token 或交互状态机实现并修复。',
@@ -63,18 +62,27 @@ const FALSIFICATION_META: Record<
   },
 };
 
-function verdictBadgeClass(verdict: RuleVerdict): string {
-  if (verdict === 'PASS') return 'kw-badge kw-badge-pass';
-  if (verdict === 'FAIL') return 'kw-badge kw-badge-fail';
-  if (verdict === 'UNKNOWN') return 'kw-badge kw-badge-warn';
-  return 'kw-badge kw-badge-muted';
-}
+const VERDICT_BADGE_CLASS: Record<RuleVerdict, string> = {
+  PASS: 'kw-badge kw-badge-pass',
+  FAIL: 'kw-badge kw-badge-fail',
+  UNKNOWN: 'kw-badge kw-badge-warn',
+  NOT_APPLICABLE: 'kw-badge kw-badge-muted',
+};
 
-function formatAdjudicationTier(tier?: AdjudicationTier): string {
-  if (tier === 'tier0_readjudicate') return 'Tier 0 审批重裁';
-  if (tier === 'tier1_partial') return 'Tier 1 局部重裁';
-  if (tier === 'tier2_full') return 'Tier 2 全量实测';
-  return '待实机裁决';
+const TIER_LABELS: Record<AdjudicationTier, string> = {
+  tier0_readjudicate: 'Tier 0 审批重裁',
+  tier1_partial: 'Tier 1 局部重裁',
+  tier2_full: 'Tier 2 全量实测',
+};
+
+const VISUAL_RULE_LABELS = [
+  ['V-01', '构图预算'],
+  ['V-02', '文本对比度'],
+  ['V-03', '裁切与控件可见性'],
+] as const;
+
+function visualToRuleVerdict(visual: VisualReviewStatus): RuleVerdict {
+  return visual === 'SIGNED_OFF' ? 'PASS' : visual === 'REJECTED' ? 'FAIL' : 'UNKNOWN';
 }
 
 function shortHash(value: string | null | undefined, len = 24): string {
@@ -82,14 +90,12 @@ function shortHash(value: string | null | undefined, len = 24): string {
   return value.length > len ? `${value.slice(0, len)}…` : value;
 }
 
-const visualRuleLabels = [
-  ['V-01', '构图预算'],
-  ['V-02', '文本对比度'],
-  ['V-03', '裁切与控件可见性'],
-] as const;
-
 function VisualSignoffPanel({
-  visual, witness, canSubmit, isSubmitting, submit,
+  visual,
+  witness,
+  canSubmit,
+  isSubmitting,
+  submit,
 }: Omit<NonNullable<InspectorGatesTabProps['visualReview']>, 'projectId'> & {
   visual: VisualReviewStatus;
   witness: WitnessV36 | null;
@@ -98,7 +104,8 @@ function VisualSignoffPanel({
   const [notes, setNotes] = useState('');
   const review = witness?.visualReview;
   const disabled = !canSubmit || isSubmitting || !reviewer.trim();
-  const fieldClass = 'w-full rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-bg)] px-2 py-1.5 text-xs text-[var(--kw-ink)]';
+  const fieldClass =
+    'w-full rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-bg)] px-2 py-1.5 text-xs text-[var(--kw-ink)]';
 
   return (
     <section
@@ -109,64 +116,95 @@ function VisualSignoffPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="m-0 text-xs font-semibold">视觉审图签收</h3>
-        <span className={verdictBadgeClass(visual === 'SIGNED_OFF' ? 'PASS' : visual === 'REJECTED' ? 'FAIL' : 'UNKNOWN')}>
-          VIS: {visual}
-        </span>
+        <span className={VERDICT_BADGE_CLASS[visualToRuleVerdict(visual)]}>VIS: {visual}</span>
       </div>
       <p className="m-0 text-[11px] leading-relaxed text-[var(--kw-ink-muted)]">
         工程门禁（ENG）与视觉签收（VIS）彼此独立，视觉签收永不替代工程实测。
       </p>
       <ul className="m-0 list-none p-0 text-[11px] divide-y divide-[var(--kw-border)]">
-        {visualRuleLabels.map(([id, label]) => {
+        {VISUAL_RULE_LABELS.map(([id, label]) => {
           const rule = witness?.ruleResults.find((item) => item.ruleId === id);
+          const verdict = rule?.verdict ?? 'UNKNOWN';
           return (
             <li key={id} className="flex items-center justify-between gap-2 py-1" title={rule?.detail}>
-              <span><span className="kw-mono">{id}</span> · {label}</span>
-              <span className={verdictBadgeClass(rule?.verdict ?? 'UNKNOWN')}>{rule?.verdict ?? 'UNKNOWN'}</span>
+              <span>
+                <span className="kw-mono">{id}</span> · {label}
+              </span>
+              <span className={VERDICT_BADGE_CLASS[verdict]}>{verdict}</span>
             </li>
           );
         })}
       </ul>
       {review && (
         <div className="border-t border-[var(--kw-border)] pt-2 text-[11px] text-[var(--kw-ink-muted)] break-words space-y-0.5">
-          <div>{review.reviewer} · <time dateTime={review.reviewedAt}>{new Date(review.reviewedAt).toLocaleString()}</time></div>
+          <div>
+            {review.reviewer} ·{' '}
+            <time dateTime={review.reviewedAt}>{new Date(review.reviewedAt).toLocaleString()}</time>
+          </div>
           {review.notes && <p className="m-0 whitespace-pre-wrap">{review.notes}</p>}
         </div>
       )}
       <label className="block space-y-1 text-[11px]">
         <span>审核人</span>
-        <input className={fieldClass} type="text" name="reviewer" value={reviewer} maxLength={64}
-          disabled={isSubmitting} onChange={(event) => setReviewer(event.target.value)} />
+        <input
+          className={fieldClass}
+          type="text"
+          name="reviewer"
+          value={reviewer}
+          maxLength={64}
+          disabled={isSubmitting}
+          onChange={(e) => setReviewer(e.target.value)}
+        />
       </label>
       <label className="block space-y-1 text-[11px]">
         <span>审核备注</span>
-        <textarea className={fieldClass} name="notes" value={notes} maxLength={500} rows={2}
-          disabled={isSubmitting} onChange={(event) => setNotes(event.target.value)} />
+        <textarea
+          className={fieldClass}
+          name="notes"
+          value={notes}
+          maxLength={500}
+          rows={2}
+          disabled={isSubmitting}
+          onChange={(e) => setNotes(e.target.value)}
+        />
       </label>
       <div className="grid grid-cols-2 gap-1.5">
-        <button type="button" data-testid="kw-visual-signoff-approve" className="kw-btn justify-center" disabled={disabled}
-          onClick={() => submit('SIGNED_OFF', reviewer.trim(), notes.trim())}>签收通过</button>
-        <button type="button" data-testid="kw-visual-signoff-reject" className="kw-btn justify-center" disabled={disabled}
-          onClick={() => submit('REJECTED', reviewer.trim(), notes.trim())}>打回精修</button>
+        <button
+          type="button"
+          data-testid="kw-visual-signoff-approve"
+          className="kw-btn justify-center"
+          disabled={disabled}
+          onClick={() => submit('SIGNED_OFF', reviewer.trim(), notes.trim())}
+        >
+          签收通过
+        </button>
+        <button
+          type="button"
+          data-testid="kw-visual-signoff-reject"
+          className="kw-btn justify-center"
+          disabled={disabled}
+          onClick={() => submit('REJECTED', reviewer.trim(), notes.trim())}
+        >
+          打回精修
+        </button>
       </div>
     </section>
   );
 }
 
-export function InspectorGatesTab(props: InspectorGatesTabProps) {
-  const {
-    mode,
-    latestWitness,
-    witnessVerifiedOffline,
-    selectedPolicyId,
-    trustRootKeyId,
-    engineering,
-    visual,
-    isVerifying,
-    onRunVerify,
-    visualReview,
-  } = props;
-
+export function InspectorGatesTab({
+  mode,
+  latestWitness,
+  witnessVerifiedOffline,
+  selectedPolicyId,
+  trustRootKeyId,
+  engineering,
+  visual,
+  isVerifying,
+  onRunVerify,
+  visualReview,
+}: InspectorGatesTabProps) {
+  const [showHashes, setShowHashes] = useState(false);
   const effectivePolicyId = latestWitness?.policyId ?? selectedPolicyId;
   const policyOutdated = Boolean(
     latestWitness?.policyId && latestWitness.policyId !== selectedPolicyId,
@@ -177,9 +215,17 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
     latestWitness?.witnessAttestation?.keyId ??
     trustRootKeyId;
 
+  const summaryCells = latestWitness
+    ? ([
+        [latestWitness.summary.passed, 'PASS', 'text-[var(--kw-pass)]'],
+        [latestWitness.summary.failed, 'FAIL', 'text-[var(--kw-fail)]'],
+        [latestWitness.summary.unknown, 'UNK', 'text-[var(--kw-warn)]'],
+        [latestWitness.summary.notApplicable, 'N/A', 'text-[var(--kw-ink-muted)]'],
+      ] as const)
+    : [];
+
   return (
     <div role="tabpanel" className="kw-scroll flex-1 p-3 space-y-3">
-      {/* 可信验签与策略元信息条 */}
       <section aria-label="可信验签与策略元信息" className="kw-meta-bar space-y-2">
         <div className="flex items-center justify-between gap-1.5 flex-wrap">
           <span
@@ -191,7 +237,9 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
           </span>
 
           <span className="kw-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)] text-[var(--kw-ink-muted)]">
-            {formatAdjudicationTier(latestWitness?.adjudicationTier)}
+            {latestWitness?.adjudicationTier
+              ? TIER_LABELS[latestWitness.adjudicationTier]
+              : '待实机裁决'}
           </span>
         </div>
 
@@ -199,15 +247,6 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
           <div className="flex items-center justify-between gap-2">
             <span>policyId</span>
             <span className="text-[var(--kw-ink)] font-semibold">{effectivePolicyId}</span>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span>ruleSetRev</span>
-            <span
-              className="text-[var(--kw-ink)] truncate max-w-[190px]"
-              title={latestWitness?.ruleSetRev ?? '未产出'}
-            >
-              {shortHash(latestWitness?.ruleSetRev, 22)}
-            </span>
           </div>
           {latestWitness?.reusedObservationFromRev && (
             <div className="flex items-center justify-between gap-2">
@@ -217,15 +256,37 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
               </span>
             </div>
           )}
-          {activeKeyId && (
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1">
-                <KeyRound size={10} />
-                keyId
-              </span>
-              <span className="text-[var(--kw-ink)] truncate max-w-[180px]" title={activeKeyId}>
-                {shortHash(activeKeyId, 20)}
-              </span>
+          <button
+            type="button"
+            className="kw-btn py-0.5 px-1.5 text-[10px] mt-1"
+            aria-expanded={showHashes}
+            onClick={() => setShowHashes((v) => !v)}
+          >
+            {showHashes ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
+            <span>{showHashes ? '收起签章与哈希指纹' : '展开签章与哈希指纹'}</span>
+          </button>
+          {showHashes && (
+            <div className="pt-1 space-y-0.5 border-t border-[var(--kw-border)]">
+              <div className="flex items-center justify-between gap-2">
+                <span>ruleSetRev</span>
+                <span
+                  className="text-[var(--kw-ink)] truncate max-w-[190px]"
+                  title={latestWitness?.ruleSetRev ?? '未产出'}
+                >
+                  {shortHash(latestWitness?.ruleSetRev, 22)}
+                </span>
+              </div>
+              {activeKeyId && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1">
+                    <KeyRound size={10} />
+                    keyId
+                  </span>
+                  <span className="text-[var(--kw-ink)] truncate max-w-[180px]" title={activeKeyId}>
+                    {shortHash(activeKeyId, 20)}
+                  </span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -246,7 +307,12 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
       </section>
 
       {visualReview && (
-        <VisualSignoffPanel key={visualReview.projectId} {...visualReview} visual={visual} witness={latestWitness} />
+        <VisualSignoffPanel
+          key={visualReview.projectId}
+          {...visualReview}
+          visual={visual}
+          witness={latestWitness}
+        />
       )}
 
       {!latestWitness ? (
@@ -270,7 +336,6 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
         </div>
       ) : (
         <>
-          {/* 摘要卡片 */}
           <section className="p-2.5 rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] space-y-2">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-semibold">ScopedProofWitness</span>
@@ -297,68 +362,49 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
                 ENG: {engineering}
               </span>
               <span
-                className={`kw-badge kw-mono text-[10px] ${
-                  visual === 'SIGNED_OFF'
-                    ? 'kw-badge-pass'
-                    : visual === 'REJECTED'
-                      ? 'kw-badge-fail'
-                      : 'kw-badge-warn'
-                }`}
+                className={`${VERDICT_BADGE_CLASS[visualToRuleVerdict(visual)]} kw-mono text-[10px]`}
               >
                 VIS: {visual}
               </span>
             </div>
 
             <div className="grid grid-cols-4 gap-1 text-center kw-mono text-[11px]">
-              <div className="p-1.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)]">
-                <div className="text-[var(--kw-pass)] font-bold">
-                  {latestWitness.summary.passed}
+              {summaryCells.map(([val, label, colorClass]) => (
+                <div
+                  key={label}
+                  className="p-1.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)]"
+                >
+                  <div className={`${colorClass} font-bold`}>{val}</div>
+                  <div className="text-[10px] text-[var(--kw-ink-muted)]">{label}</div>
                 </div>
-                <div className="text-[10px] text-[var(--kw-ink-muted)]">PASS</div>
-              </div>
-              <div className="p-1.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)]">
-                <div className="text-[var(--kw-fail)] font-bold">
-                  {latestWitness.summary.failed}
-                </div>
-                <div className="text-[10px] text-[var(--kw-ink-muted)]">FAIL</div>
-              </div>
-              <div className="p-1.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)]">
-                <div className="text-[var(--kw-warn)] font-bold">
-                  {latestWitness.summary.unknown}
-                </div>
-                <div className="text-[10px] text-[var(--kw-ink-muted)]">UNK</div>
-              </div>
-              <div className="p-1.5 rounded bg-[var(--kw-bg)] border border-[var(--kw-border)]">
-                <div className="text-[var(--kw-ink-muted)] font-bold">
-                  {latestWitness.summary.notApplicable}
-                </div>
-                <div className="text-[10px] text-[var(--kw-ink-muted)]">N/A</div>
-              </div>
+              ))}
             </div>
 
             <div className="kw-mono text-[10px] text-[var(--kw-ink-muted)] space-y-0.5 pt-1 border-t border-[var(--kw-border)] break-all">
               <div>
-                rev: {latestWitness.snapshotRevision} · verifier: {latestWitness.verifierRev}
-              </div>
-              <div>contract: {shortHash(latestWitness.contractHash, 26)}</div>
-              <div>artifact: {shortHash(latestWitness.artifactHash, 26)}</div>
-              {latestWitness.observationHash && (
-                <div>observation: {shortHash(latestWitness.observationHash, 26)}</div>
-              )}
-              {latestWitness.visualContractHash && (
-                <div>visualHash: {shortHash(latestWitness.visualContractHash, 26)}</div>
-              )}
-              <div>
-                coverage: {latestWitness.coverage.measuredObligations}/
+                rev: {latestWitness.snapshotRevision} · coverage:{' '}
+                {latestWitness.coverage.measuredObligations}/
                 {latestWitness.coverage.totalObligations}
                 {latestWitness.coverage.uncoveredObligations.length > 0
                   ? ` (缺口 ${latestWitness.coverage.uncoveredObligations.length})`
                   : ' (全覆盖)'}
               </div>
+              {showHashes && (
+                <>
+                  <div>verifier: {latestWitness.verifierRev}</div>
+                  <div>contract: {shortHash(latestWitness.contractHash, 26)}</div>
+                  <div>artifact: {shortHash(latestWitness.artifactHash, 26)}</div>
+                  {latestWitness.observationHash && (
+                    <div>observation: {shortHash(latestWitness.observationHash, 26)}</div>
+                  )}
+                  {latestWitness.visualContractHash && (
+                    <div>visualHash: {shortHash(latestWitness.visualContractHash, 26)}</div>
+                  )}
+                </>
+              )}
             </div>
           </section>
 
-          {/* 逐条四值明细与五目标归因（自动兼容 GN-05 等新增规则） */}
           <section className="space-y-2">
             {latestWitness.ruleResults.map((rule) => {
               const targetInfo = rule.falsificationTarget
@@ -374,7 +420,7 @@ export function InspectorGatesTab(props: InspectorGatesTabProps) {
                       <span className="kw-mono text-[11px] font-bold">{rule.ruleId}</span>
                       <span className="text-[11px] font-medium truncate">{rule.name}</span>
                     </div>
-                    <span className={verdictBadgeClass(rule.verdict)}>
+                    <span className={VERDICT_BADGE_CLASS[rule.verdict]}>
                       {rule.verdict === 'PASS' && <CheckCircle2 size={10} />}
                       {rule.verdict === 'FAIL' && <XCircle size={10} />}
                       {rule.verdict === 'UNKNOWN' && <HelpCircle size={10} />}

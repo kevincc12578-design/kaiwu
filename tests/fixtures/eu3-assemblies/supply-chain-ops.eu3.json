@@ -1,0 +1,665 @@
+{
+  "schemaVersion": "3.0.0-eu-assembly",
+  "assemblyId": "supply-chain-ops",
+  "title": "供应链交付与质检中台",
+  "subtitle": "零手写 TSX 驱动的来料批次质检台账、封样锁区与交付指标实时核算",
+  "revision": "r1",
+  "skin": "kaiwu-paper",
+  "theme": "light",
+  "domainTag": "supply-chain.qa",
+  "units": [
+    {
+      "eid": "eu:work:supply-chain",
+      "archetypeId": "eu.work.app",
+      "label": "供应链交付与质检中台",
+      "level": "L0",
+      "parentEid": null,
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "domainSummary": "制造业来料检验与交付批次治理",
+        "defaultRoute": "ledger"
+      }
+    },
+    {
+      "eid": "eu:surface:sc-shell",
+      "archetypeId": "eu.surface.shell",
+      "label": "供应链质检锁死应用骨架",
+      "level": "L1",
+      "parentEid": "eu:work:supply-chain",
+      "mutability": "LOCKED",
+      "lockRationale": "L1 应用骨架与三套官方皮肤令牌处于冻结锁区，严禁业务侧直接篡改布局与样式。",
+      "config": {
+        "brandTitle": "供应链交付质检台",
+        "brandSubtitle": "EU 3.0 · 0-TSX",
+        "navCollapsible": true,
+        "showEuInspectorTrigger": true
+      }
+    },
+    {
+      "eid": "eu:region:sc-header",
+      "archetypeId": "eu.region.header",
+      "label": "质检中台总览页头",
+      "level": "L2",
+      "parentEid": "eu:surface:sc-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "header",
+      "config": {
+        "showBreadcrumbs": true,
+        "showStatusBadge": true,
+        "showPrimaryAction": true,
+        "primaryActionVariant": "primary"
+      }
+    },
+    {
+      "eid": "eu:region:sc-kpi-section",
+      "archetypeId": "eu.region.section",
+      "label": "交付质检指标承载区",
+      "level": "L2",
+      "parentEid": "eu:surface:sc-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "交付与质检核算指标",
+        "density": "compact"
+      }
+    },
+    {
+      "eid": "eu:subject:sc-metrics",
+      "archetypeId": "eu.subject.metrics",
+      "label": "质检交付四维 KPI 卡带",
+      "level": "L3",
+      "parentEid": "eu:region:sc-kpi-section",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "metrics",
+      "config": {
+        "columns": 4
+      }
+    },
+    {
+      "eid": "eu:region:sc-filter",
+      "archetypeId": "eu.region.filter",
+      "label": "质检批次检索筛选栏",
+      "level": "L2",
+      "parentEid": "eu:surface:sc-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "filters",
+      "config": {
+        "countUnit": "个批次",
+        "showReset": true
+      }
+    },
+    {
+      "eid": "eu:region:sc-ledger-section",
+      "archetypeId": "eu.region.section",
+      "label": "来料批次质检台账主区",
+      "level": "L2",
+      "parentEid": "eu:surface:sc-shell",
+      "mutability": "OPEN",
+      "config": {
+        "title": "来料质检与交付批次台账",
+        "subtitle": "点击任意批次查验抽检明细并推进放行；已封样签收批次受 ⊥_A 锁区保护",
+        "density": "comfortable"
+      }
+    },
+    {
+      "eid": "eu:subject:sc-table",
+      "archetypeId": "eu.subject.table",
+      "label": "供应链交付批次数据表",
+      "level": "L3",
+      "parentEid": "eu:region:sc-ledger-section",
+      "mutability": "OPEN",
+      "supportKey": "table",
+      "config": {
+        "density": "comfortable",
+        "caption": "供应链来料与交付批次质检明细表",
+        "selectable": true
+      }
+    },
+    {
+      "eid": "eu:content:sc-form",
+      "archetypeId": "eu.content.form",
+      "label": "新建质检单结构化表单",
+      "level": "L4",
+      "parentEid": "eu:subject:sc-table",
+      "mutability": "OPEN",
+      "supportKey": "createModal",
+      "config": {
+        "validateOnSubmit": true
+      }
+    },
+    {
+      "eid": "eu:decorator:sc-modal",
+      "archetypeId": "eu.decorator.modal",
+      "label": "新建质检单确认弹窗",
+      "level": "L5",
+      "parentEid": "eu:content:sc-form",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "createModal",
+      "config": {
+        "confirmVariant": "primary",
+        "cancelLabel": "取消"
+      }
+    },
+    {
+      "eid": "eu:decorator:sc-badge",
+      "archetypeId": "eu.decorator.badge",
+      "label": "质检五态证据与封样徽章",
+      "level": "L5",
+      "parentEid": "eu:content:sc-form",
+      "mutability": "LOCKED",
+      "lockRationale": "五态质检结论色桶与封样锁区标记由冻结基线统一映射，禁止业务侧自定义覆写。",
+      "config": {
+        "size": "sm",
+        "dot": true
+      }
+    },
+    {
+      "eid": "eu:decorator:sc-empty",
+      "archetypeId": "eu.decorator.empty",
+      "label": "零命中质检批次空态",
+      "level": "L5",
+      "parentEid": "eu:content:sc-form",
+      "mutability": "OPEN",
+      "supportKey": "emptyState",
+      "config": {
+        "showResetAction": true
+      }
+    },
+    {
+      "eid": "eu:decorator:sc-toast",
+      "archetypeId": "eu.decorator.toast",
+      "label": "质检入账轻反馈提示条",
+      "level": "L5",
+      "parentEid": "eu:content:sc-form",
+      "mutability": "SLOT_ONLY",
+      "config": {
+        "maxVisible": 3,
+        "autoHideMs": 4000
+      }
+    },
+    {
+      "eid": "eu:region:sc-detail",
+      "archetypeId": "eu.region.detail",
+      "label": "批次质检明细与锁区抽屉",
+      "level": "L2",
+      "parentEid": "eu:surface:sc-shell",
+      "mutability": "SLOT_ONLY",
+      "supportKey": "detail",
+      "config": {
+        "width": "standard",
+        "showLockBanner": true,
+        "allowStatusTransition": true
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge:sc:compose:root-shell",
+      "kind": "compose",
+      "fromEid": "eu:work:supply-chain",
+      "toEid": "eu:surface:sc-shell",
+      "label": "作品根组合锁死应用骨架"
+    },
+    {
+      "id": "edge:sc:compose:section-table",
+      "kind": "compose",
+      "fromEid": "eu:region:sc-ledger-section",
+      "toEid": "eu:subject:sc-table",
+      "label": "台账主区块承载供应链批次数据表"
+    },
+    {
+      "id": "edge:sc:joint:root-shell",
+      "kind": "joint_verify",
+      "fromEid": "eu:work:supply-chain",
+      "toEid": "eu:surface:sc-shell",
+      "label": "作品根 ↔ 骨架六元槽与密度联合验收"
+    },
+    {
+      "id": "edge:sc:constrain:sealed-lock",
+      "kind": "constrain",
+      "fromEid": "eu:decorator:sc-badge",
+      "toEid": "eu:subject:sc-table",
+      "label": "已封样签收批次受 ⊥_A 锁区护栏禁写保护",
+      "binding": {
+        "type": "lock_protects_record",
+        "field": "locked"
+      }
+    },
+    {
+      "id": "edge:sc:ref:filter-table",
+      "kind": "reference",
+      "fromEid": "eu:region:sc-filter",
+      "toEid": "eu:subject:sc-table",
+      "label": "筛选工具栏按关键词与质检状态过滤批次表",
+      "binding": {
+        "type": "filter_target",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:sc:ref:table-detail",
+      "kind": "reference",
+      "fromEid": "eu:subject:sc-table",
+      "toEid": "eu:region:sc-detail",
+      "label": "点选批次行滑出质检明细与状态推进抽屉",
+      "binding": {
+        "type": "row_opens_drawer"
+      }
+    },
+    {
+      "id": "edge:sc:ref:header-modal",
+      "kind": "reference",
+      "fromEid": "eu:region:sc-header",
+      "toEid": "eu:decorator:sc-modal",
+      "label": "页头主动作唤起新建质检单弹窗",
+      "binding": {
+        "type": "header_opens_modal"
+      }
+    },
+    {
+      "id": "edge:sc:ref:modal-table",
+      "kind": "reference",
+      "fromEid": "eu:decorator:sc-modal",
+      "toEid": "eu:subject:sc-table",
+      "label": "新建质检单提交后实时写入台账顶部",
+      "binding": {
+        "type": "modal_appends_record"
+      }
+    },
+    {
+      "id": "edge:sc:account:batch-count",
+      "kind": "account",
+      "fromEid": "eu:subject:sc-table",
+      "toEid": "eu:subject:sc-metrics",
+      "label": "在检交付批次总数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "sc-m-total",
+        "formula": "count"
+      }
+    },
+    {
+      "id": "edge:sc:account:qty-sum",
+      "kind": "account",
+      "fromEid": "eu:subject:sc-table",
+      "toEid": "eu:subject:sc-metrics",
+      "label": "累计交付物料件数实时求和",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "sc-m-qty",
+        "formula": "sum",
+        "field": "quantity"
+      }
+    },
+    {
+      "id": "edge:sc:account:pass-ratio",
+      "kind": "account",
+      "fromEid": "eu:subject:sc-table",
+      "toEid": "eu:subject:sc-metrics",
+      "label": "质检放行通过率实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "sc-m-pass-rate",
+        "formula": "verified_ratio",
+        "field": "tone"
+      }
+    },
+    {
+      "id": "edge:sc:account:blocked-count",
+      "kind": "account",
+      "fromEid": "eu:subject:sc-table",
+      "toEid": "eu:subject:sc-metrics",
+      "label": "质检异常拦截批次数实时核算",
+      "binding": {
+        "type": "metric_accounts_records",
+        "metricId": "sc-m-blocked",
+        "formula": "blocked_count",
+        "field": "tone"
+      }
+    }
+  ],
+  "support": {
+    "header": {
+      "title": "供应链交付与质检中台",
+      "subtitle": "纯 JSON 装配单实时投影 · 来料批次抽检、封样签收锁区与四维 KPI 自动核算",
+      "breadcrumbs": [
+        { "id": "eu-first", "label": "EU-First 装配" },
+        { "id": "supply-chain", "label": "供应链质检" }
+      ],
+      "status": {
+        "label": "0-TSX 联合验收通过",
+        "tone": "verified"
+      },
+      "primaryActionLabel": "新建质检单",
+      "secondaryActionLabel": "同步台账"
+    },
+    "metrics": [
+      {
+        "id": "sc-m-total",
+        "label": "在管交付批次",
+        "value": 7,
+        "unit": "批",
+        "tone": "verified",
+        "caption": "account(count) 实时计账"
+      },
+      {
+        "id": "sc-m-qty",
+        "label": "累计交付件数",
+        "value": 10340,
+        "unit": "件",
+        "trend": "up",
+        "delta": "含在检与已封样",
+        "tone": "verified",
+        "caption": "account(sum · quantity)"
+      },
+      {
+        "id": "sc-m-pass-rate",
+        "label": "质检放行率",
+        "value": 43,
+        "unit": "%",
+        "progress": 43,
+        "tone": "pending",
+        "caption": "account(verified_ratio)"
+      },
+      {
+        "id": "sc-m-blocked",
+        "label": "异常拦截批次",
+        "value": 1,
+        "unit": "批",
+        "tone": "blocked",
+        "caption": "account(blocked_count)"
+      }
+    ],
+    "filters": {
+      "searchPlaceholder": "检索批次编号、供应商、物料名称或质检员…",
+      "defaultFilter": "all",
+      "allFilterValue": "all",
+      "countUnit": "个批次",
+      "filterOptions": [
+        { "value": "all", "label": "全部批次" },
+        { "value": "verified", "label": "已放行 / 封样", "tone": "verified" },
+        { "value": "pending", "label": "待复检", "tone": "pending" },
+        { "value": "blocked", "label": "质检拦截", "tone": "blocked" },
+        { "value": "stale", "label": "质保临期", "tone": "stale" }
+      ],
+      "sortOptions": [
+        { "value": "quantity:desc", "label": "交付件数从高到低" },
+        { "value": "quantity:asc", "label": "交付件数从低到高" },
+        { "value": "arrivedAt:desc", "label": "到货日期最新优先" }
+      ],
+      "defaultSort": "quantity:desc"
+    },
+    "table": {
+      "rowKeyField": "batchNo",
+      "searchFields": ["batchNo", "supplier", "warehouse", "inspector", "materialSpec"],
+      "filterField": "tone",
+      "statusField": "statusLabel",
+      "toneField": "tone",
+      "lockedField": "locked",
+      "density": "comfortable",
+      "caption": "供应链来料与交付批次质检台账",
+      "columns": [
+        {
+          "key": "batchNo",
+          "header": "批次编号",
+          "width": "compact",
+          "mono": true,
+          "sortable": true,
+          "format": "mono"
+        },
+        {
+          "key": "supplier",
+          "header": "供应商与物料",
+          "width": "wide",
+          "sortable": true,
+          "format": "text"
+        },
+        {
+          "key": "warehouse",
+          "header": "交付仓库",
+          "width": "compact",
+          "sortable": true,
+          "format": "text"
+        },
+        {
+          "key": "quantity",
+          "header": "交付数量",
+          "align": "right",
+          "width": "numeric",
+          "sortable": true,
+          "format": "number",
+          "unit": "件"
+        },
+        {
+          "key": "statusLabel",
+          "header": "质检核验态",
+          "width": "compact",
+          "format": "badge",
+          "toneField": "tone",
+          "lockedField": "locked"
+        }
+      ],
+      "rows": [
+        {
+          "batchNo": "SC-2026-101",
+          "supplier": "宝钢精密钣金 · DX51D+Z 镀锌箱体侧板",
+          "materialSpec": "2.0mm 热镀锌钢板 · Z275",
+          "warehouse": "华东昆山一号仓",
+          "quantity": 1800,
+          "inspector": "陆承安",
+          "samplePassRate": 99.8,
+          "arrivedAt": "2026-06-12",
+          "tone": "verified",
+          "statusLabel": "已封样签收",
+          "locked": true,
+          "lockRationale": "该批次已完成三方封样留档与 ERP 入库核销，依据 ⊥_A 锁区规则禁止直接改写质检结论。",
+          "notes": "盐雾试验 72h 无红锈，折弯公差全部落在 ±0.15mm 内，已双签封样。"
+        },
+        {
+          "batchNo": "SC-2026-102",
+          "supplier": "中航密封科技 · EPDM 耐候门框密封胶条",
+          "materialSpec": "邵氏硬度 65A · IP66 级",
+          "warehouse": "华南佛山总装仓",
+          "quantity": 3200,
+          "inspector": "顾明远",
+          "samplePassRate": 99.6,
+          "arrivedAt": "2026-06-13",
+          "tone": "verified",
+          "statusLabel": "已封样签收",
+          "locked": true,
+          "lockRationale": "IP66 淋雨密封实测通过并完成财务结算锁账，禁止回退或覆写批次状态。",
+          "notes": "压缩永久变形率 14.2%，满足户外储能箱体 15 年耐候规范。"
+        },
+        {
+          "batchNo": "SC-2026-103",
+          "supplier": "江阴华新特材 · A 级防火阻燃岩棉夹芯板",
+          "materialSpec": "容重 120kg/m3 · 50mm 复合板",
+          "warehouse": "华东昆山一号仓",
+          "quantity": 1450,
+          "inspector": "沈知微",
+          "samplePassRate": 96.4,
+          "arrivedAt": "2026-06-15",
+          "tone": "pending",
+          "statusLabel": "待抽检复核",
+          "locked": false,
+          "notes": "首检密度与憎水率合格，待复核边缘粘结抗拉强度报告后放行。"
+        },
+        {
+          "batchNo": "SC-2026-104",
+          "supplier": "苏州精工导轨 · 重载冷弯型钢底框纵梁",
+          "materialSpec": "Q355D 槽钢 · 喷砂除锈 Sa2.5",
+          "warehouse": "华北天津保税仓",
+          "quantity": 640,
+          "inspector": "周牧野",
+          "samplePassRate": 84.0,
+          "arrivedAt": "2026-06-15",
+          "tone": "blocked",
+          "statusLabel": "尺寸超差拦截",
+          "locked": false,
+          "notes": "抽检 32 件中 5 件螺栓孔距偏差超 0.8mm，已触发隔离区拦截并通知返修。"
+        },
+        {
+          "batchNo": "SC-2026-105",
+          "supplier": "正泰高低压电气 · 镀锡铜排与绝缘支撑件",
+          "materialSpec": "T2 紫铜 · 额定 1600A",
+          "warehouse": "华南佛山总装仓",
+          "quantity": 950,
+          "inspector": "林清禾",
+          "samplePassRate": 99.1,
+          "arrivedAt": "2026-06-16",
+          "tone": "verified",
+          "statusLabel": "质检放行",
+          "locked": false,
+          "notes": "镀锡层厚度与温升耐压复检合格，允许进入主线装配领料。"
+        },
+        {
+          "batchNo": "SC-2026-106",
+          "supplier": "常州瑞达传感 · 防爆型温湿度联动采集模块",
+          "materialSpec": "Ex d IIC T6 · RS485 双冗余",
+          "warehouse": "华东昆山一号仓",
+          "quantity": 1200,
+          "inspector": "陆承安",
+          "samplePassRate": 97.5,
+          "arrivedAt": "2026-06-16",
+          "tone": "pending",
+          "statusLabel": "待老化测试",
+          "locked": false,
+          "notes": "已完成通电通讯协议联调，正在进行 24 小时高低温循环老化。"
+        },
+        {
+          "batchNo": "SC-2026-107",
+          "supplier": "宁波海润紧固 · SUS316 防松法兰螺栓套装",
+          "materialSpec": "M12×45 · 达克罗防咬合涂层",
+          "warehouse": "华北天津保税仓",
+          "quantity": 1100,
+          "inspector": "顾明远",
+          "samplePassRate": 98.2,
+          "arrivedAt": "2026-06-10",
+          "tone": "stale",
+          "statusLabel": "质保书待更新",
+          "locked": false,
+          "notes": "物理扭矩抽检合格，但炉批材质证明书有效期临近，需供应商补传新证。"
+        }
+      ]
+    },
+    "detail": {
+      "titleField": "supplier",
+      "subtitleField": "batchNo",
+      "statusField": "statusLabel",
+      "toneField": "tone",
+      "width": "standard",
+      "lockNotice": {
+        "title": "已封样签收批次 · ⊥_A 锁区保护",
+        "rationale": "已封样归档的合格批次与财务入库凭证强绑定，禁止在工作台直接变更状态。",
+        "recordLockedField": "locked"
+      },
+      "metadataFields": [
+        { "key": "batchNo", "label": "批次编号", "mono": true, "format": "mono" },
+        { "key": "materialSpec", "label": "物料规格" },
+        { "key": "warehouse", "label": "交付仓库" },
+        { "key": "quantity", "label": "交付数量", "format": "number", "unit": "件" },
+        { "key": "samplePassRate", "label": "抽检良率", "format": "percent" },
+        { "key": "inspector", "label": "质检负责人" },
+        { "key": "arrivedAt", "label": "到货日期", "mono": true, "format": "mono" },
+        { "key": "notes", "label": "检验记录摘要" }
+      ],
+      "statusActions": [
+        {
+          "id": "sc-approve",
+          "label": "质检放行",
+          "targetStatus": "质检放行",
+          "targetTone": "verified",
+          "variant": "primary",
+          "blockedWhenLocked": true
+        },
+        {
+          "id": "sc-recheck",
+          "label": "转待复检",
+          "targetStatus": "待抽检复核",
+          "targetTone": "pending",
+          "variant": "secondary",
+          "blockedWhenLocked": true
+        },
+        {
+          "id": "sc-block",
+          "label": "异常拦截",
+          "targetStatus": "尺寸超差拦截",
+          "targetTone": "blocked",
+          "variant": "danger",
+          "blockedWhenLocked": true
+        }
+      ]
+    },
+    "createModal": {
+      "title": "新建供应链质检单",
+      "description": "提交后实时写入批次台账顶部，并经 account 核算边自动重算四项 KPI。",
+      "triggerLabel": "新建质检单",
+      "confirmLabel": "确认入账",
+      "cancelLabel": "取消",
+      "confirmVariant": "primary",
+      "idPrefix": "SC-2026",
+      "defaultRecordValues": {
+        "tone": "pending",
+        "statusLabel": "待抽检复核",
+        "samplePassRate": 98.5,
+        "arrivedAt": "2026-06-18",
+        "locked": false
+      },
+      "fields": [
+        {
+          "key": "supplier",
+          "label": "供应商与物料名称",
+          "kind": "text",
+          "required": true,
+          "placeholder": "例如：太钢不锈 · SUS304 散热格栅组件"
+        },
+        {
+          "key": "materialSpec",
+          "label": "规格型号",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "1.5mm 拉丝板 · GB/T 3280",
+          "placeholder": "填写材质与关键公差规格"
+        },
+        {
+          "key": "warehouse",
+          "label": "目标交付仓库",
+          "kind": "select",
+          "required": true,
+          "defaultValue": "华东昆山一号仓",
+          "options": [
+            { "value": "华东昆山一号仓", "label": "华东昆山一号仓" },
+            { "value": "华南佛山总装仓", "label": "华南佛山总装仓" },
+            { "value": "华北天津保税仓", "label": "华北天津保税仓" }
+          ]
+        },
+        {
+          "key": "quantity",
+          "label": "交付件数",
+          "kind": "number",
+          "required": true,
+          "defaultValue": "600",
+          "mono": true
+        },
+        {
+          "key": "inspector",
+          "label": "质检负责人",
+          "kind": "text",
+          "required": true,
+          "defaultValue": "沈知微"
+        },
+        {
+          "key": "notes",
+          "label": "来料抽检说明",
+          "kind": "textarea",
+          "rows": 2,
+          "placeholder": "填写外箱完好度、随货材质单或重点抽检尺寸…"
+        }
+      ]
+    },
+    "emptyState": {
+      "title": "当前筛选下暂无匹配的质检批次",
+      "description": "可重置关键词与质检状态筛选，或点击新建质检单实时录入来料批次。",
+      "actionLabel": "重置筛选"
+    }
+  }
+}

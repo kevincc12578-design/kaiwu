@@ -4,6 +4,7 @@ import {
   Check,
   ClipboardCopy,
   Download,
+  ExternalLink,
   FileCode2,
   Info,
   RotateCcw,
@@ -17,6 +18,8 @@ import type {
   WitnessV36,
 } from '../lib/api-client.js';
 import { copyTextToClipboard, triggerFileDownload } from '../lib/export-utils.js';
+import { useOptionalShellHost } from '../lib/pending-changeset.js';
+import { createSourceArchive } from '../lib/source-archive.js';
 import type { WorkbenchMode } from './TopBar.js';
 
 export interface Tier0FeedbackState {
@@ -62,11 +65,14 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
     onRunExport,
   } = props;
 
+  const shellHost = useOptionalShellHost();
   const [exportTarget, setExportTarget] = useState<'react-source' | 'single-file-html'>(
     'react-source',
   );
   const [selectedFileIndex, setSelectedFileIndex] = useState<number>(0);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [packing, setPacking] = useState(false);
+  const [archiveError, setArchiveError] = useState('');
 
   const activeExportFile =
     exportResult?.files[selectedFileIndex] ?? exportResult?.files[0] ?? null;
@@ -77,6 +83,23 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
     Boolean(tier0Feedback) || latestWitness?.adjudicationTier === 'tier0_readjudicate';
   const tier0ReusedRev =
     tier0Feedback?.reusedObservationFromRev ?? latestWitness?.reusedObservationFromRev ?? null;
+
+  const handleArchive = async () => {
+    if (!exportResult || productionBlocked || packing || isExporting) return;
+    setPacking(true);
+    setArchiveError('');
+    try {
+      const scope = mode === 'registry' ? mode : projectFormat;
+      const archive = await createSourceArchive(exportResult, scope);
+      const filename = scope === 'registry' ? 'kaiwu-component.zip'
+        : scope === 'legacy-html' ? 'kaiwu-scaffold.zip' : 'kaiwu-source.zip';
+      triggerFileDownload(filename, archive);
+    } catch (error) {
+      setArchiveError(error instanceof Error ? error.message : '源码打包失败');
+    } finally {
+      setPacking(false);
+    }
+  };
 
   const handleCopy = async () => {
     if (!activeExportFile) return;
@@ -280,6 +303,7 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
           }
           onClick={() => {
             setSelectedFileIndex(0);
+            setArchiveError('');
             onRunExport(exportTarget);
           }}
         >
@@ -296,6 +320,22 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
             <div className="kw-mono text-[10px] text-[var(--kw-ink-muted)] break-all">
               artifactHash: {shortHash(exportResult.artifactHash, 32)}
             </div>
+            {exportResult.target === 'react-source' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="kw37-export-source"
+                  className="kw-btn kw-btn-primary w-full"
+                  disabled={packing || isExporting}
+                  onClick={handleArchive}
+                >
+                  <Download size={13} />
+                  {packing ? '正在打包…' : mode === 'registry' ? '下载组件源码（ZIP）' : projectFormat === 'legacy-html'
+                    ? '下载契约骨架（ZIP，非原站）' : '下载全部源码（ZIP）'}
+                </button>
+                {archiveError && <div role="alert" className="text-xs break-all">{archiveError}</div>}
+              </>
+            )}
             {exportResult.files.length > 1 && (
               <div className="flex flex-wrap gap-1">
                 {exportResult.files.map((file, idx) => (
@@ -329,6 +369,22 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
           </div>
         )}
       </section>
+
+      {shellHost && (
+        <section className="pt-3 border-t border-[var(--kw-border)] flex items-center justify-between gap-2">
+          <span className="text-[11px] text-[var(--kw-ink-muted)]">
+            来源台账与错题回归已归位至治理中心
+          </span>
+          <button
+            type="button"
+            className="kw-btn py-1 px-2 text-[11px] shrink-0"
+            onClick={() => shellHost.openGovernance('notebook')}
+          >
+            <ExternalLink size={11} />
+            治理中心
+          </button>
+        </section>
+      )}
     </div>
   );
 }
