@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { statSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ import {
   EUContractGraphSchema, KAIWU_VERSION, ScopedProofWitnessSchema, Sha256DigestSchema, SparseDeltaLedgerSchema,
   hashCanonical, sha256Hex, type ChangeInputEU, type RuntimeObservation, type SourceManifest,
 } from '../packages/core-contracts/src/index.js';
-import { readTrustRootPublicKey, resolveTrustRootDir } from '../packages/core-contracts/src/node-signing.js';
+import { ensureTrustRoot, readTrustRootPublicKey } from '../packages/core-contracts/src/node-signing.js';
 import { createNodeRevisionStore } from '../packages/kernel/src/node-store.js';
 import {
   ArtifactExportResultSchema, AssumptionsManageResultSchema, ContractLiftResultSchema, RegistrySearchResultSchema,
@@ -95,7 +95,7 @@ async function checkCatalogs(client: Client) {
   return `${registry.components.length} distinct components, 2 recipes and 31 manifest entries, including ${dual.totalCount} v36-dual flagships`;
 }
 
-async function checkInspectAndWitness(client: Client, scratch: string, store: Store) {
+async function checkInspectAndWitness(client: Client, scratch: string) {
   const bundle = JSON.parse(await readFile(talmoBundle, 'utf8'));
   const witness = ScopedProofWitnessSchema.parse(bundle.witness);
   const contract = EUContractGraphSchema.parse(bundle.contract);
@@ -133,7 +133,9 @@ async function checkInspectAndWitness(client: Client, scratch: string, store: St
   assert.deepEqual(lifted.coverage.coveredPartitionIds, ['planner']);
   assert.ok(lifted.activatedRuleIds.includes('GN-03'));
   assert.deepEqual(lifted.obligationsMissing, []);
+}
 
+async function checkAssumptions(client: Client, store: Store) {
   const fixture = fixtureContract('mcp-gate-assumptions', { openAssumptions: 1 });
   await store.saveContractAtomic(fixture, null);
   const managed = AssumptionsManageResultSchema.parse(await callTool(client, 'kaiwu_assumptions_manage', {
@@ -145,7 +147,6 @@ async function checkInspectAndWitness(client: Client, scratch: string, store: St
   const saved = await store.getLatest(fixture.projectId);
   assert.ok(saved && saved.contract.revision !== fixture.revision);
   assert.deepEqual(saved.contract.assumptions, managed.assumptions);
-  return 'Talmo inspected with both locks, original signature verified and tampered signature rejected, with contract lift and assumptions readback';
 }
 
 async function exportHtml(client: Client, projectId: string, renderMode: 'csr' | 'prerender') {
@@ -250,6 +251,10 @@ async function checkPatches(client: Client, scratch: string, dataDir: string, st
 }
 
 async function checkVisualSignoff(client: Client, store: Store, shotsDir: string) {
+  // Only exercise review on an explicit, disposable copy of the bundled fixture.
+  const fixture = EUContractGraphSchema.parse(JSON.parse(await readFile(path.join(templatesRoot, veltrixId, 'contract.json'), 'utf8')));
+  assert.equal(fixture.projectId, veltrixId);
+  await store.saveContractAtomic(fixture, null);
   const verified = ScopedProofWitnessSchema.parse(await callTool(client, 'kaiwu_verify_run', {
     projectId: veltrixId, forceRebuild: true, shotsDir,
   }));
@@ -283,8 +288,8 @@ async function checkVisualSignoff(client: Client, store: Store, shotsDir: string
 
   const shotsChecked = shotSpecs.map(([label]) => label);
   const result = await callTool(client, 'kaiwu_visual_review_signoff', {
-    projectId: veltrixId, reviewer: 'MCP E2E gate', decision: 'approved', shotsChecked,
-    notes: 'Checked all five measured PNG dimensions, hashes and their artifact binding.',
+    projectId: veltrixId, reviewer: 'MCP E2E sandbox fixture', decision: 'approved', shotsChecked,
+    notes: 'Automated fixture only. Checked five measured PNG dimensions, hashes and their artifact binding.',
   });
   const signed = ScopedProofWitnessSchema.parse(result.witness);
   const review = result.visualReview as { decision?: string; shotsChecked?: string[] } | undefined;
@@ -302,36 +307,34 @@ async function checkVisualSignoff(client: Client, store: Store, shotsDir: string
   assert.ok(saved && saved.witness?.witnessId === signed.witnessId);
   const offline = await callTool(client, 'kaiwu_witness_verify', { witness: signed, contract: saved.contract, observation, artifactHash: signed.artifactHash });
   assert.equal(offline.ok, true, JSON.stringify(offline.errors));
-  return 'Five distinct Veltrix PNGs independently matched dimensions and SHA-256. Tier 0 approval persisted, reused observation and verified offline';
+  return 'Five distinct Veltrix PNGs matched dimensions and SHA-256. Sandbox-only Tier 0 review persisted, reused observation and verified offline';
 }
 
 async function readBaselines() {
-  const [legacy, templates] = await Promise.all([
+  // Both snapshots are mandatory for VG-MCP-08. An unavailable external checkout
+  // must not prevent the independent local gates from running.
+  const [legacy, templates] = await Promise.allSettled([
     legacyState(),
     Promise.all([talmoId, veltrixId].map(async (id) => sha256Hex(await readFile(path.join(templatesRoot, id, 'template.html'))))),
   ]);
   return { legacy, templates };
 }
 
-async function seedTrustRoot(trustRootDir: string) {
-  // The checked-in Witness was signed by the manifest authority. Copy its existing key pair only into the disposable gate.
+async function seedPublicFixture(trustRootDir: string) {
+  // The published manifest can be verified entirely with the repository's public fixture.
   const published = ScopedProofWitnessSchema.parse(JSON.parse(await readFile(talmoBundle, 'utf8')).witness);
-  const source = resolveTrustRootDir();
-  assert.equal(readTrustRootPublicKey(source).keyId, published.witnessAttestation?.keyId, 'The manifest Witness needs its original Ed25519 trust root');
+  const pem = await readFile(path.join(repoRoot, 'packages', 'mcp-server', 'tests', 'fixtures', 'template-verifier-public.pem'), 'utf8');
   await mkdir(trustRootDir, { mode: 0o700 });
-  for (const file of ['verifier-private.pem', 'verifier-public.pem']) {
-    await copyFile(path.join(source, file), path.join(trustRootDir, file));
-  }
+  await writeFile(path.join(trustRootDir, 'verifier-public.pem'), pem.replaceAll('\r\n', '\n'));
+  assert.equal(readTrustRootPublicKey(trustRootDir).keyId, published.witnessAttestation?.keyId);
 }
 
 async function main() {
   const runtime = process.env.KAIWU_MCP_RUNTIME ?? 'cpp';
   assert.ok(runtime === 'cpp' || runtime === 'native' || runtime === 'ts', 'KAIWU_MCP_RUNTIME must be cpp, native or ts');
-  const nativeBinPath = path.join(repoRoot, 'cpp', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu');
+  const nativeBinPath = path.resolve(repoRoot, process.env.KAIWU_EXE_PATH ||
+    path.join('cpp', 'bin', process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu'));
   const useNative = runtime !== 'ts';
-  if (useNative && !statSync(nativeBinPath, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`[kaiwu] Native C++20 binary not found at ${nativeBinPath}. Run "pnpm build:cpp" first.`);
-  }
   const initial = await readBaselines();
   const scratch = await mkdtemp(path.join(tmpdir(), 'kaiwu-mcp-gate-'));
   const cwd = path.join(scratch, 'stdio');
@@ -370,27 +373,49 @@ async function main() {
         env: { ...process.env, ...profile },
         args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     }
-    await gate(1, async () => {
-      assert.ok(chromePath, 'Local Chromium executable is required');
-      await seedTrustRoot(trustRootDir);
+    function createTransport(trust: string, data: string) {
+      if (useNative && !statSync(nativeBinPath, { throwIfNoEntry: false })?.isFile()) {
+        throw new Error(`[kaiwu] Native C++20 binary not found at ${nativeBinPath}. Run "pnpm build:cpp" first.`);
+      }
       const launch = useNative
-        ? { command: nativeBinPath, args: ['mcp', '--standalone'] }
-        : { command: process.execPath, args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp'] };
-      transport = new StdioClientTransport({
+        ? { command: nativeBinPath, args: ['mcp', '--standalone', '--legacy'] }
+        : { command: process.execPath, args: [path.join(repoRoot, 'packages', 'mcp-server', 'src', 'cli.ts'), 'mcp', '--legacy'] };
+      return new StdioClientTransport({
         ...launch, cwd,
         env: {
           ...profile, TEMP: temp, TMP: temp, TMPDIR: temp,
-          ...(useNative ? { KAIWU_DATA_DIR: dataDir } : { TSX_DISABLE_CACHE: '1' }),
+          KAIWU_DATA_DIR: data, ...(!useNative && { TSX_DISABLE_CACHE: '1' }),
           KAIWU_REPO_ROOT: repoRoot, KAIWU_TEMPLATES_ROOT: templatesRoot,
-          KAIWU_TRUST_ROOT_DIR: trustRootDir, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chromePath,
+          KAIWU_TRUST_ROOT_DIR: trust, ...(chromePath && { PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chromePath }),
         }, stderr: 'inherit',
       });
+    }
+    await gate(1, async () => {
+      ensureTrustRoot(trustRootDir);
+      transport = createTransport(trustRootDir, dataDir);
       await client.connect(transport, { timeout: 30_000 });
       initialized = true;
+      assert.ok(chromePath, 'Local Chromium executable is required');
       return checkTools(client);
     });
     await gate(2, () => checkCatalogs(client));
-    await gate(3, () => checkInspectAndWitness(client, scratch, store));
+    await gate(3, async () => {
+      const publicRoot = path.join(scratch, 'template-public');
+      await seedPublicFixture(publicRoot);
+      const reader = new Client({ name: 'kaiwu-v36-public-verify', version: KAIWU_VERSION });
+      const input = createTransport(publicRoot, path.join(scratch, 'read-only-projects'));
+      try {
+        await reader.connect(input, { timeout: 30_000 });
+        await checkInspectAndWitness(reader, scratch);
+      } finally {
+        await reader.close();
+        await input.close();
+      }
+      assert.equal(input.pid, null, 'Template Stdio child is still running');
+      assert.deepEqual(await readdir(publicRoot), ['verifier-public.pem']);
+      await checkAssumptions(client, store);
+      return 'Talmo locks, original signature, tamper rejection and lift checked using only the fixture public key. Assumptions read back in the sandbox';
+    });
     await gate(4, async () => checkExports(client, scratch, await getBrowser()));
     await gate(5, async () => checkPatches(client, scratch, dataDir, store, await getBrowser()));
     await gate(6, () => checkVisualSignoff(client, store, shotsDir));
@@ -406,12 +431,26 @@ async function main() {
     });
     await gate(8, async () => {
       await client.close();
-      assert.equal(transport?.pid, null, 'Stdio child is still running');
-      assert.ok(initialized, 'Stdio child never initialized');
-      const tempEntries = await readdir(temp);
-      assert.deepEqual(runtime === 'ts' ? tempEntries.filter((file) => !file.startsWith('tsx-')) : tempEntries,
-        [], 'Stdio TEMP leaked files');
-      assert.deepEqual(await readBaselines(), initial);
+      const final = await readBaselines();
+      const failures: string[] = [];
+      for (const key of ['templates', 'legacy'] as const) {
+        const before = initial[key], after = final[key];
+        if (before.status === 'rejected' || after.status === 'rejected') {
+          const errors = [before, after].flatMap(result => result.status === 'rejected' ? [String(result.reason)] : []);
+          failures.push(`${key} evidence unavailable or invalid: ${[...new Set(errors)].join('\n')}`);
+        } else {
+          try { assert.deepEqual(after.value, before.value, `${key} changed during the MCP gate`); }
+          catch (error) { failures.push(String(error)); }
+        }
+      }
+      try {
+        assert.equal(transport?.pid, null, 'Stdio child is still running');
+        assert.ok(initialized, 'Stdio child never initialized');
+        const tempEntries = await readdir(temp);
+        assert.deepEqual(runtime === 'ts' ? tempEntries.filter((file) => !file.startsWith('tsx-')) : tempEntries,
+          [], 'Stdio TEMP leaked files');
+      } catch (error) { failures.push(String(error)); }
+      if (failures.length) throw new Error(failures.join('\n'));
       return 'Stdio TEMP empty and all three historical baselines plus both original flagship HTML SHA-256 digests unchanged';
     });
   } finally {

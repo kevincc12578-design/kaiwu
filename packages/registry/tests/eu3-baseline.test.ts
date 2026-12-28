@@ -300,6 +300,20 @@ describe('@kaiwu/registry/eu3-baseline · EuAssemblyRenderer SSR 与 0 duplicate
         );
         expect(html).not.toContain('data-assembly-blocked="true"');
         expect(html).toContain(`data-assembly-id="${doc.assemblyId}"`);
+        expect(html).not.toMatch(/EU 3\.0 已验放行|命中 \d+ \/ \d+|当前同步/);
+        expect(html.match(/class="kwb-filter-count"/g)).toHaveLength(1);
+        expect(html).not.toContain('kwb-filter-count kwb-sr-only');
+        if (filename === 'supply-chain-ops.eu3.json') {
+          expect(html).toContain('<span class="kwb-filter-chip-count"><span role="status"');
+        }
+        expect(html).toContain('aria-hidden="true" inert=""');
+        if (!embedded) {
+          const topbar = html.match(/<header class="kwb-topbar">([\s\S]+?)<\/header>/)?.[1];
+          expect(topbar).toContain('title="查看装配依据"');
+          expect(topbar).not.toMatch(/>EU 3\.0|kwb-brand-tag|kwb-topbar-center/);
+          expect(html).toContain('装配校验通过');
+          expect(html).toContain(doc.revision);
+        }
 
         // 0 duplicateEuIds 硬门禁
         const { all, duplicates } = extractAllEuIds(html);
@@ -330,6 +344,27 @@ describe('@kaiwu/registry/eu3-baseline · EuAssemblyRenderer SSR 与 0 duplicate
       }
     });
   }
+
+  it('初始空看板保留载体标识与新建入口，不显示无效重置，保留业务品牌副标题', () => {
+    const doc = JSON.parse(
+      readFileSync(path.join(GOLDEN_ASSEMBLIES_DIR, 'ai-eval-console.eu3.json'), 'utf8'),
+    ) as EuAssemblyDocument;
+    const emptyDoc = {
+      ...doc,
+      units: doc.units.map((unit) => unit.archetypeId === 'eu.surface.shell'
+        ? { ...unit, config: { ...unit.config, brandSubtitle: '华东业务部' } }
+        : unit),
+      support: { ...doc.support, board: { ...doc.support.board!, cards: [] } },
+    };
+    expect(verifyEuAssembly(emptyDoc).ok).toBe(true);
+    const html = renderToStaticMarkup(React.createElement(EuAssemblyRenderer, { document: emptyDoc }));
+    expect(html).toContain('华东业务部');
+    expect(html).toContain('暂无任务');
+    expect(html).toContain(doc.support.createModal!.triggerLabel);
+    expect(html).not.toContain('重置筛选');
+    expect(html).toContain(`data-eu-id="${doc.units.find(u => u.archetypeId === 'eu.subject.board')!.eid}"`);
+    expect(extractAllEuIds(html).duplicates).toEqual([]);
+  });
 
   it('违规装配单触发短路阻断裁决单（不渲染破损业务表）且仍保持 0 duplicateEuIds', () => {
     const validDoc = JSON.parse(

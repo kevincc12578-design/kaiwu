@@ -11,7 +11,7 @@ const usage = [
   'kaiwu verify --contract <file> --artifact <dir> [--source <dir>]',
   'kaiwu eu archetypes [--meta-slot <slot>]',
   'kaiwu eu verify --file <assembly.eu3.json>',
-  'kaiwu eu compile --file <assembly.eu3.json> [--target dual|react-source|single-file-html] [--out <dir>] [--font-mode inline|link|external|none] [--render-mode prerender|csr] [--register] [--data-dir <dir>] [--verify] [--shots-dir <dir>]',
+  'kaiwu eu compile --file <assembly.eu3.json> [--target dual|react-source|single-file-html] [--out <dir>] [--font-mode inline|link|external|none] [--render-mode prerender|csr] [--register] [--data-dir <dir>] [--expected-base-revision <rev>] [--expected-content-digest <sha256>] [--control-origin <origin>] [--verify] [--shots-dir <dir>]',
   'kaiwu mcp [--legacy]',
   '',
   'KAIWU_RUNTIME_MODULE selects the local module that supplies the runtime services.',
@@ -101,7 +101,8 @@ export async function runKaiwuCli(
         const { values, toggles } = parseFlags(
           subArgs,
           ['--file'],
-          ['--target', '--out', '--font-mode', '--render-mode', '--skin', '--theme', '--data-dir', '--shots-dir'],
+          ['--target', '--out', '--font-mode', '--render-mode', '--skin', '--theme', '--data-dir', '--shots-dir',
+            '--expected-base-revision', '--expected-content-digest', '--control-origin'],
           ['--register', '--verify'],
         );
         type CompileIn = Parameters<typeof runEuAssemblyCompile>[0];
@@ -116,6 +117,9 @@ export async function runKaiwuCli(
             ...(values.has('--skin') ? { skin: values.get('--skin') as CompileIn['skin'] } : {}),
             ...(values.has('--theme') ? { theme: values.get('--theme') as CompileIn['theme'] } : {}),
             ...(toggles.has('--register') ? { registerInWorkbench: true } : {}),
+            expectedBaseRevision: values.get('--expected-base-revision'),
+            expectedContentDigest: values.get('--expected-content-digest'),
+            controlOrigin: values.get('--control-origin'),
             ...(optPath('--data-dir') ? { dataDir: optPath('--data-dir') } : {}),
             ...(toggles.has('--verify') ? { runVerify: true } : {}),
             ...(optPath('--shots-dir') ? { shotsDir: optPath('--shots-dir') } : {}),

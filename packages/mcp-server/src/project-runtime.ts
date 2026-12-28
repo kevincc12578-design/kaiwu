@@ -62,7 +62,7 @@ export function createMcpProjects(
 
   async function contentDigest(project: ResolvedProject) {
     if (project.source === 'template') return readTemplateContentDigest(project.entry, templatesRoot);
-    return (await store.listSummaries()).find(({ projectId }) => project.contract.projectId === projectId)?.contentDigest;
+    return (await store.getSummary(project.contract.projectId))?.contentDigest;
   }
 
   function usesLegacyMarkup(contract: EUContractGraph): boolean {

@@ -24,14 +24,8 @@ using kaiwu::base::Json;
 using kaiwu::contracts::RuntimeObservation;
 using kaiwu::contracts::VisualShot;
 
-bool activate_control(Cdp& page) {
-    static constexpr std::string_view kSelectors[3] = {
-        R"(button[aria-expanded="false"],[role="button"][aria-expanded="false"])",
-        R"([data-layout-choice][aria-pressed="false"],[role="tab"][aria-selected="false"])",
-        R"(button:not([type="submit"]),[role="button"],input[type="checkbox"])",
-    };
-
-    for (std::string_view selector : kSelectors) {
+bool click_first(Cdp& page, const std::vector<std::string>& selectors) {
+    for (const auto& selector : selectors) {
         Json candidates = page.js(
             R"JS(selector => [...document.querySelectorAll(selector)].slice(0,12)
                 .flatMap((el,index) => el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) &&
@@ -52,6 +46,42 @@ bool activate_control(Cdp& page) {
         }
     }
     return false;
+}
+
+enum class Activation { None, Generic, Detail, Fallback };
+
+Activation activate_control(Cdp& page) {
+    std::vector<std::string> selectors = {
+        R"(button[aria-expanded="false"],[role="button"][aria-expanded="false"])",
+        R"([data-layout-choice][aria-pressed="false"],[role="tab"][aria-selected="false"])",
+        R"(button:not([type="submit"]),[role="button"],input[type="checkbox"])",
+    };
+    const auto mode = page.js(R"JS(() => {
+        if (!document.querySelector('.kwb-assembly-stage[data-assembly-id]')) return 'generic';
+        const detail = '[data-eu-component="DetailDrawer"][role="dialog"]';
+        return document.querySelector(detail + '[aria-hidden="true"]')
+            && !document.querySelector(detail + '[aria-hidden="false"]') ? 'detail' : 'fallback';
+    })JS", Json::array({})).as_string();
+    if (mode == "generic") {
+        return click_first(page, selectors) ? Activation::Generic : Activation::None;
+    }
+    constexpr auto available = R"CSS(:not([aria-pressed="true"], [aria-selected="true"], :checked, [inert], [inert] *))CSS";
+    if (mode == "detail" && click_first(page, {
+        std::string(".kwb-assembly-stage[data-assembly-id] :is(tr.kwb-tr--clickable, button.kwb-board-card)") + available
+    })) return Activation::Detail;
+    for (auto& selector : selectors) selector = ":is(" + selector + ")" + available;
+    return click_first(page, selectors) ? Activation::Fallback : Activation::None;
+}
+
+bool detail_visible(Cdp& page) {
+    return page.js(R"JS(() =>
+        [...document.querySelectorAll('[data-eu-component="DetailDrawer"][role="dialog"][aria-hidden="false"]')]
+          .some(drawer => {
+            const rect = drawer.getBoundingClientRect();
+            return drawer.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})
+              && rect.width > 0 && rect.height > 0 && rect.left < innerWidth && rect.top < innerHeight
+              && rect.right > 0 && rect.bottom > 0 && !drawer.closest('[inert]');
+          }))JS", Json::array({})).as_bool();
 }
 
 struct PublishLock {
@@ -151,24 +181,32 @@ std::vector<VisualShot> capture(
         {"390_mobile", mobile},
     }};
 
-    std::vector<std::pair<VisualShot, std::vector<uint8_t>>> captured;
-    captured.reserve(5);
-    bool control_activated = false;
+    std::vector<std::pair<VisualShot, std::vector<uint8_t>>> captured(targets.size());
+    Activation action = Activation::None;
 
-    for (const auto& [label, vp] : targets) {
+    // Match visual-review.ts: reload each view, probe theme and then interact last.
+    // A control can persist a theme choice across navigations. Keep the evidence order unchanged.
+    for (const size_t index : {0u, 3u, 4u, 2u, 1u}) {
+        const auto& [label, vp] = targets[index];
         page.resize(vp);
         page.reload();
         if (std::string_view(label) == "1440_interactive") {
-            control_activated = activate_control(page);
+            action = activate_control(page);
             page.settle(650);
         } else if (std::string_view(label) == "1440_alt_theme") {
             page.js(
                 R"JS(() => {
-                    const root = document.documentElement;
-                    const current = root.getAttribute('data-theme') ?? document.querySelector('[data-theme]')?.getAttribute('data-theme');
+                    const toggle = document.querySelector('.kwb-topbar button[data-kw-theme-toggle]');
+                    if (toggle && !toggle.disabled) { toggle.click(); return; }
+                    const scopes = [...document.querySelectorAll('[data-theme], [data-kw-mode]')];
+                    const current = scopes.flatMap(el => [el.getAttribute('data-theme'), el.getAttribute('data-kw-mode')])
+                        .find(value => value === 'light' || value === 'dark');
                     const alternate = current === 'light' ? 'dark' : 'light';
-                    root.setAttribute('data-theme', alternate);
-                    for (const element of document.querySelectorAll('[data-theme]')) element.setAttribute('data-theme', alternate);
+                    document.documentElement.setAttribute('data-theme', alternate);
+                    for (const el of scopes) {
+                        if (el.hasAttribute('data-theme')) el.setAttribute('data-theme', alternate);
+                        if (el.hasAttribute('data-kw-mode')) el.setAttribute('data-kw-mode', alternate);
+                    }
                 })JS",
                 Json::array({}));
             page.settle(650);
@@ -178,7 +216,7 @@ std::vector<VisualShot> capture(
         shot.label = label;
         shot.file = std::string(label) + ".png";
         shot.sha256 = kaiwu::contracts::sha256_hex(png);
-        captured.emplace_back(std::move(shot), std::move(png));
+        captured[index] = {std::move(shot), std::move(png)};
     }
 
     std::vector<VisualShot> shots;
@@ -189,6 +227,9 @@ std::vector<VisualShot> capture(
         shots_json.push_back(kaiwu::contracts::to_json(shot));
     }
 
+    const bool control_activated = action == Activation::Generic || (action != Activation::None
+        && shots[0].sha256 != shots[1].sha256
+        && (action != Activation::Detail || detail_visible(page)));
     Json report_obj = Json::object({
         {"artifactHash", observation.artifact_hash},
         {"visualContractHash", std::string(visual_hash)},

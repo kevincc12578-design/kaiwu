@@ -22,6 +22,8 @@
 
 ### Step 1 · 查原版原型池与硬容量上限（严禁凭记忆编造）
 
+先查原型、组件和可运行实案。用 `kaiwu_registry_search` 搜目标构件，`kaiwu_templates_list` 定位同类工作台，打开模板实际页面或现成成品，核对相同宽度、状态、长名称和操作路径。可直接复用已注册的实现时优先复用。只借布局时将其映射回现有原型、令牌和交互。记录适用范围，不把参考图、组件名或工程解释放到业务页上。
+
 调用原版 MCP（需启用完整模式 `KAIWU_V37_MCP=1`）或 CLI：
 
 ```json
@@ -57,6 +59,17 @@ kaiwu eu archetypes
 
 **先执行 [前端基础设计规范](frontend-design-standard.md)。** 可选的 `support.header.subtitle`、区块 `config.subtitle`、指标 `caption` 默认省略。仅在单位、范围、时区或统计口径影响判断时补充。保留必填空态描述、表格的读屏标题和锁定依据。核对组件自动生成的提示和计数。
 
+可从[来料质检装配单](../assets/incoming-inspection.eu3.json)复制一份作为表格起点。它保留了原样例的 14 个单元和 12 条声明关系，含筛选、封样锁定、详情、新建和联动计数。换成实际业务时同步更换工程编号、数据、锁定依据和指标口径。试用数据不得用于正式验收。数值表单字段可按业务需要显式声明 `min`、`max`、`integer`，避免把无法入账的值计入汇总。
+
+**表格组合实例**。在 `eu.work.app` 的 `config` 中选择 `"layout": "ledger"`。已有工程省略即可保留原组合。仅用于表格，不能套用到看板。 完整原型目录的 `layoutPresets` 提供样例相对仓库的路径和 `references` 对应的模板编号。`reuse: "shared"` 表示共用组件，`reuse: "layout"` 仅表示参考布局。
+
+- Talmo Studio 的反相首项和分段筛选用现有 `MetricCardStrip`、`FilterBar` 承载。将主读数放在首项，筛选不重写全量指标。在输入框外按 `/` 聚焦搜索，窄屏保留筛选和排序。
+- Refract / Haven 与台账共用 `OrbitProgressGraphic`。放行比例的分子和分母来自同一 `verified_ratio` 关系。零样本显示无样本，和有样本但零通过分开。Veltrix 短柱只比较原始记录里的数量，禁止附会时间走势。
+- Linear 的层级用于行内编号、名称和状态。可给 `support.table.columns[]` 中的文本或等宽列配置 `secondaryField`，仅引用该表已声明的详情字段，不重复主列或另一副字段。批次下显示到货日，物料下显示规格。只有应参与搜索的字段才加入搜索关系。
+- 本地模板见 `apps/workbench/templates/v34/` 下的 `flagship-talmo-studio`、`v34-refract-crm`、`v34-linear-workspace`、`flagship-veltrix-revenue`。可在规范「改版对照」展开「查看库内原件」。用本项目数据验收，模板的演示数字、趋势与权限不带入。
+
+改名时区分工程名 `title`、页面标题 `support.header.title`、投影树根节点 `units` 中 L0 的 `label` 和应用栏 `eu.surface.shell.config.brandTitle`。逐个核对真正需要变化的地方。装配单的登记属于工程保存，试用页里的新增批次属于页面内存。两者的重开结果不同。
+
 严格遵循 `schemaVersion: "3.0.0-eu-assembly"`，严格遵守 **支撑 (`support`) ⊥ 作用 (`edges` / `mutability`) ⊥ 表达 (`skin` / `theme` / 16 原型)** 三元正交分离：
 
 1. **`units`**：唯一 L0 根（`parentEid: null`）→ L1 `eu.surface.shell`（`LOCKED`）→ 严格逐级连续 `L2..L5`、单父无环、全用白名单 `archetypeId`、人类可读 `label`（严禁裸 `eu_L*` 展示名）；凡 `mutability: "LOCKED"` 必须提供 `lockRationale`（≥ 4 字）。
@@ -68,7 +81,9 @@ kaiwu eu archetypes
 ### Step 3 · 提交原版联合验收并按精准归因收敛
 
 调用 `kaiwu_eu_assembly_verify({ document })`（或 `{ assemblyPath }`，CLI 为 `kaiwu eu verify --file <path>`）。
-**严禁带着红灯尝试编译！** 若 `ok: false`，严格按 `attribution` 分类收敛后复验：
+检查返回的 `ok`，同时看 `issues` 与 `projectionValidation`。预检不通过时会跳过投影。空单元、空边和错型字段要对照报错位置修原稿，不能在提交前直接丢弃。文件支持带或不带 BOM 的 UTF-8 JSON。
+
+单独读取 `designReview`。它只查装配单声明的文字，用 `findings[].path` 定位工程说明、重复副标题、统计范围误标为涨跌、重置误称同步等情况。状态 `review` 提示按业务语义复核，`skipped` 表示装配未满足检查条件。即使是 `no-findings`，也要在实际页面检查排版、明暗、可达性、错误恢复与交付操作。保持原有用户事实和限制，不要为消除提示自动删改来源。
 
 | 归因 (`attribution`) | 视觉桶 | 典型触发原因 | 唯一合法修正方式 |
 | --- | --- | --- | --- |
@@ -81,40 +96,36 @@ kaiwu eu archetypes
 
 ---
 
-### Step 4 · 原版双轨编译 + 隔离真机证伪 + 注入原版工作台
+### Step 4 · 编译、核验和登记
 
-验收 `ok: true` 后，调用 `kaiwu_eu_assembly_compile`：
+新建工程使用未占用的 `assemblyId`。复用同一工程前，用 `kaiwu_project_inspect` 核对 `projectId`、`format`、`revision`、`contentDigest` 和 `assemblyFilePath` 指向的原稿。复制到登记目录之外编辑，保留登记文件作为冲突检查的基准。已有工程的派生契约不接受通用补丁，修改副本后把上次读取的修订和原稿摘要分别填入 `expectedBaseRevision` 与 `expectedContentDigest`。两个目录可能同时存在同编号、同修订的不同作品。不要用导出文件的摘要或本次修改后的摘要代填原稿摘要。保留用户指定的技术栈、成品格式与已有作品。
 
 ```json
 {
-  "assemblyPath": "/abs/path/to/my-app.eu3.json",
+  "assemblyPath": "/abs/path/to/inspection.eu3.json",
   "target": "dual",
-  "outDir": "/abs/path/to/dist-eu-app",
+  "outDir": "/abs/path/to/output",
   "fontMode": "inline",
   "renderMode": "prerender",
   "runVerify": true,
-  "shotsDir": "/abs/path/to/shots",
+  "shotsDir": "/abs/path/to/private-review",
   "registerInWorkbench": true
 }
 ```
 
-编译器内部执行 4 重不可绕过闭环：
-1. **短路复验**：再次运行唯一内核 `verifyEuAssembly(doc)`，任何违规直接返回 `isError: true, code: "EU_ASSEMBLY_REJECTED"`，**0 文件落盘**；
-2. **轨道 A（独立 React + Vite 源码包，`<outDir>/react-source`）**：内联自包含 `src/baseline/**`、`src/eu3/**`、`src/engines/theme-engine.ts`、真 SHA-256 `src/baseline/baseline.lock.json` 与零依赖守卫 `scripts/check-eu-lock.mjs`，强断言 **0 `@kaiwu/*` 导入与依赖**，可通过 `pnpm check:eu-app --root <outDir>/react-source` 全门禁；
-3. **轨道 B（零外链离线单文件 HTML，`<outDir>/single-file-html`）**：SSR 首屏直出 + 客户端水合 + 离线 WOFF2 内联字体 + 0 外网请求；
-4. **真机证伪 & 工作台直开登记**：自动复用 `@kaiwu/verifier` 跑 1440 / 768 / 390 三断点 0 溢出、顶栏 48px、0 `duplicateEuIds`、WCAG AA 对比度并签发 Ed25519 Witness；同时原子写入 `<dataDir>/eu-assemblies/<projectId>.eu3.json` 与原版 `RevisionStore`，立即可在 `http://127.0.0.1:4360` 顶栏「AI 装配工程」首位直开审查！
+- `document` 与 `assemblyPath` 二选一。预检失败返回 `EU_ASSEMBLY_REJECTED`，不写成品。明确要求文件时指定 `outDir`。双轨文件位于 `react-source/` 和 `single-file-html/`。按交付需求选用对应轨道。
+- `runVerify` 核验 HTML。检查 `verification.ok`、`witnessVerifiedOffline`、`engineering`、`scope` 和 `verifiesOutputHtml`。只有最后一项为真，证据才对应本次实际返回的 HTML。只出 React 或开启预览桥接时另验独立 HTML。React 轨仍需单独构建、运行并检查 `pnpm check:eu-app --root <目录>`。
+- 工作台核验以无桥接、预渲染、内联字体的 HTML 为准。`workbenchRegistration.verificationSaved` 表明本次凭证是否写入工程。其他 HTML 变体的证据只用于对应导出。实机失败返回 `EU_VERIFICATION_FAILED`，检查失败规则与诊断目录后修正，保留原有成品。
+- `PROJECT_ID_CONFLICT` 表示模板或其他工程占用编号。改用新编号，保留旧工程。`REVISION_CONFLICT` 时核对数据目录并读取最新稿，合并必要改动，保留修订和摘要条件。已登记工程若缺失原稿，先从受信副本恢复对应装配单，再核定摘要。禁止改用普通模板导出或补丁。`reused: true` 表示复用了相同内容的修订。
 
----
+### Step 5 · 从回执重开，复查交互和权限
 
-### Step 5 · 离线验签、实拍审图与人类单壳验收签收
-
-在最终界面按 [前端基础设计规范](frontend-design-standard.md) 第 5 节逐项复核。装配通过不代表文案和视觉已签收。
-
-1. AI 逐张查验 `shotsDir` 产出的 5 张真实截图（`1440_default` / `1440_interactive` / `1440_alt_theme` / `768_tablet` / `390_mobile`），并调用 `kaiwu_witness_verify` 确认 Ed25519 离线验签通过；
-2. 在原版工作台 `http://127.0.0.1:4360`（预览隔离域 `4361`）打开该项目，供人类核对 6 槽 EU 骨相、8 组 `TraitCardStack`、5 态证据与皮肤切换效果；
-3. 通过 `kaiwu_visual_review_signoff` 与全应用唯一 `<dialog>`（`BoundaryApprovalSheet`）完成最终人工视觉签收与边界放行。
-
----
+1. 使用 `kaiwu_witness_verify({bundlePath: verification.bundlePath})` 离线复验。使用与生成时一致的信任根。核对五态 PNG 的内容和摘要，交互态应有真实操作结果，替代主题应实际变化。检查报告和见证包包含工程内容，保留在本机授权范围。
+2. 调用 `kaiwu_project_inspect({projectId})` 读取相同数据根下的工程，核对 `format: "eu3-assembly"`、修订、摘要与权限。仅给编译请求传自定义 `dataDir` 不会切换其余工具的数据根。隔离任务要先为 MCP 与工作台共同设置 `KAIWU_DATA_DIR`、`KAIWU_TRUST_ROOT_DIR`。
+3. 启动 `pnpm workbench`。默认原生控制域与预览域分别为 `4360` 和 `4361`。默认工作台补充显示同仓 MCP 工程，同编号时保留工作台自己的工程。核对回执中的修订和摘要，避免同名误开。指定数据目录时只读取该目录。把回执的 `checkedWorkbenchPath` 拼到实际控制域，或确认 `controlOrigin` 后使用 `checkedWorkbenchUrl`。工作台读取实际原稿后核对摘要，不一致时拒绝打开。先查目录与修订，切勿为通过检查而删除摘要。早期回执中 `workbenchPath` 和 `workbenchUrl` 只定位编号，需额外核对原稿。回执不表示服务器已启动。
+4. 在工作台核对投影树、锁定依据、真实预览与双向选择。在滚动或按键前检查首屏能看到真实记录，核对内页实际宽高与画布预设。实测筛选、锁定、编辑、撤销、保存失败后重试和重开。多节点单独回写后应能撤销其他节点，网页与海报的草稿互不清空。按影响范围复查导出。静态装配示例新增记录只在当前页面内存生效。按[前端规范](frontend-design-standard.md)的八项复核真实界面。开发回归可用 `pnpm verify:eu-handoff`，需已构建前端和原生入口、可用本机 Chrome。
+5. 工程核验、人工视觉签收、生产导出许可分别检查。只有实际审图人明确授权并提供决定后才可使用 `kaiwu_visual_review_signoff`。其他审批沿用工作台的人类核准入口。 即使 `productionExport` 为真，`visual: "PENDING"` 仍表示未签收。组件或编译器更新可改变相同原稿的产物摘要。旧凭证失效时在新产物上重新核验。
+6. 对来料质检样例，在仓库运行 `pnpm verify:inspection --html <交付页路径> --shots-dir <截图目录>`。核对 1440、1280、1024、768、390、320 宽度与明暗主题。脚本会实际输入错误数量、创建试用记录、操作状态、检查汇总和刷新还原，仅用于配套样例。共享组件更新时执行 `pnpm sync:design-example` 并打开规范页的「改版对照」，以 `pnpm sync:design-example --check` 核对当前示例与编译结果一致。切换原样例、上一版和库内组件版，查看实拍，确认未改写历史版本。
 
 ## 3. `H_cut`（切分未定）与 `H_bind`（绑定未定）演化规程
 

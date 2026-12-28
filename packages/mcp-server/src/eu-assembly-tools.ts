@@ -1,13 +1,15 @@
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { reviewAssemblyCopy } from './eu-design-review.js';
 import {
   buildEuAssemblySingleFileHtml,
   compileEuAssemblyProject,
   isEuAssemblyCompileError,
   type EuAssemblyCompileResult,
 } from '@kaiwu/compiler';
-import { hashCanonical, ScopedProofWitnessSchema, type EUContractGraph } from '@kaiwu/core-contracts';
+import { ScopedProofWitnessSchema, Sha256DigestSchema, type EUContractGraph, type VisualReviewRecord } from '@kaiwu/core-contracts';
 import {
   EU_ARCHETYPE_CATALOG,
   EU_ARCHETYPE_IDS,
@@ -29,7 +31,8 @@ import {
   type EuAttributionKind,
   type KaiwuFrozenSkinId,
 } from '@kaiwu/core-contracts/eu3';
-import { createNodeRevisionStore } from '@kaiwu/kernel/node-store';
+import { planAssemblyRegistration } from './eu-assembly-registration.js';
+import { publishEuOutputs, type EuOutputFiles } from './eu-output.js';
 import { EU3_BASELINE_MANIFESTS } from '@kaiwu/registry/eu3-baseline';
 import { createVerifierRunner } from '@kaiwu/verifier';
 import { z } from 'zod';
@@ -42,8 +45,7 @@ export const KAIWU_V37_EU_ASSEMBLY_TOOL_NAMES = [
   'kaiwu_eu_assembly_compile',
 ] as const;
 
-export const EU_ASSEMBLIES_SUBDIR = 'eu-assemblies';
-export const EU_ASSEMBLY_SUFFIX = '.eu3.json';
+export { EU_ASSEMBLIES_SUBDIR, EU_ASSEMBLY_SUFFIX } from './eu-assembly-registration.js';
 
 const FROZEN_SKIN_DESCRIPTIONS: Readonly<Record<KaiwuFrozenSkinId, readonly [name: string, tagline: string]>> = {
   'kaiwu-paper': ['开物宣纸', '宣纸暖白 / 墨夜黑 + 朱砂主色（默认官方皮肤）'],
@@ -107,6 +109,8 @@ export const EuAssemblyCompileInputSchema = z.object({
   runVerify: z.boolean().optional(),
   shotsDir: z.string().min(1).optional(),
   registerInWorkbench: z.boolean().optional(),
+  expectedBaseRevision: z.string().trim().min(1).optional(),
+  expectedContentDigest: Sha256DigestSchema.optional(),
   dataDir: z.string().min(1).optional(),
 }).strict();
 
@@ -141,6 +145,7 @@ function rejectAssembly(assemblyId: string, message: string, report: EuAssemblyV
     primaryAttribution: report.stats.primaryAttribution,
     attributionCounts: report.stats.attributionCounts,
     issues: report.issues.map(formatIssueForAgent),
+    designReview: reviewAssemblyCopy(null),
   });
 }
 
@@ -203,7 +208,7 @@ export async function loadEuAssemblyDocumentInput(input: {
 
   let parsed: unknown;
   try {
-    parsed = JSON.parse(rawText);
+    parsed = JSON.parse(rawText.replace(/^\uFEFF/, ''));
   } catch (error) {
     throw new KaiwuRuntimeError('INVALID_ASSEMBLY_JSON', `Invalid JSON in "${resolvedPath}": ${errText(error)}`);
   }
@@ -248,6 +253,27 @@ export function runEuArchetypesList(input: EuArchetypesListInput = {}): Record<s
           accountFormulas: ['count', 'sum', 'pending_count', 'blocked_count', 'verified_ratio'],
         }
       : {}),
+    // Keep the template examples discoverable next to the allowed root layout.
+    // These are references for an EU assembly, never extra nodes or a required skin.
+    ...(archetypes.some(({ archetypeId }) => archetypeId === 'eu.work.app') ? {
+      layoutPresets: [{
+        id: 'ledger',
+        root: { archetypeId: 'eu.work.app', config: { layout: 'ledger' } },
+        requires: 'eu.subject.table',
+        excludes: 'eu.subject.board',
+        examplePath: 'skills/kaiwu-workbench/assets/incoming-inspection.eu3.json',
+        secondaryField: {
+          source: 'support.detail.metadataFields', target: 'support.table.columns[].secondaryField',
+          formats: ['text', 'mono'], allowDuplicate: false,
+        },
+        references: [
+          { projectId: 'flagship-talmo-studio', use: '指标主次与分段筛选', reuse: 'layout' },
+          { projectId: 'v34-refract-crm', use: '放行比例环', reuse: 'shared', component: 'OrbitProgressGraphic' },
+          { projectId: 'v34-linear-workspace', use: '编号、名称和行内状态', reuse: 'layout' },
+          { projectId: 'flagship-veltrix-revenue', use: '按原记录比较数量', reuse: 'layout' },
+        ],
+      }],
+    } : {}),
     baselineComponents: EU3_BASELINE_MANIFESTS.map(({ id, displayName, layer, metaSlot, defaultLevel, defaultMutability }) => ({
       id, displayName, layer, metaSlot, defaultLevel, defaultMutability,
     })),
@@ -257,8 +283,9 @@ export function runEuArchetypesList(input: EuArchetypesListInput = {}): Record<s
 export async function runEuAssemblyVerify(input: EuAssemblyVerifyInput): Promise<Record<string, unknown>> {
   const { document: doc, sourcePath } = await loadEuAssemblyDocumentInput(EuAssemblyVerifyInputSchema.parse(input));
   const report = verifyEuAssembly(doc);
-  const projection = projectAssemblyToEu3(doc);
-  const projectionValidation = validateEu3Projection(projection);
+  // Never mask a useful validation error by trying to project malformed input.
+  const projection = report.ok ? projectAssemblyToEu3(doc) : null;
+  const projectionValidation = projection ? validateEu3Projection(projection) : { ok: false, issues: [], skipped: true };
 
   return {
     ok: report.ok && projectionValidation.ok,
@@ -272,70 +299,19 @@ export async function runEuAssemblyVerify(input: EuAssemblyVerifyInput): Promise
     attributionCounts: report.stats.attributionCounts,
     stats: report.stats,
     issues: report.issues.map(formatIssueForAgent),
+    designReview: reviewAssemblyCopy(report.ok && projectionValidation.ok ? doc : null),
     projectionValidation: {
       ok: projectionValidation.ok,
       issueCount: projectionValidation.issues.length,
       issues: projectionValidation.issues,
+      ...(!projection ? { skipped: true } : {}),
     },
-    projectionSummary: summarizeProjection(projection),
+    projectionSummary: projection ? summarizeProjection(projection) : null,
   };
-}
-
-async function writeFileAtomic(targetPath: string, content: string): Promise<void> {
-  await mkdir(path.dirname(targetPath), { recursive: true });
-  const tempPath = `${targetPath}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  await writeFile(tempPath, content, 'utf8');
-  try {
-    await rename(tempPath, targetPath);
-  } catch (error) {
-    await rm(tempPath, { force: true }).catch(() => undefined);
-    throw error;
-  }
-}
-
-async function writeOutputFiles(
-  rootDir: string,
-  files: ReadonlyArray<{ readonly path: string; readonly content: string }>,
-): Promise<number> {
-  for (const file of files) {
-    const abs = path.join(rootDir, ...file.path.split('/'));
-    await mkdir(path.dirname(abs), { recursive: true });
-    await writeFile(abs, file.content, 'utf8');
-  }
-  return files.length;
 }
 
 const toSafeSlug = (rawId: string): string =>
   rawId.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'eu-assembly';
-
-async function registerAssemblyInWorkbench(dataDir: string, doc: EuAssemblyDocument, compiled: EuAssemblyCompileResult) {
-  const { projectId, skin, theme } = compiled;
-  const normalizedDoc: EuAssemblyDocument = { ...doc, skin, theme };
-  const assemblyFilePath = path.join(dataDir, EU_ASSEMBLIES_SUBDIR, `${projectId}${EU_ASSEMBLY_SUFFIX}`);
-  await writeFileAtomic(assemblyFilePath, `${JSON.stringify(normalizedDoc, null, 2)}\n`);
-
-  const contentDigest = hashCanonical({ format: 'eu3-assembly', document: normalizedDoc });
-  const store = createNodeRevisionStore(dataDir);
-  const existing = (await store.listSummaries()).find((item) => item.projectId === projectId);
-
-  let contract: EUContractGraph = compiled.contract;
-  if (existing?.contentDigest === contentDigest) {
-    contract = (await store.getLatest(projectId))?.contract ?? contract;
-  } else {
-    const prev = existing?.revision ?? null;
-    if (prev && contract.revision === prev) {
-      contract = { ...contract, revision: hashCanonical({ previous: prev, contentDigest }) };
-    }
-    await store.saveContractAtomic(contract, prev);
-    if (prev) await store.invalidateWitnessAtomic(projectId, 'content_digest_changed');
-    await store.saveContentDigest(projectId, contentDigest);
-  }
-
-  return {
-    contract,
-    registration: { dataDir, assemblyFilePath, projectId, revision: contract.revision, contentDigest },
-  };
-}
 
 async function verifyCompiledAssembly(options: {
   readonly doc: EuAssemblyDocument;
@@ -345,9 +321,9 @@ async function verifyCompiledAssembly(options: {
   readonly includeBridge?: boolean;
   readonly rawShotsDir?: string;
   readonly trustRootDir?: string;
-  readonly activeDataDir?: string;
+  readonly visualReview?: VisualReviewRecord;
 }) {
-  const { doc, compiled, contract, slug, includeBridge, rawShotsDir, trustRootDir, activeDataDir } = options;
+  const { doc, compiled, contract, slug, includeBridge, rawShotsDir, trustRootDir, visualReview } = options;
   const verifyHtml =
     compiled.singleFileHtml && !includeBridge
       ? compiled.singleFileHtml
@@ -356,11 +332,11 @@ async function verifyCompiledAssembly(options: {
           skin: compiled.skin, theme: compiled.theme,
         });
 
-  const shotsDir = rawShotsDir ? assertSafeLocalPath(rawShotsDir, 'shotsDir') : undefined;
-  if (shotsDir) await mkdir(shotsDir, { recursive: true });
-
+  const requestedShots = rawShotsDir ? assertSafeLocalPath(rawShotsDir, 'shotsDir') : undefined;
   const tempArtifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-eu-verify-${slug}-`));
+  const stagedShots = requestedShots ? path.join(tempArtifactDir, 'shots') : undefined;
   try {
+    if (stagedShots) await mkdir(stagedShots);
     await writeFile(path.join(tempArtifactDir, 'index.html'), verifyHtml.html, 'utf8');
     const authority = createWitnessAuthority(createWitnessKernel(), trustRootDir);
     const observation = await createVerifierRunner().runIsolated({
@@ -368,14 +344,14 @@ async function verifyCompiledAssembly(options: {
       artifactDir: tempArtifactDir,
       sourceDir: tempArtifactDir,
       artifactHash: verifyHtml.artifactHash,
-      ...(shotsDir ? { shotsDir } : {}),
+      ...(stagedShots ? { shotsDir: stagedShots } : {}),
       trustRootDir: authority.trustRootDir,
     });
 
     const witness = ScopedProofWitnessSchema.parse(
       authority.admit({
         contract, observation, artifactHash: verifyHtml.artifactHash,
-        policyId: 'standard_v36', visualReview: null,
+        policyId: 'standard_v36', visualReview: visualReview?.artifactHash === verifyHtml.artifactHash ? visualReview : null,
       }),
     );
     const checked = authority.verify({
@@ -384,14 +360,25 @@ async function verifyCompiledAssembly(options: {
       expectedPolicyId: 'standard_v36',
     });
 
-    if (activeDataDir) {
-      const store = createNodeRevisionStore(activeDataDir);
-      if (witness.observationHash) await store.saveObservationAtomic(contract.projectId, observation);
-      await store.saveWitnessAtomic(witness);
+    const ok = checked.ok && witness.engineering === 'PASS';
+    const shotsDir = requestedShots && !ok ? path.join(requestedShots, 'failed-' + randomUUID()) : requestedShots;
+    const bundlePath = shotsDir ? path.join(shotsDir, 'witness-bundle.json') : undefined;
+    const outputs: EuOutputFiles = new Map();
+    if (stagedShots && shotsDir && bundlePath) {
+      for (const file of await readdir(stagedShots)) {
+        outputs.set(path.join(shotsDir, file), await readFile(path.join(stagedShots, file)));
+      }
+      outputs.set(bundlePath, JSON.stringify({
+        witness, contract, artifactHash: verifyHtml.artifactHash,
+        observation: witness.observationHash ? observation : null, expectedPolicyId: 'standard_v36',
+      }));
     }
-
-    return {
-      ok: checked.ok && witness.engineering === 'PASS',
+    const verification = {
+      ...(bundlePath ? { bundlePath } : {}),
+      artifactHash: verifyHtml.artifactHash,
+      ok,
+      scope: verifyHtml.renderMode === 'prerender' && verifyHtml.fontMode === 'inline' ? 'workbench-html' : 'export-html',
+      verifiesOutputHtml: compiled.singleFileHtml?.artifactHash === verifyHtml.artifactHash,
       witnessVerifiedOffline: checked.ok,
       admission: witness.admission,
       engineering: witness.engineering,
@@ -410,6 +397,13 @@ async function verifyCompiledAssembly(options: {
         visualShotCount: observation.visualShots?.length ?? 0,
       },
     };
+    if (!verification.ok) {
+      await publishEuOutputs(outputs);
+      throw new KaiwuRuntimeError('EU_VERIFICATION_FAILED', '实机核验未通过，未发布本次产物或替换工作台工程。', {
+        verification, failedRules: witness.ruleResults.filter(rule => rule.verdict === 'FAIL' || rule.verdict === 'UNKNOWN'),
+      });
+    }
+    return { verification, observation, outputs };
   } finally {
     await rm(tempArtifactDir, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
   }
@@ -420,6 +414,12 @@ export async function runEuAssemblyCompile(
   context: EuAssemblyToolContext = {},
 ): Promise<Record<string, unknown>> {
   const parsed = EuAssemblyCompileInputSchema.parse(input);
+  if (parsed.expectedBaseRevision !== undefined && !parsed.registerInWorkbench) {
+    throw new KaiwuRuntimeError('INVALID_ARGUMENT', 'expectedBaseRevision requires registerInWorkbench.');
+  }
+  if (parsed.expectedContentDigest !== undefined && !parsed.registerInWorkbench) {
+    throw new KaiwuRuntimeError('INVALID_ARGUMENT', 'expectedContentDigest requires registerInWorkbench.');
+  }
   const { document: doc, sourcePath } = await loadEuAssemblyDocumentInput(parsed);
 
   const precheck = verifyEuAssembly(doc);
@@ -431,6 +431,12 @@ export async function runEuAssemblyCompile(
     );
   }
 
+  const projectionCheck = validateEu3Projection(projectAssemblyToEu3(doc));
+  if (!projectionCheck.ok) {
+    throw new KaiwuRuntimeError('EU_ASSEMBLY_REJECTED', '装配投影校验未通过，请修正后再编译。', {
+      assemblyId: doc.assemblyId, issues: projectionCheck.issues,
+    });
+  }
   let compiled: EuAssemblyCompileResult;
   try {
     compiled = await compileEuAssemblyProject(doc, {
@@ -444,6 +450,23 @@ export async function runEuAssemblyCompile(
   }
 
   const slug = toSafeSlug(compiled.assemblyId);
+  const activeDataDir = parsed.registerInWorkbench ? assertSafeLocalPath(
+    parsed.dataDir ?? context.dataDir ?? process.env.KAIWU_DATA_DIR ?? path.join(process.cwd(), '.kaiwu-data', 'mcp-store'),
+    'dataDir',
+  ) : undefined;
+  const registration = activeDataDir
+    ? await planAssemblyRegistration(activeDataDir, { ...doc, skin: compiled.skin, theme: compiled.theme },
+        compiled.contract, parsed.expectedBaseRevision, parsed.controlOrigin, parsed.expectedContentDigest)
+    : undefined;
+  const activeContract = registration?.contract ?? compiled.contract;
+  const checked = parsed.runVerify
+    ? await verifyCompiledAssembly({
+        doc, compiled, contract: activeContract, slug, includeBridge: parsed.includeBridge,
+        rawShotsDir: parsed.shotsDir, trustRootDir: context.trustRootDir, visualReview: registration?.current?.visualReview,
+      })
+    : undefined;
+  const verification = checked?.verification;
+  const outputs = checked?.outputs ?? new Map<string, string | Buffer>();
   let writtenOutDir: string | undefined;
   let reactSourceDir: string | undefined;
   let singleFileHtmlPath: string | undefined;
@@ -451,41 +474,44 @@ export async function runEuAssemblyCompile(
 
   if (parsed.outDir) {
     writtenOutDir = assertSafeLocalPath(parsed.outDir, 'outDir');
-    await mkdir(writtenOutDir, { recursive: true });
+
     if (compiled.reactSource) {
       reactSourceDir = parsed.target === 'dual' ? path.join(writtenOutDir, 'react-source') : writtenOutDir;
-      writtenFileCount += await writeOutputFiles(reactSourceDir, compiled.reactSource.files);
+      for (const file of compiled.reactSource.files) {
+        outputs.set(path.join(reactSourceDir, ...file.path.split('/')), file.content);
+        writtenFileCount++;
+      }
     }
     if (compiled.singleFileHtml) {
       const htmlDir = parsed.target === 'dual' ? path.join(writtenOutDir, 'single-file-html') : writtenOutDir;
-      await mkdir(htmlDir, { recursive: true });
       singleFileHtmlPath = path.join(htmlDir, `${slug}.standalone.html`);
-      await writeFile(singleFileHtmlPath, compiled.singleFileHtml.html, 'utf8');
-      await writeFile(path.join(htmlDir, 'index.html'), compiled.singleFileHtml.html, 'utf8');
+      outputs.set(singleFileHtmlPath, compiled.singleFileHtml.html);
+      outputs.set(path.join(htmlDir, 'index.html'), compiled.singleFileHtml.html);
       writtenFileCount += 2;
     }
   }
 
-  let activeContract: EUContractGraph = compiled.contract;
-  let activeDataDir: string | undefined;
-  let workbenchRegistration: Awaited<ReturnType<typeof registerAssemblyInWorkbench>>['registration'] | undefined;
-
-  if (parsed.registerInWorkbench) {
-    activeDataDir = parsed.dataDir
-      ? assertSafeLocalPath(parsed.dataDir, 'dataDir')
-      : path.resolve(context.dataDir ?? process.env.KAIWU_DATA_DIR ?? path.join(process.cwd(), '.kaiwu-data', 'mcp-store'));
-    const registered = await registerAssemblyInWorkbench(activeDataDir, doc, compiled);
-    activeContract = registered.contract;
-    workbenchRegistration = registered.registration;
+  if (registration) {
+    const { store, commit } = registration;
+    // A CSR or linked-font export is a distinct artifact. Its evidence must
+    // never replace the workbench's inline, prerendered HTML witness.
+    const witness = verification?.scope === 'workbench-html' ? verification.witness : undefined;
+    try {
+      if (witness?.observationHash && checked) await store.saveObservationAtomic(activeContract.projectId, checked.observation);
+      await store.saveEuAssemblyAtomic({ ...commit, witness, publishOutputs: () => publishEuOutputs(outputs) });
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'REVISION_CONFLICT' || code === 'VISUAL_REVIEW_SCOPE_MISMATCH') {
+        throw new KaiwuRuntimeError(code, '编译期间工程或签收信息已变更，请先读取最新修订。', {
+          projectId: activeContract.projectId, expectedBaseRevision: commit.expectedBaseRevision,
+          expectedContentDigest: parsed.expectedContentDigest,
+        });
+      }
+      throw error;
+    }
+  } else {
+    await publishEuOutputs(outputs);
   }
-
-  const verification = parsed.runVerify
-    ? await verifyCompiledAssembly({
-        doc, compiled, contract: activeContract, slug,
-        includeBridge: parsed.includeBridge, rawShotsDir: parsed.shotsDir,
-        trustRootDir: context.trustRootDir, activeDataDir,
-      })
-    : undefined;
 
   return {
     ok: true,
@@ -499,6 +525,7 @@ export async function runEuAssemblyCompile(
     ...(sourcePath ? { sourcePath } : {}),
     verdict: compiled.report.verdict,
     verdictLabelZh: compiled.report.stats.verdictLabelZh,
+    designReview: reviewAssemblyCopy(doc),
     projectionSummary: summarizeProjection(compiled.projection),
     contractSummary: {
       projectId: activeContract.projectId,
@@ -531,7 +558,12 @@ export async function runEuAssemblyCompile(
         }
       : {}),
     ...(writtenOutDir ? { outDir: writtenOutDir, writtenFileCount } : {}),
-    ...(workbenchRegistration ? { workbenchRegistration } : {}),
+    ...(registration ? {
+      workbenchRegistration: {
+        ...registration.registration,
+        verificationSaved: verification?.scope === 'workbench-html',
+      },
+    } : {}),
     ...(verification ? { verification } : {}),
   };
 }

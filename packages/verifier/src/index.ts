@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { access, mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   collectorAttestationPayload, computeObservationCoreHash, computeVisualContractHash, EUContractGraphSchema,
@@ -11,7 +11,7 @@ import {
 } from '@kaiwu/core-contracts';
 import { ensureTrustRoot, readTrustRootPublicKey, resolveTrustRootDir, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
 import { isPathInside, localPath, resolveLocalChromiumPath } from './chromium.js';
-import { createObservation, DEFAULT_TIMEOUT_MS, markMissing, runtimeCapabilities, VERIFIER_REV } from './observation.js';
+import { createObservation, DEFAULT_TIMEOUT_MS, failureDetail, markMissing, runtimeCapabilities, VERIFIER_REV } from './observation.js';
 import { auditSourceTree } from './static-ast.js';
 
 export { readTrustRootPublicKey, resolveLocalChromiumPath, VERIFIER_REV };
@@ -68,17 +68,24 @@ async function writableShotsDir(rawPath: string | undefined, trustRootDir: strin
   }
 }
 
+// Diagnostics carry no paths, user data or verification decisions.
+type Phase = 'start' | 'closing' | 'disconnected' | 'finalizing' | 'terminating' | 'cleanup' | 'done';
+type PhaseObserver = (id: symbol, name: Phase) => void;
+
 async function terminateWorker(child: ChildProcess, browserPid: number | undefined) {
   if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
+  let warning: string | undefined;
   if (process.platform === 'win32') {
     const taskkill = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'taskkill.exe');
-    await new Promise<void>((done) =>
-      execFile(taskkill, ['/pid', String(child.pid), '/T', '/F'], { timeout: 2_000, windowsHide: true }, () => done()),
+    warning = await new Promise<string | undefined>((done) =>
+      execFile(taskkill, ['/pid', String(child.pid), '/T', '/F'], { timeout: 2_000, windowsHide: true }, (error) =>
+        done(error ? 'Worker tree shutdown: ' + error.message : undefined)),
     );
   } else if (browserPid !== undefined) {
     try { process.kill(-browserPid, 'SIGKILL'); } catch { /* Chromium already exited */ }
   }
   if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  return warning;
 }
 
 function validateWorkerObservation(
@@ -121,6 +128,7 @@ function observeChild(
   options: VerifyRunOptions,
   timeoutMs: number,
   trustRoot: ReturnType<typeof readTrustRootPublicKey>,
+  phase: (name: Phase) => void,
 ): Promise<RuntimeObservation> {
   return new Promise((resolve) => {
     const fallback = createObservation(options);
@@ -129,7 +137,12 @@ function observeChild(
     let browserPid: number | undefined;
     let failure: unknown;
     let stderr = '';
-    let termination: Promise<void> | undefined;
+    let termination: Promise<string | undefined> | undefined;
+    const stop = () => {
+      if (termination) return;
+      phase('terminating');
+      termination = terminateWorker(child, browserPid).catch(failureDetail);
+    };
 
     child.stderr?.setEncoding('utf8').on('data', (chunk: string) => { stderr = (stderr + chunk).slice(-6_000); });
     child.stdout?.resume();
@@ -137,6 +150,10 @@ function observeChild(
       if (!msg || typeof msg !== 'object') return;
       if ('browserPid' in msg && typeof msg.browserPid === 'number' && Number.isSafeInteger(msg.browserPid) && msg.browserPid > 0) {
         browserPid = msg.browserPid;
+      }
+      if (!termination && 'phase' in msg &&
+          (msg.phase === 'closing' || msg.phase === 'disconnected' || msg.phase === 'finalizing')) {
+        phase(msg.phase);
       }
       if ('observation' in msg) {
         try {
@@ -149,16 +166,17 @@ function observeChild(
 
     const timer = setTimeout(() => {
       failure = new Error(`Verifier exceeded its ${timeoutMs} ms deadline`);
-      termination = terminateWorker(child, browserPid);
+      stop();
     }, timeoutMs);
 
     child.once('error', (error) => { failure ??= error; });
     child.once('close', (code, signal) => {
       clearTimeout(timer);
-      void (termination ?? Promise.resolve()).then(() => {
+      void (termination ?? Promise.resolve()).then((warning) => {
         if (code === 0 && result && !failure) return resolve(result);
         const reason = failure ?? new Error(`Verifier worker exited with ${signal ?? code} before returning an observation`);
         markMissing(fallback, reason, 'static-ast', ...runtimeCapabilities(options));
+        if (warning) fallback.consoleErrors.push(warning);
         if (stderr && !termination) fallback.consoleErrors.push(stderr.trim());
         resolve(fallback);
       });
@@ -166,20 +184,27 @@ function observeChild(
     child.send(options, (error) => {
       if (error) {
         failure ??= error;
-        termination ??= terminateWorker(child, browserPid);
+        stop();
       }
     });
   });
 }
 
-async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation> {
+async function runIsolated(input: VerifyRunOptions, observer?: PhaseObserver): Promise<RuntimeObservation> {
   EUContractGraphSchema.parse(input.contract);
   if (!input.artifactHash) throw new Error('artifactHash is required');
   const timeoutMs = input.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2_147_483_647) {
     throw new Error('timeoutMs must be a positive timer duration in milliseconds');
   }
+  const id = Symbol();
+  const phase = (name: Phase) => {
+    // A diagnostics observer must never abort cleanup or verification.
+    try { observer?.(id, name); } catch { /* best-effort timings only */ }
+  };
   let scratch: string | undefined;
+  let result: RuntimeObservation;
+  phase('start');
   try {
     const { trustRootDir, keyId, publicKeyPem } = ensureTrustRoot(localPath(resolveTrustRootDir(input.trustRootDir)));
     const shotsDir = await writableShotsDir(input.shotsDir, trustRootDir);
@@ -195,7 +220,10 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
     const workerEntry = fileURLToPath(new URL('./worker-entry.ts', import.meta.url));
     const loader = pathToFileURL(createRequire(import.meta.url).resolve('tsx/esm')).href;
     const child = fork(workerEntry, [], {
-      cwd: scratch,
+      // Windows browser descendants inherit cwd and can hold a directory handle
+      // while exiting. Use the read-only runner directory as their stable cwd.
+      // TEMP, profiles, cache and the write allowlist remain isolated per call.
+      cwd: process.platform === 'win32' ? dirname(workerEntry) : scratch,
       env: workerEnvironment(scratch),
       execArgv: [
         '--permission', '--allow-fs-read=*', `--allow-fs-write=${scratch}`,
@@ -205,19 +233,34 @@ async function runIsolated(input: VerifyRunOptions): Promise<RuntimeObservation>
       silent: true,
       windowsHide: true,
     });
-    return await observeChild(child, options, timeoutMs, { keyId, publicKeyPem });
+    result = await observeChild(child, options, timeoutMs, { keyId, publicKeyPem }, phase);
   } catch (error) {
-    const result = createObservation(input);
+    result = createObservation(input);
     markMissing(result, error, 'static-ast', ...runtimeCapabilities(input));
-    return result;
-  } finally {
-    if (scratch) await rm(scratch, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
   }
+  phase('cleanup');
+  try {
+    if (scratch) {
+      // On Windows the stopped Chromium tree may hold the working directory
+      // briefly after the child close event. Only retry removing this run's
+      // own temporary directory. Do not extend the observation deadline.
+      const retries = process.platform === 'win32' ? 8 : 4;
+      await rm(scratch, { recursive: true, force: true, maxRetries: retries, retryDelay: 100 });
+    }
+  } catch (error) {
+    // Never mutate a signed observation. Preserve the original timeout or
+    // missing evidence as well as the cleanup failure.
+    if (result.collectorAttestation) throw error;
+    result.consoleErrors.push('Verifier cleanup failed: ' + failureDetail(error));
+  } finally {
+    phase('done');
+  }
+  return result;
 }
 
-export function createVerifierRunner(): VerifierRunner {
+export function createVerifierRunner(observer?: PhaseObserver): VerifierRunner {
   return {
-    runIsolated,
+    runIsolated: (options) => runIsolated(options, observer),
     runStaticAstAudit: (sourceDir, _contract) => auditSourceTree(localPath(sourceDir)),
   };
 }

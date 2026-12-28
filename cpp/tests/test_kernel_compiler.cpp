@@ -32,6 +32,7 @@
 #include "contracts/contracts.hpp"
 #include "fonts/fonts.hpp"
 #include "kernel/kernel.hpp"
+#include "template_public_key.hpp"
 
 using namespace kaiwu::base;
 using namespace kaiwu::contracts;
@@ -1000,68 +1001,70 @@ int main() {
         KW_ASSERT_EQ(lifted.obligations_missing.size(), 1u, "1 missing obligation");
     });
 
-    // 9. All 31 templates Witness verification & re-adjudication (62/62 if host trust root exists, plus isolated fresh 31/31)
+    // 9. Verify the original 62 proofs, then replay their observations under a disposable key.
     run_test("all_31_templates_witness_verify_and_readjudicate", [&]() {
         auto loader = TemplateLoader::from_repo_root(repo);
         auto all = loader.list_templates();
+        const auto published = kaiwu::tests::template_public_key(repo);
+        KW_ASSERT_EQ(published.key_id, "80da72038b31e779", "repository template signing key");
+        TempDirGuard replay_dir;
+        const auto replay_root = load_or_create_trust_root(replay_dir.path / L"trust");
+        KW_ASSERT(replay_root.key_id != published.key_id, "replay trust must be independent");
 
-        // First: test against installed repository trust root if present (exact 62/62 parity with Rust real_witnesses.rs)
-        auto home = get_env_utf8("USERPROFILE");
         int verified_repo_proofs = 0;
-        if (home.has_value()) {
-            auto trust_dir = path_from_utf8(*home) / L".kaiwu-trust-root" / L"v36";
-            if (std::filesystem::is_regular_file(trust_dir / L"verifier-public.pem") &&
-                std::filesystem::is_regular_file(trust_dir / L"verifier-private.pem")) {
-                auto pub = load_public_trust_root(trust_dir);
-                if (pub.key_id == "80da72038b31e779") {
-                    auto root = load_or_create_trust_root(trust_dir);
-                    for (const auto& entry : all.templates) {
-                        auto wb_json = loader.load_template_witness_bundle(entry.project_id).value();
-                        auto bundle = from_json<WitnessBundle>(wb_json);
-                        KW_ASSERT(bundle.react.is_present(), "react witness present for " + entry.project_id);
-                        const auto& react = bundle.react.value();
+        for (const auto& entry : all.templates) {
+            auto wb_json = loader.load_template_witness_bundle(entry.project_id).value();
+            auto bundle = from_json<WitnessBundle>(wb_json);
+            KW_ASSERT(bundle.react.is_present(), "react witness present for " + entry.project_id);
+            const auto& react = bundle.react.value();
 
-                        struct ProofRef {
-                            const ScopedProofWitness* witness;
-                            const std::optional<std::string>* artifact_hash;
-                            const OptionalNullable<RuntimeObservation>* obs;
-                        };
-                        std::array<ProofRef, 2> proofs = {{
-                            {&bundle.witness, &bundle.artifact_hash, &bundle.observation},
-                            {&react.witness, &react.artifact_hash, &react.observation},
-                        }};
-                        for (size_t idx = 0; idx < 2; ++idx) {
-                            const auto& pr = proofs[idx];
-                            auto report = verify_witness_offline(VerifyWitnessInput{
-                                pr.witness,
-                                &bundle.contract,
-                                pr.artifact_hash->value(),
-                                root.public_key_pem,
-                                pr.witness->policy_id,
-                                pr.obs->ptr(),
-                            });
-                            KW_ASSERT(report.ok,
-                                      entry.project_id + " proof " + std::to_string(idx) +
-                                          " verify failed: " +
-                                          (report.errors.empty() ? "" : report.errors[0].code + ":" + report.errors[0].detail));
+            struct ProofRef {
+                const ScopedProofWitness* witness;
+                const std::optional<std::string>* artifact_hash;
+                const OptionalNullable<RuntimeObservation>* obs;
+            };
+            std::array<ProofRef, 2> proofs = {{
+                {&bundle.witness, &bundle.artifact_hash, &bundle.observation},
+                {&react.witness, &react.artifact_hash, &react.observation},
+            }};
+            for (size_t idx = 0; idx < 2; ++idx) {
+                const auto& pr = proofs[idx];
+                auto report = verify_witness_offline(VerifyWitnessInput{
+                    pr.witness,
+                    &bundle.contract,
+                    pr.artifact_hash->value(),
+                    published.public_key_pem,
+                    pr.witness->policy_id,
+                    pr.obs->ptr(),
+                });
+                KW_ASSERT(report.ok,
+                          entry.project_id + " proof " + std::to_string(idx) +
+                              " verify failed: " +
+                              (report.errors.empty() ? "" : report.errors[0].code + ":" + report.errors[0].detail));
 
-                            auto in = AdmitInput::create(bundle.contract, pr.artifact_hash->value());
-                            in.observation = pr.obs->ptr();
-                            in.policy_id = pr.witness->policy_id;
-                            in.trust_root = &root;
-                            auto fresh = admit(in);
-                            KW_ASSERT_EQ(fresh.engineering, pr.witness->engineering, entry.project_id + " engineering");
-                            KW_ASSERT_EQ(fresh.admission, pr.witness->admission, entry.project_id + " admission");
-                            KW_ASSERT_EQ(fresh.permissions, pr.witness->permissions, entry.project_id + " permissions");
-                            KW_ASSERT_EQ(fresh.rule_results, pr.witness->rule_results, entry.project_id + " rule_results");
-                            ++verified_repo_proofs;
-                        }
-                    }
-                    KW_ASSERT_EQ(verified_repo_proofs, 62, "62/62 repository proofs");
-                    std::cout << "  -> 62/62 signed repository proofs verified & re-adjudicated (31 primary + 31 React)\n";
-                }
+                // Copy the authenticated observation verbatim, replacing only the attestation.
+                // The original evidence and its provenance must remain intact.
+                KW_ASSERT(pr.obs->is_present(), entry.project_id + " missing original observation");
+                auto replay = pr.obs->value();
+                sign_observation(replay, bundle.contract, replay_root);
+                KW_ASSERT_EQ(replay.observation_hash, pr.obs->value().observation_hash,
+                             entry.project_id + " observation content changed during replay");
+                auto in = AdmitInput::create(bundle.contract, pr.artifact_hash->value());
+                in.observation = &replay;
+                in.policy_id = pr.witness->policy_id;
+                in.trust_root = &replay_root;
+                auto fresh = admit(in);
+                KW_ASSERT_EQ(fresh.engineering, pr.witness->engineering, entry.project_id + " engineering");
+                KW_ASSERT_EQ(fresh.admission, pr.witness->admission, entry.project_id + " admission");
+                KW_ASSERT_EQ(fresh.permissions, pr.witness->permissions, entry.project_id + " permissions");
+                KW_ASSERT_EQ(fresh.rule_results, pr.witness->rule_results, entry.project_id + " rule_results");
+                KW_ASSERT(verify_again(bundle.contract, fresh, replay, replay_root).ok,
+                          entry.project_id + " replay proof " + std::to_string(idx) + " failed offline verification");
+                ++verified_repo_proofs;
             }
         }
+        KW_ASSERT_EQ(verified_repo_proofs, 62, "62/62 repository proofs");
+        std::cout << "  -> 62/62 original proofs verified; isolated re-adjudication and verification passed (31 primary + 31 React)\n";
 
         // Second: always re-sign & offline verify all 31 templates with an isolated temp trust root
         TempDirGuard tmp;
@@ -1070,7 +1073,8 @@ int main() {
         for (const auto& entry : all.templates) {
             auto wb_json = loader.load_template_witness_bundle(entry.project_id).value();
             auto bundle = from_json<WitnessBundle>(wb_json);
-            auto obs = observation_for(bundle, bundle.contract, isolated_root);
+            auto obs = bundle.observation.value();
+            sign_observation(obs, bundle.contract, isolated_root);
             auto in = AdmitInput::create(bundle.contract, obs.artifact_hash);
             in.observation = &obs;
             in.policy_id = bundle.witness.policy_id;
@@ -1083,6 +1087,7 @@ int main() {
             ++isolated_count;
         }
         KW_ASSERT_EQ(isolated_count, 31, "31/31 isolated proofs");
+        std::cout << "  -> 31/31 independent primary proofs verified with a second temporary key\n";
     });
 
     // 10. Compiler: Catalog (68/2/31), Source Collector (all 68 components), Installer, Dual-track Scaffold & Single-File HTML

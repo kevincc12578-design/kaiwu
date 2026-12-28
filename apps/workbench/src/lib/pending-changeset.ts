@@ -1,4 +1,4 @@
-import type { Eu3Projection, Eu3VisualBucket } from '@kaiwu/core-contracts';
+import type { ChangeInputEU, EUContractGraph, Eu3Projection, Eu3VisualBucket, ParamValue } from '@kaiwu/core-contracts';
 import {
   createContext,
   useCallback,
@@ -154,11 +154,56 @@ export function redoChange(state: PendingChangesetState): PendingChangesetState 
 export function clearChangeset(
   state: PendingChangesetState,
   nextBaseRev?: string,
+  savedWebTargets?: readonly string[],
 ): PendingChangesetState {
+  const saved = new Set(savedWebTargets);
+  const keep = (entry: PendingChangeEntry) => entry.source !== 'web' || !saved.has(entry.targetId);
   return {
     baseRev: nextBaseRev ?? state.baseRev,
-    entries: [],
-    undone: [],
+    entries: savedWebTargets ? state.entries.filter(keep) : [],
+    undone: savedWebTargets ? state.undone.filter(keep) : [],
+  };
+}
+
+export function webParamsForHistory(
+  entry: PendingChangeEntry,
+  current: Record<string, ParamValue>,
+  side: 'before' | 'after',
+): Record<string, ParamValue> | null {
+  if (entry.source !== 'web') return null;
+  if (entry.field === 'physicsPreset') {
+    const snapshot = entry.payload as Record<'before' | 'after', Record<string, ParamValue>> | undefined;
+    return snapshot?.[side] ?? null;
+  }
+  if (!entry.field?.startsWith('param:')) return null;
+  const key = entry.field.slice('param:'.length);
+  const next = { ...current };
+  if (entry[side] === undefined) delete next[key];
+  else next[key] = entry[side] as ParamValue;
+  return next;
+}
+
+/** Use exactly the reviewed targets. Never silently omit one when constructing a batch. */
+export function buildWebDraftPatch(
+  contract: EUContractGraph,
+  drafts: Readonly<Record<string, Record<string, ParamValue>>>,
+  targets: readonly string[],
+): ChangeInputEU | null {
+  const writeSet = [...new Set(targets)];
+  if (!writeSet.length) return null;
+  const nodePatches: ChangeInputEU['nodePatches'] = [];
+  for (const nodeId of writeSet) {
+    const node = contract.nodes.find((item) => item.id === nodeId);
+    if (!node?.componentRef || node.mutable === 'LOCKED' || !Object.hasOwn(drafts, nodeId)) return null;
+    const paramOverrides = { ...node.componentRef.paramOverrides, ...drafts[nodeId] };
+    nodePatches.push({
+      op: 'update', nodeId, partial: { componentRef: { ...node.componentRef, paramOverrides } },
+    });
+  }
+  return {
+    projectId: contract.projectId, expectedBaseRevision: contract.revision,
+    writeSet, impactRefs: [...writeSet], advisoryReferences: [], nodePatches,
+    atomPatches: [], edgePatches: [], stylePatches: [], actorRole: 'patch_agent',
   };
 }
 
@@ -230,7 +275,7 @@ export interface PendingChangesetController {
   enqueue: <TPayload = unknown>(input: PendingChangeInput<TPayload>) => void;
   undo: () => PendingChangeEntry | null;
   redo: () => PendingChangeEntry | null;
-  clear: (nextBaseRev?: string) => void;
+  clear: (nextBaseRev?: string, savedWebTargets?: readonly string[]) => void;
   setBaseRev: (nextBaseRev: string) => void;
   summarize: () => PendingChangesetSummary;
 }
@@ -286,9 +331,9 @@ export function usePendingChangeset(
     return restored;
   }, []);
 
-  const clearFn = useCallback((nextBaseRev?: string) => {
+  const clearFn = useCallback((nextBaseRev?: string, savedWebTargets?: readonly string[]) => {
     setState((prev) => {
-      const next = clearChangeset(prev, nextBaseRev);
+      const next = clearChangeset(prev, nextBaseRev, savedWebTargets);
       stateRef.current = next;
       return next;
     });

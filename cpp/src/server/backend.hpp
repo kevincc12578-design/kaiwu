@@ -99,13 +99,17 @@ public:
         const std::optional<std::string>& tier,
         const std::optional<std::string>& q) = 0;
 
+    virtual kaiwu::base::Json eu3_baseline() {
+        throw ServerApiError(501, "CAPABILITY_GAP", "EU baseline catalog is unavailable.");
+    }
     virtual kaiwu::base::Json export_registry(const kaiwu::base::Json& body) = 0;
 
     virtual RenderedPreview render_preview(
         const std::string& id,
         const std::optional<std::string>& mode,
         const std::optional<std::string>& rev,
-        const std::string& control_origin) = 0;
+        const std::string& control_origin,
+        const std::optional<std::string>& skin = std::nullopt) = 0;
 };
 
 } // namespace kaiwu::server

@@ -7,6 +7,7 @@ import type {
   Eu3Projection,
   Eu3TraitKey,
   Eu3ValidationResult,
+  EuAccountFormula,
   EuArchetypeId,
   EuAssemblyTone,
   EuSupportActionVariant,
@@ -107,6 +108,7 @@ export interface AppShellProps extends BaselineEuBindProps {
   readonly drawer?: ReactNode;
   readonly toastSlot?: ReactNode;
   readonly euProjection?: Eu3Projection | null;
+  readonly inspectorMeta?: ReactNode;
   readonly showEuInspectorTrigger?: boolean;
   readonly children: ReactNode;
 }
@@ -178,6 +180,7 @@ export interface FilterBarProps extends BaselineEuBindProps {
   readonly searchPlaceholder?: string;
   readonly filterOptions?: readonly FilterOption[];
   readonly activeFilter?: string;
+  readonly allFilterValue?: string;
   readonly onFilterChange?: (value: string) => void;
   readonly sortOptions?: readonly SortOption[];
   readonly activeSort?: string;
@@ -199,6 +202,10 @@ export interface MetricItem {
   readonly unit?: string;
   readonly delta?: string;
   readonly trend?: MetricTrendDirection;
+  /** Only supplied for a ledger account. No values are guessed from the visible label or tone. */
+  readonly formula?: EuAccountFormula;
+  readonly samples?: readonly number[];
+  readonly ratio?: { readonly matched: number; readonly total: number; readonly unit: string };
   readonly tone?: BaselineStatusTone;
   /** 0 到 100 之间的进度百分比（可选渲染迷你进度条） */
   readonly progress?: number;
@@ -239,6 +246,8 @@ export interface DataTableProps<TRow> extends BaselineEuBindProps {
   readonly selectedRowKey?: string | null;
   readonly onSelectRow?: (row: TRow) => void;
   readonly sortState?: DataTableSortState | null;
+  /** All column sorts must also be available through a separate visible control. */
+  readonly compactRecords?: boolean;
   readonly onSortChange?: (next: DataTableSortState) => void;
   readonly density?: 'compact' | 'comfortable';
   readonly emptyTitle?: string;
@@ -309,6 +318,9 @@ export interface DetailDrawerProps extends BaselineEuBindProps {
 
 /* --- 08. SectionCard --- */
 export interface SectionCardProps extends BaselineEuBindProps {
+  /** One header and one shared surface for a table and its controls. */
+  readonly toolbar?: ReactNode;
+  readonly flush?: boolean;
   readonly title: string;
   readonly subtitle?: string;
   readonly badge?: StatusDescriptor;
@@ -344,6 +356,9 @@ export interface FormFieldProps extends BaselineEuBindProps {
   readonly id: string;
   readonly label: string;
   readonly kind?: FormFieldKind;
+  readonly min?: number;
+  readonly max?: number;
+  readonly integer?: boolean;
   readonly value?: string;
   readonly checked?: boolean;
   readonly onChange?: (value: string) => void;
@@ -432,6 +447,7 @@ export interface ToastBarProps extends BaselineEuBindProps {
 
 /* --- 辅助只读面板：EU 3.0 实时合成透视抽屉 --- */
 export interface Eu3InspectorDrawerProps {
+  readonly inspectorMeta?: ReactNode;
   readonly open: boolean;
   readonly onClose: () => void;
   readonly projection?: Eu3Projection | null;

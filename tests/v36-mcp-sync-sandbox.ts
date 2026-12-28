@@ -117,6 +117,19 @@ export async function checkHostSync(repoRoot: string, scratch: string) {
   assert.equal(await readFile(path.join(skillsTargetDir, 'SKILL.md'), 'utf8'), 'stale skill');
   assert.ok((await readdir(sandbox)).every((file) => !file.includes('.bak-')));
 
+  // Updating only the local skill must work before the native build, without
+  // reading or rewriting either host configuration.
+  const skillsOnly = path.join(sandbox, 'skills-only', 'kaiwu-workbench');
+  const separate = syncHostIntegrations({
+    ...options, skillsTargetDir: skillsOnly, kaiwuExecutable: missingExecutable,
+    skipAntigravity: true, skipCodex: true,
+  });
+  assert.ok(separate.antigravity.skipped && separate.codex.skipped && separate.skills.changed);
+  assert.deepEqual(await readFile(path.join(skillsOnly, 'assets', 'incoming-inspection.eu3.json')),
+    await readFile(path.join(skillSource, 'assets', 'incoming-inspection.eu3.json')));
+  assert.equal(await readFile(antigravityMcpPath, 'utf8'), initialJson);
+  assert.equal(await readFile(codexConfigPath, 'utf8'), initialToml);
+
   const first = syncHostIntegrations({ ...options, allowMissingBinary: true });
   assert.ok(Object.values(first).every(({ changed }) => changed));
   const backups = (await readdir(sandbox)).filter((name) => /\.bak-\d{14}$/.test(name)).sort();

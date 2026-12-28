@@ -155,6 +155,7 @@ EngineConfig EngineConfig::resolve(const Paths& paths, bool workbench) {
         ? *data_override
         : (cfg.repo_root / ".kaiwu-data" / (workbench ? "workbench-store" : "mcp-store"));
     cfg.store_dir = normalize_path(store_raw);
+    if (workbench && !data_override) cfg.mcp_assembly_store = shared_store_path(cfg.repo_root);
 
     if (data_override.has_value() && cfg.store_dir != shared_store_path(cfg.repo_root)) {
         cfg.bundle_cache_dir = cfg.store_dir / ".bundle-cache";

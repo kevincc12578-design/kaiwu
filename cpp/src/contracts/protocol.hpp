@@ -141,6 +141,8 @@ struct PreviewToParentMessage {
     std::string eu_id;
     uint64_t active_webgl_contexts = 0;
     double scroll_progress = 0.0;
+    std::optional<std::string> skin;
+    std::optional<PreviewTheme> theme;
 
     bool operator==(const PreviewToParentMessage& other) const = default;
 };

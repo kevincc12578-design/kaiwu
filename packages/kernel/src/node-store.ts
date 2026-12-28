@@ -34,7 +34,20 @@ export interface VisualReviewUpdate {
   review: VisualReviewRecord;
 }
 
+export interface AssemblyCommit {
+  contract: EUContractGraph;
+  document: unknown;
+  expectedBaseRevision: string | null;
+  expectedFileDigest: string | null;
+  witness?: AdjudicatedWitness;
+  /** Called after compare-and-swap checks, inside the project lock. Returns an undo function. */
+  publishOutputs?: () => Promise<() => Promise<void>>;
+}
+
 export interface NodeRevisionStore {
+  getSummary(projectId: string): Promise<ProjectSummary | null>;
+  hasRevision(projectId: string, revision: string): Promise<boolean>;
+  saveEuAssemblyAtomic(input: AssemblyCommit): Promise<void>;
   listSummaries(): Promise<ProjectSummary[]>;
   getLatest(projectId: string): Promise<Latest | null>;
   saveContractAtomic(contract: EUContractGraph, expectedBaseRev: string | null): Promise<{ revision: string }>;
@@ -98,10 +111,11 @@ async function isDirectory(path: string): Promise<boolean> {
   return stat !== null;
 }
 
-async function readJson(path: string): Promise<unknown | undefined> {
+async function readJson(path: string, acceptBom = false): Promise<unknown | undefined> {
   try {
     if (!(await lstat(path)).isFile()) throw storeError('INVALID_STORE_PATH', `Expected a real file at ${path}.`);
-    return JSON.parse(await readFile(path, 'utf8'));
+    const raw = await readFile(path, 'utf8');
+    return JSON.parse(acceptBom ? raw.replace(/^\uFEFF/, '') : raw);
   } catch (error) {
     if (errorCode(error) === 'ENOENT') return undefined;
     throw error;
@@ -299,9 +313,22 @@ async function writeWitness(project: string, witness: AdjudicatedWitness) {
   return { engineering, visual, permissions, admission, policyId, witnessHash, witnessInvalidationReason: undefined };
 }
 
+async function updateCachedWitness(project: string, index: Index, witness: AdjudicatedWitness) {
+  const savedReview = matchesVisualReview(index.visualReview, witness.artifactHash, witness.visualContractHash) ? index.visualReview : undefined;
+  if (savedReview && (hashCanonical(savedReview) !== hashCanonical(witness.visualReview) || savedReview.status !== witness.visual ||
+      (savedReview.status === 'REJECTED' && witness.permissions.productionExport))) {
+    throw storeError('VISUAL_REVIEW_SCOPE_MISMATCH', 'The witness does not carry the current visual review.');
+  }
+  const visualReview = matchesVisualReview(witness.visualReview, witness.artifactHash, witness.visualContractHash) ? witness.visualReview : undefined;
+  await writeJsonAtomic(join(project, 'index.json'), {
+    ...index, ...await writeWitness(project, witness), visualReview, updatedAt: new Date().toISOString(),
+  });
+}
+
 async function publishContract(
   project: string, contract: EUContractGraph, previous: Index | null, updatedAt: string, witness: AdjudicatedWitness | null = null,
   visualReview?: VisualReviewRecord,
+  assembly?: { file: string; document: unknown; previousDocument: unknown; contentDigest: string },
 ): Promise<void> {
   const revisions = join(project, 'revisions');
   await mkdir(revisions, { recursive: true });
@@ -317,14 +344,33 @@ async function publishContract(
   }
   const witnessFields = witness ? await writeWitness(project, witness) : noWitness;
   const index: Index = {
-    contentDigest: previous?.contentDigest, policyId: previous?.policyId ?? 'standard_v36', ...witnessFields,
+    contentDigest: assembly?.contentDigest ?? previous?.contentDigest, policyId: previous?.policyId ?? 'standard_v36', ...witnessFields,
     projectId: contract.projectId, title: contract.title, revision: contract.revision,
     primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
     openAssumptions: openCount(contract), updatedAt, contractHash, visualReview,
     ...(visualReview ? { visual: visualReview.status } : {}),
   };
-  // Publishing this lightweight pointer makes the complete immutable snapshot visible to readers.
-  await writeJsonAtomic(join(project, 'index.json'), index);
+  // Store an immutable source alongside the contract. A stale writer must never
+  // replace the editable copy before the revision and its base have been checked.
+  if (assembly) {
+    const source = join(revisions, `assembly-${sha256Hex(contract.revision)}.eu3.json`);
+    const saved = await readJson(source);
+    if (saved === undefined) await writeJsonAtomic(source, assembly.document);
+    else if (hashCanonical(saved) !== hashCanonical(assembly.document)) {
+      throw storeError('REVISION_CONFLICT', 'This revision already identifies another assembly document.');
+    }
+    await writeJsonAtomic(assembly.file, assembly.document);
+  }
+  try {
+    // Publish the content digest and revision together under the same writer lock.
+    await writeJsonAtomic(join(project, 'index.json'), index);
+  } catch (error) {
+    if (assembly) {
+      if (assembly.previousDocument === undefined) await unlink(assembly.file);
+      else await writeJsonAtomic(assembly.file, assembly.previousDocument);
+    }
+    throw error;
+  }
 }
 
 function fullWitness(witness: AdjudicatedWitness | null): witness is AdjudicatedWitness & { observationHash: string } {
@@ -373,6 +419,62 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
   }
 
   return {
+    async getSummary(projectId) {
+      const index = await readIndex(projectPath(projectId), projectId);
+      if (!index) return null;
+      const { contractHash, witnessHash, witnessInvalidationReason, visualReview, ...summary } = index;
+      return summary;
+    },
+
+    async hasRevision(projectId, revision) {
+      return Boolean(await statIfExists(revisionPath(projectPath(projectId), revision)));
+    },
+
+    async saveEuAssemblyAtomic({ contract: raw, document, expectedBaseRevision, expectedFileDigest, witness, publishOutputs }) {
+      const contract = EUContractGraphSchema.parse(raw);
+      const project = projectPath(contract.projectId);
+      const dir = join(root, 'eu-assemblies');
+      const file = join(dir, contract.projectId + '.eu3.json');
+      await withWriter(project, async () => {
+        const current = await readIndex(project, contract.projectId);
+        if ((current?.revision ?? null) !== expectedBaseRevision) {
+          throw storeError('REVISION_CONFLICT', 'The assembly was updated during compilation.');
+        }
+        await mkdir(dir, { recursive: true });
+        await isDirectory(dir);
+        const previousDocument = await readJson(file, true);
+        const previousDigest = previousDocument === undefined ? null : hashCanonical(previousDocument);
+        if (previousDigest !== expectedFileDigest) {
+          throw storeError('REVISION_CONFLICT', 'The assembly source changed during compilation.');
+        }
+        const contentDigest = hashCanonical({ format: 'eu3-assembly', document });
+        if (witness && !boundWitness(witness, contract)) {
+          throw storeError('REVISION_CONFLICT', 'Verification does not match this assembly.');
+        }
+        if (current?.revision === contract.revision) {
+          if (current.contentDigest !== contentDigest || current.contractHash !== hashCanonical(contract)) {
+            throw storeError('REVISION_CONFLICT', 'A different assembly is already stored at this revision.');
+          }
+          if (witness && current.visualReview && !matchesVisualReview(current.visualReview, witness.artifactHash, witness.visualContractHash)) {
+            throw storeError('VISUAL_REVIEW_SCOPE_MISMATCH', 'Verification must not replace an existing review for another artifact.');
+          }
+        }
+        const rollback = await publishOutputs?.();
+        try {
+          if (current?.revision === contract.revision) {
+            if (previousDocument === undefined) await writeJsonAtomic(file, document);
+            if (witness) await updateCachedWitness(project, current, witness);
+            return;
+          }
+          await publishContract(project, contract, current, new Date().toISOString(), witness, undefined,
+            { file, document, previousDocument, contentDigest });
+        } catch (error) {
+          await rollback?.();
+          throw error;
+        }
+      });
+    },
+
     async listSummaries() {
       const entries = await readdir(root, { withFileTypes: true }).catch((error: unknown) => {
         if (errorCode(error) === 'ENOENT') return [];
@@ -424,15 +526,7 @@ export function createNodeRevisionStore(rootDir: string): NodeRevisionStore {
         }
         const contract = await readContract(project, index);
         if (!boundWitness(witness, contract)) throw storeError('REVISION_CONFLICT', 'Witness assumption revision is stale.');
-        const savedReview = matchesVisualReview(index.visualReview, witness.artifactHash, witness.visualContractHash) ? index.visualReview : undefined;
-        if (savedReview && (hashCanonical(savedReview) !== hashCanonical(witness.visualReview) || savedReview.status !== witness.visual ||
-            (savedReview.status === 'REJECTED' && witness.permissions.productionExport))) {
-          throw storeError('VISUAL_REVIEW_SCOPE_MISMATCH', 'The witness does not carry the current visual review.');
-        }
-        const visualReview = matchesVisualReview(witness.visualReview, witness.artifactHash, witness.visualContractHash) ? witness.visualReview : undefined;
-        await writeJsonAtomic(join(project, 'index.json'), {
-          ...index, ...await writeWitness(project, witness), visualReview, updatedAt: new Date().toISOString(),
-        });
+        await updateCachedWitness(project, index, witness);
       });
     },
 

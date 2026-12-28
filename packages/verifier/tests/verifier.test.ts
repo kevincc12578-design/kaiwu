@@ -8,11 +8,22 @@ import {
   type CausalEdge, type EUContractGraph, type ProbeCapability,
 } from '@kaiwu/core-contracts';
 import { ensureTrustRoot, signCanonicalPayload, verifyCanonicalSignature } from '@kaiwu/core-contracts/node-signing';
-import { chromium } from 'playwright-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { chromium, type Browser } from 'playwright-core';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { workerTest, workerTimings } from './worker-budget.js';
 import * as verifier from '../src/index.js';
-import { createObservation, viewports } from '../src/observation.js';
+import { createObservation, DEFAULT_TIMEOUT_MS, viewports } from '../src/observation.js';
 import { applyProbeReuse, planProbeReuse } from '../src/reuse.js';
+import { captureVisualReview } from '../src/visual-review.js';
+
+// The three data: fixtures share only a browser. Each opens and closes its own
+// context. The actual verification path below keeps one sandbox per invocation.
+let fixtureBrowser: Browser | undefined;
+async function fixturePage() {
+  fixtureBrowser ??= await chromium.launch({ executablePath: verifier.resolveLocalChromiumPath(), headless: true });
+  return fixtureBrowser.newPage();
+}
+afterAll(async () => { await fixtureBrowser?.close(); }, DEFAULT_TIMEOUT_MS);
 
 const workspaces: string[] = [];
 afterEach(async () => {
@@ -69,7 +80,7 @@ async function artifact(markup: string, css = baseCss, js = '') {
 }
 
 async function run(dir: string, graph = contract(), options: Partial<verifier.VerifyRunOptions> = {}) {
-  return verifier.createVerifierRunner().runIsolated({
+  return verifier.createVerifierRunner(workerTimings.getStore()).runIsolated({
     contract: graph, artifactDir: dir, artifactHash: 'sha256:fixture', ...options,
     trustRootDir: options.trustRootDir ?? await workspace(),
   });
@@ -108,7 +119,7 @@ describe('Phase 0 AST', () => {
 });
 
 describe('wave 1-2 probes', () => {
-  it('reads shorthand tokens, consumed aliases and theme scopes without counting unused values', async () => {
+  workerTest('reads shorthand tokens, consumed aliases and theme scopes without counting unused values', async () => {
     const keys = ['ink', 'round', 'shade', 'font', 'duration', 'space', 'discarded', 'unused', 'quoted', 'commented'];
     const graph = contract({ atoms: { ...contract().atoms, surface: Object.fromEntries(keys.map((key) => [key, {
       atomId: key, name: key, cssVar: `--kw-${key}`, value: key, unit: null, usedBy: key === 'ink' ? ['root'] : [], epistemic,
@@ -146,7 +157,7 @@ describe('wave 1-2 probes', () => {
     }
   }, 20_000);
 
-  it('replays all declared actions on scoped and page targets, and rejects an inert text assertion', async () => {
+  workerTest('replays all declared actions on scoped and page targets, and rejects an inert text assertion', async () => {
     const planned: CausalEdge = {
       edgeId: 'plan', edgeType: 'SHARES_TOKEN', sourceEuId: 'controls', targetEuId: 'response', label: 'Plan', evidenceRef: null,
       replayPlan: { steps: [
@@ -187,7 +198,7 @@ describe('wave 1-2 probes', () => {
     ]);
   }, 20_000);
 
-  it('measures native Tab traversal for an asserted EU with no template slot', async () => {
+  workerTest('measures native Tab traversal for an asserted EU with no template slot', async () => {
     const nodes = boundChildren('slotless');
     nodes[1]!.assertions.push({ ruleId: 'UI-03', params: { requireFocusRing: true } });
     const dir = await artifact('<main data-eu-id="root"><section data-eu-id="slotless"><button>Open</button></section></main>');
@@ -195,7 +206,7 @@ describe('wave 1-2 probes', () => {
     expect(result.interactions).toMatchObject([{ edgeId: 'keyboard-focus:slotless', executed: true, passed: true }]);
   }, 20_000);
 
-  it('retains real context measurements when projection and reduced-motion sampling fail', async () => {
+  workerTest('retains real context measurements when projection and reduced-motion sampling fail', async () => {
     const graph = contract({ primaryBranch: 'SPATIAL_3D', activeDomains: ['3d'], nodes: [{
       ...contract().nodes[0]!, spatial: { tier: 'DOM_SYNCED_3D', a11yMirror: true },
     }] });
@@ -214,7 +225,7 @@ describe('wave 1-2 probes', () => {
 });
 
 describe('wave 1-2 collector', () => {
-  it('signs the artifact fallback audit even without a Chromium executable', async () => {
+  workerTest('signs the artifact fallback audit even without a Chromium executable', async () => {
     const graph = contract();
     const dir = await artifact('<main data-eu-id="root">Workspace</main>');
     const trustRootDir = await workspace();
@@ -237,7 +248,7 @@ describe('wave 1-2 collector', () => {
     expect(verifyCanonicalSignature(collectorAttestationPayload(modified, visualContractHash), attestation, publicKeyPem).ok).toBe(false);
   }, 15_000);
 
-  it('scans the supplied source tree as well as the served artifact', async () => {
+  workerTest('scans the supplied source tree as well as the served artifact', async () => {
     const dir = await artifact('<main data-eu-id="served">Workspace</main>');
     const sourceDir = await workspace();
     await writeFile(join(sourceDir, 'view.tsx'), 'export const view = <main data-eu-id="source" />;');
@@ -282,7 +293,93 @@ describe('phase 1 visual verifier', () => {
     }
   });
 
-  it('measures real visual defects and archives five independently captured viewport states', async () => {
+  it('captures the opposite theme in real pixels without changing the remaining views', async () => {
+    const page = await fixturePage();
+    try {
+      const shotsDir = await workspace();
+      const result = createObservation({ contract: contract(), artifactDir: shotsDir, artifactHash: 'sha256:theme' });
+      for (const [attrs, nested, opposite] of [
+        ['data-theme="light" data-kw-mode="light"', 'data-theme="light" data-kw-mode="light"', 'dark'],
+        ['data-theme="dark" data-kw-mode="dark"', 'data-theme="dark" data-kw-mode="dark"', 'light'],
+        ['data-kw-mode="light"', 'data-kw-mode="light"', 'dark'],
+        ['', 'data-theme="light"', 'dark'],
+        ['', '', 'light'],
+      ] as const) {
+        // 只有根与嵌套主题属性均切换，才会出现替代色。旧模板没有明暗标识时沿用 light 探测。
+        const rootMatch = attrs.replaceAll(/(?:light|dark)/g, opposite).split(' ').filter(Boolean).map(v => `[${v}]`).join('');
+        const childMatch = nested.replaceAll(/(?:light|dark)/g, opposite).split(' ').filter(Boolean).map(v => `[${v}]`).join('');
+        const html = `<!doctype html><html ${attrs}><style>
+          body { margin:0; background:rgb(10,20,30) }
+          html${rootMatch || '[data-theme="' + opposite + '"]'} body${childMatch} { background:rgb(80,90,100) }
+        </style><body ${nested}></body></html>`;
+        const shots = await captureVisualReview(page, shotsDir, result, 'sha256:visual', async () => {
+          await page.goto('data:text/html,' + encodeURIComponent(html));
+        });
+        for (const shot of shots) {
+          const png = await readFile(join(shotsDir, shot.file));
+          const pixel = await page.evaluate(async src => {
+            const image = new Image();
+            image.src = src;
+            await image.decode();
+            const ctx = document.createElement('canvas').getContext('2d')!;
+            ctx.drawImage(image, 0, 0);
+            return [...ctx.getImageData(0, 0, 1, 1).data];
+          }, 'data:image/png;base64,' + png.toString('base64'));
+          expect(pixel, `${attrs} / ${nested} / ${shot.label}`).toEqual(
+            shot.label === '1440_alt_theme' ? [80, 90, 100, 255] : [10, 20, 30, 255],
+          );
+        }
+      }
+    } finally {
+      await page.context().close();
+    }
+  }, 20_000);
+
+  it('captures a real EU record drawer and rejects inert clicks or previously selected controls', async () => {
+    const page = await fixturePage();
+    try {
+      const shotsDir = await workspace();
+      const result = createObservation({ contract: contract(), artifactDir: shotsDir, artifactHash: 'sha256:assembly' });
+      const row = '<table><tr tabindex="0" class="kwb-tr--clickable" id="record"><td>Record</td></tr></table>';
+      const card = '<button class="kwb-board-card" id="record" aria-pressed="false">Card</button>';
+      for (const [record, open, fallback, expected] of [
+        [row, true, true, 'record'],
+        [card, true, true, 'record'],
+        [card, false, true, 'record'],
+        ['', false, true, 'expand'],
+        ['', false, false, ''],
+      ] as const) {
+        const html = `<!doctype html><button aria-pressed="true" id="skin">Current</button>
+          ${fallback ? '<button aria-expanded="false" id="expand">Expand</button>' : ''}
+          <main class="kwb-assembly-stage" data-assembly-id="fixture">${record}</main>
+          <aside data-eu-component="DetailDrawer" role="dialog" aria-hidden="true" hidden>Details</aside>
+          <script>document.addEventListener('click', event => {
+            if (!event.isTrusted) return;
+            const id = event.target.closest('[id]').id;
+            document.body.dataset.clicked = id;
+            if (id === 'record' && ${open}) {
+              const drawer = document.querySelector('aside');
+              drawer.hidden = false;
+              drawer.setAttribute('aria-hidden', 'false');
+            } else document.body.append('Changed outside drawer');
+          });</script>`;
+        const shots = await captureVisualReview(page, shotsDir, result, 'sha256:visual', async () => {
+          await page.goto('data:text/html,' + encodeURIComponent(html));
+        });
+        const report = JSON.parse(await readFile(join(shotsDir, 'visual-report.json'), 'utf8'));
+        expect(await page.evaluate(() => document.body.dataset.clicked ?? '')).toBe(expected);
+        expect(report.controlActivated).toBe(open || expected === 'expand');
+        if (open) {
+          expect(await page.getByRole('dialog').isVisible()).toBe(true);
+          expect(shots[0]!.sha256).not.toBe(shots[1]!.sha256);
+        }
+      }
+    } finally {
+      await page.context().close();
+    }
+  }, 20_000);
+
+  workerTest('measures real visual defects and archives five independently captured viewport states', async () => {
     const nodes = boundChildren('locked');
     nodes[1]!.mutable = 'LOCKED';
     const dir = await artifact(`<header>Workspace</header><main data-eu-id="root">
@@ -350,7 +447,7 @@ describe('phase 1 visual verifier', () => {
     expect(report).toMatchObject({ artifactHash: result.artifactHash, shots: result.visualShots });
   }, 20_000);
 
-  it('reuses authenticated parent samples across a color change and runs the full probes on drift or tampering', async () => {
+  workerTest('reuses authenticated parent samples across a color change and runs the full probes on drift or tampering', async () => {
     const nodes = boundChildren('locked', 'controls', 'target');
     nodes[1]!.mutable = 'LOCKED';
     const edge: CausalEdge = {
@@ -375,7 +472,25 @@ describe('phase 1 visual verifier', () => {
     expect(base.interactions).toMatchObject([{ edgeId: 'activation', passed: true }]);
     const selectedProbes: ProbeCapability[] = ['static-ast', 'viewport-layout', 'token-computed', 'visual-composition', 'visual-contrast', 'locked-geometry'];
     const baseObservation = JSON.parse(JSON.stringify(base)) as typeof base;
-    const partial = await run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation, artifactHash: 'sha256:next' });
+    const visualProbes: ProbeCapability[] = ['visual-composition', 'visual-contrast', 'locked-geometry'];
+    const tampered = structuredClone(baseObservation);
+    tampered.scroll!.monotonic = false;
+    tampered.observationHash = computeObservationCoreHash(tampered);
+
+    // These four independent replays only read the parent. Each still starts
+    // its own worker, Chromium profile and loopback origin. Wait for all of them
+    // before making assertions so a failure cannot tear down a sibling's files.
+    const replays = await Promise.allSettled([
+      run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation, artifactHash: 'sha256:next' }),
+      run(nextDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation }),
+      run(driftDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation, artifactHash: 'sha256:drift' }),
+      run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation: tampered }),
+    ]);
+    const value = (item: PromiseSettledResult<typeof base>) => {
+      if (item.status === 'rejected') throw item.reason;
+      return item.value;
+    };
+    const [partial, visualOnly, drift, rejected] = [value(replays[0]), value(replays[1]), value(replays[2]), value(replays[3])] as const;
     expect(partial.reusedProbes, partial.consoleErrors.join('\n')).toEqual(expect.arrayContaining([
       'fsm-replay', 'scroll-monotonic', 'webgl-budget', 'webgl-context-loss', 'reduced-motion',
     ]));
@@ -390,31 +505,24 @@ describe('phase 1 visual verifier', () => {
     expect(verifyCanonicalSignature(collectorAttestationPayload(partial, computeVisualContractHash(nextGraph)),
       partial.collectorAttestation!, publicKeyPem).ok).toBe(true);
 
-    const visualProbes: ProbeCapability[] = ['visual-composition', 'visual-contrast', 'locked-geometry'];
-    const visualOnly = await run(nextDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation });
     expect(visualOnly.reusedFromObservationHash).toBe(base.observationHash);
     expect(visualOnly.executedProbes.filter((probe) => !visualOnly.reusedProbes?.includes(probe))).toEqual([
       'visual-composition', 'locked-geometry', 'visual-contrast',
     ]);
     expect(visualOnly.viewports).toEqual([]);
 
-    const drift = await run(driftDir, nextGraph, { trustRootDir, selectedProbes: visualProbes, baseObservation, artifactHash: 'sha256:drift' });
     expect(drift.reusedFromObservationHash).toBeUndefined();
     expect(drift.lockedGeometry?.[0]?.lockedNodes[0]?.rect.x).toBe(1);
     expect(drift.executedProbes).toEqual(expect.arrayContaining(['fsm-replay', 'static-ast', 'viewport-layout', 'token-computed']));
     expect(drift.scroll?.samples).toHaveLength(5);
 
-    const tampered = structuredClone(baseObservation);
-    tampered.scroll!.monotonic = false;
-    tampered.observationHash = computeObservationCoreHash(tampered);
-    const rejected = await run(nextDir, nextGraph, { trustRootDir, selectedProbes, baseObservation: tampered });
     expect(rejected.reusedFromObservationHash).toBeUndefined();
     expect(rejected.scroll?.monotonic).toBe(true);
-  }, 25_000);
+  }, 25_000, 2);
 });
 
 describe('isolated local Chromium', () => {
-  it('observes responsive layout, EU identity, real tokens and visible controls', async () => {
+  workerTest('observes responsive layout, EU identity, real tokens and visible controls', async () => {
     const graph = contract();
     const dir = await artifact('<main data-eu-id="root"><h1>Workspace</h1><button>Open</button><span hidden>仅供演示</span></main>');
     const result = await run(dir, graph);
@@ -435,7 +543,7 @@ describe('isolated local Chromium', () => {
     expect(result.webgl?.reducedMotionZeroed).toBe(true);
   }, 20_000);
 
-  it('reports mobile overflow, duplicated bindings, visible microcopy and painted canvas occlusion', async () => {
+  workerTest('reports mobile overflow, duplicated bindings, visible microcopy and painted canvas occlusion', async () => {
     const dir = await artifact(`
       <main data-eu-id="root"><span data-eu-id="duplicate">仅供演示</span><span data-eu-id="duplicate"> Copy </span></main>
       <canvas aria-hidden="true"></canvas>`,
@@ -449,7 +557,7 @@ describe('isolated local Chromium', () => {
     expect(result.viewports[2]!.nonAllowedBitmapAreaRatio).toBeGreaterThan(0);
   }, 20_000);
 
-  it('blocks requests to every other local origin and serves files only inside the artifact', async () => {
+  workerTest('blocks requests to every other local origin and serves files only inside the artifact', async () => {
     const outer = await workspace();
     const dir = join(outer, 'artifact');
     await mkdir(dir);
@@ -486,7 +594,7 @@ describe('isolated local Chromium', () => {
     }
   }, 20_000);
 
-  it('records missing Chromium evidence for missing index and launch failure', async () => {
+  workerTest('records missing Chromium evidence for missing index and launch failure', async () => {
     const dir = await workspace();
     const missing = await run(dir);
     expect(missing.viewports).toEqual([]);
@@ -500,7 +608,7 @@ describe('isolated local Chromium', () => {
     expect(failed.consoleErrors.join(' ')).toContain('nonexistent.exe');
   }, 15_000);
 
-  it('authenticates a keyboard focus loop and actually replays a state transition', async () => {
+  workerTest('authenticates a keyboard focus loop and actually replays a state transition', async () => {
     const edge = (edgeId: string, edgeType: CausalEdge['edgeType'], sourceEuId: string, targetEuId: string): CausalEdge =>
       ({ edgeId, edgeType, sourceEuId, targetEuId, label: edgeId, evidenceRef: null });
     const graph = contract({ nodes: boundChildren('trigger', 'dialog', 'unused'), edges: [
@@ -527,7 +635,7 @@ describe('isolated local Chromium', () => {
       .toEqual([['open', true, true], ['restore', true, true], ['inert', true, false]]);
   }, 20_000);
 
-  it('uses filter input, pointer entry and trusted wheel events on the declared surfaces', async () => {
+  workerTest('uses filter input, pointer entry and trusted wheel events on the declared surfaces', async () => {
     const edge = (edgeId: string, edgeType: CausalEdge['edgeType'], sourceEuId: string, targetEuId: string): CausalEdge =>
       ({ edgeId, edgeType, sourceEuId, targetEuId, label: edgeId, evidenceRef: null });
     const graph = contract({ nodes: boundChildren('filter-control', 'list', 'sensor', 'neighbor', 'scroll'), edges: [
@@ -549,7 +657,7 @@ describe('isolated local Chromium', () => {
     expect(result.interactions[2]?.metrics).toMatchObject({ sourceDelta: 100, targetDelta: 0 });
   }, 20_000);
 
-  it('samples instanced and indexed-range WebGL2 draws, scroll progress, projection and context loss', async () => {
+  workerTest('samples instanced and indexed-range WebGL2 draws, scroll progress, projection and context loss', async () => {
     const graph = contract({ activeDomains: ['3d'], nodes: [{
       ...contract().nodes[0]!, role: '3d_stage',
       spatial: { tier: 'DOM_SYNCED_3D', scrollAnchor: { chapterId: 'story', range: [0, 1], drive: 'css-scroll' }, a11yMirror: true },
@@ -607,24 +715,26 @@ describe('isolated local Chromium', () => {
     expect(result.env.webglRenderer).not.toBe('');
   }, 20_000);
 
-  it.each(['VertexArray', 'Framebuffer', 'Renderbuffer'])('catches an undisposed WebGL2 %s on canvas removal', async (kind) => {
-    const dir = await artifact('<main data-eu-id="root"><canvas width="64" height="64"></canvas></main>',
-      baseCss + 'main{min-height:2100px}', `
-        const canvas = document.querySelector('canvas');
-        const gl = canvas.getContext('webgl2');
-        if (!gl || !gl.create${kind}()) throw Error('WebGL2 fixture could not allocate ${kind}');
-        window.addEventListener('scroll', () => {
-          if (window.scrollY > 0 && !gl.isContextLost()) canvas.remove();
-        });
-      `);
-    const result = await run(dir);
-    expect(result.consoleErrors).toEqual([]);
-    expect(result.missingProbes).toEqual([]);
-    expect(result.executedProbes).toEqual(expect.arrayContaining(['webgl-budget', 'webgl-context-loss']));
-    expect(result.webgl).toMatchObject({ activeContexts: 1, undisposedResourcesDelta: 1 });
-  }, 20_000);
+  for (const kind of ['VertexArray', 'Framebuffer', 'Renderbuffer']) {
+    workerTest(`catches an undisposed WebGL2 ${kind} on canvas removal`, async () => {
+      const dir = await artifact('<main data-eu-id="root"><canvas width="64" height="64"></canvas></main>',
+        baseCss + 'main{min-height:2100px}', `
+          const canvas = document.querySelector('canvas');
+          const gl = canvas.getContext('webgl2');
+          if (!gl || !gl.create${kind}()) throw Error('WebGL2 fixture could not allocate ${kind}');
+          window.addEventListener('scroll', () => {
+            if (window.scrollY > 0 && !gl.isContextLost()) canvas.remove();
+          });
+        `);
+      const result = await run(dir);
+      expect(result.consoleErrors).toEqual([]);
+      expect(result.missingProbes).toEqual([]);
+      expect(result.executedProbes).toEqual(expect.arrayContaining(['webgl-budget', 'webgl-context-loss']));
+      expect(result.webgl).toMatchObject({ activeContexts: 1, undisposedResourcesDelta: 1 });
+    }, 20_000);
+  }
 
-  it('tracks extension VAOs on a WebGL1 context', async () => {
+  workerTest('tracks extension VAOs on a WebGL1 context', async () => {
     const dir = await artifact('<main data-eu-id="root"><canvas></canvas></main>', baseCss, `
       const gl = document.querySelector('canvas').getContext('webgl');
       const oes = gl?.getExtension('OES_vertex_array_object');
@@ -641,9 +751,8 @@ describe('isolated local Chromium', () => {
   }, 20_000);
 
   it('reads the visible digit Range, precise baseline deltas and extra text nodes in Chromium', async () => {
-    const browser = await chromium.launch({ executablePath: verifier.resolveLocalChromiumPath(), headless: true });
+    const page = await fixturePage();
     try {
-      const page = await browser.newPage();
       await verifier.installBrowserProbeOnPage(page);
       const markup = `<!doctype html><style>
         .slot { display: inline-block; position: relative; overflow: hidden; width: 100px; height: 40px; font: 20px monospace; }
@@ -679,11 +788,11 @@ describe('isolated local Chromium', () => {
       await page.locator('#still span').evaluate((glyph) => { glyph.textContent = '8'; });
       expect(await verifier.measureGlyphStability(page, '[data-sample]')).toEqual([{ ...first[1], reducedMotion: true }]);
     } finally {
-      await browser.close();
+      await page.context().close();
     }
   }, 20_000);
 
-  it('counts distinct graphics contexts and falsifies motion that ignores reduced preference', async () => {
+  workerTest('counts distinct graphics contexts and falsifies motion that ignores reduced preference', async () => {
     const dir = await artifact(
       '<main data-eu-id="root"><p>Motion</p><canvas></canvas><canvas></canvas></main>',
       ':root{--kw-ink:#123456} body{color:var(--kw-ink);margin:0} p{animation:spin 1s linear infinite}' +
@@ -695,7 +804,7 @@ describe('isolated local Chromium', () => {
     expect(result.webgl).toMatchObject({ activeContexts: 2, contextLostFallbackVisible: false, reducedMotionZeroed: false });
   }, 20_000);
 
-  it('tests rendered parameter extremes and catches real mobile overflow', async () => {
+  workerTest('tests rendered parameter extremes and catches real mobile overflow', async () => {
     const graph = contract({ activeDomains: ['kit'], nodes: [{
       ...contract().nodes[0]!,
       componentRef: { registryId: '@kaiwu/test-card', variant: 'default', versionRange: '*', paramOverrides: {} },
@@ -716,7 +825,7 @@ describe('isolated local Chromium', () => {
     }]);
   }, 20_000);
 
-  it('samples enabled kit options while distinguishing local reflow from a host style leak', async () => {
+  workerTest('samples enabled kit options while distinguishing local reflow from a host style leak', async () => {
     const nodes = boundChildren('local', 'leaking');
     for (const node of nodes.slice(1)) {
       node.componentRef = { registryId: `@kaiwu/${node.id}`, variant: 'default', versionRange: '*', paramOverrides: {} };
@@ -757,10 +866,11 @@ describe('isolated local Chromium', () => {
     ]);
   }, 20_000);
 
-  it('fuses the worker deadline and returns missing evidence', async () => {
+  workerTest('fuses the worker deadline and returns missing evidence', async () => {
     const dir = await artifact('<p>Unresponsive artifact</p>', baseCss, 'for (;;) {}');
     const result = await run(dir, contract(), { timeoutMs: 1_500 });
     expect(result.consoleErrors.join('\n')).toContain('1500 ms deadline');
+    expect(result.consoleErrors.join('\n')).not.toContain('Verifier cleanup failed');
     expect(result.missingProbes).toContain('viewport-layout');
     expect(result.viewports).toEqual([]);
   }, 12_000);

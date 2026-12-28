@@ -765,7 +765,8 @@ async function runGate4BrowserWithVerifier(
 
   const { createVerifierRunner } = await import('../packages/verifier/src/index.js');
   const contract = compileAssemblyToContractGraph(primaryDoc, { strictVerify: true });
-  const artifactHash = `sha256:${createHash('sha256').update(artifactDir).digest('hex')}`;
+  const { hashArtifactDirectory } = await import('../packages/mcp-server/src/runtime.js');
+  const artifactHash = await hashArtifactDirectory(artifactDir);
   const observation = await createVerifierRunner().runIsolated({
     contract,
     artifactDir,

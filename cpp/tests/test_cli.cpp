@@ -125,6 +125,7 @@ base::ProcessOptions base_kaiwu_opts(
         "KAIWU_DAEMON_PORT",
         "KAIWU_DAEMON_IDLE_TIMEOUT",
         "KAIWU_V37_MCP",
+        "KAIWU_LEGACY_MCP",
         "KAIWU_TRIAL_PIN",
         "KAIWU_RUNTIME_MODULE",
     };
@@ -256,6 +257,29 @@ int main() {
     std::cout << "Running test_cli with repo=" << base::path_to_utf8(repo)
               << " exe=" << base::path_to_utf8(exe) << "\n" << std::flush;
 
+    run_test("workbench_projects_and_templates_take_precedence_over_discovered_mcp_sources", []() {
+        TempDir tmp;
+        EngineConfig config;
+        config.store_dir = tmp.path / "workbench-store";
+        config.templates_root = tmp.path / "templates";
+        const auto fallback = tmp.path / "mcp-store";
+        config.mcp_assembly_store = fallback;
+        const std::string id = "same-name";
+        const auto file = std::filesystem::path("eu-assemblies") / (id + ".eu3.json");
+        std::filesystem::create_directories(fallback / "eu-assemblies");
+        CHECK(base::write_file_atomic(fallback / file, "{}"));
+        CHECK(find_eu_assembly(config, id) == fallback);
+        std::filesystem::create_directories(config.store_dir / id);
+        CHECK(base::write_file_atomic(config.store_dir / id / "index.json", "{}"));
+        CHECK(!find_eu_assembly(config, id));
+        std::filesystem::create_directories(config.store_dir / "eu-assemblies");
+        CHECK(base::write_file_atomic(config.store_dir / file, "{}"));
+        CHECK(find_eu_assembly(config, id) == config.store_dir);
+        std::filesystem::create_directories(config.templates_root / id);
+        CHECK(base::write_file_atomic(config.templates_root / id / "contract.json", "{}"));
+        CHECK(!find_eu_assembly(config, id));
+    });
+
     // 1. Unit: CLI argument parsing & schema discovery (Legacy=10 vs Full=22)
     run_test("unit_cli_args_and_mcp_schema_discovery", []() {
         auto p1 = parse_cli_args({"audit-semantics", "--strict"});
@@ -277,6 +301,8 @@ int main() {
         }
         CHECK(threw_conflict);
 
+        auto legacy_cli = parse_cli_args({"mcp", "--legacy"});
+        CHECK(std::get<CmdMcp>(legacy_cli.command).legacy);
         auto legacy = mcp_tool_discovery(true);
         auto full = mcp_tool_discovery(false);
         CHECK_EQ(legacy.at("tools").size(), 10ULL);
@@ -432,6 +458,20 @@ int main() {
         mcp.close();
         CHECK(!std::filesystem::exists(tmp.path / "data" / "daemon.json"));
 
+        // Explicit compatibility mode takes priority over a full environment.
+        opts.env_overrides["KAIWU_V37_MCP"] = "1";
+        for (bool via_env : {false, true}) {
+            auto forced = opts;
+            if (via_env) forced.env_overrides["KAIWU_LEGACY_MCP"] = "1";
+            else forced.args.push_back("--legacy");
+            auto restricted = McpSession::start(forced);
+            restricted.initialize();
+            CHECK_EQ(restricted.request("tools/list").at("tools").size(), 10ULL);
+            auto hidden = restricted.call_error("kaiwu_editorial_list", base::Json::object());
+            CHECK_EQ(hidden.at("error").at("code").as_string(), std::string("UNKNOWN_TOOL"));
+            restricted.close();
+        }
+
         // Content-Length framing over real stdio pipe
         auto cl_opts = opts;
         std::string req = R"({"jsonrpc":"2.0","method":"ping","id":"cl-stdio"})";
@@ -474,6 +514,46 @@ int main() {
         }));
         CHECK_EQ(eu_ver.at("ok").bool_or(false), true);
         CHECK_EQ(eu_ver.at("verdict").as_string(), std::string("verified"));
+
+        auto eu = mcp.call("kaiwu_eu_assembly_compile", base::Json::object({
+            {"assemblyPath", base::path_to_utf8(fixture)}, {"target", "single-file-html"},
+            {"registerInWorkbench", true}, {"controlOrigin", "http://127.0.0.1:50861"},
+        }));
+        CHECK_EQ(eu.at("workbenchRegistration").at("workbenchPath").as_string(), std::string("/?projectId=supply-chain-ops"));
+        auto info = mcp.call("kaiwu_project_inspect", base::Json::object({{"projectId", "supply-chain-ops"}}));
+        CHECK_EQ(info.at("format").as_string(), std::string("eu3-assembly"));
+        CHECK_EQ(info.at("revision"), eu.at("revision"));
+        auto conflict = mcp.call_error("kaiwu_eu_assembly_compile", base::Json::object({
+            {"assemblyPath", base::path_to_utf8(fixture)}, {"registerInWorkbench", true},
+            {"expectedBaseRevision", "old"}, {"target", "single-file-html"},
+        }));
+        CHECK_EQ(conflict.at("error").at("code").as_string(), std::string("REVISION_CONFLICT"));
+
+        // Keep the registered snapshot but remove its editable source directory.
+        // A namesake in the discovery root must never replace it.
+        const auto data = tmp.path / "data";
+        const auto sources = data / "eu-assemblies";
+        const auto backup = data / "moved";
+        const std::string id = "supply-chain-ops";
+        const auto source = sources / (id + ".eu3.json");
+        CHECK(std::filesystem::is_regular_file(source));
+        std::filesystem::rename(sources, backup);
+        EngineConfig config;
+        config.store_dir = data;
+        config.templates_root = templates_dir;
+        config.mcp_assembly_store = tmp.path / "other";
+        std::filesystem::create_directories(*config.mcp_assembly_store / "eu-assemblies");
+        std::filesystem::copy_file(fixture, *config.mcp_assembly_store / "eu-assemblies" / source.filename());
+        CHECK(find_eu_assembly(config, id) == data);
+        auto missing = mcp.call_error("kaiwu_project_inspect", base::Json::object({{"projectId", id}}));
+        CHECK_EQ(missing.at("error").at("code").as_string(), std::string("INPUT_NOT_FOUND"));
+        auto denied = mcp.call_error("kaiwu_artifact_export", base::Json::object({
+            {"projectId", id}, {"target", "react-source"},
+        }));
+        CHECK_EQ(denied.at("error").at("code").as_string(), std::string("INPUT_NOT_FOUND"));
+        std::filesystem::rename(backup, sources);
+        auto restored = mcp.call("kaiwu_project_inspect", base::Json::object({{"projectId", id}}));
+        CHECK_EQ(restored.at("revision"), info.at("revision"));
 
         // Editorial list (3 flagship templates + 16 packs) + render
         auto ed_list = mcp.call("kaiwu_editorial_list", base::Json::object({{"includePacks", true}}));

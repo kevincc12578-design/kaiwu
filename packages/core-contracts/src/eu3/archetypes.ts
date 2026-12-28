@@ -160,7 +160,7 @@ export const EU_ARCHETYPE_CATALOG: Readonly<Record<EuArchetypeId, EuArchetypeSpe
     supportContract: {
       requiredKeys: ['header', 'metrics', 'filters'],
       allowedKeys: ['nav', 'header', 'metrics', 'tabs', 'filters', 'table', 'board', 'detail', 'createModal', 'emptyState'],
-      allowedConfigKeys: ['domainSummary', 'defaultRoute'],
+      allowedConfigKeys: ['domainSummary', 'defaultRoute', 'layout'],
       limits: TEXT_LIMITS,
     },
     allowedFutureActions: ['inspect', 'switch_skin', 'switch_theme'],

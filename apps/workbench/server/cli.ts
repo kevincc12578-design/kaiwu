@@ -9,7 +9,7 @@ async function main() {
   const running = await startWorkbenchServers({
     controlPort,
     previewPort,
-    deps: createRealWorkbenchBackend({ controlOrigin }),
+    deps: createRealWorkbenchBackend({ controlOrigin, dataDir: process.env.KAIWU_DATA_DIR, trustRootDir: process.env.KAIWU_TRUST_ROOT_DIR }),
   });
 
   process.stdout.write(

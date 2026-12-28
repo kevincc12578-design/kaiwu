@@ -149,12 +149,12 @@ function renderTraitContent(
             }
           >
             <span className="font-semibold">可变性</span>
-            <span className="kw-mono">{t.mutability}</span>
+            <span className="kw-mono" title={t.mutability}>{isLocked ? '已锁定，仅可查看' : t.mutability}</span>
           </div>
           {t.rationale ? (
             <p className="m-0 text-[11px] leading-relaxed text-[var(--kw-ink)]">理由：{t.rationale}</p>
           ) : isLocked ? (
-            <p className="m-0 text-[11px] text-[var(--kw-state-unknown)]">缺少显式锁定理由（诚实标为 unknown）。</p>
+            <p className="m-0 text-[11px] text-[var(--kw-state-unknown)]">未提供锁定原因，请向工程负责人核实。</p>
           ) : null}
           <KvList
             items={[

@@ -92,7 +92,7 @@ constexpr const char* kUsageText =
     "  cubism-preview   Preview one parameter on a licensed local Cubism model copy\n"
     "  workbench        Start dual-origin Kaiwu workbench servers\n"
     "  daemon           Run the shared loopback MCP daemon\n"
-    "  mcp              Run the MCP JSON-RPC stdio server or daemon proxy\n"
+    "  mcp              Run the MCP JSON-RPC stdio server or daemon proxy [--legacy]\n"
     "  registry         Inspect living component registry (registry list)\n"
     "  templates        List built-in templates (templates list)\n"
     "  add              Export a living component into a directory\n"
@@ -478,6 +478,9 @@ CmdEu parse_eu(Cursor& cur, Paths& paths) {
             else if (flag == "--skin") act.skin = cur.take_value(flag, inline_val);
             else if (flag == "--theme") act.theme = cur.take_value(flag, inline_val);
             else if (flag == "--register") act.reg_in_workbench = true;
+            else if (flag == "--expected-base-revision") act.expected_base_revision = cur.take_value(flag, inline_val);
+            else if (flag == "--expected-content-digest") act.expected_content_digest = cur.take_value(flag, inline_val);
+            else if (flag == "--control-origin") act.control_origin = cur.take_value(flag, inline_val);
             else if (flag == "--data-dir") act.data_dir = base::path_from_utf8(cur.take_value(flag, inline_val));
             else if (flag == "--verify") act.run_verify = true;
             else if (flag == "--shots-dir") act.shots_dir = base::path_from_utf8(cur.take_value(flag, inline_val));
@@ -576,6 +579,7 @@ ParsedCli parse_cli_args(const std::vector<std::string>& args) {
             auto [flag, _] = Cursor::split_opt(cur.next());
             if (flag == "--standalone") act.standalone = true;
             else if (flag == "--use-daemon") act.use_daemon = true;
+            else if (flag == "--legacy") act.legacy = true;
             else throw std::runtime_error("unknown option for mcp: " + flag);
         }
         if (act.standalone && act.use_daemon) {

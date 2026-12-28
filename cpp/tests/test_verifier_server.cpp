@@ -8,6 +8,7 @@
 #include "verifier/interactions.hpp"
 #include "verifier/reuse.hpp"
 #include "verifier/verifier.hpp"
+#include "verifier/visual_review.hpp"
 
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -519,20 +520,20 @@ EUContractGraph make_cdp_contract() {
 }
 
 constexpr const char* kCdpFixtureTemplate = R"HTML(<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-kw-mode="dark">
 <head>
   <meta charset="utf-8">
   <style>
     :root { --accent: navy; }
     body { margin:0; color:#eee; background:#171725; font: 16px Arial; }
-    [data-theme=light] body { color:#121212; background:#f3f3e0; }
+    html[data-theme=light][data-kw-mode=light] body[data-theme=light][data-kw-mode=light] { color:#121212; background:#f3f3e0; }
     main { min-height: 2400px; padding: 24px; }
     button { color:white; background:var(--accent); padding: 10px; margin-left: 0px; }
     #scene { display:block; width:120px; height:70px; }
     @media (prefers-reduced-motion: reduce) { * { animation:none; transition:none; } }
   </style>
 </head>
-<body>
+<body data-theme="dark" data-kw-mode="dark">
   <main data-eu-id="root">
     <header><button id="toggle" data-eu-id="toggle" aria-expanded="false">Change state</button></header>
     <p id="target" data-eu-id="target" data-state="initial">Initial content</p>
@@ -624,6 +625,49 @@ void verify_signed_observation(const RuntimeObservation& obs, const VerifyRunOpt
         rejected = true;
     }
     CHECK(rejected);
+}
+
+void test_assembly_visual_interaction() {
+    TempDirGuard dir("kaiwu-assembly-review-");
+    const auto artifact = dir.path / "artifact";
+    const auto shots = dir.path / "shots";
+    std::filesystem::create_directories(artifact);
+    write_text(artifact / "index.html", R"HTML(<!doctype html>
+      <button id="skin" aria-pressed="true">Current skin</button>
+      <button id="expand" aria-expanded="false">Expand</button>
+      <main class="kwb-assembly-stage" data-assembly-id="fixture">
+        <button id="record" class="kwb-board-card" aria-pressed="false">Card</button>
+      </main>
+      <aside data-eu-component="DetailDrawer" role="dialog" aria-hidden="true" hidden>Details</aside>
+      <script>
+        document.addEventListener('click', event => {
+          if (!event.isTrusted) return;
+          document.body.dataset.clicked = event.target.id;
+          if (event.target.id === 'record' && !sessionStorage.getItem('broken')) {
+            const drawer = document.querySelector('aside');
+            drawer.hidden = false;
+            drawer.setAttribute('aria-hidden','false');
+          } else document.body.append('Changed outside drawer');
+        });
+      </script>)HTML");
+    auto server = LoopbackArtifactServer::start(artifact);
+    auto browser = BrowserProcess::launch(discover_chromium_executable(), server.origin(), server.host());
+    auto page = Cdp::connect(browser.endpoint(), server.origin(), server.host(),
+        std::chrono::steady_clock::now() + std::chrono::seconds(30));
+    for (const bool broken : {false, true}) {
+        if (broken) page.eval_js("sessionStorage.setItem('broken', 'true')");
+        const auto evidence = visual_review::capture(page, shots, RuntimeObservation{}, "sha256:visual");
+        CHECK(evidence.size() == 5 && evidence[0].sha256 != evidence[1].sha256);
+        CHECK(page.eval_js("document.body.dataset.clicked").as_string() == "record");
+        const auto report = kaiwu::base::read_file_text(shots / "visual-report.json");
+        CHECK(report.has_value());
+        CHECK(kaiwu::base::parse_json(*report)["controlActivated"].as_bool() == !broken);
+    }
+    page.close();
+    browser.shutdown();
+    server.stop();
+    std::cout << "[PASS] test_assembly_visual_interaction\n";
+    ++g_passed;
 }
 
 void test_real_chromium_cdp_full_pipeline() {
@@ -968,8 +1012,10 @@ public:
         const std::string& id,
         const std::optional<std::string>& mode,
         const std::optional<std::string>& rev,
-        const std::string& control_origin) override {
-        record("preview:" + id + "|" + mode.value_or("-") + "|" + rev.value_or("-") + "|" + control_origin);
+        const std::string& control_origin,
+        const std::optional<std::string>& skin) override {
+        record("preview:" + id + "|" + mode.value_or("-") + "|" + rev.value_or("-") + "|" + control_origin +
+               (skin ? "|" + *skin : ""));
         if (id == "missing-preview") {
             throw ServerApiError(404, "PREVIEW_NOT_FOUND", "Preview artifact not found");
         }
@@ -1461,6 +1507,7 @@ int main() {
         test_workbench_dual_origin_server();
         test_real_browser_isolated_cleanup();
         test_real_chromium_cdp_full_pipeline();
+        test_assembly_visual_interaction();
         test_repository_flagship_replays_declared_edges();
         std::cout << "\nALL " << g_passed << " VERIFIER & SERVER TESTS PASSED.\n";
         WSACleanup();

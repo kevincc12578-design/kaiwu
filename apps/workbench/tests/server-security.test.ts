@@ -14,7 +14,7 @@ import {
 } from '@kaiwu/core-contracts';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   createStubWorkbenchBackend,
   startWorkbenchServers,
@@ -535,22 +535,23 @@ describe('旗舰契约样板、活体组件库、MessageChannel 协议与前端�
       euId: 'eu-pro-data-panel',
     });
 
-    await new Promise((r) => setTimeout(r, 30));
-
-    expect(statuses).toContain('connected');
-    expect(selected).toEqual(['eu-pro-data-panel']);
-    expect(
-      receivedByPreview.some(
-        (m) =>
-          typeof m === 'object' &&
-          m !== null &&
-          (m as { type?: string; euId?: string }).type === 'HIGHLIGHT_EU' &&
-          (m as { euId?: string }).euId === 'eu-pro-folder-shelf',
-      ),
-    ).toBe(true);
-
-    bridge.dispose();
-    capturedPort2!.close();
+    // ACK and the queued highlight travel in opposite directions and can land
+    // on different event-loop turns. Await both messages, even on a busy host.
+    try {
+      await vi.waitFor(() => {
+        expect(statuses).toContain('connected');
+        expect(selected).toEqual(['eu-pro-data-panel']);
+        expect(receivedByPreview).toContainEqual(expect.objectContaining({
+          type: 'HIGHLIGHT_EU',
+          proto: KAIWU_PROTOCOL_VERSION,
+          rev: 'rev-0001',
+          euId: 'eu-pro-folder-shelf',
+        }));
+      });
+    } finally {
+      bridge.dispose();
+      capturedPort2!.close();
+    }
   });
 
   it('工作台 React UI 严格使用无 allow-same-origin 的 sandbox iframe，无 Witness 时诚实显示 BLOCKED，源码零禁词零 innerHTML', async () => {

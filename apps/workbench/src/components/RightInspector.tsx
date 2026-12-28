@@ -153,10 +153,12 @@ export function RightInspector({
   const isLockedNode =
     mode === 'projects' &&
     (selectedNode?.mutable === 'LOCKED' || selectedAssemblyUnit?.mutability === 'LOCKED');
+  const parametersDisabled = isLockedNode || (mode === 'projects' && isPatching);
   const lockRationaleText =
     selectedAssemblyUnit?.lockRationale?.trim() ||
     selectedNode?.contentBrief?.lockRationale?.trim() ||
-    'LOCKED 节点受平静护栏保护，禁止提交修改。';
+    effectiveProjection?.units.find((unit) => unit.identity.eid === selectedEu3TargetId)?.traits.lockGuard?.rationale?.trim() ||
+    '未提供锁定原因，请向工程负责人核实。';
   const openAssumptionsCount =
     contract?.assumptions.filter((a) => a.status === 'open').length ?? 0;
 
@@ -236,10 +238,14 @@ export function RightInspector({
                   <span className="truncate">{shortLabel}</span>
                 </span>
                 <span
-                  className="kw-mono text-[9px] font-semibold shrink-0 leading-none"
+                  className={projectFormat === 'eu3-assembly'
+                    ? 'text-[11px] font-medium shrink-0 leading-none'
+                    : 'kw-mono text-[9px] font-semibold shrink-0 leading-none'}
                   style={{ color: allowed ? 'var(--kw-state-verified)' : 'var(--kw-ink-muted)' }}
                 >
-                  {allowed ? 'ALLOWED' : 'BLOCKED'}
+                  {projectFormat === 'eu3-assembly'
+                    ? (allowed ? '允许' : '受限')
+                    : (allowed ? 'ALLOWED' : 'BLOCKED')}
                 </span>
               </div>
             ))}
@@ -256,16 +262,19 @@ export function RightInspector({
               className="p-2.5 rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[var(--kw-ink)]">联合验收裁决</span>
-                <span className={`kw-badge ${eu3Report.ok ? 'kw-badge-pass' : 'kw-badge-fail'}`}>
-                  {eu3Report.stats.verdictLabelZh}
+                <span className="text-[12px] font-semibold text-[var(--kw-ink)]">装配结构校验</span>
+                <span
+                  className={`kw-badge ${eu3Report.ok ? 'kw-badge-pass' : 'kw-badge-fail'}`}
+                  title={eu3Report.stats.verdictLabelZh}
+                >
+                  {eu3Report.ok ? '通过' : eu3Report.stats.verdictLabelZh}
                 </span>
               </div>
-              <div className="kw-mono text-[10px] text-[var(--kw-ink-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>格式: eu3-assembly</span>
-                <span>单元: {eu3Report.stats.totalUnits}</span>
-                <span>工程边: {eu3Report.stats.totalEdges}</span>
-                {previewSkin && <span>皮肤: {previewSkin}</span>}
+              <div
+                className="text-[11px] text-[var(--kw-ink-muted)]"
+                title={`eu3-assembly${previewSkin ? ' · ' + previewSkin : ''}`}
+              >
+                {eu3Report.stats.totalUnits} 个单元 · {eu3Report.stats.totalEdges} 条关系
               </div>
               {eu3Report.stats.primaryAttribution && (
                 <div className="kw-mono text-[10px] text-[var(--kw-state-blocked)]">
@@ -304,7 +313,7 @@ export function RightInspector({
             </div>
           )}
 
-          {isLockedNode && (
+          {isLockedNode && (activeManifest || !shellHost) && (
             <div
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--kw-radius-sm)] border text-[11px]"
               style={{
@@ -314,7 +323,7 @@ export function RightInspector({
               }}
             >
               <Lock size={12} className="shrink-0" />
-              <span>{lockRationaleText}</span>
+              <span>已锁定，仅可查看。{lockRationaleText}</span>
             </div>
           )}
 
@@ -397,7 +406,7 @@ export function RightInspector({
                       <button
                         key={presetId}
                         type="button"
-                        disabled={isLockedNode}
+                        disabled={parametersDisabled}
                         onClick={() => onApplyPhysicsPreset(presetId)}
                         className="kw-btn flex-col py-1.5 px-1 text-[11px]"
                         title={`stiffness=${p.stiffness}, damping=${p.damping}, mass=${p.mass}`}
@@ -439,7 +448,7 @@ export function RightInspector({
                           id={`param-${ctrl.key}`}
                           type="range"
                           className="kw-range"
-                          disabled={isLockedNode}
+                          disabled={parametersDisabled}
                           min={ctrl.min ?? 0}
                           max={ctrl.max ?? 100}
                           step={ctrl.step ?? 1}
@@ -454,7 +463,7 @@ export function RightInspector({
                           type="button"
                           role="switch"
                           aria-checked={checked}
-                          disabled={isLockedNode}
+                          disabled={parametersDisabled}
                           onClick={() => onParamChange(ctrl.key, !checked)}
                           className="kw-btn w-full justify-between"
                         >
@@ -469,7 +478,7 @@ export function RightInspector({
                             <button
                               key={opt}
                               type="button"
-                              disabled={isLockedNode}
+                              disabled={parametersDisabled}
                               className="kw-pill-btn border border-[var(--kw-border)]"
                               aria-pressed={String(rawVal) === opt}
                               onClick={() => onParamChange(ctrl.key, opt)}
@@ -493,9 +502,10 @@ export function RightInspector({
                       isLockedNode || !hasUnsavedChanges || isPatching || isSubmittingVisualReview
                     }
                     onClick={onCommitPatch}
+                    title="提交当前参数并生成新修订"
                   >
                     <Save size={13} />
-                    {isPatching ? '回写契约中…' : '回写契约 (POST /patch)'}
+                    {isPatching ? '检查并保存中…' : '回写契约'}
                   </button>
                   {lastLedger && (
                     <div className="p-2 rounded-[var(--kw-radius-sm)] bg-[var(--kw-bg)] border border-[var(--kw-border)] text-[11px] kw-mono space-y-0.5">
@@ -534,7 +544,7 @@ export function RightInspector({
             </div>
           ) : (
             <div className="p-3 rounded-[var(--kw-radius-sm)] border border-[var(--kw-border)] bg-[var(--kw-bg)] text-xs text-[var(--kw-ink-muted)]">
-              当前选中节点未绑定可调参活体组件。请在左栏选择带组件的节点（如过滤数据表、磁吸 3D 文件夹或 3D 棱镜舞台），或切换至“活体组件库”调参。
+              所选对象没有可调参数。
             </div>
           )}
         </div>

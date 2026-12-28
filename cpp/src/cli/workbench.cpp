@@ -4,10 +4,27 @@
 #include <set>
 
 #include "base/fs_util.hpp"
+#include "cli/eu_assembly.hpp"
 
 namespace kaiwu::cli {
 
 namespace {
+
+std::optional<base::Json> dispatch_assembly(
+    const EngineConfig& config, const std::string& id, std::string_view action,
+    const std::string& control_origin, base::Json body = base::Json::object(),
+    const std::string& preview_origin = "", const std::optional<std::string>& mode = std::nullopt,
+    const std::optional<std::string>& skin = std::nullopt) {
+    auto root = find_eu_assembly(config, id);
+    if (!root) return std::nullopt;
+    auto request = base::Json::object({
+        {"projectId", id}, {"controlOrigin", control_origin},
+        {"previewOrigin", preview_origin}, {"body", std::move(body)},
+    });
+    if (mode) request["mode"] = *mode;
+    if (skin) request["skin"] = *skin;
+    return call_eu_tool(config.repo_root, *root, config.trust_root_dir, action, std::move(request));
+}
 
 std::string query_escape(std::string_view text) {
     std::string escaped;
@@ -76,6 +93,8 @@ base::Json KaiwuEngine::list_projects() {
 base::Json KaiwuEngine::get_project(const std::string& project_id, const std::string& preview_origin) {
     return wrap_api([&]() {
         auto lock = project_writer(project_id);
+        if (auto eu = dispatch_assembly(config_, project_id, "workbench:detail", control_origin(),
+                                        base::Json::object(), preview_origin)) return std::move(*eu);
         Project project = resolve_project(project_id, Surface::Workbench);
         auto proof = project_proof(project, std::nullopt);
         const auto* witness = proof.has_value() ? &proof->witness : nullptr;
@@ -99,6 +118,9 @@ base::Json KaiwuEngine::patch_project(
     const std::string& preview_origin) {
     return wrap_api([&]() {
         require_object_arg(body);
+        if (find_eu_assembly(config_, project_id)) {
+            throw EngineError::make(422, "EU_ASSEMBLY_SOURCE_REQUIRED", "请修改装配单并重新登记，避免派生契约与原稿分离。");
+        }
         contracts::ChangeInputEU change;
         try {
             change = contracts::from_json<contracts::ChangeInputEU>(body);
@@ -122,6 +144,8 @@ base::Json KaiwuEngine::patch_project(
 base::Json KaiwuEngine::verify_project(const std::string& project_id, const base::Json& body) {
     return wrap_api([&]() {
         auto opts = ProjectVerifyOptions::from_json(body);
+        if (auto eu = dispatch_assembly(config_, project_id, "workbench:verify", control_origin(), body))
+            return std::move(*eu);
         auto verified = verify_project_proof(project_id, opts, Surface::Workbench);
 
         base::Json react_val = base::Json::null();
@@ -167,6 +191,8 @@ base::Json KaiwuEngine::verify_project(const std::string& project_id, const base
 base::Json KaiwuEngine::manage_assumptions(const std::string& project_id, const base::Json& body) {
     return wrap_api([&]() {
         auto req = AssumptionRequest::from_json(body);
+        if (auto eu = dispatch_assembly(config_, project_id, "workbench:assumptions", control_origin(), body))
+            return std::move(*eu);
         auto updated = update_assumptions(project_id, req, Surface::Workbench);
         auto fields = proof_fields_object(updated.witness.has_value() ? &(*updated.witness) : nullptr);
         fields.erase("policyId");
@@ -204,6 +230,8 @@ base::Json KaiwuEngine::signoff_visual_review(const std::string& project_id, con
             req.notes = n->as_string();
         }
 
+        if (auto eu = dispatch_assembly(config_, project_id, "workbench:review", control_origin(), body))
+            return std::move(*eu);
         auto updated = review_project(project_id, req, Surface::Workbench);
         if (!updated.witness.has_value()) {
             throw EngineError::internal("Visual review did not produce a witness.");
@@ -232,17 +260,33 @@ base::Json KaiwuEngine::search_registry(
     const std::optional<std::string>& tier,
     const std::optional<std::string>& q) {
     return wrap_api([&]() {
-        return registry(
+        auto result = registry(
                    category.has_value() ? std::optional<std::string_view>(*category) : std::nullopt,
                    tier.has_value() ? std::optional<std::string_view>(*tier) : std::nullopt,
                    q.has_value() ? std::optional<std::string_view>(*q) : std::nullopt)
             .to_json();
+        if (const auto* baseline = catalog().snapshot().extensions.get("eu3Baseline")) {
+            result["eu3Baseline"] = baseline->at("components");
+            result["frozenSkins"] = baseline->at("skins");
+        }
+        return result;
+    });
+}
+
+base::Json KaiwuEngine::eu3_baseline() {
+    return wrap_api([&]() -> base::Json {
+        if (const auto* baseline = catalog().snapshot().extensions.get("eu3Baseline")) return *baseline;
+        throw EngineError::make(503, "CAPABILITY_GAP", "Regenerate the native catalog with pnpm export:cpp-assets.");
     });
 }
 
 base::Json KaiwuEngine::export_registry(const base::Json& body) {
     return wrap_api([&]() {
         auto req = ExportRequest::from_json(body);
+        if (req.project_id && !req.component_id) {
+            if (auto eu = dispatch_assembly(config_, *req.project_id, "workbench:export", control_origin(), body))
+                return std::move(*eu);
+        }
         return export_artifact(req, Surface::Workbench).to_json();
     });
 }
@@ -251,8 +295,14 @@ server::RenderedPreview KaiwuEngine::render_preview(
     const std::string& id,
     const std::optional<std::string>& mode,
     const std::optional<std::string>& /*rev*/,
-    const std::string& ctrl_origin) {
+    const std::string& ctrl_origin,
+    const std::optional<std::string>& skin) {
     return wrap_api([&]() {
+        if (auto eu = dispatch_assembly(config_, id, "workbench:preview", ctrl_origin, base::Json::object(), "", mode, skin)) {
+            return server::RenderedPreview{
+                eu->at("html").as_string(), eu->at("artifactHash").as_string(), eu->at("revision").as_string()
+            };
+        }
         return preview(
             id,
             mode.has_value() ? std::optional<std::string_view>(*mode) : std::nullopt,

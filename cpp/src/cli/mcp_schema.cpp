@@ -88,7 +88,10 @@ base::Json ToolDefinition::to_json() const {
 }
 
 bool is_legacy_blocked_tool(std::string_view name) {
-    return name == "kaiwu_live2d_decompose" ||
+    return name == "kaiwu_media_analyze" || name == "kaiwu_image_generate" ||
+           name == "kaiwu_job_inspect" || name == "kaiwu_editorial_list" ||
+           name == "kaiwu_editorial_render" || name == "kaiwu_style_analyze" ||
+           name == "kaiwu_style_create" || name == "kaiwu_live2d_decompose" ||
            name == "kaiwu_scene_motion_render" ||
            name == "kaiwu_eu_archetypes_list" ||
            name == "kaiwu_eu_assembly_verify" ||
@@ -526,7 +529,7 @@ std::vector<ToolDefinition> build_tool_definitions(
     {
         auto eu_compile = make_tool(
             "kaiwu_eu_assembly_compile",
-            "Verify and compile an EU 3.0 assembly into zero-@kaiwu/* React source, offline single-file HTML, or dual tracks. Rejects invalid assemblies with EU_ASSEMBLY_REJECTED (0 files written). Supports registerInWorkbench and isolated verifier runVerify.",
+            "Verify and compile an EU 3.0 assembly to standalone React, offline HTML or dual tracks. Invalid input returns EU_ASSEMBLY_REJECTED without writing. Use registerInWorkbench for projectId, revision, contentDigest and checkedWorkbenchPath. Pass expectedBaseRevision and expectedContentDigest from kaiwu_project_inspect when updating. runVerify checks the HTML before publication. With shotsDir it returns verification.bundlePath for offline witness verification.",
             false,
             base::Json::object({
                 {"document", base::Json::object({{"type", "object"}})},
@@ -554,6 +557,8 @@ std::vector<ToolDefinition> build_tool_definitions(
                 {"runVerify", base::Json::object({{"type", "boolean"}})},
                 {"shotsDir", schema_text()},
                 {"registerInWorkbench", base::Json::object({{"type", "boolean"}})},
+                {"expectedBaseRevision", schema_text()},
+                {"expectedContentDigest", base::Json::object({{"type", "string"}, {"pattern", "^sha256:[0-9a-f]{64}$"}})},
                 {"dataDir", schema_text()},
             }),
             {});
@@ -632,22 +637,7 @@ std::vector<ToolDefinition> build_tool_definitions(
 base::Json build_tool_discovery(bool legacy, const std::vector<ToolDefinition>& all_tools) {
     base::Json arr = base::Json::array();
     for (const auto& def : all_tools) {
-        if (legacy) {
-            if (def.name == "kaiwu_media_analyze" ||
-                def.name == "kaiwu_image_generate" ||
-                def.name == "kaiwu_job_inspect" ||
-                def.name == "kaiwu_editorial_list" ||
-                def.name == "kaiwu_editorial_render" ||
-                def.name == "kaiwu_style_analyze" ||
-                def.name == "kaiwu_style_create" ||
-                def.name == "kaiwu_live2d_decompose" ||
-                def.name == "kaiwu_scene_motion_render" ||
-                def.name == "kaiwu_eu_archetypes_list" ||
-                def.name == "kaiwu_eu_assembly_verify" ||
-                def.name == "kaiwu_eu_assembly_compile") {
-                continue;
-            }
-        }
+        if (legacy && is_legacy_blocked_tool(def.name)) continue;
         base::Json item = def.to_json();
         if (legacy) {
             base::Json* schema = item.get("inputSchema");

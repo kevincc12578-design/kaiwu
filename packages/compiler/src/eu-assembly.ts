@@ -642,7 +642,7 @@ export async function buildEuAssemblySingleFileHtml(
   const scopedPatchCss = options.scopedPatchCss?.trim() ?? '';
 
   const payload: EuAssemblyBootstrapPayload = {
-    document: doc,
+    document: { ...doc, skin, theme },
     revision: doc.revision?.trim() || 'r1',
     skin,
     theme,

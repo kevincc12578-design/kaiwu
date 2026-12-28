@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KAIWU_VERSION } from '../packages/core-contracts/src/protocol.js';
 import { ART_DIRECTION_RECIPES } from '../packages/registry/src/recipes.js';
+import { buildEu3BaselineApiPayload } from '../apps/workbench/server/eu-assembly-routes.js';
 import {
   REGISTRY_MANIFESTS,
   SELF_CONTAINED_SHELL_IDS,
@@ -21,6 +22,7 @@ function catalogJson(): string {
     recipeCount: Object.keys(ART_DIRECTION_RECIPES).length,
     shellStyleCount: Object.keys(SHELL_STYLE_BUNDLES).length,
     components: REGISTRY_MANIFESTS,
+    eu3Baseline: buildEu3BaselineApiPayload(),
     recipes: ART_DIRECTION_RECIPES,
     shellStyleBundles: SHELL_STYLE_BUNDLES,
     selfContainedShellIds: [...SELF_CONTAINED_SHELL_IDS],

@@ -160,7 +160,7 @@ export function Eu3OutlineList({ projection, selectedEid, onSelect }: Eu3Outline
   return (
     <div className="kw-eu3-outline kw-scroll flex-1" role="listbox" aria-label="EU 3.0 骨相大纲">
       <div className="kw-eu3-summary-strip">
-        <span className="kw-mono">{flatUnits.length} 单元 · 6 槽骨相</span>
+        <span className="kw-mono">6 槽骨相</span>
         <div className="flex items-center gap-1.5">
           {epistemicSummary && (
             <span className="inline-flex items-center gap-1" aria-label="五态证据统计">
@@ -173,7 +173,7 @@ export function Eu3OutlineList({ projection, selectedEid, onSelect }: Eu3Outline
                     title={`${EU3_VISUAL_BUCKET_META[bucket].labelZh}: ${count}`}
                   >
                     <span className="kw-eu3-dot" data-eu3-state={bucket} aria-hidden="true" />
-                    <span>{count}</span>
+                    <span>{EU3_VISUAL_BUCKET_META[bucket].labelZh} {count}</span>
                   </span>
                 ) : null;
               })}
@@ -457,6 +457,8 @@ export function LeftExplorer({
     }
   };
 
+  const resultCount = registryCategory === 'eu3-baseline' ? filteredEu3Baseline.length : components.length;
+  const hasFilter = registryCategory !== 'all' || Boolean(registryQuery.trim());
   const resolvedComponentCount = totalComponentsCount ?? components.length;
 
   const domainSummaryTooltip = useMemo(() => {
@@ -478,6 +480,7 @@ export function LeftExplorer({
           title="展开左侧语义面板"
         >
           <PanelLeftOpen size={15} />
+          <span className="kw-compact-label">{mode === 'projects' ? '展开 EU 大纲' : '展开组件库'}</span>
         </button>
       </aside>
     );
@@ -492,7 +495,8 @@ export function LeftExplorer({
         <div className="kw-left-header__title">
           {mode === 'projects' ? <Layers size={13} /> : <Sparkles size={13} />}
           <span className="truncate">
-            {mode === 'projects' ? 'EU 大纲' : `${resolvedComponentCount} 枚活体组件`}
+            {mode === 'projects' ? 'EU 大纲' : registryQuery.trim() || (registryCategory !== 'all' && registryCategory !== 'eu3-baseline')
+              ? `筛选结果 (${resultCount})` : registryCategory === 'eu3-baseline' ? '基线组件' : '活体组件'}
           </span>
           {mode === 'projects' && contract && contract.activeDomains.length > 0 && (
             <span className="kw-left-domain-chip kw-mono" title={domainSummaryTooltip}>
@@ -561,7 +565,7 @@ export function LeftExplorer({
                 selectedEid={shellHost?.selectedEu3Eid ?? selectedEuId}
                 onSelect={(unit) => {
                   shellHost?.setSelectedEu3Eid(unit.identity.eid);
-                  onSelectEu(unit.identity.oid);
+                  onSelectEu(isEu3AssemblyProjection ? unit.identity.eid : unit.identity.oid);
                 }}
               />
             ) : (
@@ -658,9 +662,9 @@ export function LeftExplorer({
                       )}
 
                       {row.node.mutable === 'LOCKED' && (
-                        <span className="kw-eu3-lock-badge" title="LOCKED 存量受保护节点">
+                        <span className="kw-eu3-lock-badge" data-mutability={row.node.mutable} title={projected?.traits.lockGuard?.rationale || '此单元已锁定，仅可查看'}>
                           <Lock size={9} />
-                          LOCK
+                          已锁定
                         </span>
                       )}
                     </div>
@@ -708,6 +712,18 @@ export function LeftExplorer({
                       : cat.label}
                 </button>
               ))}
+              {hasFilter && (
+                <button
+                  type="button"
+                  className="kw-btn"
+                  onClick={() => {
+                    onRegistryQueryChange('');
+                    onRegistryCategoryChange('all');
+                  }}
+                >
+                  重置筛选
+                </button>
+              )}
             </div>
           </div>
 

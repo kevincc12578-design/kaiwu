@@ -40,6 +40,9 @@ export interface TopBarProps {
   onModeChange: (mode: WorkbenchMode) => void;
   projects: ProjectSummaryDto[];
   selectedProjectId: string;
+  projectBusy?: boolean;
+  openingProject?: boolean;
+  projectUnavailable?: boolean;
   onSelectProject: (projectId: string) => void;
   selectedPolicyId: PolicyId;
   onSelectPolicyId: (policyId: PolicyId) => void;
@@ -157,7 +160,10 @@ function describeAdmissionTooltip(
 }
 
 function formatProjectOptionLabel(p: ProjectSummaryDto): string {
-  if (p.format === 'eu3-assembly') return `${p.title} · EU (${p.revision})`;
+  if (p.format === 'eu3-assembly') {
+    const revision = p.revision.startsWith('sha256:') ? p.revision.slice(7, 15) : p.revision;
+    return `${p.title} · ${revision}`;
+  }
   if (p.format === 'legacy-html') return `${p.title} · HTML (${p.revision})`;
   return `${p.title} (${p.revision})`;
 }
@@ -174,6 +180,9 @@ export function TopBar({
   onModeChange,
   projects,
   selectedProjectId,
+  projectBusy = false,
+  openingProject = false,
+  projectUnavailable = false,
   onSelectProject,
   selectedPolicyId,
   onSelectPolicyId,
@@ -218,7 +227,7 @@ export function TopBar({
         const rect = prefBtnRef.current.getBoundingClientRect();
         setPopoverPos({
           top: Math.round(rect.bottom + 6),
-          right: Math.max(12, Math.round(window.innerWidth - rect.right)),
+          right: Math.max(12, Math.min(window.innerWidth - 280, Math.round(window.innerWidth - rect.right))),
         });
       }
       return next;
@@ -248,6 +257,8 @@ export function TopBar({
     };
   }, [prefsOpen]);
 
+  const current = projects.find((p) => p.projectId === selectedProjectId);
+  const projectTitle = current ? `${current.title} · ${current.projectId} · ${current.revision}` : '';
   const projectGroups = useMemo(() => buildDynamicProjectGroups(projects), [projects]);
   const policyOptions = availablePolicyIds?.length ? availablePolicyIds : DEFAULT_POLICIES;
   const admissionMeta = describeAdmissionTooltip(latestWitness, selectedPolicyId);
@@ -256,7 +267,7 @@ export function TopBar({
   const hasActiveSim =
     theme === 'dark' || previewSkin !== 'kaiwu-paper' || reducedMotion || lowGpu;
 
-  const engBadgeClass = `kw-badge ${engineering === 'PASS' ? 'kw-badge-pass' : 'kw-badge-fail'} kw-axis-chip`;
+  const engBadgeClass = `kw-badge ${engineering === 'PASS' ? 'kw-badge-pass' : engineering === 'FAIL' ? 'kw-badge-fail' : 'kw-badge-muted'} kw-axis-chip`;
   const visBadgeClass = `kw-badge ${
     visual === 'SIGNED_OFF'
       ? 'kw-badge-pass'
@@ -288,25 +299,31 @@ export function TopBar({
           {resolvedLens === 'web' && (
             <>
               <select
+                id="kw-project-picker"
                 aria-label="切换项目契约"
                 className="kw-select kw-topbar-project-select"
-                title={projects.find((p) => p.projectId === selectedProjectId)?.title}
+                title={projectTitle}
+                disabled={openingProject || projectBusy || projects.length === 0}
+                aria-busy={openingProject}
                 value={selectedProjectId}
                 onChange={(e) => onSelectProject(e.target.value)}
               >
-                {projectGroups.length === 0 ? (
-                  <option value="">载入项目索引…</option>
-                ) : (
-                  projectGroups.map((bucket) => (
-                    <optgroup key={bucket.group} label={bucket.group}>
-                      {bucket.items.map((p) => (
-                        <option key={p.projectId} value={p.projectId}>
-                          {formatProjectOptionLabel(p)}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))
+                {!current && (
+                  <option value={selectedProjectId} disabled>
+                    {openingProject ? '正在读取工程…' : selectedProjectId || (projects.length ? '选择工程' : '暂无可选工程')}
+                  </option>
                 )}
+                {projectGroups.map((bucket) => (
+                  <optgroup key={bucket.group} label={bucket.group}>
+                    {bucket.items.map((p) => (
+                      <option key={p.projectId} value={p.projectId}>
+                        {formatProjectOptionLabel(p)}
+                        {p.format !== 'eu3-assembly' || bucket.items.some(other => other !== p && other.title === p.title)
+                          ? ` · ${p.projectId}` : ''}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
               </select>
 
               <select
@@ -314,6 +331,7 @@ export function TopBar({
                 aria-label="验证策略预设"
                 title="切换实机证伪门禁策略预设"
                 className="kw-select kw-mono kw-topbar-policy-select"
+                disabled={openingProject || projectUnavailable || isVerifying}
                 value={selectedPolicyId}
                 onChange={(e) => onSelectPolicyId(e.target.value as PolicyId)}
               >
@@ -350,6 +368,8 @@ export function TopBar({
             type="button"
             className="kw-axis-trigger"
             data-testid="admission-badge"
+            data-project-format={resolvedLens === 'web' && projectUnavailable ? 'unavailable' : current?.format}
+            disabled={resolvedLens === 'web' && projectUnavailable}
             title={admissionMeta.summary}
             aria-label={`打开实机门禁详情：${admissionMeta.summary}`}
             onClick={onOpenGates}
@@ -364,7 +384,8 @@ export function TopBar({
               ) : (
                 <ShieldAlert size={11} aria-hidden="true" />
               )}
-              <span>ENG: {engineering}</span>
+              <span className="kw-wide-label">ENG: {engineering}</span>
+              <span className="kw-compact-label">工程{{ PASS: '通过', FAIL: '失败', UNKNOWN: '待验' }[engineering]}</span>
             </span>
             <span
               className={visBadgeClass}
@@ -378,7 +399,8 @@ export function TopBar({
               ) : (
                 <ShieldQuestion size={11} aria-hidden="true" />
               )}
-              <span>VIS: {visual}</span>
+              <span className="kw-wide-label">VIS: {visual}</span>
+              <span className="kw-compact-label">视觉{{ SIGNED_OFF: '签收', REJECTED: '退回', PENDING: '待审' }[visual]}</span>
             </span>
           </button>
 
@@ -400,7 +422,7 @@ export function TopBar({
           <button
             type="button"
             className="kw-btn kw-btn-primary kw-topbar-action"
-            disabled={isVerifying || resolvedLens !== 'web'}
+            disabled={isVerifying || resolvedLens !== 'web' || openingProject || projectUnavailable}
             onClick={onRunVerify}
             title={`使用策略 ${POLICY_LABELS[selectedPolicyId] ?? selectedPolicyId} 执行实机证伪`}
           >
@@ -411,6 +433,7 @@ export function TopBar({
           <button
             type="button"
             className="kw-btn kw-topbar-action"
+            disabled={resolvedLens === 'web' && (openingProject || projectUnavailable)}
             onClick={onOpenExport}
             title="打开假设台账与源码 / HTML 导出"
           >
@@ -429,6 +452,12 @@ export function TopBar({
           className="kw-prefs-popover"
           style={{ top: `${popoverPos.top}px`, right: `${popoverPos.right}px` }}
         >
+          {resolvedLens === 'web' && current && (
+            <div className="text-xs break-words">
+              <strong>{current.title}</strong>
+              <div className="kw-mono">{current.projectId} · {current.revision}</div>
+            </div>
+          )}
           <div className="kw-prefs-popover__title">外壳与预览环境</div>
 
           <div className="kw-prefs-row">

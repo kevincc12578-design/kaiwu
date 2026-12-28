@@ -47,6 +47,7 @@ export function ConfirmModal({
         } else {
           dialog.setAttribute('open', '');
         }
+        dialog.querySelector<HTMLElement>('.kwb-modal-body :is(input, select, textarea, button):enabled')?.focus();
       }
     } else if (dialog.open) {
       dialog.close();
@@ -88,6 +89,7 @@ export function ConfirmModal({
             type="button"
             className="kwb-btn kwb-btn--ghost kwb-btn--icon"
             aria-label="关闭弹窗"
+            title="关闭弹窗"
             onClick={onClose}
           >
             <X size={16} aria-hidden="true" />

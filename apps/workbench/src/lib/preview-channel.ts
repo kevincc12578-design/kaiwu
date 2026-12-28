@@ -3,6 +3,7 @@ import {
   ParentToPreviewMessageSchema,
   PreviewToParentMessageSchema,
   type ParamValue,
+  type KaiwuFrozenSkinId,
   type ParentToPreviewMessage,
 } from '@kaiwu/core-contracts';
 
@@ -17,6 +18,8 @@ export interface PreviewSimulationState {
 export interface PreviewTelemetryState {
   activeWebGLContexts: number;
   scrollProgress: number;
+  skin?: KaiwuFrozenSkinId;
+  theme?: 'light' | 'dark';
 }
 
 export interface PreviewChannelOptions {
@@ -267,6 +270,8 @@ export class PreviewChannelBridge {
         this.onTelemetry({
           activeWebGLContexts: msg.activeWebGLContexts,
           scrollProgress: msg.scrollProgress,
+          ...(msg.skin ? { skin: msg.skin } : {}),
+          ...(msg.theme ? { theme: msg.theme } : {}),
         });
       }
     };

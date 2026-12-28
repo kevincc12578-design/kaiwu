@@ -48,33 +48,44 @@ export function useDrawerLifecycle(
   onClose: () => void,
   initialFocusRef: RefObject<HTMLElement | null>,
 ): void {
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(false);
-
   useEffect(() => {
-    if (open && !wasOpenRef.current) {
-      previousFocusRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      wasOpenRef.current = true;
-      requestAnimationFrame(() => initialFocusRef.current?.focus());
-    } else if (!open && wasOpenRef.current) {
-      wasOpenRef.current = false;
-      previousFocusRef.current?.focus();
-      previousFocusRef.current = null;
-    }
+    if (!open) return;
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const stage = trigger?.closest('.kwb-assembly-stage');
+    initialFocusRef.current?.focus({ preventScroll: true });
+    return () => {
+      // 流转可能将原卡片移至别列，或使记录离开当前筛选范围。
+      const fallback = stage?.querySelector<HTMLElement>('.kwb-board-card--selected, .kwb-tr--selected')
+        ?? stage?.querySelector<HTMLElement>('.kwb-filter-search-input, .kwb-tab--active, .kwb-empty button');
+      (trigger?.isConnected ? trigger : fallback)?.focus();
+    };
   }, [open, initialFocusRef]);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
+      } else if (event.key === 'Tab') {
+        const drawer = initialFocusRef.current?.closest('[role="dialog"]');
+        if (!drawer) return;
+        const items = Array.from(drawer.querySelectorAll<HTMLElement>(
+          'button, a[href], input, select, textarea, summary, [tabindex]',
+        )).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (first && last && (!drawer.contains(document.activeElement) ||
+          document.activeElement === (event.shiftKey ? first : last))) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, initialFocusRef]);
 }
 
 export interface Eu3RuntimeRegistry {

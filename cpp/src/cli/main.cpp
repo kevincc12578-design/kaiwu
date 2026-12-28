@@ -146,6 +146,9 @@ int run_cli(const ParsedCli& cli) {
             if (comp->skin.has_value()) input["skin"] = *comp->skin;
             if (comp->theme.has_value()) input["theme"] = *comp->theme;
             if (comp->reg_in_workbench) input["registerInWorkbench"] = true;
+            if (comp->expected_base_revision) input["expectedBaseRevision"] = *comp->expected_base_revision;
+            if (comp->expected_content_digest) input["expectedContentDigest"] = *comp->expected_content_digest;
+            if (comp->control_origin) input["controlOrigin"] = *comp->control_origin;
             if (comp->data_dir.has_value()) input["dataDir"] = base::path_to_utf8(*comp->data_dir);
             if (comp->run_verify) input["runVerify"] = true;
             if (comp->shots_dir.has_value()) input["shotsDir"] = base::path_to_utf8(*comp->shots_dir);
@@ -269,14 +272,15 @@ int run_cli(const ParsedCli& cli) {
                                 env_standalone == "1" ||
                                 base::to_lower_ascii(env_standalone) == "true";
         bool use_proxy = !force_standalone && (mcp->use_daemon || config.uses_shared_store());
+        const bool legacy = mcp->legacy || base::get_env_utf8("KAIWU_LEGACY_MCP").value_or("") == "1";
         if (use_proxy) {
             auto client = DaemonClient::connect(config);
-            DaemonMcpBackend backend(std::move(client), config.repo_root);
+            DaemonMcpBackend backend(std::move(client), config.repo_root, legacy);
             serve_mcp_stdio(backend);
             return 0;
         }
         auto engine = std::make_shared<KaiwuEngine>(config);
-        LocalMcpBackend backend(std::move(engine));
+        LocalMcpBackend backend(std::move(engine), legacy);
         serve_mcp_stdio(backend);
         return 0;
     }

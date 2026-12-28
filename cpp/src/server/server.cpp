@@ -414,6 +414,9 @@ RawResponse handle_control(const ServerState& state, const ParsedRequest& req) {
                 data = Json::object({{"projects", std::move(data)}});
             }
             resp = json_success(data);
+        } else if (p == "/api/v1/eu3-baseline") {
+            require_api_method(req.method, "GET");
+            resp = json_success(state.backend->eu3_baseline());
         } else if (p == "/api/v1/registry") {
             require_api_method(req.method, "GET");
             auto non_empty_q = [&](std::string_view k) -> std::optional<std::string> {
@@ -562,7 +565,7 @@ RawResponse handle_preview(const ServerState& state, const ParsedRequest& req) {
             auto rev = query_value(req.query, "rev");
             try {
                 RenderedPreview rendered =
-                    state.backend->render_preview(std::string(id), mode, rev, state.control_origin);
+                    state.backend->render_preview(std::string(id), mode, rev, state.control_origin, query_value(req.query, "skin"));
                 if (!is_valid_header_value(rendered.artifact_hash) ||
                     !is_valid_header_value(rendered.revision)) {
                     resp = typed_response(500, TEXT_CONTENT_TYPE, "Preview render error");

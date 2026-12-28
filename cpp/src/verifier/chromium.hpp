@@ -2,6 +2,7 @@
 
 #include "base/json.hpp"
 
+#include <chrono>
 #include <cstdint>
 #include <filesystem>
 #include <memory>
@@ -46,7 +47,8 @@ public:
     bool is_running() const;
 
     // Terminates the entire Chromium process tree and removes the temporary profile directory.
-    void shutdown();
+    // The supplied time point is the caller's existing absolute deadline.
+    void shutdown(std::optional<std::chrono::steady_clock::time_point> deadline = std::nullopt);
 
 private:
     struct Impl;

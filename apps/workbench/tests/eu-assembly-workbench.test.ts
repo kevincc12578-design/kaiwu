@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,10 +7,12 @@ import {
   compileAssemblyToContractAndProjection,
   type EuAssemblyDocument,
 } from '@kaiwu/core-contracts';
+import { createNodeRevisionStore } from '@kaiwu/kernel/node-store';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEuAssemblyStore } from '../server/eu-assembly-store.js';
+import { runNativeEuWorkbench } from '../server/native-eu-bridge.js';
 import {
   createRealWorkbenchBackend,
   startWorkbenchServers,
@@ -71,6 +73,79 @@ describe('工作台 EU 装配项目直开验收与 EU 基线组件清单', () =>
     if (tempRoot) {
       await rm(tempRoot, { recursive: true, force: true });
     }
+  });
+
+  it('工作台读到旧缓存后不得回写覆盖刚登记的修订', async () => {
+    const dir = path.join(tempRoot, 'stale-reader');
+    const assemblies = createEuAssemblyStore(dir);
+    const revisions = createNodeRevisionStore(dir);
+    const stale = await assemblies.saveDocument(fixtureDoc);
+    const fresh = await assemblies.saveDocument({ ...fixtureDoc, title: '质检核对' });
+    await expect(assemblies.syncToRevisionStore(revisions, stale)).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+    expect((await assemblies.getRecord(fresh.projectId))?.contentDigest).toBe(fresh.contentDigest);
+    const current = await revisions.getLatest(fresh.projectId);
+    expect(current?.contract.title).toBe('质检核对');
+    const reader = createRealWorkbenchBackend({ dataDir: dir, trustRootDir });
+    expect((await reader.listEuProjects())[0]?.revision).toBe(current?.contract.revision);
+    expect((await reader.getProject(fresh.projectId))?.contract.revision).toBe(current?.contract.revision);
+    await expect(reader.exportArtifact({ projectId: fresh.projectId, target: 'single-file-html' }))
+      .rejects.toMatchObject({ code: 'PRODUCTION_EXPORT_BLOCKED' });
+  });
+
+  it('已登记装配缺稿时禁止通用导出、补丁和预览，恢复原稿后沿用登记修订', async () => {
+    const dir = path.join(tempRoot, 'missing-source');
+    const context = { dataDir: dir, trustRootDir };
+    const assemblies = createEuAssemblyStore(dir);
+    const { projectId, filePath, contract } = await assemblies.saveDocument(fixtureDoc);
+    const reader = createRealWorkbenchBackend(context);
+    const request = { projectId, controlOrigin: running!.controlUrl, previewOrigin: running!.previewOrigin, body: {} };
+    const moved = path.join(dir, 'moved');
+    await rename(assemblies.dir, moved);
+    const missing = { statusCode: 422, code: 'EU_ASSEMBLY_SOURCE_REQUIRED', message: expect.stringContaining('恢复') };
+    for (const target of ['react-source', 'single-file-html'] as const) {
+      await expect(reader.exportArtifact({ projectId, target })).rejects.toMatchObject(missing);
+      await expect(runNativeEuWorkbench('workbench:export', { ...request, body: { target } }, context))
+        .rejects.toMatchObject(missing);
+    }
+    await expect(reader.patchProject(projectId, {
+      projectId, expectedBaseRevision: contract.revision, writeSet: [], impactRefs: [],
+      advisoryReferences: [], nodePatches: [], atomPatches: [],
+    })).rejects.toMatchObject(missing);
+    await expect(reader.getProject(projectId)).rejects.toMatchObject(missing);
+    await expect(reader.renderPreviewHtml(projectId)).rejects.toMatchObject(missing);
+    await expect(runNativeEuWorkbench('workbench:detail', request, context)).rejects.toMatchObject(missing);
+    const listed = (await reader.listProjects()).filter(item => item.projectId === projectId);
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({
+      format: 'eu3-assembly', admission: 'BLOCKED', witnessVerifiedOffline: false,
+      permissions: { productionExport: false }, revision: contract.revision,
+    });
+    await rename(moved, assemblies.dir);
+    const alt = path.join(assemblies.dir, 'other.eu3.json');
+    await rename(filePath, alt);
+    await writeFile(alt, JSON.stringify({ ...fixtureDoc, title: '另一份同名稿' }));
+    await expect(reader.getProject(projectId)).rejects.toMatchObject(missing);
+    expect((await reader.listProjects()).find(item => item.projectId === projectId)?.title).toBe(contract.title);
+    await writeFile(filePath, fixtureRaw);
+    await writeFile(alt, JSON.stringify({ ...fixtureDoc, title: '较新的备份' }));
+    expect((await reader.listEuProjects())[0]?.title).toBe(contract.title);
+    await expect(runNativeEuWorkbench('workbench:detail', request, context)).resolves.toMatchObject({
+      format: 'eu3-assembly', assemblyDocument: fixtureDoc, contract: { revision: contract.revision },
+    });
+  }, 30_000);
+
+  it('未登记的旧文件名仍能首次载入，普通模板及不存在的工程沿用原接口', async () => {
+    const dir = path.join(tempRoot, 'source-only');
+    const reader = createRealWorkbenchBackend({ dataDir: dir, trustRootDir });
+    const sources = createEuAssemblyStore(dir).dir;
+    await mkdir(sources, { recursive: true });
+    await writeFile(path.join(sources, 'legacy-name.eu3.json'), fixtureRaw);
+    await expect(reader.getProject('supply-chain-ops')).resolves.toMatchObject({
+      format: 'eu3-assembly', assemblyDocument: fixtureDoc,
+    });
+    await expect(reader.getProject('flagship-talmo-studio')).resolves.toMatchObject({ format: 'v36-dual' });
+    await expect(reader.getProject('absent-project')).resolves.toBeNull();
+    await expect(reader.renderPreviewHtml('absent-project')).resolves.toBeNull();
   });
 
   it('eu-assembly-store 正确扫描并编译置顶的 AI 装配工程摘要与权威投影', async () => {

@@ -6,7 +6,7 @@ import {
   type ParamValue,
 } from '@kaiwu/core-contracts';
 import {
-  Activity,
+  ChevronDown,
   BookOpen,
   CheckCircle2,
   Link2,
@@ -14,7 +14,7 @@ import {
   Radio,
   Undo2,
 } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useOptionalShellHost } from '../lib/pending-changeset.js';
 import {
   PreviewChannelBridge,
@@ -26,6 +26,8 @@ import type { ViewportPreset } from './TopBar.js';
 
 export interface PreviewStageProps {
   suspended?: boolean;
+  isPatching?: boolean;
+  webDrafts?: Readonly<Record<string, Record<string, ParamValue>>>;
   previewOrigin: string;
   previewUrl: string;
   revision: string;
@@ -38,6 +40,7 @@ export interface PreviewStageProps {
   skinTargetEuId?: string | null;
   liveParamCommand: { euId: string; params: Record<string, ParamValue>; seq: number } | null;
   onSelectEuFromPreview: (euId: string) => void;
+  onAppearanceFromPreview?: (appearance: PreviewTelemetryState) => void;
   /** 可选直接注入的选中 EU 3.0 单元；未传时自动从 ShellHostContext 匹配 */
   selectedEu3Unit?: Eu3Unit | null;
   /** 可选跳转来源/假设检视器回调 */
@@ -76,6 +79,10 @@ export function PreviewStage(props: PreviewStageProps) {
   const bridgeRef = useRef<PreviewChannelBridge | null>(null);
   const onSelectRef = useRef(onSelectEuFromPreview);
   onSelectRef.current = onSelectEuFromPreview;
+  const onAppearanceRef = useRef(props.onAppearanceFromPreview);
+  onAppearanceRef.current = props.onAppearanceFromPreview;
+  const webDraftsRef = useRef(props.webDrafts);
+  webDraftsRef.current = props.webDrafts;
 
   const [handshakeStatus, setHandshakeStatus] = useState<HandshakeStatus>('idle');
   const [telemetry, setTelemetry] = useState<PreviewTelemetryState>({
@@ -118,7 +125,7 @@ export function PreviewStage(props: PreviewStageProps) {
     const el = stageBodyRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const updateWidth = () => {
-      setAvailableWidth(Math.max(320, el.clientWidth - 32));
+      setAvailableWidth(Math.max(1, el.clientWidth - 32));
     };
     updateWidth();
     const observer = new ResizeObserver(updateWidth);
@@ -132,11 +139,18 @@ export function PreviewStage(props: PreviewStageProps) {
     const bridge = new PreviewChannelBridge({
       previewOrigin,
       onSelectEu: (euId) => onSelectRef.current(euId),
-      onTelemetry: (next) => setTelemetry(next),
+      onTelemetry: (next) => {
+        setTelemetry(next);
+        if (next.skin || next.theme) onAppearanceRef.current?.(next);
+      },
       onStatusChange: (status) => setHandshakeStatus(status),
     });
     bridgeRef.current = bridge;
     bridge.prepare(iframeRef.current, revision);
+    // The new frame only contains the stored revision. Replay drafts left by a partial save.
+    for (const [target, params] of Object.entries(webDraftsRef.current ?? {})) {
+      bridge.setParams(target, params);
+    }
     return () => {
       bridge.dispose();
       bridgeRef.current = null;
@@ -163,15 +177,11 @@ export function PreviewStage(props: PreviewStageProps) {
   const isEu3AssemblyStage = Boolean(
     shellHost?.activeEu3Projection?.units.some((unit) => unit.domainSource === 'eu3_assembly'),
   );
+  const skinTarget = skinTargetEuId || shellHost?.activeEu3Projection?.rootEid || selectedEuId || '__kaiwu_root__';
   useEffect(() => {
     if (!previewSkin) return;
     if (previewSkinOverride === null && !isEu3AssemblyStage) return;
-    const targetEuId =
-      skinTargetEuId ||
-      shellHost?.activeEu3Projection?.rootEid ||
-      selectedEuId ||
-      '__kaiwu_root__';
-    bridgeRef.current?.setParams(targetEuId, {
+    bridgeRef.current?.setParams(skinTarget, {
       skin: previewSkin,
       theme: simulation.theme,
     });
@@ -182,9 +192,7 @@ export function PreviewStage(props: PreviewStageProps) {
     previewSkin,
     previewSkinOverride,
     isEu3AssemblyStage,
-    skinTargetEuId,
-    shellHost?.activeEu3Projection?.rootEid,
-    selectedEuId,
+    skinTarget,
     simulation.theme,
   ]);
 
@@ -210,7 +218,7 @@ export function PreviewStage(props: PreviewStageProps) {
   const lockGuard = resolvedUnit?.traits.lockGuard;
   const isLocked = lockGuard?.mutability === 'LOCKED';
   const lockRationale =
-    lockGuard?.rationale?.trim() || '存量受保护锁区，修改须经显式解锁或边界核准';
+    lockGuard?.rationale?.trim() || '未提供锁定原因，请向工程负责人核实。';
 
   const provenance = resolvedUnit?.traits.provenance;
   const sourceCount =
@@ -235,6 +243,54 @@ export function PreviewStage(props: PreviewStageProps) {
   const scale = Math.min(1, availableWidth / dim.width);
   const scaledHeight = Math.round(dim.height * scale);
 
+  const diagnosticsId = useId();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const diagnosticsButton = useRef<HTMLButtonElement>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+
+  // A sandbox can load without sending an acknowledgement. Keep the listener active
+  // after a timeout so a late acknowledgement still restores the correct state.
+  useEffect(() => {
+    setTimedOut(false);
+    if (!src || handshakeStatus !== 'handshaking') return;
+    const timer = window.setTimeout(() => setTimedOut(true), 15_000);
+    return () => window.clearTimeout(timer);
+  }, [src, revision, handshakeStatus]);
+
+  useEffect(() => {
+    if (!showDiagnostics) return;
+    const close = () => setShowDiagnostics(false);
+    const outside = (event: Event) => {
+      if (!toolbarRef.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    window.addEventListener('blur', close);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      window.removeEventListener('blur', close);
+    };
+  }, [showDiagnostics]);
+
+  const connected = handshakeStatus === 'connected';
+  const timeout = handshakeStatus === 'handshaking' && timedOut;
+  const failed = handshakeStatus === 'error' || timeout;
+  const connectionLabel = timeout ? '连接超时' : {
+    connected: '已连接', error: '连接失败', handshaking: '连接中', idle: suspended ? '已暂停' : '待载入',
+  }[handshakeStatus];
+  const selection = resolvedUnit?.displayName ?? selectedEuId;
+  const retry = () => {
+    const iframe = iframeRef.current;
+    if (!iframe || !src || !bridgeRef.current) return;
+    setTimedOut(false);
+    bridgeRef.current.prepare(iframe, revision);
+    iframe.src = src;
+    diagnosticsButton.current?.focus();
+    setShowDiagnostics(false);
+  };
+
   const handleIframeLoad = () => {
     bridgeRef.current?.connect(iframeRef.current, revision);
   };
@@ -242,53 +298,64 @@ export function PreviewStage(props: PreviewStageProps) {
   return (
     <main className="kw-pane-stage" aria-label="隔离预览主舞台">
       {/* 顶条 1：隔离信道与视口遥测 */}
-      <div className="kw-stage-telemetry">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1 kw-mono text-[var(--kw-ink)]">
-            <Lock size={11} className="text-[var(--kw-pass)]" />
-            {previewOrigin}
-          </span>
-          <span
-            className={`kw-badge ${
-              handshakeStatus === 'connected'
-                ? 'kw-badge-pass'
-                : handshakeStatus === 'error'
-                  ? 'kw-badge-fail'
-                  : 'kw-badge-muted'
-            }`}
-          >
-            <Radio size={10} />
-            {handshakeStatus === 'connected'
-              ? 'MessageChannel 已握手'
-              : handshakeStatus === 'handshaking'
-                ? '握手中…'
-                : '等待隔离载入'}
-          </span>
-          {selectedEuId && (
-            <span className="kw-mono truncate" title={`当前选中 EU: ${selectedEuId}`}>
-              EU:{' '}
-              <strong className="text-[var(--kw-ink)]">
-                {resolvedUnit?.displayName ?? selectedEuId}
-              </strong>
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3 kw-mono shrink-0">
+      <div
+        className="kw-stage-telemetry"
+        ref={toolbarRef}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape' || !showDiagnostics) return;
+          event.preventDefault();
+          setShowDiagnostics(false);
+          diagnosticsButton.current?.focus();
+        }}
+      >
+        <span
+          role="status"
+          className={`kw-badge ${connected ? 'kw-badge-pass' : failed ? 'kw-badge-fail' : 'kw-badge-muted'}`}
+        >
+          <Radio size={11} aria-hidden="true" />
+          {connectionLabel}
+        </span>
+        <strong className="kw-stage-selection" title={selection ?? undefined}>
+          {selection}
+        </strong>
+        <span className="kw-mono">{dim.width}×{dim.height} · {Math.round(scale * 100)}%</span>
+        <button
+          type="button"
+          ref={diagnosticsButton}
+          aria-label="预览诊断"
+          aria-expanded={showDiagnostics}
+          aria-controls={diagnosticsId}
+          className="kw-btn"
+          onClick={() => setShowDiagnostics((open) => !open)}
+        >
+          诊断
+          <ChevronDown size={12} aria-hidden="true" />
+        </button>
+        <section
+          id={diagnosticsId}
+          className="kw-stage-diagnostics"
+          aria-label="预览诊断"
+          hidden={!showDiagnostics}
+        >
+          {selection && <strong>{selection}</strong>}
+          {selectedEuId && selectedEuId !== selection && <div className="kw-mono">EU: {selectedEuId}</div>}
+          <div className="kw-mono">{previewOrigin}</div>
+          <div>MessageChannel {connected ? '已握手' : failed ? (timeout ? '握手超时' : '握手失败') : connectionLabel}</div>
           {previewSkin && (isEu3AssemblyStage || previewSkinOverride !== null) && (
-            <span data-testid="kw-stage-skin-badge" title={`当前预览皮肤：${previewSkin}`}>
+            <div data-testid="kw-stage-skin-badge" className="kw-mono" title={`当前预览皮肤：${previewSkin}`}>
               Skin:{previewSkin}
-            </span>
+            </div>
           )}
-          <span>
-            {dim.width}×{dim.height}
-            {scale < 0.995 ? ` (${Math.round(scale * 100)}%)` : ''}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Activity size={11} />
-            WebGL:{telemetry.activeWebGLContexts} · Scroll:{Math.round(telemetry.scrollProgress * 100)}%
-          </span>
-        </div>
+          <div className="kw-mono">
+            WebGL:{connected ? telemetry.activeWebGLContexts : '—'} · Scroll:{connected ? `${Math.round(telemetry.scrollProgress * 100)}%` : '—'}
+          </div>
+          {failed && src && (
+            <>
+              <p>预览无法与工作台联动。重新载入会清除预览内的临时改动。</p>
+              <button type="button" className="kw-btn" onClick={retry}>重新载入预览</button>
+            </>
+          )}
+        </section>
       </div>
 
       {/* 顶条 2：EU 3.0 画布平静护栏叠层（草稿队列 + 五态证据 + 锁区琥珀平静条 + 来源/错题微标） */}
@@ -308,7 +375,7 @@ export function PreviewStage(props: PreviewStageProps) {
                 <button
                   type="button"
                   className="kw-calm-chip-btn"
-                  disabled={!pendingChangeset.canUndo}
+                  disabled={props.isPatching || !pendingChangeset.canUndo}
                   onClick={() => pendingChangeset.undo()}
                   title="撤销上一步草稿变更"
                 >
@@ -318,11 +385,13 @@ export function PreviewStage(props: PreviewStageProps) {
                 <button
                   type="button"
                   className="kw-calm-chip-btn kw-calm-chip-btn--primary"
+                  disabled={props.isPatching}
+                  aria-label="审阅并提交"
                   onClick={() => shellHost?.triggerCommitReview()}
                   title="集中审阅变更清单并一次性提交核准"
                 >
                   <CheckCircle2 size={11} aria-hidden="true" />
-                  <span>审阅并提交</span>
+                  <span>{props.isPatching ? '保存中…' : '审阅并提交'}</span>
                 </button>
               </div>
             )}
@@ -345,7 +414,7 @@ export function PreviewStage(props: PreviewStageProps) {
                 title={lockRationale}
               >
                 <Lock size={11} aria-hidden="true" />
-                <span>锁区保护：{lockRationale}</span>
+                <span>已锁定，仅可查看。{lockRationale}</span>
               </div>
             )}
           </div>

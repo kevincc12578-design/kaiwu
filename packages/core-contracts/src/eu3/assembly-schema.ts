@@ -255,6 +255,8 @@ export interface EuSupportFiltersData {
 
 export interface EuSupportTableColumn {
   readonly key: string;
+  /** Optional second line, bound to a declared, readable detail field of the same record. */
+  readonly secondaryField?: string;
   readonly header: string;
   readonly align?: 'left' | 'center' | 'right';
   readonly width?: EuSupportColumnWidth;
@@ -353,6 +355,9 @@ export interface EuSupportFormFieldSpec {
   readonly key: string;
   readonly label: string;
   readonly kind: EuSupportFormFieldKind;
+  readonly min?: number;
+  readonly max?: number;
+  readonly integer?: boolean;
   readonly placeholder?: string;
   readonly hint?: string;
   readonly required?: boolean;

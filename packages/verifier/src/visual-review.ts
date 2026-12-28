@@ -13,8 +13,13 @@ const ACTIVATABLE_SELECTORS = [
   'button:not([type="submit"]), [role="button"], input[type="checkbox"]',
 ] as const;
 
-async function activateControl(page: Page) {
-  for (const selector of ACTIVATABLE_SELECTORS) {
+const ASSEMBLY = '.kwb-assembly-stage[data-assembly-id]';
+const RECORDS = `${ASSEMBLY} :is(tr.kwb-tr--clickable, button.kwb-board-card)`;
+const DETAIL = '[data-eu-component="DetailDrawer"][role="dialog"]';
+const AVAILABLE = ':not([aria-pressed="true"], [aria-selected="true"], :checked, [inert], [inert] *)';
+
+async function clickFirst(page: Page, selectors: readonly string[]) {
+  for (const selector of selectors) {
     const controls = page.locator(selector);
     const count = Math.min(await controls.count(), 12);
     for (let i = 0; i < count; i++) {
@@ -27,6 +32,19 @@ async function activateControl(page: Page) {
     }
   }
   return false;
+}
+
+async function activateControl(page: Page) {
+  if (!(await page.locator(ASSEMBLY).count())) {
+    return await clickFirst(page, ACTIVATABLE_SELECTORS) ? 'generic' : 'none';
+  }
+  // A record click must actually open a previously closed drawer. Do not mask a
+  // broken binding with a second click on a theme or a different control.
+  if (await page.locator(`${DETAIL}[aria-hidden="true"]`).count()
+    && !(await page.locator(`${DETAIL}[aria-hidden="false"]`).count())
+    && await clickFirst(page, [RECORDS + AVAILABLE])) return 'detail';
+  const fallback = ACTIVATABLE_SELECTORS.map(selector => `:is(${selector})${AVAILABLE}`);
+  return await clickFirst(page, fallback) ? 'fallback' : 'none';
 }
 
 export async function captureVisualReview(
@@ -48,21 +66,41 @@ export async function captureVisualReview(
     return { image, evidence: { label, file: `${label}.png`, sha256: sha256Hex(image) } };
   };
 
-  let controlActivated = false;
   const defaultShot = await capture('1440_default', desktop);
   const tabletShot = await capture('768_tablet', tablet);
   const mobileShot = await capture('390_mobile', mobile);
-  const lightShot = await capture('1440_alt_theme', desktop, () =>
+  const alternateShot = await capture('1440_alt_theme', desktop, () =>
     page.evaluate(() => {
-      document.documentElement.setAttribute('data-theme', 'light');
-      for (const el of document.querySelectorAll('[data-theme]')) el.setAttribute('data-theme', 'light');
+      // Exercise the actual EU control so the button, document and rendered theme agree.
+      const toggle = document.querySelector<HTMLButtonElement>('.kwb-topbar button[data-kw-theme-toggle]');
+      if (toggle && !toggle.disabled) { toggle.click(); return; }
+      // Legacy templates without a theme control use their declared theme, if present.
+      const scopes = [...document.querySelectorAll('[data-theme], [data-kw-mode]')];
+      const current = scopes.flatMap(el => [el.getAttribute('data-theme'), el.getAttribute('data-kw-mode')])
+        .find(value => value === 'light' || value === 'dark');
+      const alternate = current === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', alternate);
+      for (const el of scopes) {
+        if (el.hasAttribute('data-theme')) el.setAttribute('data-theme', alternate);
+        if (el.hasAttribute('data-kw-mode')) el.setAttribute('data-kw-mode', alternate);
+      }
     }),
   );
+  let action: string = 'none';
   const interactiveShot = await capture('1440_interactive', desktop, async () => {
-    controlActivated = await activateControl(page);
+    action = await activateControl(page);
   });
+  const controlActivated = action === 'generic' || (action !== 'none'
+    && defaultShot.evidence.sha256 !== interactiveShot.evidence.sha256
+    && (action !== 'detail' || await page.locator(`${DETAIL}[aria-hidden="false"]`).evaluateAll(drawers =>
+      drawers.some(drawer => {
+        const rect = drawer.getBoundingClientRect();
+        return drawer.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+          && rect.width > 0 && rect.height > 0 && rect.left < innerWidth && rect.top < innerHeight
+          && rect.right > 0 && rect.bottom > 0 && !drawer.closest('[inert]');
+      }))));
 
-  const captured = [defaultShot, interactiveShot, lightShot, tabletShot, mobileShot];
+  const captured = [defaultShot, interactiveShot, alternateShot, tabletShot, mobileShot];
   const shots = captured.map(({ evidence }) => evidence);
   const report = `${JSON.stringify({
     artifactHash: result.artifactHash,

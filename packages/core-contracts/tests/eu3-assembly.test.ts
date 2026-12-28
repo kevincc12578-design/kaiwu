@@ -923,6 +923,154 @@ describe('3 份 Golden 装配单全链路验收、真 SHA-256 投影与 EUContra
  * 3. 8 大类反例精准拦截（逐一断言 verdict + code + attribution）
  * ========================================================================== */
 
+describe('EU 3.0 外部装配单的预检与诊断投影', () => {
+  it.each([
+    ['units', 'support_infeasible', { units: {} }],
+    ['edges', 'H_bind', { edges: null }],
+    ['units[0]', 'support_infeasible', { units: [null] }],
+    ['edges[0]', 'H_bind', { edges: [null] }],
+    ['units[0]', 'support_infeasible', { units: [{ eid: 123 }] }],
+  ] as const)('错型 %s 返回路径、修复建议且可投影', (path, attribution, patch) => {
+    const doc = { ...createValidTableAssembly(), ...patch } as unknown as EuAssemblyDocument;
+    const report = verifyEuAssembly(doc);
+    expect(report.ok).toBe(false);
+    expect(report.issues).toContainEqual(expect.objectContaining({
+      attribution, message: expect.stringContaining(path), suggestion: expect.any(String),
+    }));
+    expect(() => validateEu3Projection(projectAssemblyToEu3(doc))).not.toThrow();
+  });
+
+  it('空元素保留原始计数与位置，修复后通过，不改写原单', () => {
+    const valid = createValidTableAssembly();
+    const doc = { ...valid, units: [...valid.units, null], edges: [...valid.edges, null] } as unknown as EuAssemblyDocument;
+    const report = verifyEuAssembly(doc);
+    expect(report.stats).toMatchObject({ totalUnits: doc.units.length, totalEdges: doc.edges.length, errorCount: 2 });
+    expect(report.issues[0]!.message).toContain(`units[${valid.units.length}]`);
+    expect(report.issues[1]!.message).toContain(`edges[${valid.edges.length}]`);
+    const projection = projectAssemblyToEu3(doc);
+    expect(projection.units[0]!.guard.status).not.toBe('verified');
+    expect(validateEu3Projection(projection).ok).toBe(true);
+    expect(doc.units.at(-1)).toBeNull();
+    expect(doc.edges.at(-1)).toBeNull();
+    expect(verifyEuAssembly(valid).ok).toBe(true);
+  });
+
+  it.each([{ mutability: 'OPEN' }, { mutability: 'SLOT_ONLY' }, { lockRationale: 123 }])(
+    '骨架锁区不得失效 %j', (patch) => {
+      const valid = createValidTableAssembly();
+      const doc = {
+        ...valid, units: valid.units.map(u => u.archetypeId === 'eu.surface.shell' ? { ...u, ...patch } : u),
+      } as EuAssemblyDocument;
+      expect(verifyEuAssembly(doc).issues).toContainEqual(expect.objectContaining({
+        code: 'LOCKED_WRITE_FORBIDDEN', attribution: 'action_forbidden', nodeEid: 'eu:surface:shell',
+      }));
+      const projection = projectAssemblyToEu3(doc);
+      expect(validateEu3Projection(projection).ok).toBe(true);
+      if ('lockRationale' in patch) expect(projection.migrationGaps).toContainEqual(expect.objectContaining({
+        eid: 'eu:surface:shell', field: 'lockGuard.rationale',
+      }));
+    },
+  );
+
+  it.each([
+    ['header_opens_modal', { fromEid: 'eu:work:revenue' }],
+    ['row_opens_drawer', { fromEid: 'eu:region:header' }],
+    ['tab_filter', { fromEid: 'eu:region:filter' }],
+    ['filter_target', { fromEid: 'eu:work:revenue' }],
+    ['modal_appends_record', { fromEid: 'eu:work:revenue' }],
+    ['lock_protects_record', { toEid: 'eu:region:header' }],
+    ['metric_accounts_records', { kind: 'reference' }],
+  ] as const)('有端点但绑定错误 %s', (type, patch) => {
+    const doc = createValidTableAssembly();
+    const target = doc.edges.find(e => e.binding?.type === type)!;
+    const edges = doc.edges.map(e => e === target ? { ...e, ...patch } : e);
+    expect(verifyEuAssembly({ ...doc, edges }).issues).toContainEqual(expect.objectContaining({
+      code: 'DANGLING_BINDING', attribution: 'H_bind', edgeId: target.id,
+    }));
+  });
+
+  it('同级另一个父节点与原 parentEid 冲突，显式重复原父子关系合法', () => {
+    const doc = createValidTableAssembly();
+    const table = doc.units.find(u => u.archetypeId === 'eu.subject.table')!;
+    const other = doc.units.find(u => u.level === 'L2' && u.eid !== table.parentEid)!;
+    const edge = { id: 'extra', kind: 'compose' as const, label: '表格归属', fromEid: other.eid, toEid: table.eid };
+    expect(verifyEuAssembly({ ...doc, edges: [...doc.edges, edge] }).issues).toContainEqual(expect.objectContaining({
+      attribution: 'H_cut', nodeEid: table.eid, edgeId: edge.id,
+    }));
+    expect(verifyEuAssembly({ ...doc, edges: [...doc.edges, { ...edge, fromEid: table.parentEid! }] }).ok).toBe(true);
+  });
+
+  it('表格绑定已存在但类型错误的 supportKey', () => {
+    const doc = createValidTableAssembly();
+    const units = doc.units.map(u => u.archetypeId === 'eu.subject.table' ? { ...u, supportKey: 'header' as const } : u);
+    expect(verifyEuAssembly({ ...doc, units }).issues).toContainEqual(expect.objectContaining({
+      attribution: 'H_bind', nodeEid: 'eu:subject:table', suggestion: expect.stringContaining('table'),
+    }));
+  });
+
+  it('锁定边字段拼错不能使封账记录转为可写，无锁标记的空表仍允许装配', () => {
+    const doc = createValidTableAssembly();
+    const edges = doc.edges.map(e => e.binding?.type === 'lock_protects_record'
+      ? { ...e, binding: { ...e.binding, field: 'loced' } } : e);
+    expect(verifyEuAssembly({ ...doc, edges }).issues).toContainEqual(expect.objectContaining({
+      attribution: 'action_forbidden', nodeEid: 'eu:subject:table', edgeId: 'edge:constrain:lock-record',
+    }));
+    const support = { ...doc.support, table: { ...doc.support.table!, rows: [] } };
+    expect(verifyEuAssembly({ ...doc, support }).ok).toBe(true);
+  });
+
+  it('看板移动只接受已声明列或 __next__，允许使用目标列名作为状态文案', () => {
+    const doc = createValidBoardAssembly();
+    const run = (targetColumnId: string) => {
+      const detail = doc.support.detail!;
+      const statusActions = [{ ...detail.statusActions[0]!, targetStatus: '', targetColumnId }];
+      return verifyEuAssembly({ ...doc, support: { ...doc.support, detail: { ...detail, statusActions } } });
+    };
+    expect(run('__next__').ok).toBe(true);
+    expect(run('done').ok).toBe(true);
+    expect(run('missing').issues).toContainEqual(expect.objectContaining({
+      attribution: 'H_bind', message: expect.stringContaining('statusActions[0].targetColumnId'),
+    }));
+  });
+
+  it('错型 JSON 对象自带 toString 键仍能返回诊断', () => {
+    const valid = createValidTableAssembly();
+    const malformed = { toString: '示例' };
+    const doc = { ...valid, skin: malformed, edges: [{ ...valid.edges[0], fromEid: malformed }] } as unknown as EuAssemblyDocument;
+    expect(verifyEuAssembly(doc).ok).toBe(false);
+    expect(() => validateEu3Projection(projectAssemblyToEu3(doc))).not.toThrow();
+  });
+
+  it.each([
+    ['filters.filterOptions[0]', { filters: { filterOptions: [null] } }],
+    ['detail.statusActions[0]', { detail: { statusActions: [null] } }],
+    ['detail.metadataFields[0]', { detail: { metadataFields: [null] } }],
+    ['header.breadcrumbs[0]', { header: { breadcrumbs: [null] } }],
+    ['nav.groups[0]', { nav: { groups: [null] } }],
+    ['emptyState.description', { emptyState: { description: null } }],
+    ['createModal.fields[0].options[0]', { createModal: { fields: [{ kind: 'select', key: 'x', label: '选项', options: [null] }] } }],
+  ] as const)('支撑错误定位到 support.%s', (path, patch) => {
+    const doc = createValidTableAssembly();
+    const support = { ...doc.support };
+    for (const [key, value] of Object.entries(patch)) Object.assign(support[key as keyof typeof support]!, value);
+    expect(verifyEuAssembly({ ...doc, support }).issues).toContainEqual(expect.objectContaining({
+      attribution: 'support_infeasible', message: expect.stringContaining('support.' + path),
+    }));
+  });
+
+  it('阻止支撑中插入样式配置，保留记录中的业务字段与原文', () => {
+    const doc = createValidTableAssembly();
+    const header = { ...doc.support.header, subtitle: '封样编号 #123456' };
+    const table = { ...doc.support.table!, rows: [{ id: 'P01', color: '#ABCDEF', style: '短袖' }] };
+    const support = { ...doc.support, header, table };
+    expect(verifyEuAssembly({ ...doc, support }).ok).toBe(true);
+    const styled = { ...support, header: { ...header, style: { color: '#123456' } } };
+    expect(verifyEuAssembly({ ...doc, support: styled }).issues).toContainEqual(expect.objectContaining({
+      attribution: 'update_pollution', message: expect.stringContaining('support.header.style'),
+    }));
+  });
+});
+
 describe('EU 3.0 联合验收 8 大核心反例精准拦截与归因', () => {
   it('反例 1 · UNKNOWN_ARCHETYPE：私造未登记原型 → action_forbidden + H_cut', () => {
     const doc = createValidTableAssembly();
@@ -1368,6 +1516,21 @@ describe('EU 3.0 联合验收 8 大核心反例精准拦截与归因', () => {
         }),
       ]),
     );
+  });
+
+  it('数值字段可以约束整件数量，但拒绝没有任何可填整数的范围', () => {
+    const doc = createValidTableAssembly();
+    const modal = doc.support.createModal!;
+    const check = (min: number, max: number, integer: boolean) => verifyEuAssembly({
+      ...doc,
+      support: { ...doc.support, createModal: {
+        ...modal, fields: [{ key: 'quantity', label: '数量', kind: 'number', min, max, integer }],
+      } },
+    });
+    expect(check(1, 5, true).ok).toBe(true);
+    expect(check(0.1, 0.3, false).ok).toBe(true);
+    expect(check(0.1, 0.3, true).ok).toBe(false);
+    expect(check(3, 1, false).ok).toBe(false);
   });
 
   it('违规装配单投影安全不崩溃，并将节点与根守卫态降级至 blocked 视觉桶', () => {

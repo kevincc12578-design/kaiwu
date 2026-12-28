@@ -1,8 +1,10 @@
 #include "verifier/chromium.hpp"
 #include "verifier/error.hpp"
+#include "verifier/verifier.hpp"
 
 #include "base/fs_util.hpp"
 #include "base/proc.hpp"
+#include "base/ws_client.hpp"
 
 #include <windows.h>
 
@@ -185,21 +187,24 @@ std::wstring build_env_block_with_temp(const std::filesystem::path& temp_dir) {
     return block;
 }
 
-void remove_profile_with_retry(const std::filesystem::path& profile) {
+void remove_profile_with_retry(
+    const std::filesystem::path& profile,
+    std::chrono::steady_clock::time_point deadline) {
     if (profile.empty()) return;
-    static constexpr int kDelaysMs[] = {25, 50, 100, 200, 400, 800};
-    for (int delay : kDelaysMs) {
+    // A profile can still be locked after the job becomes empty. Do not give
+    // cleanup a second independent timeout or fail early while time remains.
+    for (int delay = 25; ; delay = (std::min)(500, delay * 2)) {
         std::error_code ec;
         std::filesystem::remove_all(profile, ec);
-        if (!ec || !std::filesystem::exists(profile)) {
-            return;
+        if (!ec) return;
+        const auto error = ec.value();
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= deadline ||
+            (error != ERROR_SHARING_VIOLATION && error != ERROR_LOCK_VIOLATION &&
+             error != ERROR_ACCESS_DENIED && error != ERROR_DIR_NOT_EMPTY)) {
+            throw VerifierError::path_io(profile, ec.message());
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
-    }
-    std::error_code ec;
-    std::filesystem::remove_all(profile, ec);
-    if (ec && std::filesystem::exists(profile)) {
-        throw VerifierError::path_io(profile, ec.message());
+        std::this_thread::sleep_until((std::min)(deadline, now + std::chrono::milliseconds(delay)));
     }
 }
 
@@ -254,7 +259,8 @@ struct BrowserProcess::Impl {
     std::thread stderr_thread;
     bool stopped = false;
 
-    void stop(bool throw_on_error) {
+    void stop(bool throw_on_error,
+              std::optional<std::chrono::steady_clock::time_point> deadline = std::nullopt) {
         if (stopped) return;
         stopped = true;
 
@@ -263,16 +269,50 @@ struct BrowserProcess::Impl {
             if (first_error.empty()) first_error = std::move(msg);
         };
 
+        // A standalone browser has no outer probe deadline. Give it one
+        // bounded cleanup interval. Probes always pass their own deadline.
+        const auto end = deadline.value_or(
+            std::chrono::steady_clock::now() + std::chrono::milliseconds(DEFAULT_TIMEOUT_MS));
+        auto remaining = [&](DWORD cap = INT32_MAX) -> DWORD {
+            const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(
+                end - std::chrono::steady_clock::now()).count();
+            return static_cast<DWORD>(std::clamp<int64_t>(left, 0, cap));
+        };
+        // Closing the page's CDP socket does not close Chromium. Give the owned
+        // browser a chance to flush its profile before terminating the job tree.
+        if (process && endpoint.port && remaining() > 0 && WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
+            try {
+                kaiwu::base::WsConnectOptions opts;
+                opts.connect_timeout_ms = opts.read_timeout_ms = opts.write_timeout_ms = remaining(1000);
+                kaiwu::base::WsClient control;
+                if (control.connect(endpoint.url, opts) &&
+                    control.send_text(R"({"id":1,"method":"Browser.close"})")) {
+                    WaitForSingleObject(process, remaining(3000));
+                }
+            } catch (const std::exception&) {
+                // The browser may already be unresponsive. Job cleanup remains mandatory.
+            }
+        }
         if (job != nullptr) {
             if (!TerminateJobObject(job, 1)) {
                 record_err("Could not terminate Chromium process tree: " + win32_err(GetLastError()));
             }
         }
         if (process != nullptr) {
-            WaitForSingleObject(process, 5000);
+            // TerminateJobObject is asynchronous. Pending profile I/O can keep the
+            // main process alive after the job count drops to zero. This wait
+            // remains inside the verifier's original end-to-end deadline.
+            const DWORD wait = WaitForSingleObject(process, remaining());
+            if (wait == WAIT_FAILED) {
+                record_err("Waiting for Chromium failed: " + win32_err(GetLastError()));
+            } else if (wait == WAIT_TIMEOUT) {
+                record_err("Chromium process did not exit before the shutdown deadline: " +
+                           kaiwu::base::path_to_utf8(profile));
+            }
         }
         if (job != nullptr) {
-            auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+            const auto job_deadline = std::chrono::steady_clock::now() +
+                std::chrono::milliseconds(remaining(3000));
             for (;;) {
                 JOBOBJECT_BASIC_ACCOUNTING_INFORMATION acct{};
                 if (!QueryInformationJobObject(
@@ -285,7 +325,7 @@ struct BrowserProcess::Impl {
                     break;
                 }
                 if (acct.ActiveProcesses == 0) break;
-                if (std::chrono::steady_clock::now() >= deadline) {
+                if (std::chrono::steady_clock::now() >= job_deadline) {
                     record_err("Chromium Job Object still contains active processes");
                     break;
                 }
@@ -311,7 +351,7 @@ struct BrowserProcess::Impl {
             auto p = std::move(profile);
             profile.clear();
             try {
-                remove_profile_with_retry(p);
+                remove_profile_with_retry(p, end);
             } catch (const std::exception& ex) {
                 record_err(ex.what());
             }
@@ -420,6 +460,9 @@ BrowserProcess BrowserProcess::launch(
     std::vector<wchar_t> cmd_mut(cmdline.begin(), cmdline.end());
     cmd_mut.push_back(L'\0');
 
+    // Inheriting the disposable profile as cwd keeps it locked during child
+    // shutdown. The browser binaries are stable, data and TEMP remain isolated.
+    const auto program_dir = executable.parent_path();
     BOOL created = CreateProcessW(
         executable.c_str(),
         cmd_mut.data(),
@@ -428,7 +471,7 @@ BrowserProcess BrowserProcess::launch(
         TRUE,
         CREATE_SUSPENDED | CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
         env_block.data(),
-        impl->profile.c_str(),
+        program_dir.c_str(),
         &si,
         &pi);
     DWORD create_err = GetLastError();
@@ -559,8 +602,8 @@ bool BrowserProcess::is_running() const {
     return WaitForSingleObject(impl_->process, 0) == WAIT_TIMEOUT;
 }
 
-void BrowserProcess::shutdown() {
-    if (impl_) impl_->stop(true);
+void BrowserProcess::shutdown(std::optional<std::chrono::steady_clock::time_point> deadline) {
+    if (impl_) impl_->stop(true, deadline);
 }
 
 } // namespace kaiwu::verifier

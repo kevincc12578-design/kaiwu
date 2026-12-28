@@ -236,7 +236,7 @@ RuntimeObservation verify_run(const VerifyRunOptions& options) {
         observation.external_requests_blocked.end());
 
     page.close();
-    browser.shutdown();
+    browser.shutdown(deadline);
     server.stop();
 
     if (std::chrono::steady_clock::now() > deadline) {

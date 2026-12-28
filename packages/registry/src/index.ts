@@ -147,6 +147,9 @@ export async function getComponentSourceFiles(
   fileMap.set('shared/hooks.ts', hooksContent);
 
   const combinedComponentSources = Array.from(fileMap.values()).join('\n');
+  if (combinedComponentSources.includes('shared/OrbitProgressGraphic.js')) {
+    fileMap.set('shared/OrbitProgressGraphic.tsx', await readFile(path.join(sharedDir, 'OrbitProgressGraphic.tsx'), 'utf8'));
+  }
   if (combinedComponentSources.includes('webgl-singleton')) {
     const webglContent = await readFile(path.join(sharedDir, 'webgl-singleton.ts'), 'utf8');
     fileMap.set('shared/webgl-singleton.ts', webglContent);

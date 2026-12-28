@@ -160,10 +160,9 @@ select:focus-visible,
 }
 
 .kw-topbar-project-select {
-  width: clamp(104px, 11vw, 152px);
-  min-width: 96px;
-  max-width: 152px;
-  flex: 0 1 152px;
+  min-width: 152px;
+  max-width: 320px;
+  flex: 1 1 240px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -207,7 +206,9 @@ select:focus-visible,
 .kw-prefs-popover {
   position: fixed;
   z-index: 60;
-  width: 268px;
+  width: min(268px, calc(100vw - 24px));
+  max-height: min(420px, 65dvh);
+  overflow: auto;
   padding: 10px 12px;
   border-radius: var(--kw-radius-md);
   border: 1px solid var(--kw-border-strong);
@@ -630,6 +631,10 @@ select:focus-visible,
   padding: 8px;
 }
 
+.kw-eu3-summary-strip, .kw-eu3-summary-strip > div, .kw-eu3-summary-strip > div > span {
+  flex-wrap: wrap;
+}
+
 .kw-eu3-summary-strip {
   display: flex;
   align-items: center;
@@ -761,18 +766,99 @@ select:focus-visible,
  * 画布顶条与平静护栏叠层（PreviewStage）
  * ============================================================================ */
 
-.kw-stage-telemetry {
+.kw-project-error {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--kw-fail);
+  background: var(--kw-fail-bg);
+  overflow-wrap: anywhere;
+}
+
+.kw-project-recovery {
+  display: grid;
+  justify-items: center;
+  align-content: safe center;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 24px 16px;
+}
+
+.kw-project-recovery > section {
+  width: min(100%, 440px);
+  min-width: 0;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--kw-border);
+  border-radius: var(--kw-radius-md);
+  background: var(--kw-surface);
+  overflow-wrap: anywhere;
+}
+
+.kw-project-recovery > section > svg { color: var(--kw-warn); }
+.kw-project-recovery h1 { margin-block: 16px 4px; font-size: 22px; font-weight: 600; }
+.kw-project-recovery bdi { color: var(--kw-ink-muted); font-size: 12px; }
+.kw-project-recovery p { margin-block: 16px 24px; font-size: 13.5px; line-height: 1.6; }
+.kw-project-recovery-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.kw-project-recovery-actions .kw-btn { min-height: 34px; padding-inline: 12px; }
+
+.kw-stage-telemetry {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
   border-bottom: 1px solid var(--kw-border);
   background: var(--kw-surface-elevated);
   font-size: 11px;
   color: var(--kw-ink-muted);
   flex-shrink: 0;
-  flex-wrap: wrap;
+}
+
+.kw-stage-telemetry .kw-stage-selection {
+  color: var(--kw-ink);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kw-stage-telemetry > .kw-btn {
+  min-height: 28px;
+  padding: 4px 6px;
+  gap: 4px;
+}
+
+.kw-stage-telemetry > .kw-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.kw-stage-telemetry .kw-stage-diagnostics {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 8px;
+  width: min(360px, calc(100% - 16px));
+  max-height: min(320px, 50dvh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border: 1px solid var(--kw-border-strong);
+  border-radius: var(--kw-radius-md);
+  background: var(--kw-surface);
+  box-shadow: var(--kw-shadow-md);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--kw-ink);
+}
+
+.kw-stage-telemetry .kw-stage-diagnostics p {
+  margin-block: 8px;
+  color: var(--kw-fail);
 }
 
 .kw-calm-guard-bar {
@@ -863,6 +949,8 @@ select:focus-visible,
 }
 
 .kw-lock-guard-pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1350,13 +1438,12 @@ select:focus-visible,
 }
 
 .kw-stage-frame {
-  border: 1px solid var(--kw-border);
+  /* Draw outside the frame. The preview viewport must match the preset exactly. */
   border-radius: var(--kw-radius-md);
   background: var(--kw-surface);
-  box-shadow: var(--kw-shadow-md);
+  box-shadow: 0 0 0 1px var(--kw-border), var(--kw-shadow-md);
   overflow: hidden;
   transform-origin: top center;
-  transition: width 220ms ease, height 220ms ease;
 }
 
 .kw-range {
@@ -1365,9 +1452,111 @@ select:focus-visible,
   cursor: pointer;
 }
 
+.kw-compact-label,
+.kw-axis-trigger:is([data-project-format="eu3-assembly"], [data-project-format="unavailable"]) .kw-wide-label {
+  display: none;
+}
+
+.kw-axis-trigger:is([data-project-format="eu3-assembly"], [data-project-format="unavailable"]) .kw-compact-label {
+  display: inline;
+  font: 500 11px var(--kw-font-sans);
+}
+
+@media (max-width: 820px) {
+  .kw-compact-label {
+    display: inline;
+  }
+  .kw-wide-label {
+    display: none;
+  }
+  .kw-axis-chip {
+    font-family: var(--kw-font-sans);
+    font-size: 11px;
+  }
+
+}
+
+/* Keep the lens row intact while the original controls wrap onto their own rows. */
+@media (max-width: 1360px) {
+  .kw-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .kw-topbar {
+    height: auto;
+    max-height: none;
+    flex-wrap: wrap;
+    padding: 0 10px 8px;
+    gap: 4px 8px;
+  }
+  .kw-topbar-left {
+    min-height: 48px;
+    max-width: 100%;
+  }
+  .kw-topbar-center {
+    order: 1;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .kw-topbar-center:empty {
+    display: none;
+  }
+  .kw-topbar-right {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .kw-topbar-project-select {
+    max-width: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .kw-topbar-center {
+    order: 0;
+  }
+  .kw-topbar-right {
+    flex: 1 1 100%;
+  }
+  .kw-brand {
+    display: none;
+  }
+  .kw-lens-bar {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .kw-lens-bar .kw-lens-btn {
+    flex-shrink: 0;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .kw-topbar-project-select {
+    flex-basis: 100%;
+  }
+  .kw-topbar-center, .kw-topbar-right {
+    justify-content: space-between;
+  }
+  .kw-topbar .kw-btn, .kw-topbar .kw-select {
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 379px) {
+  .kw-topbar { padding-inline: 8px; }
+  .kw-topbar .kw-lens-bar { gap: 1px; }
+  .kw-lens-bar .kw-lens-btn { padding-inline: 4px; }
+  .kw-topbar-right { gap: 4px; }
+  .kw-topbar .kw-axis-chip { padding-inline: 3px; }
+  .kw-topbar .kw-axis-trigger { min-height: 34px; }
+  .kw-topbar .kw-topbar-action { padding-inline: 6px; }
+  .kw-topbar-action > svg { display: none; }
+}
+
 @media (max-width: 1080px) {
   .kw-body {
-    grid-template-columns: 220px minmax(0, 1fr) 296px;
+    grid-template-columns: min(var(--kw-left-col), 220px) minmax(0, 1fr) 296px;
   }
 }
 

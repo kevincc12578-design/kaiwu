@@ -6,6 +6,7 @@ export interface Eu3BaselineSourceFile {
 }
 
 const COLLECT_EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
+const ORBIT_SOURCE = 'eu3-baseline/shared/OrbitProgressGraphic.tsx';
 const EU3_KERNEL_SEEDS = [
   'types.ts',
   'validator.ts',
@@ -20,7 +21,7 @@ function toRelativeImport(
   fromFile: string,
   targetFile: string,
 ): string {
-  const jsTarget = targetFile.replace(/\.ts$/, '.js');
+  const jsTarget = targetFile.replace(/\.tsx?$/, '.js');
   const rel = posixRelative(posixDirname(fromFile), jsTarget);
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
@@ -32,6 +33,11 @@ function rewriteWorkspaceImports(
   posixDirname: (p: string) => string,
 ): string {
   return content
+    .replace(
+      /((?:from|import)\s+['"])(?:\.\.\/)+shared\/OrbitProgressGraphic\.js(['"])/g,
+      (_full, prefix: string, quote: string) =>
+        `${prefix}${toRelativeImport(posixRelative, posixDirname, filePath, ORBIT_SOURCE)}${quote}`,
+    )
     .replace(
       /((?:from|import)\s+['"])@kaiwu\/theme-engine(?:\/[^'"]*)?(['"])/g,
       (_full, prefix: string, quote: string) =>
@@ -100,14 +106,17 @@ export async function collectEu3BaselineSourceFiles(): Promise<Eu3BaselineSource
     }
   }
 
-  const [, themeEngineContent, cryptoBrowserSrc, hashSrc, euLevelSrc] = await Promise.all([
+  const [, themeEngineContent, cryptoBrowserSrc, hashSrc, euLevelSrc, orbitSrc] = await Promise.all([
     collectBaselineDir(baselineDir, 'eu3-baseline'),
     readFile(path.join(packagesDir, 'theme-engine', 'src', 'index.ts'), 'utf8'),
     readFile(path.join(coreContractsSrcDir, 'crypto-browser.ts'), 'utf8'),
     readFile(path.join(coreContractsSrcDir, 'hash.ts'), 'utf8'),
     readFile(path.join(coreContractsSrcDir, 'eu-level.ts'), 'utf8'),
+    readFile(path.join(baselineDir, '..', 'shared', 'OrbitProgressGraphic.tsx'), 'utf8'),
   ]);
 
+  // Ship the shared graphic inside the existing baseline lock, without the dock demo or its CSS.
+  fileMap.set(ORBIT_SOURCE, orbitSrc);
   fileMap.set('eu3-baseline/tokens.css', `${renderFrozenSkinsCss()}\n`);
   fileMap.set('engines/theme-engine.ts', themeEngineContent);
 

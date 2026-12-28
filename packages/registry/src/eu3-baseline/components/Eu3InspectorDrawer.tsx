@@ -19,6 +19,7 @@ import {
 } from './eu3Runtime.js';
 
 export function Eu3InspectorDrawer({
+  inspectorMeta,
   open,
   onClose,
   projection,
@@ -83,6 +84,7 @@ export function Eu3InspectorDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-hidden={!open}
+        inert={!open}
         data-eu-inspector="true"
         className={cx('kwb-drawer kwb-drawer--wide', open && 'kwb-drawer--open')}
       >
@@ -110,13 +112,15 @@ export function Eu3InspectorDrawer({
             type="button"
             className="kwb-btn kwb-btn--ghost kwb-btn--icon"
             aria-label="关闭 EU 3.0 透视抽屉"
+            title="关闭检查器"
             onClick={onClose}
           >
             <X size={16} aria-hidden="true" />
           </button>
         </header>
 
-        <div className="kwb-drawer-body">
+        <div className="kwb-drawer-body" tabIndex={0} role="region" aria-labelledby={titleId}>
+          {inspectorMeta}
           <div
             className={
               activeValidation.ok

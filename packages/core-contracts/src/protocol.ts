@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ParamValueSchema } from './contract.js';
+import { KAIWU_FROZEN_SKINS, KAIWU_FROZEN_THEMES } from './eu3/types.js';
 
 export const KAIWU_VERSION = '3.6.0';
 export const KAIWU_PROTOCOL_VERSION = 'kaiwu-3.6' as const;
@@ -71,6 +72,8 @@ export const PreviewToParentMessageSchema = z.discriminatedUnion('type', [
     type: z.literal('RUNTIME_TELEMETRY'),
     activeWebGLContexts: z.number().int().nonnegative(),
     scrollProgress: z.number().min(0).max(1),
+    skin: z.enum(KAIWU_FROZEN_SKINS).optional(),
+    theme: z.enum(KAIWU_FROZEN_THEMES).optional(),
   }),
 ]);
 export type PreviewToParentMessage = z.infer<typeof PreviewToParentMessageSchema>;

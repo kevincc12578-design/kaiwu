@@ -633,11 +633,11 @@ Json decode_graphic(
         }));
     if (!page.external_requests_blocked.empty()) {
         page.close();
-        browser.shutdown();
+        browser.shutdown(deadline);
         throw VerifierError::artifact("unexpected request");
     }
     page.close();
-    browser.shutdown();
+    browser.shutdown(deadline);
     return result;
 }
 

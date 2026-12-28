@@ -288,11 +288,14 @@ export function syncHostIntegrations(options: SyncHostOptions = {}): SyncHostRes
   const binName = process.platform === 'win32' ? 'kaiwu.exe' : 'kaiwu';
   const kaiwuExecutable = path.resolve(repoRoot, options.kaiwuExecutable ?? path.join('cpp', 'bin', binName));
   const writing = !options.checkOnly && !options.dryRun;
-  if (writing && !options.allowMissingBinary && !statSync(kaiwuExecutable, { throwIfNoEntry: false })?.isFile()) {
+  const syncMcp = !options.skipAntigravity || !options.skipCodex;
+  if (writing && syncMcp && !options.allowMissingBinary && !statSync(kaiwuExecutable, { throwIfNoEntry: false })?.isFile()) {
     throw new Error(`[kaiwu] Native C++20 binary not found at ${kaiwuExecutable}. Run "pnpm build:cpp" first.`);
   }
   const gemini = path.join(homedir(), '.gemini', 'config');
-  const chrome = options.chromeExecutable === undefined ? resolveLocalChromiumPath() : options.chromeExecutable;
+  const chrome = syncMcp && options.chromeExecutable === undefined
+    ? resolveLocalChromiumPath()
+    : options.chromeExecutable;
   const entry = {
     command: kaiwuExecutable,
     args: ['mcp'],
@@ -331,11 +334,13 @@ function main() {
     'antigravity-mcp': { type: 'string' },
     'codex-config': { type: 'string' },
     'skills-dir': { type: 'string' },
+    'skills-only': { type: 'boolean' },
   } });
   const checkOnly = values.check ?? false;
   const dryRun = values['dry-run'] ?? false;
   const result = syncHostIntegrations({
     checkOnly, dryRun, antigravityMcpPath: values['antigravity-mcp'], codexConfigPath: values['codex-config'], skillsTargetDir: values['skills-dir'],
+    skipAntigravity: values['skills-only'], skipCodex: values['skills-only'],
   });
   printSyncResult(result, checkOnly, dryRun);
   if (checkOnly && Object.values(result).some(({ changed }) => changed)) process.exitCode = 1;

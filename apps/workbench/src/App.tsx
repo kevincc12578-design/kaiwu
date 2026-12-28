@@ -2,7 +2,6 @@ import {
   isKaiwuFrozenSkinId,
   projectContractToEu3,
   type AdmissionStatus,
-  type ChangeInputEU,
   type ComponentManifest,
   type EUContractGraph,
   type Eu3Projection,
@@ -25,13 +24,13 @@ import {
 import { BoundaryApprovalSheet } from './components/BoundaryApprovalSheet.js';
 import { LeftExplorer, type RegistryCategoryFilter } from './components/LeftExplorer.js';
 import { PreviewStage } from './components/PreviewStage.js';
+import { ProjectOpenNotice } from './components/ProjectOpenNotice.js';
 import {
   RightInspector,
   type InspectorTab,
   type Tier0FeedbackState,
 } from './components/RightInspector.js';
 import { TopBar, type ViewportPreset, type WorkbenchMode } from './components/TopBar.js';
-import { cloneSeedProjects } from './fixtures/seed-projects.js';
 import { SEED_COMPONENTS, findSeedComponent } from './fixtures/seed-registry.js';
 import {
   ApiClientError,
@@ -50,15 +49,19 @@ import {
   type WitnessV36,
 } from './lib/api-client.js';
 import {
+  buildWebDraftPatch,
   ShellHostContext,
   usePendingChangeset,
+  webParamsForHistory,
   type ActiveGraphicContext,
   type ApprovalRequest,
   type GovernanceTab,
   type LensSubMode,
+  type PendingChangeEntry,
   type ShellHostContextValue,
   type ShellLens,
 } from './lib/pending-changeset.js';
+import { matchesWorkbenchSource, projectLocation, readWorkbenchRoute, resolveProjectEntry } from './lib/project-route.js';
 import { Metrics } from './v37/knowledge/metrics/Metrics.js';
 import { TimelineEditor, type TimelineProps } from './v37/motion/TimelineEditor.js';
 import { ProviderPanel } from './v37/providers/ProviderPanel.js';
@@ -112,7 +115,7 @@ function defaultParamsFromManifest(
   overrides?: Record<string, ParamValue>,
 ): Record<string, ParamValue> {
   if (!manifest) return { ...(overrides ?? {}) };
-  const result: Record<string, ParamValue> = {};
+  const result: Record<string, ParamValue> = { ...overrides };
   for (const ctrl of manifest.controls) {
     result[ctrl.key] = overrides?.[ctrl.key] ?? ctrl.defaultValue;
   }
@@ -390,13 +393,10 @@ function Workbench() {
   apiRef.current ??= new WorkbenchApiClient();
   const api = apiRef.current;
 
-  const initialSearch = useMemo(() => {
-    if (typeof window === 'undefined') {
-      return { studioEntry: null as string | null, editorialEntry: null as string | null };
-    }
-    const params = new URLSearchParams(window.location.search);
-    return { studioEntry: params.get('studio'), editorialEntry: params.get('editorial') };
-  }, []);
+  const initialSearch = useMemo(
+    () => readWorkbenchRoute(typeof window === 'undefined' ? '' : window.location.search),
+    [],
+  );
 
   const [activeLens, setActiveLensState] = useState<ShellLens>(() =>
     initialSearch.editorialEntry !== null
@@ -411,8 +411,13 @@ function Workbench() {
     initialSearch.editorialEntry,
   );
 
-  const [leftCollapsed, setLeftCollapsed] = useState<boolean>(false);
-  const [viewport, setViewport] = useState<ViewportPreset>('1440');
+  const [leftCollapsed, setLeftCollapsed] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 820,
+  );
+  const [viewport, setViewport] = useState<ViewportPreset>(() => {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1440;
+    return width <= 480 ? '390' : width <= 820 ? '768' : '1440';
+  });
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [previewThemeOverride, setPreviewThemeOverride] = useState<'light' | 'dark' | null>(null);
   const [previewSkinOverride, setPreviewSkinOverride] = useState<KaiwuFrozenSkinId | null>(null);
@@ -422,6 +427,8 @@ function Workbench() {
 
   const [projects, setProjects] = useState<ProjectSummaryDto[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [openingProject, setOpeningProject] = useState(false);
+  const [openFailure, setOpenFailure] = useState<{ id: string | null; reason: string } | null>(null);
   const v36LoadedRef = useRef(false);
   const activeProjectIdRef = useRef('');
   const [selectedPolicyId, setSelectedPolicyId] = useState<PolicyId>(DEFAULT_POLICY_ID);
@@ -468,13 +475,14 @@ function Workbench() {
   } | null>(null);
 
   const [isPatching, setIsPatching] = useState(false);
+  const patchInFlight = useRef(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isManagingAssumptions, setIsManagingAssumptions] = useState(false);
   const [isSubmittingVisualReview, setIsSubmittingVisualReview] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [lastLedger, setLastLedger] = useState<SparseDeltaLedger | null>(null);
   const [exportResult, setExportResult] = useState<ExportArtifactDto | null>(null);
-  const [bannerError, setBannerError] = useState<string | null>(null);
+  const [bannerError, setBannerError] = useState<string | { message: string; detail: string } | null>(null);
 
   const dispatchLiveParams = useCallback(
     (targetId: string, nextParams: Record<string, ParamValue>, themeCandidate?: unknown) => {
@@ -548,48 +556,45 @@ function Workbench() {
     if (focusParams) setInspectorTab('params');
   }, []);
 
+  const restoreDraft = (entry: PendingChangeEntry, side: 'before' | 'after') => {
+    const current = draftParamsByTarget[entry.targetId];
+    if (!current) return;
+    const params = webParamsForHistory(entry, current, side);
+    if (!params) return;
+    setDraftParamsByTarget((prev) => ({ ...prev, [entry.targetId]: params }));
+    dispatchLiveParams(entry.targetId, params, params.theme !== current.theme ? params.theme : undefined);
+  };
   const pendingChangeset = usePendingChangeset(contract?.revision ?? 'r0', {
-    onUndo: (entry) => {
-      if (entry.source !== 'web' || !entry.field?.startsWith('param:')) return;
-      const paramKey = entry.field.slice('param:'.length);
-      setDraftParamsByTarget((prev) => {
-        const existing = prev[entry.targetId];
-        if (!existing) return prev;
-        const nextForTarget = { ...existing };
-        if (entry.before === undefined) delete nextForTarget[paramKey];
-        else nextForTarget[paramKey] = entry.before as ParamValue;
-        dispatchLiveParams(
-          entry.targetId,
-          nextForTarget,
-          paramKey === 'theme' ? entry.before : undefined,
-        );
-        return { ...prev, [entry.targetId]: nextForTarget };
-      });
-    },
-    onRedo: (entry) => {
-      if (entry.source !== 'web' || !entry.field?.startsWith('param:')) return;
-      const paramKey = entry.field.slice('param:'.length);
-      setDraftParamsByTarget((prev) => {
-        const nextForTarget = {
-          ...(prev[entry.targetId] ?? {}),
-          [paramKey]: entry.after as ParamValue,
-        };
-        dispatchLiveParams(
-          entry.targetId,
-          nextForTarget,
-          paramKey === 'theme' ? entry.after : undefined,
-        );
-        return { ...prev, [entry.targetId]: nextForTarget };
-      });
-    },
+    onUndo: (entry) => restoreDraft(entry, 'before'),
+    onRedo: (entry) => restoreDraft(entry, 'after'),
   });
+  // Poster snapshots reset their own history. The web queue must survive even if
+  // a different lens opens a project while a web save is still in flight.
+  const posterChangeset = usePendingChangeset();
+  const inactiveChangeset = usePendingChangeset();
+  const lensChangeset = activeLens === 'web' ? pendingChangeset
+    : activeLens === 'graphic' ? posterChangeset : inactiveChangeset;
 
   const [projectionsByLens, setProjectionsByLens] = useState<
     Partial<Record<ShellLens, Eu3Projection | null>>
   >({});
-  const [activeGraphicContext, setActiveGraphicContext] = useState<ActiveGraphicContext | null>(
+  const [activeGraphicContext, setGraphicSnapshot] = useState<ActiveGraphicContext | null>(
     null,
   );
+  const latestGraphic = useRef<ActiveGraphicContext | null>(null);
+  const setActiveGraphicContext = useCallback((next: ActiveGraphicContext | null) => {
+    // StudioOpen reports the project identity and the poster editor adds the notebook.
+    // Avoid feeding a newly created React element back into the editor on every render.
+    const prev = latestGraphic.current;
+    const same = prev && next && prev.projectId === next.projectId && prev.baseRev === next.baseRev;
+    if (same && prev.notebookNode && !next.notebookNode) return;
+    latestGraphic.current = next;
+    if (same && prev.incidentCount === next.incidentCount && !!prev.notebookNode === !!next.notebookNode) return;
+    setGraphicSnapshot(next);
+  }, []);
+  useEffect(() => {
+    if (activeLens !== 'graphic') setGraphicSnapshot(latestGraphic.current);
+  }, [activeLens]);
   const [governTab, setGovernTab] = useState<GovernanceTab>('providers');
   const [manualGovernProjectId, setManualGovernProjectId] = useState<string>(
     initialSearch.studioEntry ?? '',
@@ -653,10 +658,22 @@ function Workbench() {
   }, []);
 
   const setActiveLens = useCallback(
-    (
+    async (
       lens: ShellLens,
       options?: { subMode?: LensSubMode; projectId?: string; focusEid?: string },
     ) => {
+      if (activeLens === 'graphic' && lens !== 'graphic' && posterChangeset.isDirty) {
+        const confirmed = await requestApproval({
+          kind: 'commit', requireCode: false,
+          title: '放弃未保存的修改？',
+          projectId: activeGraphicContext?.projectId,
+          baseRev: activeGraphicContext?.baseRev,
+          summary: '离开创作工程会丢弃当前海报的未提交变更。',
+          confirmLabel: '放弃并离开', cancelLabel: '继续编辑',
+        });
+        if (!confirmed) return;
+        posterChangeset.clear();
+      }
       if (lens !== activeLens) {
         setPreviewThemeOverride(null);
         setLiveParamCommand(null);
@@ -670,15 +687,13 @@ function Workbench() {
       if (options?.focusEid) setSelectedEu3Eid(options.focusEid);
       setExportResult(null);
     },
-    [activeLens],
+    [activeLens, activeGraphicContext, posterChangeset, requestApproval],
   );
 
   const openGovernance = useCallback((tab: GovernanceTab = 'notebook', focusEid?: string) => {
     setGovernTab(tab);
-    setActiveLensState('govern');
-    setActiveSubMode(tab);
-    if (focusEid) setSelectedEu3Eid(focusEid);
-  }, []);
+    void setActiveLens('govern', { subMode: tab, focusEid });
+  }, [setActiveLens]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -713,46 +728,69 @@ function Workbench() {
     };
   }, [api]);
 
-  const loadProjectDetail = useCallback(
-    async (projectId: string, summaryHint?: ProjectSummaryDto | null) => {
-      if (!projectId) return;
-      activeProjectIdRef.current = projectId;
-
-      const resetPreviewOverrides = (
-        proj: Eu3Projection | null,
-        rep: EuAssemblyVerificationReport | null,
-        asm: EuAssemblyDocument | null,
-      ) => {
-        setPreviewThemeOverride(null);
-        setPreviewSkinOverride(null);
-        setProjectEu3Projection(proj);
-        setProjectEu3Report(rep);
-        setAssemblyDocument(asm);
-        setLiveParamCommand(null);
-      };
-
-      if (!api.hasSession()) {
-        const local = cloneSeedProjects().find((p) => p.projectId === projectId) ?? null;
-        setContract(local);
-        resetPreviewOverrides(null, null, null);
-        applyWitnessState(null, false);
-        setProjectFormat(summaryHint?.format ?? 'v36-dual');
-        setPreviewUrl(`${api.previewOrigin}/preview/${projectId}`);
-        pendingChangeset.clear(local?.revision ?? 'r0');
-        selectEuNode(findPreferredNodeId(local));
-        return;
-      }
-
+  const openProject = useCallback(
+    async (id: string | null, refresh = false) => {
+      setOpeningProject(true);
       try {
+        if (!api.hasSession()) {
+          setOpenFailure({ id, reason: '工作台会话不可用，请从本机控制服务重新打开。' });
+          return;
+        }
+        let items = projects;
+        if (refresh) {
+          const { data, stale } = await api.listProjects();
+          if (!v36LoadedRef.current || stale) return;
+          items = sortProjectsByManifestOrder(data.projects);
+          setProjects(items);
+        }
+        const summaryHint = resolveProjectEntry(items, id);
+        if (!summaryHint) {
+          const reason = id === null
+            ? '暂无工程。工程入库后可重新读取。'
+            : id ? '列表中没有此工程，请检查编号或选择其他工程。' : '链接中的工程编号为空或重复，请重新选择工程。';
+          setOpenFailure({ id, reason });
+          return;
+        }
+        const { projectId } = summaryHint;
+        if (pendingChangeset.count > 0) {
+          const answer = await requestApproval({
+            kind: 'adopt',
+            title: '切换工程',
+            projectId: activeProjectIdRef.current,
+            summary: `打开「${summaryHint.title}」将丢弃 ${pendingChangeset.count} 项未提交变更。`,
+            requireCode: false,
+            confirmLabel: '放弃变更并切换',
+            cancelLabel: '保留变更',
+          });
+          if (answer === null) return;
+        }
         const { data, stale } = await api.getProject(projectId);
-        if (stale) return;
+        if (stale || !v36LoadedRef.current) return;
+        if (data.contract.projectId !== projectId) {
+          setOpenFailure({ id, reason: '返回的工程编号不一致，未打开。' });
+          return;
+        }
+        const linkedProject = readWorkbenchRoute(window.location.search).projectEntry;
+        if (linkedProject === projectId && !matchesWorkbenchSource(window.location.search, data.assemblyDocument)) {
+          setOpenFailure({ id, reason: '链接与本机原稿不一致。请核对数据目录，或从最新登记回执重新打开。' });
+          return;
+        }
+        // Commit the selection, URL and permissions together only after a matching detail response.
+        if (id !== null && linkedProject !== id) {
+          window.history.replaceState(window.history.state, '', projectLocation(window.location.href, id));
+        }
+        activeProjectIdRef.current = projectId;
+        setOpenFailure(null);
+        setSelectedProjectId(projectId);
+        setExportResult(null);
         const witness = data.latestWitness ?? null;
         setContract(data.contract);
-        resetPreviewOverrides(
-          data.eu3Projection ?? null,
-          data.eu3Report ?? null,
-          data.assemblyDocument ?? null,
-        );
+        setPreviewThemeOverride(null);
+        setPreviewSkinOverride(null);
+        setProjectEu3Projection(data.eu3Projection ?? null);
+        setProjectEu3Report(data.eu3Report ?? null);
+        setAssemblyDocument(data.assemblyDocument ?? null);
+        setLiveParamCommand(null);
         setProjectFormat(data.format ?? summaryHint?.format ?? 'v36-dual');
 
         const nextPolicy = data.policyId ?? witness?.policyId ?? summaryHint?.policyId;
@@ -778,29 +816,30 @@ function Workbench() {
         selectEuNode(findPreferredNodeId(data.contract));
         setBannerError(null);
       } catch (err) {
-        reportApiError(err, '读取项目契约失败。');
+        if (err instanceof ApiClientError && err.aborted) return;
+        let reason = '工程读取失败，请检查工作台服务后重试。';
+        if (err instanceof ApiClientError) {
+          if ([401, 403].includes(err.status)) reason = '没有读取权限，请核对工作台会话。';
+          else if (err.code === 'EU_ASSEMBLY_SOURCE_REQUIRED') {
+            reason = '请将缺失的装配单恢复到 eu-assemblies 目录，再重新读取。';
+          } else if (err.code === 'REVISION_CONFLICT') {
+            reason = '原稿或修订已更改。请核对数据目录和登记回执后重新读取。';
+          } else if (err.code === 'EU_ASSEMBLY_REJECTED') {
+            reason = '装配单校验未通过。请先检查原稿中的单元和关系。';
+          }
+        }
+        setOpenFailure({ id, reason });
+      } finally {
+        setOpeningProject(false);
       }
     },
-    [api, applyWitnessState, pendingChangeset, reportApiError, selectEuNode],
+    [api, applyWitnessState, pendingChangeset, projects, requestApproval, selectEuNode],
   );
 
   const initializeV36 = useCallback(() => {
     v36LoadedRef.current = true;
-
-    void api
-      .listProjects()
-      .then(({ data, stale }) => {
-        if (!v36LoadedRef.current || stale) return;
-        const ordered = sortProjectsByManifestOrder(data.projects);
-        const leadProject = ordered[0];
-        if (!leadProject) return;
-        setProjects(ordered);
-        setSelectedProjectId(leadProject.projectId);
-        return loadProjectDetail(leadProject.projectId, leadProject);
-      })
-      .catch((err) => {
-        if (v36LoadedRef.current) reportApiError(err, '工作台初始化通信失败。');
-      });
+    void openProject(initialSearch.projectEntry, true);
+    if (!api.hasSession()) return;
 
     void api
       .listRegistry()
@@ -822,10 +861,10 @@ function Workbench() {
         if (data.trustRootKeyId) setTrustRootKeyId(data.trustRootKeyId);
       })
       .catch(() => {});
-  }, [api, loadProjectDetail, reportApiError]);
+  }, [api, openProject, initialSearch.projectEntry]);
 
   useEffect(() => {
-    if (EMBEDDED_STUDIO_LENSES.has(activeLens) || v36LoadedRef.current || !api.hasSession()) return;
+    if (EMBEDDED_STUDIO_LENSES.has(activeLens) || v36LoadedRef.current) return;
     let cancelled = false;
     queueMicrotask(() => {
       if (!cancelled) initializeV36();
@@ -906,18 +945,15 @@ function Workbench() {
       ? `comp-${activeManifest.version}`
       : (contract?.revision ?? 'rev-0001');
 
-  const handleSelectProject = (projectId: string) => {
-    if (!projectId) return;
-    setSelectedProjectId(projectId);
-    setExportResult(null);
-    void loadProjectDetail(
-      projectId,
-      projects.find((p) => p.projectId === projectId) ?? null,
-    );
-  };
+  const projectBusy = isPatching || isVerifying || isManagingAssumptions || isSubmittingVisualReview || isExporting;
+
+  const webDrafts = useMemo(() => {
+    const pending = new Set(pendingChangeset.entries.filter((item) => item.source === 'web').map((item) => item.targetId));
+    return Object.fromEntries(Object.entries(draftParamsByTarget).filter(([id]) => pending.has(id)));
+  }, [draftParamsByTarget, pendingChangeset.entries]);
 
   const handleParamChange = (key: string, value: ParamValue) => {
-    if (!activeParamTargetKey) return;
+    if (!activeParamTargetKey || (activeLens === 'web' && patchInFlight.current)) return;
     const prevValue = currentParams[key];
     const nextParams = { ...currentParams, [key]: value };
     setDraftParamsByTarget((prev) => ({ ...prev, [activeParamTargetKey]: nextParams }));
@@ -938,7 +974,7 @@ function Workbench() {
 
   const handleApplyPhysicsPreset = (preset: PhysicsPresetId) => {
     const presetValues = activeManifest?.physicsPresets[preset];
-    if (!presetValues || !activeParamTargetKey) return;
+    if (!presetValues || !activeParamTargetKey || (activeLens === 'web' && patchInFlight.current)) return;
     const nextParams = { ...currentParams, ...presetValues };
     setDraftParamsByTarget((prev) => ({ ...prev, [activeParamTargetKey]: nextParams }));
     if (activeLens === 'web') {
@@ -949,6 +985,7 @@ function Workbench() {
         field: 'physicsPreset',
         summary: `应用物理预设 ${preset}`,
         after: preset,
+        payload: { before: currentParams, after: nextParams },
       });
     }
     dispatchLiveParams(activeParamTargetKey, nextParams, presetValues.theme);
@@ -960,35 +997,21 @@ function Workbench() {
     return false;
   };
 
-  const handleCommitPatch = useCallback(async () => {
-    if (!contract || !selectedNode?.componentRef || isSubmittingVisualReview) return;
+  const handleCommitPatch = useCallback(async (targets: readonly string[]) => {
+    if (!contract || isSubmittingVisualReview || patchInFlight.current) return;
+    const change = buildWebDraftPatch(contract, webDrafts, targets);
+    if (!change) {
+      setBannerError('草稿目标已锁定或不可用，未写入任何变更。请核对待提交节点。');
+      return;
+    }
     if (!requireControlSession('当前处于纯静态开发视图，请经 Control Server (4360) 打开以回写契约。')) {
       return;
     }
 
+    patchInFlight.current = true;
     setIsPatching(true);
     setBannerError(null);
     try {
-      const change: ChangeInputEU = {
-        projectId: contract.projectId,
-        expectedBaseRevision: contract.revision,
-        writeSet: [selectedNode.id],
-        impactRefs: [selectedNode.id],
-        advisoryReferences: [],
-        nodePatches: [
-          {
-            op: 'update',
-            nodeId: selectedNode.id,
-            partial: {
-              componentRef: { ...selectedNode.componentRef, paramOverrides: currentParams },
-            },
-          },
-        ],
-        atomPatches: [],
-        actorRole: 'patch_agent',
-        stylePatches: [],
-        edgePatches: [],
-      };
       const { data, stale } = await api.patchProject(contract.projectId, change);
       if (stale) return;
       setContract(data.contract);
@@ -997,10 +1020,11 @@ function Workbench() {
       setPreviewUrl(data.previewUrl);
       setDraftParamsByTarget((prev) => {
         const next = { ...prev };
-        delete next[selectedNode.id];
+        for (const id of change.writeSet) delete next[id];
         return next;
       });
-      pendingChangeset.clear(data.contract.revision);
+      setLiveParamCommand((cmd) => cmd && change.writeSet.includes(cmd.euId) ? null : cmd);
+      pendingChangeset.clear(data.contract.revision, change.writeSet);
       patchProjectSummary(data.contract.projectId, {
         revision: data.contract.revision,
         admission: 'BLOCKED',
@@ -1011,26 +1035,40 @@ function Workbench() {
         openAssumptions: data.contract.assumptions.filter((a) => a.status === 'open').length,
       });
     } catch (err) {
-      reportApiError(err, '回写契约失败。');
+      // These responses reject the patch before publishing a new revision.
+      // A lost response is different. Do not tell users it is safe to replay it.
+      if (err instanceof ApiClientError && !err.aborted &&
+          ['VERIFICATION_FAILED', 'VERIFICATION_TIMEOUT', 'PATCH_VERIFICATION_FAILED', 'REVISION_CONFLICT'].includes(err.code)) {
+        const message = err.code === 'REVISION_CONFLICT'
+          ? '工程已有新修订。草稿已保留，请先核对最新版本。'
+          : err.code === 'PATCH_VERIFICATION_FAILED'
+            ? '变更未通过工程检查。草稿已保留，请核对未通过项。'
+            : '保存前的实机检查未完成。草稿已保留，可重试回写。';
+        const details = err.details === undefined ? '' : JSON.stringify(err.details, null, 2);
+        setBannerError({ message, detail: [err.code, err.message, details].filter(Boolean).join('\n') });
+      } else {
+        reportApiError(err, '回写契约失败。');
+      }
     } finally {
+      patchInFlight.current = false;
       setIsPatching(false);
     }
   }, [
     api,
     applyWitnessState,
     contract,
-    currentParams,
+    webDrafts,
     isSubmittingVisualReview,
     patchProjectSummary,
     pendingChangeset,
     reportApiError,
-    selectedNode,
   ]);
 
   useEffect(() => {
     registerCommitHandler('web', async () => {
-      if (!contract || pendingChangeset.count === 0) return;
-      const summary = pendingChangeset.summarize();
+      if (!contract || patchInFlight.current || isSubmittingVisualReview) return;
+      const items = pendingChangeset.summarize().items.filter((item) => item.source === 'web');
+      if (!items.length) return;
       const lockedIds = contract.nodes
         .filter((n) => n.mutable === 'LOCKED')
         .map((n) => n.name || n.id);
@@ -1038,8 +1076,8 @@ function Workbench() {
         kind: 'commit',
         projectId: contract.projectId,
         baseRev: contract.revision,
-        summary: `即将把 ${summary.count} 项本地草稿参数合并回写至项目契约。`,
-        changes: summary.items.map((item) => ({
+        summary: `即将把 ${items.length} 项本地草稿参数合并回写至项目契约。`,
+        changes: items.map((item) => ({
           target: item.targetId,
           label: item.label,
           before: item.before !== undefined ? String(item.before) : undefined,
@@ -1049,10 +1087,10 @@ function Workbench() {
         requireCode: false,
         confirmLabel: '确认写入',
       });
-      if (result) await handleCommitPatch();
+      if (result) await handleCommitPatch(items.map((item) => item.targetId));
     });
     return () => registerCommitHandler('web', null);
-  }, [contract, handleCommitPatch, pendingChangeset, registerCommitHandler, requestApproval]);
+  }, [contract, handleCommitPatch, isSubmittingVisualReview, pendingChangeset, registerCommitHandler, requestApproval]);
 
   const triggerCommitReview = useCallback(() => {
     void commitHandlersRef.current[activeLens]?.();
@@ -1227,7 +1265,7 @@ function Workbench() {
   };
 
   const handleRunExport = async (target: 'react-source' | 'single-file-html') => {
-    if (workbenchMode === 'projects' && isSubmittingVisualReview) return;
+    if (workbenchMode === 'projects' && (!contract || isSubmittingVisualReview || openingProject)) return;
     if (!requireControlSession('请经 Control Server (4360) 启动工作台后触发源码导出。')) return;
     setIsExporting(true);
     setExportResult(null);
@@ -1301,12 +1339,12 @@ function Workbench() {
       reducedMotion,
       lowGpu,
       requestApproval,
-      pendingChangeset,
+      pendingChangeset: lensChangeset,
       registerCommitHandler,
       triggerCommitReview,
       registerLensEu3Projection,
       activeEu3Projection,
-      selectedEu3Eid,
+      selectedEu3Eid: activeLens === 'web' ? selectedEuId : selectedEu3Eid,
       setSelectedEu3Eid,
       openGovernance,
       activeProjectId: governProjectId,
@@ -1325,11 +1363,12 @@ function Workbench() {
       reducedMotion,
       lowGpu,
       requestApproval,
-      pendingChangeset,
+      lensChangeset,
       registerCommitHandler,
       triggerCommitReview,
       registerLensEu3Projection,
       activeEu3Projection,
+      selectedEuId,
       selectedEu3Eid,
       openGovernance,
       governProjectId,
@@ -1344,6 +1383,13 @@ function Workbench() {
   const openInspectorTab = (tab: InspectorTab) => {
     if (activeLens !== 'web' && activeLens !== 'registry') setActiveLens('web');
     setInspectorTab(tab);
+    if (window.innerWidth <= 820) {
+      window.requestAnimationFrame(() => {
+        const target = document.querySelector<HTMLButtonElement>('.kw-pane-right [role=tab][aria-selected=true]');
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: 'start' });
+      });
+    }
   };
 
   return (
@@ -1353,7 +1399,7 @@ function Workbench() {
           activeLens={activeLens}
           onSelectLens={setActiveLens}
           registerLensButton={registerLensButton}
-          pendingCount={pendingChangeset.count}
+          pendingCount={posterChangeset.count}
           incidentCount={incidentCount}
           onOpenEditorial={() => setActiveLens('editorial')}
           onOpenStudio={() => setActiveLens('graphic')}
@@ -1361,7 +1407,10 @@ function Workbench() {
           onModeChange={(nextMode) => setActiveLens(nextMode === 'registry' ? 'registry' : 'web')}
           projects={projects}
           selectedProjectId={selectedProjectId}
-          onSelectProject={handleSelectProject}
+          onSelectProject={(id) => void openProject(id)}
+          openingProject={openingProject}
+          projectBusy={projectBusy}
+          projectUnavailable={!contract}
           selectedPolicyId={selectedPolicyId}
           onSelectPolicyId={setSelectedPolicyId}
           availablePolicyIds={availablePolicyIds}
@@ -1391,14 +1440,25 @@ function Workbench() {
               className="flex items-center justify-between gap-2 px-3 py-1.5 text-xs border-b border-[var(--kw-border)]"
               style={{ background: 'var(--kw-fail-bg)', color: 'var(--kw-fail)' }}
             >
-              <div className="flex items-center gap-1.5">
-                <AlertCircle size={14} />
-                <span>{bannerError}</span>
+              <div className="flex items-start gap-1.5 min-w-0">
+                <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
+                {typeof bannerError === 'string' ? (
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{bannerError}</span>
+                ) : (
+                  <div className="min-w-0">
+                    <span>{bannerError.message}</span>
+                    <details>
+                      <summary className="cursor-pointer">查看错误详情</summary>
+                      <pre className="kw-mono max-h-32 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">{bannerError.detail}</pre>
+                    </details>
+                  </div>
+                )}
               </div>
               <button
                 type="button"
                 aria-label="关闭错误提示"
-                className="kw-btn p-1"
+                title="关闭错误提示"
+                className="kw-btn p-1 shrink-0"
                 onClick={() => setBannerError(null)}
               >
                 <X size={12} />
@@ -1413,8 +1473,23 @@ function Workbench() {
             data-lens={activeLens}
             aria-label={`${LENS_ARIA_LABELS[activeLens]}镜头舞台`}
           >
-            {(activeLens === 'web' || activeLens === 'registry') && (
-              <div className="kw-body flex-1" style={bodyStyle}>
+            {activeLens === 'web' && openFailure && (
+              <ProjectOpenNotice
+                failure={openFailure}
+                compact={Boolean(contract)}
+                busy={projectBusy || openingProject}
+                connected={api.hasSession()}
+                canSwitch={projects.some((project) => project.projectId !== openFailure.id)}
+                onRetry={() => api.hasSession() ? void openProject(openFailure.id, true) : window.location.reload()}
+              />
+            )}
+            {((activeLens === 'web' && (contract || !openFailure)) || activeLens === 'registry') && (
+              <div
+                className="kw-body flex-1"
+                style={bodyStyle}
+                aria-busy={activeLens === 'web' && openingProject}
+                inert={activeLens === 'web' && openingProject}
+              >
                 <LeftExplorer
                   mode={workbenchMode}
                   collapsed={leftCollapsed}
@@ -1449,6 +1524,8 @@ function Workbench() {
 
                 <PreviewStage
                   suspended={false}
+                  isPatching={isPatching}
+                  webDrafts={workbenchMode === 'projects' ? webDrafts : undefined}
                   previewOrigin={api.previewOrigin}
                   previewUrl={effectivePreviewUrl}
                   revision={effectiveRevision}
@@ -1464,6 +1541,11 @@ function Workbench() {
                   liveParamCommand={liveParamCommand}
                   onSelectEuFromPreview={(euId) => {
                     if (workbenchMode === 'projects') selectEuNode(euId, true);
+                  }}
+                  onAppearanceFromPreview={({ skin, theme }) => {
+                    if (workbenchMode !== 'projects' || projectFormat !== 'eu3-assembly') return;
+                    if (skin) setPreviewSkinOverride(skin);
+                    if (theme) setPreviewThemeOverride(theme);
                   }}
                   onInspectProvenance={() => setInspectorTab('assumptions')}
                 />
@@ -1481,7 +1563,7 @@ function Workbench() {
                   lastLedger={lastLedger}
                   onParamChange={handleParamChange}
                   onApplyPhysicsPreset={handleApplyPhysicsPreset}
-                  onCommitPatch={() => void handleCommitPatch()}
+                  onCommitPatch={() => selectedNode && void handleCommitPatch([selectedNode.id])}
                   latestWitness={latestWitness}
                   witnessVerifiedOffline={witnessVerifiedOffline}
                   selectedPolicyId={selectedPolicyId}
@@ -1517,7 +1599,10 @@ function Workbench() {
               <StudioOpen
                 api={api}
                 initialId={studioTargetId}
-                close={() => exitToWebLens('graphic')}
+                close={() => {
+                  posterChangeset.clear();
+                  exitToWebLens('graphic');
+                }}
               />
             )}
 

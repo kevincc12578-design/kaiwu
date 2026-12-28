@@ -5,6 +5,7 @@
 #include "contracts/contracts.hpp"
 #include "fonts/fonts.hpp"
 #include "preview/preview.hpp"
+#include "template_public_key.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -438,10 +439,8 @@ void test_real_62_witnesses_and_tampering() {
             kaiwu::contracts::canonical_json(original));
     }
 
-    // Real Ed25519 verification against local v36 trust root
-    auto trust_dir = resolve_trust_root_dir();
-    KW_ASSERT(std::filesystem::exists(trust_dir / "verifier-public.pem"));
-    auto tr = load_public_trust_root(trust_dir);
+    // Original repository signatures must verify without access to a user's trust root.
+    const auto tr = kaiwu::tests::template_public_key(root);
     KW_ASSERT_STR_EQ(tr.key_id, "80da72038b31e779");
     int primary_ok = 0, react_ok = 0;
     for (const auto& entry : manifest.templates) {
@@ -1107,6 +1106,9 @@ void test_v37_generated_ts_parity() {
     rm.rev = "rev-1";
     rm.active_webgl_contexts = 1;
     rm.scroll_progress = 0.5;
+    KW_ASSERT(from_json<PreviewToParentMessage>(to_json(rm)) == rm);
+    rm.skin = "linear-obsidian";
+    rm.theme = PreviewTheme::Dark;
     KW_ASSERT(from_json<PreviewToParentMessage>(to_json(rm)) == rm);
 
     std::cout << "  verified 32/32 v37 TS<->C++ schema field parity + RegistryCatalogSnapshot(68) round-trip\n";

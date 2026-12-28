@@ -141,6 +141,9 @@ base::Json KaiwuEngine::call_tool(const std::string& name, base::Json input) {
 
     validate_tool_schema(input, definition->input_schema, "arguments");
 
+    if (is_eu_project_call(config_, name, input)) {
+        return call_eu_tool(config_.repo_root, config_.store_dir, config_.trust_root_dir, name, std::move(input));
+    }
     if (name == "kaiwu_style_analyze") {
         try {
             return editorial::v2_analyze(input.at("imagePath").as_string());
@@ -317,6 +320,7 @@ base::Json KaiwuEngine::call_tool(const std::string& name, base::Json input) {
 }
 
 bool LocalMcpBackend::is_legacy() const {
+    if (legacy_) return true;
     auto env = base::get_env_utf8("KAIWU_V37_MCP");
     if (env.has_value() && *env == "1") {
         return false;
@@ -330,22 +334,37 @@ base::Json LocalMcpBackend::list_tools() const {
 }
 
 base::Json LocalMcpBackend::call_tool(const std::string& name, base::Json arguments) {
-    if (is_legacy_blocked_tool(name) && is_legacy()) {
+    if (is_legacy() && (is_legacy_blocked_tool(name) || arguments.contains("command"))) {
         throw EngineError::make(404, "UNKNOWN_TOOL", name);
     }
     return engine_->call_tool(name, std::move(arguments));
 }
 
 base::Json DaemonMcpBackend::list_tools() const {
-    return mcp_tool_discovery(false);
+    return mcp_tool_discovery(is_legacy());
 }
 
 base::Json DaemonMcpBackend::call_tool(const std::string& name, base::Json arguments) {
+    if (is_legacy() && (is_legacy_blocked_tool(name) || arguments.contains("command"))) {
+        throw EngineError::make(404, "UNKNOWN_TOOL", name);
+    }
     if (name == "kaiwu_live2d_decompose") {
         return run_decompose_live2d_tool(repo_root_, arguments);
     }
     if (name == "kaiwu_scene_motion_render") {
         return run_scene_motion_tool(repo_root_, arguments);
+    }
+    // Existing shared daemons may predate the EU project renderer. Route the
+    // complete EU operation through this proxy's current kernel, just like motion.
+    const auto& identity = client_.descriptor().identity;
+    EngineConfig config;
+    config.repo_root = repo_root_;
+    config.templates_root = identity.templates_root;
+    config.store_dir = identity.store_dir;
+    config.trust_root_dir = identity.trust_root_dir;
+    if (name == "kaiwu_eu_archetypes_list" || name == "kaiwu_eu_assembly_verify" ||
+        name == "kaiwu_eu_assembly_compile" || is_eu_project_call(config, name, arguments)) {
+        return KaiwuEngine(std::move(config)).call_tool(name, std::move(arguments));
     }
     return client_.call(name, std::move(arguments));
 }

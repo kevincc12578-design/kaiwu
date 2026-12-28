@@ -6,7 +6,7 @@ export function StatusBadge({
   tone,
   label,
   locked = false,
-  lockTitle = '受基线锁区保护',
+  lockTitle = '已锁定',
   dot = true,
   size = 'md',
   euId,

@@ -24,6 +24,8 @@ struct EngineConfig {
     std::filesystem::path store_dir;
     std::filesystem::path trust_root_dir;
     std::filesystem::path bundle_cache_dir;
+    // Only the default workbench may discover MCP registrations outside its own store.
+    std::optional<std::filesystem::path> mcp_assembly_store;
 
     static EngineConfig resolve(const Paths& paths, bool workbench);
 

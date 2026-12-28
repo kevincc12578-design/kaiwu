@@ -313,12 +313,14 @@ public:
         const std::optional<std::string>& category,
         const std::optional<std::string>& tier,
         const std::optional<std::string>& q) override;
+    base::Json eu3_baseline() override;
     base::Json export_registry(const base::Json& body) override;
     server::RenderedPreview render_preview(
         const std::string& id,
         const std::optional<std::string>& mode,
         const std::optional<std::string>& rev,
-        const std::string& control_origin) override;
+        const std::string& control_origin,
+        const std::optional<std::string>& skin = std::nullopt) override;
 
 private:
     struct CatalogAssets {

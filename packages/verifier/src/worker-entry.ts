@@ -406,7 +406,13 @@ async function verify(options: WorkerOptions): Promise<RuntimeObservation> {
     const unavailable = allCaps.filter((p) => !result.executedProbes.includes(p));
     markMissing(result, error, ...(unavailable.length ? unavailable : allCaps));
   } finally {
-    try { await browser?.close(); } finally { await server?.close(); }
+    // Keep shutdown timing out of the signed observation. Chromium can drop
+    // its pipe long before Windows finishes closing the process and profile.
+    process.send?.({ phase: 'closing' });
+    browser?.once('disconnected', () => process.send?.({ phase: 'disconnected' }));
+    const stopped = await Promise.allSettled([browser?.close(), server?.close()]);
+    process.send?.({ phase: 'finalizing' });
+    for (const item of stopped) if (item.status === 'rejected') throw item.reason;
   }
 
   if (!auditImmediately && !result.reusedFromObservationHash) await audit(options, result);

@@ -5,6 +5,15 @@
 
 ---
 
+### 2026-12-28 · 公开源码更新，来料质检 R2
+
+- [设计规范与实样对照](docs/design/开物前端基础设计规范.html#example)内嵌原样例、上一版与 R2。下载后离线打开。每版使用独立的试用数据。重载只还原当前示例。
+- [来料质检装配单](skills/kaiwu-workbench/assets/incoming-inspection.eu3.json)保留 14 个单元、12 条关系和 7 批记录。表格工程可选 `eu.work.app` 的 `config.layout = "ledger"`，省略该配置的工程沿用原布局。比例环与 Refract、Haven 共用绘制组件，统计按台账原始记录计算。
+- 在完整模式下，`kaiwu_eu_archetypes_list` 的 `layoutPresets` 列出可用布局、装配单与库内参考。更新工程前，先读取原稿修订和内容摘要。更新后用回执里的 `checkedWorkbenchPath` 重开，核对工程及导出文件。详见[装配与回验步骤](skills/kaiwu-workbench/references/eu-first-frontend-sop.md)。
+- 构建及复测命令见[源码版说明](README.md)。`pnpm sync:design-example --check` 验证嵌入样例与编译结果一致。工程核验与人工视觉签收分别记录，既有商业发布条件不变。
+
+以下为历史交接记录。
+
 ### 2026-12-26 · 前端基础设计规范 v1.0
 
 [打开离线规范与实样对照](docs/design/开物前端基础设计规范.html)。业务应用和创作工作台的操作层遵循「页面只排组件，文字跟着组件走」。去掉常驻介绍与重复提示，保留作品内容、业务数据、锁定原因与操作后果。仓库内 EU 装配 SOP 已补充设计与复核步骤。

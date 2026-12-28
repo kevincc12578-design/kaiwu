@@ -34,7 +34,7 @@ export function EmptyState({
         {icon ?? <Inbox size={20} />}
       </div>
       <h3 className="kwb-empty-title">{title}</h3>
-      <p className="kwb-empty-desc">{description}</p>
+      {description && <p className="kwb-empty-desc">{description}</p>}
       {(actionLabel || secondaryAction) && (
         <div className="kwb-inline-row">
           {actionLabel && onAction && (

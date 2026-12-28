@@ -1,13 +1,9 @@
 ---
 name: kaiwu-workbench
 description: >-
-  所有前端设计、实现、改版和界面评审必须使用本技能的《开物前端基础设计规范》，包括未点名开物的网页、应用、移动端、单文件 HTML、组件与交互。非开物项目沿用原技术栈。
-  开物 v3.7 EU-First 全栈前端装配底座、平面与风格 DNA、现代主义套印海报工坊 v2.5、动态壁纸与原生桌宠/全息闪卡工坊。
-  内置唯一 EU 3.0 装配内核（16 枚封闭原型 × 3×2 冻结皮肤 × 17 枚 .kwb-* 基线组件）、双轨编译器、kaiwu eu CLI 与完整 22 项 kaiwu-mcp（含 kaiwu_eu_archetypes_list / kaiwu_eu_assembly_verify / kaiwu_eu_assembly_compile 及 kaiwu_scene_motion_render 的 pet-dry-run），
-  零手写 TSX/CSS 直出独立 React 工程、离线单文件 HTML 并自动入库 4360/4361 单壳六镜头工作台验收；
-  同步支持 16 套平面多图层母版、风格 DNA 再创造、套印海报工坊 v2.5（nano3 / 原生 2:3 / gflow image svg 分层矢量与双重 XSS 清洗）、分层 PSD、C++20 D3D11 壁纸与透明桌宠 kaiwu_motion.exe pet、WebGL2 离线全息闪卡 .sarcard.json、本机 gflow 主体生图与去背，
-  并兼容 v3.6 空间与网页 31 套双轨旗舰、68 枚组件、WebGL2、Motion Craft 与 Exact-Glyph-Rect。
-  用户要求用开物或 Kaiwu 开发后台应用/工作台、拆解实案、复刻海报、重构网页、开发空间叙事、调试微交互、制作动态壁纸/透明桌宠/全息闪卡、调用 kaiwu-mcp 或回检工作台时使用。
+  所有前端设计、实现、改版和界面评审先用开物前端基础设计规范。非开物项目沿用原技术栈。
+  开物 v3.7 任务使用本技能完成 EU 3.0 装配、MCP 校验与编译、工作台登记与重开、双轨导出和证据回验，
+  或制作平面与风格 DNA、套印海报、动态壁纸、Live2D、桌宠、全息闪卡及空间网页。
 ---
 <!-- kaiwu-version: 3.6.0 -->
 
@@ -18,6 +14,7 @@ description: >-
 凡新建、修改、生成或评审面向用户的页面、组件、文案与交互，**设计前先读并执行 [前端基础设计规范](references/frontend-design-standard.md)，交付前逐项复核其中 8 项检查**。网页、应用、移动端、工作台、可交互 HTML、模板、原型和局部修改都适用。分派前端工作时传递同一规范和保留项。
 
 - **页面只排组件，文字跟着组件走。** 先定用户任务、对象、主动作和结果区。每处常驻界面文字必须有明确的组件归属和用途。禁止游离说明、重复指引、技术宣传和为填满版面而添加的文案。组件内部也做删除测试。
+- 先看项目已有页面和组件库中的同类实案，打开实物比较密度、主次、空态与交互。沿用合适的实现和已有设计令牌。说明依据时区分共用代码与布局参考，示例数据不进入实际业务。
 - 保留作品正文、用户原文、业务事实、单位、必要风险、无障碍信息及原有操作。低频帮助按需展开，锁定理由与操作后果在行动前可见。
 - 在最终界面检查实际渲染与操作。违反规范须在本次授权范围内修正并复测。评审任务报告问题，缺证或范围外问题标明待验或未通过，不能仅凭编译成功或截图可见判定合格。
 
@@ -25,7 +22,8 @@ description: >-
 
 ## 选择创作方式（开物项目按媒介分流）
 
-- **后台应用 / 工作台 / 管理中台 / 数据看板 / 表单审批（`APP_WORKBENCH` · AI 首选强制通道）**：**必须走 EU-First 声明式装配闭环**，详见 [EU-First 前端施工与演化 SOP](references/eu-first-frontend-sop.md)。严禁手写裸页面壳、新建孤立 starter 目录或硬编码色值/CSS；必须顺序执行 `kaiwu_eu_archetypes_list` → 纯 JSON `*.eu3.json` → `kaiwu_eu_assembly_verify`（归因收敛 `⊥_D / ⊥_A / H_cut / H_bind`）→ `kaiwu_eu_assembly_compile`（双轨输出 0 `@kaiwu/*` 独立 React 源码包 + 离线单文件 HTML + `@kaiwu/verifier` 真机证伪 + 原子写入 `<dataDir>/eu-assemblies/` 供 `http://127.0.0.1:4360` 单壳 6 镜头工作台与 `4361` 沙箱直开签收）。命令行等价入口：`kaiwu eu archetypes` / `kaiwu eu verify --file <doc>` / `kaiwu eu compile --file <doc>`。
+- **后台应用 / 工作台 / 数据看板 / 表单审批**（`APP_WORKBENCH`）使用[EU-First 施工 SOP](references/eu-first-frontend-sop.md)。先查 `kaiwu_eu_archetypes_list`，结合 `kaiwu_registry_search` 和 `kaiwu_templates_list` 查看同类实物。写纯 JSON 装配单，调用 `kaiwu_eu_assembly_verify` 和 `kaiwu_eu_assembly_compile`。复用现有壳和令牌，禁止另起 starter、手写裸页面或硬编码样式。更新已有工程先用 `kaiwu_project_inspect` 核对数据目录、`assemblyFilePath`、`revision` 和 `contentDigest`。修改原稿副本，更新时一起传 `expectedBaseRevision` 和 `expectedContentDigest`。
+  - 表格可选 `eu.work.app` 的 `config.layout: "ledger"`，示例见[来料质检装配单](assets/incoming-inspection.eu3.json)。参考 Talmo 指标与筛选、Refract 比例环和 Linear 行内状态，按本项目的角色和数据选取。检查校验或编译结果的 `designReview.findings`，依据字段路径核对文案，再看首屏组件组合，缩小到手机宽度看长料号、状态与排序。对照[八项检查](references/frontend-design-standard.md#5-交付前的八项检查)实测，确认无重复计数、遮挡或操作丢失。
 
 - **现代主义套印海报工坊 v2.5（`demos/swiss-overprint-studio/`）**：支持零外链 `file:///` 纯离线与本机 `http://127.0.0.1:4388`（`node demos/swiss-overprint-studio/studio-server.mjs`）双态。AI 重绘默认走本机 `gflow` 的 **`nano3` + 原生 `2:3` + `--thinking-level medium`**（可选 `low / medium / high`，保留 `nano-pro` 2026-12-22 退役提醒）；支持 `gflow image svg`（`POST /api/gflow/generate-svg`）直出分层矢量海报，经服务端与前端 `DOMParser` 双重零信任 XSS 清洗（触发 `SVG_XSS_STRIPPED` 告警）后支持侧栏图层显隐、双击原地改字、洁净 `.svg` 与 `2000×3000` 2K 光栅 PNG 导出。离线重编运行 `node demos/swiss-overprint-studio/build.mjs`。
 
@@ -77,7 +75,7 @@ description: >-
 
 ## 纯 C++20 原生引擎（13 模块、0 Rust）与 `kaiwu eu` CLI
 
-工作台与 MCP 使用同一个纯 C++20 原生总装二进制 `cpp/bin/kaiwu.exe`（0 Rust 源码、0 `.rustup`/Cargo 依赖、0 第三方库；同步产出 `kaiwu-migrate.exe`、`kaiwu-readback.exe`、`kaiwu-recover.exe` 三枚运维辅助工具）。`kaiwu mcp` 默认将同配置会话经轻量 Stdio 代理多路复用到一个共享的 `kaiwu daemon`，消除多会话重复启动 Node/tsx/esbuild 带来的虚拟内存膨胀。证伪器通过原生 CDP 驱动隔离 Chromium，采集 DOM、布局、交互回放和截图。
+工作台与 MCP 共用 C++20 入口 `cpp/bin/kaiwu.exe`。EU 校验、编译与装配预览还需要本仓的 Node.js、tsx 和已安装的工作区依赖。普通 MCP 请求可复用同配置的 `kaiwu daemon`。工作台按需启动装配读取进程，切换数据根或信任根时隔离。
 
 用 `pnpm build` 构建前端，`pnpm build:cpp` 生成原生 C++20 二进制，再用 `pnpm workbench` 启动工作台。原生 6 套测试用 `pnpm test:cpp`，31 套旗舰语义审计用 `kaiwu audit-semantics`，EU-First 命令行用 `kaiwu eu archetypes` / `kaiwu eu verify --file <doc>` / `kaiwu eu compile --file <doc> --target dual --out <dir> --register --verify`。直接执行子命令时使用仓库内二进制路径，或将 `cpp/bin` 加入 PATH。
 
@@ -94,23 +92,23 @@ description: >-
 
 ## `kaiwu-mcp` 完整模式 22 工具速查
 
-用 `tools/list` 确认能力。v3.6 兼容模式（`KAIWU_MCP_TOOL_NAMES` / `--legacy` / `KAIWU_LEGACY_MCP=1` / 原生空库默认）严格保留核心 10 项。启动前设置 `KAIWU_V37_MCP=1` 或使用完整运行时，纯 C++20 原生端与 TS 双端均发现全部 **22 项**（含 3 枚 EU-First 装配工具与支持 `pet-dry-run` 的 `kaiwu_scene_motion_render`），详情见 [EU-First 前端施工 SOP](references/eu-first-frontend-sop.md) 与 [CLI 与规则速查](references/cli-and-rules.md#6-v37-full-22-项-mcp-扩展工具与参数速查)。
+用 `tools/list` 确认能力。常规原生代理默认提供 22 项。原生 `--standalone` 在空库会启用 10 项兼容模式，需要完整能力时在启动前设置 `KAIWU_V37_MCP=1`。显式 `--legacy` 或 `KAIWU_LEGACY_MCP=1` 始终优先。更新二进制后重新连接 MCP 再核对当前工具列表。详见 [EU-First 前端施工 SOP](references/eu-first-frontend-sop.md) 与 [CLI 与规则速查](references/cli-and-rules.md#6-v37-full-22-项-mcp-扩展工具与参数速查)。
 
 | 工具 | 入口与结果 |
 | --- | --- |
 | `kaiwu_eu_archetypes_list` | 查询 16 枚封闭 EU 3.0 原型池、`EU_BASELINE_LIMITS` 容量上限、3×2 冻结皮肤目录、5 类工程边与 7 类边绑定（EU-First 第 1 步必调）。 |
 | `kaiwu_eu_assembly_verify` | 对内联 JSON 或 `assemblyPath` 运行唯一内核 `verifyEuAssembly` + `projectAssemblyToEu3`，返回精确 `⊥_D / ⊥_A / H_cut / H_bind` 归因与修复建议。 |
-| `kaiwu_eu_assembly_compile` | 先验短路（不通过返回 `EU_ASSEMBLY_REJECTED` 且 0 文件落盘），通过后双轨编译 0 `@kaiwu/*` React 工程与离线单文件 HTML，支持 `runVerify` 真机证伪与 `registerInWorkbench` 原子入库工作台。 |
+| `kaiwu_eu_assembly_compile` | `runVerify` 在发布前核验 HTML，指定 `shotsDir` 后用 `verification.bundlePath` 离线验签。`registerInWorkbench` 返回 `workbenchRegistration`。优先使用其中的 `checkedWorkbenchPath` 直达工程，核对数据目录、原稿摘要、修订和原生预览。 |
 | `kaiwu_registry_search` | 按类别、空间级别或关键词查 68 枚既有组件和 2 套 Recipe。 |
 | `kaiwu_templates_list` | 按格式、档次、主分支或关键词查 31 套单源模板。 |
-| `kaiwu_project_inspect` | 用 `projectId` 读取当前修订、锁区、最新 Witness、验签、权限与能力。 |
+| `kaiwu_project_inspect` | 用 `projectId` 读取当前修订、锁区、最新 Witness、验签与权限。装配工程应返回 `format: "eu3-assembly"`，用装配单重新编译更新。 |
 | `kaiwu_contract_lift` | 用 `manifest` 与 `draftContract` 获取提升后的契约、覆盖率、激活规则与未满足义务。 |
 | `kaiwu_contract_patch` | 以 `expectedBaseRevision` 提交局部变更及 `stylePatches`，返回变更账本和可用的锁区验证证据。 |
 | `kaiwu_artifact_export` | 按项目或组件导出 `react-source` 或 `single-file-html`，可选渲染与字体模式。 |
 | `kaiwu_verify_run` | 以项目或本地产物目录隔离证伪，设 `shotsDir` 导出五态实拍。 |
 | `kaiwu_witness_verify` | 按 `bundlePath` 或内联 Witness 与契约离线验签。 |
 | `kaiwu_assumptions_manage` | 以 `expectedRevision` 签认、全签或重置显式假设，可重用已验观测做 Tier 0 重裁。 |
-| `kaiwu_visual_review_signoff` | 提交审图人、决定、已查看截图，绑定最新已验 Witness 后重裁。 |
+| `kaiwu_visual_review_signoff` | 按真实授权审图人的决定与实际查看的截图提交，绑定已验产物。模型和工程测试不能代签。 |
 | `kaiwu_media_analyze` | 以项目、基线修订、请求号与素材载荷引用提出分析任务。 |
 | `kaiwu_image_generate` | 提交待审核的主体生成请求。查询回执后再判断是否已派发。 |
 | `kaiwu_job_inspect` | 用 `projectId` 和 `jobId` 核对作业状态、用量和输出哈希。 |

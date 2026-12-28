@@ -125,7 +125,13 @@ export const ProjectInspectResultSchema = z.object({
   source: z.enum(['stored', 'template']),
   projectId,
   revision: nonempty,
-  format: TemplateFormatSchema,
+  format: z.union([TemplateFormatSchema, z.literal('eu3-assembly')]),
+  assemblyId: nonempty.optional(),
+  assemblyFilePath: nonempty.optional(),
+  workbenchPath: nonempty.optional(),
+  workbenchUrl: nonempty.optional(),
+  checkedWorkbenchPath: nonempty.optional(),
+  checkedWorkbenchUrl: nonempty.optional(),
   title: nonempty,
   primaryBranch: BranchIdSchema,
   activeDomains: z.array(DomainIdSchema),
@@ -140,7 +146,7 @@ export const ProjectInspectResultSchema = z.object({
   capabilities: z.object({
     totalRules: count,
     registryCount: count,
-    supportsScopedCssPatch: z.literal(true),
+    supportsScopedCssPatch: z.boolean(),
     supportsVisualReviewSignoff: z.literal(true),
   }).strict(),
 }).strict();

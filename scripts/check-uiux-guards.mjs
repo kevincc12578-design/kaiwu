@@ -669,6 +669,7 @@ export async function checkEuAssemblyFixturesGuard(repoRoot = DEFAULT_REPO_ROOT)
   ]);
   const scanRoots = [
     path.join(repoRoot, 'tests', 'fixtures', 'eu3-assemblies'),
+    path.join(repoRoot, 'skills', 'kaiwu-workbench', 'assets'),
     path.join(repoRoot, 'apps'),
     path.join(repoRoot, 'packages'),
   ];

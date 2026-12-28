@@ -5,6 +5,9 @@ export function FormField({
   id,
   label,
   kind = 'text',
+  min,
+  max,
+  integer,
   value = '',
   checked = false,
   onChange,
@@ -142,6 +145,9 @@ export function FormField({
         <input
           id={id}
           type={kind}
+          min={kind === 'number' ? min : undefined}
+          max={kind === 'number' ? max : undefined}
+          step={kind === 'number' ? (integer ? 1 : 'any') : undefined}
           className={`kwb-input${monoClass}`}
           value={value}
           placeholder={placeholder}

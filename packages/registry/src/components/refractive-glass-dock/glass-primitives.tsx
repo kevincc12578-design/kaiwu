@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { clamp, useReducedMotion } from '../../shared/hooks.js';
+import { OrbitProgressGraphic, orbitPercent, orbitSize } from '../../shared/OrbitProgressGraphic.js';
 import { useDockStyles } from './styles.js';
 
 export function useGlassSheen(reducedMotion: boolean): {
@@ -137,13 +138,10 @@ export interface OrbitProgressArcProps {
   readonly className?: string;
 }
 
-const DEFAULT_ORBIT_SIZE = 128;
-const DEFAULT_ORBIT_STROKE = 7;
-
 export function OrbitProgressArc({
   percent,
-  size = DEFAULT_ORBIT_SIZE,
-  strokeWidth = DEFAULT_ORBIT_STROKE,
+  size,
+  strokeWidth,
   label,
   caption,
   euId,
@@ -153,16 +151,8 @@ export function OrbitProgressArc({
   className,
 }: OrbitProgressArcProps): React.ReactElement {
   useDockStyles();
-  const progress = clamp(Number.isNaN(percent) ? 0 : percent, 0, 100);
-  const dimension = Number.isFinite(size) ? Math.max(1, size) : DEFAULT_ORBIT_SIZE;
-  const weight = clamp(
-    Number.isFinite(strokeWidth) ? strokeWidth : DEFAULT_ORBIT_STROKE,
-    0.2,
-    dimension / 4,
-  );
-  const center = dimension / 2;
-  const radius = center - weight;
-  const angle = (progress / 100) * 2 * Math.PI - Math.PI / 2;
+  const progress = orbitPercent(percent);
+  const dimension = orbitSize(size);
   const valueLabel = `${Number(progress.toFixed(2))}%`;
 
   return (
@@ -177,37 +167,16 @@ export function OrbitProgressArc({
       aria-valuetext={caption ? `${valueLabel}, ${caption}` : valueLabel}
       style={{ width: dimension, '--kw-dock-orbit-value-size': `${dimension * 0.2}px` } as React.CSSProperties}
     >
-      <svg
+      <OrbitProgressGraphic
+        percent={progress}
+        size={dimension}
+        strokeWidth={strokeWidth}
+        trackColor={trackColor}
+        valueColor={valueColor}
+        pointColor={pointColor}
         className="kw-rg-dock-orbit-graphic"
-        width={dimension}
-        height={dimension}
-        viewBox={`0 0 ${dimension} ${dimension}`}
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <circle cx={center} cy={center} r={radius} stroke={trackColor} strokeWidth={weight} />
-        <circle
-          cx={center}
-          cy={center}
-          r={radius}
-          pathLength="100"
-          stroke={valueColor}
-          strokeWidth={weight}
-          strokeLinecap="round"
-          strokeDasharray={`${progress} 100`}
-          transform={`rotate(-90 ${center} ${center})`}
-          visibility={progress === 0 ? 'hidden' : undefined}
-        />
-        <circle
-          className="kw-rg-dock-orbit-point"
-          cx={center + radius * Math.cos(angle)}
-          cy={center + radius * Math.sin(angle)}
-          r={weight / 2}
-          fill="currentColor"
-          style={{ color: pointColor }}
-        />
-      </svg>
+        pointClassName="kw-rg-dock-orbit-point"
+      />
       <div className="kw-rg-dock-orbit-readout" aria-hidden="true">
         <span className="kw-rg-dock-orbit-value">{valueLabel}</span>
         {caption && <span className="kw-rg-dock-orbit-caption">{caption}</span>}

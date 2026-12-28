@@ -7,6 +7,7 @@
 #include <unordered_map>
 
 #include "base/crypto.hpp"
+#include "cli/eu_assembly.hpp"
 #include "base/fs_util.hpp"
 #include "cli/ops/studio_ops.hpp"
 
@@ -187,7 +188,12 @@ Project KaiwuEngine::resolve_project(const std::string& id, Surface surface) {
             break;
         }
     }
-    return resolve_known(id, std::move(entry), found_summary, surface);
+    auto project = resolve_known(id, std::move(entry), found_summary, surface);
+    if (!project.entry && is_eu_assembly_snapshot(project.contract())) {
+        throw EngineError::make(422, "EU_ASSEMBLY_SOURCE_REQUIRED",
+            "请恢复登记的装配单 eu-assemblies/" + id + ".eu3.json 后重新打开工程。");
+    }
+    return project;
 }
 
 Project KaiwuEngine::resolve_known(
@@ -336,6 +342,22 @@ base::Json KaiwuEngine::projects_list() {
         projects.push_back(project_summary(project, prev));
     }
 
+    // Only registered assemblies are served by the shared assembly compiler.
+    // Leave the native template and legacy project path untouched.
+    std::set<std::string> taken;
+    for (const auto& row : projects) taken.insert(row.at("projectId").as_string());
+    for (const auto& root : eu_assembly_roots(config_)) {
+        auto items = call_eu_tool(config_.repo_root, root, config_.trust_root_dir, "workbench:list", base::Json::object());
+        for (auto& item : items.as_array()) {
+            const auto& id = item.at("projectId").as_string();
+            // Dispatch must be able to reopen the exact file the list names.
+            if (taken.contains(id) || find_eu_assembly(config_, id) != root) continue;
+            taken.insert(id);
+            summaries.erase(id);
+            projects.push_back(std::move(item));
+        }
+    }
+
     for (auto& [id, summary] : summaries) {
         if (id == "kaiwu-pro-workbench" || id == "kaiwu-spatial-showcase") {
             continue;
@@ -348,7 +370,19 @@ base::Json KaiwuEngine::projects_list() {
         } else {
             auto lock = project_writer(id);
             Project project = resolve_known(id, std::nullopt, &summary, Surface::Workbench);
-            projects.push_back(project_summary(project, &summary));
+            if (is_eu_assembly_snapshot(project.contract())) {
+                // A readable source was already consumed above. Do not present
+                // cached permissions or a generic renderer for an orphan snapshot.
+                auto row = kernel::to_json(summary);
+                row["format"] = "eu3-assembly";
+                row["group"] = "AI 装配工程";
+                row["tier"] = "eu3_assembly";
+                row["sortOrder"] = uint64_t{0};
+                extend_object(row.as_object(), proof_fields_object(nullptr));
+                projects.push_back(std::move(row));
+            } else {
+                projects.push_back(project_summary(project, &summary));
+            }
         }
     }
 

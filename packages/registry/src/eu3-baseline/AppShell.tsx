@@ -3,8 +3,8 @@ import {
   KAIWU_FROZEN_SKIN_CATALOG,
   applyDocumentThemeState,
 } from '@kaiwu/theme-engine';
-import { Layers, Menu, Moon, Sun, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Box, Check, Layers, Menu, Moon, Palette, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Eu3InspectorDrawer } from './components/Eu3InspectorDrawer.js';
 import {
   Eu3RuntimeProvider,
@@ -30,6 +30,7 @@ function AppShellInner({
   drawer,
   toastSlot,
   euProjection = null,
+  inspectorMeta,
   showEuInspectorTrigger = true,
   children,
   euId,
@@ -55,7 +56,32 @@ function AppShellInner({
 
   const runtimeNodes = useEu3RuntimeNodes();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const navTrigger = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const palette = useRef<HTMLDivElement>(null);
+  const paletteTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!palette.current?.contains(event.target as Node)) setPaletteOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setPaletteOpen(false);
+      paletteTrigger.current?.focus();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [paletteOpen]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -64,12 +90,28 @@ function AppShellInner({
   }, [skin, theme]);
 
   useEffect(() => {
+    const query = window.matchMedia('(max-width: 768px)');
+    const update = () => {
+      setMobile(query.matches);
+      if (!query.matches) setMobileNavOpen(false);
+    };
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
     if (!mobileNavOpen) return;
+    sidebar.current?.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+    const trigger = navTrigger.current;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileNavOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      trigger?.focus();
+    };
   }, [mobileNavOpen]);
 
   const hasSidebar = Boolean(navRail);
@@ -89,7 +131,6 @@ function AppShellInner({
     }
   };
 
-  const euCount = euProjection ? euProjection.units.length : runtimeNodes.length;
   const isLight = theme === 'light';
 
   return (
@@ -101,43 +142,71 @@ function AppShellInner({
               type="button"
               className="kwb-btn kwb-btn--ghost kwb-btn--icon"
               aria-label={mobileNavOpen ? '关闭导航栏' : '切换导航栏'}
-              aria-expanded={mobileNavOpen || !navCollapsed}
+              ref={navTrigger}
+              title={mobileNavOpen ? '关闭导航栏' : '切换导航栏'}
+              aria-expanded={mobile ? mobileNavOpen : !navCollapsed}
               onClick={handleNavToggle}
             >
               {mobileNavOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
             </button>
           )}
           <div className="kwb-brand">
-            <span className="kwb-brand-mark" aria-hidden="true">
-              {brandMark ?? brandTitle.slice(0, 1)}
+            <span className={brandMark ? 'kwb-brand-mark' : 'kwb-brand-symbol'} aria-hidden="true">
+              {brandMark ?? <Box size={22} strokeWidth={1.9} />}
             </span>
-            <span className="kwb-brand-name">{brandTitle}</span>
+            <span className="kwb-brand-name" title={brandTitle}>{brandTitle}</span>
             {brandSubtitle && <span className="kwb-brand-tag">{brandSubtitle}</span>}
           </div>
         </div>
 
-        <div className="kwb-topbar-center">{topBarCenter}</div>
+        {topBarCenter && <div className="kwb-topbar-center">{topBarCenter}</div>}
 
-        <div className="kwb-topbar-right">
+        <div className="kwb-topbar-right" inert={mobileNavOpen}>
           {onSkinChange && (
-            <div className="kwb-skin-picker" role="group" aria-label="官方冻结皮肤切换">
-              {KAIWU_FROZEN_SKINS.map((skinId) => {
-                const meta = KAIWU_FROZEN_SKIN_CATALOG[skinId];
-                const isActive = skinId === skin;
-                return (
-                  <button
-                    key={skinId}
-                    type="button"
-                    aria-pressed={isActive}
-                    title={meta.tagline}
-                    className={cx('kwb-skin-btn', isActive && 'kwb-skin-btn--active')}
-                    onClick={() => onSkinChange(skinId)}
-                  >
-                    <span className="kwb-skin-picker-dot" data-skin-swatch={skinId} aria-hidden="true" />
-                    <span className="kwb-skin-picker-label">{meta.name}</span>
-                  </button>
-                );
-              })}
+            <div
+              ref={palette}
+              className="kwb-palette"
+              onBlur={event => {
+                if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setPaletteOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                ref={paletteTrigger}
+                aria-label="切换配色"
+                aria-expanded={paletteOpen}
+                title={`切换配色 · ${KAIWU_FROZEN_SKIN_CATALOG[skin].name}`}
+                className="kwb-btn kwb-btn--ghost kwb-btn--icon"
+                onClick={() => setPaletteOpen(open => !open)}
+              >
+                <Palette size={16} aria-hidden="true" />
+              </button>
+              {paletteOpen && (
+                <div className="kwb-skin-picker" role="group" aria-label="配色">
+                  {KAIWU_FROZEN_SKINS.map((skinId) => {
+                    const meta = KAIWU_FROZEN_SKIN_CATALOG[skinId];
+                    const isActive = skinId === skin;
+                    return (
+                      <button
+                        key={skinId}
+                        type="button"
+                        aria-pressed={isActive}
+                        aria-label={meta.name}
+                        className={cx('kwb-skin-btn', isActive && 'kwb-skin-btn--active')}
+                        onClick={() => {
+                          onSkinChange(skinId);
+                          setPaletteOpen(false);
+                          paletteTrigger.current?.focus();
+                        }}
+                      >
+                        <span className="kwb-skin-picker-dot" data-skin-swatch={skinId} aria-hidden="true" />
+                        <span>{meta.name}</span>
+                        {isActive && <Check size={14} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -145,6 +214,7 @@ function AppShellInner({
             <button
               type="button"
               className="kwb-btn kwb-btn--ghost kwb-btn--icon"
+              data-kw-theme-toggle=""
               aria-label={isLight ? '切换至暗色模式' : '切换至亮色模式'}
               title={isLight ? '切换暗色' : '切换亮色'}
               onClick={() => onThemeChange(isLight ? 'dark' : 'light')}
@@ -156,13 +226,13 @@ function AppShellInner({
           {showEuInspectorTrigger && (
             <button
               type="button"
-              className="kwb-btn kwb-btn--secondary kwb-btn--sm"
+              className="kwb-btn kwb-btn--ghost kwb-btn--icon"
               aria-label="打开 EU 3.0 实时合成透视"
+              title="查看装配依据"
+              aria-haspopup="dialog"
               onClick={() => setInspectorOpen(true)}
             >
-              <Layers size={13} aria-hidden="true" />
-              <span>EU 3.0</span>
-              {euCount > 0 && <span className="kwb-mono">({euCount})</span>}
+              <Layers size={15} aria-hidden="true" />
             </button>
           )}
 
@@ -179,6 +249,8 @@ function AppShellInner({
               onClick={() => setMobileNavOpen(false)}
             />
             <aside
+              ref={sidebar}
+              inert={mobile && !mobileNavOpen}
               className={cx('kwb-sidebar', mobileNavOpen && 'kwb-sidebar--mobile-open')}
               aria-label="应用侧边栏"
               onClick={() => mobileNavOpen && setMobileNavOpen(false)}
@@ -187,7 +259,7 @@ function AppShellInner({
             </aside>
           </>
         )}
-        <main className="kwb-main">
+        <main className="kwb-main" inert={mobileNavOpen}>
           <div className="kwb-main-inner">{children}</div>
         </main>
       </div>
@@ -199,6 +271,7 @@ function AppShellInner({
           open={inspectorOpen}
           onClose={() => setInspectorOpen(false)}
           projection={euProjection}
+          inspectorMeta={inspectorMeta}
           runtimeNodes={runtimeNodes}
           pageTitle={brandTitle}
         />

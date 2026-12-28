@@ -35,7 +35,7 @@
 
 ## 2. `kaiwu-mcp` Legacy 10 工具核心契约（v3.6 兼容红线）
 
-v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生空库默认）严格只暴露以下 10 项；开启完整模式（`KAIWU_V37_MCP=1`）时叠加第 6 节的 12 项扩展工具，共 **22 项**。
+v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生 `--standalone` 空库且未启用完整模式）严格只暴露以下 10 项；开启完整模式（`KAIWU_V37_MCP=1`）时叠加第 6 节的 12 项扩展工具，共 **22 项**。
 
 | 工具 | 请求 | 结果与证据 |
 | --- | --- | --- |
@@ -119,10 +119,10 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生空库默认）严
 | `pnpm build:editorial-html` | 编译单文件离线工作室至主仓 `build/开物v3.7-平面与Live2D创作工作室.html`（已通过 `resolveBuildRoot` 适配 worktree 与主仓）。 |
 | `kaiwu eu archetypes [--meta-slot <slot>] [--media-family <family>]` | 列出 16 枚封闭 EU 3.0 原型池、`EU_BASELINE_LIMITS`、3×2 冻结皮肤与 5 边 7 绑定。 |
 | `kaiwu eu verify --file <assembly.eu3.json>` | 用唯一内核联合验收纯 JSON 装配单，返回 `⊥_D / ⊥_A / H_cut / H_bind` 归因与 EU 投影摘要。 |
-| `kaiwu eu compile --file <assembly.eu3.json> [--target dual\|react-source\|single-file-html] [--out <dir>] [--font-mode inline\|link\|external\|none] [--render-mode prerender\|csr] [--skin <skin>] [--theme light\|dark] [--register] [--data-dir <dir>] [--verify] [--shots-dir <dir>]` | 先验短路复验，通过后双轨编译零 `@kaiwu/*` React 源码包与离线单文件 HTML，可选自动真机证伪与原子入库工作台。 |
+| `kaiwu eu compile --file <assembly.eu3.json> [--target dual\|react-source\|single-file-html] [--out <dir>] [--font-mode inline\|link\|external\|none] [--render-mode prerender\|csr] [--skin <skin>] [--theme light\|dark] [--register] [--expected-base-revision <修订>] [--control-origin <控制域>] [--data-dir <dir>] [--verify] [--shots-dir <dir>]` | 先验短路复验，通过后双轨编译零 `@kaiwu/*` React 源码包与离线单文件 HTML，可选自动真机证伪与原子入库工作台。 |
 | `pnpm check:eu-app --root <dir>` | 对导出的独立 EU React 应用执行锁清单、零 `@kaiwu/*` 依赖、构建与隔离验收门禁。 |
 | `kaiwu scene-motion <action> [选项] [--json]` | 驱动 C++20 动效引擎与自动绑定脚本（支持 `inspect`、`render-frames`、`render-video`、`audit-sheet`、`gen-depth`、`wallpaper-dry-run`、`pet-dry-run`、`auto-generate`、`headrig-generate`、`headrig-audit`、`nb3-split`）。 |
-| `kaiwu mcp [--standalone\|--use-daemon]` | 启动 Stdio MCP，默认自动复用或启动同配置 Daemon；设置 `KAIWU_V37_MCP=1` 暴露 Full 22 项。 |
+| `kaiwu mcp [--standalone\|--use-daemon] [--legacy]` | 启动 Stdio MCP，默认自动复用或启动同配置 Daemon；常规代理为 22 项，独立空库可设置 `KAIWU_V37_MCP=1` 开启完整模式。显式兼容模式优先。 |
 | `kaiwu daemon` | 显式启动供 MCP 会话共享的本地 RPC 守护进程。 |
 | `kaiwu audit-semantics` | 审计 31 套 `v36-dual` 旗舰语义健康度。 |
 | `kaiwu registry list` / `kaiwu templates list` / `kaiwu add <slug> --out <dir>` | 列出组件和模板，或导出指定组件。 |
@@ -135,7 +135,10 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生空库默认）严
 | `pnpm check:arch` | 架构总检：覆盖模板单源、31 套 EU 连续性与 0 裸 `eu_L*_`、模块行数上限、零模板特判、24 处版本锚点、内置技能、10 Legacy 工具、100/100 语义健康、纯 C++20 13 模块与 0 `rust/` 断言及 UI/UX EU 3.0 四项守卫（`G-CSS-01` / `G-SHELL-01` / `G-EU-01` / `G-EU-02`）。 |
 | `pnpm bump:version --check` | 检查根清单、各 pnpm Workspace 包、TypeScript 与 C++20 的 `KAIWU_VERSION` / `kKaiwuVersion`、Skill 版本锚点（共 24 处一致）。 |
 | `pnpm bump:version <ver> --sync` | 原子更新各版本文件后同步 Antigravity、Codex CLI 与宿主技能。 |
-| `pnpm sync:integrations [--check\|--dry-run]` | 独立检查、预演或同步宿主，沙箱用 `--antigravity-mcp`、`--codex-config`、`--skills-dir` 指定路径。 |
+| `pnpm sync:integrations [--check\|--dry-run]` | 检查、预演或同步宿主。只同步技能用 `--skills-only --skills-dir <技能目录>`，先核对将写入和移除的文件，保护已有定制。沙箱用 `--antigravity-mcp`、`--codex-config` 指定配置路径。 |
+| `pnpm verify:eu-handoff [--shots-dir <目录>]` | 隔离原生 MCP 与工作台，登记质检、原表格与看板，用 Chrome 核对摘要直达、首屏、视口、锁定、保存重试、多节点草稿、切换、重开与预览恢复。加 `--lamp-dir <Showcase/data/Lamp>` 用本机台灯样例的隔离副本复查海报和网页的撤销记录。可用 `KAIWU_BIN`、`KAIWU_CHROME_PATH` 指定程序路径。 |
+| `pnpm verify:inspection --html <离线质检页> [--shots-dir <目录>]` | 用 Chrome 断网核对真实导出页。检查布局、明暗、键盘、触控、锁定与新建联动。 |
+| `pnpm sync:design-example [--check]` | 由技能装配单重新生成规范内的当前样例，保留原样例作对照。`--check` 仅检查。 |
 
 ## 5. 只读历史速查
 
@@ -155,8 +158,8 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生空库默认）严
 | 分类 | 工具名称 | 入参与产物契约 |
 | --- | --- | --- |
 | **EU-First 装配（3 项）** | `kaiwu_eu_archetypes_list` | 可选 `mediaFamily`、`metaSlot`、`includeSkinCatalog`、`includeLimits`；返回 16 枚封闭原型、`EU_BASELINE_LIMITS`、3×2 冻结皮肤与 5 边 7 绑定。 |
-| | `kaiwu_eu_assembly_verify` | 传入内联 `document` 或 `assemblyPath`；调用唯一内核 `verifyEuAssembly` + `projectAssemblyToEu3`，返回 `ok`、`issues`（含精确 `⊥_D / ⊥_A / H_cut / H_bind` 归因）与 EU 投影摘要。 |
-| | `kaiwu_eu_assembly_compile` | 传入 `document` 或 `assemblyPath`，可选 `target`（`dual` / `react-source` / `single-file-html`）、`outDir`、`fontMode`、`renderMode`、`skin`、`theme`、`runVerify`、`shotsDir`、`registerInWorkbench`、`dataDir`；先验短路失败返 `EU_ASSEMBLY_REJECTED`（0 落盘），通过输出双轨产物与 Witness。 |
+| | `kaiwu_eu_assembly_verify` | 传入内联 `document` 或 `assemblyPath`。检查 `ok`、`issues`、投影结果和 `designReview.findings`。静态文字建议与装配错误分开返回，最终界面仍需八项复核。 |
+| | `kaiwu_eu_assembly_compile` | 传入 `document` 或 `assemblyPath`，可选 `target`、`outDir`、`fontMode`、`renderMode`、`skin`、`theme`、`includeBridge`、`controlOrigin`、`runVerify`、`shotsDir`、`registerInWorkbench` 和 `dataDir`。更新登记时传 `expectedBaseRevision` 与 `expectedContentDigest`，命令行对应 `--expected-base-revision` 与 `--expected-content-digest`。依[装配 SOP](eu-first-frontend-sop.md)核对 `workbenchRegistration.checkedWorkbenchPath`、`verification.bundlePath` 与凭证适用范围。 |
 | **平面 / 风格 / 拆层（5 项）** | `kaiwu_editorial_list` | 可选 `templateId`、`includePacks`；返回 `version`、`primitiveCatalog`（12 原语）与母版/锁区清单。 |
 | | `kaiwu_editorial_render` | 必填 `templateId`，详见 §6.2 参数表；离线编译返回 `spec`、`audit`、`svgSha256`、`htmlSha256` 及 `writtenFiles` 或内联内容。 |
 | | `kaiwu_style_analyze` | `imagePath` 指向本地授权 PNG，返回 12 维风格基因与 Top-3 母版，损坏输入返 `INVALID_IMAGE`。 |

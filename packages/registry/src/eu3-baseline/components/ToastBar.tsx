@@ -55,6 +55,7 @@ export function ToastBar({
                 type="button"
                 className="kwb-btn kwb-btn--ghost kwb-btn--icon"
                 aria-label="关闭通知"
+                title="关闭通知"
                 onClick={() => onDismiss(item.id)}
               >
                 <X size={14} aria-hidden="true" />

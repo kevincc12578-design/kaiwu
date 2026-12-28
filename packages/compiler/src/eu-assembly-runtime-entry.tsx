@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import {
   DEFAULT_CONTROL_PORT,
@@ -92,6 +92,7 @@ export function EuAssemblyRuntimeApp({
   payload: EuAssemblyBootstrapPayload;
 }): React.ReactElement {
   const [skin, setSkin] = useState<KaiwuFrozenSkinId>(payload.skin);
+  const notifyAppearance = useRef<((skin: KaiwuFrozenSkinId, theme: KaiwuFrozenThemeMode) => void) | null>(null);
   const [theme, setTheme] = useState<KaiwuFrozenThemeMode>(payload.theme);
   const [reducedMotion, setReducedMotion] = useState<boolean>(Boolean(payload.reducedMotion));
 
@@ -148,7 +149,7 @@ export function EuAssemblyRuntimeApp({
     const controlOrigin = rawOrigin === '*' ? DEFAULT_CONTROL_ORIGIN : rawOrigin.replace(/\/+$/, '');
     let port: MessagePort | null = null;
 
-    const sendTelemetry = () => {
+    const sendTelemetry = (appearance?: { skin: KaiwuFrozenSkinId; theme: KaiwuFrozenThemeMode }) => {
       if (!port) return;
       const docEl = document.documentElement;
       const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
@@ -159,11 +160,17 @@ export function EuAssemblyRuntimeApp({
         type: 'RUNTIME_TELEMETRY',
         activeWebGLContexts: 0,
         scrollProgress: Number(progress.toFixed(4)),
+        ...appearance,
       });
     };
 
+    // Only user actions are sent back to the parent. Incoming settings must
+    // not trigger a feedback loop on selection changes.
+    notifyAppearance.current = (skin, theme) => sendTelemetry({ skin, theme });
+    const onScroll = () => sendTelemetry();
+
     const handleControlMessage = (msg: Record<string, unknown>) => {
-      if (msg.proto !== KAIWU_PROTO) return;
+      if (msg.proto !== KAIWU_PROTO || msg.rev !== payload.revision) return;
 
       if (msg.type === 'HIGHLIGHT_EU') {
         applyHighlightDom(typeof msg.euId === 'string' ? msg.euId : null);
@@ -214,7 +221,7 @@ export function EuAssemblyRuntimeApp({
       const msg = event.data;
       if (!msg || typeof msg !== 'object') return;
       const record = msg as Record<string, unknown>;
-      if (record.proto !== KAIWU_PROTO) return;
+      if (record.proto !== KAIWU_PROTO || record.rev !== payload.revision) return;
 
       if (record.type === 'HANDSHAKE_INIT') {
         const transferred = event.ports[0];
@@ -265,8 +272,13 @@ export function EuAssemblyRuntimeApp({
     };
     initiateSandboxHandshake(1);
 
+    const declared = new Set(payload.document.units.map(unit => unit.eid));
     const onClick = (evt: MouseEvent) => {
-      const target = (evt.target as HTMLElement | null)?.closest<HTMLElement>('[data-eu-id]');
+      let target = (evt.target as HTMLElement | null)?.closest<HTMLElement>('[data-eu-id]');
+      // Runtime button and field IDs do not exist in the workbench projection.
+      while (target && !declared.has(target.dataset.euId ?? '')) {
+        target = target.parentElement?.closest<HTMLElement>('[data-eu-id]');
+      }
       if (!target?.dataset.euId) return;
       if (port) {
         port.postMessage({
@@ -279,17 +291,18 @@ export function EuAssemblyRuntimeApp({
     };
 
     window.addEventListener('message', onWindowMessage);
-    window.addEventListener('scroll', sendTelemetry, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('click', onClick);
 
     return () => {
       if (sandboxRetryTimer !== null) window.clearTimeout(sandboxRetryTimer);
       window.removeEventListener('message', onWindowMessage);
-      window.removeEventListener('scroll', sendTelemetry);
+      window.removeEventListener('scroll', onScroll);
+      notifyAppearance.current = null;
       document.removeEventListener('click', onClick);
       port?.close();
     };
-  }, [payload.includeBridge, payload.controlOrigin, payload.revision]);
+  }, [payload.includeBridge, payload.controlOrigin, payload.revision, payload.document]);
 
   return (
     <div
@@ -304,8 +317,8 @@ export function EuAssemblyRuntimeApp({
         document={payload.document}
         skin={skin}
         theme={theme}
-        onSkinChange={setSkin}
-        onThemeChange={setTheme}
+        onSkinChange={next => { setSkin(next); notifyAppearance.current?.(next, theme); }}
+        onThemeChange={next => { setTheme(next); notifyAppearance.current?.(skin, next); }}
       />
     </div>
   );

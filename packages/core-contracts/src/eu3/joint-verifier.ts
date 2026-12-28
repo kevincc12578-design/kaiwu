@@ -5,6 +5,7 @@ import {
   isEuArchetypeId,
   type BaselineComponentName,
   type EuArchetypeComponentName,
+  type EuArchetypeId,
   type EuArchetypeSpec,
 } from './archetypes.js';
 import {
@@ -18,10 +19,12 @@ import {
   type EuAccountFormula,
   type EuAssemblyBindingType,
   type EuAssemblyDocument,
+  type EuAssemblyEdgeSpec,
   type EuAssemblySupportKey,
   type EuAssemblyUnitSpec,
   type EuSupportRecord,
 } from './assembly-schema.js';
+import { checkSupportShapes } from './assembly-support-checks.js';
 import {
   COMPONENT_REGISTRY_ID,
   EPISTEMIC_SEVERITY_RANK,
@@ -140,6 +143,30 @@ const ALLOWED_UNIT_TOP_KEYS = new Set<string>([
 
 const ALLOWED_SUPPORT_TOP_KEYS = new Set<string>(EU_ASSEMBLY_SUPPORT_KEYS);
 const DATA_SUBJECT_ARCHETYPES = new Set<string>(['eu.subject.table', 'eu.subject.board']);
+const UNIT_SUPPORT_KEYS: Partial<Record<EuArchetypeId, EuAssemblySupportKey>> = {
+  'eu.region.nav': 'nav',
+  'eu.region.header': 'header',
+  'eu.region.filter': 'filters',
+  'eu.region.detail': 'detail',
+  'eu.subject.metrics': 'metrics',
+  'eu.subject.table': 'table',
+  'eu.subject.board': 'board',
+  'eu.content.tabs': 'tabs',
+  'eu.content.form': 'createModal',
+  'eu.decorator.modal': 'createModal',
+  'eu.decorator.empty': 'emptyState',
+};
+
+// 来源和工程边必须与真实交互一致，禁止用其他类型的边冒充已连接的控件。
+const BINDING_SOURCES: Record<EuAssemblyBindingType, readonly EuArchetypeId[]> = {
+  header_opens_modal: ['eu.region.header'],
+  modal_appends_record: ['eu.decorator.modal'],
+  filter_target: ['eu.region.filter'],
+  tab_filter: ['eu.content.tabs'],
+  row_opens_drawer: ['eu.subject.table', 'eu.subject.board'],
+  metric_accounts_records: ['eu.subject.table', 'eu.subject.board'],
+  lock_protects_record: [],
+};
 
 const VISUAL_POLLUTION_KEY_RE =
   /^(?:customCss|css|style|inlineStyle|className|hexColor|color|background|backgroundColor|bgColor|fontSize|fontFamily|fontWeight|lineHeight|padding|margin|border|borderColor|borderRadius|boxShadow|textShadow|widthPx|heightPx|minWidth|maxWidth|zIndex|opacity|themeOverride|customTokens|gradient)$/i;
@@ -216,6 +243,24 @@ function formatVerdictLabelZh(verdict: EuAssemblyVerdict, primaryAttribution: Eu
 
 type IssueTarget = { readonly nodeEid?: string; readonly edgeId?: string };
 
+// 外部 JSON 尚未通过校验。仅对具有可用标识的项做图遍历，原始索引和总数留给诊断。
+function hasUnitId(value: unknown): value is EuAssemblyUnitSpec {
+  return isPlainObject(value) && isNonEmptyString(value.eid);
+}
+
+function hasEdgeId(value: unknown): value is EuAssemblyEdgeSpec {
+  return isPlainObject(value) && isNonEmptyString(value.id);
+}
+
+function hasLockRationale(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length >= 4;
+}
+
+/** 错型 JSON 不应触发对象到字符串的隐式转换。 */
+function diagnosticValue(value: unknown): string {
+  return Array.isArray(value) ? '数组' : isPlainObject(value) ? '对象' : String(value);
+}
+
 export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificationReport {
   const issues: EuAssemblyIssue[] = [];
   const fail = (
@@ -273,8 +318,20 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
     if (len < min || len > max) failSupport(msg, sug, nodeEid);
   };
 
-  const units = Array.isArray(doc?.units) ? doc.units : [];
-  const edges = Array.isArray(doc?.edges) ? doc.edges : [];
+  const rawUnits: readonly unknown[] = Array.isArray(doc?.units) ? doc.units : [];
+  const rawEdges: readonly unknown[] = Array.isArray(doc?.edges) ? doc.edges : [];
+  if (!Array.isArray(doc?.units)) failSupport('document.units 必须是数组。', '将单元声明放入 units 数组。');
+  if (!Array.isArray(doc?.edges)) failDangling('document.edges 必须是数组。', '将工程边声明放入 edges 数组，无显式边时使用 []。');
+  const units = rawUnits.filter((unit, i): unit is EuAssemblyUnitSpec => {
+    if (hasUnitId(unit)) return true;
+    failSupport(`units[${i}] 必须为含非空 eid 的单元对象。`, '为每个 EU 单元分配唯一非空字符串 eid。');
+    return false;
+  });
+  const edges = rawEdges.filter((edge, i): edge is EuAssemblyEdgeSpec => {
+    if (hasEdgeId(edge)) return true;
+    failDangling(`edges[${i}] 必须为含非空 id 的工程边对象。`, '为每条工程边分配全局唯一非空字符串 id。');
+    return false;
+  });
   const support = isPlainObject(doc?.support) ? doc.support : undefined;
   const L = EU_BASELINE_LIMITS;
 
@@ -284,7 +341,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
       'INVALID_SCHEMA_VERSION',
       'stale',
       'H_cut',
-      `装配单 schemaVersion 必须为 "${EU_ASSEMBLY_SCHEMA_VERSION}"，实际收到 "${String(doc?.schemaVersion)}"。`,
+      `装配单 schemaVersion 必须为 "${EU_ASSEMBLY_SCHEMA_VERSION}"，实际收到 "${diagnosticValue(doc?.schemaVersion)}"。`,
       `将顶层 schemaVersion 升级为 "${EU_ASSEMBLY_SCHEMA_VERSION}"。`,
     );
   }
@@ -299,12 +356,12 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
 
   if (!isKaiwuFrozenSkinId(doc?.skin)) {
     failSupport(
-      `皮肤 "${String(doc?.skin)}" 不在冻结三皮肤目录（kaiwu-paper / linear-obsidian / daylight-ink）内。`,
+      `皮肤 "${diagnosticValue(doc?.skin)}" 不在冻结三皮肤目录（kaiwu-paper / linear-obsidian / daylight-ink）内。`,
       '将 skin 修改为官方冻结皮肤之一。',
     );
   }
   if (!isKaiwuFrozenThemeMode(doc?.theme)) {
-    failSupport(`明暗主题 "${String(doc?.theme)}" 非法，仅允许 "light" 或 "dark"。`, '将 theme 设置为 "light" 或 "dark"。');
+    failSupport(`明暗主题 "${diagnosticValue(doc?.theme)}" 非法，仅允许 "light" 或 "dark"。`, '将 theme 设置为 "light" 或 "dark"。');
   }
 
   if (!isNonEmptyString(doc?.title)) {
@@ -316,6 +373,9 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
       (len) => `装配单顶层标题长度 ${len} 字超过 ${L.maxTitleChars} 字上限。`,
       `精简顶层标题至 ${L.maxTitleChars} 字以内，将补充说明移至 subtitle。`,
     );
+  }
+  if (doc?.subtitle !== undefined && typeof doc.subtitle !== 'string') {
+    failSupport('装配单顶层 subtitle 必须是字符串。', '补充副标题文本或移除 subtitle。');
   }
   checkMaxChars(
     doc?.subtitle,
@@ -329,11 +389,8 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
   const unitsByArchetype = new Map<string, EuAssemblyUnitSpec[]>();
 
   for (const unit of units) {
-    const eid = typeof unit?.eid === 'string' ? unit.eid.trim() : '';
-    if (!eid) {
-      failSupport('存在缺少 eid 的 EU 单元声明。', '为每个 EU 单元分配唯一非空 eid。');
-      continue;
-    }
+    const eid = unit.eid.trim();
+    if (eid !== unit.eid) failDangling(`单元 "${unit.eid}" 的 eid 包含首尾空白。`, '移除 eid 首尾空白并同步引用端点。', { nodeEid: unit.eid });
 
     if (unitMap.has(eid)) {
       fail('DUPLICATE_UNIT_EID', 'conflict', 'H_cut', `检测到重复的单元标识 eid "${eid}"。`, '确保装配单中每个 EU 单元的 eid 全局唯一。', { nodeEid: eid });
@@ -361,7 +418,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         'UNKNOWN_ARCHETYPE',
         'action_forbidden',
         'H_cut',
-        `单元 "${eid}" 使用了未登记的 EU 原型 "${String(rawArchetypeId)}"（严禁私造原型）。`,
+        `单元 "${eid}" 使用了未登记的 EU 原型 "${diagnosticValue(rawArchetypeId)}"（严禁私造原型）。`,
         '将 archetypeId 替换为 16 个标准 EU 3.0 基线原型之一（如 eu.subject.table / eu.region.section）。',
         { nodeEid: eid },
       );
@@ -384,8 +441,10 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
     }
 
     if (!isEu3Mutability(unit.mutability)) {
-      failSupport(`单元 "${eid}" 的可变性 mutability "${String(unit.mutability)}" 非法。`, '仅允许 "LOCKED" | "SLOT_ONLY" | "OPEN"。', eid);
-    } else if (unit.mutability === 'LOCKED' && (unit.lockRationale?.trim().length ?? 0) < 4) {
+      failSupport(`单元 "${eid}" 的可变性 mutability "${diagnosticValue(unit.mutability)}" 非法。`, '仅允许 "LOCKED" | "SLOT_ONLY" | "OPEN"。', eid);
+    } else if (unit.archetypeId === 'eu.surface.shell' && unit.mutability !== 'LOCKED') {
+      failLocked(`应用骨架 "${eid}" 必须保持 LOCKED。`, '恢复 mutability 为 LOCKED 并保留明确的 lockRationale。', { nodeEid: eid });
+    } else if (unit.mutability === 'LOCKED' && !hasLockRationale(unit.lockRationale)) {
       failLocked(
         `锁定单元 "${eid}" (mutability=LOCKED) 缺少合法的锁定依据 lockRationale（至少 4 字）。`,
         '补充明确的 lockRationale 说明锁区保护原因，以便前端护栏条与审计清晰呈现。',
@@ -396,7 +455,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
 
     if (unit.evidenceState !== undefined && !isEuAssemblyTone(unit.evidenceState)) {
       failSupport(
-        `单元 "${eid}" 的 evidenceState "${String(unit.evidenceState)}" 不属于五态视觉证据桶。`,
+        `单元 "${eid}" 的 evidenceState "${diagnosticValue(unit.evidenceState)}" 不属于五态视觉证据桶。`,
         '使用 verified / pending / muted / blocked / stale（或 unknown / unevaluated）之一。',
         eid,
       );
@@ -411,12 +470,14 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
           if (archetypeSpec && !allowedCfg.includes(cfgKey)) {
             const kind = VISUAL_POLLUTION_KEY_RE.test(cfgKey) ? '视觉/CSS 污染' : '非白名单';
             failPollution(
-              `单元 "${eid}" (${unit.archetypeId}) 的 config 含非法${kind}键 "${cfgKey}"。`,
+              `单元 "${eid}" (${diagnosticValue(unit.archetypeId)}) 的 config 含非法${kind}键 "${cfgKey}"。`,
               allowedCfg.length > 0
                 ? `移除 "${cfgKey}"；该原型仅允许配置键：${allowedCfg.join(', ')}。`
                 : `移除 "${cfgKey}"；该原型不允许扩展 config 键。`,
               eid,
             );
+          } else if (typeof cfgVal !== 'string' && typeof cfgVal !== 'number' && typeof cfgVal !== 'boolean') {
+            failPollution(`单元 "${eid}" 的 config.${cfgKey} 值类型非法。`, '配置值仅允许字符串、数值或布尔值。', eid);
           } else if (typeof cfgVal === 'string' && (LITERAL_COLOR_VALUE_RE.test(cfgVal) || INLINE_CSS_DECL_RE.test(cfgVal))) {
             failPollution(
               `单元 "${eid}" 的 config.${cfgKey} 夹带硬编码色值或 CSS 片段 "${cfgVal}"，违反冻结皮肤隔离红线。`,
@@ -431,14 +492,20 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
     if (unit.supportKey !== undefined) {
       if (!isEuAssemblySupportKey(unit.supportKey)) {
         failDangling(
-          `单元 "${eid}" 绑定了未登记的支撑键 supportKey="${String(unit.supportKey)}"。`,
+          `单元 "${eid}" 绑定了未登记的支撑键 supportKey="${diagnosticValue(unit.supportKey)}"。`,
           `仅可绑定标准支撑键：${EU_ASSEMBLY_SUPPORT_KEYS.join(', ')}。`,
           { nodeEid: eid },
         );
-      } else if (!support || support[unit.supportKey] === undefined) {
+      } else if (archetypeSpec && UNIT_SUPPORT_KEYS[archetypeSpec.archetypeId] && UNIT_SUPPORT_KEYS[archetypeSpec.archetypeId] !== unit.supportKey) {
         failDangling(
-          `单元 "${eid}" 引用的支撑键 support.${unit.supportKey} 不存在。`,
-          `在 document.support 中补充 "${unit.supportKey}" 数据段，或移除悬空的 supportKey 绑定。`,
+          `单元 "${eid}" (${diagnosticValue(unit.archetypeId)}) 与 supportKey="${diagnosticValue(unit.supportKey)}" 不匹配。`,
+          `将 supportKey 指向 "${UNIT_SUPPORT_KEYS[archetypeSpec.archetypeId]}" 并核对该段支撑数据。`,
+          { nodeEid: eid },
+        );
+      } else if (!support || support[unit.supportKey] == null) {
+        failDangling(
+          `单元 "${eid}" 引用的支撑键 support.${diagnosticValue(unit.supportKey)} 不存在。`,
+          `在 document.support 中补充 "${diagnosticValue(unit.supportKey)}" 数据段，或移除悬空的 supportKey 绑定。`,
           { nodeEid: eid },
         );
       }
@@ -463,25 +530,25 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
   for (const unit of units) {
     const { eid } = unit;
     if (!isEu3Level(unit.level)) {
-      failLevel(`单元 "${eid}" 使用了非法绝对参照层级 "${String(unit.level)}"（仅允许 L0..L5）。`, '按父节点深度 +1 设置合法层级 L0..L5。', eid);
+      failLevel(`单元 "${eid}" 使用了非法绝对参照层级 "${diagnosticValue(unit.level)}"（仅允许 L0..L5）。`, '按父节点深度 +1 设置合法层级 L0..L5。', eid);
     }
 
     if (unit.parentEid === null) {
       roots.push(unit);
       if (unit.level !== 'L0') {
-        failLevel(`根节点 "${eid}" 的绝对参照层级必须严格为 L0，实际声明为 "${String(unit.level)}"。`, '将作品根节点 level 修正为 "L0"。', eid);
+        failLevel(`根节点 "${eid}" 的绝对参照层级必须严格为 L0，实际声明为 "${diagnosticValue(unit.level)}"。`, '将作品根节点 level 修正为 "L0"。', eid);
       }
       if (isEuArchetypeId(unit.archetypeId) && unit.archetypeId !== 'eu.work.app') {
-        failLevel(`L0 作品根 "${eid}" 必须使用原型 "eu.work.app"，实际为 "${unit.archetypeId}"。`, '将根节点 archetypeId 设为 "eu.work.app" 并将其余单元挂载在其下。', eid);
+        failLevel(`L0 作品根 "${eid}" 必须使用原型 "eu.work.app"，实际为 "${diagnosticValue(unit.archetypeId)}"。`, '将根节点 archetypeId 设为 "eu.work.app" 并将其余单元挂载在其下。', eid);
       }
       continue;
     }
 
     if (unit.archetypeId === 'eu.work.app') {
-      failLevel(`作品根原型 "eu.work.app" (${eid}) 不得挂载于父节点 "${unit.parentEid}" 之下。`, '将 "eu.work.app" 设为唯一 L0 根节点（parentEid: null）。', eid);
+      failLevel(`作品根原型 "eu.work.app" (${eid}) 不得挂载于父节点 "${diagnosticValue(unit.parentEid)}" 之下。`, '将 "eu.work.app" 设为唯一 L0 根节点（parentEid: null）。', eid);
     }
     if (unit.archetypeId === 'eu.surface.shell' && unit.level !== 'L1') {
-      failLevel(`应用骨架 "eu.surface.shell" (${eid}) 必须位于绝对层级 L1，实际为 "${String(unit.level)}"。`, '将 "eu.surface.shell" 直接挂载于 L0 作品根下并设置 level: "L1"。', eid);
+      failLevel(`应用骨架 "eu.surface.shell" (${eid}) 必须位于绝对层级 L1，实际为 "${diagnosticValue(unit.level)}"。`, '将 "eu.surface.shell" 直接挂载于 L0 作品根下并设置 level: "L1"。', eid);
     }
 
     if (unit.parentEid === eid) {
@@ -492,7 +559,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
 
     const parent = unitMap.get(unit.parentEid);
     if (!parent) {
-      failLevel(`单元 "${eid}" 声明的父节点 parentEid="${unit.parentEid}" 不存在，导致树骨架断裂。`, '将 parentEid 修正为已声明的合法上级节点 eid。', eid);
+      failLevel(`单元 "${eid}" 声明的父节点 parentEid="${diagnosticValue(unit.parentEid)}" 不存在，导致树骨架断裂。`, '将 parentEid 修正为已声明的合法上级节点 eid。', eid);
     } else if (isEu3Level(parent.level) && isEu3Level(unit.level)) {
       const expectedLevel = eu3LevelAt(eu3LevelIndex(parent.level) + 1);
       if (expectedLevel === null) {
@@ -550,10 +617,11 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
   }
 
   for (const edge of edges) {
-    const edgeId = typeof edge?.id === 'string' ? edge.id.trim() : '';
-    if (!edgeId) {
-      failDangling('存在缺少 id 的工程边声明。', '为每条工程边分配全局唯一非空 id。');
-    } else if (edgeIds.has(edgeId)) {
+    const edgeId = edge.id.trim();
+    if (!isNonEmptyString(edge.label)) {
+      failSupport(`工程边 "${edgeId}" 的 label 不能为空。`, '补充清晰的工程边名称。', undefined, edgeId);
+    }
+    if (edgeIds.has(edgeId)) {
       fail('DUPLICATE_EDGE_ID', 'conflict', 'H_bind', `检测到重复的工程边标识 id "${edgeId}"。`, '确保每条工程边的 id 唯一。', { edgeId });
     } else {
       edgeIds.add(edgeId);
@@ -564,7 +632,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         'INVALID_EDGE_KIND',
         'action_forbidden',
         'H_bind',
-        `工程边 "${edgeId}" 使用了非法边类型 "${String(edge.kind)}"（仅允许 5 类标准边）。`,
+        `工程边 "${edgeId}" 使用了非法边类型 "${diagnosticValue(edge.kind)}"（仅允许 5 类标准边）。`,
         '仅可使用 compose / constrain / reference / account / joint_verify。',
         { edgeId },
       );
@@ -575,7 +643,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
     const toUnit = unitMap.get(edge.toEid);
     if (!fromUnit || !toUnit) {
       failDangling(
-        `工程边 "${edgeId}" (${edge.kind}) 存在悬空端点：from="${edge.fromEid}"(${fromUnit ? '存在' : '缺失'}) -> to="${edge.toEid}"(${toUnit ? '存在' : '缺失'})。`,
+        `工程边 "${edgeId}" (${edge.kind}) 存在悬空端点：from="${diagnosticValue(edge.fromEid)}"(${fromUnit ? '存在' : '缺失'}) -> to="${diagnosticValue(edge.toEid)}"(${toUnit ? '存在' : '缺失'})。`,
         '修正边的 fromEid 与 toEid，确保两端均指向已声明的 EU 单元。',
         { edgeId, nodeEid: !fromUnit ? edge.fromEid : edge.toEid },
       );
@@ -584,7 +652,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
 
     if (edge.evidenceState !== undefined && !isEuAssemblyTone(edge.evidenceState)) {
       failSupport(
-        `工程边 "${edgeId}" 的 evidenceState "${String(edge.evidenceState)}" 非法。`,
+        `工程边 "${edgeId}" 的 evidenceState "${diagnosticValue(edge.evidenceState)}" 非法。`,
         '使用五态证据枚举之一（verified / pending / muted / blocked / stale / unknown / unevaluated）。',
         undefined,
         edgeId,
@@ -595,6 +663,12 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
       pushMapItem(composeGraph, edge.fromEid, { to: edge.toEid, edgeId });
       if (edge.fromEid === edge.toEid) {
         failCycle(`显式 compose 边 "${edgeId}" 指向自身 "${edge.fromEid}"，形成自环。`, '删除自环组合边。', edge.fromEid, edgeId);
+      } else if (edge.fromEid !== toUnit.parentEid) {
+        failLevel(
+          `显式 compose 边 "${edgeId}" 的来源 "${edge.fromEid}" 与 "${toUnit.eid}" 的 parentEid="${diagnosticValue(toUnit.parentEid)}" 冲突。`,
+          '每个非根单元只允许一个父节点。将 fromEid 与子节点 parentEid 对齐或移除冲突边。',
+          edge.toEid, edgeId,
+        );
       } else if (
         isEu3Level(fromUnit.level) &&
         isEu3Level(toUnit.level) &&
@@ -609,17 +683,36 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
       }
     }
 
-    if (edge.binding) {
+    if (edge.binding !== undefined && !isPlainObject(edge.binding)) {
+      failDangling(`工程边 "${edgeId}" 的 binding 必须为对象。`, '使用含标准 type 的绑定对象，或移除不需要的 binding。', { edgeId });
+    } else if (edge.binding) {
       const { binding } = edge;
       const targetRef = { nodeEid: toUnit.eid, edgeId };
 
-      if (!isEuAssemblyBindingType(binding.type)) {
-        failDangling(`工程边 "${edgeId}" 使用了未登记的绑定类型 "${String(binding.type)}"。`, '改用标准 EuAssemblyBindingType 之一。', { edgeId });
+      if (binding.field !== undefined && !isNonEmptyString(binding.field)) {
+        failDangling(`工程边 "${edgeId}" 的 binding.field 不是有效字段名。`, '填写非空字段名或移除该可选字段。', { edgeId });
       }
-      if (binding.supportKey !== undefined && (!isEuAssemblySupportKey(binding.supportKey) || !support || support[binding.supportKey] === undefined)) {
+      if (!isEuAssemblyBindingType(binding.type)) {
+        failDangling(`工程边 "${edgeId}" 使用了未登记的绑定类型 "${diagnosticValue(binding.type)}"。`, '改用标准 EuAssemblyBindingType 之一。', { edgeId });
+      } else {
+        const expectedKind = binding.type === 'metric_accounts_records' ? 'account'
+          : binding.type === 'lock_protects_record' ? 'constrain' : 'reference';
+        const sources = BINDING_SOURCES[binding.type];
+        if (edge.kind !== expectedKind) {
+          failDangling(`工程边 "${edgeId}" 的 kind="${edge.kind}" 与 ${binding.type} 不匹配。`, `将 kind 修改为 "${expectedKind}"。`, { edgeId });
+        }
+        if (sources.length > 0 && !sources.includes(fromUnit.archetypeId)) {
+          failDangling(
+            `工程边 "${edgeId}" (${binding.type}) 的来源 "${fromUnit.eid}" 使用了不匹配的原型。`,
+            `将 fromEid 指向 ${sources.join(' 或 ')} 单元。`,
+            { nodeEid: fromUnit.eid, edgeId },
+          );
+        }
+      }
+      if (binding.supportKey !== undefined && (!isEuAssemblySupportKey(binding.supportKey) || !support || support[binding.supportKey] == null)) {
         failDangling(
-          `工程边 "${edgeId}" 绑定的支撑键 support.${String(binding.supportKey)} 不存在。`,
-          `补充 document.support.${String(binding.supportKey)} 或修正边绑定。`,
+          `工程边 "${edgeId}" 绑定的支撑键 support.${diagnosticValue(binding.supportKey)} 不存在。`,
+          `补充 document.support.${diagnosticValue(binding.supportKey)} 或修正边绑定。`,
           { edgeId },
         );
       }
@@ -634,18 +727,19 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
             );
           } else if (!DATA_SUBJECT_ARCHETYPES.has(toUnit.archetypeId)) {
             failDangling(
-              `写动作边 "${edgeId}" (modal_appends_record) 的目标单元 "${toUnit.eid}" (${toUnit.archetypeId}) 不是数据表或看板。`,
+              `写动作边 "${edgeId}" (modal_appends_record) 的目标单元 "${toUnit.eid}" (${diagnosticValue(toUnit.archetypeId)}) 不是数据表或看板。`,
               '将 modal_appends_record 的 toEid 指向 eu.subject.table 或 eu.subject.board 单元。',
               targetRef,
             );
           }
           break;
+        case 'lock_protects_record':
         case 'filter_target':
         case 'tab_filter':
           if (!DATA_SUBJECT_ARCHETYPES.has(toUnit.archetypeId)) {
             failDangling(
-              `筛选绑定边 "${edgeId}" (${binding.type}) 指向了非数据主体单元 "${toUnit.eid}" (${toUnit.archetypeId})。`,
-              '将筛选目标指向 eu.subject.table 或 eu.subject.board。',
+              `绑定边 "${edgeId}" (${binding.type}) 指向了非数据主体单元 "${toUnit.eid}" (${diagnosticValue(toUnit.archetypeId)})。`,
+              '将 toEid 指向 eu.subject.table 或 eu.subject.board。',
               targetRef,
             );
           }
@@ -671,20 +765,20 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         case 'metric_accounts_records': {
           if (toUnit.archetypeId !== 'eu.subject.metrics') {
             failDangling(
-              `指标核算边 "${edgeId}" (metric_accounts_records) 指向了非指标卡带单元 "${toUnit.eid}" (${toUnit.archetypeId})。`,
+              `指标核算边 "${edgeId}" (metric_accounts_records) 指向了非指标卡带单元 "${toUnit.eid}" (${diagnosticValue(toUnit.archetypeId)})。`,
               '将 metric_accounts_records 边的 toEid 指向 eu.subject.metrics 单元。',
               targetRef,
             );
           }
           if (binding.formula !== undefined && !isEuAccountFormula(binding.formula)) {
-            failDangling(`指标核算边 "${edgeId}" 使用了未知聚合公式 "${String(binding.formula)}"。`, '仅可使用 count / sum / verified_ratio / pending_count / blocked_count。', { edgeId });
+            failDangling(`指标核算边 "${edgeId}" 使用了未知聚合公式 "${diagnosticValue(binding.formula)}"。`, '仅可使用 count / sum / verified_ratio / pending_count / blocked_count。', { edgeId });
           }
           if (binding.metricId !== undefined) {
             const metricsArr = Array.isArray(support?.metrics) ? support.metrics : [];
             if (!metricsArr.some((m) => isPlainObject(m) && m.id === binding.metricId)) {
               failDangling(
-                `指标核算边 "${edgeId}" 绑定的目标指标 metricId="${binding.metricId}" 在 support.metrics 中不存在。`,
-                `在 support.metrics 中定义 id="${binding.metricId}" 的指标项，或修正 binding.metricId。`,
+                `指标核算边 "${edgeId}" 绑定的目标指标 metricId="${diagnosticValue(binding.metricId)}" 在 support.metrics 中不存在。`,
+                `在 support.metrics 中定义 id="${diagnosticValue(binding.metricId)}" 的指标项，或修正 binding.metricId。`,
                 targetRef,
               );
             }
@@ -696,7 +790,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
 
     if (edge.kind === 'account') {
       pushMapItem(accountGraph, edge.fromEid, { to: edge.toEid, edgeId });
-      const targetSlot = edge.binding?.metricId ? `${edge.toEid}#${edge.binding.metricId}` : edge.toEid;
+      const targetSlot = edge.binding?.metricId ? `${edge.toEid}#${diagnosticValue(edge.binding.metricId)}` : edge.toEid;
       const doubleCountKey = `${edge.fromEid}->${targetSlot}`;
       const existingEdgeId = accountSeenSlots.get(doubleCountKey);
       if (existingEdgeId) {
@@ -744,10 +838,24 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
   const formUnit = firstUnit('eu.content.form');
   const navUnit = firstUnit('eu.region.nav');
   const emptyUnit = firstUnit('eu.decorator.empty');
+  const work = firstUnit('eu.work.app');
+  if (work?.config?.layout !== undefined && (work.config.layout !== 'ledger' || !tableUnit || boardUnit)) {
+    failSupport('台账布局仅支持以表格为主体的工作台。', '将作品根的 layout 设为 ledger 并提供表格，或省略该键沿用原布局。', work.eid);
+  }
 
   if (!support) {
     failSupport('装配单缺少 document.support 业务支撑数据对象。', '提供完整的 support（至少包含 header、metrics、filters 与数据主体）。');
   } else {
+    const supportOwner = (path: string) => {
+      const key = path.split(/[.\[]/)[1];
+      return units.find(u => u.supportKey === key || (isEuArchetypeId(u.archetypeId) && UNIT_SUPPORT_KEYS[u.archetypeId] === key))?.eid;
+    };
+    checkSupportShapes(
+      support,
+      (path, expected) => failSupport(`${path} 必须为${expected}。`, `将 ${path} 修正为${expected}。`, supportOwner(path)),
+      path => failPollution(`${path} 注入了视觉样式键。`, `移除 ${path}，使用冻结皮肤的样式。`, supportOwner(path)),
+      VISUAL_POLLUTION_KEY_RE,
+    );
     const checkUniqueItems = (
       items: readonly unknown[],
       keyProp: string,
@@ -797,7 +905,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
       );
       if (isPlainObject(header.status) && !isEuAssemblyTone(header.status.tone)) {
         failSupport(
-          `页头状态徽标 tone="${String(header.status.tone)}" 不在 EU 3.0 五态视觉桶内。`,
+          `页头状态徽标 tone="${diagnosticValue(header.status.tone)}" 不在 EU 3.0 五态视觉桶内。`,
           '改为 verified / pending / muted / blocked / stale（或 unknown / unevaluated）之一。',
           headerUnit?.eid,
         );
@@ -831,7 +939,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
             failSupport(`指标项 "${id}" 缺少合法数值 value。`, '为指标项设置字符串或数字 value。', metricsUnit?.eid);
           }
           if (item.progress !== undefined && (typeof item.progress !== 'number' || item.progress < 0 || item.progress > 100)) {
-            failSupport(`指标项 "${id}" 的 progress=${String(item.progress)} 超出 0~100 范围。`, '将 progress 限制在 0 到 100 之间。', metricsUnit?.eid);
+            failSupport(`指标项 "${id}" 的 progress=${diagnosticValue(item.progress)} 超出 0~100 范围。`, '将 progress 限制在 0 到 100 之间。', metricsUnit?.eid);
           }
         },
       );
@@ -903,6 +1011,22 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         );
       }
 
+      // A column may bring one already-exposed detail next to its primary value.
+      // It cannot reveal private record properties or duplicate another column.
+      const shown = new Set(cols?.map((column) => column?.key));
+      for (const [i, column] of (cols ?? []).entries()) {
+        if (column?.secondaryField === undefined) continue;
+        const key = column.secondaryField;
+        const declared = Array.isArray(support.detail?.metadataFields) &&
+          support.detail.metadataFields.some((item) => item?.key === key && (!item.format || item.format === 'text' || item.format === 'mono'));
+        if (!isNonEmptyString(key) || !declared || shown.has(key) ||
+            (column.format && column.format !== 'text' && column.format !== 'mono')) {
+          failSupport(`support.table.columns[${i}].secondaryField 需引用未在表内展示的文本详情字段。`,
+            '选用已声明的名称、日期或规格字段，不重复显示主列。', tableUnit?.eid);
+        }
+        shown.add(key);
+      }
+
       for (const reqKey of ['rowKeyField', 'filterField', 'statusField'] as const) {
         if (!isNonEmptyString(table[reqKey])) {
           failSupport(`support.table 缺少必填契约字段 "${reqKey}"。`, `在 support.table 中显式声明非空字符串字段 "${reqKey}"。`, tableUnit?.eid);
@@ -917,7 +1041,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         const seenRowKeys = new Set<string>();
         for (const [idx, row] of rows.entries()) {
           const rawKey = isPlainObject(row) ? row[keyField] : undefined;
-          const rowKey = rawKey === undefined || rawKey === null ? '' : String(rawKey).trim();
+          const rowKey = rawKey == null || typeof rawKey === 'object' ? '' : String(rawKey).trim();
           if (!rowKey) {
             failSupport(`support.table.rows[${idx}] 缺少非空主键字段 "${keyField}"。`, `为每行记录补齐唯一主键 "${keyField}"。`, tableUnit?.eid);
           } else if (seenRowKeys.has(rowKey)) {
@@ -948,8 +1072,22 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         for (const col of bCols) {
           if (!isPlainObject(col) || !isNonEmptyString(col.id) || !isNonEmptyString(col.title)) {
             failSupport('support.board.columns 存在缺少 id 或 title 的列定义。', '为每列提供唯一 id 与清晰标题。', boardUnit?.eid);
+          } else if (validColIds.has(col.id)) {
+            failSupport(`support.board.columns 存在重复列标识 "${col.id}"。`, '为每列提供唯一 id 并同步卡片和状态动作的引用。', boardUnit?.eid);
           } else {
             validColIds.add(col.id);
+          }
+        }
+        if (boardUnit && Array.isArray(detail?.statusActions)) {
+          for (const [i, action] of detail.statusActions.entries()) {
+            const id = action?.targetColumnId;
+            if (id !== undefined && id !== '__next__' && !validColIds.has(id)) {
+              failDangling(
+                `support.detail.statusActions[${i}].targetColumnId 未命中任何看板列。`,
+                '使用 support.board.columns 中的列 id，推进到下一列时使用 "__next__"。',
+                { nodeEid: detailUnit?.eid },
+              );
+            }
           }
         }
         checkUniqueItems(
@@ -964,7 +1102,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
           (card) => {
             if (!isNonEmptyString(card.columnId) || !validColIds.has(card.columnId)) {
               failDangling(
-                `看板卡片 "${String(card.id)}" 的 columnId="${String(card.columnId)}" 未命中任何已声明看板列。`,
+                `看板卡片 "${diagnosticValue(card.id)}" 的 columnId="${diagnosticValue(card.columnId)}" 未命中任何已声明看板列。`,
                 '将卡片 columnId 修正为 support.board.columns 中的合法列 ID。',
                 { nodeEid: boardUnit?.eid },
               );
@@ -1021,15 +1159,39 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
           detailUnit?.eid,
         );
 
-        const hasLockProtection =
-          Boolean(table?.lockedField) ||
-          Boolean(board?.lockedField) ||
-          edges.some((e) => e.binding?.type === 'lock_protects_record');
+        // 与详情抽屉的字段优先级保持一致，防止错误引用把已有锁定记录变成可写。
+        const lockEdges = edges.filter(e => e.binding?.type === 'lock_protects_record');
+        const lockEdge = lockEdges.find(e => isNonEmptyString(e.binding?.field));
+        const noticeField = detail.lockNotice?.recordLockedField;
+        let hasLockProtection = Boolean(table?.lockedField || board?.lockedField || noticeField || lockEdges.length);
+        for (const [unit, data, records] of [
+          [tableUnit, table, table?.rows],
+          [boardUnit, board, board?.cards],
+        ] as const) {
+          if (!unit || !Array.isArray(records)) continue;
+          const effective = lockEdge?.binding?.field ?? noticeField ?? data?.lockedField ?? 'locked';
+          if (!isNonEmptyString(effective)) {
+            failDangling(`单元 "${unit.eid}" 的锁定字段无效。`, '填写锁定字段名或使用默认字段 locked。', { nodeEid: unit.eid });
+            continue;
+          }
+          const declared = [noticeField, data?.lockedField ?? 'locked'].filter(isNonEmptyString);
+          if (records.some(row => isPlainObject(row) && Boolean(row[effective]))) hasLockProtection = true;
+          const ignored = declared.find(key => key !== effective && records.some(
+            row => isPlainObject(row) && Boolean(row[key]) && !row[effective],
+          ));
+          if (ignored && actions.length > 0) {
+            failLocked(
+              `单元 "${unit.eid}" 使用 "${effective}" 判断锁定，将遗漏由 "${ignored}" 锁定的记录。`,
+              '核对 lock_protects_record 的 field、详情 recordLockedField 和数据主体 lockedField，确保受保护记录仍然锁定。',
+              { nodeEid: unit.eid, edgeId: lockEdge?.id },
+            );
+          }
+        }
         if (hasLockProtection) {
           for (const action of actions) {
             if (isPlainObject(action) && action.blockedWhenLocked === false) {
               failLocked(
-                `详情状态覆写动作 "${String(action.id ?? action.label)}" 显式设置 blockedWhenLocked=false，试图绕过锁区保护修改锁定记录（⊥_A）。`,
+                `详情状态覆写动作 "${diagnosticValue(action.id ?? action.label)}" 显式设置 blockedWhenLocked=false，试图绕过锁区保护修改锁定记录（⊥_A）。`,
                 '将 blockedWhenLocked 保持为 true 或移除对锁定记录的直写覆写权限。',
                 { nodeEid: detailUnit?.eid },
               );
@@ -1093,7 +1255,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
           formTargetUnit?.eid,
           (f) => {
             if (f.kind === 'select' && (!Array.isArray(f.options) || f.options.length === 0)) {
-              failSupport(`下拉表单域 "${String(f.key)}" 缺少非空 options 选项列表。`, '为 select 类型字段提供至少 1 个选项。', formTargetUnit?.eid);
+              failSupport(`下拉表单域 "${diagnosticValue(f.key)}" 缺少非空 options 选项列表。`, '为 select 类型字段提供至少 1 个选项。', formTargetUnit?.eid);
             }
           },
         );
@@ -1119,7 +1281,7 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
         navUnit?.eid,
       );
       if (totalNavItems > 0 && !activeFound) {
-        failSupport(`support.nav.activeId="${String(nav.activeId)}" 未命中任何已声明导航项。`, '将 activeId 设为 support.nav.groups 中存在的导航项 ID。', navUnit?.eid);
+        failSupport(`support.nav.activeId="${diagnosticValue(nav.activeId)}" 未命中任何已声明导航项。`, '将 activeId 设为 support.nav.groups 中存在的导航项 ID。', navUnit?.eid);
       }
     }
 
@@ -1272,8 +1434,8 @@ export function verifyEuAssembly(doc: EuAssemblyDocument): EuAssemblyVerificatio
     verdict,
     summary,
     stats: {
-      totalUnits: units.length,
-      totalEdges: edges.length,
+      totalUnits: rawUnits.length,
+      totalEdges: rawEdges.length,
       errorCount,
       warningCount,
       attributionCounts,
@@ -1403,8 +1565,15 @@ function buildAssemblyUnitTraitsBase(
 
 export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Projection {
   const report = verifyEuAssembly(doc);
-  const revision = isNonEmptyString(doc.revision) ? doc.revision.trim() : 'r1';
-  const pageId = isNonEmptyString(doc.assemblyId) ? doc.assemblyId.trim() : 'eu-assembly';
+  // 无标识的坏项无法投影，但其阻断状态仍由原单报告传播到根节点。
+  const units: readonly EuAssemblyUnitSpec[] = Array.isArray(doc?.units) ? doc.units.filter(
+    u => hasUnitId(u) && typeof u.level === 'string' && (u.parentEid === null || typeof u.parentEid === 'string'),
+  ) : [];
+  const edges: readonly EuAssemblyEdgeSpec[] = Array.isArray(doc?.edges) ? doc.edges.filter(
+    e => hasEdgeId(e) && typeof e.kind === 'string' && typeof e.fromEid === 'string' && typeof e.toEid === 'string',
+  ) : [];
+  const revision = isNonEmptyString(doc?.revision) ? doc.revision.trim() : 'r1';
+  const pageId = isNonEmptyString(doc?.assemblyId) ? doc.assemblyId.trim() : 'eu-assembly';
   const sourceRef = `eu-assembly:${pageId}@${revision}`;
 
   const nodeIssues = new Map<string, EuAssemblyIssue[]>();
@@ -1416,10 +1585,10 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
 
   const specByEid = new Map<string, EuAssemblyUnitSpec>();
   const childrenMap = new Map<string, string[]>();
-  for (const unit of doc.units) {
+  for (const unit of units) {
     if (!specByEid.has(unit.eid)) specByEid.set(unit.eid, unit);
   }
-  for (const unit of doc.units) {
+  for (const unit of units) {
     if (unit.parentEid && specByEid.has(unit.parentEid) && unit.parentEid !== unit.eid) {
       const list = childrenMap.get(unit.parentEid) ?? [];
       if (!list.includes(unit.eid)) list.push(unit.eid);
@@ -1428,9 +1597,9 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
   }
 
   const rootSpec =
-    doc.units.find((u) => u.parentEid === null && u.level === 'L0') ??
-    doc.units.find((u) => u.parentEid === null) ??
-    doc.units[0];
+    units.find((u) => u.parentEid === null && u.level === 'L0') ??
+    units.find((u) => u.parentEid === null) ??
+    units[0];
   const rootEid = rootSpec?.eid ?? `eu:work:${pageId}`;
 
   const computeOidPath = (eid: string): string => {
@@ -1448,7 +1617,7 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
   const migrationGaps: Eu3MigrationGap[] = [];
   const unitMap = new Map<string, Eu3Unit>();
 
-  for (const unit of doc.units) {
+  for (const unit of units) {
     if (unitMap.has(unit.eid)) continue;
     const archetype = isEuArchetypeId(unit.archetypeId) ? EU_ARCHETYPE_CATALOG[unit.archetypeId] : null;
     const componentId: EuArchetypeComponentName = archetype?.componentName ?? 'SectionCard';
@@ -1467,7 +1636,8 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
       ownIssues.length > 0 ? worstEpistemicStatus(ownIssues.map((i) => i.epistemicStatus)) : 'verified';
     const epistemicStatus = worstEpistemicStatus([baseStatus, issueStatus]);
 
-    if (mutability === 'LOCKED' && (!unit.lockRationale || unit.lockRationale.trim().length < 4)) {
+    const rationale = typeof unit.lockRationale === 'string' ? unit.lockRationale : undefined;
+    if (mutability === 'LOCKED' && !hasLockRationale(rationale)) {
       migrationGaps.push({
         eid: unit.eid,
         field: 'lockGuard.rationale',
@@ -1482,7 +1652,7 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
         ? ownIssues.map((i) => `[${i.code}] ${i.message}`).join('；')
         : (unit.evidenceReason ??
           (archetype ? `${archetype.displayName}（${archetype.archetypeId}）：${archetype.rolePromise}` : `单元 ${unit.eid}`));
-    const sourceRefs = [`${sourceRef}#${unit.eid}`, ...(unit.supportKey ? [`${sourceRef}#support.${unit.supportKey}`] : [])];
+    const sourceRefs = [`${sourceRef}#${unit.eid}`, ...(unit.supportKey ? [`${sourceRef}#support.${diagnosticValue(unit.supportKey)}`] : [])];
 
     unitMap.set(
       unit.eid,
@@ -1496,12 +1666,12 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
         parentEid: unit.parentEid,
         childrenEids,
         domainSource: 'eu3_assembly',
-        domainTag: `${doc.domainTag}.${unit.archetypeId}`,
+        domainTag: `${diagnosticValue(doc.domainTag)}.${diagnosticValue(unit.archetypeId)}`,
         guard: createEu3Guard(epistemicStatus, evidenceReason, {
           sourceRefs,
           ...(firstMissingKind === 'H_cut' || firstMissingKind === 'H_bind' ? { missingKind: firstMissingKind } : {}),
         }),
-        traits: buildAssemblyUnitTraitsBase(componentId, mutability, unit.lockRationale, doc),
+        traits: buildAssemblyUnitTraitsBase(componentId, mutability, rationale, doc),
         provenanceOrigin: 'generated',
         provenanceExtra: { generatorMode: 'eu3-assembly' },
       }),
@@ -1546,7 +1716,7 @@ export function compileAssemblyToEu3Projection(doc: EuAssemblyDocument): Eu3Proj
   const seenConstrainPairs = new Set<string>();
   let hasJointVerifyEdge = false;
 
-  for (const edge of doc.edges) {
+  for (const edge of edges) {
     if (edge.kind === 'compose') seenComposePairs.add(`${edge.fromEid}->${edge.toEid}`);
     else if (edge.kind === 'constrain') seenConstrainPairs.add(`${edge.fromEid}->${edge.toEid}`);
     else if (edge.kind === 'joint_verify') hasJointVerifyEdge = true;
@@ -1648,21 +1818,21 @@ export interface EvaluateAccountOptions {
   readonly toneField?: string;
 }
 
+/** Resolve the same semantic state for a computed value and its visible breakdown. */
+export function accountRecordState(rec: EuSupportRecord, options: EvaluateAccountOptions = {}): string {
+  for (const key of [options.field, options.toneField ?? 'tone', options.statusField ?? 'status']) {
+    const val = key ? rec[key] : undefined;
+    if (typeof val === 'string' && val.trim()) return val.trim();
+  }
+  return '';
+}
+
 export function evaluateAccountFormula(
   records: readonly EuSupportRecord[],
   formula: EuAccountFormula,
   options: EvaluateAccountOptions = {},
 ): number {
-  const statusKey = options.statusField ?? 'status';
-  const toneKey = options.toneField ?? 'tone';
-
-  const getSemanticState = (rec: EuSupportRecord): string => {
-    for (const key of [options.field, toneKey, statusKey]) {
-      const val = key ? rec[key] : undefined;
-      if (typeof val === 'string' && val.trim()) return val.trim();
-    }
-    return '';
-  };
+  const getSemanticState = (rec: EuSupportRecord) => accountRecordState(rec, options);
 
   switch (formula) {
     case 'count':

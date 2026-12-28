@@ -1,5 +1,6 @@
 import {
   EU_ARCHETYPE_CATALOG,
+  accountRecordState,
   assemblyToneToVisualBucket,
   compileAssemblyToEu3Projection,
   evaluateAccountFormula,
@@ -36,7 +37,7 @@ import {
   Layers,
   Lock,
   Plus,
-  RefreshCw,
+  RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -358,7 +359,7 @@ function buildInitialFormDraft(fields: readonly EuSupportFormFieldSpec[]): FormD
 
 function resolveFilterDefaults(doc: EuAssemblyDocument) {
   return {
-    tab: doc.support.tabs?.defaultValue ?? 'all',
+    tab: doc.support.tabs?.defaultValue ?? doc.support.tabs?.allValue ?? 'all',
     filter:
       doc.support.filters?.defaultFilter ??
       doc.support.filters?.allFilterValue ??
@@ -464,27 +465,30 @@ function doesEdgeTargetUnit(
   return edges.some((e) => e.toEid === targetUnit?.eid || e.fromEid === targetUnit?.eid);
 }
 
+function searchRecords<TRecord extends EuSupportRecord>(
+  records: readonly TRecord[],
+  searchFields: readonly string[],
+  searchValue: string,
+): readonly TRecord[] {
+  const keyword = searchValue.trim().toLowerCase();
+  return keyword ? records.filter((record) => matchesKeyword(record, searchFields, keyword)) : records;
+}
+
 function queryRecords<TRecord extends EuSupportRecord>(options: {
   readonly records: readonly TRecord[];
-  readonly searchFields: readonly string[];
   readonly filterEnabled: boolean;
-  readonly searchValue: string;
   readonly activeFilter: string;
   readonly allFilterValue: string;
   readonly filterField: string;
   readonly activeSort: string;
   readonly explicitSort?: DataTableSortState | null;
 }): readonly TRecord[] {
-  const keyword = options.filterEnabled ? options.searchValue.trim().toLowerCase() : '';
   const applyFieldFilter =
     options.filterEnabled && options.activeFilter !== options.allFilterValue && Boolean(options.filterField);
 
-  const filtered = options.records.filter((rec) => {
-    if (applyFieldFilter && stringifyRecordValue(rec[options.filterField]) !== options.activeFilter) {
-      return false;
-    }
-    return matchesKeyword(rec, options.searchFields, keyword);
-  });
+  const filtered = applyFieldFilter
+    ? options.records.filter((rec) => stringifyRecordValue(rec[options.filterField]) === options.activeFilter)
+    : options.records;
 
   if (options.explicitSort) {
     const { columnKey, direction } = options.explicitSort;
@@ -658,9 +662,9 @@ function DrawerStatusFooter({
   allowTransition,
   isLocked,
   lockRationale,
+  showLockReason,
   drawerStatusField,
   nextBoardColumnTitle,
-  onClose,
   onAction,
 }: {
   readonly selectedRecord: EuSupportRecord;
@@ -669,23 +673,19 @@ function DrawerStatusFooter({
   readonly allowTransition: boolean;
   readonly isLocked: boolean;
   readonly lockRationale: string;
+  readonly showLockReason: boolean;
   readonly drawerStatusField: string;
   readonly nextBoardColumnTitle?: string;
-  readonly onClose: () => void;
   readonly onAction: (action: EuSupportStatusAction) => void;
 }) {
-  const hasLockedActions =
-    isLocked && detailSupport.statusActions.some((action) => action.blockedWhenLocked !== false);
-
   return (
     <>
-      {hasLockedActions && (
+      {isLocked && showLockReason && (
         <div className="kwb-lock-action-note" role="note">
           <Lock size={13} aria-hidden="true" />
-          <span>当前记录受 ⊥_A 锁区约束，以下状态变更动作已强制锁死禁用。</span>
+          <span>{lockRationale}</span>
         </div>
       )}
-      <ActionButton variant="secondary" label="关闭抽屉" onClick={onClose} />
       {allowTransition &&
         detailSupport.statusActions.map((action) => {
           const isLockedDisabled = isLocked && action.blockedWhenLocked !== false;
@@ -722,7 +722,7 @@ function DrawerStatusFooter({
               disabled={isLockedDisabled || isAlreadyInTarget}
               title={
                 isLockedDisabled
-                  ? `⊥_A 动作禁止：${lockRationale}`
+                  ? lockRationale
                   : isAlreadyInTarget
                     ? '当前记录已处于目标状态'
                     : undefined
@@ -766,20 +766,24 @@ function AssemblyCreateModal({
     modalUnit.config?.confirmVariant === 'danger' || support.confirmVariant === 'danger'
       ? 'danger'
       : 'primary';
+  const formRef = useRef<HTMLDivElement>(null);
 
   return (
     <ConfirmModal
       {...bindUnitProps(modalUnit, 'decorator')}
       open={open}
       onClose={onClose}
-      onConfirm={onSubmit}
+      onConfirm={() => {
+        onSubmit();
+        requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      }}
       title={support.title}
       description={support.description}
       confirmLabel={support.confirmLabel}
       cancelLabel={cancelLabel}
       confirmVariant={confirmVariant}
     >
-      <div className="kwb-stack" {...buildUnitDomAttrs(formUnit)}>
+      <div ref={formRef} className="kwb-stack" {...buildUnitDomAttrs(formUnit)}>
         {support.fields.map((field) => {
           const isSwitch = field.kind === 'switch';
           return (
@@ -792,6 +796,9 @@ function AssemblyCreateModal({
               euMetaSlot="content"
               label={field.label}
               kind={field.kind}
+              min={field.min}
+              max={field.max}
+              integer={field.integer}
               value={isSwitch ? undefined : (draft.values[field.key] ?? '')}
               checked={isSwitch ? Boolean(draft.switches[field.key]) : undefined}
               onChange={isSwitch ? undefined : (val) => onValueChange(field.key, val)}
@@ -897,6 +904,7 @@ export function EuAssemblyRenderer({
   const [selectedSource, setSelectedSource] = useState<'table' | 'board' | null>(null);
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [formDraft, setFormDraft] = useState<FormDraftState>(() =>
     buildInitialFormDraft(document.support.createModal?.fields ?? []),
@@ -938,7 +946,7 @@ export function EuAssemblyRenderer({
       const hideRaw = toastUnit?.config?.autoHideMs;
       const autoHideMs = typeof hideRaw === 'number' && hideRaw >= 1200 ? hideRaw : 4000;
 
-      setLocalToasts((prev) => [...prev.slice(-(maxVisible - 1)), { id, message, detail, tone }]);
+      setLocalToasts((prev) => [...prev, { id, message, detail, tone }].slice(-maxVisible));
       if (typeof window !== 'undefined') {
         window.setTimeout(() => dismissToast(id), autoHideMs);
       }
@@ -960,6 +968,7 @@ export function EuAssemblyRenderer({
 
   const hasTable = Boolean(tableUnit && tableSupport);
   const hasBoard = Boolean(boardUnit && boardSupport);
+  const ledger = workUnit?.config?.layout === 'ledger' && hasTable && !hasBoard;
   const primarySource: 'table' | 'board' | null = hasTable ? 'table' : hasBoard ? 'board' : null;
   const allTabValue = tabsSupport?.allValue ?? 'all';
   const allFilterValue = filtersSupport?.allFilterValue ?? 'all';
@@ -1006,14 +1015,27 @@ export function EuAssemblyRenderer({
     boardSupport?.statusField ??
     '';
 
+  // 页签显示搜索范围，状态选项再叠加当前页签。结果分母保留该页签的未搜索总量。
+  const searchedTableRows = useMemo(
+    () => filterTargetsTable && tableSupport
+      ? searchRecords(tableRows, tableSupport.searchFields, searchValue)
+      : tableRows,
+    [filterTargetsTable, tableSupport, tableRows, searchValue],
+  );
+  const searchedBoardCards = useMemo(
+    () => filterTargetsBoard && boardSupport
+      ? searchRecords(boardCards, boardSupport.searchFields, searchValue)
+      : boardCards,
+    [filterTargetsBoard, boardSupport, boardCards, searchValue],
+  );
   const tabScopedTableRows = useMemo(
     () =>
       !hasTable
         ? []
         : !tabTargetsTable || !tabFieldName || activeTab === allTabValue
-          ? tableRows
-          : tableRows.filter((row) => stringifyRecordValue(row[tabFieldName]) === activeTab),
-    [hasTable, tabTargetsTable, tabFieldName, activeTab, allTabValue, tableRows],
+          ? searchedTableRows
+          : searchedTableRows.filter((row) => stringifyRecordValue(row[tabFieldName]) === activeTab),
+    [hasTable, tabTargetsTable, tabFieldName, activeTab, allTabValue, searchedTableRows],
   );
 
   const tabScopedBoardCards = useMemo(
@@ -1021,9 +1043,9 @@ export function EuAssemblyRenderer({
       !hasBoard
         ? []
         : !tabTargetsBoard || !tabFieldName || activeTab === allTabValue
-          ? boardCards
-          : boardCards.filter((card) => stringifyRecordValue(card[tabFieldName]) === activeTab),
-    [hasBoard, tabTargetsBoard, tabFieldName, activeTab, allTabValue, boardCards],
+          ? searchedBoardCards
+          : searchedBoardCards.filter((card) => stringifyRecordValue(card[tabFieldName]) === activeTab),
+    [hasBoard, tabTargetsBoard, tabFieldName, activeTab, allTabValue, searchedBoardCards],
   );
 
   const filteredTableRows = useMemo(
@@ -1032,9 +1054,7 @@ export function EuAssemblyRenderer({
         ? []
         : queryRecords({
             records: tabScopedTableRows,
-            searchFields: tableSupport.searchFields,
             filterEnabled: filterTargetsTable,
-            searchValue,
             activeFilter,
             allFilterValue,
             filterField: filterFieldForTable,
@@ -1046,7 +1066,6 @@ export function EuAssemblyRenderer({
       tableSupport,
       tabScopedTableRows,
       filterTargetsTable,
-      searchValue,
       activeFilter,
       allFilterValue,
       filterFieldForTable,
@@ -1061,9 +1080,7 @@ export function EuAssemblyRenderer({
         ? []
         : queryRecords({
             records: tabScopedBoardCards,
-            searchFields: boardSupport.searchFields,
             filterEnabled: filterTargetsBoard,
-            searchValue,
             activeFilter,
             allFilterValue,
             filterField: filterFieldForBoard,
@@ -1074,7 +1091,6 @@ export function EuAssemblyRenderer({
       boardSupport,
       tabScopedBoardCards,
       filterTargetsBoard,
-      searchValue,
       activeFilter,
       allFilterValue,
       filterFieldForBoard,
@@ -1088,7 +1104,7 @@ export function EuAssemblyRenderer({
 
   const computedTabOptions = useMemo((): readonly TabSwitchOption[] => {
     if (!tabsSupport) return [];
-    const records = useTableForTabs ? tableRows : boardCards;
+    const records = useTableForTabs ? searchedTableRows : searchedBoardCards;
     return withDynamicCounts(tabsSupport.options, records, allTabValue, tabFieldName).map(
       (opt) => ({
         value: opt.value,
@@ -1097,7 +1113,7 @@ export function EuAssemblyRenderer({
         disabled: opt.disabled,
       }),
     );
-  }, [tabsSupport, useTableForTabs, tableRows, boardCards, allTabValue, tabFieldName]);
+  }, [tabsSupport, useTableForTabs, searchedTableRows, searchedBoardCards, allTabValue, tabFieldName]);
 
   const computedFilterOptions = useMemo((): readonly FilterOption[] => {
     if (!filtersSupport) return [];
@@ -1139,11 +1155,25 @@ export function EuAssemblyRenderer({
 
     const wildcardEdge = accountEdges.find((e) => !e.binding?.metricId);
 
-    return rawMetrics.map((item: EuSupportMetricItem): MetricItem => {
-      const specificEdge = accountEdges.find((e) => e.binding?.metricId === item.id);
-      const formula =
-        specificEdge?.binding?.formula ?? item.formula ?? wildcardEdge?.binding?.formula;
-
+    const accounts = rawMetrics.map((item: EuSupportMetricItem) => {
+      const specific = accountEdges.find((e) => e.binding?.metricId === item.id);
+      const ctx = resolveContext(specific ?? wildcardEdge);
+      return {
+        item, ctx,
+        formula: specific?.binding?.formula ?? item.formula ?? wildcardEdge?.binding?.formula,
+        options: {
+          field: specific?.binding?.field ?? item.field ?? wildcardEdge?.binding?.field,
+          matchValue: specific?.binding?.matchValue ?? item.matchValue ?? wildcardEdge?.binding?.matchValue,
+          statusField: ctx.statusField, toneField: ctx.toneField,
+        },
+      };
+    });
+    // A subtotal is meaningful only if the record set has a single unambiguous
+    // additive measure. Use the same account and unit as the primary reading.
+    const sums = accounts.filter(a => a.formula === 'sum' && a.ctx === tableCtx && a.options.field);
+    const sum = sums.length === 1 ? sums[0] : undefined;
+    const rowUnit = filtersSupport?.countUnit ?? '条';
+    return accounts.map(({ item, ctx, formula, options }): MetricItem => {
       const base: MetricItem = {
         id: item.id,
         label: item.label,
@@ -1157,15 +1187,52 @@ export function EuAssemblyRenderer({
       };
       if (!formula) return base;
 
-      const ctx = resolveContext(specificEdge ?? wildcardEdge);
-      const numericResult = evaluateAccountFormula(ctx.records, formula, {
-        field: specificEdge?.binding?.field ?? item.field ?? wildcardEdge?.binding?.field,
-        matchValue:
-          specificEdge?.binding?.matchValue ?? item.matchValue ?? wildcardEdge?.binding?.matchValue,
-        statusField: ctx.statusField,
-        toneField: ctx.toneField,
-      });
-
+      const numericResult = evaluateAccountFormula(ctx.records, formula, options);
+      if (ledger && ctx === tableCtx) {
+        const scoped = { ...base, formula };
+        const records = ctx.records;
+        if (formula === 'verified_ratio') {
+          if (!records.length) {
+            return { ...scoped, value: '—', unit: undefined, progress: undefined, caption: item.caption ?? '暂无样本' };
+          }
+          const matched = records.filter(r => accountRecordState(r, options) === (options.matchValue ?? 'verified')).length;
+          return {
+            ...scoped, value: numericResult, unit: '%', progress: numericResult,
+            ratio: { matched, total: records.length, unit: rowUnit },
+          };
+        }
+        if (formula === 'sum') {
+          const key = options.field;
+          const values = key ? records.map(record => {
+            const value = record[key];
+            return typeof value === 'number' || (typeof value === 'string' && value.trim())
+              ? Number(value) : NaN;
+          }) : [];
+          const usable = values.length > 0 && values.every(value => Number.isFinite(value) && value >= 0);
+          const largest = usable ? values.reduce((hi, n) => Math.max(hi, n), 0) : undefined;
+          return {
+            ...scoped, value: formatComputedNumber(numericResult),
+            // Don't invent a time series, truncate the sample, or draw negative quantities as positive.
+            samples: usable && values.length > 1 && values.length <= 16 && largest ? values : undefined,
+            caption: item.caption ?? (largest !== undefined
+              ? `单${rowUnit.length === 1 ? rowUnit : '条'}最高 ${formatComputedNumber(largest)} ${item.unit ?? ''}`.trim() : undefined),
+          };
+        }
+        if (formula === 'count' && tableSupport?.lockedField && options.matchValue === undefined) {
+          const key = tableSupport.lockedField;
+          const locked = records.filter(record => record[key] === true).length;
+          return { ...scoped, value: numericResult, caption: item.caption ?? `已锁定 ${locked} ${item.unit ?? rowUnit}` };
+        }
+        if (formula === 'blocked_count' && sum) {
+          const blocked = records.filter(r => accountRecordState(r, options) === (options.matchValue ?? 'blocked'));
+          const quantity = evaluateAccountFormula(blocked, 'sum', sum.options);
+          return {
+            ...scoped, value: numericResult,
+            caption: item.caption ?? `涉及 ${formatComputedNumber(quantity)} ${sum.item.unit ?? ''}`.trim(),
+          };
+        }
+        return { ...scoped, value: numericResult };
+      }
       if (formula === 'sum') return { ...base, value: formatComputedNumber(numericResult) };
       if (formula === 'verified_ratio') {
         return {
@@ -1178,6 +1245,9 @@ export function EuAssemblyRenderer({
     });
   }, [
     document.support.metrics,
+    ledger,
+    tableSupport?.lockedField,
+    filtersSupport?.countUnit,
     accountEdges,
     tableUnit,
     boardUnit,
@@ -1213,15 +1283,69 @@ export function EuAssemblyRenderer({
         width: col.width,
         sortable: col.sortable,
         mono: col.mono ?? MONO_FORMATS.has(col.format),
-        render: (row) =>
-          formatCellValue(row, col.key, col.format, {
+        render: (row) => {
+          const cell = formatCellValue(row, col.key, col.format, {
             unit: col.unit,
             toneField: col.toneField ?? tableSupport.toneField ?? 'tone',
             lockedField: col.lockedField ?? tableSupport.lockedField ?? 'locked',
-          }),
+          });
+          if (!col.secondaryField) return cell;
+          const secondary = stringifyRecordValue(row[col.secondaryField]).trim();
+          const description = detailSupport?.metadataFields.find(item => item.key === col.secondaryField);
+          return (
+            <span className="kwb-ledger-cell">
+              <span className="kwb-ledger-cell-primary">{cell}</span>
+              {secondary && secondary !== stringifyRecordValue(row[col.key]).trim() && (
+                <span className="kwb-ledger-cell-secondary" title={description?.label}>{secondary}</span>
+              )}
+            </span>
+          );
+        },
       }),
     );
-  }, [hasTable, tableSupport]);
+  }, [hasTable, tableSupport, detailSupport]);
+
+  // A table with its own filter bar has one sort state, including after a resize.
+  // Keep the declared aliases (quantityDesc etc.) and expose every sortable header
+  // in the picker so a narrow record list never loses a sorting operation.
+  const pairedSort = Boolean(
+    filterUnit && filterTargetsTable && !filterTargetsBoard && filtersSupport?.sortOptions?.length,
+  );
+  const sortChoices = useMemo(() => {
+    const declared = filtersSupport?.sortOptions;
+    if (!pairedSort || !declared) return declared;
+    const options = [...declared];
+    for (const column of projectedTableColumns) {
+      if (!column.sortable) continue;
+      for (const direction of ['asc', 'desc'] as const) {
+        if (options.some(({ value }) => {
+          const spec = parseSortSpec(value);
+          return spec.field === column.key && spec.direction === direction;
+        })) continue;
+        options.push({
+          value: `${column.key}:${direction}`,
+          label: `${column.header}${direction === 'asc' ? '升序' : '降序'}`,
+        });
+      }
+    }
+    return options;
+  }, [pairedSort, filtersSupport, projectedTableColumns]);
+  const activeSpec = filterTargetsTable && activeSort ? parseSortSpec(activeSort) : null;
+  const visibleSort = tableSort ?? (activeSpec
+    ? { columnKey: activeSpec.field, direction: activeSpec.direction }
+    : null);
+  const onHeaderSort = (next: DataTableSortState) => {
+    const choice = pairedSort && sortChoices?.find(({ value }) => {
+      const sort = parseSortSpec(value);
+      return sort.field === next.columnKey && sort.direction === next.direction;
+    });
+    if (choice) {
+      setActiveSort(choice.value);
+      setTableSort(null);
+    } else {
+      setTableSort(next);
+    }
+  };
 
   /* 7. 详情抽屉选中记录、锁区护栏与状态推进 */
   const canRowOpenDrawer = Boolean(
@@ -1267,7 +1391,7 @@ export function EuAssemblyRenderer({
       detailSupport?.lockNotice?.rationale ??
       sourceUnit?.lockRationale ??
       detailUnit?.lockRationale ??
-      '该记录已进入受控锁区，依据 EU 3.0 ⊥_A 保护规则禁止直接改写状态或覆写字段。'
+      '这条记录已锁定，无法直接修改。'
     );
   }, [
     selectedRecord,
@@ -1278,12 +1402,24 @@ export function EuAssemblyRenderer({
     detailUnit?.lockRationale,
   ]);
 
+  // 保留装配单的原始锁定依据，业务视图只替换工程符号。
+  const lockTitle = detailSupport?.lockNotice?.title ?? '记录已锁定';
+  const displayLockTitle = lockTitle.replace(/⊥_A\s*/g, '').replace(/锁区保护/g, '锁定').trim() || '记录已锁定';
+  const displayLockRationale = selectedLockRationale
+    .replace(/依据\s*⊥_A\s*(?:锁区|保护)规则/g, '按锁定规则')
+    .replace(/受\s*⊥_A\s*(?:锁区保护|护栏锁死)(?=禁止)/g, '已锁定，')
+    .replace(/受\s*⊥_A\s*(?:锁区保护|护栏锁死)/g, '已锁定')
+    .replace(/\s*⊥_A\s*/g, '操作限制');
+
   const handleResetFilters = useCallback(() => {
     setSearchValue('');
     setActiveFilter(defaults.filter);
     setActiveTab(defaults.tab);
     setActiveSort(defaults.sort);
     setTableSort(null);
+    const stage = stageRef.current;
+    (stage?.querySelector<HTMLElement>('.kwb-filter-search-input')
+      ?? stage?.querySelector<HTMLElement>('.kwb-tab--active'))?.focus();
   }, [defaults]);
 
   const isFilterDirty =
@@ -1297,7 +1433,7 @@ export function EuAssemblyRenderer({
     (action: EuSupportStatusAction) => {
       if (!selectedRecord || !selectedRecordId) return;
       if (isSelectedRecordLocked && action.blockedWhenLocked !== false) {
-        emitToast('受锁区护栏保护（⊥_A），禁止修改状态', 'blocked', selectedLockRationale);
+        emitToast('记录已锁定，无法修改状态', 'blocked', displayLockRationale);
         return;
       }
 
@@ -1349,11 +1485,7 @@ export function EuAssemblyRenderer({
               : card,
           ),
         );
-        emitToast(
-          `${titleText} 状态已更新`,
-          nextTone,
-          targetColTitle ? `已流转至「${targetColTitle}」并自动重算指标` : `已变更为「${nextStatus}」`,
-        );
+        emitToast(`${titleText} 已转为「${targetColTitle || nextStatus}」`, nextTone);
         return;
       }
 
@@ -1378,24 +1510,23 @@ export function EuAssemblyRenderer({
             };
           }),
         );
-        emitToast(
-          `${titleText} 状态已推进`,
-          nextTone,
-          `最新状态：${action.targetStatus} · 指标卡已自动重算`,
-        );
+        // The current result is already visible and announced by the open drawer.
+        // Keep the optional host event without painting a second confirmation.
+        onToast?.(`${titleText} 已转为「${action.targetStatus}」`, nextTone);
       }
     },
     [
       selectedRecord,
       selectedRecordId,
       isSelectedRecordLocked,
-      selectedLockRationale,
+      displayLockRationale,
       detailSupport,
       selectedSource,
       boardSupport,
       boardCards,
       tableSupport,
       emitToast,
+      onToast,
     ],
   );
 
@@ -1424,7 +1555,7 @@ export function EuAssemblyRenderer({
   }, [createModalSupport]);
 
   const finishRecordCreation = useCallback(
-    (source: 'table' | 'board', recordId: string, toastTitle: string, toastDetail: string) => {
+    (source: 'table' | 'board', recordId: string, toastTitle: string, toastDetail?: string) => {
       setSelectedSource(source);
       setSelectedRecordId(recordId);
       setDrawerOpen(false);
@@ -1446,8 +1577,18 @@ export function EuAssemblyRenderer({
       const rawVal = (formDraft.values[field.key] ?? '').trim();
       if (field.required && rawVal.length === 0) {
         errors[field.key] = `请填写「${field.label}」`;
-      } else if (field.kind === 'number' && rawVal.length > 0 && !Number.isFinite(Number(rawVal))) {
-        errors[field.key] = `「${field.label}」必须为有效数字`;
+      } else if (field.kind === 'number' && rawVal.length > 0) {
+        const value = Number(rawVal);
+        if (!Number.isFinite(value)) errors[field.key] = '请输入有效数字';
+        else if (field.integer && !Number.isInteger(value)) errors[field.key] = '请输入整数';
+        else if (field.integer && !Number.isSafeInteger(value)) errors[field.key] = '数值过大，无法准确记录';
+        else if (field.min !== undefined && value < field.min) errors[field.key] = `不能小于 ${field.min}`;
+        else if (field.max !== undefined && value > field.max) errors[field.key] = `不能大于 ${field.max}`;
+      }
+      if (rawVal && (modalAppendTarget === 'table' && field.key === tableSupport?.rowKeyField
+        ? tableRows.some(row => stringifyRecordValue(row[field.key]) === rawVal)
+        : modalAppendTarget === 'board' && field.key === 'id' && boardCards.some(card => card.id === rawVal))) {
+        errors[field.key] = `「${field.label}」已存在，请换一个编号`;
       }
     }
     if (Object.keys(errors).length > 0) {
@@ -1512,7 +1653,7 @@ export function EuAssemblyRenderer({
         'board',
         newCard.id,
         `已新建「${newCard.title}」`,
-        `已加入「${targetColumn?.title ?? requestedColumnId}」列并自动重算指标`,
+        `已加入「${targetColumn?.title ?? requestedColumnId}」`,
       );
       return;
     }
@@ -1542,17 +1683,11 @@ export function EuAssemblyRenderer({
           : 'pending';
       }
 
-      const displayLabel =
-        detailSupport?.titleField && baseRecord[detailSupport.titleField]
-          ? stringifyRecordValue(baseRecord[detailSupport.titleField])
-          : recordKey;
-
       setTableRows((prev) => [baseRecord, ...prev]);
       finishRecordCreation(
         'table',
         recordKey,
-        `已新建记录「${displayLabel}」`,
-        '已写入列表顶部并自动联动重算指标',
+        `已新建 ${recordKey}`,
       );
     }
   }, [
@@ -1563,7 +1698,6 @@ export function EuAssemblyRenderer({
     boardCards,
     tableSupport,
     tableRows,
-    detailSupport?.titleField,
     finishRecordCreation,
   ]);
 
@@ -1576,24 +1710,31 @@ export function EuAssemblyRenderer({
       headerData.status,
   );
   const badgeEuIdForHeader = headerHasStatusBadge ? badgeUnit?.eid : undefined;
-  const badgeEuIdForTopBar = !headerHasStatusBadge ? badgeUnit?.eid : undefined;
+  const assemblyStatus = (
+    <StatusBadge
+      {...(!headerHasStatusBadge && badgeUnit ? bindUnitProps(badgeUnit, 'decorator') : {})}
+      tone={report.ok ? 'verified' : 'blocked'}
+      label={report.ok ? '装配校验通过' : '装配校验未通过'}
+      size="sm"
+    />
+  );
 
   const handleSkinChange = useCallback(
     (nextSkin: KaiwuFrozenSkinId) => {
       if (!controlledSkin) setLocalSkin(nextSkin);
       onSkinChange?.(nextSkin);
-      emitToast(`已切换皮肤：${KAIWU_FROZEN_SKIN_CATALOG[nextSkin].name}`, 'verified');
+      onToast?.(`已切换皮肤：${KAIWU_FROZEN_SKIN_CATALOG[nextSkin].name}`, 'verified');
     },
-    [controlledSkin, onSkinChange, emitToast],
+    [controlledSkin, onSkinChange, onToast],
   );
 
   const handleThemeChange = useCallback(
     (nextTheme: KaiwuFrozenThemeMode) => {
       if (!controlledTheme) setLocalTheme(nextTheme);
       onThemeChange?.(nextTheme);
-      emitToast(nextTheme === 'dark' ? '已切换至暗色模式' : '已切换至亮色模式', 'verified');
+      onToast?.(nextTheme === 'dark' ? '已切换至暗色模式' : '已切换至亮色模式', 'verified');
     },
-    [controlledTheme, onThemeChange, emitToast],
+    [controlledTheme, onThemeChange, onToast],
   );
 
   const toastBarNode = !onToast ? (
@@ -1652,6 +1793,10 @@ export function EuAssemblyRenderer({
         />
       ) : undefined;
 
+    const brandSubtitle = typeof shellUnit?.config?.brandSubtitle === 'string'
+      ? shellUnit.config.brandSubtitle
+      : undefined;
+    const engineeringTag = brandSubtitle && /^EU\s*3\.0(?:\s|·|$)/i.test(brandSubtitle);
     const shellElement = (
       <AppShell
         euId={shellUnit?.eid}
@@ -1665,11 +1810,7 @@ export function EuAssemblyRenderer({
             ? shellUnit.config.brandTitle
             : document.title
         }
-        brandSubtitle={
-          typeof shellUnit?.config?.brandSubtitle === 'string'
-            ? shellUnit.config.brandSubtitle
-            : `${document.domainTag} · ${document.revision}`
-        }
+        brandSubtitle={engineeringTag ? undefined : brandSubtitle}
         skin={effectiveSkin}
         onSkinChange={handleSkinChange}
         theme={effectiveTheme}
@@ -1677,16 +1818,13 @@ export function EuAssemblyRenderer({
         navRail={navRailNode}
         navCollapsed={navCollapsed}
         onNavCollapsedChange={setNavCollapsed}
-        topBarCenter={
-          <StatusBadge
-            euId={badgeEuIdForTopBar}
-            euLevel={badgeEuIdForTopBar ? badgeUnit?.level : undefined}
-            euMetaSlot={badgeEuIdForTopBar ? 'decorator' : undefined}
-            tone={report.ok ? 'verified' : 'blocked'}
-            label={report.ok ? `${document.domainTag} · EU 3.0 已验放行` : 'EU 3.0 联合验收阻断'}
-            locked
-            size="sm"
-          />
+        inspectorMeta={
+          <div className="kwb-inline-row">
+            {assemblyStatus}
+            <span className="kwb-drawer-subtitle">
+              {document.domainTag} · {document.revision}{engineeringTag && ` · ${brandSubtitle}`}
+            </span>
+          </div>
         }
         drawer={drawerNode}
         toastSlot={toastBarNode}
@@ -1700,6 +1838,7 @@ export function EuAssemblyRenderer({
     return workUnit ? (
       <div
         className="kwb-assembly-root"
+        data-layout={ledger && report.ok ? 'ledger' : undefined}
         {...buildUnitDomAttrs(workUnit)}
         data-assembly-id={document.assemblyId}
       >
@@ -1740,9 +1879,11 @@ export function EuAssemblyRenderer({
           ? 3
           : 4;
 
-  const filterTotalCount = useTableForFilter
-    ? tabScopedTableRows.length
-    : tabScopedBoardCards.length;
+  const filterSource = useTableForFilter ? tableRows : boardCards;
+  const filterTotalCount = (useTableForFilter ? tabTargetsTable : tabTargetsBoard)
+    && tabFieldName && activeTab !== allTabValue
+    ? filterSource.filter((rec) => stringifyRecordValue(rec[tabFieldName]) === activeTab).length
+    : filterSource.length;
   const filterMatchedCount = useTableForFilter
     ? filteredTableRows.length
     : filteredBoardCards.length;
@@ -1777,8 +1918,9 @@ export function EuAssemblyRenderer({
         }
         filterOptions={computedFilterOptions}
         activeFilter={activeFilter}
+        allFilterValue={allFilterValue}
         onFilterChange={setActiveFilter}
-        sortOptions={filtersSupport.sortOptions}
+        sortOptions={sortChoices}
         activeSort={activeSort}
         onSortChange={(nextSort) => {
           setActiveSort(nextSort);
@@ -1792,16 +1934,25 @@ export function EuAssemblyRenderer({
             : (filtersSupport.countUnit ?? '条记录')
         }
         onReset={
-          filterUnit.config?.showReset !== false && isFilterDirty ? handleResetFilters : undefined
+          filterUnit.config?.showReset !== false && isFilterDirty && filterMatchedCount > 0
+            ? handleResetFilters
+            : undefined
         }
       />
     ) : null;
 
-  const emptyTitleText = emptyStateSupport?.title ?? '当前筛选条件下暂无匹配记录';
-  const emptyDescText =
-    emptyStateSupport?.description ??
-    '请尝试清空搜索关键词或重置筛选条件，也可直接新建一条记录。';
+  const emptyTitleText = emptyStateSupport?.title ?? '暂无匹配记录';
+  const emptyDescText = emptyStateSupport?.description ?? '请调整搜索词或筛选条件。';
   const emptyActionText = emptyStateSupport?.actionLabel ?? '重置筛选';
+  const recoverResults = () => {
+    handleResetFilters();
+    if (tabsSupport?.options.some((opt) => opt.value === allTabValue && !opt.disabled)) {
+      setActiveTab(allTabValue);
+    }
+    if (filtersSupport?.filterOptions.some((opt) => opt.value === allFilterValue)) {
+      setActiveFilter(allFilterValue);
+    }
+  };
   const tableUsesEmptyEuId = hasTable && filteredTableRows.length === 0;
   const boardUsesEmptyEuId = !tableUsesEmptyEuId && hasBoard && filteredBoardCards.length === 0;
 
@@ -1833,8 +1984,9 @@ export function EuAssemblyRenderer({
               }
             : undefined
         }
-        sortState={tableSort}
-        onSortChange={setTableSort}
+        sortState={visibleSort}
+        onSortChange={onHeaderSort}
+        compactRecords={pairedSort && tableSupport.columns.at(-1)?.format === 'badge'}
         density={
           tableUnit.config?.density === 'compact' || tableSupport.density === 'compact'
             ? 'compact'
@@ -1845,12 +1997,14 @@ export function EuAssemblyRenderer({
             ? tableUnit.config.caption
             : (tableSupport.caption ?? tableUnit.label)
         }
-        emptyTitle={emptyTitleText}
-        emptyDescription={emptyDescText}
+        emptyTitle={tableRows.length ? emptyTitleText : '暂无记录'}
+        emptyDescription={tableRows.length ? emptyDescText : ''}
         emptyAction={
           <div className="kwb-inline-row">
-            <ActionButton variant="primary" label={emptyActionText} onClick={handleResetFilters} />
-            {createTriggerBtn}
+            {tableRows.length > 0 && (
+              <ActionButton variant="primary" label={emptyActionText} onClick={recoverResults} />
+            )}
+            {modalAppendTarget === 'table' && (!headerUnit || !headerData) && createTriggerBtn}
           </div>
         }
       />
@@ -1859,6 +2013,7 @@ export function EuAssemblyRenderer({
   const boardNode =
     hasBoard && boardUnit && boardSupport ? (
       filteredBoardCards.length === 0 ? (
+        <div {...buildUnitDomAttrs(boardUnit)}>
         <EmptyState
           euId={boardUsesEmptyEuId ? (emptyUnit?.eid ?? `${boardUnit.eid}:empty`) : `${boardUnit.eid}:empty`}
           euLabel={emptyUnit?.label ?? '看板空态引导'}
@@ -1866,14 +2021,15 @@ export function EuAssemblyRenderer({
           euMutability={emptyUnit?.mutability}
           euLevel={emptyUnit?.level ?? 'L5'}
           euMetaSlot="decorator"
-          title={emptyTitleText}
-          description={emptyDescText}
+          title={boardCards.length ? emptyTitleText : '暂无任务'}
+          description={boardCards.length ? emptyDescText : ''}
           icon={<Inbox size={20} />}
-          actionLabel={emptyActionText}
-          onAction={handleResetFilters}
+          actionLabel={boardCards.length ? emptyActionText : undefined}
+          onAction={recoverResults}
           compact={Boolean(emptyUnit?.config?.compact)}
-          secondaryAction={createTriggerBtn}
+          secondaryAction={modalAppendTarget === 'board' && (!headerUnit || !headerData) && createTriggerBtn}
         />
+        </div>
       ) : (
         <BoardColumns
           {...bindUnitProps(boardUnit, 'subject')}
@@ -1964,29 +2120,40 @@ export function EuAssemblyRenderer({
           isSelectedRecordLocked && detailUnit.config?.showLockBanner !== false
             ? {
                 locked: true,
-                title: detailSupport.lockNotice?.title ?? 'EU 3.0 锁区护栏保护（⊥_A）',
-                rationale: selectedLockRationale,
+                title: displayLockTitle,
+                rationale: displayLockRationale,
               }
             : undefined
         }
         metadata={drawerMetadata}
         footer={
-          selectedRecord ? (
+          selectedRecord && (
+            (detailUnit.config?.allowStatusTransition !== false && detailSupport.statusActions.length > 0) ||
+            (isSelectedRecordLocked && detailUnit.config?.showLockBanner === false)
+          ) ? (
             <DrawerStatusFooter
               selectedRecord={selectedRecord}
               selectedSource={selectedSource}
               detailSupport={detailSupport}
               allowTransition={detailUnit.config?.allowStatusTransition !== false}
               isLocked={isSelectedRecordLocked}
-              lockRationale={selectedLockRationale}
+              lockRationale={displayLockRationale}
+              showLockReason={detailUnit.config?.showLockBanner === false}
               drawerStatusField={drawerStatusField}
               nextBoardColumnTitle={nextBoardColumnTitle}
-              onClose={() => setDrawerOpen(false)}
               onAction={handleStatusAction}
             />
           ) : undefined
         }
-      />
+      >
+        {isSelectedRecordLocked && (lockTitle !== displayLockTitle || selectedLockRationale !== displayLockRationale) && (
+          <details className="kwb-drawer-subtitle">
+            <summary>查看锁定原文</summary>
+            <strong>{lockTitle}</strong>
+            <div>{selectedLockRationale}</div>
+          </details>
+        )}
+      </DetailDrawer>
     ) : null;
 
   const metricStripNode =
@@ -2001,11 +2168,17 @@ export function EuAssemblyRenderer({
   const workspaceContent = (
     <div
       {...(embedded ? buildUnitDomAttrs(workUnit) : {})}
+      ref={stageRef}
       className="kwb-assembly-stage"
+      data-layout={embedded && ledger ? 'ledger' : undefined}
       data-assembly-id={document.assemblyId}
       data-assembly-verdict={report.verdict}
       data-assembly-schema={document.schemaVersion}
     >
+      {!headerHasStatusBadge && badgeUnit &&
+        (embedded || shellUnit?.config?.showEuInspectorTrigger === false) && (
+          <div className="kwb-sr-only">{assemblyStatus}</div>
+        )}
       {headerUnit && headerData && (
         <PageHeader
           {...bindUnitProps(headerUnit, 'region')}
@@ -2024,19 +2197,14 @@ export function EuAssemblyRenderer({
           }
           statusEuId={badgeEuIdForHeader}
           secondaryActions={
-            headerData.secondaryActionLabel ? (
+            headerData.secondaryActionLabel && isFilterDirty && filterMatchedCount > 0 &&
+            (!filterUnit || !filtersSupport || filterUnit.config?.showReset === false) ? (
               <ActionButton
                 variant="secondary"
-                label={headerData.secondaryActionLabel}
-                icon={<RefreshCw size={14} />}
-                onClick={() => {
-                  handleResetFilters();
-                  emitToast(
-                    `${headerData.secondaryActionLabel}已完成`,
-                    'verified',
-                    `当前同步 ${tableRows.length + boardCards.length} 条运行态记录`,
-                  );
-                }}
+                label={/同步|刷新/.test(headerData.secondaryActionLabel) ? '重置视图' : headerData.secondaryActionLabel}
+                icon={<RotateCcw size={14} />}
+                onClick={handleResetFilters}
+                title="恢复默认筛选和排序"
               />
             ) : undefined
           }
@@ -2089,14 +2257,16 @@ export function EuAssemblyRenderer({
               primarySectionUnit.config?.density === 'compact' ? 'compact' : 'comfortable'
             }
             muted={Boolean(primarySectionUnit.config?.muted)}
-            badge={{
-              label: `命中 ${filterMatchedCount} / ${filterTotalCount}`,
-              tone: filterMatchedCount > 0 ? 'verified' : 'pending',
-            }}
+            badge={!filterBarNode && !tabsNode ? {
+              label: `${filterMatchedCount} 条记录`,
+              tone: 'muted',
+            } : undefined}
             actions={tabsNode}
+            toolbar={tableNode && !tabsNode ? filterBarNode : undefined}
+            flush={Boolean(tableNode)}
           >
             <div className="kwb-stack">
-              {filterBarNode}
+              {(!tableNode || tabsNode) && filterBarNode}
               {tableNode}
               {boardNode}
             </div>

@@ -52,6 +52,7 @@ export function DetailDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-hidden={!open}
+        inert={!open}
         className={cx('kwb-drawer', open && 'kwb-drawer--open', width === 'wide' && 'kwb-drawer--wide')}
       >
         <header className="kwb-drawer-header">
@@ -61,12 +62,14 @@ export function DetailDrawer({
                 {title}
               </h2>
               {badge && (
-                <StatusBadge
-                  tone={badge.tone}
-                  label={badge.label}
-                  locked={badge.locked}
-                  size="sm"
-                />
+                <span aria-live="polite" aria-atomic="true">
+                  <StatusBadge
+                    tone={badge.tone}
+                    label={badge.label}
+                    locked={badge.locked && !lockNotice?.locked}
+                    size="sm"
+                  />
+                </span>
               )}
             </div>
             {subtitle && <p className="kwb-drawer-subtitle">{subtitle}</p>}
@@ -76,18 +79,19 @@ export function DetailDrawer({
             type="button"
             className="kwb-btn kwb-btn--ghost kwb-btn--icon"
             aria-label="关闭详情抽屉"
+            title="关闭详情"
             onClick={onClose}
           >
             <X size={16} aria-hidden="true" />
           </button>
         </header>
 
-        <div className="kwb-drawer-body">
+        <div className="kwb-drawer-body" tabIndex={0} role="region" aria-labelledby={titleId}>
           {lockNotice?.locked && (
             <div className="kwb-lock-banner" role="note">
               <Lock size={15} className="kwb-lock-banner-icon" aria-hidden="true" />
               <div className="kwb-stack kwb-stack--sm">
-                <strong>{lockNotice.title ?? '受锁区护栏保护'}</strong>
+                <strong>{lockNotice.title ?? '记录已锁定'}</strong>
                 <span>{lockNotice.rationale}</span>
               </div>
             </div>

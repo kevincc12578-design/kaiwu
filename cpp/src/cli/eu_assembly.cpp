@@ -1,11 +1,13 @@
 #include "cli/eu_assembly.hpp"
 
 #include <array>
+#include <mutex>
 #include <system_error>
 
 #include "base/fs_util.hpp"
 #include "base/proc.hpp"
 #include "cli/error.hpp"
+#include "kernel/store.hpp"
 
 namespace kaiwu::cli {
 
@@ -15,66 +17,33 @@ constexpr std::array<std::string_view, 4> kPathKeys = {
     "assemblyPath", "outDir", "shotsDir", "dataDir"
 };
 
-constexpr const char* kBridgeScript = R"JS(
-import { readFileSync } from 'node:fs';
-import {
-  runEuArchetypesList,
-  runEuAssemblyVerify,
-  runEuAssemblyCompile,
-} from './packages/mcp-server/src/eu-assembly-tools.ts';
-import { KaiwuRuntimeError } from './packages/mcp-server/src/runtime.ts';
-
-// Keep stdout strictly reserved for the structured JSON bridge payload.
-console.log = (...args) => console.error(...args);
-
-const raw = readFileSync(0, 'utf8');
-const req = JSON.parse(raw);
-
-try {
-  let data;
-  if (req.tool === 'kaiwu_eu_archetypes_list') {
-    data = runEuArchetypesList(req.input ?? {});
-  } else if (req.tool === 'kaiwu_eu_assembly_verify') {
-    data = await runEuAssemblyVerify(req.input ?? {});
-  } else if (req.tool === 'kaiwu_eu_assembly_compile') {
-    data = await runEuAssemblyCompile(req.input ?? {}, req.context ?? {});
-  } else {
-    throw new KaiwuRuntimeError('UNKNOWN_TOOL', `Unknown EU tool: ${req.tool}`);
-  }
-  process.stdout.write(JSON.stringify({ ok: true, data }));
-} catch (error) {
-  if (error instanceof KaiwuRuntimeError) {
-    process.stdout.write(JSON.stringify({
-      ok: false,
-      error: {
-        code: error.code,
-        message: error.message,
-        ...(error.details !== undefined ? { details: error.details } : {}),
-      },
-    }));
-    process.exitCode = 1;
-  } else if (error && typeof error === 'object' && error.name === 'ZodError') {
-    process.stdout.write(JSON.stringify({
-      ok: false,
-      error: {
-        code: 'INVALID_ARGUMENT',
-        message: error.message || 'EU assembly tool argument validation failed.',
-        ...(error.issues !== undefined ? { details: error.issues } : {}),
-      },
-    }));
-    process.exitCode = 1;
-  } else {
-    process.stdout.write(JSON.stringify({
-      ok: false,
-      error: {
-        code: 'EU_ASSEMBLY_BRIDGE_FAILED',
-        message: error instanceof Error ? error.message : String(error),
-      },
-    }));
-    process.exitCode = 1;
-  }
+// One lazily loaded compiler per workbench process. Never reuse a reader
+// across data/trust roots, and do not replay writes after a partial response.
+base::ProcessResult read_workbench(base::ProcessOptions opts) {
+    static std::mutex mutex;
+    static std::optional<base::ChildProcess> reader;
+    static std::map<std::string, std::string> environment;
+    std::lock_guard<std::mutex> lock(mutex);
+    if (opts.env_overrides != environment) reader.reset();
+    opts.args.push_back("--workbench-reader");
+    base::ProcessResult result;
+    if (!reader || !reader->is_running()) {
+        reader = base::ChildProcess::spawn(opts, true, true, true, &result.error);
+        if (!reader) return result;
+        environment = opts.env_overrides;
+    }
+    result.spawned = true;
+    if (reader->write_stdin(opts.stdin_data + "\n") &&
+        reader->read_stdout_line(result.stdout_str, opts.timeout_ms)) {
+        result.exit_code = 0;
+        reader->drain_stderr();
+        return result;
+    }
+    result.stderr_str = reader->drain_stderr();
+    if (result.stderr_str.empty()) result.stderr_str = "EU reader stopped. Reopen the project to retry.";
+    reader.reset();
+    return result;
 }
-)JS";
 
 EngineError unavailable(std::string message) {
     return EngineError::make(503, "CAPABILITY_GAP", std::move(message));
@@ -87,7 +56,11 @@ int map_error_status(std::string_view code) {
     if (code == "INPUT_NOT_FOUND" || code == "UNKNOWN_TOOL") {
         return 404;
     }
-    if (code == "EU_ASSEMBLY_REJECTED") {
+    if (code == "REVISION_CONFLICT" || code == "PROJECT_ID_CONFLICT" || code == "VISUAL_REVIEW_SCOPE_MISMATCH") {
+        return 409;
+    }
+    if (code == "EU_ASSEMBLY_REJECTED" || code == "EU_ASSEMBLY_SOURCE_REQUIRED" ||
+        code == "EU_VERIFICATION_FAILED" || code == "WITNESS_REQUIRED") {
         return 422;
     }
     if (code == "CAPABILITY_GAP") {
@@ -122,6 +95,68 @@ base::Json normalize_input_paths(base::Json input) {
 
 } // namespace
 
+std::vector<std::filesystem::path> eu_assembly_roots(const EngineConfig& config) {
+    std::vector<std::filesystem::path> roots;
+    for (const auto* dir : {&config.store_dir, config.mcp_assembly_store ? &*config.mcp_assembly_store : nullptr}) {
+        std::error_code ec;
+        if (dir && std::filesystem::is_directory(std::filesystem::symlink_status(*dir / "eu-assemblies", ec))) {
+            roots.push_back(*dir);
+        }
+    }
+    return roots;
+}
+
+bool is_eu_assembly_snapshot(const contracts::EUContractGraph& contract) {
+    for (const auto& node : contract.nodes) {
+        if (!node.component_ref) continue;
+        const auto& params = node.component_ref->param_overrides;
+        const auto mode = params.find("rendererMode");
+        if (mode != params.end() && mode->second.text_val == "eu3-assembly") return true;
+    }
+    return false;
+}
+
+std::optional<std::filesystem::path> find_eu_assembly(
+    const EngineConfig& config, std::string_view project_id) {
+    if (!is_valid_project_id_local(project_id)) return std::nullopt;
+    const auto id = base::path_from_utf8(project_id);
+    std::error_code ec;
+    // A registration discovered in the fallback store must never shadow a
+    // workbench project. Apply the same precedence for list, read and write.
+    if (!config.templates_root.empty() &&
+        std::filesystem::is_regular_file(config.templates_root / id / "contract.json", ec)) {
+        return std::nullopt;
+    }
+    // The source, or even the eu-assemblies directory, may have been moved.
+    // Keep dispatching a registered snapshot to the source-aware backend.
+    for (const auto* root : {&config.store_dir, config.mcp_assembly_store ? &*config.mcp_assembly_store : nullptr}) {
+        if (!root) continue;
+        const auto sources = *root / "eu-assemblies";
+        if (std::filesystem::is_directory(std::filesystem::symlink_status(sources, ec)) &&
+            std::filesystem::is_regular_file(std::filesystem::symlink_status(
+                sources / (std::string(project_id) + ".eu3.json"), ec))) return *root;
+        const auto index = std::filesystem::symlink_status(*root / id / "index.json", ec);
+        if (index.type() == std::filesystem::file_type::not_found) continue;
+        try {
+            const auto latest = kernel::RevisionStore(*root).get_latest(project_id);
+            if (latest && is_eu_assembly_snapshot(latest->contract)) return *root;
+        } catch (const kernel::KernelError&) {
+            // Leave invalid indexes to the regular store diagnostics.
+        }
+        return std::nullopt; // A local index always wins over a fallback source.
+    }
+    return std::nullopt;
+}
+
+bool is_eu_project_call(const EngineConfig& config, std::string_view name, const base::Json& args) {
+    if (name != "kaiwu_project_inspect" && name != "kaiwu_artifact_export" &&
+        name != "kaiwu_verify_run" && name != "kaiwu_contract_patch" &&
+        name != "kaiwu_assumptions_manage" && name != "kaiwu_visual_review_signoff") return false;
+    const auto* id = args.get("projectId");
+    return id && id->is_string() && !args.contains("componentId") && !args.contains("command") &&
+        find_eu_assembly(config, id->as_string()).has_value();
+}
+
 base::Json call_eu_tool(
     const std::filesystem::path& repo_root,
     const std::filesystem::path& store_dir,
@@ -152,7 +187,7 @@ base::Json call_eu_tool(
 
     base::ProcessOptions opts;
     opts.executable = *node_exe;
-    opts.args = {"--import", "tsx", "--input-type=module", "-e", kBridgeScript};
+    opts.args = {"--import", "tsx", "scripts/v37/eu-assembly-bridge.mjs"};
     opts.cwd = repo_root;
     opts.env_overrides["KAIWU_REPO_ROOT"] = base::path_to_utf8(repo_root);
     opts.env_overrides["KAIWU_DATA_DIR"] = base::path_to_utf8(store_dir);
@@ -161,7 +196,9 @@ base::Json call_eu_tool(
     opts.hide_window = true;
     opts.timeout_ms = 240000;
 
-    base::ProcessResult proc = base::run_process(opts);
+    const bool reader = tool_name == "workbench:list" || tool_name == "workbench:detail" ||
+                        tool_name == "workbench:preview";
+    base::ProcessResult proc = reader ? read_workbench(std::move(opts)) : base::run_process(opts);
     if (!proc.spawned) {
         throw unavailable("Node.js + tsx runtime is required for EU 3.0 assembly tools: " + proc.error);
     }
@@ -181,7 +218,10 @@ base::Json call_eu_tool(
             std::string msg = err_val->contains("message") && err_val->at("message").is_string()
                 ? err_val->at("message").as_string()
                 : "EU 3.0 assembly tool execution failed.";
-            EngineError err(map_error_status(code), code, msg);
+            const auto* status = err_val->get("status");
+            const auto http_status = status ? status->uint64_or(0) : 0;
+            EngineError err(http_status >= 400 && http_status <= 599
+                                ? static_cast<int>(http_status) : map_error_status(code), code, msg);
             if (const base::Json* details = err_val->get("details"); details && !details->is_null()) {
                 err.with_details(*details);
             }

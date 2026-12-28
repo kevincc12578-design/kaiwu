@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   hashCanonical,
@@ -15,12 +15,33 @@ import {
 } from '@kaiwu/core-contracts/eu3';
 import type { NodeRevisionStore } from '@kaiwu/kernel/node-store';
 import { BLOCKED_PERMISSIONS, type ProjectListItem, type WorkbenchProjectDetail } from './runtime-bridge.js';
-import { isValidProjectId } from './security.js';
+import { isValidProjectId, WorkbenchHttpError } from './security.js';
+import { assemblyPath, planAssemblyRegistration } from '../../../packages/mcp-server/src/eu-assembly-registration.js';
+import { KaiwuRuntimeError } from '../../../packages/mcp-server/src/runtime.js';
 
 export const EU_ASSEMBLIES_DIRNAME = 'eu-assemblies';
 export const EU_ASSEMBLY_FILE_SUFFIX = '.eu3.json';
 export const EU_ASSEMBLY_GROUP_LABEL = 'AI 装配工程';
 export const EU_ASSEMBLY_SORT_ORDER = 0;
+
+export function isEuSnapshot(contract: EUContractGraph) {
+  return contract.nodes.some(node => node.componentRef?.paramOverrides?.rendererMode === 'eu3-assembly');
+}
+
+// An unregistered source can have a legacy filename. Once registered, only
+// the canonical source belongs to the snapshot. Never substitute a backup.
+export async function checkAssemblySource(
+  store: NodeRevisionStore, dataDir: string, projectId: string, record: StoredEuAssemblyRecord | null,
+) {
+  if (record?.filePath === assemblyPath(dataDir, projectId)) return;
+  const current = await store.getLatest(projectId);
+  if (current && isEuSnapshot(current.contract)) {
+    throw new WorkbenchHttpError(422, 'EU_ASSEMBLY_SOURCE_REQUIRED',
+      `找不到登记的装配单，请恢复 eu-assemblies/${projectId}.eu3.json 后重新打开工程。`,
+      { projectId, revision: current.contract.revision });
+  }
+  return current;
+}
 
 export interface StoredEuAssemblyRecord {
   readonly projectId: string;
@@ -89,8 +110,10 @@ function compileAssemblyRecord(
 
 async function readAssemblyFile(filePath: string, fileName: string): Promise<StoredEuAssemblyRecord | null> {
   try {
-    const [raw, info] = await Promise.all([readFile(filePath, 'utf8'), stat(filePath)]);
-    const parsed: unknown = JSON.parse(raw);
+    const info = await lstat(filePath);
+    if (!info.isFile()) return null;
+    const raw = await readFile(filePath, 'utf8');
+    const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
     if (!isObjectRecord(parsed) || !Array.isArray(parsed.units)) return null;
     return compileAssemblyRecord(
       parsed as unknown as EuAssemblyDocument,
@@ -176,7 +199,10 @@ export function createEuAssemblyStore(dataDir: string): EuAssemblyStore {
     for (const record of loaded) {
       if (!record) continue;
       const existing = byProjectId.get(record.projectId);
-      if (!existing || record.updatedAt > existing.updatedAt) {
+      const canonicalName = record.projectId + EU_ASSEMBLY_FILE_SUFFIX;
+      // Keep list and getRecord in agreement even if a newer backup is present.
+      if (!existing || record.fileName === canonicalName ||
+          (existing.fileName !== canonicalName && record.updatedAt > existing.updatedAt)) {
         byProjectId.set(record.projectId, record);
       }
     }
@@ -192,20 +218,21 @@ export function createEuAssemblyStore(dataDir: string): EuAssemblyStore {
     const directPath = path.join(dir, directName);
     const direct = await readAssemblyFile(directPath, directName);
     if (direct && direct.projectId === projectId) return direct;
+    if (await lstat(directPath).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    })) throw new WorkbenchHttpError(422, 'INVALID_ASSEMBLY_JSON', '装配单不可读或与工程编号不符，请检查原文件。');
     const all = await listRecords();
     return all.find((record) => record.projectId === projectId) ?? null;
   }
 
   async function saveDocument(doc: EuAssemblyDocument): Promise<StoredEuAssemblyRecord> {
-    const compiled = compileAssemblyToContractAndProjection(doc, { strictVerify: false });
+    const compiled = compileAssemblyToContractAndProjection(doc, { strictVerify: true });
+    const plan = await planAssemblyRegistration(dataDir, doc, compiled.contract);
+    await plan.store.saveEuAssemblyAtomic(plan.commit);
+    const filePath = plan.registration.assemblyFilePath;
+    const fileName = path.basename(filePath);
     const projectId = compiled.contract.projectId;
-    if (!isValidProjectId(projectId)) {
-      throw new Error(`Invalid EU assembly projectId: "${projectId}"`);
-    }
-    await mkdir(dir, { recursive: true });
-    const fileName = `${projectId}${EU_ASSEMBLY_FILE_SUFFIX}`;
-    const filePath = path.join(dir, fileName);
-    await writeFile(filePath, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
     const saved = await readAssemblyFile(filePath, fileName);
     if (!saved) {
       throw new Error(`Failed to reload saved EU assembly "${projectId}".`);
@@ -217,38 +244,35 @@ export function createEuAssemblyStore(dataDir: string): EuAssemblyStore {
     store: NodeRevisionStore,
     record: StoredEuAssemblyRecord,
   ): Promise<EUContractGraph> {
-    const summaries = await store.listSummaries();
-    const summary = summaries.find((item) => item.projectId === record.projectId);
-    if (summary?.contentDigest === record.contentDigest) {
-      const latest = await store.getLatest(record.projectId);
-      if (latest) return latest.contract;
+    if (!record.eu3Report.ok) {
+      throw new WorkbenchHttpError(422, 'EU_ASSEMBLY_REJECTED', record.eu3Report.summary, record.eu3Report.issues);
     }
-
-    const previousRevision = summary?.revision ?? null;
-    const nextContract: EUContractGraph = previousRevision
-      ? {
-          ...record.contract,
-          revision:
-            record.contract.revision === previousRevision
-              ? hashCanonical({ previous: previousRevision, contentDigest: record.contentDigest })
-              : record.contract.revision,
-        }
-      : record.contract;
-
     try {
-      await store.saveContractAtomic(nextContract, previousRevision);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'REVISION_CONFLICT') {
-        const latest = await store.getLatest(record.projectId);
-        if (latest) return latest.contract;
+      const plan = await planAssemblyRegistration(dataDir, record.assemblyDocument, record.contract);
+      if (record.filePath === plan.registration.assemblyFilePath &&
+          plan.commit.expectedFileDigest !== hashCanonical(record.assemblyDocument)) {
+        throw new WorkbenchHttpError(409, 'REVISION_CONFLICT', '装配单已更新，请重开最新修订。');
       }
+      if (!plan.registration.reused) await store.saveEuAssemblyAtomic(plan.commit);
+      return plan.contract;
+    } catch (error) {
+      if (error instanceof WorkbenchHttpError) throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'REVISION_CONFLICT') {
+        // A competing open of the same new document is harmless. Never accept
+        // another writer's contract as the revision of this document.
+        const current = await store.getLatest(record.projectId);
+        const summary = await store.getSummary(record.projectId);
+        const fresh = await readAssemblyFile(record.filePath, record.fileName);
+        if (current && summary?.revision === current.contract.revision && summary.contentDigest === record.contentDigest &&
+            fresh?.contentDigest === record.contentDigest) {
+          return current.contract;
+        }
+        throw new WorkbenchHttpError(409, code, '工程已变更，请重开最新修订。');
+      }
+      if (error instanceof KaiwuRuntimeError) throw new WorkbenchHttpError(409, error.code, error.message, error.details);
       throw error;
     }
-    if (previousRevision) {
-      await store.invalidateWitnessAtomic(record.projectId, 'content_digest_changed');
-    }
-    await store.saveContentDigest(record.projectId, record.contentDigest);
-    return nextContract;
   }
 
   return {

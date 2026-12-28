@@ -6722,6 +6722,780 @@
       "version": "3.6.0"
     }
   ],
+  "eu3Baseline": {
+    "components": [
+      {
+        "aliasName": "AppShell",
+        "archetypeId": "eu.surface.shell",
+        "assertions": [
+          "顶栏固定高度 48px，单行不折行且 1440/768/390 零水平溢出",
+          "唯一负责绑定 data-skin 与 data-theme 皮肤状态并内置 Eu3InspectorDrawer 入口"
+        ],
+        "componentName": "AppShell",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L1",
+        "defaultMutability": "LOCKED",
+        "description": "L1 全局应用骨架：48px 顶栏 + 240px 可折叠左侧栏 + 主内容区 + 右侧抽屉槽 + 底部反馈槽。",
+        "displayName": "锁死应用骨架",
+        "exportName": "EuAppShell",
+        "id": "@kaiwu/eu-app-shell",
+        "layer": "L1",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "MOTION",
+          "LIVE2D"
+        ],
+        "metaSlot": "surface",
+        "slug": "eu-app-shell",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-topbar-h",
+          "--kw-sidebar-w"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "lockGuard",
+          "variantLink",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "EuAssemblyRenderer",
+        "archetypeId": "eu.work.app",
+        "assertions": [
+          "先运行 verifyEuAssembly 联合验收，红灯短路呈现阻断裁决单绝不流出破损 UI",
+          "将每个 unit.eid 原样唯一透传至 data-eu-id，确保整页 0 duplicateEuIds"
+        ],
+        "componentName": "EuAssemblyRenderer",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L0",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "消费纯 JSON EuAssemblyDocument 的确定性投影渲染引擎，驱动 5 类工程边实时联动与 ⊥_A 锁区保护。",
+        "displayName": "EU 声明式总装配引擎",
+        "exportName": "EuAssemblyRenderer",
+        "id": "@kaiwu/eu-assembly-renderer",
+        "layer": "L1",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "work",
+        "slug": "eu-assembly-renderer",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-state-verified",
+          "--kw-state-verified-bg",
+          "--kw-state-unknown",
+          "--kw-state-unknown-bg",
+          "--kw-state-unevaluated",
+          "--kw-state-unevaluated-bg",
+          "--kw-state-blocked",
+          "--kw-state-blocked-bg",
+          "--kw-state-stale",
+          "--kw-state-stale-bg",
+          "--kw-lock-ink",
+          "--kw-lock-bg"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "lockGuard",
+          "provenance",
+          "variantLink",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "NavRail",
+        "archetypeId": "eu.region.nav",
+        "assertions": [
+          "支持分组导航、数量徽标、折叠态与键盘焦点可达",
+          "激活态对比度满足 WCAG AA >= 4.5:1"
+        ],
+        "componentName": "NavRail",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L2",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "标准左侧分组导航区，支持折叠图标态、计数徽标与锁定指示。",
+        "displayName": "左侧导航栏",
+        "exportName": "EuNavRail",
+        "id": "@kaiwu/eu-nav-rail",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "region",
+        "slug": "eu-nav-rail",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-accent-soft",
+          "--kw-accent-soft-ink"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "lockGuard",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "PageHeader",
+        "archetypeId": "eu.region.header",
+        "assertions": [
+          "包含主标题与清晰层级，支持面包屑、五态徽章与主次动作槽",
+          "窄屏自动折行而不挤压主操作按钮"
+        ],
+        "componentName": "PageHeader",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L2",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "页面顶部信息与动作锚点：面包屑、标题、副标题、状态徽章与主/次操作槽。",
+        "displayName": "标准页头区",
+        "exportName": "EuPageHeader",
+        "id": "@kaiwu/eu-page-header",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL"
+        ],
+        "metaSlot": "region",
+        "slug": "eu-page-header",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance",
+          "lockGuard"
+        ]
+      },
+      {
+        "aliasName": "FilterBar",
+        "archetypeId": "eu.region.filter",
+        "assertions": [
+          "提供搜索输入、状态筛选胶囊、排序选择与实时结果计数",
+          "激活态计数徽标固定 opacity: 1 满足 >= 4.5:1 对比度且采用 tabular-nums 对齐"
+        ],
+        "componentName": "FilterBar",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L2",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "统一列表/看板检索与状态过滤工具栏。",
+        "displayName": "筛选工具栏",
+        "exportName": "EuFilterBar",
+        "id": "@kaiwu/eu-filter-bar",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "region",
+        "slug": "eu-filter-bar",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "MetricCardStrip",
+        "archetypeId": "eu.subject.metrics",
+        "assertions": [
+          "大号 KPI 数字强制启用 font-variant-numeric: tabular-nums",
+          "进度条使用 transform: scaleX 合成动画而非 width 过渡"
+        ],
+        "componentName": "MetricCardStrip",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L3",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "多列响应式 KPI 摘要卡带，支持趋势徽标与迷你进度条。",
+        "displayName": "KPI 指标卡带",
+        "exportName": "EuMetricCardStrip",
+        "id": "@kaiwu/eu-metric-card-strip",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "NARRATIVE_SITE"
+        ],
+        "metaSlot": "subject",
+        "slug": "eu-metric-card-strip",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-state-verified",
+          "--kw-state-verified-bg",
+          "--kw-state-unknown",
+          "--kw-state-unknown-bg",
+          "--kw-state-unevaluated",
+          "--kw-state-unevaluated-bg",
+          "--kw-state-blocked",
+          "--kw-state-blocked-bg",
+          "--kw-state-stale",
+          "--kw-state-stale-bg",
+          "--kw-lock-ink",
+          "--kw-lock-bg"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance",
+          "motionRig"
+        ]
+      },
+      {
+        "aliasName": "DataTable",
+        "archetypeId": "eu.subject.table",
+        "assertions": [
+          "紧凑列固定 148px 且等宽单号列强制 white-space: nowrap 防折行",
+          "零数据时自动回退至规范 EmptyState 占位"
+        ],
+        "componentName": "DataTable",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L3",
+        "defaultMutability": "OPEN",
+        "description": "强类型通用数据表，内置列排序、选中高亮、密度切换与空态回退。",
+        "displayName": "标准数据表",
+        "exportName": "EuDataTable",
+        "id": "@kaiwu/eu-data-table",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "subject",
+        "slug": "eu-data-table",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-accent-soft"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "BoardColumns",
+        "archetypeId": "eu.subject.board",
+        "assertions": [
+          "每列清晰呈现标题、计数与可选上限，卡片支持优先级与状态徽",
+          "卡片点击焦点清晰并联动详情抽屉"
+        ],
+        "componentName": "BoardColumns",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L3",
+        "defaultMutability": "OPEN",
+        "description": "分组看板/排程列视图，适配工单、排期、审核与多阶段流转。",
+        "displayName": "分组看板列",
+        "exportName": "EuBoardColumns",
+        "id": "@kaiwu/eu-board-columns",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "subject",
+        "slug": "eu-board-columns",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-state-verified",
+          "--kw-state-verified-bg",
+          "--kw-state-unknown",
+          "--kw-state-unknown-bg",
+          "--kw-state-unevaluated",
+          "--kw-state-unevaluated-bg",
+          "--kw-state-blocked",
+          "--kw-state-blocked-bg",
+          "--kw-state-stale",
+          "--kw-state-stale-bg",
+          "--kw-lock-ink",
+          "--kw-lock-bg"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "motionRig",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "DetailDrawer",
+        "archetypeId": "eu.region.detail",
+        "assertions": [
+          "使用 transform 滑出，支持 Escape 关闭并恢复触发前焦点",
+          "支持锁区平静琥珀护栏条与元数据键值表"
+        ],
+        "componentName": "DetailDrawer",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L2",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "右侧按需滑出详情检视面板，承载元数据键值表、锁定说明与底部动作区。",
+        "displayName": "右侧详情抽屉",
+        "exportName": "EuDetailDrawer",
+        "id": "@kaiwu/eu-detail-drawer",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "MOTION",
+          "LIVE2D"
+        ],
+        "metaSlot": "region",
+        "slug": "eu-detail-drawer",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-drawer-w",
+          "--kw-lock-ink",
+          "--kw-lock-bg",
+          "--kw-backdrop"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "lockGuard",
+          "motionRig",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "SectionCard",
+        "archetypeId": "eu.region.section",
+        "assertions": [
+          "提供一致的 1px 瑞士网格边框、标题头与 compact/comfortable 密度档",
+          "内部零硬编码视觉样式，可作为专业图表与领域组件通用容器槽"
+        ],
+        "componentName": "SectionCard",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L2",
+        "defaultMutability": "OPEN",
+        "description": "结构化内容容器，统一标题、副标题、右上动作位与底部扩展区。",
+        "displayName": "标准区块卡片",
+        "exportName": "EuSectionCard",
+        "id": "@kaiwu/eu-section-card",
+        "layer": "L2",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "NARRATIVE_SITE"
+        ],
+        "metaSlot": "region",
+        "slug": "eu-section-card",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance"
+        ]
+      },
+      {
+        "aliasName": "TabSwitch",
+        "archetypeId": "eu.content.tabs",
+        "assertions": [
+          "完整遵循 WAI-ARIA role=\"tablist\" / role=\"tab\" 与方向键导航",
+          "激活态胶囊与计数徽标固定 opacity: 1 且对比度 >= 4.5:1"
+        ],
+        "componentName": "TabSwitch",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L4",
+        "defaultMutability": "OPEN",
+        "description": "带计数与无障碍键盘导航的滑动分段切换器。",
+        "displayName": "分段切换器",
+        "exportName": "EuTabSwitch",
+        "id": "@kaiwu/eu-tab-switch",
+        "layer": "L3",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "MOTION",
+          "LIVE2D"
+        ],
+        "metaSlot": "content",
+        "slug": "eu-tab-switch",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "motionRig",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "FormField",
+        "archetypeId": "eu.content.form",
+        "assertions": [
+          "覆盖 text/number/search/textarea/select/switch 六类输入形态",
+          "通过 aria-invalid 与 aria-describedby 关联校验错误提示"
+        ],
+        "componentName": "FormField",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L4",
+        "defaultMutability": "OPEN",
+        "description": "统一表单控件家族：输入框、文本域、下拉选择、开关与错误提示。",
+        "displayName": "标准表单域",
+        "exportName": "EuFormField",
+        "id": "@kaiwu/eu-form-field",
+        "layer": "L3",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL"
+        ],
+        "metaSlot": "content",
+        "slug": "eu-form-field",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-state-blocked"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "ActionButton",
+        "archetypeId": null,
+        "assertions": [
+          "固定 primary/secondary/ghost/danger 四态语义，覆盖禁用与加载态",
+          "全部 3×2 冻结皮肤模式下对比度 >= 4.5:1"
+        ],
+        "componentName": "ActionButton",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L4",
+        "defaultMutability": "OPEN",
+        "description": "全局唯一标准动作触发器，冻结尺寸、四态外观与加载反馈。",
+        "displayName": "标准动作按钮",
+        "exportName": "EuActionButton",
+        "id": "@kaiwu/eu-action-button",
+        "layer": "L3",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "NARRATIVE_SITE",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "MOTION",
+          "LIVE2D"
+        ],
+        "metaSlot": "content",
+        "slug": "eu-action-button",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-accent-hover",
+          "--kw-danger",
+          "--kw-danger-ink"
+        ],
+        "traits": [
+          "typography",
+          "appearance",
+          "motionRig",
+          "interactionFsm"
+        ]
+      },
+      {
+        "aliasName": "EmptyState",
+        "archetypeId": "eu.decorator.empty",
+        "assertions": [
+          "呈现清晰图标、标题、说明及明确的下一步主操作按钮",
+          "消除空白页面与死胡同体验"
+        ],
+        "componentName": "EmptyState",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L5",
+        "defaultMutability": "OPEN",
+        "description": "数据为空或筛选零结果时的规范引导占位块。",
+        "displayName": "规范空状态",
+        "exportName": "EuEmptyState",
+        "id": "@kaiwu/eu-empty-state",
+        "layer": "L3",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL"
+        ],
+        "metaSlot": "decorator",
+        "slug": "eu-empty-state",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink"
+        ],
+        "traits": [
+          "geometry",
+          "typography",
+          "appearance"
+        ]
+      },
+      {
+        "aliasName": "StatusBadge",
+        "archetypeId": "eu.decorator.badge",
+        "assertions": [
+          "严格绑定 EU 3.0 五态视觉桶 verified/unknown/unevaluated/blocked/stale 及兼容别名",
+          "可选叠加平静琥珀锁区徽标"
+        ],
+        "componentName": "StatusBadge",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L5",
+        "defaultMutability": "LOCKED",
+        "description": "统一五态状态语义徽章与可选锁区护栏指示器。",
+        "displayName": "五态语义徽章",
+        "exportName": "EuStatusBadge",
+        "id": "@kaiwu/eu-status-badge",
+        "layer": "L4",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "NARRATIVE_SITE",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "MOTION",
+          "LIVE2D"
+        ],
+        "metaSlot": "decorator",
+        "slug": "eu-status-badge",
+        "tokensRequired": [
+          "--kw-state-verified",
+          "--kw-state-verified-bg",
+          "--kw-state-unknown",
+          "--kw-state-unknown-bg",
+          "--kw-state-unevaluated",
+          "--kw-state-unevaluated-bg",
+          "--kw-state-blocked",
+          "--kw-state-blocked-bg",
+          "--kw-state-stale",
+          "--kw-state-stale-bg",
+          "--kw-lock-ink",
+          "--kw-lock-bg"
+        ],
+        "traits": [
+          "typography",
+          "appearance",
+          "lockGuard",
+          "provenance"
+        ]
+      },
+      {
+        "aliasName": "ToastBar",
+        "archetypeId": "eu.decorator.toast",
+        "assertions": [
+          "固定定位浮层渲染，绝不挤动主布局几何",
+          "通过 role=\"status\" / aria-live=\"polite\" 播报反馈"
+        ],
+        "componentName": "ToastBar",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L5",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "非阻断式轻量操作反馈条，支持五态边框语义与快捷动作。",
+        "displayName": "轻反馈提示条",
+        "exportName": "EuToastBar",
+        "id": "@kaiwu/eu-toast-bar",
+        "layer": "L4",
+        "mediaFamilies": [
+          "APP_WORKBENCH",
+          "GRAPHIC_DESIGN",
+          "EDITORIAL",
+          "MOTION"
+        ],
+        "metaSlot": "decorator",
+        "slug": "eu-toast-bar",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-state-verified",
+          "--kw-state-verified-bg",
+          "--kw-state-unknown",
+          "--kw-state-unknown-bg",
+          "--kw-state-unevaluated",
+          "--kw-state-unevaluated-bg",
+          "--kw-state-blocked",
+          "--kw-state-blocked-bg",
+          "--kw-state-stale",
+          "--kw-state-stale-bg",
+          "--kw-lock-ink",
+          "--kw-lock-bg",
+          "--kw-z-toast"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "motionRig"
+        ]
+      },
+      {
+        "aliasName": "ConfirmModal",
+        "archetypeId": "eu.decorator.modal",
+        "assertions": [
+          "基于原生 <dialog> showModal() 顶层渲染，支持 Escape 关闭与焦点回落",
+          "严格单层不嵌套，绝不调用 window.confirm"
+        ],
+        "componentName": "ConfirmModal",
+        "cssPrefix": "kwb",
+        "defaultLevel": "L5",
+        "defaultMutability": "SLOT_ONLY",
+        "description": "全局唯一原生 <dialog> 确认/新建弹窗，自动管理焦点的捕获与归还。",
+        "displayName": "标准确认弹窗",
+        "exportName": "EuConfirmModal",
+        "id": "@kaiwu/eu-confirm-modal",
+        "layer": "L4",
+        "mediaFamilies": [
+          "APP_WORKBENCH"
+        ],
+        "metaSlot": "decorator",
+        "slug": "eu-confirm-modal",
+        "tokensRequired": [
+          "--kw-bg",
+          "--kw-surface",
+          "--kw-surface-elevated",
+          "--kw-border",
+          "--kw-ink",
+          "--kw-ink-muted",
+          "--kw-accent",
+          "--kw-accent-ink",
+          "--kw-backdrop",
+          "--kw-shadow-sheet"
+        ],
+        "traits": [
+          "geometry",
+          "appearance",
+          "lockGuard",
+          "motionRig",
+          "interactionFsm"
+        ]
+      }
+    ],
+    "skinIds": [
+      "kaiwu-paper",
+      "linear-obsidian",
+      "daylight-ink"
+    ],
+    "skins": [
+      {
+        "id": "kaiwu-paper",
+        "name": "开物宣纸",
+        "tagline": "宣纸暖白 / 墨夜黑 + 朱砂主色"
+      },
+      {
+        "id": "linear-obsidian",
+        "name": "深墨冷靛",
+        "tagline": "极简工程师风 · 锐利细线 + 冷靛主色"
+      },
+      {
+        "id": "daylight-ink",
+        "name": "纸墨护眼",
+        "tagline": "暖米纸 / 深咖炭 + 墨绿主色"
+      }
+    ]
+  },
   "kaiwuVersion": "3.6.0",
   "recipeCount": 2,
   "recipes": {

@@ -128,6 +128,8 @@ Json to_json(const PreviewToParentMessage& v) {
             set_header("RUNTIME_TELEMETRY");
             obj.insert_or_assign("activeWebGLContexts", Json(v.active_webgl_contexts));
             obj.insert_or_assign("scrollProgress", Json(v.scroll_progress));
+            if (v.skin) obj.insert_or_assign("skin", Json(*v.skin));
+            if (v.theme) obj.insert_or_assign("theme", to_json(*v.theme));
             break;
     }
     return Json(std::move(obj));
@@ -149,6 +151,13 @@ PreviewToParentMessage from_json<PreviewToParentMessage>(const Json& j) {
         out.type = PreviewToParentMessage::Type::RuntimeTelemetry;
         out.active_webgl_contexts = require_u64(require_field(obj, "activeWebGLContexts"), "activeWebGLContexts");
         out.scroll_progress = require_f64(require_field(obj, "scrollProgress"), "scrollProgress");
+        if (const auto* skin = obj.get("skin")) {
+            auto id = require_string(*skin, "skin");
+            if (id != "kaiwu-paper" && id != "linear-obsidian" && id != "daylight-ink")
+                throw ContractError::json("unknown skin");
+            out.skin = id;
+        }
+        if (const auto* theme = obj.get("theme")) out.theme = from_json<PreviewTheme>(*theme);
     } else {
         throw ContractError::json("invalid PreviewToParentMessage type: " + type);
     }

@@ -129,6 +129,9 @@ struct EuCompile {
     std::optional<std::string> skin;
     std::optional<std::string> theme;
     bool reg_in_workbench = false;
+    std::optional<std::string> expected_base_revision;
+    std::optional<std::string> expected_content_digest;
+    std::optional<std::string> control_origin;
     std::optional<std::filesystem::path> data_dir;
     bool run_verify = false;
     std::optional<std::filesystem::path> shots_dir;
@@ -157,6 +160,7 @@ struct CmdDaemon {
 struct CmdMcp {
     bool standalone = false;
     bool use_daemon = false;
+    bool legacy = false;
 };
 
 struct CmdRegistryList {};

@@ -133,6 +133,25 @@ describe('Kaiwu MCP v3.7 EU-First 工具集', () => {
           'joint_verify',
         ]);
         expect((body.baselineComponents as unknown[]).length).toBe(17);
+        const [ledger] = body.layoutPresets as Array<{
+          examplePath: string; root: { config: { layout: string } };
+          references: Array<{ projectId: string; reuse: string; component?: string }>;
+        }>;
+        expect(ledger).toMatchObject({
+          id: 'ledger', root: { archetypeId: 'eu.work.app', config: { layout: 'ledger' } },
+          requires: 'eu.subject.table', excludes: 'eu.subject.board',
+          secondaryField: { formats: ['text', 'mono'], allowDuplicate: false },
+        });
+        const example = JSON.parse(await readFile(path.join(REPO_ROOT, ledger!.examplePath), 'utf8'));
+        expect(example.units).toEqual(expect.arrayContaining([expect.objectContaining({
+          archetypeId: 'eu.work.app', config: expect.objectContaining(ledger!.root.config),
+        })]));
+        expect(ledger!.references.filter(({ reuse }) => reuse === 'shared')).toEqual([
+          expect.objectContaining({ projectId: 'v34-refract-crm', component: 'OrbitProgressGraphic' }),
+        ]);
+        for (const ref of ledger!.references) {
+          await access(path.join(REPO_ROOT, 'apps/workbench/templates/v34', ref.projectId, 'template.html'));
+        }
 
         // 按 metaSlot 精准筛选
         const subjectOnly = await client.callTool({
@@ -141,6 +160,7 @@ describe('Kaiwu MCP v3.7 EU-First 工具集', () => {
         });
         const subjectBody = subjectOnly.structuredContent as { totalArchetypes: number; archetypes: Array<{ archetypeId: string }> };
         expect(subjectBody.totalArchetypes).toBe(3);
+        expect(subjectBody).not.toHaveProperty('layoutPresets');
         expect(subjectBody.archetypes.map((a) => a.archetypeId).sort()).toEqual([
           'eu.subject.board',
           'eu.subject.metrics',

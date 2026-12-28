@@ -410,6 +410,12 @@ CollectedSources collect_sources(
     if (!roots.empty()) {
         files["shared/hooks.ts"] = read_text_file(registry / L"shared" / L"hooks.ts");
     }
+    if (std::any_of(files.begin(), files.end(), [](const auto& kv) {
+            return kv.second.find("shared/OrbitProgressGraphic.js") != std::string::npos;
+        })) {
+        files["shared/OrbitProgressGraphic.tsx"] =
+            read_text_file(registry / L"shared" / L"OrbitProgressGraphic.tsx");
+    }
 
     std::deque<std::string> internal;
     for (const auto& [path, content] : files) {

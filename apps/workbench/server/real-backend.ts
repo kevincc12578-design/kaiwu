@@ -39,7 +39,11 @@ import {
   renderV34TemplateVerifiedHtml,
   type TemplateManifestEntry,
 } from './v34-templates.js';
-import { buildEuAssemblyProjectListItem, createEuAssemblyStore, type StoredEuAssemblyRecord } from './eu-assembly-store.js';
+import {
+  buildEuAssemblyProjectListItem, checkAssemblySource, createEuAssemblyStore, isEuSnapshot,
+  EU_ASSEMBLY_GROUP_LABEL, EU_ASSEMBLY_SORT_ORDER, type StoredEuAssemblyRecord,
+} from './eu-assembly-store.js';
+import { assemblyPath } from '../../../packages/mcp-server/src/eu-assembly-registration.js';
 import { augmentRegistryResponse, exportEuAssemblyArtifact, renderEuAssemblyPreview, renderEuAssemblyVerifyArtifact } from './eu-assembly-routes.js';
 
 export interface RealWorkbenchBackendOptions {
@@ -56,7 +60,7 @@ export interface RealWorkbenchBackendOptions {
 
 export function createRealWorkbenchBackend(
   options: RealWorkbenchBackendOptions = {},
-): WorkbenchBackendDeps {
+): WorkbenchBackendDeps & { listEuProjects(): Promise<ProjectListItem[]> } {
   const controlOrigin = options.controlOrigin ?? `http://127.0.0.1:${DEFAULT_CONTROL_PORT}`;
   const dataDir = options.dataDir ?? path.resolve(process.cwd(), '.kaiwu-data', 'workbench-store');
 
@@ -74,18 +78,21 @@ export function createRealWorkbenchBackend(
   const styles = createScopedStyleStore(dataDir);
   const patchCircuit = createDualPatchCircuit();
 
-  async function requireProject(projectId: string) {
+  async function loadProject(projectId: string) {
     const euAssembly = await euAssemblyStore.getRecord(projectId);
-    if (euAssembly) {
-      await euAssemblyStore.syncToRevisionStore(store, euAssembly);
-      const current = await store.getLatest(projectId);
-      if (!current) throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
-      return { entry: undefined, current, euAssembly };
-    }
-    const [entry] = await ensureSeeded(projectId);
+    const [entry] = euAssembly ? [] : await ensureSeeded(projectId);
+    const legacy = await checkAssemblySource(store, dataDir, projectId, euAssembly);
+    if (!euAssembly) return legacy ? { entry, current: legacy, euAssembly: undefined } : null;
+    await euAssemblyStore.syncToRevisionStore(store, euAssembly);
     const current = await store.getLatest(projectId);
     if (!current) throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
-    return { entry, current, euAssembly: undefined };
+    return { entry: undefined, current, euAssembly };
+  }
+
+  async function requireProject(projectId: string) {
+    const project = await loadProject(projectId);
+    if (!project) throw new WorkbenchHttpError(404, 'PROJECT_NOT_FOUND', `未找到项目：${projectId}`);
+    return project;
   }
 
   async function renderAndHashProject(contract: EUContractGraph, entry?: TemplateManifestEntry, context?: {
@@ -187,28 +194,39 @@ export function createRealWorkbenchBackend(
     return witness;
   }
 
+  async function listEuProjects(): Promise<ProjectListItem[]> {
+    const records = await euAssemblyStore.listRecords();
+    const items = await Promise.all(records.map(async record => {
+      const current = await store.getLatest(record.projectId);
+      if (current && isEuSnapshot(current.contract) && record.filePath !== assemblyPath(dataDir, record.projectId)) {
+        return null;
+      }
+      const matches = current && (await store.getSummary(record.projectId))?.contentDigest === record.contentDigest;
+      const verified = matches ? await readProjectWitness(current, undefined, record) : null;
+      return buildEuAssemblyProjectListItem(matches ? { ...record, contract: current.contract } : record, verified);
+    }));
+    return items.filter((item): item is ProjectListItem => item !== null);
+  }
+
   return {
+    listEuProjects,
     async listProjects(): Promise<ProjectListItem[]> {
-      const [seededEntries, euRecords] = await Promise.all([ensureSeeded(), euAssemblyStore.listRecords()]);
+      const [seededEntries, euItems] = await Promise.all([ensureSeeded(), listEuProjects()]);
       const entries = new Map(seededEntries.map((entry) => [entry.projectId, entry]));
-      const euIds = new Set(euRecords.map((record) => record.projectId));
-      const euItems = await Promise.all(euRecords.map(async (record) => {
-        const current = await store.getLatest(record.projectId);
-        const verified = current ? await readProjectWitness(current, undefined, record) : null;
-        return buildEuAssemblyProjectListItem(record, verified);
-      }));
+      const euIds = new Set(euItems.map(item => item.projectId));
       const summaries = await store.listSummaries();
       const visible = summaries.filter((item) => !euIds.has(item.projectId) && (includeFixtureSeeds || !legacySyntheticIds.has(item.projectId)));
       const items = await Promise.all(visible.map(async (summary): Promise<ProjectListItem> => {
         const entry = entries.get(summary.projectId);
         const current = summary.revision === 'unavailable' ? null : await store.getLatest(summary.projectId);
-        const verified = current && await readProjectWitness(current, entry);
+        const missingSource = current && isEuSnapshot(current.contract);
+        const verified = current && !missingSource ? await readProjectWitness(current, entry) : null;
         return {
           ...summary,
-          group: entry?.group ?? '项目',
-          tier: entry?.tier ?? 'sample',
-          sortOrder: entry?.sortOrder ?? Number.MAX_SAFE_INTEGER,
-          format: entry?.format ?? 'v36-dual',
+          group: missingSource ? EU_ASSEMBLY_GROUP_LABEL : entry?.group ?? '项目',
+          tier: missingSource ? 'eu3_assembly' : entry?.tier ?? 'sample',
+          sortOrder: missingSource ? EU_ASSEMBLY_SORT_ORDER : entry?.sortOrder ?? Number.MAX_SAFE_INTEGER,
+          format: missingSource ? 'eu3-assembly' : entry?.format ?? 'v36-dual',
           admission: verified?.witness.admission ?? 'BLOCKED',
           policyId: verified?.witness.policyId ?? 'standard_v36',
           engineering: verified?.witness.engineering ?? 'UNKNOWN',
@@ -221,17 +239,13 @@ export function createRealWorkbenchBackend(
     },
 
     async getProject(projectId: string) {
-      const euAssembly = await euAssemblyStore.getRecord(projectId);
+      const project = await loadProject(projectId);
+      if (!project) return null;
+      const { current: latest, entry, euAssembly } = project;
+      const verified = await readProjectWitness(latest, entry, euAssembly);
       if (euAssembly) {
-        const synced = await euAssemblyStore.syncToRevisionStore(store, euAssembly);
-        const latest = await store.getLatest(projectId);
-        const verified = latest ? await readProjectWitness(latest, undefined, euAssembly) : null;
-        return euAssemblyStore.toProjectDetail(euAssembly, { contractOverride: latest?.contract ?? synced, verified });
+        return euAssemblyStore.toProjectDetail(euAssembly, { contractOverride: latest.contract, verified });
       }
-      const [entry] = await ensureSeeded(projectId);
-      const latest = await store.getLatest(projectId);
-      if (!latest) return null;
-      const verified = await readProjectWitness(latest, entry);
       return {
         contract: latest.contract,
         latestWitness: verified?.witness ?? null,
@@ -242,7 +256,11 @@ export function createRealWorkbenchBackend(
     },
 
     async patchProject(projectId: string, change: ChangeInputEU, context) {
-      const { current, entry } = await requireProject(projectId);
+      const { current, entry, euAssembly } = await requireProject(projectId);
+      if (euAssembly) {
+        throw new WorkbenchHttpError(422, 'EU_ASSEMBLY_SOURCE_REQUIRED',
+          '请修改装配单并重新登记，避免派生契约与原稿分离。', { projectId, expectedBaseRevision: current.contract.revision });
+      }
       if (change.projectId !== projectId) {
         throw new WorkbenchHttpError(400, 'PROJECT_MISMATCH', '补丁 projectId 与路径不一致。');
       }
@@ -427,7 +445,13 @@ export function createRealWorkbenchBackend(
         throw new WorkbenchHttpError(400, 'INVALID_EXPORT_INPUT', '请提供 projectId 或 componentId。');
       }
       const { current, entry, euAssembly } = await requireProject(input.projectId);
-      if (euAssembly) return exportEuAssemblyArtifact(euAssembly, input.target, controlOrigin);
+      if (euAssembly) {
+        const verified = await readProjectWitness(current, entry, euAssembly);
+        if (!verified?.witness.permissions.productionExport) {
+          throw new WorkbenchHttpError(403, 'PRODUCTION_EXPORT_BLOCKED', '当前装配工程尚未取得生产导出许可。');
+        }
+        return exportEuAssemblyArtifact(euAssembly, input.target, controlOrigin);
+      }
       if (entry?.format === 'v36-dual') {
         const scopedPatchCss = await styles.read(current.contract);
         const standalone = await renderDualStandalone(current.contract, scopedPatchCss);
@@ -490,17 +514,15 @@ export function createRealWorkbenchBackend(
           revision,
         };
       }
-      const euAssembly = await euAssemblyStore.getRecord(projectId);
+      const project = await loadProject(projectId);
+      if (!project) return null;
+      const { current, entry, euAssembly } = project;
       if (euAssembly) {
-        const latest = await store.getLatest(projectId);
         return renderEuAssemblyPreview(euAssembly, {
           controlOrigin: context?.controlOrigin ?? controlOrigin, mode: context?.mode, skin: context?.skin,
-          revision: latest?.contract.revision ?? euAssembly.contract.revision,
+          revision: current.contract.revision,
         });
       }
-      const [entry] = await ensureSeeded(projectId);
-      const current = await store.getLatest(projectId);
-      if (!current) return null;
       const rendered = await renderAndHashProject(current.contract, entry, context);
       return {
         html: rendered.html,

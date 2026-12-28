@@ -7,6 +7,8 @@ export function SectionCard({
   subtitle,
   badge,
   actions,
+  toolbar,
+  flush = false,
   density = 'comfortable',
   muted = false,
   children,
@@ -36,6 +38,7 @@ export function SectionCard({
       {...euAttrs}
       className={cx(
         'kwb-section-card',
+        flush && 'kwb-section-card--flush',
         density === 'compact' && 'kwb-section-card--compact',
         muted && 'kwb-section-card--muted',
       )}
@@ -51,6 +54,7 @@ export function SectionCard({
           {subtitle && <p className="kwb-section-card-subtitle">{subtitle}</p>}
         </div>
         {actions && <div className="kwb-section-card-actions">{actions}</div>}
+        {toolbar}
       </header>
       <div className="kwb-section-card-body">{children}</div>
       {footer && <footer className="kwb-section-card-footer">{footer}</footer>}

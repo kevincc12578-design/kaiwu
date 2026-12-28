@@ -504,7 +504,7 @@ export function createKaiwuMcpServer(
     }, runEuAssemblyVerify);
 
     register('kaiwu_eu_assembly_compile', {
-      description: 'Verify and compile an EU 3.0 assembly into zero-@kaiwu/* React source, offline single-file HTML, or dual tracks. Rejects invalid assemblies with EU_ASSEMBLY_REJECTED (0 files written). Supports registerInWorkbench and isolated verifier runVerify.',
+      description: 'Verify and compile an EU 3.0 assembly to standalone React, offline HTML or dual tracks. Invalid input returns EU_ASSEMBLY_REJECTED without writing. Use registerInWorkbench for projectId, revision, contentDigest and checkedWorkbenchPath. Pass expectedBaseRevision and expectedContentDigest from kaiwu_project_inspect when updating. runVerify checks the HTML before publication. With shotsDir it returns verification.bundlePath for offline witness verification.',
       inputSchema: EuAssemblyCompileInputSchema, annotations: { readOnlyHint: false },
     }, (input) => runEuAssemblyCompile(input, { dataDir: deps.dataDir, trustRootDir: deps.trustRootDir }));
   }

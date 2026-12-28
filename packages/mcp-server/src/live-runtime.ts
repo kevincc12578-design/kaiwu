@@ -1,7 +1,8 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { createCompilerService, type BuildSingleFileHtmlOutput } from '@kaiwu/compiler';
+import { buildEuAssemblySingleFileHtml, compileEuAssemblyProject, createCompilerService, type BuildSingleFileHtmlOutput } from '@kaiwu/compiler';
+import { assemblyDigest, assemblyPath, contractAssemblyId, readRegisteredAssembly, workbenchLink } from './eu-assembly-registration.js';
 import {
   KAIWU_VERSION, ScopedProofWitnessSchema, VisualReviewRecordSchema, auditContractSemantics, computeVisualContractHash, hashCanonical,
   type ComponentManifest, type EUContractGraph, type ParamValue, type RecipeId,
@@ -66,14 +67,17 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
   const scopedStyles = createMcpScopedStyleStore(storeDir);
   const circuit = createMcpPatchCircuit();
 
-  const renderProject = (
+  const renderProject = async (
     contract: EUContractGraph,
     scopedPatchCss?: string,
     renderOptions?: Pick<ArtifactExportInput, 'renderMode' | 'fontMode'>,
-  ) =>
-    projects.usesLegacyMarkup(contract)
+  ) => {
+    const assembly = await readRegisteredAssembly(storeDir, store, contract);
+    if (assembly) return buildEuAssemblySingleFileHtml(assembly, { ...renderOptions, includeBridge: false });
+    return projects.usesLegacyMarkup(contract)
       ? renderLegacyTemplateStandalone(contract.projectId, computeVisualContractHash(contract), templatesRoot, scopedPatchCss, lockedNodeIds(contract))
       : renderDualStandaloneForMcp(contract, scopedPatchCss, renderOptions);
+  };
 
   async function observeArtifact(contract: EUContractGraph, { html, artifactHash }: BuildSingleFileHtmlOutput, shotsDir?: string) {
     const artifactDir = await mkdtemp(path.join(tmpdir(), `kaiwu-mcp-verify-${contract.projectId}-`));
@@ -124,11 +128,16 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
     async projectInspect({ projectId }) {
       const project = await resolveProject(projectId);
       const { contract } = project;
+      const assembly = project.source === 'stored' ? await readRegisteredAssembly(storeDir, store, contract) : null;
+      // Keep links and digest bound to the same inspected source even if a new
+      // revision is published during witness verification.
+      const contentDigest = assembly ? assemblyDigest(assembly) : await projects.contentDigest(project);
       const format = project.source === 'template'
         ? project.entry.format
-        : projects.usesLegacyMarkup(contract) ? 'legacy-html' : 'v36-dual';
+        : assembly ? 'eu3-assembly' : projects.usesLegacyMarkup(contract) ? 'legacy-html' : 'v36-dual';
       const checked = project.source === 'stored'
-        ? await authority.readVerified(store, project)
+        ? await authority.readVerified(store, project, assembly && project.witness
+            ? (await buildEuAssemblySingleFileHtml(assembly)).artifactHash : undefined)
         : projects.readTemplateProof(project);
       const openAssumptionsCount = contract.assumptions.filter(({ status, confirmedAt, boundSnapshotRev }) =>
         status !== 'confirmed' || !confirmedAt?.trim() || boundSnapshotRev !== contract.revision).length;
@@ -138,11 +147,16 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         title: contract.title, primaryBranch: contract.primaryBranch, activeDomains: contract.activeDomains,
         lockedEuIds: lockedNodeIds(contract), euCount: contract.nodes.length, openAssumptionsCount,
         semanticHealth: auditContractSemantics(contract, { strict: format === 'v36-dual' }),
-        contentDigest: await projects.contentDigest(project),
+        contentDigest,
         latestWitness: checked?.witness ?? null, witnessVerifiedOffline: checked !== null,
         permissions: checked?.witness.permissions ?? blockedPermissions,
+        ...(assembly ? {
+          assemblyId: assembly.assemblyId,
+          assemblyFilePath: assemblyPath(storeDir, projectId),
+          ...workbenchLink(projectId, undefined, contentDigest),
+        } : {}),
         capabilities: {
-          totalRules, registryCount: REGISTRY_MANIFESTS.length, supportsScopedCssPatch: true, supportsVisualReviewSignoff: true,
+          totalRules, registryCount: REGISTRY_MANIFESTS.length, supportsScopedCssPatch: !assembly, supportsVisualReviewSignoff: true,
         },
       };
     },
@@ -154,6 +168,10 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       return withProjectWrite(input.projectId, async () => {
         const current = await ensureProjectLoaded(input.projectId);
         const base = current.contract;
+        if (contractAssemblyId(base)) {
+          throw new KaiwuRuntimeError('EU_ASSEMBLY_SOURCE_REQUIRED', '请修改装配单并用 kaiwu_eu_assembly_compile 重新登记，避免派生契约与原稿分离。',
+            { projectId: base.projectId, expectedBaseRevision: base.revision });
+        }
         circuit.check(base);
         const patched = kernel.patch({ baseContract: base, change: { ...input, actorRole: 'patch_agent' } });
         if (!patched.ok) throw new KaiwuRuntimeError(patched.code, patched.message, { violatedIds: patched.violatedIds });
@@ -214,6 +232,13 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
 
       if (!projectId) throw new KaiwuRuntimeError('INVALID_INPUT', 'Either projectId or componentId must be provided.');
       const { contract } = await resolveProject(projectId);
+      if (target === 'react-source') {
+        const assembly = await readRegisteredAssembly(storeDir, store, contract);
+        if (assembly) {
+          const result = await compileEuAssemblyProject(assembly, { target });
+          return result.reactSource!;
+        }
+      }
       const scopedPatchCss = await scopedStyles.read(contract);
       if (target === 'react-source') return compiler.compileProjectScaffold(contract, { scopedPatchCss });
       return standaloneExport(projectId, await renderProject(contract, scopedPatchCss, { renderMode, fontMode }));
@@ -279,7 +304,8 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       return withProjectWrite(projectId, async () => {
         const current = await ensureProjectLoaded(projectId);
         const { contract } = current;
-        const checked = await authority.readVerified(store, current);
+        const checked = await authority.readVerified(store, current,
+          contractAssemblyId(contract) ? (await renderProject(contract)).artifactHash : undefined);
         if (!checked?.observation || checked.witness.baseObservationTier !== 'tier2_full' ||
             checked.witness.adjudicationTier === 'tier1_partial') throw requireWitness();
 

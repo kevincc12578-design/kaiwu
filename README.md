@@ -2,6 +2,8 @@
 
 [开物前端基础设计规范 v1.0](docs/design/开物前端基础设计规范.html)　·　业务页面与创作工作台的组件用字、布局尺寸、状态反馈、可操作的质检台账对照和交付自查。下载后可离线打开。
 
+[来料质检 R2 装配单](skills/kaiwu-workbench/assets/incoming-inspection.eu3.json)　·　下载上方的设计规范，在「实样对照」切换三个版本，点击「查看库内原件」放大参考图。示例含 7 批试用记录，刷新后还原。
+
 ## v3.7 源码版
 
 从仓库根目录运行 `pnpm install --frozen-lockfile`、`pnpm build`。在装有 VS 2022 C++ Build Tools 与 Windows SDK 的 Windows 上执行 `pnpm build:cpp`、`pnpm workbench`。离线工作室由 `pnpm build:editorial-html` 生成。版本号 `3.6.0` 是兼容协议标记。
@@ -198,7 +200,7 @@ kaiwu-v3.7/
 
 ## `kaiwu-mcp` 完整 22 项工具（Legacy 10 / Full 22）
 
-纯 C++20 原生端（`cpp/bin/kaiwu.exe`）与 TypeScript 端双端严格对齐：设置 `KAIWU_V37_MCP=1` 或运行完整工作室模式时暴露 **Full 22 项**；传入 `--legacy` / `KAIWU_LEGACY_MCP=1` 或无 `projects-v37` 空库默认严格锁定 **Legacy 10 项**兼容红线。
+常规原生 MCP 代理默认提供 22 项。原生 `--standalone` 使用空库时，可在启动前设置 `KAIWU_V37_MCP=1` 启用完整工具。显式 `--legacy` 或 `KAIWU_LEGACY_MCP=1` 优先，保留 10 项兼容工具。更新本机程序后，重连并用 `tools/list` 核对新会话。
 
 | 分组 | 工具名称 | 核心职责 |
 | --- | --- | --- |
@@ -246,11 +248,22 @@ node demos/swiss-overprint-studio/studio-server.mjs --port 4388
 
 ### `kaiwu eu` CLI 与核心工程门禁
 
+可从[来料质检装配单](skills/kaiwu-workbench/assets/incoming-inspection.eu3.json)试用[开物前端设计规范与改版对照](docs/design/开物前端基础设计规范.html#example)。示例使用内存试用数据，刷新还原。保存到工作台的对象是工程装配单及其修订。对照[装配与回验流程](skills/kaiwu-workbench/references/eu-first-frontend-sop.md)核对交付页、登记和重开。
+
+默认原生工作台会补充显示同仓 MCP 登记的装配工程，已有工作台工程同名时优先。使用隔离目录时，让两端使用相同的 `KAIWU_DATA_DIR`、`KAIWU_TRUST_ROOT_DIR`。把回执的 `checkedWorkbenchPath` 拼到实际控制域。工作台会核对原稿摘要，旧的 `workbenchPath` 仍按编号定位。再次修改前用 `kaiwu_project_inspect` 核对 `assemblyFilePath`、`revision` 与 `contentDigest`，在登记目录之外修改副本。更新时传 `expectedBaseRevision` 和 `expectedContentDigest`，命令行对应 `--expected-base-revision` 和 `--expected-content-digest`。两个值均来自原工程上一次读取的结果。
+
+原生端调用同仓 Node 编译器处理 EU 装配，需保留仓库依赖。工程核验、实际产物对应的离线凭证和人工视觉签收分别记录。 校验与编译输出中的 `designReview` 是声明文字的静态建议，`findings[].path` 定位到装配单字段。它不会代替最终页面实测或改写用户原稿。
+
 ```bash
 # EU-First 装配三连命令（可直接用 ./cpp/bin/kaiwu.exe 或把 cpp/bin 加入 PATH）
 kaiwu eu archetypes
-kaiwu eu verify --file tests/fixtures/eu3-assemblies/supply-chain-ops.eu3.json
-kaiwu eu compile --file tests/fixtures/eu3-assemblies/supply-chain-ops.eu3.json --target dual --out build/eu-demo --register --verify
+kaiwu eu verify --file skills/kaiwu-workbench/assets/incoming-inspection.eu3.json
+kaiwu eu compile --file skills/kaiwu-workbench/assets/incoming-inspection.eu3.json --target dual --out build/eu-demo --register --verify --shots-dir build/eu-demo/review
+pnpm verify:inspection --html build/eu-demo/single-file-html/index.html --shots-dir build/eu-demo/ui
+pnpm verify:eu-handoff               # 原生 MCP 登记、摘要核对、交互、保存重试、撤销和重开
+# 已构建本机台灯展示工程时，附加跨编辑器草稿测试。只在隔离副本上操作。
+pnpm verify:eu-handoff --lamp-dir build/Kaiwu-v3.7-Showcase/data/Lamp
+pnpm sync:design-example --check    # 规范对照页当前样例与实际编译结果一致
 
 # C++20 动效引擎与原生透明桌宠安全探针（零建窗、零修改桌面壁纸）
 native/kaiwu-motion-engine/bin/kaiwu_motion.exe pet --project assets/v37/editorial/scene-motion/cherry-kiss-project.json --dry-run
@@ -267,6 +280,7 @@ pnpm check:eu-app --root <dir>       # 独立导出 EU React 应用离线验收�
 pnpm bump:version --check            # 核对全仓 24 处版本锚点一致性（含 C++20 常量）
 pnpm audit:semantics                 # 31 套 v36-dual 旗舰语义完整度审计（目标 100/100）
 pnpm sync:integrations --dry-run     # 预演宿主 MCP 与内置 Skill 同步差异（不写入宿主）
+pnpm sync:integrations --skills-only --dry-run --skills-dir <技能目录>  # 只预演该技能，保留宿主配置
 ```
 
 ### 本机即开入口一览（`build/` 为本地产物目录，不随 Git 分发）
