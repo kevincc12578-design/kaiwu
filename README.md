@@ -2,6 +2,19 @@
 
 [开物前端基础设计规范 v1.0](docs/design/开物前端基础设计规范.html)　·　业务页面与创作工作台的组件用字、布局尺寸、状态反馈、可操作的质检台账对照和交付自查。下载后可离线打开。
 
+## 整页作品与可复用组件
+
+从三套原作拆出了 20 个可独立调参和导出的组件。启动工作台后，打开[整页作品库](http://127.0.0.1:4360/?library=works)，点击卡片下方的组件数量。也可以直接浏览[全部作品组件](http://127.0.0.1:4360/?library=components)或查看[参数、回调和 React 接入示例](skills/kaiwu-workbench/references/work-components.md)。
+
+| [Mo CRM · 液态玻璃工作台](demos/mo-crm-dashboard/index.html) | [雕塑金融驾驶舱](demos/financial-strength-dashboard/index.html) | [毛玻璃导航工作室](demos/glassmorphic-studio-menu/index.html) |
+| --- | --- | --- |
+| ![Mo CRM](apps/workbench/public/works/mo-crm-dashboard.jpg) | ![雕塑金融驾驶舱](apps/workbench/public/works/financial-strength-dashboard.jpg) | ![毛玻璃导航工作室](apps/workbench/public/works/glassmorphic-studio-menu.jpg) |
+| [7 个组件](http://127.0.0.1:4360/?library=components&work=mo-crm-dashboard) · 营收、指标、日程、目标、漏斗、排行、商机表单 | [7 个组件](http://127.0.0.1:4360/?library=components&work=financial-strength-dashboard) · 卡包、刻度盘、信用因素、走势、资产负债、方案、额度 | [6 个组件](http://127.0.0.1:4360/?library=components&work=glassmorphic-studio-menu) · 导航、工作区、搜索、画廊、动态、概览 |
+
+整页 HTML 保留原交互。组件从 [React 注册表](packages/registry/src/components/)独立导出，接受宿主数据和事件回调。通过 `kaiwu_registry_search` 按原作编号检索，例如 `{"query":"mo-crm-dashboard"}`。将返回的 `componentId`（即 `components[].id`）交给 `kaiwu_artifact_export`，可选 `single-file-html` 或 `react-source`。
+
+「整理」支持多选移出和重新加入，保存在当前浏览器与工作台地址下。不会删除原件或改变 MCP 目录。工作台列出 31 套双轨模板和 3 套 HTML 原作，另有 88 个活体组件、17 个 EU 基线组件与 2 套配方。
+
 [来料质检 R2 装配单](skills/kaiwu-workbench/assets/incoming-inspection.eu3.json)　·　下载上方的设计规范，在「实样对照」切换三个版本，点击「查看库内原件」放大参考图。示例含 7 批试用记录，刷新后还原。
 
 ## v3.7 源码版
@@ -50,7 +63,7 @@
 | | 冻结皮肤层 | `@kaiwu/theme-engine`（单文件自包含） | 3 皮肤（`kaiwu-paper / linear-obsidian / daylight-ink`）× 明暗 6 组，对比度 `≥ 4.5:1` |
 | | 物理动效层 | `@kaiwu/layout-engine` / Motion Craft | 闭式阻尼弹簧 + 可中断反缩放 FLIP + 0 `transition: all` + 邻居抖动 `≤ 1px` |
 | **组件与资产** | EU 基线件 | `@kaiwu/registry/eu3-baseline` | 17 枚 `.kwb-*` + `@layer kaiwu-baseline` 组件与 `EuAssemblyRenderer` |
-| | 既有双轨资产 | `@kaiwu/registry` + `templates/v34/` | 31/31 套 `v36-dual` 双轨旗舰（语义健康 100/100）+ 68 枚既有活体组件 |
+| | 既有双轨资产 | `@kaiwu/registry` + `templates/v34/` | 31/31 套 `v36-dual` 双轨旗舰（语义健康 100/100）+ 88 枚活体组件 |
 | | 平面与海报 | `@kaiwu/graphic-engine` + `demos/` | 24 图层多尺寸约束求解、16 套母版、12 维风格 DNA、套印海报工坊 v2.5 |
 | **编译与引擎** | 双轨编译器 | `@kaiwu/compiler` + `cpp/src/compiler` | 同源直出 `0 @kaiwu/*` 独立 React 工程 + 零外链离线单文件 HTML（内联 WOFF2） |
 | | 纯 C++20 引擎 | `cpp/scripts/build.ps1` → `cpp/bin/kaiwu.exe` | 13 模块纯 C++20 原生总装（0 Rust、0 第三方库）：双域服务、单实例 `kaiwu daemon`、原生 CDP 证伪与工作室内核 |
@@ -73,7 +86,7 @@
 - **唯一内核（`@kaiwu/core-contracts/eu3`）**：永久封闭 6 元槽、8 组正交特征、5 类标准工程边（`compose / constrain / reference / account / joint_verify`）与 7 类确定性边绑定；内置 **16 枚封闭原型池（`EU_ARCHETYPE_CATALOG`）** 与密度硬上限（`EU_BASELINE_LIMITS`：标题 `≤36` 字、KPI `1..4`、表列 `1..6`、看板 `1..4`、筛选 `≤6`、表单 `≤8`）。
 - **联合验收（`verifyEuAssembly`）**：对纯 JSON 装配单（`*.eu3.json`）执行无妥协校验，精确归因 `support_infeasible (⊥_D)`、`joint_infeasible (⊥_D)`、`action_forbidden / update_pollution (⊥_A)`、`H_bind` 与 `H_cut`；编译入口短路复验，红灯时返回 `EU_ASSEMBLY_REJECTED` 且 **0 文件落盘**。
 - **3×2 冻结皮肤（`@kaiwu/theme-engine`）**：严格单文件 0 import 自包含与模板中立，内联 `kaiwu-paper` / `linear-obsidian` / `daylight-ink` × `light / dark` 共 6 组完整 `--kw-*` 令牌，`verifyFrozenSkinsContrast()` 实测 6 组对比度全部 `≥ 4.5:1`。
-- **17 枚隔离基线组件（`@kaiwu/registry/eu3-baseline`）**：独立子入口零污染既有 68 枚组件计数；全量 `.kwb-*` 前缀包裹于 `@layer kaiwu-baseline`，涵盖 L1 骨架壳（`EuAppShell`、`EuAssemblyRenderer`）、L2 区域件（8 枚）、L3 原子原语（4 枚）与 L4 治理护栏（3 枚，含只读 `Eu3InspectorDrawer`）。
+- **17 枚隔离基线组件（`@kaiwu/registry/eu3-baseline`）**：单独计数，主入口保留 88 枚活体组件；全量 `.kwb-*` 前缀包裹于 `@layer kaiwu-baseline`，涵盖 L1 骨架壳（`EuAppShell`、`EuAssemblyRenderer`）、L2 区域件（8 枚）、L3 原子原语（4 枚）与 L4 治理护栏（3 枚，含只读 `Eu3InspectorDrawer`）。
 - **AI 五步强制施工流**：`kaiwu_eu_archetypes_list` → 纯 JSON `*.eu3.json`（0 行手写 TSX/CSS）→ `kaiwu_eu_assembly_verify` → `kaiwu_eu_assembly_compile`（直出 `0 @kaiwu/*` 独立 React 源码包 + 零外链离线单文件 HTML + `@kaiwu/verifier` 真机证伪 + 原子登记工作台）→ 人类单壳签收。
 
 ### 2. 单壳 6 镜头统一工作台（`4360 / 4361`）
@@ -81,22 +94,22 @@
 `apps/workbench` 采用双域安全隔离架构（控制域 `http://127.0.0.1:4360` + 隔离预览沙箱 `http://127.0.0.1:4361`，通过同源校验 `MessageChannel` 双向点选 `data-eu-id`），以 6 枚平级镜头承载全媒介工作流，草稿编辑零弹窗，后果边界收束至全应用唯一 `<dialog>`（`BoundaryApprovalSheet`）：
 
 1. **`web`**：AI 装配工程置顶直开 + 31 套 `v36-dual` 双轨旗舰，左栏六档 EU 层级骨相与右栏 `TraitCardStack`。
-2. **`registry`**：68 枚既有活体组件 + 17 枚 `EU 基线` 分组浏览与参数检视。
+2. **`registry`** 支持浏览 88 枚活体组件和 17 枚 EU 基线组件，按原作筛选、实时调参并导出。
 3. **`graphic`**：标准多尺寸平面工程（24 图层、渠道联动、约束求解与锁区防护）。
 4. **`editorial`**：16 套平面母版、12 维风格 DNA 分析再创造与离线工作室导出。
 5. **`motion`**：动态插画壁纸、HeadRig 2.5D 颅面舞台、Live2D 多层 PSD 与 WebGL2 预览。
 6. **`govern`**：知识与错题本、撤回影响、审阅记录与发布治理 4 标签页。
 
-### 3. v3.6 31 套双轨旗舰与 68 枚既有活体组件（全量兼容）
+### 3. 31 套双轨旗舰与 88 枚活体组件
 
-完整保留 v3.6 双轨确定性编译与证伪基线：
+沿用 v3.6 的双轨编译和验证流程。
 
 - **31 / 31 套 `v36-dual` 双轨全语义旗舰**（`HTML-only` 为 0，首席旗舰 `v34-defined-aurora`，`pnpm audit:semantics` 全部 **100/100**）：支持语义内容直驱、五层 `@layer` + `@scope` 锁区保护、1440/768/390 三断点锁区几何熔断、一画布一 WebGL2 Context 预算分级（`< 20ms` SVG 降级）与 `Exact-Glyph-Rect` 零畸变数字滚轮（误差 `≤ 0.05px`）。
 - **6 域 24 条可机判规则**（`GN-01..05` + `uiux / web / 3d / kit / visual / motion`），原生 CDP 驱动隔离 Chromium 取证并由写域外 Ed25519 私钥签发可离线验证的 `ScopedProofWitness`。
-- **68 枚既有活体组件**（`@kaiwu/registry` 主入口，计数冻结零污染）：含 9 枚基础与微动效原语、18 枚 Motion Craft 复合微交互原语、9 枚触感 3D 与空间舞台、2 枚叙事区块与 30 枚工作台/HUD/画廊壳层（搭配 `pro-workbench` / `tactile-editorial` 2 套艺术指导 Recipes）。
+- **88 枚活体组件** 包括 39 枚原语、13 枚触感与空间组件、2 枚叙事区块及 34 枚外壳与组合组件。原有 68 枚保留，20 枚新增组件均关联到原作。
 
 <details>
-<summary>展开查看 31 套双轨旗舰与 68 枚活体组件完整索引</summary>
+<summary>展开查看 31 套双轨旗舰与原有 68 枚组件</summary>
 
 #### 31 套 `v36-dual` 双轨全语义旗舰
 
@@ -162,7 +175,7 @@ kaiwu-v3.7/
 │   ├── core-contracts/           # EU 3.0 唯一内核（./eu3）、v3.6 契约与 v3.7 Wire 类型
 │   ├── theme-engine/             # 单文件自包含 3×2 冻结皮肤引擎与对比度审计
 │   ├── layout-engine/            # 单文件自包含闭式物理弹簧与可中断反缩放 FLIP 引擎
-│   ├── registry/                 # 68 既有活体组件（主入口）+ 17 EU 基线组件（./eu3-baseline）
+│   ├── registry/                 # 88 活体组件（主入口）+ 17 EU 基线组件（./eu3-baseline）
 │   ├── graphic-engine/           # 24 图层多尺寸图形工程、16 母版、风格 DNA 与防膏药透明审计
 │   ├── live2d-runtime/           # 四通道遮罩、HeadRig 物理、WebGL2 舞台与全息闪卡 (.sarcard.json)
 │   ├── brand-kit/ & fonts/       # 品牌资产包与离线 WOFF2 字体内联管线
@@ -207,7 +220,7 @@ kaiwu-v3.7/
 | **EU-First 强制装配（3 项）** | `kaiwu_eu_archetypes_list` | 查 16 枚封闭原型、`EU_BASELINE_LIMITS`、3×2 冻结皮肤与 5 边 7 绑定 |
 | | `kaiwu_eu_assembly_verify` | 唯一内核联合验收，返回 `⊥_D / ⊥_A / H_cut / H_bind` 归因与 EU 投影 |
 | | `kaiwu_eu_assembly_compile` | 先验短路（不通过 0 落盘），双轨编译独立 React + 离线 HTML，支持真机证伪与工作台直开入库 |
-| **v3.6 兼容核心（Legacy 10 项）** | `kaiwu_registry_search` / `kaiwu_templates_list` | 检索 68 枚既有活体组件、2 套 Recipes 与 31 套双轨模板 |
+| **v3.6 兼容核心（Legacy 10 项）** | `kaiwu_registry_search` / `kaiwu_templates_list` | 检索 88 枚活体组件、2 套配方、31 套双轨模板与 3 套整页原作 |
 | | `kaiwu_project_inspect` / `kaiwu_contract_lift` / `kaiwu_contract_patch` | 项目只读体检、契约提升与带锁区校验的局部补丁提交 |
 | | `kaiwu_artifact_export` / `kaiwu_verify_run` / `kaiwu_witness_verify` | 双轨导出、隔离 Chromium 五态实拍取证与 Ed25519 离线验签 |
 | | `kaiwu_assumptions_manage` / `kaiwu_visual_review_signoff` | 显式假设管理与绑定最新已验 Witness 的人工视觉签收 |
@@ -272,7 +285,7 @@ native/kaiwu-motion-engine/bin/kaiwu_motion.exe pet --project assets/v37/editori
 pnpm typecheck                       # 全仓 TypeScript 类型检查
 pnpm test                            # 全仓 19 工作区 Vitest 单元测试
 pnpm test:cpp                        # 纯 C++20 原生引擎全量编译与 6 套原生测试
-pnpm check:arch                      # 架构、模板 EU 连续性、68/2/31 资产、版本、纯 C++20 与 0 rust/ 总检
+pnpm check:arch                      # 架构、模板 EU 连续性、88/2/31 资产、版本、纯 C++20 与 0 rust/ 总检
 node scripts/check-uiux-guards.mjs   # CSS 令牌、壳层规范、皮肤对比度与反孤岛守卫
 node scripts/v37/boundaries/check.mjs # C++20 模块 #include 单向依赖图 + TS 模块边界白名单审计
 node scripts/v37/contracts/cpp.mjs --verify # C++20 <-> TS v37 Wire 契约跨语言对拍验证

@@ -181,6 +181,26 @@ const EXPECTED_IDS = [
   '@kaiwu/secret-key-mask-row',
   '@kaiwu/frosted-folder-archive',
   '@kaiwu/inline-rewrite-draft',
+  '@kaiwu/mo-revenue-trend',
+  '@kaiwu/mo-metric-grid',
+  '@kaiwu/mo-agenda',
+  '@kaiwu/mo-target-bars',
+  '@kaiwu/mo-pipeline',
+  '@kaiwu/mo-seller-ranking',
+  '@kaiwu/mo-deal-editor',
+  '@kaiwu/sculpt-card-stack',
+  '@kaiwu/sculpt-score-dial',
+  '@kaiwu/sculpt-factor-grid',
+  '@kaiwu/sculpt-score-growth',
+  '@kaiwu/sculpt-balance',
+  '@kaiwu/sculpt-offers',
+  '@kaiwu/sculpt-utilization',
+  '@kaiwu/studio-glass-nav',
+  '@kaiwu/studio-space-switcher',
+  '@kaiwu/studio-command-search',
+  '@kaiwu/studio-project-grid',
+  '@kaiwu/studio-activity-feed',
+  '@kaiwu/studio-metric-strip',
 ] as const;
 
 const EDITH_EU_IDS = [
@@ -304,10 +324,12 @@ function buildExtremeParams(
 }
 
 describe('@kaiwu/registry', () => {
-  it('registers all 68 living components passing ComponentManifestSchema', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(68);
+  it('registers all 88 living components passing ComponentManifestSchema', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(88);
+    expect(REGISTRY_MANIFESTS.filter(row => !row.sourceWorkId)).toHaveLength(68);
+    expect(REGISTRY_MANIFESTS.filter(row => row.sourceWorkId)).toHaveLength(20);
     const ids = REGISTRY_MANIFESTS.map((m) => m.id);
-    expect(new Set(ids).size).toBe(68);
+    expect(new Set(ids).size).toBe(88);
     expect(Object.keys(COMPONENT_EXPORTS).sort()).toEqual([...EXPECTED_IDS].sort());
     for (const expectedId of EXPECTED_IDS) {
       expect(ids).toContain(expectedId);
@@ -350,7 +372,7 @@ describe('@kaiwu/registry', () => {
     expect(css).toContain('--kw-bg: #F6F4EF;');
   });
 
-  it('renders all 68 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
+  it('renders all 88 components across min/default/max slider extremes with data-eu-id, zero forbidden microcopy, and zero external links', () => {
     for (const manifest of REGISTRY_MANIFESTS) {
       const Component = COMPONENT_EXPORTS[manifest.id]!;
       for (const preset of ['min', 'default', 'max'] as const) {
@@ -519,7 +541,9 @@ describe('@kaiwu/registry', () => {
   });
 
   it('exports complete source trees with recursive sibling deps, inlined engines, and zero @kaiwu/* runtime imports', async () => {
-    expect(searchRegistry({ category: 'tactile-3d' })).toHaveLength(9);
+    const tactile = searchRegistry({ category: 'tactile-3d' });
+    expect(tactile.filter(item => !item.sourceWorkId)).toHaveLength(9);
+    expect(tactile.filter(item => item.sourceWorkId)).toHaveLength(4);
     expect(searchRegistry({ spatialTier: 'DOM_SYNCED_3D' }).map((m) => m.id)).toEqual([
       '@kaiwu/synced-prism-stage',
       '@kaiwu/single-pass-webgl2-stage',

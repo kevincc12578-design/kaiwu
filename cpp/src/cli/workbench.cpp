@@ -95,6 +95,14 @@ base::Json KaiwuEngine::get_project(const std::string& project_id, const std::st
         auto lock = project_writer(project_id);
         if (auto eu = dispatch_assembly(config_, project_id, "workbench:detail", control_origin(),
                                         base::Json::object(), preview_origin)) return std::move(*eu);
+        if (auto item = find_library_work(project_id)) {
+            const auto artifact = read_library_work(*item);
+            return base::Json::object({
+                {"work", *item}, {"format", "standalone-html"}, {"previewUrl", preview_origin + "/preview/" + project_id},
+                {"revision", item->at("revision")}, {"contentDigest", artifact.hash},
+                {"latestWitness", nullptr}, {"witnessVerifiedOffline", false},
+            });
+        }
         Project project = resolve_project(project_id, Surface::Workbench);
         auto proof = project_proof(project, std::nullopt);
         const auto* witness = proof.has_value() ? &proof->witness : nullptr;
@@ -265,6 +273,7 @@ base::Json KaiwuEngine::search_registry(
                    tier.has_value() ? std::optional<std::string_view>(*tier) : std::nullopt,
                    q.has_value() ? std::optional<std::string_view>(*q) : std::nullopt)
             .to_json();
+        if (!category && !tier) result["works"] = library_works(q);
         if (const auto* baseline = catalog().snapshot().extensions.get("eu3Baseline")) {
             result["eu3Baseline"] = baseline->at("components");
             result["frozenSkins"] = baseline->at("skins");
@@ -302,6 +311,9 @@ server::RenderedPreview KaiwuEngine::render_preview(
             return server::RenderedPreview{
                 eu->at("html").as_string(), eu->at("artifactHash").as_string(), eu->at("revision").as_string()
             };
+        }
+        if (auto item = find_library_work(id)) {
+            return read_library_work(*item).into_preview(item->at("revision").as_string());
         }
         return preview(
             id,

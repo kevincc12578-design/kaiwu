@@ -166,18 +166,25 @@ base::Json KaiwuEngine::call_tool(const std::string& name, base::Json input) {
         }
     }
     if (name == "kaiwu_registry_search") {
-        return registry(
+        auto result = registry(
                    opt_string(input, "category"),
                    opt_string(input, "spatialTier"),
                    opt_string(input, "query"))
             .to_json();
+        if (!input.contains("category") && !input.contains("spatialTier"))
+            result["works"] = library_works(opt_string(input, "query"));
+        return result;
     }
     if (name == "kaiwu_templates_list") {
-        return templates().list(
+        auto result = templates().list(
             opt_string(input, "format"),
             opt_string(input, "tier"),
             opt_string(input, "primaryBranch"),
             opt_string(input, "query"));
+        if (!input.contains("format") && !input.contains("tier") &&
+            opt_string(input, "primaryBranch").value_or("APP_WORKBENCH") == "APP_WORKBENCH")
+            result["works"] = library_works(opt_string(input, "query"));
+        return result;
     }
     if (name == "kaiwu_project_inspect") {
         return inspect(input.at("projectId").as_string());
@@ -365,6 +372,22 @@ base::Json DaemonMcpBackend::call_tool(const std::string& name, base::Json argum
     if (name == "kaiwu_eu_archetypes_list" || name == "kaiwu_eu_assembly_verify" ||
         name == "kaiwu_eu_assembly_compile" || is_eu_project_call(config, name, arguments)) {
         return KaiwuEngine(std::move(config)).call_tool(name, std::move(arguments));
+    }
+    // A long-running daemon can predate the currently installed catalogue.
+    // Resolve catalogue reads and component exports against the same revision
+    // as the proxy. All existing store operations keep their shared daemon.
+    if (name == "kaiwu_registry_search" || name == "kaiwu_templates_list" ||
+        (name == "kaiwu_artifact_export" && arguments.contains("componentId") &&
+            !arguments.contains("projectId") && !arguments.contains("command"))) {
+        config.bundle_cache_dir = config.store_dir / ".bundle-cache";
+        return KaiwuEngine(std::move(config)).call_tool(name, std::move(arguments));
+    }
+    if (name == "kaiwu_project_inspect" || name == "kaiwu_artifact_export") {
+        const auto id = opt_string(arguments, "projectId");
+        if (id && contracts::is_valid_project_id(std::string(*id))) {
+            KaiwuEngine local(config);
+            if (local.find_library_work(std::string(*id))) return local.call_tool(name, std::move(arguments));
+        }
     }
     return client_.call(name, std::move(arguments));
 }

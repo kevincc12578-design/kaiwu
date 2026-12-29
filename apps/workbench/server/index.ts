@@ -83,6 +83,8 @@ const MIME_MAP: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -272,6 +274,14 @@ export async function startWorkbenchServers(
           }
 
           if (!action && method === 'GET') {
+            const work = await deps.getWholeWork?.(projectId);
+            if (work) {
+              sendJson(res, 200, { ok: true, data: {
+                work, format: work.format, previewUrl: previewOrigin + '/preview/' + projectId,
+                revision: work.revision, contentDigest: work.contentDigest, latestWitness: null, witnessVerifiedOffline: false,
+              } });
+              return;
+            }
             const detail = await deps.getProject(projectId);
             if (!detail) {
               sendApiError(res, 404, 'PROJECT_NOT_FOUND', `Project "${projectId}" was not found.`);

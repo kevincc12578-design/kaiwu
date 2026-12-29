@@ -213,14 +213,14 @@ describe('工作台 EU 装配项目直开验收与 EU 基线组件清单', () =>
     expect(listAgainJson.data.projects.filter((p) => p.projectId === 'supply-chain-ops')).toHaveLength(1);
   });
 
-  it('GET /api/v1/registry 保持 68 枚原组件不动并增量返回 17 枚 eu3Baseline，独立 /api/v1/eu3-baseline 同步可用', async () => {
+  it('GET /api/v1/registry 返回 68 枚原组件与 20 枚作品组件并增量返回 17 枚 eu3Baseline，独立 /api/v1/eu3-baseline 同步可用', async () => {
     expect(running).not.toBeNull();
     const auth = { [SESSION_HEADER_NAME]: running!.sessionToken };
 
     const regRes = await fetch(`${running!.controlUrl}/api/v1/registry`, { headers: auth });
     expect(regRes.status).toBe(200);
     const regJson = (await regRes.json()) as { ok: true; data: RegistryListDto };
-    expect(regJson.data.components).toHaveLength(68);
+    expect(regJson.data.components).toHaveLength(88);
     expect(regJson.data.recipes).toHaveLength(2);
     expect(regJson.data.eu3Baseline).toHaveLength(17);
 
@@ -354,7 +354,7 @@ describe('工作台 EU 装配项目直开验收与 EU 基线组件清单', () =>
         selectedEuId: null,
         onSelectEu: () => {},
         components: [],
-        totalComponentsCount: 68,
+        totalComponentsCount: 88,
         selectedComponentId: null,
         onSelectComponent: () => {},
         registryCategory: 'eu3-baseline',

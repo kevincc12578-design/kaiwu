@@ -294,6 +294,7 @@ std::string_view static_content_type(const std::filesystem::path& path) {
     if (ext == "json") return "application/json; charset=utf-8";
     if (ext == "svg") return "image/svg+xml";
     if (ext == "png") return "image/png";
+    if (ext == "jpg" || ext == "jpeg") return "image/jpeg";
     if (ext == "ico") return "image/x-icon";
     if (ext == "woff2") return "font/woff2";
     return "application/octet-stream";

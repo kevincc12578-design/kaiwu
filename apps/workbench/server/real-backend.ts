@@ -2,26 +2,20 @@ import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { buildSingleFileHtml, compileProjectScaffold, createCompilerService } from '@kaiwu/compiler';
+import { buildSingleFileHtml, compileProjectScaffold, componentContract, createCompilerService, validWorkControls } from '@kaiwu/compiler';
 import {
   DEFAULT_CONTROL_PORT,
   PolicyIdSchema,
   hashCanonical,
   type ChangeInputEU,
-  type ComponentCategory,
   type DomainId,
   type EUContractGraph,
   type PolicyId,
-  type SpatialTier,
   type VisualReviewRecord,
 } from '@kaiwu/core-contracts';
 import { createNodeRevisionStore } from '@kaiwu/kernel/node-store';
-import {
-  ART_DIRECTION_RECIPES,
-  REGISTRY_MANIFESTS,
-  getComponentManifest,
-  searchRegistry,
-} from '@kaiwu/registry';
+import { REGISTRY_MANIFESTS, getComponentManifest } from '@kaiwu/registry';
+import { createWorkLibrary } from './work-library.js';
 import type { VerifierRunner } from '@kaiwu/verifier';
 import { createWitnessAuthority, createWitnessKernel } from '../../../packages/mcp-server/src/witness-runtime.js';
 import { cloneSeedProjects } from '../src/fixtures/seed-projects.js';
@@ -44,7 +38,7 @@ import {
   EU_ASSEMBLY_GROUP_LABEL, EU_ASSEMBLY_SORT_ORDER, type StoredEuAssemblyRecord,
 } from './eu-assembly-store.js';
 import { assemblyPath } from '../../../packages/mcp-server/src/eu-assembly-registration.js';
-import { augmentRegistryResponse, exportEuAssemblyArtifact, renderEuAssemblyPreview, renderEuAssemblyVerifyArtifact } from './eu-assembly-routes.js';
+import { exportEuAssemblyArtifact, renderEuAssemblyPreview, renderEuAssemblyVerifyArtifact } from './eu-assembly-routes.js';
 
 export interface RealWorkbenchBackendOptions {
   controlOrigin?: string;
@@ -77,6 +71,8 @@ export function createRealWorkbenchBackend(
   const euAssemblyStore = createEuAssemblyStore(dataDir);
   const styles = createScopedStyleStore(dataDir);
   const patchCircuit = createDualPatchCircuit();
+  const library = createWorkLibrary(templatesRoot, async id =>
+    Boolean(await store.getSummary(id) || await euAssemblyStore.getRecord(id)));
 
   async function loadProject(projectId: string) {
     const euAssembly = await euAssemblyStore.getRecord(projectId);
@@ -235,8 +231,12 @@ export function createRealWorkbenchBackend(
           witnessVerifiedOffline: Boolean(verified),
         };
       }));
-      return [...euItems, ...items].sort((a, b) => a.sortOrder - b.sortOrder || a.projectId.localeCompare(b.projectId));
+      const taken = new Set([...euItems, ...items].map(row => row.projectId));
+      const works = library.summaries(taken);
+      return [...euItems, ...items, ...works].sort((a, b) => a.sortOrder - b.sortOrder || a.projectId.localeCompare(b.projectId));
     },
+
+    getWholeWork: library.getWholeWork,
 
     async getProject(projectId: string) {
       const project = await loadProject(projectId);
@@ -401,24 +401,21 @@ export function createRealWorkbenchBackend(
       }
     },
 
-    async listRegistry(query) {
-      const components = searchRegistry({
-        category: query.category as ComponentCategory | undefined,
-        spatialTier: query.tier as SpatialTier | undefined,
-        q: query.q,
-      });
-      return augmentRegistryResponse({ components, recipes: Object.values(ART_DIRECTION_RECIPES) });
-    },
+    listRegistry: library.listRegistry,
 
     async exportArtifact(input) {
+      const work = await library.export(input);
+      if (work) return work;
       if (input.componentId) {
         const manifest = getComponentManifest(input.componentId);
         if (!manifest) {
           throw new WorkbenchHttpError(404, 'COMPONENT_NOT_FOUND', `未找到活体组件：${input.componentId}`);
         }
+        if (!validWorkControls(manifest, input.paramOverrides))
+          throw new WorkbenchHttpError(422, 'INVALID_COMPONENT_PARAM', '组件参数无效，请检查类型和范围。');
         if (input.target === 'react-source') {
           const installed = await compiler.installComponents({
-            componentIds: [manifest.id],
+            componentIds: [manifest.id], paramOverrides: input.paramOverrides,
             recipeId: manifest.spatialTier === 'DOM_SYNCED_3D' ? 'tactile-editorial' : 'pro-workbench',
           });
           return {
@@ -426,6 +423,11 @@ export function createRealWorkbenchBackend(
             files: installed.files,
             artifactHash: hashCanonical(installed.files),
           };
+        }
+        if (manifest.sourceWorkId) {
+          const contract = componentContract(manifest, 'pro-workbench', input.paramOverrides);
+          const { html, artifactHash } = await buildSingleFileHtml({ contract });
+          return { target: input.target, files: [{ path: manifest.slug + '.standalone.html', content: html }], artifactHash };
         }
         const renderedComp = renderComponentPreviewHtml({
           manifest,
@@ -496,6 +498,8 @@ export function createRealWorkbenchBackend(
     },
 
     async renderPreviewHtml(projectId: string, context) {
+      const work = await library.render(projectId);
+      if (work) return work;
       if (projectId.startsWith('comp-') || projectId.startsWith('component-')) {
         const slug = projectId.startsWith('comp-')
           ? projectId.slice('comp-'.length)
@@ -503,16 +507,15 @@ export function createRealWorkbenchBackend(
         const manifest = getComponentManifest(slug);
         if (!manifest) return null;
         const revision = `comp-${manifest.version}`;
-        const renderedComp = renderComponentPreviewHtml({
-          manifest,
-          controlOrigin: context?.controlOrigin ?? controlOrigin,
-          revision,
-        });
-        return {
-          html: renderedComp.html,
-          artifactHash: renderedComp.artifactHash,
-          revision,
-        };
+        const origin = context?.controlOrigin ?? controlOrigin;
+        if (manifest.sourceWorkId) {
+          const contract = { ...componentContract(manifest, 'pro-workbench'), revision };
+          const artifact = await buildSingleFileHtml({
+            contract, mode: context?.mode, fontMode: 'link', includeBridge: true, controlOrigin: origin,
+          });
+          return { ...artifact, revision };
+        }
+        return { ...renderComponentPreviewHtml({ manifest, controlOrigin: origin, revision }), revision };
       }
       const project = await loadProject(projectId);
       if (!project) return null;

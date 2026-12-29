@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KAIWU_VERSION } from '../packages/core-contracts/src/protocol.js';
 import { ART_DIRECTION_RECIPES } from '../packages/registry/src/recipes.js';
+import { WHOLE_WORKS, readWholeWork } from '../packages/registry/src/whole-works.js';
 import { buildEu3BaselineApiPayload } from '../apps/workbench/server/eu-assembly-routes.js';
 import {
   REGISTRY_MANIFESTS,
@@ -15,6 +16,7 @@ const relativePath = 'cpp/assets/registry-catalog.json';
 const catalogPath = fileURLToPath(new URL(`../${relativePath}`, import.meta.url));
 
 function catalogJson(): string {
+  for (const work of WHOLE_WORKS) readWholeWork(work);
   const catalog = {
     schemaVersion: '3.6.0',
     kaiwuVersion: KAIWU_VERSION,
@@ -23,6 +25,7 @@ function catalogJson(): string {
     shellStyleCount: Object.keys(SHELL_STYLE_BUNDLES).length,
     components: REGISTRY_MANIFESTS,
     eu3Baseline: buildEu3BaselineApiPayload(),
+    works: WHOLE_WORKS,
     recipes: ART_DIRECTION_RECIPES,
     shellStyleBundles: SHELL_STYLE_BUNDLES,
     selfContainedShellIds: [...SELF_CONTAINED_SHELL_IDS],

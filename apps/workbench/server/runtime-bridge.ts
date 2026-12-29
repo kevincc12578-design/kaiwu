@@ -51,7 +51,7 @@ export interface VisualReviewRequest {
   notes: string;
 }
 
-export type ProjectFormat = TemplateManifestEntry['format'] | 'eu3-assembly';
+export type ProjectFormat = TemplateManifestEntry['format'] | 'eu3-assembly' | 'standalone-html';
 export type ProjectTier = TemplateManifestEntry['tier'] | 'eu3_assembly';
 
 export interface ProjectListItem {
@@ -88,6 +88,7 @@ export interface WorkbenchProjectDetail {
 
 export interface WorkbenchBackendDeps {
   listProjects(): Promise<ProjectListItem[]>;
+  getWholeWork?(projectId: string): Promise<import('@kaiwu/registry').WholeWork | undefined>;
   getProject(projectId: string): Promise<WorkbenchProjectDetail | null>;
   patchProject(
     projectId: string,
@@ -125,6 +126,7 @@ export interface WorkbenchBackendDeps {
     components: ComponentManifest[];
     recipes: ArtDirectionRecipe[];
     eu3Baseline?: readonly Eu3BaselineComponentManifest[];
+    works?: readonly import('@kaiwu/registry').WholeWork[];
   }>;
   exportArtifact(input: {
     projectId?: string;

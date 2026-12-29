@@ -99,8 +99,8 @@ function extractAllEuIds(html: string): { readonly all: string[]; readonly dupli
 }
 
 describe('@kaiwu/registry/eu3-baseline · 17 枚基线组件清单与双名导出', () => {
-  it('精确登记 17 枚 L1–L4 基线组件，且与主入口既有 68 枚计数零污染（红线 R2）', () => {
-    expect(REGISTRY_MANIFESTS).toHaveLength(68);
+  it('精确登记 17 枚 L1–L4 基线组件，且与主入口全部 88 枚计数零污染（红线 R2）', () => {
+    expect(REGISTRY_MANIFESTS).toHaveLength(88);
     expect(EU3_BASELINE_MANIFESTS).toHaveLength(17);
 
     const ids = EU3_BASELINE_MANIFESTS.map((m) => m.id);

@@ -5,6 +5,12 @@
 
 ---
 
+### 2026-12-29 · 三套原作与 20 个可复用组件
+
+- [整页作品](http://127.0.0.1:4360/?library=works)纳入 Mo CRM、雕塑金融驾驶舱与毛玻璃导航工作室，保留原始 HTML 和交互。现在可浏览 31 套双轨模板和 3 套 HTML 原作。「整理」只调整当前浏览器与工作台地址下的可见清单。
+- [作品组件](http://127.0.0.1:4360/?library=components)按来源分为 7、7、6 个组件，均可独立预览、调参、导出单文件 HTML 或 React 源码。主注册表共 88 个组件，另有 17 个 EU 基线组件、2 套配方。原有 16 种 EU 装配原型不变。数据属性、事件回调与 MCP 用法见[接入说明](skills/kaiwu-workbench/references/work-components.md)。
+- 重新构建并启动工作台，重新连接 MCP 后可按原作编号检索。用 `node scripts/v37/verify-whole-works.mjs` 复验原件、整理与还原，用 `node scripts/v37/verify-work-components.mjs` 复验组件交互、参数导出与独立 React 工程运行。两个脚本均可传入本机工作台地址和验收目录。
+
 ### 2026-12-28 · 公开源码更新，来料质检 R2
 
 - [设计规范与实样对照](docs/design/开物前端基础设计规范.html#example)内嵌原样例、上一版与 R2。下载后离线打开。每版使用独立的试用数据。重载只还原当前示例。

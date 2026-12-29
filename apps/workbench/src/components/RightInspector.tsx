@@ -90,6 +90,7 @@ const INSPECTOR_TABS: ReadonlyArray<{
 const PHYSICS_PRESET_IDS: readonly PhysicsPresetId[] = ['snappy', 'heavy-glass', 'silk'];
 
 const FORMAT_PERMISSION_TITLES: Record<ProjectFormat, string> = {
+  'standalone-html': 'HTML 原作仅支持预览和原件下载',
   'eu3-assembly': '服务端只读派生许可 · 当前项目为 EU 3.0 声明式装配工程 (eu3-assembly)',
   'legacy-html': '服务端只读派生许可 · 当前项目为 v3.5 legacy-html 格式',
   'v36-dual': '服务端只读派生三档许可（严禁前端伪造）',
@@ -159,6 +160,7 @@ export function RightInspector({
     selectedNode?.contentBrief?.lockRationale?.trim() ||
     effectiveProjection?.units.find((unit) => unit.identity.eid === selectedEu3TargetId)?.traits.lockGuard?.rationale?.trim() ||
     '未提供锁定原因，请向工程负责人核实。';
+  const isWorkPart = mode === 'registry' && Boolean(activeManifest?.sourceWorkId) && !selectedEu3Baseline;
   const openAssumptionsCount =
     contract?.assumptions.filter((a) => a.status === 'open').length ?? 0;
 
@@ -173,9 +175,9 @@ export function RightInspector({
       <div
         role="tablist"
         aria-label="检查器面板切换"
-        className="grid grid-cols-3 border-b border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] shrink-0"
+        className={`grid ${isWorkPart ? 'grid-cols-2' : 'grid-cols-3'} border-b border-[var(--kw-border)] bg-[var(--kw-surface-elevated)] shrink-0`}
       >
-        {INSPECTOR_TABS.map(({ id, label, Icon }) => {
+        {INSPECTOR_TABS.filter(tab => !isWorkPart || tab.id !== 'gates').map(({ id, label, Icon }) => {
           const selected = activeTab === id;
           return (
             <button
@@ -191,7 +193,7 @@ export function RightInspector({
               }}
             >
               <Icon size={13} />
-              {label}
+              {isWorkPart && id === 'assumptions' ? '源码与导出' : label}
               {id === 'assumptions' && openAssumptionsCount > 0 && (
                 <span
                   className="kw-mono text-[10px] px-1 rounded-full"
@@ -395,6 +397,12 @@ export function RightInspector({
             </section>
           ) : activeManifest ? (
             <>
+              {activeManifest.sourceWorkId ? (
+                <section className="space-y-1">
+                  <h2 className="text-sm font-semibold">{activeManifest.name}</h2>
+                  <p className="text-xs text-[var(--kw-ink-muted)]">{activeManifest.description.split(' · ').at(-1)}</p>
+                </section>
+              ) : (
               <section className="space-y-1.5">
                 <div className="text-[11px] font-semibold text-[var(--kw-ink-muted)]">
                   物理手感预设
@@ -420,10 +428,11 @@ export function RightInspector({
                   })}
                 </div>
               </section>
+              )}
 
               <section className="space-y-2.5">
                 <div className="text-[11px] font-semibold text-[var(--kw-ink-muted)]">
-                  实时参数滑块 ({activeManifest.controls.length})
+                  {activeManifest.sourceWorkId ? '组件参数' : '实时参数滑块'} ({activeManifest.controls.length})
                 </div>
                 {activeManifest.controls.map((ctrl) => {
                   const rawVal = currentParams[ctrl.key] ?? ctrl.defaultValue;
@@ -437,10 +446,11 @@ export function RightInspector({
                         <label htmlFor={`param-${ctrl.key}`} className="font-medium">
                           {ctrl.label}
                         </label>
-                        <span className="kw-mono text-[11px] text-[var(--kw-ink-muted)]">
-                          {String(rawVal)}
-                          {ctrl.unit ? ` ${ctrl.unit}` : ''}
-                        </span>
+                        {(!activeManifest.sourceWorkId || ctrl.type === 'range') && (
+                          <span className="kw-mono text-[11px] text-[var(--kw-ink-muted)]">
+                            {String(rawVal)}{ctrl.unit ? ` ${ctrl.unit}` : ''}
+                          </span>
+                        )}
                       </div>
 
                       {ctrl.type === 'range' && (
@@ -468,12 +478,14 @@ export function RightInspector({
                           className="kw-btn w-full justify-between"
                         >
                           <span>{checked ? '已开启' : '已关闭'}</span>
-                          <span className="kw-mono text-[11px]">{String(checked)}</span>
+                          {activeManifest.sourceWorkId ?
+                            <span aria-hidden="true">{checked ? '●' : '○'}</span> :
+                            <span className="kw-mono text-[11px]">{String(checked)}</span>}
                         </button>
                       )}
 
                       {ctrl.type === 'select' && (
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1" role="group" aria-label={ctrl.label}>
                           {(ctrl.options ?? []).map((opt) => (
                             <button
                               key={opt}
@@ -584,12 +596,12 @@ export function RightInspector({
         />
       )}
 
-      {activeTab === 'assumptions' && (
+      {activeTab === 'assumptions' && (mode === 'registry' || projectFormat !== 'standalone-html') && (
         <InspectorAssumptionsTab
           mode={mode}
           contract={contract}
           latestWitness={latestWitness}
-          projectFormat={projectFormat === 'eu3-assembly' ? 'v36-dual' : projectFormat}
+          projectFormat={projectFormat === 'legacy-html' ? 'legacy-html' : 'v36-dual'}
           permissions={permissions}
           tier0Feedback={tier0Feedback}
           openAssumptionsCount={openAssumptionsCount}

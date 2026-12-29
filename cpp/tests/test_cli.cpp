@@ -365,12 +365,14 @@ int main() {
         CHECK(ver.stdout_str.find("3.6.0") != std::string::npos);
 
         auto reg = run_kaiwu_json(base_kaiwu_opts(exe, repo, {"registry", "list"}));
-        CHECK_EQ(reg.at("components").size(), 68ULL);
+        CHECK_EQ(reg.at("components").size(), 88ULL);
         CHECK_EQ(reg.at("recipes").size(), 2ULL);
+        CHECK_EQ(reg.at("works").size(), 3ULL);
 
         auto tpl = run_kaiwu_json(base_kaiwu_opts(exe, repo, {"templates", "list"}));
         CHECK_EQ(tpl.at("version").as_string(), std::string(contracts::KAIWU_VERSION));
         CHECK_EQ(tpl.at("totalCount").uint64_or(0), 31ULL);
+        CHECK_EQ(tpl.at("works").size(), 3ULL);
 
         auto audit = run_kaiwu_json(base_kaiwu_opts(exe, repo, {"audit-semantics", "--strict"}));
         CHECK_EQ(audit.at("ok").bool_or(false), true);
@@ -437,6 +439,9 @@ int main() {
         auto reg = mcp.call("kaiwu_registry_search", base::Json::object({{"category", "primitives"}}));
         CHECK(!reg.at("components").empty());
 
+        auto originals = mcp.call("kaiwu_templates_list", base::Json::object({{"query", "MoCRM"}}));
+        CHECK_EQ(originals.at("works").size(), 1ULL);
+        CHECK_EQ(originals.at("works").at(0).at("projectId").as_string(), std::string("mo-crm-dashboard"));
         auto inspect = mcp.call("kaiwu_project_inspect", base::Json::object({{"projectId", talmo}}));
         CHECK_EQ(inspect.at("source").as_string(), std::string("template"));
         CHECK_EQ(inspect.at("witnessVerifiedOffline").bool_or(false), true);
@@ -745,8 +750,14 @@ int main() {
                     auto proxy = McpSession::start(p_opts);
                     proxy.initialize();
                     auto reg = proxy.call("kaiwu_registry_search", base::Json::object());
-                    CHECK_EQ(reg.at("components").size(), 68ULL);
+                    CHECK_EQ(reg.at("components").size(), 88ULL);
+                    CHECK_EQ(reg.at("works").size(), 3ULL);
                     if (i == 0) {
+                        auto original = proxy.call("kaiwu_project_inspect", base::Json::object({
+                            {"projectId", "glassmorphic-studio-menu"}}));
+                        CHECK_EQ(original.at("source").as_string(), std::string("work"));
+                        CHECK_EQ(original.at("format").as_string(), std::string("standalone-html"));
+                        CHECK(!original.at("capabilities").at("supportsVisualReviewSignoff").bool_or(true));
                         auto vw = proxy.call("kaiwu_witness_verify", base::Json::object({{"bundlePath", "aurora.json"}}));
                         CHECK_EQ(vw.at("ok").bool_or(false), true);
                     }
@@ -801,7 +812,7 @@ int main() {
         auto health = base::http_get("http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/health");
         CHECK_EQ(health.status, 200);
         auto hjson = base::parse_json(health.body);
-        CHECK_EQ(hjson.at("data").at("registryCount").uint64_or(0), 68ULL);
+        CHECK_EQ(hjson.at("data").at("registryCount").uint64_or(0), 88ULL);
         CHECK_EQ(hjson.at("data").at("registeredRules").uint64_or(0), 24ULL);
 
         auto idx = base::http_get("http://127.0.0.1:" + std::to_string(control_port) + "/");
@@ -818,7 +829,28 @@ int main() {
         auto plist = base::http_get("http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/projects", auth_hdr);
         CHECK_EQ(plist.status, 200);
         auto pjson = base::parse_json(plist.body);
-        CHECK_EQ(pjson.at("data").at("projects").size(), 31ULL);
+        const auto& items = pjson.at("data").at("projects").as_array();
+        CHECK_EQ(items.size(), 34ULL);
+        std::set<std::string> remaining{"mo-crm-dashboard", "financial-strength-dashboard", "glassmorphic-studio-menu"};
+        size_t dual_count = 0;
+        for (const auto& item : items) {
+            if (item.at("format").as_string() == "v36-dual") { ++dual_count; continue; }
+            const auto& id = item.at("projectId").as_string();
+            CHECK_EQ(remaining.erase(id), 1ULL);
+            CHECK_EQ(item.at("format").as_string(), std::string("standalone-html"));
+            CHECK(item.at("permissions").at("preview").bool_or(false));
+            CHECK(!item.at("permissions").at("productionExport").bool_or(true));
+            auto detail = base::http_get("http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/projects/" + id, auth_hdr);
+            CHECK_EQ(detail.status, 200);
+            auto data = base::parse_json(detail.body).at("data");
+            CHECK(!data.contains("contract"));
+            CHECK_EQ(data.at("work").at("projectId").as_string(), id);
+            auto page = base::http_get(data.at("previewUrl").as_string());
+            CHECK_EQ(page.status, 200);
+            CHECK_EQ(item.at("contentDigest").as_string(), std::string("sha256:") + base::sha256_hex(page.body));
+        }
+        CHECK_EQ(dual_count, 31ULL);
+        CHECK(remaining.empty());
 
         auto prev = base::http_get("http://127.0.0.1:" + std::to_string(preview_port) + "/preview/" + aurora);
         CHECK_EQ(prev.status, 200);
@@ -829,6 +861,18 @@ int main() {
             {"Origin", "http://127.0.0.1:" + std::to_string(control_port)},
             {"Content-Type", "application/json"},
         };
+        auto original = base::http_request("POST",
+            "http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/registry/export", exp_hdr,
+            R"({"projectId":"mo-crm-dashboard","target":"single-file-html"})");
+        CHECK_EQ(original.status, 200);
+        auto output = base::parse_json(original.body).at("data");
+        CHECK_EQ(output.at("files").size(), 1ULL);
+        CHECK_EQ(output.at("artifactHash").as_string(), std::string("sha256:") +
+            base::sha256_hex(output.at("files").at(0).at("content").as_string()));
+        auto unsupported = base::http_request("POST",
+            "http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/registry/export", exp_hdr,
+            R"({"projectId":"mo-crm-dashboard","target":"react-source"})");
+        CHECK_EQ(unsupported.status, 422);
         auto blocked = base::http_request(
             "POST",
             "http://127.0.0.1:" + std::to_string(control_port) + "/api/v1/registry/export",

@@ -29,6 +29,7 @@ export function matchesWorkbenchSource(search: string, document: unknown): boole
 export function projectLocation(href: string, id: string): string {
   const url = new URL(href);
   if (readWorkbenchRoute(url.search).projectEntry !== id) url.searchParams.delete('contentDigest');
+  for (const name of ['library', 'work', 'componentId']) url.searchParams.delete(name);
   url.searchParams.set('projectId', id);
   return url.href;
 }

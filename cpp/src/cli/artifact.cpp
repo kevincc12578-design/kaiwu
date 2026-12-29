@@ -283,6 +283,29 @@ std::optional<contracts::EUContractGraph> themed_contract(
     return std::nullopt;
 }
 
+// Only the registered primitive controls cross the wire. Event handlers and
+// rich data stay typed React props in the host application.
+void check_piece_params(const contracts::ComponentManifest& manifest,
+                        const std::map<std::string, contracts::ParamValue>& params) {
+    using Kind = contracts::ParamValue::Kind;
+    using Type = contracts::ParamSliderType;
+    for (const auto& [key, value] : params) {
+        if (key == "title" && value.kind == Kind::Text) continue;
+        auto it = std::find_if(manifest.controls.begin(), manifest.controls.end(),
+                               [&](const auto& control) { return control.key == key; });
+        if (it != manifest.controls.end()) {
+            if (it->slider_type == Type::Boolean && value.kind == Kind::Boolean) continue;
+            if (it->slider_type == Type::Select && value.kind == Kind::Text && it->options &&
+                std::find(it->options->begin(), it->options->end(), value.text_val) != it->options->end()) continue;
+            if (it->slider_type == Type::Range && value.kind == Kind::Number) {
+                auto number = value.number_val.try_double();
+                if (number && (!it->min || *number >= *it->min) && (!it->max || *number <= *it->max)) continue;
+            }
+        }
+        throw EngineError::make(422, "INVALID_COMPONENT_PARAM", "组件参数无效，请检查类型和范围。");
+    }
+}
+
 contracts::EUContractGraph component_contract(
     const contracts::ComponentManifest& manifest,
     const std::optional<std::map<std::string, contracts::ParamValue>>& overrides) {
@@ -535,6 +558,14 @@ server::RenderedPreview KaiwuEngine::preview(
     }
     if (slug.has_value()) {
         const auto& comp = component(*slug);
+        if (comp.extensions.get("sourceWorkId")) {
+            // Work-derived pieces use the same React runtime as offline exports.
+            auto contract = component_contract(comp, std::nullopt);
+            contract.revision = "comp-" + comp.version;
+            auto themed = mode ? themed_contract(contract, *mode) : std::nullopt;
+            return dual_html(themed ? *themed : contract, std::nullopt, compiler::FontMode::Link, ctrl_origin)
+                .into_preview(contract.revision);
+        }
         base::Json rec_json = contracts::to_json(recipe(component_recipe(comp)));
         std::string html = preview::render_component_preview_html(
             contracts::to_json(comp),
@@ -568,14 +599,17 @@ compiler::ArtifactExportOutput KaiwuEngine::export_artifact(
     Surface surface) {
     if (input.component_id.has_value()) {
         const auto& manifest = component(*input.component_id);
+        const bool is_piece = manifest.extensions.get("sourceWorkId") != nullptr;
+        if (is_piece && input.param_overrides) check_piece_params(manifest, *input.param_overrides);
         auto rec = component_recipe(manifest);
         if (input.target == ExportTarget::ReactSource) {
             compiler::InstallOptions opts;
             opts.component_ids = {manifest.id};
             opts.recipe_id = rec;
+            if (is_piece) opts.param_overrides = input.param_overrides;
             return install(opts);
         }
-        if (surface == Surface::Workbench) {
+        if (surface == Surface::Workbench && !is_piece) {
             base::JsonObject params_obj;
             const base::JsonObject* params_ptr = nullptr;
             if (input.param_overrides.has_value()) {
@@ -612,6 +646,12 @@ compiler::ArtifactExportOutput KaiwuEngine::export_artifact(
     }
     const std::string& id = *input.project_id;
     auto lock = project_writer(id);
+    if (auto item = find_library_work(id)) {
+        if (input.target != ExportTarget::SingleFileHtml || input.param_overrides.has_value()) {
+            throw EngineError::make(422, "WORK_HTML_ONLY", "整页作品仅支持读取原版 HTML。");
+        }
+        return read_library_work(*item).into_export(id);
+    }
     Project project;
     try {
         project = resolve_project(id, surface);

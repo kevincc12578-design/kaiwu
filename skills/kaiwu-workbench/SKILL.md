@@ -61,7 +61,7 @@ description: >-
 | **开物 v3.5（只读历史仓）** | `D:\orca库\开物v3.5\开物v3.5` | 历史控制域 `4350`，预览 `4351`。用于历史实现与实拍对照，严禁修改。 |
 | **开物 v3.4 / v3.3（只读参考仓）** | `D:\gemini库\开物v3.3` | 历史工作台 `4340`。用于参考解析器、静图、录屏和历史案例，严禁修改。 |
 
-内置清单 `apps/workbench/templates/v34/manifest.json` 的 31 / 31 套模板均为 `v36-dual` 双轨全语义旗舰，`HTML-only` 模板数为 0。首席旗舰为 `v34-defined-aurora`。每套从同一份 EU 契约生成可移植 React 源码和离线单文件 HTML。注册表主入口的 68 枚活体组件中有 31 枚自包含壳层与 18 枚 Motion Craft 复合微交互原语；独立子入口 `@kaiwu/registry/eu3-baseline` 收编 17 枚 `.kwb-*` EU-First 基线组件。单文件自包含 `@kaiwu/theme-engine`（3×2 冻结皮肤）和 `@kaiwu/layout-engine` 提供主题、物理弹簧与可中断反缩放 FLIP 布局能力，v3.6 兼容模式严格保留 10 项 Stdio 工具。
+内置清单 `apps/workbench/templates/v34/manifest.json` 的 31 / 31 套模板均为 `v36-dual` 双轨全语义旗舰，`HTML-only` 模板数为 0。首席旗舰为 `v34-defined-aurora`。每套从同一份 EU 契约生成可移植 React 源码和离线单文件 HTML。注册表主入口有 88 枚活体组件，其中包括 20 枚作品组件、 31 枚自包含壳层与 18 枚 Motion Craft 复合微交互原语；独立子入口 `@kaiwu/registry/eu3-baseline` 收编 17 枚 `.kwb-*` EU-First 基线组件。单文件自包含 `@kaiwu/theme-engine`（3×2 冻结皮肤）和 `@kaiwu/layout-engine` 提供主题、物理弹簧与可中断反缩放 FLIP 布局能力，v3.6 兼容模式严格保留 10 项 Stdio 工具。
 
 - 原有五套双轨旗舰为 `flagship-veltrix-revenue`、`flagship-talmo-studio`、`flagship-edith-monitor`、`flagship-quadrupole-field`、`flagship-kinetic-loaders-18`。后三套壳层为 `@kaiwu/edith-swarm-monitor`、`@kaiwu/quadrupole-field-stage`、`@kaiwu/kinetic-loaders-gallery`。
 - Batch 2 将 `v34-code-xr`、`v34-haven-admin`、`v34-refract-crm` 升格为双轨旗舰。壳层 `@kaiwu/code-xr-workspace`、`@kaiwu/haven-admin-workspace`、`@kaiwu/refract-crm-workspace` 共享 `@kaiwu/refractive-glass-dock`，分别绑定 8、9、9 个独立 L4 侧栏路由。
@@ -81,7 +81,7 @@ description: >-
 
 ## v3.6 双轨工程铁律
 
-1. **先建契约树后写视觉。** `EUContractGraph` 保持 L0–L5 逐级连续、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。`pnpm check:arch` 覆盖纯 C++20 13 模块与静态资产（并断言 0 `rust/`）、68/2/31 注册表计数、31 套模板 EU 展示名 `0` 裸 `eu_L*_` ID 与全部 UI/UX EU 守卫。
+1. **先建契约树后写视觉。** `EUContractGraph` 保持 L0–L5 逐级连续、单父无环与单节点出度 `≤ 7`。七区段 Atom 保持节点索引与 `usedBy` 双向等价，交互与回放用横向因果边表达。沿用历史 HTML 的 `<!-- KAIWU_V35_BRIDGE_SCRIPT -->` 桥接锚点。`pnpm check:arch` 覆盖纯 C++20 13 模块与静态资产（并断言 0 `rust/`）、88/2/31 注册表计数、31 套模板 EU 展示名 `0` 裸 `eu_L*_` ID 与全部 UI/UX EU 守卫。
 2. **局部 CSS 和可回滚的锁区保护。** 固定五层 `@layer reset, tokens, base-layout, patch-eu, locked-eu-guard`。为开放 EU 提交 `stylePatches`，由 AST 审计生成 `@scope ([data-eu-id="…"]) to ([data-eu-mutable="LOCKED"])`。用 1440 / 768 / 390 三断点真机对比锁区几何，有漂移即拒绝落盘。三轮失败或连续两轮同签名触发熔断并保留最后通过的修订。
 3. **复用独立引擎。** 主题、布局、组件参数、预算级别进入契约或 registry 元数据。两条导出轨道复用同一份语义与行为声明。编译器及引擎内禁止按旗舰 ID 开特判。
 4. **一画布一 WebGL2 Context。** Stage 0 `shader_single_pass` 用全屏大三角形和透明视窗，Stage 1 `instanced_mesh` 合批实例化网格。按 `spatialBudgetsByTier` 验证预算、代理投影、隐藏停绘和资源回收。Context 丢失或 Low GPU 时在 `<20ms` 切换 SVG，减弱动效时定格逐像素画面。
@@ -89,6 +89,15 @@ description: >-
 6. **产物零外网、零位图贴皮、零禁用文案。** 内联字体与矢量画面，使用真实 DOM 和可交互控件。发布前查无 `lorem ipsum`、`placeholder`、`仅供演示`、`示例数据`、`todo`、`mock` 等面向用户的占位文案。
 7. **诚实证伪并实拍审图。** 隔离验证记录真实观察，使用 Ed25519 Witness 将契约、产物和观测哈希绑定并离线验签。逐张查看桌面默认、实际交互、替代主题、768 平板和 390 移动五态 PNG。空间项目另审 Low GPU 降级。视觉签收绑定已验产物与视觉契约，走 Tier 0 重裁。
 8. **微交互手感与 Motion Craft Gate（`M-01 ~ M-04`）。** 严禁编写 `transition: all` 或对 `width`/`height`/`top`/`left`/`margin`/`padding` 做过渡动画，动画属性限定在 `transform`/`opacity`/`filter`/`clip-path`/`background-color`/`color`/`border-color` 等合成友好属性。优先使用 `@kaiwu/layout-engine` 的真物理阻尼弹簧（`stepSpring` / `generateSpringLinearEasing` / `playInterruptibleFlipFromRects`）与 `@kaiwu/registry` 共享 Hooks（`useSpringValue` / `useSpringCss`），确保连续快点可中断无跳变。状态变化优先原地变形（固定锚槽 + blur-dissolve），严禁按钮变宽挤动相邻 EU（`maxNeighborJitterPx <= 1px`）；高频 SaaS 交互优先复用 18 枚 Motion Craft 活体原语，并在新建交互密集项目启用 `'motion'` 域由真机证伪把关。
+
+## 整页作品库与原作复用
+
+- [作品组件索引与接入示例](references/work-components.md)覆盖 Mo CRM 7 个、雕塑金融驾驶舱 7 个、毛玻璃导航工作室 6 个。优先用原作编号检索，按 `works[].componentIds` 选取主注册表组件。以 `componentId` 分别导出 React 源码和离线 HTML，按 `controls` 调参。真实数据和保存回调由宿主传入。核对独立组件的交互、数据、空态及实际导出文件。
+
+- 询问作品是否入库时，先核对作品名或 `projectId`。本机工作台从「组件库 → 整页作品」或 `http://127.0.0.1:4360/?library=works` 打开。整理时勾选「移出所选并保存」，在「已移出」中选择「重新加入并保存」。清单按浏览器和工作台地址保存，MCP 完整目录和原件不受影响。
+- 查找整页参考时，以关键词调用 `kaiwu_registry_search` 或 `kaiwu_templates_list`，同时查看 `works` 和对应的 `components` 或 `templates`。模板总数只统计模板。Mo CRM、雕塑金融驾驶舱、毛玻璃导航工作室的编号依次为 `mo-crm-dashboard`、`financial-strength-dashboard`、`glassmorphic-studio-menu`。
+- `source: "work"` 和 `format: "standalone-html"` 表示保留交互的整页 HTML 原件。用 `kaiwu_project_inspect` 回读版本和 `checkedWorkbenchPath`，使用 `kaiwu_artifact_export` 的 `single-file-html` 取原文。原件没有可编辑 EU 契约、React 工程或视觉签收。需要可编辑派生稿时，保留原件并单独建立带来源的工程。
+- 新增原作时在 `packages/registry/src/whole-works.ts` 登记已确认的自包含原件和摘要，保存对应的真实页面封面，运行 `pnpm exec tsx scripts/export-cpp-catalog.ts` 并重建前端和原生程序。分别回读工作台清单、MCP 新连接、实际交互和下载内容。仅把文件放入演示目录，或仅在旧会话查不到，都不足以判定入库状态。
 
 ## `kaiwu-mcp` 完整模式 22 工具速查
 
@@ -99,8 +108,8 @@ description: >-
 | `kaiwu_eu_archetypes_list` | 查询 16 枚封闭 EU 3.0 原型池、`EU_BASELINE_LIMITS` 容量上限、3×2 冻结皮肤目录、5 类工程边与 7 类边绑定（EU-First 第 1 步必调）。 |
 | `kaiwu_eu_assembly_verify` | 对内联 JSON 或 `assemblyPath` 运行唯一内核 `verifyEuAssembly` + `projectAssemblyToEu3`，返回精确 `⊥_D / ⊥_A / H_cut / H_bind` 归因与修复建议。 |
 | `kaiwu_eu_assembly_compile` | `runVerify` 在发布前核验 HTML，指定 `shotsDir` 后用 `verification.bundlePath` 离线验签。`registerInWorkbench` 返回 `workbenchRegistration`。优先使用其中的 `checkedWorkbenchPath` 直达工程，核对数据目录、原稿摘要、修订和原生预览。 |
-| `kaiwu_registry_search` | 按类别、空间级别或关键词查 68 枚既有组件和 2 套 Recipe。 |
-| `kaiwu_templates_list` | 按格式、档次、主分支或关键词查 31 套单源模板。 |
+| `kaiwu_registry_search` | 按类别、空间级别或关键词查 88 枚组件和 2 套 Recipe。仅传关键词时也查整页原作 `works`。 |
+| `kaiwu_templates_list` | 按格式、档次、主分支或关键词查 31 套模板。省略格式、档次并使用兼容主分支时另列整页原作 `works`。 |
 | `kaiwu_project_inspect` | 用 `projectId` 读取当前修订、锁区、最新 Witness、验签与权限。装配工程应返回 `format: "eu3-assembly"`，用装配单重新编译更新。 |
 | `kaiwu_contract_lift` | 用 `manifest` 与 `draftContract` 获取提升后的契约、覆盖率、激活规则与未满足义务。 |
 | `kaiwu_contract_patch` | 以 `expectedBaseRevision` 提交局部变更及 `stylePatches`，返回变更账本和可用的锁区验证证据。 |

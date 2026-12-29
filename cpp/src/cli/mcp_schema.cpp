@@ -160,7 +160,7 @@ std::vector<ToolDefinition> build_tool_definitions(
     // 1..10: Legacy v3.6 core tools
     tools.push_back(make_tool(
         "kaiwu_artifact_export",
-        "Export a project or component as React source or an offline single-file HTML artifact.",
+        "Export a project or component as React source or offline single-file HTML. Standalone works only support single-file-html.",
         false,
         base::Json::object({
             {"projectId", schema_project_id()},
@@ -270,14 +270,14 @@ std::vector<ToolDefinition> build_tool_definitions(
 
     tools.push_back(make_tool(
         "kaiwu_project_inspect",
-        "Inspect the current project or built-in template for semantic health and offline-verified proof.",
+        "Inspect a project, template or HTML work. Standalone works report a checked preview link and no editable graph or proof.",
         true,
         base::Json::object({{"projectId", schema_project_id()}}),
         {"projectId"}));
 
     tools.push_back(make_tool(
         "kaiwu_registry_search",
-        "Search living components and art direction recipes by query, category, or spatial tier.",
+        "Search components and recipes. A text query without category or spatial tier also returns original HTML pages in works.",
         true,
         base::Json::object({
             {"category", schema_names({"primitives", "tactile-3d", "narrative-blocks", "shell-patterns"})},
@@ -288,7 +288,7 @@ std::vector<ToolDefinition> build_tool_definitions(
 
     tools.push_back(make_tool(
         "kaiwu_templates_list",
-        "List built-in templates, with optional format, tier, branch, and text filters.",
+        "List editable templates and a separate works collection of standalone HTML originals. Use query alone to search both.",
         true,
         base::Json::object({
             {"format", format},

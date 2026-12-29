@@ -1090,11 +1090,11 @@ int main() {
         std::cout << "  -> 31/31 independent primary proofs verified with a second temporary key\n";
     });
 
-    // 10. Compiler: Catalog (68/2/31), Source Collector (all 68 components), Installer, Dual-track Scaffold & Single-File HTML
+    // 10. Compiler: Catalog (88/2/31), Source Collector (all 88 components), Installer, Dual-track Scaffold & Single-File HTML
     run_test("compiler_catalog_source_collector_installer_and_dual_track", [&]() {
         auto catalog = CatalogLoader::from_repo_root(repo);
         auto all = catalog.search_registry();
-        KW_ASSERT_EQ(all.components.size(), 68u, "68 components");
+        KW_ASSERT_EQ(all.components.size(), 88u, "88 components");
         KW_ASSERT_EQ(all.recipes.size(), 2u, "2 recipes");
         size_t shell_count = 0;
         for (const auto& c : all.components) {
@@ -1107,7 +1107,7 @@ int main() {
         KW_ASSERT_EQ(found.components[0].id, "@kaiwu/exact-glyph-reel", "exact glyph id");
         KW_ASSERT(catalog.is_self_contained_shell("defined-aurora-stage"), "aurora self contained");
 
-        // All 68 component dependency graphs close with zero @kaiwu/* imports
+        // All 88 component dependency graphs close with zero @kaiwu/* imports
         for (const auto& c : all.components) {
             auto files = collect_component_source_files(repo, catalog, c.id);
             assert_exportable(files);

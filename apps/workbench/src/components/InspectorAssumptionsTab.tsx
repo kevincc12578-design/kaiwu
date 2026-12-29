@@ -137,7 +137,7 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
       )}
 
       {/* 假设台账 */}
-      <section className="space-y-2">
+      {mode === 'projects' && <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold">
             假设台账 ({contract?.assumptions.length ?? 0})
@@ -219,7 +219,7 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
             当前项目无未决前提假设。
           </div>
         )}
-      </section>
+      </section>}
 
       {/* 源码与单文件 HTML 导出 */}
       <section className="pt-3 border-t border-[var(--kw-border)] space-y-2">
@@ -315,7 +315,8 @@ export function InspectorAssumptionsTab(props: InspectorAssumptionsTabProps) {
               : `生成 ${exportTarget}`}
         </button>
 
-        {!productionBlocked && exportResult && activeExportFile && (
+        {!productionBlocked && exportResult && activeExportFile &&
+          (mode !== 'registry' || exportResult.target === exportTarget) && (
           <div className="space-y-2">
             <div className="kw-mono text-[10px] text-[var(--kw-ink-muted)] break-all">
               artifactHash: {shortHash(exportResult.artifactHash, 32)}

@@ -4,7 +4,8 @@ import { DEFAULT_CONTROL_PORT, hashCanonical, type EUContractGraph } from '@kaiw
 import { verifyEuAssembly, type EuAssemblyDocument } from '@kaiwu/core-contracts/eu3';
 import { createNodeRevisionStore, type NodeRevisionStore } from '@kaiwu/kernel/node-store';
 import { KaiwuRuntimeError } from './runtime.js';
-import { listTemplates } from './templates-support.js';
+import { listTemplates, resolveTemplatesRoot } from './templates-support.js';
+import { searchWholeWorks } from '@kaiwu/registry';
 
 export const EU_ASSEMBLIES_SUBDIR = 'eu-assemblies';
 export const EU_ASSEMBLY_SUFFIX = '.eu3.json';
@@ -87,6 +88,7 @@ export async function planAssemblyRegistration(
   ]);
   const previous = current?.contract.revision ?? null;
   if (listTemplates().some(t => t.projectId === projectId) ||
+      (!current && searchWholeWorks(resolveTemplatesRoot()).some(work => work.projectId === projectId)) ||
       (current && contractAssemblyId(current.contract) !== document.assemblyId) ||
       (source && source.assemblyId !== document.assemblyId)) {
     throw new KaiwuRuntimeError('PROJECT_ID_CONFLICT', '工程编号已被其他作品使用，请另选 assemblyId。', { projectId });

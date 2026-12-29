@@ -1087,7 +1087,7 @@ void test_v37_generated_ts_parity() {
     // Typed RegistryCatalogSnapshot round-trip on real cpp/assets/registry-catalog.json
     auto catalog_json = read_canonical_json_file(root / "cpp" / "assets" / "registry-catalog.json");
     auto typed_catalog = from_json<RegistryCatalogSnapshot>(catalog_json);
-    KW_ASSERT_EQ(typed_catalog.components.size(), static_cast<size_t>(68));
+    KW_ASSERT_EQ(typed_catalog.components.size(), static_cast<size_t>(88));
     KW_ASSERT_EQ(typed_catalog.recipes.size(), static_cast<size_t>(2));
     KW_ASSERT_STR_EQ(
         kaiwu::contracts::canonical_json(catalog_json),
@@ -1111,7 +1111,7 @@ void test_v37_generated_ts_parity() {
     rm.theme = PreviewTheme::Dark;
     KW_ASSERT(from_json<PreviewToParentMessage>(to_json(rm)) == rm);
 
-    std::cout << "  verified 32/32 v37 TS<->C++ schema field parity + RegistryCatalogSnapshot(68) round-trip\n";
+    std::cout << "  verified 32/32 v37 TS<->C++ schema field parity + RegistryCatalogSnapshot(88) round-trip\n";
 }
 
 // ============================================================
@@ -1286,7 +1286,7 @@ void test_preview_bridge_and_renderers() {
     auto star_script = build_sandbox_bridge_script("rev", "*", BridgeMode::Template);
     KW_ASSERT(star_script.find("var CONTROL_ORIGIN = \"*\"") == std::string::npos);
 
-    // 68 catalog components
+    // 88 catalog components
     auto root = find_repo_root();
     auto catalog_path = root / "cpp" / "assets" / "registry-catalog.json";
     auto catalog = read_canonical_json_file(catalog_path);
@@ -1296,7 +1296,7 @@ void test_preview_bridge_and_renderers() {
     const auto& ids = catalog["selfContainedShellIds"].as_array();
     KW_ASSERT_STR_EQ(catalog["schemaVersion"].as_string(), "3.6.0");
     KW_ASSERT_STR_EQ(catalog["kaiwuVersion"].as_string(), std::string(KAIWU_VERSION));
-    KW_ASSERT_EQ(components.size(), static_cast<size_t>(68));
+    KW_ASSERT_EQ(components.size(), static_cast<size_t>(88));
     KW_ASSERT_EQ(recipes.size(), static_cast<size_t>(2));
     KW_ASSERT_EQ(styles.size(), static_cast<size_t>(31));
     KW_ASSERT_EQ(ids.size(), static_cast<size_t>(31));

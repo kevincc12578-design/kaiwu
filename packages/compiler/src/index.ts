@@ -1,4 +1,5 @@
 import type { EUContractGraph } from '@kaiwu/core-contracts';
+export { componentContract, validWorkControls } from './component-contract.js';
 import type { EuAssemblyDocument } from '@kaiwu/core-contracts/eu3';
 import {
   assertNoWorkspaceImports,

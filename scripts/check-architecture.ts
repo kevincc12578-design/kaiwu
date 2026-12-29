@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_TEMPLATE_ROOT, loadTemplateManifestEntries } from '../apps/workbench/server/v34-templates.js';
 import { findRawEuDisplayNameViolations, type EUContractGraph, type EUContractNode } from '../packages/core-contracts/src/index.js';
+import { WHOLE_WORKS, readWholeWork } from '../packages/registry/src/whole-works.js';
 import { auditFlagshipSemantics } from './audit-flagship-semantics.js';
 import { checkVersionConsistency } from './bump-version.js';
 import { runAllUiuxGuards } from './check-uiux-guards.mjs';
@@ -36,6 +37,17 @@ async function checkManifest() {
     }
   }
   console.log(`[PASS] Template manifest and ${directories.length} directories match`);
+  const ids = new Set(directories);
+  for (const work of WHOLE_WORKS) {
+    assert(!ids.has(work.projectId), 'Duplicate work ID: ' + work.projectId);
+    ids.add(work.projectId);
+    readWholeWork(work);
+  }
+  for (const id of ids) {
+    const file = path.join(repoRoot, 'apps', 'workbench', 'public', 'works', id + '.jpg');
+    assert.ok((await stat(file)).isFile(), 'Missing work cover: ' + id);
+  }
+  console.log(`[PASS] ${WHOLE_WORKS.length} verified HTML originals, ${ids.size} work covers`);
 }
 
 async function checkTemplateEuLevels() {
@@ -201,12 +213,19 @@ async function checkCppEngineAndAssets() {
   }
 
   const catalog = JSON.parse(await readRepoText('cpp', 'assets', 'registry-catalog.json'));
-  for (const [field, expected] of Object.entries({ componentCount: 68, recipeCount: 2, shellStyleCount: 31 })) {
+  assert.deepEqual(catalog.works, WHOLE_WORKS, 'Re-export the current whole works to the C++20 catalog');
+  const pieces = (catalog.components as { id: string; sourceWorkId?: string }[]).filter(item => item.sourceWorkId);
+  assert.equal(pieces.length, 20, 'Unexpected number of work components');
+  assert.deepEqual(WHOLE_WORKS.map(work => work.componentIds.length), [7, 7, 6]);
+  for (const work of WHOLE_WORKS) {
+    assert.deepEqual(pieces.filter(item => item.sourceWorkId === work.projectId).map(item => item.id), work.componentIds);
+  }
+  for (const [field, expected] of Object.entries({ componentCount: 88, recipeCount: 2, shellStyleCount: 31 })) {
     assert.equal(catalog[field], expected, `C++20 registry catalog ${field} differs`);
   }
   assert.ok((await readRepoText('cpp', 'assets', 'browser-probe.js')).trim(), 'cpp/assets/browser-probe.js is empty');
   console.log(
-    `[PASS] Pure C++20 ${expectedModules.length}-module engine, 6 native test suites, static assets (68/2/31 + probe), and 0 rust/ verified`,
+    `[PASS] Pure C++20 ${expectedModules.length}-module engine, 6 native test suites, static assets (88/2/31 + probe), and 0 rust/ verified`,
   );
 }
 

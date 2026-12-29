@@ -79,7 +79,7 @@ CatalogLoader CatalogLoader::from_repo_root(const std::filesystem::path& repo_ro
         slugs.insert(entry.slug);
     }
     if (snapshot.schema_version != SchemaVersion::V36 ||
-        snapshot.component_count != 68 ||
+        snapshot.component_count != 88 ||
         snapshot.recipe_count != 2 ||
         snapshot.shell_style_count != 31 ||
         snapshot.components.size() != snapshot.component_count ||
@@ -88,7 +88,7 @@ CatalogLoader CatalogLoader::from_repo_root(const std::filesystem::path& repo_ro
         snapshot.recipes.size() != snapshot.recipe_count ||
         snapshot.shell_style_bundles.size() != snapshot.shell_style_count) {
         throw CompilerError::catalog(
-            "expected schema 3.6.0 with 68 unique components, 2 recipes, and 31 shell styles");
+            "expected schema 3.6.0 with 88 unique components, 2 recipes, and 31 shell styles");
     }
     for (RecipeId id : {RecipeId::ProWorkbench, RecipeId::TactileEditorial}) {
         auto it = snapshot.recipes.find(id);
@@ -120,7 +120,15 @@ RegistrySearchOutput CatalogLoader::search_registry(
             std::string hay = kaiwu::base::to_lower_ascii(
                 item.id + " " + item.slug + " " + item.name + " " +
                 item.description + " " + std::string(cat) + " " + item.default_eu_role);
-            if (hay.find(q) == std::string::npos) continue;
+            if (hay.find(q) == std::string::npos) {
+                const auto* origin = item.extensions.get("sourceWorkId");
+                if (!origin || !origin->is_string()) continue;
+                const auto compact = [](std::string value) {
+                    std::erase_if(value, [](char c) { return c == '-' || c == ' '; });
+                    return value;
+                };
+                if (compact(origin->as_string()).find(compact(q)) == std::string::npos) continue;
+            }
         }
         out.components.push_back(item);
     }

@@ -84,6 +84,8 @@ export const ComponentManifestSchema = z.object({
   assertions: z.array(z.string().min(1)),
   defaultEuRole: z.string().min(1),
   shellMeta: ShellMetaSchema.optional(),
+  /** Read-only provenance for a reusable part extracted from an original HTML page. */
+  sourceWorkId: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
 });
 export type ComponentManifest = z.infer<typeof ComponentManifestSchema>;
 

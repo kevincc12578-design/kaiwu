@@ -32,6 +32,8 @@ export interface PreviewStageProps {
   previewUrl: string;
   revision: string;
   viewport: ViewportPreset;
+  fitComponent?: boolean;
+  componentTitle?: string;
   selectedEuId: string | null;
   simulation: PreviewSimulationState;
   previewThemeOverride: PreviewSimulationState['theme'] | null;
@@ -90,6 +92,7 @@ export function PreviewStage(props: PreviewStageProps) {
     scrollProgress: 0,
   });
   const [availableWidth, setAvailableWidth] = useState<number>(960);
+  const [availableHeight, setAvailableHeight] = useState(560);
   const [iframeReady, setIframeReady] = useState(false);
   const canPreview = !suspended && Boolean(previewUrl);
   const src = canPreview && iframeReady ? previewUrl : undefined;
@@ -126,12 +129,15 @@ export function PreviewStage(props: PreviewStageProps) {
     if (!el || typeof ResizeObserver === 'undefined') return;
     const updateWidth = () => {
       setAvailableWidth(Math.max(1, el.clientWidth - 32));
+      if (props.fitComponent) {
+        setAvailableHeight(window.innerWidth <= 820 ? 580 : Math.max(360, el.clientHeight - 32));
+      }
     };
     updateWidth();
     const observer = new ResizeObserver(updateWidth);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [props.fitComponent]);
 
   // 在子文档发起握手前绑定，挂起时同步释放端口与监听器。
   useLayoutEffect(() => {
@@ -239,7 +245,7 @@ export function PreviewStage(props: PreviewStageProps) {
     totalIncidents > 0 ||
     visualBucket !== null;
 
-  const dim = VIEWPORT_DIMENSIONS[viewport];
+  const dim = props.fitComponent ? { width: availableWidth, height: availableHeight } : VIEWPORT_DIMENSIONS[viewport];
   const scale = Math.min(1, availableWidth / dim.width);
   const scaledHeight = Math.round(dim.height * scale);
 
@@ -280,7 +286,7 @@ export function PreviewStage(props: PreviewStageProps) {
   const connectionLabel = timeout ? '连接超时' : {
     connected: '已连接', error: '连接失败', handshaking: '连接中', idle: suspended ? '已暂停' : '待载入',
   }[handshakeStatus];
-  const selection = resolvedUnit?.displayName ?? selectedEuId;
+  const selection = props.componentTitle ?? resolvedUnit?.displayName ?? selectedEuId;
   const retry = () => {
     const iframe = iframeRef.current;
     if (!iframe || !src || !bridgeRef.current) return;
@@ -359,7 +365,7 @@ export function PreviewStage(props: PreviewStageProps) {
       </div>
 
       {/* 顶条 2：EU 3.0 画布平静护栏叠层（草稿队列 + 五态证据 + 锁区琥珀平静条 + 来源/错题微标） */}
-      {showCalmGuardBar && (
+      {showCalmGuardBar && !props.componentTitle && (
         <div className="kw-calm-guard-bar" role="region" aria-label="画布平静护栏">
           <div className="kw-calm-guard-bar__left">
             {pendingCount > 0 && pendingChangeset && (
@@ -458,6 +464,7 @@ export function PreviewStage(props: PreviewStageProps) {
             height: `${scaledHeight}px`,
             position: 'relative',
             flexShrink: 0,
+            overflow: props.componentTitle ? 'clip' : undefined,
           }}
         >
           <div
@@ -469,7 +476,9 @@ export function PreviewStage(props: PreviewStageProps) {
               transformOrigin: 'top left',
             }}
           >
-            {suspended ? (
+            {!previewUrl && props.componentTitle ? (
+              <p className="p-4 text-sm text-[var(--kw-ink-muted)]">没有匹配的组件，请调整筛选条件。</p>
+            ) : suspended ? (
               <p className="p-4 text-sm text-[var(--kw-ink-muted)]">
                 预览已暂停，返回工作台后自动恢复。
               </p>

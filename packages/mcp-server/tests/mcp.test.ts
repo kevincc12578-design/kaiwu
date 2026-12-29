@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import * as kaiwu from '../src/index.js';
 import { createLiveKaiwuRuntimeDeps } from '../src/live-runtime.js';
 import { createMcpPatchCircuit } from '../src/scoped-patch.js';
+import { ProjectInspectResultSchema, RegistrySearchResultSchema, TemplatesListResultSchema } from '../src/runtime.js';
 
 const tools = [
   'kaiwu_artifact_export', 'kaiwu_assumptions_manage', 'kaiwu_contract_lift',
@@ -294,6 +295,75 @@ describe('Kaiwu live runtime', () => {
       expect(dual.templates.map(({ projectId }) => projectId)).toEqual(expect.arrayContaining([veltrixId, talmoId]));
       const search = await runtime.templatesList({ query: 'TaLmO' });
       expect(search.templates.map(({ projectId }) => projectId)).toEqual([talmoId]);
+    });
+  });
+
+  it('lists, searches, inspects and exports original HTML without inventing an editable contract', async () => {
+    await withTemplateRuntime(async runtime => {
+      const ids = ['mo-crm-dashboard', 'financial-strength-dashboard', 'glassmorphic-studio-menu'];
+      const catalog = TemplatesListResultSchema.parse(await runtime.templatesList({}));
+      expect(catalog.works?.map(work => work.projectId)).toEqual(ids);
+      expect(catalog.totalCount).toBe(31);
+      const registry = RegistrySearchResultSchema.parse(await runtime.registrySearch({}));
+      expect(registry.components).toHaveLength(88);
+      expect(registry.works).toEqual(catalog.works);
+      expect((await runtime.registrySearch({ query: 'MoCRM' })).works?.map(w => w.projectId)).toEqual([ids[0]]);
+      expect((await runtime.templatesList({ query: '雕塑' })).works?.map(w => w.projectId)).toEqual([ids[1]]);
+      expect((await runtime.templatesList({ query: '毛玻璃' })).works?.map(w => w.projectId)).toEqual([ids[2]]);
+      expect((await runtime.templatesList({ format: 'v36-dual' })).works).toBeUndefined();
+      for (const work of catalog.works!) {
+        const { projectId, contentDigest } = work;
+        const inspection = ProjectInspectResultSchema.parse(await runtime.projectInspect({ projectId }));
+        expect(inspection).toMatchObject({
+          projectId, contentDigest, source: 'work', format: 'standalone-html', euCount: 0, latestWitness: null,
+          witnessVerifiedOffline: false, permissions: { preview: true, stagingShare: false, productionExport: false },
+          capabilities: { supportsScopedCssPatch: false, supportsVisualReviewSignoff: false },
+        });
+        const result = await runtime.artifactExport({ projectId, target: 'single-file-html' });
+        expect(result.artifactHash).toBe(contentDigest);
+        const source = await readFile(new URL('../../../demos/' + projectId + '/index.html', import.meta.url), 'utf8');
+        expect(result.files[0]?.content).toBe(source.replaceAll('\r\n', '\n'));
+        await expect(runtime.artifactExport({ projectId, target: 'react-source' })).rejects.toMatchObject({
+          code: 'WORK_HTML_ONLY',
+        });
+      }
+    });
+  });
+
+  it('finds all independently runnable work components and validates their parameter presets', async () => {
+    await withTemplateRuntime(async runtime => {
+      const all = RegistrySearchResultSchema.parse(await runtime.registrySearch({}));
+      const parts = all.components.filter(c => c.sourceWorkId);
+      expect(parts.map(c => c.id)).toEqual(all.works?.flatMap(w => w.componentIds));
+      expect(parts).toHaveLength(20);
+      const aliases = ['MoCRM', 'Financial Strength', '毛玻璃导航'];
+      for (const [i, work] of all.works!.entries()) {
+        for (const query of [work.projectId, aliases[i]!]) {
+          const matches = await runtime.registrySearch({ query });
+          expect(matches.components.filter(c => c.sourceWorkId).map(c => c.id)).toEqual(work.componentIds);
+        }
+        const componentId = work.componentIds[0]!;
+        const result = await runtime.artifactExport({
+          componentId, target: 'react-source', paramOverrides: { finish: '清透' },
+        });
+        expect(result.files.find(f => f.path === 'components/index.ts')?.content).toContain('清透');
+        expect(result.files.some(f => f.path === 'shared/WorkSurface.tsx')).toBe(true);
+        expect(result.files.some(f => f.path.endsWith('manifest.ts'))).toBe(false);
+        for (const target of ['react-source', 'single-file-html'] as const) {
+          await expect(runtime.artifactExport({ componentId, target, paramOverrides: { finish: '外部未登记值' } }))
+            .rejects.toMatchObject({ code: 'INVALID_COMPONENT_PARAM' });
+        }
+      }
+    });
+  });
+
+  it('leaves a pre-existing assembly source in possession of its ID', async () => {
+    await withTemplateRuntime(async (runtime, scratch) => {
+      const directory = join(scratch, 'projects', 'eu-assemblies');
+      await mkdir(directory, { recursive: true });
+      await writeFile(join(directory, 'mo-crm-dashboard.eu3.json'), '{}');
+      expect((await runtime.registrySearch({ query: 'MoCRM' })).works).toEqual([]);
+      expect((await runtime.templatesList({})).works?.map(row => row.projectId)).not.toContain('mo-crm-dashboard');
     });
   });
 

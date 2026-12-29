@@ -2,6 +2,8 @@ import type { AdmissionStatus, KaiwuFrozenSkinId } from '@kaiwu/core-contracts';
 import {
   Cpu,
   Download,
+  FolderOpen,
+  Layers,
   Monitor,
   Moon,
   ShieldAlert,
@@ -39,6 +41,17 @@ export interface TopBarProps {
   mode: WorkbenchMode;
   onModeChange: (mode: WorkbenchMode) => void;
   projects: ProjectSummaryDto[];
+  part?: { fit: boolean; setFit: (fit: boolean) => void; open?: () => void };
+  library?: {
+    open: boolean;
+    original: boolean;
+    openLibrary: () => void;
+    closeLibrary: () => void;
+    actualSize: boolean;
+    setActualSize: (actual: boolean) => void;
+    download: () => void;
+    hiddenTitle?: string;
+  };
   selectedProjectId: string;
   projectBusy?: boolean;
   openingProject?: boolean;
@@ -164,6 +177,7 @@ function formatProjectOptionLabel(p: ProjectSummaryDto): string {
     const revision = p.revision.startsWith('sha256:') ? p.revision.slice(7, 15) : p.revision;
     return `${p.title} · ${revision}`;
   }
+  if (p.format === 'standalone-html') return p.title;
   if (p.format === 'legacy-html') return `${p.title} · HTML (${p.revision})`;
   return `${p.title} (${p.revision})`;
 }
@@ -179,6 +193,8 @@ export function TopBar({
   mode,
   onModeChange,
   projects,
+  part,
+  library,
   selectedProjectId,
   projectBusy = false,
   openingProject = false,
@@ -258,6 +274,9 @@ export function TopBar({
   }, [prefsOpen]);
 
   const current = projects.find((p) => p.projectId === selectedProjectId);
+  const original = resolvedLens === 'web' && library?.original;
+  const browsing = resolvedLens === 'registry' && library?.open;
+  const inWorks = original || browsing;
   const projectTitle = current ? `${current.title} · ${current.projectId} · ${current.revision}` : '';
   const projectGroups = useMemo(() => buildDynamicProjectGroups(projects), [projects]);
   const policyOptions = availablePolicyIds?.length ? availablePolicyIds : DEFAULT_POLICIES;
@@ -278,7 +297,7 @@ export function TopBar({
 
   return (
     <>
-      <header className="kw-topbar" role="banner">
+      <header className="kw-topbar" role="banner" data-works={original ? 'original' : browsing ? 'shelf' : undefined}>
         <div className="kw-topbar-left">
           <div className="kw-brand">
             <span aria-hidden="true" className="kw-brand-dot" />
@@ -296,6 +315,12 @@ export function TopBar({
         </div>
 
         <div className="kw-topbar-center">
+          {library && !browsing && (resolvedLens === 'web' || resolvedLens === 'registry') && (
+            <button className="kw-btn kw-works-link" type="button" onClick={library.openLibrary}
+              disabled={projectBusy || openingProject} aria-label="整页作品库" title="整页作品库">
+              <FolderOpen size={15} aria-hidden="true" /><span>整页作品</span>
+            </button>
+          )}
           {resolvedLens === 'web' && (
             <>
               <select
@@ -310,7 +335,8 @@ export function TopBar({
               >
                 {!current && (
                   <option value={selectedProjectId} disabled>
-                    {openingProject ? '正在读取工程…' : selectedProjectId || (projects.length ? '选择工程' : '暂无可选工程')}
+                    {openingProject ? '正在读取工程…' : library?.hiddenTitle ? `${library.hiddenTitle} · 已移出` :
+                      selectedProjectId || (projects.length ? '选择工程' : '暂无可选工程')}
                   </option>
                 )}
                 {projectGroups.map((bucket) => (
@@ -318,7 +344,7 @@ export function TopBar({
                     {bucket.items.map((p) => (
                       <option key={p.projectId} value={p.projectId}>
                         {formatProjectOptionLabel(p)}
-                        {p.format !== 'eu3-assembly' || bucket.items.some(other => other !== p && other.title === p.title)
+                        {(p.format !== 'eu3-assembly' && p.format !== 'standalone-html') || bucket.items.some(other => other !== p && other.title === p.title)
                           ? ` · ${p.projectId}` : ''}
                       </option>
                     ))}
@@ -326,33 +352,45 @@ export function TopBar({
                 ))}
               </select>
 
-              <select
-                data-testid="kw-policy-select"
-                aria-label="验证策略预设"
-                title="切换实机证伪门禁策略预设"
-                className="kw-select kw-mono kw-topbar-policy-select"
-                disabled={openingProject || projectUnavailable || isVerifying}
-                value={selectedPolicyId}
-                onChange={(e) => onSelectPolicyId(e.target.value as PolicyId)}
-              >
-                {policyOptions.map((pid) => (
-                  <option key={pid} value={pid}>
-                    {POLICY_LABELS[pid] ?? pid}
-                  </option>
-                ))}
-              </select>
+              {original && library ? (
+                <div role="group" className="kw-pill-group" aria-label="原作显示比例">
+                  {[false, true].map(actual => (
+                    <button type="button" key={String(actual)} className="kw-pill-btn"
+                      data-active={library.actualSize === actual} aria-pressed={library.actualSize === actual}
+                      onClick={() => library.setActualSize(actual)}>{actual ? '原尺寸' : '适应窗口'}</button>
+                  ))}
+                </div>
+              ) : (
+                <select
+                  data-testid="kw-policy-select"
+                  aria-label="验证策略预设"
+                  title="切换实机证伪门禁策略预设"
+                  className="kw-select kw-mono kw-topbar-policy-select"
+                  disabled={openingProject || projectUnavailable || isVerifying}
+                  value={selectedPolicyId}
+                  onChange={(e) => onSelectPolicyId(e.target.value as PolicyId)}
+                >
+                  {policyOptions.map((pid) => (
+                    <option key={pid} value={pid}>
+                      {POLICY_LABELS[pid] ?? pid}
+                    </option>
+                  ))}
+                </select>
+              )}
             </>
           )}
 
-          {(resolvedLens === 'web' || resolvedLens === 'registry') && (
+          {!inWorks && (resolvedLens === 'web' || resolvedLens === 'registry') && (
             <div className="kw-pill-group kw-viewport-group" role="group" aria-label="预览视口断点">
+              {part && <button type="button" className="kw-pill-btn" aria-pressed={part.fit}
+                onClick={() => part.setFit(true)}>适应</button>}
               {VIEWPORT_OPTIONS.map(({ id, title, Icon }) => (
                 <button
                   key={id}
                   type="button"
                   className="kw-pill-btn kw-mono kw-vp-btn"
-                  aria-pressed={viewport === id}
-                  onClick={() => onViewportChange(id)}
+                  aria-pressed={!part?.fit && viewport === id}
+                  onClick={() => { part?.setFit(false); onViewportChange(id); }}
                   title={title}
                 >
                   <Icon size={12} aria-hidden="true" />
@@ -364,86 +402,101 @@ export function TopBar({
         </div>
 
         <div className="kw-topbar-right">
-          <button
-            type="button"
-            className="kw-axis-trigger"
-            data-testid="admission-badge"
-            data-project-format={resolvedLens === 'web' && projectUnavailable ? 'unavailable' : current?.format}
-            disabled={resolvedLens === 'web' && projectUnavailable}
-            title={admissionMeta.summary}
-            aria-label={`打开实机门禁详情：${admissionMeta.summary}`}
-            onClick={onOpenGates}
-          >
-            <span
-              className={engBadgeClass}
-              data-testid="kw-engineering-badge"
-              title={`工程轴：${engineering} · ${admissionMeta.summary}`}
+          {inWorks && library ? <>
+            {browsing && <button type="button" className="kw-btn" onClick={library.closeLibrary}>
+              <Layers size={14} aria-hidden="true" />返回活体组件
+            </button>}
+            <button type="button" className="kw-btn" aria-label="切换工作台主题" onClick={onToggleTheme}>
+              {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+            </button>
+            {original && <button type="button" className="kw-btn kw-btn-primary" onClick={library.download}
+              disabled={openingProject || projectBusy}>
+              <Download size={14} aria-hidden="true" />下载 HTML
+            </button>}
+          </> : <>
+            {part ? <button className="kw-btn" type="button" onClick={part.open} disabled={!part.open || openingProject || projectBusy}>
+              查看原作
+            </button> : <button
+              type="button"
+              className="kw-axis-trigger"
+              data-testid="admission-badge"
+              data-project-format={resolvedLens === 'web' && projectUnavailable ? 'unavailable' : current?.format}
+              disabled={resolvedLens === 'web' && projectUnavailable}
+              title={admissionMeta.summary}
+              aria-label={`打开实机门禁详情：${admissionMeta.summary}`}
+              onClick={onOpenGates}
             >
-              {engineering === 'PASS' ? (
-                <ShieldCheck size={11} aria-hidden="true" />
-              ) : (
-                <ShieldAlert size={11} aria-hidden="true" />
-              )}
-              <span className="kw-wide-label">ENG: {engineering}</span>
-              <span className="kw-compact-label">工程{{ PASS: '通过', FAIL: '失败', UNKNOWN: '待验' }[engineering]}</span>
-            </span>
-            <span
-              className={visBadgeClass}
-              data-testid="kw-visual-badge"
-              title={`视觉轴：${visual} · ${admissionMeta.summary}`}
+              <span
+                className={engBadgeClass}
+                data-testid="kw-engineering-badge"
+                title={`工程轴：${engineering} · ${admissionMeta.summary}`}
+              >
+                {engineering === 'PASS' ? (
+                  <ShieldCheck size={11} aria-hidden="true" />
+                ) : (
+                  <ShieldAlert size={11} aria-hidden="true" />
+                )}
+                <span className="kw-wide-label">ENG: {engineering}</span>
+                <span className="kw-compact-label">工程{{ PASS: '通过', FAIL: '失败', UNKNOWN: '待验' }[engineering]}</span>
+              </span>
+              <span
+                className={visBadgeClass}
+                data-testid="kw-visual-badge"
+                title={`视觉轴：${visual} · ${admissionMeta.summary}`}
+              >
+                {visual === 'SIGNED_OFF' ? (
+                  <ShieldCheck size={11} aria-hidden="true" />
+                ) : visual === 'REJECTED' ? (
+                  <ShieldAlert size={11} aria-hidden="true" />
+                ) : (
+                  <ShieldQuestion size={11} aria-hidden="true" />
+                )}
+                <span className="kw-wide-label">VIS: {visual}</span>
+                <span className="kw-compact-label">视觉{{ SIGNED_OFF: '签收', REJECTED: '退回', PENDING: '待审' }[visual]}</span>
+              </span>
+            </button>}
+
+            <button
+              ref={prefBtnRef}
+              type="button"
+              className="kw-btn kw-pref-trigger"
+              data-testid="kw-env-prefs-trigger"
+              aria-haspopup="menu"
+              aria-expanded={prefsOpen}
+              aria-label="环境偏好与模拟"
+              title={`环境偏好：${theme === 'light' ? '宣纸' : '墨夜'} · ${activeSkinMeta.label}${reducedMotion ? ' · 减动效' : ''}${lowGpu ? ' · Low GPU' : ''}`}
+              onClick={togglePrefs}
             >
-              {visual === 'SIGNED_OFF' ? (
-                <ShieldCheck size={11} aria-hidden="true" />
-              ) : visual === 'REJECTED' ? (
-                <ShieldAlert size={11} aria-hidden="true" />
-              ) : (
-                <ShieldQuestion size={11} aria-hidden="true" />
-              )}
-              <span className="kw-wide-label">VIS: {visual}</span>
-              <span className="kw-compact-label">视觉{{ SIGNED_OFF: '签收', REJECTED: '退回', PENDING: '待审' }[visual]}</span>
-            </span>
-          </button>
+              <SlidersHorizontal size={13} aria-hidden="true" />
+              {hasActiveSim && <span className="kw-pref-dot" aria-hidden="true" />}
+            </button>
 
-          <button
-            ref={prefBtnRef}
-            type="button"
-            className="kw-btn kw-pref-trigger"
-            data-testid="kw-env-prefs-trigger"
-            aria-haspopup="menu"
-            aria-expanded={prefsOpen}
-            aria-label="环境偏好与模拟"
-            title={`环境偏好：${theme === 'light' ? '宣纸' : '墨夜'} · ${activeSkinMeta.label}${reducedMotion ? ' · 减动效' : ''}${lowGpu ? ' · Low GPU' : ''}`}
-            onClick={togglePrefs}
-          >
-            <SlidersHorizontal size={13} aria-hidden="true" />
-            {hasActiveSim && <span className="kw-pref-dot" aria-hidden="true" />}
-          </button>
+            {!part && <button
+              type="button"
+              className="kw-btn kw-btn-primary kw-topbar-action"
+              disabled={isVerifying || resolvedLens !== 'web' || openingProject || projectUnavailable}
+              onClick={onRunVerify}
+              title={`使用策略 ${POLICY_LABELS[selectedPolicyId] ?? selectedPolicyId} 执行实机证伪`}
+            >
+              <Sparkles size={13} aria-hidden="true" />
+              <span>{isVerifying ? '证伪中…' : '实机证伪'}</span>
+            </button>}
 
-          <button
-            type="button"
-            className="kw-btn kw-btn-primary kw-topbar-action"
-            disabled={isVerifying || resolvedLens !== 'web' || openingProject || projectUnavailable}
-            onClick={onRunVerify}
-            title={`使用策略 ${POLICY_LABELS[selectedPolicyId] ?? selectedPolicyId} 执行实机证伪`}
-          >
-            <Sparkles size={13} aria-hidden="true" />
-            <span>{isVerifying ? '证伪中…' : '实机证伪'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="kw-btn kw-topbar-action"
-            disabled={resolvedLens === 'web' && (openingProject || projectUnavailable)}
-            onClick={onOpenExport}
-            title="打开假设台账与源码 / HTML 导出"
-          >
-            <Download size={13} aria-hidden="true" />
-            <span>导出</span>
-          </button>
+            <button
+              type="button"
+              className={part ? 'kw-btn kw-btn-primary kw-topbar-action' : 'kw-btn kw-topbar-action'}
+              disabled={part ? !part.open : resolvedLens === 'web' && (openingProject || projectUnavailable)}
+              onClick={onOpenExport}
+              title="打开假设台账与源码 / HTML 导出"
+            >
+              <Download size={13} aria-hidden="true" />
+              <span>导出</span>
+            </button>
+          </>}
         </div>
       </header>
 
-      {prefsOpen && (
+      {!inWorks && prefsOpen && (
         <div
           ref={popoverRef}
           role="menu"
@@ -483,7 +536,7 @@ export function TopBar({
             </button>
           </div>
 
-          <div className="space-y-1.5" role="group" aria-label="预览皮肤切换">
+          {!part && <div className="space-y-1.5" role="group" aria-label="预览皮肤切换">
             <div className="kw-prefs-row">
               <div className="kw-prefs-row__meta">
                 <span className="kw-prefs-row__label">预览皮肤</span>
@@ -509,7 +562,7 @@ export function TopBar({
                 );
               })}
             </div>
-          </div>
+          </div>}
 
           <div className="kw-prefs-row">
             <div className="kw-prefs-row__meta">

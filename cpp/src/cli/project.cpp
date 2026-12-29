@@ -386,6 +386,19 @@ base::Json KaiwuEngine::projects_list() {
         }
     }
 
+    const auto works = library_works();
+    for (auto item : works.as_array()) {
+        if (taken.contains(item.at("projectId").as_string()) ||
+            summaries.contains(item.at("projectId").as_string())) continue;
+        item["tier"] = "sample";
+        item["activeDomains"] = base::Json::array();
+        item["updatedAt"] = "";
+        item["openAssumptions"] = uint64_t{0};
+        extend_object(item.as_object(), proof_fields_object(nullptr));
+        item["permissions"]["preview"] = true;
+        projects.push_back(std::move(item));
+    }
+
     std::sort(projects.begin(), projects.end(), [](const base::Json& a, const base::Json& b) {
         uint64_t oa = a.contains("sortOrder") ? a.at("sortOrder").uint64_or(UINT64_MAX) : UINT64_MAX;
         uint64_t ob = b.contains("sortOrder") ? b.at("sortOrder").uint64_or(UINT64_MAX) : UINT64_MAX;
@@ -434,6 +447,25 @@ base::Json KaiwuEngine::project_summary(
 }
 
 base::Json KaiwuEngine::inspect(const std::string& id) {
+    if (auto item = find_library_work(id)) {
+        const auto artifact = read_library_work(*item);
+        const auto location = "/?projectId=" + id;
+        return base::Json::object({
+            {"version", std::string(contracts::KAIWU_VERSION)}, {"source", "work"},
+            {"projectId", id}, {"title", item->at("title")}, {"format", "standalone-html"},
+            {"primaryBranch", item->at("primaryBranch")}, {"revision", item->at("revision")},
+            {"contentDigest", artifact.hash}, {"workbenchPath", location},
+            {"checkedWorkbenchPath", location + "&contentDigest=sha256%3A" + artifact.hash.substr(7)},
+            {"activeDomains", base::Json::array()}, {"lockedEuIds", base::Json::array()},
+            {"euCount", uint64_t{0}}, {"openAssumptionsCount", uint64_t{0}},
+            {"latestWitness", nullptr}, {"witnessVerifiedOffline", false},
+            {"permissions", base::Json::object({{"preview", true}, {"stagingShare", false}, {"productionExport", false}})},
+            {"capabilities", base::Json::object({
+                {"totalRules", uint64_t{0}}, {"registryCount", static_cast<uint64_t>(registry_count())},
+                {"supportsScopedCssPatch", false}, {"supportsVisualReviewSignoff", false},
+            })},
+        });
+    }
     Project project = resolve_project(id, Surface::Mcp);
     const auto& contract = project.contract();
     auto proof = project_proof(project, std::nullopt);

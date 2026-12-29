@@ -54,7 +54,7 @@ const templates = JSON.parse(run(exe, 'templates', 'list'));
 const expected = json(catalog);
 assert.equal(version, 'kaiwu 3.6.0');
 assert.equal(expected.kaiwuVersion, '3.6.0');
-assert.equal(registry.components.length, 68);
+assert.equal(registry.components.length, 88);
 assert.deepEqual(registry.components, expected.components);
 assert.equal(Object.keys(expected.shellStyleBundles).length, 31);
 assert.equal(registry.recipes.length, 2);
@@ -94,7 +94,7 @@ async function workbench() {
       return result.data;
     }
     const health = await api('health');
-    assert.equal(health.registryCount, 68);
+    assert.equal(health.registryCount, 88);
     assert.equal(health.previewOrigin, preview);
     assert.deepEqual((await api('projects')).projects.map((p: { projectId: string }) => p.projectId).sort(),
       templates.templates.map((p: { projectId: string }) => p.projectId).sort());

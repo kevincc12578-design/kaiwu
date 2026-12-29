@@ -1,13 +1,18 @@
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { buildEuAssemblySingleFileHtml, compileEuAssemblyProject, createCompilerService, type BuildSingleFileHtmlOutput } from '@kaiwu/compiler';
+import { buildEuAssemblySingleFileHtml, compileEuAssemblyProject, createCompilerService,
+  componentContract, validWorkControls, type BuildSingleFileHtmlOutput } from '@kaiwu/compiler';
 import { assemblyDigest, assemblyPath, contractAssemblyId, readRegisteredAssembly, workbenchLink } from './eu-assembly-registration.js';
 import {
   KAIWU_VERSION, ScopedProofWitnessSchema, VisualReviewRecordSchema, auditContractSemantics, computeVisualContractHash, hashCanonical,
-  type ComponentManifest, type EUContractGraph, type ParamValue, type RecipeId,
+  type EUContractGraph,
 } from '@kaiwu/core-contracts';
-import { ART_DIRECTION_RECIPES, REGISTRY_MANIFESTS, getComponentManifest, searchRegistry } from '@kaiwu/registry';
+import {
+  ART_DIRECTION_RECIPES, REGISTRY_MANIFESTS, getComponentManifest, searchRegistry,
+  readWholeWork, searchWholeWorks, wholeWorkSummary, type WholeWork,
+} from '@kaiwu/registry';
 import { createVerifierRunner } from '@kaiwu/verifier';
 import { createMcpProjects } from './project-runtime.js';
 import { studioCommand } from './studio.js';
@@ -22,31 +27,7 @@ const blockedPermissions = { preview: false, stagingShare: false, productionExpo
 const lockedNodeIds = (contract: EUContractGraph, renderedOnly = false) =>
   contract.nodes.filter(({ mutable, rendered }) => mutable === 'LOCKED' && (!renderedOnly || rendered)).map(({ id }) => id);
 
-function componentContract(
-  manifest: ComponentManifest, recipeId: RecipeId, overrides?: Record<string, ParamValue>,
-): EUContractGraph {
-  const rootId = `eu-comp-${manifest.slug}`;
-  const defaults = Object.fromEntries(manifest.controls.map(({ key, defaultValue }) => [key, defaultValue]));
-  return {
-    schemaVersion: '3.6.0', projectId: manifest.slug, revision: manifest.version, title: manifest.name,
-    activeDomains: ['uiux'], primaryBranch: 'WIDGET_ASSET', recipeId, rootId,
-    nodes: [{
-      id: rootId, name: manifest.name, level: 'L0', parentId: null, childrenIds: [],
-      role: manifest.defaultEuRole, nodeKind: 'component', templateSlot: null, rendered: true, mutable: 'OPEN',
-      atomRefs: [], assertions: [],
-      componentRef: {
-        registryId: manifest.id, versionRange: manifest.version, variant: 'default',
-        paramOverrides: { ...defaults, ...overrides },
-      },
-      epistemic: {
-        origin: 'observed', validation: 'pending',
-        lineage: { sourceRefs: [manifest.id], parentRefs: [], operatorRef: 'kaiwu_artifact_export', ruleRevRefs: [], baseSnapshotRev: manifest.version },
-      },
-    }],
-    edges: [], atoms: { surface: {}, typography: {}, layout: {}, motion: {}, spatial3d: {}, narrative: {}, evidence: {} },
-    opaqueArtifactRefs: [], unresolvedRegions: [], assumptions: [],
-  };
-}
+
 
 const standaloneExport = (id: string, { html, artifactHash }: BuildSingleFileHtmlOutput) => ({
   target: 'single-file-html' as const,
@@ -66,6 +47,19 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
   const { store, withProjectWrite, ensureProjectLoaded, resolveProject } = projects;
   const scopedStyles = createMcpScopedStyleStore(storeDir);
   const circuit = createMcpPatchCircuit();
+  // A stored revision, manual assembly or template with the same ID owns it.
+  const wholeWorks = (query?: string) => searchWholeWorks(templatesRoot, query).filter(({ projectId }) =>
+    !existsSync(path.join(storeDir, projectId, 'index.json')) &&
+    !existsSync(assemblyPath(storeDir, projectId)) &&
+    !existsSync(path.join(templatesRoot, projectId, 'contract.json')));
+  async function findWork(id: string) {
+    const item = wholeWorks().find(row => row.projectId === id);
+    return item && !(await store.getSummary(id)) ? item : undefined;
+  }
+  function original(item: WholeWork) {
+    try { return readWholeWork(item); }
+    catch { throw new KaiwuRuntimeError('WORK_SOURCE_CHANGED', '作品原件缺失或与登记版本不一致。'); }
+  }
 
   const renderProject = async (
     contract: EUContractGraph,
@@ -112,6 +106,7 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
     registrySearch: ({ category, spatialTier, query }) => ({
       components: searchRegistry({ category, spatialTier, q: query }),
       recipes: Object.values(ART_DIRECTION_RECIPES),
+      ...(!category && !spatialTier ? { works: wholeWorks(query) } : {}),
     }),
 
     templatesList({ format, tier, primaryBranch, query }) {
@@ -122,10 +117,26 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
         (!primaryBranch || entry.primaryBranch === primaryBranch) &&
         (!search || [entry.projectId, entry.sourceCase, entry.title, entry.group].some((v) => v.toLowerCase().includes(search))),
       );
-      return { version: KAIWU_VERSION, totalCount: templates.length, templates };
+      const works = !format && !tier && (!primaryBranch || primaryBranch === 'APP_WORKBENCH')
+        ? wholeWorks(query) : [];
+      return { version: KAIWU_VERSION, totalCount: templates.length, templates, ...(works.length ? { works } : {}) };
     },
 
     async projectInspect({ projectId }) {
+      const item = await findWork(projectId);
+      if (item) {
+        const { artifactHash, revision } = original(item);
+        const workbenchPath = '/?projectId=' + encodeURIComponent(projectId);
+        return {
+          version: KAIWU_VERSION, source: 'work', projectId, title: item.title, revision, format: item.format,
+          primaryBranch: item.primaryBranch, activeDomains: [], lockedEuIds: [], euCount: 0, openAssumptionsCount: 0,
+          contentDigest: artifactHash, workbenchPath,
+          checkedWorkbenchPath: workbenchPath + '&contentDigest=' + encodeURIComponent(artifactHash),
+          latestWitness: null, witnessVerifiedOffline: false, permissions: wholeWorkSummary(item).permissions,
+          capabilities: { totalRules: 0, registryCount: REGISTRY_MANIFESTS.length,
+            supportsScopedCssPatch: false, supportsVisualReviewSignoff: false },
+        };
+      }
       const project = await resolveProject(projectId);
       const { contract } = project;
       const assembly = project.source === 'stored' ? await readRegisteredAssembly(storeDir, store, contract) : null;
@@ -219,9 +230,11 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       if (componentId) {
         const manifest = getComponentManifest(componentId);
         if (!manifest) throw new KaiwuRuntimeError('COMPONENT_NOT_FOUND', `Component not found: ${componentId}`);
+        if (!validWorkControls(manifest, paramOverrides))
+          throw new KaiwuRuntimeError('INVALID_COMPONENT_PARAM', '组件参数无效，请检查类型和范围。');
         const recipeId = manifest.spatialTier === 'DOM_SYNCED_3D' ? 'tactile-editorial' : 'pro-workbench';
         if (target === 'react-source') {
-          const { files } = await compiler.installComponents({ componentIds: [manifest.id], recipeId });
+          const { files } = await compiler.installComponents({ componentIds: [manifest.id], recipeId, paramOverrides });
           return { target, files, artifactHash: hashCanonical(files) };
         }
         return standaloneExport(
@@ -231,6 +244,12 @@ export function createLiveKaiwuRuntimeDeps(options: { dataDir?: string; trustRoo
       }
 
       if (!projectId) throw new KaiwuRuntimeError('INVALID_INPUT', 'Either projectId or componentId must be provided.');
+      const work = await findWork(projectId);
+      if (work) {
+        if (target !== 'single-file-html' || paramOverrides !== undefined)
+          throw new KaiwuRuntimeError('WORK_HTML_ONLY', '整页作品仅支持读取原版 HTML。');
+        return standaloneExport(projectId, original(work));
+      }
       const { contract } = await resolveProject(projectId);
       if (target === 'react-source') {
         const assembly = await readRegisteredAssembly(storeDir, store, contract);

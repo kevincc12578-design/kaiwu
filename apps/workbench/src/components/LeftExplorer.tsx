@@ -16,6 +16,7 @@ import {
 import {
   ChevronDown,
   ChevronRight,
+  FolderOpen,
   Layers,
   Lock,
   PanelLeftClose,
@@ -28,7 +29,7 @@ import type { Eu3BaselineManifestDto } from '../lib/api-client.js';
 import { useOptionalShellHost } from '../lib/pending-changeset.js';
 import type { WorkbenchMode } from './TopBar.js';
 
-export type RegistryCategoryFilter = ComponentCategory | 'all' | 'eu3-baseline';
+export type RegistryCategoryFilter = ComponentCategory | 'all' | 'eu3-baseline' | 'work-parts';
 
 export interface LeftExplorerProps {
   mode: WorkbenchMode;
@@ -39,6 +40,13 @@ export interface LeftExplorerProps {
   onSelectEu: (euId: string) => void;
   components: ComponentManifest[];
   totalComponentsCount?: number;
+  onOpenLibrary?: () => void;
+  workCount?: number;
+  parts?: {
+    sources: readonly { projectId: string; title: string; count: number }[];
+    source: string;
+    onFilter: (projectId: string) => void;
+  };
   selectedComponentId: string | null;
   onSelectComponent: (componentId: string) => void;
   registryCategory: RegistryCategoryFilter;
@@ -97,6 +105,7 @@ const EU3_TRAIT_SHORT: Record<string, { short: string; label: string }> = {
 
 const CATEGORY_LABELS: ReadonlyArray<{ id: RegistryCategoryFilter; label: string }> = [
   { id: 'all', label: '全部' },
+  { id: 'work-parts', label: '作品组件' },
   { id: 'primitives', label: '原语' },
   { id: 'tactile-3d', label: '触感 3D' },
   { id: 'narrative-blocks', label: '叙事块' },
@@ -318,6 +327,9 @@ export function LeftExplorer({
   onSelectEu,
   components,
   totalComponentsCount,
+  onOpenLibrary,
+  workCount,
+  parts,
   selectedComponentId,
   onSelectComponent,
   registryCategory,
@@ -679,6 +691,12 @@ export function LeftExplorer({
       ) : (
         <div className="flex flex-col flex-1 min-h-0">
           <div className="p-2.5 border-b border-[var(--kw-border)] space-y-2 shrink-0">
+            {onOpenLibrary && (
+              <button type="button" className="kw-btn w-full" onClick={onOpenLibrary}>
+                <FolderOpen size={14} aria-hidden="true" />整页作品
+                <span className="kw-mono ml-auto">{workCount}</span>
+              </button>
+            )}
             <div className="relative">
               <Search
                 size={13}
@@ -696,7 +714,7 @@ export function LeftExplorer({
             </div>
 
             <div className="flex flex-wrap gap-1" role="group" aria-label="按组件族筛选">
-              {CATEGORY_LABELS.map((cat) => (
+              {CATEGORY_LABELS.filter(cat => cat.id !== 'work-parts' || parts?.sources.length).map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -705,7 +723,9 @@ export function LeftExplorer({
                   aria-pressed={registryCategory === cat.id}
                   onClick={() => onRegistryCategoryChange(cat.id)}
                 >
-                  {cat.id === 'all'
+                  {cat.id === 'work-parts'
+                    ? `${cat.label} (${parts?.sources.reduce((sum, entry) => sum + entry.count, 0)})`
+                    : cat.id === 'all'
                     ? `${cat.label} (${resolvedComponentCount})`
                     : cat.id === 'eu3-baseline' && eu3BaselineManifests.length > 0
                       ? `${cat.label} (${eu3BaselineManifests.length})`
@@ -725,6 +745,18 @@ export function LeftExplorer({
                 </button>
               )}
             </div>
+            {parts && registryCategory === 'work-parts' && (
+              <div className="kw-work-source">
+                <select className="kw-select" aria-label="按原作筛选" value={parts.source}
+                  onChange={event => parts.onFilter(event.currentTarget.value)}>
+                  <option value="">全部作品来源</option>
+                  {parts.sources.map(entry => <option key={entry.projectId} value={entry.projectId}>
+                    {entry.title} ({entry.count})
+                  </option>)}
+                </select>
+
+              </div>
+            )}
           </div>
 
           <div
@@ -772,7 +804,7 @@ export function LeftExplorer({
                   }
                   subtitle={comp.id}
                   metaLeft={<span>{comp.category}</span>}
-                  metaRight={<span>{comp.controls.length} 个实时滑块</span>}
+                  metaRight={<span>{comp.controls.length} 个参数</span>}
                   onClick={() => onSelectComponent(comp.id)}
                 />
               ))

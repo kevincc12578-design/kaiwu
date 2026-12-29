@@ -227,6 +227,10 @@ public:
     const contracts::ComponentManifest& component(std::string_view id) const;
     contracts::ArtDirectionRecipe recipe(contracts::RecipeId id) const;
     size_t registry_count() const;
+    // A whole HTML work is a source asset, never a synthetic editable EU contract.
+    base::Json library_works(std::optional<std::string_view> query = std::nullopt) const;
+    std::optional<base::Json> find_library_work(const std::string& id) const;
+    Artifact read_library_work(const base::Json& item) const;
     compiler::ArtifactExportOutput install(const compiler::InstallOptions& options) const;
 
     // --- Studio request (v3.7) ---

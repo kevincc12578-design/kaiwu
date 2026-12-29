@@ -210,6 +210,49 @@ import { frostedFolderArchiveManifest } from './components/frosted-folder-archiv
 import { FrostedFolderArchive } from './components/frosted-folder-archive/index.js';
 import { inlineRewriteDraftManifest } from './components/inline-rewrite-draft/manifest.js';
 import { InlineRewriteDraft } from './components/inline-rewrite-draft/index.js';
+import { WORK_COMPONENT_MANIFESTS } from './work-components.js';
+import { MoRevenueTrend } from './components/mo-revenue-trend/index.js';
+import { MoMetricGrid } from './components/mo-metric-grid/index.js';
+import { MoAgenda } from './components/mo-agenda/index.js';
+import { MoTargetBars } from './components/mo-target-bars/index.js';
+import { MoPipeline } from './components/mo-pipeline/index.js';
+import { MoSellerRanking } from './components/mo-seller-ranking/index.js';
+import { MoDealEditor } from './components/mo-deal-editor/index.js';
+import { SculptCardStack } from './components/sculpt-card-stack/index.js';
+import { SculptScoreDial } from './components/sculpt-score-dial/index.js';
+import { SculptFactorGrid } from './components/sculpt-factor-grid/index.js';
+import { SculptScoreGrowth } from './components/sculpt-score-growth/index.js';
+import { SculptBalance } from './components/sculpt-balance/index.js';
+import { SculptOffers } from './components/sculpt-offers/index.js';
+import { SculptUtilization } from './components/sculpt-utilization/index.js';
+import { StudioGlassNav } from './components/studio-glass-nav/index.js';
+import { StudioSpaceSwitcher } from './components/studio-space-switcher/index.js';
+import { StudioCommandSearch } from './components/studio-command-search/index.js';
+import { StudioProjectGrid } from './components/studio-project-grid/index.js';
+import { StudioActivityFeed } from './components/studio-activity-feed/index.js';
+import { StudioMetricStrip } from './components/studio-metric-strip/index.js';
+
+export type { RevenuePoint, MoRevenueTrendProps } from './components/mo-revenue-trend/index.js';
+export type { SalesMetric, MoMetricGridProps } from './components/mo-metric-grid/index.js';
+export type { AgendaEvent, MoAgendaProps } from './components/mo-agenda/index.js';
+export type { TargetPeriod, MoTargetBarsProps } from './components/mo-target-bars/index.js';
+export type { PipelineStage, MoPipelineProps } from './components/mo-pipeline/index.js';
+export type { SellerStats, MoSellerRankingProps } from './components/mo-seller-ranking/index.js';
+export type { DealDraft, MoDealEditorProps } from './components/mo-deal-editor/index.js';
+export type { WalletCard, SculptCardStackProps } from './components/sculpt-card-stack/index.js';
+export type { SculptScoreDialProps } from './components/sculpt-score-dial/index.js';
+export type { CreditFactor, SculptFactorGridProps } from './components/sculpt-factor-grid/index.js';
+export type { ScoreObservation, SculptScoreGrowthProps } from './components/sculpt-score-growth/index.js';
+export type { SculptBalanceProps } from './components/sculpt-balance/index.js';
+export type { CreditOffer, SculptOffersProps } from './components/sculpt-offers/index.js';
+export type { SculptUtilizationProps } from './components/sculpt-utilization/index.js';
+export type { StudioDestination, StudioGlassNavProps } from './components/studio-glass-nav/index.js';
+export type { WorkspaceChoice, StudioSpaceSwitcherProps } from './components/studio-space-switcher/index.js';
+export type { StudioSearchItem, StudioCommandSearchProps } from './components/studio-command-search/index.js';
+export type { StudioProject, StudioProjectGridProps } from './components/studio-project-grid/index.js';
+export type { WorkspaceEvent, StudioActivityFeedProps } from './components/studio-activity-feed/index.js';
+export type { StudioMeasure, StudioMetricStripProps } from './components/studio-metric-strip/index.js';
+export type { WorkProps } from './shared/WorkSurface.js';
 
 export * from './internal/theme-engine.js';
 export * from './internal/layout-engine.js';
@@ -495,6 +538,7 @@ export const REGISTRY_MANIFESTS: ComponentManifest[] = [
   secretKeyMaskRowManifest,
   frostedFolderArchiveManifest,
   inlineRewriteDraftManifest,
+  ...WORK_COMPONENT_MANIFESTS,
 ];
 
 export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
@@ -566,6 +610,26 @@ export const COMPONENT_EXPORTS: Record<string, React.ComponentType<any>> = {
   '@kaiwu/secret-key-mask-row': SecretKeyMaskRow,
   '@kaiwu/frosted-folder-archive': FrostedFolderArchive,
   '@kaiwu/inline-rewrite-draft': InlineRewriteDraft,
+  '@kaiwu/mo-revenue-trend': MoRevenueTrend,
+  '@kaiwu/mo-metric-grid': MoMetricGrid,
+  '@kaiwu/mo-agenda': MoAgenda,
+  '@kaiwu/mo-target-bars': MoTargetBars,
+  '@kaiwu/mo-pipeline': MoPipeline,
+  '@kaiwu/mo-seller-ranking': MoSellerRanking,
+  '@kaiwu/mo-deal-editor': MoDealEditor,
+  '@kaiwu/sculpt-card-stack': SculptCardStack,
+  '@kaiwu/sculpt-score-dial': SculptScoreDial,
+  '@kaiwu/sculpt-factor-grid': SculptFactorGrid,
+  '@kaiwu/sculpt-score-growth': SculptScoreGrowth,
+  '@kaiwu/sculpt-balance': SculptBalance,
+  '@kaiwu/sculpt-offers': SculptOffers,
+  '@kaiwu/sculpt-utilization': SculptUtilization,
+  '@kaiwu/studio-glass-nav': StudioGlassNav,
+  '@kaiwu/studio-space-switcher': StudioSpaceSwitcher,
+  '@kaiwu/studio-command-search': StudioCommandSearch,
+  '@kaiwu/studio-project-grid': StudioProjectGrid,
+  '@kaiwu/studio-activity-feed': StudioActivityFeed,
+  '@kaiwu/studio-metric-strip': StudioMetricStrip,
 };
 
 export const SHELL_STYLE_BUNDLES: Readonly<Record<string, string>> = {
@@ -645,8 +709,9 @@ export function searchRegistry(query: {
     if (query.category && item.category !== query.category) return false;
     if (query.spatialTier && item.spatialTier !== query.spatialTier) return false;
     if (q) {
-      const hay = `${item.id} ${item.slug} ${item.name} ${item.description} ${item.category} ${item.defaultEuRole}`.toLowerCase();
-      if (!hay.includes(q)) return false;
+      const hay = [item.id, item.slug, item.name, item.description, item.category,
+        item.defaultEuRole, item.sourceWorkId].join(' ').toLowerCase();
+      if (!hay.includes(q) && !item.sourceWorkId?.replaceAll('-', '').includes(q.replace(/[- ]/g, ''))) return false;
     }
     return true;
   });
@@ -721,4 +786,24 @@ export {
   SecretKeyMaskRow,
   FrostedFolderArchive,
   InlineRewriteDraft,
+  MoRevenueTrend,
+  MoMetricGrid,
+  MoAgenda,
+  MoTargetBars,
+  MoPipeline,
+  MoSellerRanking,
+  MoDealEditor,
+  SculptCardStack,
+  SculptScoreDial,
+  SculptFactorGrid,
+  SculptScoreGrowth,
+  SculptBalance,
+  SculptOffers,
+  SculptUtilization,
+  StudioGlassNav,
+  StudioSpaceSwitcher,
+  StudioCommandSearch,
+  StudioProjectGrid,
+  StudioActivityFeed,
+  StudioMetricStrip,
 };

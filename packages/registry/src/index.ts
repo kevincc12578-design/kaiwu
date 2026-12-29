@@ -1,4 +1,5 @@
 export * from './runtime.js';
+export { WHOLE_WORKS, WholeWorkSchema, readWholeWork, searchWholeWorks, wholeWorkSummary, type WholeWork } from './whole-works.js';
 
 import { getComponentManifest } from './runtime.js';
 
@@ -107,6 +108,7 @@ export async function getComponentSourceFiles(
         const nested = await collectDir(absPath, relPath);
         collectedContents.push(...nested);
       } else if (entry.isFile() && COMPONENT_SOURCE_EXTENSIONS.has(path.extname(entry.name))) {
+        if (entry.name === 'manifest.ts' && rootManifest?.sourceWorkId) continue;
         const content = await readFile(absPath, 'utf8');
         fileMap.set(relPath, content);
         collectedContents.push(content);
@@ -147,6 +149,9 @@ export async function getComponentSourceFiles(
   fileMap.set('shared/hooks.ts', hooksContent);
 
   const combinedComponentSources = Array.from(fileMap.values()).join('\n');
+  if (combinedComponentSources.includes('shared/WorkSurface.js')) {
+    fileMap.set('shared/WorkSurface.tsx', await readFile(path.join(sharedDir, 'WorkSurface.tsx'), 'utf8'));
+  }
   if (combinedComponentSources.includes('shared/OrbitProgressGraphic.js')) {
     fileMap.set('shared/OrbitProgressGraphic.tsx', await readFile(path.join(sharedDir, 'OrbitProgressGraphic.tsx'), 'utf8'));
   }

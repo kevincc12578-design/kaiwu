@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ComponentManifest, RecipeId } from '@kaiwu/core-contracts';
+import type { ComponentManifest, ParamValue, RecipeId } from '@kaiwu/core-contracts';
+import { validWorkControls } from './component-contract.js';
 import {
   generateRecipeCss,
   getComponentManifest,
@@ -10,6 +11,7 @@ import {
 export interface InstallComponentsInput {
   componentIds: string[];
   recipeId: RecipeId;
+  paramOverrides?: Record<string, ParamValue>;
   outDir?: string;
 }
 
@@ -59,6 +61,7 @@ export async function installComponents(
   const fileMap = new Map<string, string>();
   const npmDepSet = new Set<string>(['react', 'react-dom']);
   const barrelExports: string[] = [];
+  const barrelImports: string[] = [];
 
   for (const manifest of resolveComponentManifests(input.componentIds)) {
     for (const dep of manifest.dependencies) {
@@ -70,14 +73,23 @@ export async function installComponents(
       if (!fileMap.has(filePath)) fileMap.set(filePath, file.content);
     }
     const compName = toPascalCase(manifest.slug);
-    barrelExports.push(
-      `export { ${compName} } from './${manifest.slug}/index.js';`,
-    );
+    const overrides = input.paramOverrides;
+    if (manifest.sourceWorkId && overrides && Object.keys(overrides).length &&
+        input.componentIds.some(key => key === manifest.id || key === manifest.slug)) {
+      if (!validWorkControls(manifest, overrides)) throw Error('INVALID_COMPONENT_PARAM');
+      if (!barrelImports.length) barrelImports.push("import { createElement, type ComponentProps } from 'react';");
+      barrelImports.push(`import { ${compName} as ${compName}Source } from './${manifest.slug}/index.js';`);
+      barrelExports.push(`export function ${compName}(props: ComponentProps<typeof ${compName}Source>) {
+  return createElement(${compName}Source, { ...(${JSON.stringify(overrides)}), ...props });
+}`);
+    } else {
+      barrelExports.push(`export { ${compName} } from './${manifest.slug}/index.js';`);
+    }
   }
 
   const defaultMode = input.recipeId === 'tactile-editorial' ? 'dark' : 'light';
   fileMap.set('styles/kaiwu-tokens.css', generateRecipeCss(input.recipeId, defaultMode));
-  fileMap.set('components/index.ts', barrelExports.sort().join('\n') + '\n');
+  fileMap.set('components/index.ts', [...barrelImports, ...barrelExports.sort()].join('\n') + '\n');
 
   const files = Array.from(fileMap.entries())
     .sort(([a], [b]) => a.localeCompare(b))

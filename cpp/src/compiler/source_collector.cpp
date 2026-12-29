@@ -411,6 +411,11 @@ CollectedSources collect_sources(
         files["shared/hooks.ts"] = read_text_file(registry / L"shared" / L"hooks.ts");
     }
     if (std::any_of(files.begin(), files.end(), [](const auto& kv) {
+            return kv.second.find("shared/WorkSurface.js") != std::string::npos;
+        })) {
+        files["shared/WorkSurface.tsx"] = read_text_file(registry / L"shared" / L"WorkSurface.tsx");
+    }
+    if (std::any_of(files.begin(), files.end(), [](const auto& kv) {
             return kv.second.find("shared/OrbitProgressGraphic.js") != std::string::npos;
         })) {
         files["shared/OrbitProgressGraphic.tsx"] =

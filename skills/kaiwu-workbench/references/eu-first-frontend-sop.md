@@ -141,7 +141,7 @@ kaiwu eu archetypes
 ### 3.2 `H_cut`（切分未定）受控扩池协议
 - **识别信号**：现有 16 枚标准原型组合确实无法表达某类高复用领域载体（例如需要可拖拽排程甘特图、实时拓扑画布等）。
 - **处置动作（四步受控 PR 升级基线，绝不破墙）**：
-  1. **先查复用库**：调用 `kaiwu_registry_search` 检查既有 68 枚原版活体组件（如 `DependencyGanttBoard` / `SegmentedArcGauge` / `ExactGlyphReel`）是否已提供现成原语；
+  1. **先查复用库**　用 `kaiwu_registry_search` 检索主注册表的 88 个组件，其中包含 [20 个作品组件](work-components.md)。检查 `DependencyGanttBoard`、`SegmentedArcGauge`、`ExactGlyphReel` 等现有组件能否满足需求。
   2. **登记内核契约**：在 `packages/core-contracts/src/eu3/archetypes.ts` 登记新 `EuArchetypeSpec`（明确 `metaSlot` / `defaultLevel` / `supportContract` / `limits` / `allowedFutureActions` / `falsifiers`），并在 `assembly-bridge.ts` 映射标准 `nodeKind`；
   3. **落位隔离实现**：在 `packages/registry/src/eu3-baseline/` 实现 `.kwb-*` 隔离组件（100% 消费 `--kw-*` 令牌，0 硬编码色，6 组皮肤对比度 `>= 4.5:1`，0 `transition: all`）；
   4. **正反双测与门禁合入**：在 `joint-verifier.ts` 与测试中补齐正反例验收规则，跑通 `pnpm check:arch` 与 `node scripts/check-uiux-guards.mjs --strict-no-island` 后，所有后续 AI 立即共享新原语。

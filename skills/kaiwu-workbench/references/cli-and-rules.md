@@ -39,9 +39,9 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生 `--standalone` �
 
 | 工具 | 请求 | 结果与证据 |
 | --- | --- | --- |
-| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 68）、`recipes`（全量 2）。 |
+| `kaiwu_registry_search` | `category?`、`spatialTier?`、`query?` | `components`（全量 88）、`recipes`（全量 2），无分类和空间筛选时还可读取 `works`。 |
 | `kaiwu_templates_list` | `format?`（`legacy-html` / `v36-dual`）、`tier?`、`primaryBranch?`、`query?` | `version`、`totalCount`、`templates: TemplateManifestEntry[]`。按格式筛选内置清单时，`v36-dual` 有 31 套，`legacy-html` 有 0 套。 |
-| `kaiwu_project_inspect` | `projectId` | `version`、`source`（`stored` / `template`）、`projectId`、`revision`、`format`、`title`、`primaryBranch`、`activeDomains`、`lockedEuIds`、`euCount`、`openAssumptionsCount`、`contentDigest?`、`latestWitness`、`witnessVerifiedOffline`、`permissions`、`capabilities`。 |
+| `kaiwu_project_inspect` | `projectId` | `version`、`source`（`stored` / `template` / `work`）、`projectId`、`revision`、`format`、`title`、`primaryBranch`、`activeDomains`、`lockedEuIds`、`euCount`、`openAssumptionsCount`、`contentDigest?`、`latestWitness`、`witnessVerifiedOffline`、`permissions`、`capabilities`。 |
 | `kaiwu_contract_lift` | `manifest`、`draftContract` | `contract`、`coverage`、`activatedRuleIds`、`obligationsMissing`。 |
 | `kaiwu_contract_patch` | `ChangeInputEU`，含 `projectId`、`expectedBaseRevision`、`writeSet` 与 `stylePatches?`（完整模式另支持 `{ command }` 工作室指令） | 原有 `SparseDeltaLedger` 含 `nextRevision`，成功写入样式时可有 `scopedPatchDigest`、`lockedGeometryVerified`。规则失败与熔断以错误码回报。 |
 | `kaiwu_artifact_export` | `projectId?` 或 `componentId?`、`paramOverrides?`、`target`（`react-source` / `single-file-html`）、`renderMode?`（`csr` / `prerender`）、`fontMode?`（`inline` / `link` / `none`） | `target`、`files`、`artifactHash`。离线交付使用 `inline`。 |
@@ -50,7 +50,7 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生 `--standalone` �
 | `kaiwu_assumptions_manage` | `projectId`、`expectedRevision`、`action`（`confirm` / `confirm_all` / `reset`）、`assumptionId?` | `assumptions`、`admission`、`witness`。已验观测仍适用时支持 Tier 0 重裁。 |
 | `kaiwu_visual_review_signoff` | `projectId`、`reviewer`、`decision`（`approved` / `rejected`）、`notes?`、`shotsChecked` | `visualReview`、`admission`、`witness`、`witnessVerifiedOffline`、`permissions`。核对最新 `artifactHash` 和 `visualContractHash`。 |
 
-## 3. 68 枚活体组件、17 枚 EU 基线组件与 31 套双轨旗舰
+## 3. 88 枚活体组件、17 枚 EU 基线组件与 31 套双轨旗舰
 
 | 组件 | 组件 |
 | --- | --- |
@@ -88,9 +88,21 @@ v3.6 兼容模式（`--legacy` / `KAIWU_LEGACY_MCP=1` / 原生 `--standalone` �
 | `@kaiwu/tab-group-bar` | `@kaiwu/breadcrumb-file-explorer` |
 | `@kaiwu/ai-stream-citations` | `@kaiwu/secret-key-mask-row` |
 | `@kaiwu/frosted-folder-archive` | `@kaiwu/inline-rewrite-draft` |
+| `@kaiwu/mo-revenue-trend` | `@kaiwu/mo-metric-grid` |
+| `@kaiwu/mo-agenda` | `@kaiwu/mo-target-bars` |
+| `@kaiwu/mo-pipeline` | `@kaiwu/mo-seller-ranking` |
+| `@kaiwu/mo-deal-editor` | `@kaiwu/sculpt-card-stack` |
+| `@kaiwu/sculpt-score-dial` | `@kaiwu/sculpt-factor-grid` |
+| `@kaiwu/sculpt-score-growth` | `@kaiwu/sculpt-balance` |
+| `@kaiwu/sculpt-offers` | `@kaiwu/sculpt-utilization` |
+| `@kaiwu/studio-glass-nav` | `@kaiwu/studio-space-switcher` |
+| `@kaiwu/studio-command-search` | `@kaiwu/studio-project-grid` |
+| `@kaiwu/studio-activity-feed` | `@kaiwu/studio-metric-strip` |
+
+参见[作品组件索引与接入示例](work-components.md)，用原作编号查 7、7、6 个组件及其参数和回调。
 
 - Recipe ID 为 `pro-workbench`、`tactile-editorial`。参数、默认值与空间级别从组件 manifest 或 `kaiwu_registry_search` 读取。
-- **17 枚 EU-First 基线组件（独立子入口 `@kaiwu/registry/eu3-baseline`，零污染 68 计数，全量 `.kwb-*` 前缀 + `@layer kaiwu-baseline`）**：
+- **17 枚 EU-First 基线组件（独立子入口 `@kaiwu/registry/eu3-baseline`，独立于主入口 88 枚组件，全量 `.kwb-*` 前缀 + `@layer kaiwu-baseline`）**：
   - L1 壳与装配器（2 枚）：`EuAppShell`、`EuAssemblyRenderer`；
   - L2 区域功能件（8 枚）：`EuNavRail`、`EuPageHeader`、`EuFilterBar`、`EuMetricCardStrip`、`EuDataTable`、`EuBoardColumns`、`EuDetailDrawer`、`EuSectionCard`；
   - L3 原子原语（4 枚）：`EuTabSwitch`、`EuFormField`、`EuActionButton`、`EuEmptyState`；

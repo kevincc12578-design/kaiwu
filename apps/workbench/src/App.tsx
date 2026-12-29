@@ -23,6 +23,10 @@ import {
 } from 'react';
 import { BoundaryApprovalSheet } from './components/BoundaryApprovalSheet.js';
 import { LeftExplorer, type RegistryCategoryFilter } from './components/LeftExplorer.js';
+import { WorksShelf } from './components/WorksShelf.js';
+import { partEntry, usePartLocation, workComponents } from './lib/work-parts.js';
+import { WholeWorkStage } from './components/WholeWorkStage.js';
+import { downloadWholeWork, matchesWholeWork, useWorkVisibility } from './lib/whole-work.js';
 import { PreviewStage } from './components/PreviewStage.js';
 import { ProjectOpenNotice } from './components/ProjectOpenNotice.js';
 import {
@@ -47,6 +51,7 @@ import {
   type VisualReviewDecision,
   type VisualReviewStatus,
   type WitnessV36,
+  type WholeWorkDetail,
 } from './lib/api-client.js';
 import {
   buildWebDraftPatch,
@@ -398,13 +403,21 @@ function Workbench() {
     [],
   );
 
+  const initialParts = useMemo(() => partEntry(typeof window === 'undefined' ? '' : window.location.search), []);
+  const [workSource, setWorkSource] = useState(initialParts?.work ?? '');
+  const [showLibrary, setShowLibrary] = useState(() => typeof window !== 'undefined' &&
+    !initialSearch.editorialEntry && !initialSearch.studioEntry && initialSearch.projectEntry === null &&
+    new URLSearchParams(window.location.search).get('library') === 'works');
   const [activeLens, setActiveLensState] = useState<ShellLens>(() =>
-    initialSearch.editorialEntry !== null
-      ? 'editorial'
-      : initialSearch.studioEntry !== null
-        ? 'graphic'
-        : 'web',
+    initialSearch.editorialEntry !== null ? 'editorial' : initialSearch.studioEntry !== null ? 'graphic'
+      : showLibrary || initialParts ? 'registry' : 'web',
   );
+  const libraryOpen = showLibrary && activeLens === 'registry';
+  const beforeLibrary = useRef<string | null>(null);
+  const visibility = useWorkVisibility();
+  const [wholeWork, setWholeWork] = useState<WholeWorkDetail | null>(null);
+  const [actualSize, setActualSize] = useState(false);
+  const [fitPart, setFitPart] = useState(true);
   const [activeSubMode, setActiveSubMode] = useState<LensSubMode | null>(null);
   const [studioTargetId, setStudioTargetId] = useState<string>(initialSearch.studioEntry ?? '');
   const [editorialTargetId, setEditorialTargetId] = useState<string | null>(
@@ -427,6 +440,8 @@ function Workbench() {
 
   const [projects, setProjects] = useState<ProjectSummaryDto[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const visibleProjects = useMemo(() => projects.filter(item => !visibility.hidden.has(item.projectId)),
+    [projects, visibility.hidden]);
   const [openingProject, setOpeningProject] = useState(false);
   const [openFailure, setOpenFailure] = useState<{ id: string | null; reason: string } | null>(null);
   const v36LoadedRef = useRef(false);
@@ -458,10 +473,10 @@ function Workbench() {
 
   const [components, setComponents] = useState<ComponentManifest[]>(SEED_COMPONENTS);
   const [eu3BaselineManifests, setEu3BaselineManifests] = useState<Eu3BaselineManifestDto[]>([]);
-  const [registryCategory, setRegistryCategory] = useState<RegistryCategoryFilter>('all');
+  const [registryCategory, setRegistryCategory] = useState<RegistryCategoryFilter>(initialParts ? 'work-parts' : 'all');
   const [registryQuery, setRegistryQuery] = useState<string>('');
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(
-    SEED_COMPONENTS[0]?.id ?? null,
+    initialParts?.id ?? SEED_COMPONENTS[0]?.id ?? null,
   );
   const [selectedEu3BaselineId, setSelectedEu3BaselineId] = useState<string | null>(null);
 
@@ -657,6 +672,25 @@ function Workbench() {
     }
   }, []);
 
+  const openLibrary = useCallback(() => {
+    const url = new URL(window.location.href);
+    beforeLibrary.current = url.href;
+    for (const key of ['projectId', 'contentDigest', 'studio', 'editorial', 'work', 'componentId']) url.searchParams.delete(key);
+    url.searchParams.set('library', 'works');
+    window.history.replaceState(window.history.state, '', url.href);
+    setShowLibrary(true);
+    setActiveLensState('registry');
+    setActiveSubMode(null);
+  }, []);
+
+  const closeLibrary = useCallback(() => {
+    const url = new URL(beforeLibrary.current ?? window.location.href);
+    url.searchParams.delete('library');
+    window.history.replaceState(window.history.state, '', url.href);
+    beforeLibrary.current = null;
+    setShowLibrary(false);
+  }, []);
+
   const setActiveLens = useCallback(
     async (
       lens: ShellLens,
@@ -678,6 +712,7 @@ function Workbench() {
         setPreviewThemeOverride(null);
         setLiveParamCommand(null);
       }
+      if (libraryOpen) closeLibrary();
       setActiveLensState(lens);
       setActiveSubMode(options?.subMode ?? null);
       if (options?.projectId) {
@@ -687,7 +722,7 @@ function Workbench() {
       if (options?.focusEid) setSelectedEu3Eid(options.focusEid);
       setExportResult(null);
     },
-    [activeLens, activeGraphicContext, posterChangeset, requestApproval],
+    [activeLens, activeGraphicContext, posterChangeset, requestApproval, libraryOpen, closeLibrary],
   );
 
   const openGovernance = useCallback((tab: GovernanceTab = 'notebook', focusEid?: string) => {
@@ -743,7 +778,13 @@ function Workbench() {
           items = sortProjectsByManifestOrder(data.projects);
           setProjects(items);
         }
-        const summaryHint = resolveProjectEntry(items, id);
+        const summaryHint = resolveProjectEntry(
+          id === null ? items.filter(item => !visibility.hidden.has(item.projectId)) : items, id,
+        );
+        if (!summaryHint && id === null && items.length) {
+          if (!libraryOpen) openLibrary();
+          return;
+        }
         if (!summaryHint) {
           const reason = id === null
             ? '暂无工程。工程入库后可重新读取。'
@@ -764,29 +805,61 @@ function Workbench() {
           });
           if (answer === null) return;
         }
-        const { data, stale } = await api.getProject(projectId);
+        const { data, stale } = await (summaryHint.format === 'standalone-html'
+          ? api.getWholeWork(projectId) : api.getProject(projectId));
         if (stale || !v36LoadedRef.current) return;
-        if (data.contract.projectId !== projectId) {
-          setOpenFailure({ id, reason: '返回的工程编号不一致，未打开。' });
-          return;
-        }
         const linkedProject = readWorkbenchRoute(window.location.search).projectEntry;
-        if (linkedProject === projectId && !matchesWorkbenchSource(window.location.search, data.assemblyDocument)) {
-          setOpenFailure({ id, reason: '链接与本机原稿不一致。请核对数据目录，或从最新登记回执重新打开。' });
-          return;
+        if ('work' in data) {
+          if (!matchesWholeWork(summaryHint, data, window.location.search)) {
+            setOpenFailure({ id, reason: '作品与登记版本不一致，请重新读取作品库。' });
+            return;
+          }
+        } else {
+          if (data.contract?.projectId !== projectId || summaryHint.format === 'standalone-html') {
+            setOpenFailure({ id, reason: '返回的工程编号不一致，未打开。' });
+            return;
+          }
+          if (linkedProject === projectId && !matchesWorkbenchSource(window.location.search, data.assemblyDocument)) {
+            setOpenFailure({ id, reason: '链接与本机原稿不一致。请核对数据目录，或从最新登记回执重新打开。' });
+            return;
+          }
         }
         // Commit the selection, URL and permissions together only after a matching detail response.
-        if (id !== null && linkedProject !== id) {
+        if (id !== null) {
+          const fromParts = new URLSearchParams(window.location.search).get('library') === 'components';
           window.history.replaceState(window.history.state, '', projectLocation(window.location.href, id));
+          if (libraryOpen || fromParts || summaryHint.format === 'standalone-html') {
+            beforeLibrary.current = null;
+            setShowLibrary(false);
+            exitToWebLens();
+          }
         }
         activeProjectIdRef.current = projectId;
         setOpenFailure(null);
         setSelectedProjectId(projectId);
         setExportResult(null);
-        const witness = data.latestWitness ?? null;
-        setContract(data.contract);
         setPreviewThemeOverride(null);
         setPreviewSkinOverride(null);
+        setWholeWork('work' in data ? data : null);
+        setActualSize(false);
+        if ('work' in data) {
+          setContract(null);
+          setProjectFormat('standalone-html');
+          setProjectEu3Projection(null);
+          setProjectEu3Report(null);
+          setAssemblyDocument(null);
+          setLiveParamCommand(null);
+          setPreviewUrl('');
+          applyWitnessState(null, false);
+          setLastLedger(null);
+          setDraftParamsByTarget({});
+          pendingChangeset.clear('r0');
+          selectEuNode(null);
+          setBannerError(null);
+          return;
+        }
+        const witness = data.latestWitness ?? null;
+        setContract(data.contract);
         setProjectEu3Projection(data.eu3Projection ?? null);
         setProjectEu3Report(data.eu3Report ?? null);
         setAssemblyDocument(data.assemblyDocument ?? null);
@@ -820,6 +893,7 @@ function Workbench() {
         let reason = '工程读取失败，请检查工作台服务后重试。';
         if (err instanceof ApiClientError) {
           if ([401, 403].includes(err.status)) reason = '没有读取权限，请核对工作台会话。';
+          else if (err.code.startsWith('WORK_')) reason = '作品原件缺失或已变化，请核对登记版本。';
           else if (err.code === 'EU_ASSEMBLY_SOURCE_REQUIRED') {
             reason = '请将缺失的装配单恢复到 eu-assemblies 目录，再重新读取。';
           } else if (err.code === 'REVISION_CONFLICT') {
@@ -833,7 +907,8 @@ function Workbench() {
         setOpeningProject(false);
       }
     },
-    [api, applyWitnessState, pendingChangeset, projects, requestApproval, selectEuNode],
+    [api, applyWitnessState, pendingChangeset, projects, requestApproval, selectEuNode,
+      visibility.hidden, libraryOpen, openLibrary, exitToWebLens],
   );
 
   const initializeV36 = useCallback(() => {
@@ -846,6 +921,10 @@ function Workbench() {
       .then(({ data, stale }) => {
         if (!v36LoadedRef.current || stale) return;
         setComponents(data.components);
+        if (initialParts && !workComponents(data.components, initialParts.work)
+          .some(item => !initialParts.id || item.id === initialParts.id)) {
+          setBannerError('未找到链接中的组件。可以重新选择作品来源或重置筛选。');
+        }
         if (data.eu3Baseline) {
           setEu3BaselineManifests(data.eu3Baseline);
           setSelectedEu3BaselineId((prev) => prev ?? data.eu3Baseline?.[0]?.id ?? null);
@@ -861,7 +940,7 @@ function Workbench() {
         if (data.trustRootKeyId) setTrustRootKeyId(data.trustRootKeyId);
       })
       .catch(() => {});
-  }, [api, openProject, initialSearch.projectEntry]);
+  }, [api, openProject, initialSearch.projectEntry, initialParts]);
 
   useEffect(() => {
     if (EMBEDDED_STUDIO_LENSES.has(activeLens) || v36LoadedRef.current) return;
@@ -879,11 +958,13 @@ function Workbench() {
   const filteredComponents = useMemo(() => {
     if (registryCategory === 'eu3-baseline') return [];
     const q = registryQuery.trim().toLowerCase();
-    return components.filter((c) => {
-      if (registryCategory !== 'all' && c.category !== registryCategory) return false;
-      return !q || `${c.id} ${c.name} ${c.description} ${c.spatialTier}`.toLowerCase().includes(q);
+    const pool = registryCategory === 'work-parts' ? workComponents(components, workSource) : components;
+    return pool.filter(c => {
+      if (registryCategory !== 'all' && registryCategory !== 'work-parts' && c.category !== registryCategory) return false;
+      return !q || [c.id, c.name, c.description, c.spatialTier, c.sourceWorkId].join(' ').toLowerCase().includes(q) ||
+        c.sourceWorkId?.replaceAll('-', '').includes(q.replace(/[- ]/g, ''));
     });
-  }, [components, registryCategory, registryQuery]);
+  }, [components, registryCategory, registryQuery, workSource]);
 
   const selectedEu3Baseline = useMemo<Eu3BaselineManifestDto | null>(() => {
     if (workbenchMode !== 'registry' || registryCategory !== 'eu3-baseline') return null;
@@ -901,12 +982,41 @@ function Workbench() {
 
   const activeManifest = useMemo<ComponentManifest | null>(() => {
     if (workbenchMode === 'registry') {
-      return components.find((c) => c.id === selectedComponentId) ?? components[0] ?? null;
+      const pool = registryCategory === 'work-parts' ? filteredComponents : components;
+      return pool.find((c) => c.id === selectedComponentId) ?? pool[0] ?? null;
     }
     const regId = selectedNode?.componentRef?.registryId;
     if (!regId) return null;
     return components.find((c) => c.id === regId) ?? findSeedComponent(regId) ?? null;
-  }, [workbenchMode, components, selectedComponentId, selectedNode]);
+  }, [workbenchMode, components, filteredComponents, registryCategory, selectedComponentId, selectedNode]);
+
+  const inParts = activeLens === 'registry' && !libraryOpen && registryCategory === 'work-parts';
+  usePartLocation(inParts, libraryOpen, workSource, inParts ? activeManifest?.slug : undefined);
+  const partSources = useMemo(() => projects
+    .filter(item => item.format === 'standalone-html' && item.componentIds?.length)
+    .map(item => ({ projectId: item.projectId, title: item.title, count: item.componentIds!.length })), [projects]);
+
+  const selectComponent = (id: string | null) => {
+    if (id !== activeManifest?.id) {
+      setPreviewThemeOverride(null);
+      setLiveParamCommand(null);
+    }
+    setSelectedComponentId(id);
+    setExportResult(null);
+    setInspectorTab('params');
+  };
+
+  const openParts = (work: string) => {
+    if (libraryOpen) closeLibrary();
+    setRegistryCategory('work-parts');
+    setWorkSource(work);
+    setRegistryQuery('');
+    selectComponent(workComponents(components, work)[0]?.id ?? null);
+    if (window.innerWidth > 820) setLeftCollapsed(false);
+  };
+
+  const showingPart = activeLens === 'registry' && !libraryOpen &&
+    Boolean(inParts || (registryCategory !== 'eu3-baseline' && activeManifest?.sourceWorkId));
 
   const activeParamTargetKey =
     workbenchMode === 'registry' && activeManifest
@@ -935,10 +1045,9 @@ function Workbench() {
     return Boolean(draft && Object.entries(draft).some(([k, v]) => baseParams[k] !== v));
   }, [workbenchMode, activeParamTargetKey, draftParamsByTarget, baseParams]);
 
-  const effectivePreviewUrl =
-    workbenchMode === 'registry' && activeManifest
-      ? `${api.previewOrigin}/preview/comp-${activeManifest.slug}`
-      : previewUrl;
+  const effectivePreviewUrl = workbenchMode === 'registry'
+    ? activeManifest ? `${api.previewOrigin}/preview/comp-${activeManifest.slug}` : ''
+    : previewUrl;
 
   const effectiveRevision =
     workbenchMode === 'registry' && activeManifest
@@ -954,6 +1063,7 @@ function Workbench() {
 
   const handleParamChange = (key: string, value: ParamValue) => {
     if (!activeParamTargetKey || (activeLens === 'web' && patchInFlight.current)) return;
+    if (activeLens === 'registry' && activeManifest?.sourceWorkId) setExportResult(null);
     const prevValue = currentParams[key];
     const nextParams = { ...currentParams, [key]: value };
     setDraftParamsByTarget((prev) => ({ ...prev, [activeParamTargetKey]: nextParams }));
@@ -1264,8 +1374,18 @@ function Workbench() {
     }
   };
 
+  const downloadOriginal = async () => {
+    if (!wholeWork || projectBusy || openingProject) return;
+    setIsExporting(true);
+    setBannerError(null);
+    try { await downloadWholeWork(api, wholeWork); }
+    catch (error) { reportApiError(error, '无法下载 HTML 原作。'); }
+    finally { setIsExporting(false); }
+  };
+
   const handleRunExport = async (target: 'react-source' | 'single-file-html') => {
     if (workbenchMode === 'projects' && (!contract || isSubmittingVisualReview || openingProject)) return;
+    if (workbenchMode === 'registry' && !activeManifest) return;
     if (!requireControlSession('请经 Control Server (4360) 启动工作台后触发源码导出。')) return;
     setIsExporting(true);
     setExportResult(null);
@@ -1405,7 +1525,13 @@ function Workbench() {
           onOpenStudio={() => setActiveLens('graphic')}
           mode={workbenchMode}
           onModeChange={(nextMode) => setActiveLens(nextMode === 'registry' ? 'registry' : 'web')}
-          projects={projects}
+          projects={visibleProjects}
+          library={{
+            open: libraryOpen, original: Boolean(wholeWork), openLibrary, closeLibrary, actualSize, setActualSize,
+            download: () => void downloadOriginal(),
+            hiddenTitle: visibility.hidden.has(selectedProjectId)
+              ? projects.find(item => item.projectId === selectedProjectId)?.title : undefined,
+          }}
           selectedProjectId={selectedProjectId}
           onSelectProject={(id) => void openProject(id)}
           openingProject={openingProject}
@@ -1416,6 +1542,10 @@ function Workbench() {
           availablePolicyIds={availablePolicyIds}
           viewport={viewport}
           onViewportChange={setViewport}
+          part={showingPart ? {
+            fit: fitPart, setFit: setFitPart,
+            open: activeManifest?.sourceWorkId ? () => void openProject(activeManifest.sourceWorkId!) : undefined,
+          } : undefined}
           theme={theme}
           onToggleTheme={toggleTheme}
           previewSkin={previewSkin}
@@ -1473,17 +1603,26 @@ function Workbench() {
             data-lens={activeLens}
             aria-label={`${LENS_ARIA_LABELS[activeLens]}镜头舞台`}
           >
-            {activeLens === 'web' && openFailure && (
+            {(activeLens === 'web' || libraryOpen || inParts) && openFailure && (
               <ProjectOpenNotice
                 failure={openFailure}
-                compact={Boolean(contract)}
+                compact={Boolean(contract || wholeWork || libraryOpen)}
                 busy={projectBusy || openingProject}
                 connected={api.hasSession()}
                 canSwitch={projects.some((project) => project.projectId !== openFailure.id)}
                 onRetry={() => api.hasSession() ? void openProject(openFailure.id, true) : window.location.reload()}
               />
             )}
-            {((activeLens === 'web' && (contract || !openFailure)) || activeLens === 'registry') && (
+            {libraryOpen && (
+              <WorksShelf projects={projects} hidden={visibility.hidden} onSave={visibility.save}
+                busy={projectBusy || openingProject} onOpen={id => void openProject(id)}
+                onOpenParts={entry => openParts(entry.projectId)} />
+            )}
+            {activeLens === 'web' && wholeWork && (
+              <WholeWorkStage current={wholeWork} origin={api.previewOrigin} actualSize={actualSize} />
+            )}
+            {((activeLens === 'web' && !wholeWork && (contract || !openFailure)) ||
+              (activeLens === 'registry' && !libraryOpen)) && (
               <div
                 className="kw-body flex-1"
                 style={bodyStyle}
@@ -1499,20 +1638,18 @@ function Workbench() {
                   onSelectEu={(euId) => selectEuNode(euId, true)}
                   components={filteredComponents}
                   totalComponentsCount={components.length}
-                  selectedComponentId={selectedComponentId}
-                  onSelectComponent={(compId) => {
-                    if (compId !== activeManifest?.id) {
-                      setPreviewThemeOverride(null);
-                      setLiveParamCommand(null);
-                    }
-                    setSelectedComponentId(compId);
-                    setExportResult(null);
-                    setInspectorTab('params');
-                  }}
+                  onOpenLibrary={showingPart ? undefined : openLibrary}
+                  workCount={visibleProjects.length}
+                  parts={{ sources: partSources, source: workSource, onFilter: openParts }}
+                  selectedComponentId={workbenchMode === 'registry' ? activeManifest?.id ?? null : selectedComponentId}
+                  onSelectComponent={selectComponent}
                   registryCategory={registryCategory}
-                  onRegistryCategoryChange={setRegistryCategory}
+                  onRegistryCategoryChange={category => {
+                    if (category === 'work-parts') openParts('');
+                    else { setRegistryCategory(category); setExportResult(null); }
+                  }}
                   registryQuery={registryQuery}
-                  onRegistryQueryChange={setRegistryQuery}
+                  onRegistryQueryChange={query => { setRegistryQuery(query); if (inParts) setExportResult(null); }}
                   eu3Projection={webEu3Projection}
                   eu3BaselineManifests={eu3BaselineManifests}
                   selectedEu3BaselineId={selectedEu3BaselineId}
@@ -1525,19 +1662,21 @@ function Workbench() {
                 <PreviewStage
                   suspended={false}
                   isPatching={isPatching}
-                  webDrafts={workbenchMode === 'projects' ? webDrafts : undefined}
+                  webDrafts={workbenchMode === 'projects' ? webDrafts :
+                    activeManifest?.sourceWorkId ? { [activeParamTargetKey]: currentParams } : undefined}
                   previewOrigin={api.previewOrigin}
                   previewUrl={effectivePreviewUrl}
                   revision={effectiveRevision}
                   viewport={viewport}
-                  selectedEuId={
-                    workbenchMode === 'projects' ? selectedEuId : activeParamTargetKey || null
-                  }
+                  fitComponent={showingPart && fitPart}
+                  componentTitle={showingPart ? activeManifest?.name ?? '无匹配组件' : undefined}
+                  selectedEu3Unit={showingPart ? null : undefined}
+                  selectedEuId={showingPart ? null : workbenchMode === 'projects' ? selectedEuId : activeParamTargetKey || null}
                   simulation={simulation}
                   previewThemeOverride={previewThemeOverride}
-                  previewSkin={previewSkin}
-                  previewSkinOverride={previewSkinOverride}
-                  skinTargetEuId={webEu3Projection?.rootEid ?? contract?.rootId ?? null}
+                  previewSkin={showingPart ? undefined : previewSkin}
+                  previewSkinOverride={showingPart ? null : previewSkinOverride}
+                  skinTargetEuId={showingPart ? activeParamTargetKey : webEu3Projection?.rootEid ?? contract?.rootId ?? null}
                   liveParamCommand={liveParamCommand}
                   onSelectEuFromPreview={(euId) => {
                     if (workbenchMode === 'projects') selectEuNode(euId, true);
@@ -1552,10 +1691,10 @@ function Workbench() {
 
                 <RightInspector
                   mode={workbenchMode}
-                  activeTab={inspectorTab}
+                  activeTab={showingPart && inspectorTab === 'gates' ? 'params' : inspectorTab}
                   onTabChange={setInspectorTab}
-                  contract={contract}
-                  selectedNode={selectedNode}
+                  contract={showingPart ? null : contract}
+                  selectedNode={showingPart ? null : selectedNode}
                   activeManifest={activeManifest}
                   currentParams={currentParams}
                   hasUnsavedChanges={hasUnsavedChanges}

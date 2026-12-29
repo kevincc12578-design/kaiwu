@@ -15,7 +15,7 @@ export const SHELL_LENSES: readonly ShellLensDefinition[] = [
   {
     id: 'registry',
     label: '组件库',
-    title: '活体组件库 · 68 枚可交互组件试玩',
+    title: '活体组件、EU 基线组件和整页作品',
   },
   {
     id: 'graphic',

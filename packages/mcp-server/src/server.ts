@@ -399,17 +399,17 @@ export function createKaiwuMcpServer(
   }
 
   register('kaiwu_registry_search', {
-    description: 'Search living components and art direction recipes by query, category, or spatial tier.',
+    description: 'Search components and recipes. A text query without category or spatial tier also returns original HTML pages in works.',
     inputSchema: RegistrySearchInputSchema, outputSchema: RegistrySearchResultSchema, annotations: { readOnlyHint: true },
   }, (input) => deps.registrySearch(input));
 
   register('kaiwu_templates_list', {
-    description: 'List built-in templates, with optional format, tier, branch, and text filters.',
+    description: 'List editable templates and a separate works collection of standalone HTML originals. Use query alone to search both.',
     inputSchema: TemplatesListInputSchema, outputSchema: TemplatesListResultSchema, annotations: { readOnlyHint: true },
   }, (input) => deps.templatesList(input));
 
   register('kaiwu_project_inspect', {
-    description: 'Inspect the current project or built-in template for semantic health and offline-verified proof.',
+    description: 'Inspect a project, template or HTML work. Standalone works report a checked preview link and no editable graph or proof.',
     inputSchema: ProjectInspectInputSchema, outputSchema: ProjectInspectResultSchema, annotations: { readOnlyHint: true },
   }, (input) => deps.projectInspect(input));
 
@@ -525,7 +525,7 @@ export function createKaiwuMcpServer(
   });
 
   register('kaiwu_artifact_export', {
-    description: 'Export a project or component as React source or an offline single-file HTML artifact.',
+    description: 'Export a project or component as React source or offline single-file HTML. Standalone works only support single-file-html.',
     inputSchema: ArtifactExportInputSchema.partial().extend({ command: z.record(z.unknown()).optional() }),
     outputSchema: ArtifactExportResultSchema.partial().extend(StudioReply.partial().shape),
   }, async (input) => {

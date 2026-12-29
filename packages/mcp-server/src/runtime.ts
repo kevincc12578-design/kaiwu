@@ -10,6 +10,7 @@ import {
   type CoverageReport, type RuntimeObservation, type ScopedProofWitness,
 } from '@kaiwu/core-contracts';
 import { z } from 'zod';
+import { WholeWorkSchema } from '@kaiwu/registry';
 import { TemplateFormatSchema, TemplateManifestEntrySchema, TemplateTierSchema, WitnessBundleSchema } from './templates-support.js';
 
 export const KAIWU_MCP_TOOL_NAMES = [
@@ -37,6 +38,7 @@ export const RegistrySearchInputSchema = z.object({
 export const RegistrySearchResultSchema = z.object({
   components: z.array(ComponentManifestSchema.extend({ tokensRequired: z.array(z.string().regex(/^--kw-/)) })),
   recipes: z.array(ArtDirectionRecipeSchema),
+  works: z.array(WholeWorkSchema).optional(),
 });
 
 export const ContractLiftInputSchema = z.object({
@@ -117,15 +119,16 @@ export const TemplatesListResultSchema = z.object({
   version: z.literal(KAIWU_VERSION),
   totalCount: count,
   templates: z.array(TemplateManifestEntrySchema),
+  works: z.array(WholeWorkSchema).optional(),
 }).strict();
 
 export const ProjectInspectInputSchema = z.object({ projectId }).strict();
 export const ProjectInspectResultSchema = z.object({
   version: z.literal(KAIWU_VERSION),
-  source: z.enum(['stored', 'template']),
+  source: z.enum(['stored', 'template', 'work']),
   projectId,
   revision: nonempty,
-  format: z.union([TemplateFormatSchema, z.literal('eu3-assembly')]),
+  format: z.union([TemplateFormatSchema, z.literal('eu3-assembly'), z.literal('standalone-html')]),
   assemblyId: nonempty.optional(),
   assemblyFilePath: nonempty.optional(),
   workbenchPath: nonempty.optional(),
@@ -147,7 +150,7 @@ export const ProjectInspectResultSchema = z.object({
     totalRules: count,
     registryCount: count,
     supportsScopedCssPatch: z.boolean(),
-    supportsVisualReviewSignoff: z.literal(true),
+    supportsVisualReviewSignoff: z.boolean(),
   }).strict(),
 }).strict();
 

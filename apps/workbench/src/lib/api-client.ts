@@ -31,7 +31,15 @@ export type AdjudicationTier = 'tier0_readjudicate' | 'tier1_partial' | 'tier2_f
 export type TemplateTier = 'chief_flagship' | 'original_flagship' | 'classic_flagship' | 'sample';
 export type ProjectTier = TemplateTier | 'eu3_assembly';
 export type TemplateFormat = 'legacy-html' | 'v36-dual';
-export type ProjectFormat = TemplateFormat | 'eu3-assembly';
+export type ProjectFormat = TemplateFormat | 'eu3-assembly' | 'standalone-html';
+
+export interface WholeWorkDetail {
+  work: import('@kaiwu/registry').WholeWork;
+  format: 'standalone-html';
+  previewUrl: string;
+  revision: string;
+  contentDigest: string;
+}
 
 export interface Eu3BaselineManifestDto {
   readonly id: string;
@@ -118,6 +126,9 @@ export interface ProjectSummaryDto {
   group?: string;
   tier?: ProjectTier;
   sortOrder?: number;
+  aliases?: string;
+  componentIds?: readonly string[];
+  contentDigest?: string;
   format?: ProjectFormat;
   policyId?: PolicyId;
   engineering?: EngineeringVerdict;
@@ -385,6 +396,14 @@ export class WorkbenchApiClient {
       method: 'GET',
       abortPrevious: true,
     });
+  }
+
+  getWholeWork(projectId: string): Promise<{ data: WholeWorkDetail; stale: boolean }> {
+    return this.requestJson<WholeWorkDetail>(
+      'projectDetail',
+      `/api/v1/projects/${encodeURIComponent(projectId)}`,
+      { method: 'GET', abortPrevious: true },
+    );
   }
 
   getProject(projectId: string): Promise<{ data: ProjectDetailDto; stale: boolean }> {

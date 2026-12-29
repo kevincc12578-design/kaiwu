@@ -336,12 +336,12 @@ int run_cli(const ParsedCli& cli) {
     }
 
     if (std::holds_alternative<CmdRegistryList>(cli.command)) {
-        print_json(engine->registry().to_json());
+        print_json(engine->call_tool("kaiwu_registry_search", base::Json::object()));
         return 0;
     }
 
     if (std::holds_alternative<CmdTemplatesList>(cli.command)) {
-        print_json(engine->templates().list());
+        print_json(engine->call_tool("kaiwu_templates_list", base::Json::object()));
         return 0;
     }
 
